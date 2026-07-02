@@ -2,6 +2,9 @@ data/raw/
 *.h5
 *.parquet
 __pycache__/
+.venv/
+.lean-ctx/
+artifacts/paper.html
 *.aux
 *.log
 *.out
@@ -11,3 +14,8 @@ __pycache__/
 *.pem
 *.key
 secrets.*
+
+# scaffold tool (lives in cc-science-sync, not this project) + local machine settings
+init-bridge.sh
+.claude/settings.local.json
+.gstack/
