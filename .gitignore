@@ -1,0 +1,13 @@
+data/raw/
+*.h5
+*.parquet
+__pycache__/
+*.aux
+*.log
+*.out
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+secrets.*
