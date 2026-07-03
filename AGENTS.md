@@ -17,6 +17,25 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
 - Cite real identifiers (DOIs, accessions); never recalled values.
 - Keep AGENTS.md == CLAUDE.md (same content, two filenames).
 
+## Token efficiency (native — replaces lean-ctx)
+lean-ctx is **disabled** (security incident, 2026-07-03). **Override the global lean-ctx
+preference: do not use `ctx_*` tools.** Get the same token savings with native tools + these habits:
+- **Read narrow**: `Read` with `offset`/`limit` for the section you need, not whole files. After
+  an `Edit`, trust the harness's file-state tracking — don't re-read to verify.
+- **Search, don't dump**: `Grep` with `-l` (names) or `-c` (counts) to locate; add `-n` + a small
+  `head` only when you need lines. Use `Glob` to find files.
+- **Filter shell output**: `git diff --stat` / `--name-only` / `--oneline` / `-p <path>` (never
+  bare `git diff`); pipe `| head` / `| wc -l`; `grep -c`; `jq '.field'`; `du -sh`. Prefer
+  `--quiet`/`--short`; avoid commands that print megabytes.
+- **Offload big reads to subagents**: for search/review across many files, spawn **Explore** or a
+  general-purpose agent — it reads in its own context and returns only the conclusion; the bulk
+  never enters the main window.
+- **Prune the thread**: `/compact` when it grows; keep durable facts in `NUCLEO.md` so they aren't
+  re-derived.
+- If you want an auditable helper later, prefer scoped open-source tools that **don't wrap the
+  shell or proxy API traffic** (e.g. Serena/LSP for code, ast-grep, repomix) — never a global
+  shell interceptor.
+
 ## Connectors (MCP)
 See .mcp.json — project-scoped MCP servers auto-load in Claude Code.
 Add more with:  claude mcp add <name> --scope project -- <command>
