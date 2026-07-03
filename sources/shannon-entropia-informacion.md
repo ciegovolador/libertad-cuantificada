@@ -19,7 +19,9 @@ paper Apéndice C.
 2. **La energía libre se descompone en entropía.** `𝓕 = ⟨E⟩ − T·H` (energía menos temperatura
    por entropía). El puente es **Jaynes 1957**: máxima entropía → distribución de Gibbs y
    función de partición. Esto convierte "softmax = Gibbs" y "`𝓕 = −ln Z`" en **identidades**,
-   no analogías.
+   no analogías. ⚠ **Cuidar la escala**: `𝓕 = −ln Z` vale con `T=1` y energías escaladas
+   `Eᵢ = −αᵢ/√d` (entonces `𝓕 = ⟨E⟩ − H`); la versión dimensional (`T=√d`, `Eᵢ=−αᵢ`) es
+   `𝓕 = −√d·ln Z = ⟨E⟩ − √d·H`. No mezclar las dos (difieren en un factor `√d`).
 
 3. **Minimizar el error = minimizar la sorpresa.** `−ln p(y)` es la **autoinformación/sorpresa**
    de Shannon; el principio de energía libre de Friston minimiza la sorpresa esperada = la

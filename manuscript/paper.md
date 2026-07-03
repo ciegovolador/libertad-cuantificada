@@ -261,7 +261,7 @@ Apéndice C muestra que corresponden a las dos rutas con que un agente cierra su
 Los dos puntos especiales, $0$ y $1$, completan el cuadro —y muestran que las dos libertades no
 son simétricas—:
 
-| valor | $\gamma$ (libertad-de-meta $1-\gamma$) | $|\lambda|$ (libertad-de-continuación) |
+| valor | $\gamma$ (libertad-de-meta $=1-\gamma$) | $|\lambda|$ (libertad-de-continuación, **máxima en $|\lambda|=1$**) |
 |---|---|---|
 | $=1$ | cinta: libertad-de-meta **nula** (el esfuerzo no cierra la brecha) | filo: continuación **máxima** (la persona se preserva) |
 | $=0$ | entorno inerte: libertad-de-meta **máxima** ($1-\gamma=1$); con $\gamma<0$ el campo *ayuda* | aniquilación ($E\,p=0$): continuación **nula**, un $\langle/s\rangle$ por absorción total |
@@ -333,7 +333,7 @@ homónimos, está en `sources/bibliografia.md`.
 | $\alpha$ | valencia (afinidad $QK^{\top}$) | *valence* (Lewin) |
 | $b$ | conducta = vector de transformación | *output* / conexión residual (Vaswani) |
 | $Z,\ \mathcal{F}$ | partición del *softmax* / energía libre $\mathcal{F}=-\ln Z$ | *partition function* / *free energy* (física estadística; Friston 2010) · ⚠ $\mathcal{F}\neq F$ (combustible) ni $\Phi$ (potencial) |
-| $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | *entropy* (Shannon 1948); $\mathcal{F}=\langle E\rangle-\sqrt d\,H$ (Jaynes 1957) · ⚠ entropía ≠ complejidad |
+| $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | *entropy* (Shannon 1948); $\mathcal{F}=\langle E\rangle-H$ con $E_i=-\alpha_i/\sqrt d$ (Jaynes 1957) · ⚠ entropía ≠ complejidad |
 | $\langle s\rangle,\ \langle/s\rangle$ | nacimiento / muerte (tokens) | juego finito / infinito (Carse) |
 | $\lambda',\ \mu'$ | identidad / norma (conceptos) | el autovalor es $\lambda$; en el límite ideal $\lambda'=\lambda$ |
 | $s,\ u,\ v$ | brecha / esfuerzo meta / esfuerzo propio | persecución (Isaacs) |
@@ -397,12 +397,13 @@ sobre la **localidad**, no sobre el procedimiento. Su valor es intuitivo —sugi
 patrones planos que llamamos "vida" son la sombra de baja dimensión de una dinámica acoplada
 que habita el espacio de alta dimensión—.
 
-## Apéndice C. Cuatro lecturas de la misma computación
+## Apéndice C. Tres lecturas de la misma computación
 
-La conducta de §2 es un solo objeto con cuatro descripciones equivalentes. La identidad
+La conducta de §2 es un solo objeto —el eslogan de campo $(V\cdot N)/C$— con **tres**
+relecturas equivalentes. La identidad
 $(V\cdot N)/C = S/Z = \operatorname{softmax}(QK^{\top}/\sqrt d)\,V$ se lee, término a término,
-como teoría de campo, como atención, como un ciclo de codificación predictiva y como un
-promedio térmico:
+como atención, como un ciclo de codificación predictiva y como un promedio térmico (la primera
+columna es el objeto de campo; las otras tres, sus lecturas):
 
 | Componente | $(V\cdot N)/C$ (campo) | Atención (Vaswani 2017) | Codificación predictiva (Friston 2010) | Física estadística |
 |---|---|---|---|---|
@@ -431,8 +432,9 @@ mismo símbolo.)
 pesos $w$ son una distribución de probabilidad, y su **entropía de Shannon**
 $H(w)=-\sum_i w_i\ln w_i$ (Shannon, 1948) mide cuán **enfocada** ($H$ baja) o **difusa** ($H$
 alta) es la conducta —la temperatura $\sqrt d$ la regula—. La energía libre se descompone como
-$\mathcal{F}=\langle E\rangle-\sqrt d\,H$ (energía menos temperatura por entropía; el puente
-entropía↔partición es Jaynes, 1957), y minimizar el error es minimizar la **sorpresa**
+$\mathcal{F}=\langle E\rangle-H$ —energía menos entropía, con energías escaladas
+$E_i=-\alpha_i/\sqrt d$ y temperatura $1$, de modo que $\mathcal{F}=-\ln Z$ (el puente
+entropía↔partición es Jaynes, 1957)—, y minimizar el error es minimizar la **sorpresa**
 $-\ln p(y)$, la autoinformación de Shannon. Con un aviso que importa: **la entropía no es la
 complejidad**. La entropía máxima es puro ruido (Clase 3, caos) y la nula es orden congelado
 (Clase 1); la complejidad combinatoria —el borde del caos, la Clase 4— vive en entropía
@@ -443,7 +445,9 @@ es "más libre": la libertad-continuación está en el filo, no en el caos.
 predictiva, minimizar el error admite exactamente dos caminos (Friston, 2010): **cambiar el
 modelo interno** para adaptarse al mundo (percepción, aprendizaje) o **actuar sobre el
 entorno** para que se adapte a las expectativas (acción, inferencia activa). En la libertad de
-origen $S/C$ esas dos rutas son sus dos términos:
+origen $S/C$ —a nivel **semántico** (subjetividad sobre condiciones), no como partición mecánica
+del *softmax*, donde los valores $V$ también provienen del entorno— esas dos rutas son sus dos
+términos:
 
 | Ruta | Revisa | En $S/C$ | Acoplamiento | Libertad |
 |---|---|---|---|---|
@@ -464,8 +468,10 @@ principio de Wolfram y Conway —reglas simples que se combinan generan comporta
 complejos (§7)—, aplicado también a la subjetividad $S$ (los modos de valorar y necesitar). Y
 como en la **percolación** (Broadbent y Hammersley, 1957), un solo elemento nuevo —un meme, un
 token, una capacidad— puede cruzar un **umbral crítico** y reorganizar el sistema de golpe: es
-el **insight** del lado de $S$, o el **tipping point** del lado de $C$ (Granovetter, 1978), la
-misma criticidad del borde del caos y del umbral a tres escalas del Apéndice B. Es la vieja
+el **insight** del lado de $S$, o el **tipping point** del lado de $C$ (Granovetter, 1978).
+Es un fenómeno de **umbral** análogo —no idéntico— al borde del caos y al umbral a tres escalas
+del Apéndice B: son criticidades de distinto tipo (conectividad de una red vs marginalidad
+dinámica), hermanadas por la forma "una perturbación pequeña reorganiza el todo". Es la vieja
 distinción entre cambiar el mundo y cambiarse a uno mismo —y la de Lewin entre intervenir
 sobre $E$ o sobre $P$—, ahora con un acoplamiento en cada término.
 
