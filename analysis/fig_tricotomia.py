@@ -36,9 +36,9 @@ mpl.rcParams.update({
 v = np.linspace(0.0, 3.0, 400)
 regimes = [
     # (label, u(v), color, linestyle)
-    ("Zenón  (β < 1) · libre", 0.35 * v + 0.40, BLUE, "-"),
-    ("cinta  (β = 1) · filo", v - 0.35, GRAY, "-."),
-    ("Reina Roja  (β > 1) · cautivo", 1.6 * v - 0.50, RED, "--"),
+    ("Zenón  (γ < 1) · libre", 0.35 * v + 0.40, BLUE, "-"),
+    ("cinta  (γ = 1) · filo", v - 0.35, GRAY, "-."),
+    ("Reina Roja  (γ > 1) · cautivo", 1.6 * v - 0.50, RED, "--"),
 ]
 
 fig, ax = plt.subplots(figsize=(7.2, 5.0))
@@ -69,7 +69,7 @@ ax.set_xlim(0, 3)
 ax.set_ylim(0, 3.8)
 ax.set_xlabel("esfuerzo propio  v", color=INK)
 ax.set_ylabel("respuesta de la meta  u(v)", color=INK)
-ax.set_title("La tricotomía del acoplamiento: la libertad es 1 − β",
+ax.set_title("La tricotomía del acoplamiento: la libertad es 1 − γ",
              color=INK, fontsize=12.5, fontweight="bold", pad=12, loc="left")
 
 ax.grid(True, color=GRID, lw=0.8)

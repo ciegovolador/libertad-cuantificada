@@ -7,11 +7,11 @@ Si un término cambia acá, cambia en todos lados.
 
 Dos niveles y no confundirlos:
 **(a) conducta instantánea** = `(V·N)/C` realizada como atención;
-**(b) libertad dinámica** = margen del juego de dos conductas, `1 − β` (escalar) que
+**(b) libertad dinámica** = margen del juego de dos conductas, `1 − γ` (escalar) que
 se generaliza al **espectro** del mapa acoplado. El núcleo del paper es (b).
 
 Notación: `p` persona, `E` entorno (regiones `eᵢ`), `v` esfuerzo propio, `u`
-esfuerzo de la meta, `s` brecha, `β` acoplamiento. Tabla canónica completa (con
+esfuerzo de la meta, `s` brecha, `γ` acoplamiento. Tabla canónica completa (con
 colisiones resueltas) al pie. Fuentes:
 `[L]` = `sources/lewin-former-session.md`, `[P]` = `sources/problema-persecucion-destino-movil.md`.
 Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concordancia.
@@ -22,9 +22,13 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
 
 - **definición original** — `libertad₀ = Subjetividad / Condiciones`.
 - **subjetividad `S`** — `S = Valores · Necesidades` (`V·N`): lo que algo vale para alguien *según lo que necesita*.
+- **`S` se cuantifica** — los embeddings (*word2vec*) miden valor y necesidad como **vectores**: la subjetividad hecha número (por eso importan).
+- **`C` = codificación de lo material** — lo que el mundo *permite*: un *world model*, las **capacidades / tool-calling** de un agente, la representación "hardware". `S/C` = deseo sobre lo posible.
 - **forma compacta** — `libertad₀ = S / C = (V·N) / C`.
-- **se muda a atención** — `(V·N)/C` es la **conducta** de la persona: `N`→ consulta (necesidad), `C`→ normalización por las condiciones que compiten, `V`→ valores de las regiones.
-- **relación entre niveles** — `(V·N)/C` da la conducta *en un instante*; `1 − β` mide si el *juego* de conductas contrae (libre) o amplifica (cautivo).
+- **se muda a atención** — `(V·N)/C` es la **conducta** de la persona: `N`→ consulta (necesidad), `C`→ condiciones (claves), `V`→ valores de las regiones. **Identidad bajo dos convenciones**: `V·N` = numerador sin normalizar `S = Σᵢ exp(⟨N,Cᵢ⟩/√d)·Vᵢ` (agregación de `V` por la afinidad `N·C`) y `/C` = normalización por la partición `Z(C)`; así `(V·N)/C = S/Z = softmax(QKᵀ/√d)·V` (exacto). `C` entra dos veces por **un solo softmax** (numerador + `Z`), es una sola cantidad, no dos. Ver `formula-sc-transformers.md`.
+- **tres lecturas equivalentes de `(V·N)/C`** — **atención** (Vaswani) · **ciclo de codificación predictiva** (`N`=prior, `b`=posterior; inferencia activa = entorno-jugador §2; Friston 2010) · **promedio térmico** (`Z`=función de partición, `𝓕=−ln Z`=energía libre; `softmax`=Gibbs). Correspondencia término a término en `cuadro-comparativo-teorias.md` y paper Apéndice C.
+- **dos rutas para cerrar el error (inferencia activa) = los dos términos de `S/C` = las dos libertades** — minimizar el error tiene dos caminos: cambiar el **modelo** (**`S=V·N`**, numerador: percepción/aprendizaje, revalorar `V`/re-necesitar `N`) **o** cambiar las **condiciones** (**`C`**, denominador: acción sobre `E`). **Ninguna es un escape libre**: `C` está acoplada por `γ` (el entorno reacciona al esfuerzo); `S` está acoplada por **`μ'/λ'`** (la cultura/norma `μ'` moldea la subjetividad y se instala como priors; **memética**, Dawkins 1976; ⇄ la subjetividad moldea la percepción). Por eso son las **dos libertades**: acción ↔ libertad-de-meta `1−γ`; percepción ↔ libertad-de-continuación `|λ|` (¿cambiarse sin disolverse en la cultura?). Timescale/LLM: acción = **tokens/contexto** (rápido); percepción = **parámetros/pesos** (lento, el aprendizaje que la cultura imprime). Cambiar el mundo vs cambiarse; Lewin: `E` vs `P`.
+- **relación entre niveles** — `(V·N)/C` da la conducta *en un instante*; `1 − γ` mide si el *juego* de conductas contrae (libre) o amplifica (cautivo).
 
 ## 1. Conducta instantánea = campo de Lewin `[L]`
 
@@ -42,75 +46,93 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
 - **misma forma para E** — el entorno tiene sus propios `V, N, C` ⇒ su conducta `b_E` (con atractor `e*`).
 - **entorno ≈ inconsciente** — lectura: `P` = agente consciente (necesidad que consulta); `E` = campo/inconsciente que también quiere y responde.
 - **B = f(P, E) sobre dos matrices** — `P` y `E` como matrices; la conducta es una función de ambas.
-- **autodestilación** — cada modelo con teacher EMA. · **λ** = **identidad** de `P` (continuidad de sí; peso de la autodestilación) · **μ** = **norma** de `E` (cultura / inconsciente).
+- **autodestilación** — cada modelo con teacher EMA. · **λ'** = **identidad** de `P` (rigidez de la autodestilación; en el límite ideal `E p = λ p`, `λ' = λ`) · **μ'** = **norma** de `E` (su dual).
 
 ## 3. Persecución = maximización de transiciones `[P]`
 
 - **transiciones** — las conductas alcanzables de `P` en `E`; el modelo de persecución las define y `P` las **maximiza**.
 - **entorno adversario** — `E` maximiza **las propias**; la "meta móvil" es `E` persiguiendo su óptimo. El fin último no es una meta sino **seguir jugando** (§5).
 - **combustible = costo de aprendizaje** — `F`: moverse y sondear cuesta; aprender el régimen tiene precio (control dual).
-- **brecha** `ṡ = u − v` · **tasa de cierre** `r = v − u` · **acoplamiento** `β = du/dv` · **margen** `1 − β = dr/dv` · **alcanzabilidad**: ∃ `v` con `v > u(v)`.
+- **brecha** `ṡ = u − v` · **tasa de cierre** `r = v − u` · **acoplamiento** `γ = du/dv` · **margen** `1 − γ = dr/dv` · **alcanzabilidad**: ∃ `v` con `v > u(v)`.
 
-## 4. Tricotomía (signo de 1 − β) `[P]`
+## 4. Tricotomía (signo de 1 − γ) `[P]`
 
-- **Zenón** — `β < 1` — acelerar cierra más rápido — alcanzable (asintótico pero finito).
-- **cinta** — `β = 1` — acelerar no cambia nada — filo de cuchillo.
-- **Reina Roja** — `β > 1` — acelerar cierra menos o abre — empujar es contraproducente.
+- **Zenón** — `γ < 1` — acelerar cierra más rápido — alcanzable (asintótico pero finito).
+- **cinta** — `γ = 1` — acelerar no cambia nada — filo de cuchillo.
+- **Reina Roja** — `γ > 1` — acelerar cierra menos o abre — empujar es contraproducente.
 
 ## 5. Dinámica: transformaciones, secuencia y juego
 
 - **estados = matrices, transiciones = transformaciones** — modelamos `P`, `E` y sus cambios como **operadores**.
 - **conducta = vector de transformación** — `b` es el *output* del agente por paso, como el de un LLM; se aplica al estado, no es una etiqueta.
 - **vida = secuencia autoregresiva** — `p_{t+1} = p_t + η·b_t`; va del token de inicio `<s>` (**nacimiento**) al de fin `</s>` (**muerte**).
+- **en la práctica** — *life2vec* (Savcisens+ 2024) hace justo esto: vidas como secuencias de eventos-token, prediciendo desenlaces hasta la mortalidad. Embeddings: *word2vec*; implementación mínima: *nanoGPT*. Ver `sources/bibliografia.md` §9.
 - **objetivo = seguir jugando** — `P` y `E` no juegan para *ganar* (alcanzar `</s>`) sino para **continuar** (diferir `</s>`): juego **infinito** vs **finito** (Carse 1986).
-- **sin acoplamiento** — `β = 0` (el entorno no responde): `P` se autorregula sola; libertad máxima (`1 − β = 1`).
-- **con acoplamiento** — `β ≠ 0`: hay **feedback** entre `P` y `E`; el régimen lo da el **espectro** del mapa acoplado (autovalores del Jacobiano en el punto fijo; radio espectral `ρ`), generalización del margen escalar `1 − β`. Ojo: `λ` (identidad) y `μ` (norma) **no** son autovalores:
-  - **contractivo** (radio espectral < 1) — `b_t → 0`: **equilibrio dinámico** (punto fijo; teoría de juegos; cuasi-equilibrio de Lewin).
-  - **expansivo** (radio espectral > 1) — feedback que se **potencia** (positiva o negativamente): fuga / escalada (Reina Roja).
-- **autovectores** — modos invariantes del juego: las direcciones que ni `P` ni `E` cancelan.
+- **en cálculo lambda** — seguir jugando = término **sin forma normal** (Ω = `(λx.xx)(λx.xx)`, se reduce a sí mismo); morir = llegar a **forma normal**; identidad `λ'` = **punto fijo** (combinador Y). Ver `calculo-lambda.md`.
+- **sin acoplamiento** — `γ = 0` (el entorno no responde): `P` se autorregula sola; libertad-de-meta máxima (`1 − γ = 1`).
+- **caso ideal: la persona como autovector del entorno** — `E p = λ p` (`A v = λ v`, con `A = E`, `v = P`): `E` la devuelve **en su misma dirección**, escalada por `λ`. Es un **límite ilustrativo y raro**: casi ningún `p` es autovector.
+- **`λ = λ'`** (sólo en ese límite) — el **autovalor `λ`** coincide con la **identidad `λ'`** (la rigidez de la autodestilación): *la identidad de la persona es la identidad del entorno* ("sos un modo de tu mundo"). El dual: `μ = μ'` (la **norma**).
+- **regímenes por el módulo de `λ`** (nombres-límite; `ρ` = radio espectral = máx del módulo):
+  - módulo `< 1` — `E` **absorbe** a `P`: se disuelve → **socialización**, un `</s>` por absorción.
+  - módulo `= 1` — **identidad preservada**: `P` persiste como ella misma → **equilibrio dinámico** sostenido = **filo del caos** (§8), juego infinito, la libertad-continuación más rica.
+  - módulo `> 1` — `E` **amplifica** a `P`: crece y reforma el campo → **liderazgo** (si se descontrola, escalada / Reina Roja → `</s>` por explosión).
+  - **extremos (muerte a ambos lados del filo)**: `|λ|=0` — `E p = 0`, `P` en el **núcleo** de `E`: aniquilación total en un paso, `</s>` por absorción (`Λ=−∞`, Clase 1); `|λ|→∞` — explosión, `</s>` (`Λ=+∞`, Clase 3). Sólo `|λ|=1` es vida. ⚠ **no simétrico con `γ=0`**: `γ=0` = libertad-de-meta **máxima** (entorno inerte), `|λ|=0` = continuación **nula** (aniquilación) — `γ` mide resistencia (0=libre), `|λ|` preservación (1=neutro). Ver `cuatro-casos-libertad-0-1.md`.
+- **caso general (lo usual)** — `E p ≠ λ p`: `E` **rota/transforma** a `P`; la identidad no está dada, se **defiende** con la destilación (**`λ'`** = esfuerzo por permanecer; ya no hay un autovalor `λ` único). Sin autovectores usables → valores singulares (SVD), Jacobiano local, Lyapunov. Ver `caso-autovector-y-general.md`.
 
 ## 6. Libertad (la juntura — núcleo del paper)
 
-- **definición** — `𝓛 = 1 − β = dr/dv` — progreso neto por unidad de esfuerzo; **libre** ⟺ `β < 1`; grado = `|1 − β|`.
-- **versión operador** — libre = el juego **contrae** en las direcciones de `P`; el escalar `1 − β` ↦ **gap espectral**.
-- **no-introspección** — a `v` constante se mide `u(v)` pero no `β`: Zenón y Reina Roja son indistinguibles.
-- **test** — `β̂ = 1 + Δṡ/Δv` (excitación persistente: hay que *variar* `v`); con ruido, SPRT de Wald sobre `H₀: β ≥ 1`.
-- **barrera dinámica** — `β > 1` no está en el espacio vital, está en el **acoplamiento**.
-- **vida** — libre = poder **seguir jugando** (`β < 1` deja continuar); cautivo = el campo empuja tu `</s>` (`β > 1`).
+- **definición** — `𝓛 = 1 − γ = dr/dv` — progreso neto por unidad de esfuerzo; **libre** ⟺ `γ < 1`; grado = `|1 − γ|`.
+- **versión operador** — `1 − γ` es la libertad-de-meta (escalar); la libertad-continuación (seguir siendo uno mismo) es el módulo de `λ` `= 1` en el límite ideal (`E p = λ p`, §5), y en general cuánto la destilación defiende la propia dirección.
+- **no-introspección** — a `v` constante se mide `u(v)` pero no `γ`: Zenón y Reina Roja son indistinguibles.
+- **test** — `γ̂ = 1 + Δṡ/Δv` (excitación persistente: hay que *variar* `v`); con ruido, SPRT de Wald sobre `H₀: γ ≥ 1`.
+- **barrera dinámica** — `γ > 1` no está en el espacio vital, está en el **acoplamiento**.
+- **vida** — libre = poder **seguir jugando** (`γ < 1` deja continuar); cautivo = el campo empuja tu `</s>` (`γ > 1`).
 
 ## 7. Cuatro desenlaces (opciones de libertad)
 
-- **el individuo crece en el entorno** — `λ ≫ μ`: liderazgo / cambio social (`P` expande sus transiciones).
-- **el entorno reduce la libertad del individuo** — `μ ≫ λ`: socialización / captura (`β` alto).
+- **el individuo crece en el entorno** — `λ' ≫ μ'`: liderazgo / cambio social (`P` expande sus transiciones).
+- **el entorno reduce la libertad del individuo** — `μ' ≫ λ'`: socialización / captura (`γ` alto).
 - **equilibrio dinámico** — contracción balanceada; ambos coexisten en un punto fijo.
 - **autovectores** — modos estacionarios: coexistencia estructurada (cada uno conserva sus direcciones propias).
 
 ## 8. Ejemplo concreto: autómatas celulares (Life, Wolfram)
 
-- **el mapeo** — el **tablero** = entorno `E`; un **subset de celdas** (un patrón) = persona `P`; las **reglas** de actualización = la interacción / acoplamiento `β`.
+- **el mapeo** — el **tablero** = entorno `E`; un **subset de celdas** (un patrón) = persona `P`; las **reglas** de actualización = la interacción / acoplamiento `γ`.
 - **Conway, Game of Life** — reglas locales de nacimiento / supervivencia / muerte por vecindario; todo emerge de ellas:
   - **glider / nave** = **locomoción**: un patrón que se traslada por el tablero (`p_{t+1} = p_t + η·b_t`).
   - **still life** (bloque, colmena) = `b → 0`: punto fijo / equilibrio dinámico.
   - **oscilador** (blinker, pulsar) = **autovector**: modo periódico invariante.
   - **cañón de gliders / puffer** = **seguir jugando** (juego infinito): genera estructura sin fin, difiere `</s>`.
   - **semilla** = `<s>` (nacimiento) · **patrón que se extingue** = `</s>` (muerte) · **eater / muro** = **barrera**.
-- **Wolfram, A New Kind of Science** — las **cuatro clases** de comportamiento ≈ nuestros regímenes:
-  - **Clase 1** (homogéneo, se apaga) = colapso a un `</s>` trivial.
-  - **Clase 2** (fijo / periódico) = `b → 0` / autovectores (contractivo, `ρ < 1`).
-  - **Clase 3** (caótico, regla 30) = expansivo (`ρ > 1`), fuga.
-  - **Clase 4** (estructuras complejas que interactúan, regla 110 Turing-completa) = el **filo del caos**: el régimen del **juego infinito**, donde la libertad es más rica.
+- **Wolfram, A New Kind of Science** — las **cuatro clases** de comportamiento **se alinean con** nuestros regímenes (analogía heurística, no equivalencia; el AC es **no lineal** ⇒ el objeto es el **exponente de Lyapunov `Λ`**, *no* el radio espectral `ρ`, que se reserva para el operador lineal de §5):
+  - **Clase 1** (homogéneo, se apaga) = colapso a un `</s>` trivial (`Λ < 0`).
+  - **Clase 2** (fijo / periódico) = `b → 0` (punto fijo) u osciladores (`|λ| = 1`); orden, `Λ ≤ 0`.
+  - **Clase 3** (caótico, regla 30) = expansivo (`Λ > 0`), fuga.
+  - **Clase 4** (estructuras complejas que interactúan, regla 110 Turing-completa) = **cerca del filo del caos** (`Λ ≈ 0`): régimen del **juego infinito**. ⚠ `|λ| = 1` es **necesaria y no suficiente** (los osciladores de Clase 2 también la cumplen); el vínculo Clase 4 ↔ borde del caos ↔ cómputo es **hipótesis** (Langton 1990), objetada por Mitchell–Hraber–Crutchfield 1993; la universalidad de la regla 110 (Cook 2004) es un hecho computacional aparte.
 - **irreducibilidad computacional** — no hay atajo: para saber el régimen hay que **correr** la dinámica = nuestra **no-introspección** (perturbar y mirar) y el **costo de saber**.
-- **fuentes** — Conway/Gardner 1970; Wolfram 1984 (cuatro clases), 2002; Cook 2004 (regla 110 universal).
+- **lectura t-SNE** — el tablero 2-D como **inmersión de vecindad** (van der Maaten–Hinton 2008) del espacio de embeddings de alta dim (§1–§2): regla local (Moore) ≈ preservación de vecindades; patrones ≈ clusters. Metáfora de visualización (localidad), no mecanismo.
+- **fuentes** — Conway/Gardner 1970; Wolfram 1984 (cuatro clases, Lyapunov), 2002; Cook 2004 (regla 110 universal); Langton 1990 y Mitchell–Hraber–Crutchfield 1993 (borde del caos); van der Maaten–Hinton 2008 (t-SNE). Ver `sources/bibliografia.md`.
 
 ## 9. Trasfondo estático (previo al destino móvil) `[P]`
 
 - **consumo en U** — `g(v) ≈ c/v + a + k·v²` (`k` = coef. aerodinámico, no la conducta `b`). · **sweet spot** — `v* = (c/2k)^{1/3}` (máxima economía; nunca `v < v*`).
 - **incógnita** — con `D` (o `u`) desconocida no hay óptimo calculable: minimax / chance-constrained / adaptativo.
 
-## 10. Procedencia de la forma `[L]`
+## 10. Herramientas: complejidad y redes (propiedades de `p` y `E`)
+
+- **psicología = propiedades del vector `p`** — habilidad intrínseca (factor `Q`, Sinatra 2016), posición en el embedding, etc.
+- **socio-cultura = propiedades de la matriz/red `E`** — mundo pequeño (Watts–Strogatz), libre de escala y *preferential attachment* (Barabási–Albert), comunidades.
+- **mérito vs posición** — recompensa por la habilidad (vector `p`) vs por el lugar en la red (**topocracia**, Borondo–Hidalgo 2014): la misma tensión `p` ↔ `E`.
+- **complejidad combinatoria** — la complejidad no está en la **cantidad** de elementos sino en **cómo se combinan**. Aplica a `N`, `V`, `S=V·N` (ya es combinación) y `C`; su producto es el espacio de **conductas posibles** `b = Σ wᵢ Vᵢ`. Instancia externa sobre `C`: la **complejidad económica** (Hidalgo–Hausmann 2009) —la riqueza = cómo se combinan las capacidades (building blocks) en productos—. Mismo principio: **Wolfram/Conway** —reglas simples que se combinan → comportamientos complejos (§8)—. El término del proyecto es **combinatoria** (no "económica", que es solo la instancia sobre `C`). Ruta de percepción usa la combinatoria de `S` (modos de valorar/necesitar; en un LLM, los **parámetros**); ruta de acción, la de `C` (capacidades; los **tokens**). Más combinatoria = más modos de recombinar = más libertad en esa ruta (§0).
+- **información / entropía (Shannon)** — la capa `𝓕` es teoría de la información: los pesos `w` son una distribución; su **entropía** `H(w)=−Σ wᵢ ln wᵢ` (Shannon 1948) mide conducta **enfocada** (H baja) vs **difusa** (H alta), regulada por `√d`. Energía libre `𝓕 = ⟨E⟩ − √d·H` (Jaynes 1957; maxent). Minimizar el error = minimizar la **sorpresa** `−ln p(y)` (autoinformación); aprender (ruta percepción) = minimizar `D_KL` (compresión, MDL). ⚠ **entropía ≠ complejidad**: entropía máxima = ruido (Clase 3), nula = orden congelado (Clase 1); la complejidad combinatoria / borde del caos (Clase 4) está en entropía **intermedia** (información mutua máxima). Vínculo con `Λ`: la tasa de entropía (Kolmogorov–Sinai) **≤** Σ de los `Λ` positivos (desigualdad de **Ruelle 1978**; **=** para medidas suaves/SRB, fórmula de **Pesin 1977**) — la entropía de §8 y el `Λ` son, salvo esa desigualdad, el mismo eje.
+- **percolación: el elemento crítico** — al combinar, un **solo** elemento nuevo (un meme, un token, una capacidad) puede cruzar un **umbral** y reorganizar todo de golpe (**percolación**, Broadbent–Hammersley 1957; **modelos de umbral**, Granovetter 1978): **insight** del lado de `S`, **tipping point** del lado de `C`. Es la misma criticidad del **borde del caos** (§8) y del umbral a tres escalas (`γ=1`/`|λ|=1`/`Λ=0`): la complejidad combinatoria tiene un punto crítico donde emerge un régimen nuevo.
+- **`C` acelera** — *jolting* (Orban 2025): las capacidades (`C`) crecen de forma **super-exponencial** (tercera derivada positiva).
+- Referencias: `sources/bibliografia.md` §10–§11.
+
+## 11. Procedencia de la forma `[L]`
 
 - valencia = `QKᵀ`, pesos = softmax, conducta = agregación por `V`, locomoción = residual (atención, Vaswani 2017).
-- juego `λ, μ` = dos redes adversariales que se autodestilan (teachers EMA).
+- juego `λ', μ'` = dos redes adversariales que se autodestilan (teachers EMA).
 
 ---
 
@@ -127,25 +149,28 @@ fuera del proyecto.
 | `R` | número de regiones del entorno | se reserva `s` para la brecha; la fuente `[L]` usa `s` para este conteo |
 | `n, m, d` | dims: estado, región, salida de conducta | `n` (dim) ≠ `N` (necesidad) |
 | `N` | necesidad (lo que `P` busca) | se realiza como query `Q = W_q p` · `N ≡ Q` en Vaswani 2017 |
-| `C` | condiciones (gatean la relevancia) | se realizan como keys `K = W_k eᵢ` · normalizador aparte `Z` |
+| `C` | condiciones (gatean la relevancia) | se realizan como keys `K = W_k eᵢ`; la "división por `C`" es la partición `Z = Z(C)` (la **misma** `C` contraída a escalar), no un normalizador aparte |
 | `V` | valores (lo que vale cada región) | se realiza como `W_v eᵢ` · `V` (valores) ≠ `v` (esfuerzo) |
 | `S` | subjetividad `= V·N` | `libertad₀ = S/C` · ⚠ `S` (subjetividad) ≠ `s` (brecha) |
 | `α` | valencia (afinidad `QKᵀ`) | ≡ *valence* de Lewin · en estadística `α` = error tipo I |
-| `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/√d)` | `Z` es la "división por condiciones" |
+| `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/√d)` | `Z` es la "división por condiciones"; **función de partición** (`softmax`=Gibbs) |
+| `𝓕` | energía libre `= −ln Z` | física estadística / Friston 2010 · ⚠ ≠ `F` (combustible) ni `Φ` (potencial) |
 | `b` | conducta = **vector de transformación** (output tipo LLM) | `b = 0` = punto fijo · ≠ `k` (aerodinámico) |
 | `<s>` / `</s>` | nacimiento / muerte (tokens de inicio / fin) | vida = secuencia entre ambos; objetivo = diferir `</s>` |
 | `η` | paso de locomoción | |
 | `p*` / `e*` | estado-meta de `P` / atractor de `E` | antes `g(p)` y `c(E)`; se separan de `g(v)` (consumo) |
-| `λ` / `μ` | **identidad** de `P` / **norma** de `E` | pesos de autodestilación; **no** son autovalores (→ `ρ`, `spec(J)`) |
+| `λ'` / `μ'` | **identidad** de `P` / **norma** de `E` (conceptos) | rigidez de la autodestilación; *punto fijo / α-equivalencia* (`calculo-lambda.md`) |
+| `λ` / `μ` | **autovalor** de `E p = λ p` y su dual (**caso ideal, raro**) | módulo: <1 absorbe · =1 preserva (filo) · >1 amplifica; ideal → `λ = λ'`; genérico `E p ≠ λ p` → SVD/Jacobiano/Lyapunov |
 | `τ` | tasa EMA del teacher (autodestilación) | |
 | `s` | brecha (distancia a la meta) | |
 | `u` / `v` | esfuerzo de la meta / propio | `ṡ = u − v` |
 | `r` | tasa de cierre `v − u` | ≠ `R` (regiones), ≠ autonomía `A(v)` |
-| `β` | acoplamiento `du/dv` | **≠ la `β` de Richardson (fatiga) ni la de Wald (error tipo II)** |
-| `𝓛` | libertad `1 − β` | script; ≠ `L_P, L_E` (pérdidas de `[L]`) |
-| `ρ`, `spec(J)` | radio espectral / espectro del mapa acoplado | generaliza `1 − β` al nivel operador |
+| `γ` | acoplamiento `du/dv` (**renombrado desde `β`**) | **≠ la `β` de Richardson (fatiga) ni la de Wald (error tipo II)**; `β` queda libre para β-reducción |
+| `𝓛` | libertad `1 − γ` | script; ≠ `L_P, L_E` (pérdidas de `[L]`) |
+| `ρ`, `spec(J)` | radio espectral (máx del módulo de `λ`) / espectro — **nivel operador lineal** (§5) | módulo de `λ` = 1 → identidad preservada (equilibrio dinámico) |
+| `Λ` | exponente de Lyapunov máximo — **régimen no lineal** (autómatas celulares, §8) | signo de `Λ` ↔ clases de Wolfram; `Λ ≈ 0` = filo del caos (no confundir con `ρ`) |
 | `F` / `Φ` | combustible = costo de aprendizaje / energía-potencial compartida | eran ambos `F` en `[L]`/`[P]`; se separan |
-| estático: `D, T, g(v), A(v), c, a, k` | distancia, tiempo, consumo, autonomía, coef. ralentí / offset / aerodinámico | autonomía `A(v)` antes `R(v)` |
+| estático: `D, T, g(v), A(v), c, a, k` | distancia, tiempo, consumo, autonomía, coef. ralentí / offset / aerodinámico | autonomía `A(v)` antes `R(v)`; nuestro `k` (aerodinámico) ≠ la `k` de Richardson (coef. de reacción ≡ nuestra `γ`) |
 
 ---
 
