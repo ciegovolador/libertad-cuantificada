@@ -30,8 +30,11 @@ NUCLEO §5 ("sin acoplamiento… P se autorregula sola").
   degenera en el problema de un cuerpo persiguiendo una meta fija (el trasfondo estático de §5).
   El acoplamiento es lo que hace del entorno un jugador; sin él, vuelve a ser decorado.
 - **Es el punto neutro, no el tope.** El marco admite `γ < 0`: un entorno que **se corre a tu
-  favor** cuando empujás (te ayuda), con `1−γ > 1` — súper-libertad, cooperación. Así que γ=0 es
-  la frontera entre "el entorno ayuda" (γ<0) y "el entorno resiste" (0<γ<1), no el máximo absoluto.
+  favor** cuando empujás (te ayuda), con `1−γ > 1`. Así que γ=0 es la frontera entre "el entorno
+  ayuda" (γ<0) y "el entorno resiste" (0<γ<1), no el máximo absoluto. ⚠ **"Más ayuda" no es un
+  régimen dinámicamente mejor** (`tabla-periodica-extensiva.md` §5): en el caso bilateral la ayuda
+  **oscila** (`λ = ±i·√|γ|`), el mínimo de `|λ|` está exactamente en `γ=0`, y con `γ < −1` el
+  sistema **sobre-corrige y escapa** — muerte, igual que `γ > 1`.
 - En las dos rutas: γ=0 = la **ruta de acción** (cambiar `C`) tiene ganancia perfecta — actuar
   sobre el mundo siempre funciona, sin rebote.
 
@@ -45,8 +48,9 @@ la SVD: una dirección que el entorno colapsa entera.)
 
 Y acá el punto lindo: **la muerte está en los dos lados del filo**. `|λ|=0` (implosión, te
 disolvés) y `|λ|→∞` (explosión, escalás sin freno) son **ambos** `</s>`; sólo `|λ|=1` es vida.
-En la escala de Lyapunov: `|λ|=0 ⇒ Λ=−∞` (orden congelado, Clase 1) y `|λ|=∞ ⇒ Λ=+∞` (caos,
-Clase 3), con el filo en `Λ=0`. El cuchillo tiene dos caídas.
+En la escala de Lyapunov: `|λ|=0 ⇒ Λ=−∞` (aniquilación; Clase 1: se apaga) y `|λ|=∞ ⇒ Λ=+∞`
+(**escape**; ⚠ no es la Clase 3 — el caos de Clase 3 es **acotado**, y el escape exige estado no
+acotado), con el filo en `Λ=0`. El cuchillo tiene dos caídas.
 
 ## Por qué NO son simétricos (el insight)
 
@@ -69,6 +73,6 @@ borra de un golpe" (continuación nula, un `</s>` por absorción total).
 
 ---
 
-Relacionado: `NUCLEO.md` §5 (γ=0; regímenes por |λ|), paper §6 (las dos libertades + tabla de
+Relacionado: `NUCLEO.md` §5 (γ=0; regímenes por |λ|), paper §4 (las dos libertades + tabla de
 los cuatro casos), `caso-autovector-y-general.md` (kernel/SVD/valores singulares nulos),
 `cuadro-comparativo-teorias.md` §5 (el mismo umbral a tres escalas).

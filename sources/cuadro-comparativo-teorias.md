@@ -61,7 +61,8 @@ Los puentes se marcan **[ID]** (identidad matemática), **[AN]** (analogía evoc
 se mantiene a sí mismo** dentro de un campo que responde. **La gran diferencia es de escala de
 descripción, no de fondo** (ver §5): la misma frontera crítica aparece como `γ=1`, `|λ|=1` y
 `Λ=0`. La fidelidad del mapeo sí varía: **exacta** en el caso lineal (Richardson/Kaldor),
-**heurística** en las proyecciones de alta dimensión (t-SNE, Apéndice B).
+**heurística** en la alineación 4-clases ↔ `Λ` (paper §6 y Ap. B; la lectura t-SNE fue
+**retirada** del paper el 2026-07-04).
 
 ---
 
@@ -72,12 +73,13 @@ descripción, no de fondo** (ver §5): la misma frontera crítica aparece como `
 | **`Z` = función de partición; `−ln Z` = energía libre** | §2 (Nota de procedencia) + Apéndice A | fortalece la identidad de atención de **H3** | **[ID]** |
 | **Atención = regresión kernel (Nadaraya–Watson)** | §2 (Nota) | anclaje estadístico de **H3** | **[ID]** |
 | **Procesamiento predictivo** | §2 (caso base) | **la atención como un ciclo predictivo**: `N`=prior, `b`=posterior; inferencia activa conecta con el entorno-jugador (§3) y `γ` | **[AN]** promovido |
-| **SVD / Jacobiano / Lyapunov** | §6 + Apéndice B (ya presente) | el puente entre escalas; régimen del mapa (no lineal, no normal) | **[ID]** (herramienta) |
+| **SVD / Jacobiano / Lyapunov** | §4 + Apéndice B (ya presente) | el puente entre escalas; régimen del mapa (no lineal, no normal) | **[ID]** (herramienta) |
 | **Autopoiesis** | solo `sources/` | no formalizada matemáticamente → **referencia**, como Freud/Helmholtz | **[ref]** |
 | **Freud / Helmholtz / Kalman** | solo `sources/` | genealogía histórica; no al manuscrito formal | **[ref]** |
-| **Reina Roja / Richardson / Kaldor** | §5–§6 (ya presentes) | el puente riguroso `γ↔λ` en el caso lineal | **[ID]** parcial |
+| **Reina Roja / Richardson / Kaldor** | §3–§4 (ya presentes) | el puente riguroso `γ↔λ` en el caso lineal | **[ID]** parcial |
 
-*(Holografía AdS/CFT: **abandonada**. La lectura t-SNE del Apéndice B se sostiene sola.)*
+*(Holografía AdS/CFT: **abandonada**. La lectura t-SNE: **retirada** del paper el 2026-07-04;
+queda sólo como trasfondo en `bibliografia.md` §9.)*
 
 ---
 
@@ -94,7 +96,7 @@ Tres lecturas la acompañan, en orden de rigor:
 3. **Procesamiento predictivo → [AN], como CASO BASE.** La atención de §2 es **un ciclo
    predictivo**: `N` es el prior/predicción, la afinidad `⟨N,C⟩` la verosimilitud, el softmax
    la ponderación por precisión, y `b` el percepto (posterior). La **inferencia activa** —actuar
-   para que el mundo coincida con la predicción— es el entorno-jugador de §3 y el acoplamiento
+   para que el mundo coincida con la predicción— es el entorno-jugador (paper §2) y el acoplamiento
    `γ`. Es la interpretación del nivel instantáneo; el nivel dinámico la extiende.
 
    **Las dos rutas de la inferencia activa = los dos términos de `S/C` = las dos libertades.**
@@ -114,7 +116,7 @@ Tres lecturas la acompañan, en orden de rigor:
    pero con **acoplamiento en cada término**: la cultura ya está dentro de `S`. Esto **es** la
    base de **H1** (las dos libertades): `1−γ` (meta, ruta de acción) y `|λ|` (continuación/
    identidad, ruta de percepción). El "escape a lo interno" (cambiar `S`) no es gratis: exige
-   defender la identidad `λ'` contra la norma `μ'` —la auto-destilación de §3—.
+   defender la identidad `λ'` contra la norma `μ'` —la auto-destilación (paper §2)—.
 
 **Homónimo a resolver** (si entra energía libre): el proyecto ya usa `F`=combustible (costo de
 aprendizaje) y `Φ`=energía-potencial. La energía libre variacional necesita símbolo propio:
@@ -132,9 +134,9 @@ de la anterior:
 
 | Escala | Objeto | Umbral crítico | Dónde |
 |---|---|---|---|
-| **Escalar** | `γ = du/dv` (una derivada: pendiente de reacción) | `γ = 1` (⇔ `dr/dv = 0`) | persecución 1-D (§5) |
-| **Vectorial / operador** | `|λ|` (autovalor de `E`), `ρ` (radio espectral) | `|λ| = 1` | entorno como matriz lineal (§6) |
-| **No lineal** | `Λ` (exponente de Lyapunov del flujo) | `Λ = 0` | atención (softmax), autómatas (§7) |
+| **Escalar** | `γ = du/dv` (una derivada: pendiente de reacción) | `γ = 1` (⇔ `dr/dv = 0`) | persecución 1-D (paper §3) |
+| **Vectorial / operador** | `|λ|` (autovalor de `E`), `ρ` (radio espectral) | `|λ| = 1` | entorno como matriz lineal (paper §4) |
+| **No lineal** | `Λ` (exponente de Lyapunov del flujo) | `Λ = 0` | atención (softmax), autómatas (paper §6) |
 
 **El puente entre escalas es el propio `SVD/Jacobiano/Lyapunov`:** se **linealiza** el flujo no
 lineal (Jacobiano) → se leen los **estiramientos por paso** (SVD, valores singulares) → se
@@ -154,7 +156,8 @@ definido para autómatas no lineales—. No es conflación: es usar el objeto pr
   como teoría de la mente.
 - **Autopoiesis, Freud, Helmholtz:** conceptos **no formalizados** en el proyecto → quedan como
   **referencias** en `sources/`, no en el manuscrito.
-- **t-SNE (Apéndice B):** proyección **con pérdida**, metáfora de visualización, no mecanismo.
+- **t-SNE:** **retirada** del paper (2026-07-04); era proyección **con pérdida**, metáfora de
+  visualización, no mecanismo. Queda como trasfondo (`bibliografia.md` §9).
 - **Entropía ≠ complejidad:** la entropía de Shannon `H` mide desorden/incertidumbre; la
   complejidad combinatoria (borde del caos, Clase 4) está en entropía **intermedia**, no máxima.
   "Más entropía" no es "más libre" (máx `H` = ruido = Clase 3). Lo que mide la riqueza es la

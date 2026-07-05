@@ -137,8 +137,8 @@ El acoplamiento escalar `γ = du/dv` (persecución) es la reacción de `E` al es
 En el **límite ideal**, la persona es un autovector del entorno, `E p = λ p`, con `λ = λ'`
 (la **identidad**; cuánto `E` la preserva en su dirección — el autovalor `λ` coincide con la
 `λ'` de la auto-destilación en el punto fijo). Ahí los regímenes van por el módulo de `λ` (`ρ` = máx del
-módulo): `< 1` absorbe (socialización), `= 1` preserva (filo del caos, juego infinito), `> 1`
-amplifica (liderazgo).
+módulo): `< 1` absorbe (socialización), `= 1` preserva (filo, juego infinito; la lectura
+"filo del caos" es heurística — `NUCLEO.md` §8), `> 1` amplifica (liderazgo).
 
 Pero ese límite es **raro**: casi ningún `p` es autovector (ver `caso-autovector-y-general.md`).
 Acá está la razón de la implementación: la **doble atención** (§2–§3) representa la acción de

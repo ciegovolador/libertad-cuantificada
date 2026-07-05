@@ -20,7 +20,7 @@ legítimo: en el nivel de *elegir la regla*, no hay escape gratis (§0, mismas d
 
 Letra chica que la propia fuente ya tenía bien: el promedio corre sobre todas las funciones
 (casi todas ruido); los entornos reales tienen estructura; superioridad = explotar la
-estructura del `E` concreto. Coherente con el paper §9: la libertad es local y relativa.
+estructura del `E` concreto. Coherente con el paper §7: la libertad es local y relativa.
 
 ## 2. 2005: en coevolución con self-play SÍ hay almuerzos gratis
 

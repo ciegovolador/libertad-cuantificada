@@ -39,7 +39,7 @@ nacimiento / supervivencia / muerte (B3/S23). Cada concepto del núcleo tiene su
 
 - **glider / nave** = **locomoción**: `p_{t+1} = p_t + η·b_t` con `b` = traslación (un glider avanza (1,1) cada 4 pasos).
 - **still life** (bloque, colmena) = **`b → 0`**: punto fijo, equilibrio dinámico.
-- **oscilador** (blinker, pulsar) = **autovector**: órbita periódica; el patrón es un modo propio del mapa a `k` pasos.
+- **oscilador** (blinker, pulsar) = **órbita periódica**: punto fijo de `Φᵏ` (la imagen "modo propio / autovector" es del nivel lineal; el AC es no lineal).
 - **cañón / puffer** = **seguir jugando** (juego infinito): actividad no acotada, difiere `</s>`.
 - **semilla inicial** = `<s>` (**nacimiento**) · **extinción del patrón** = `</s>` (**muerte**).
 - **eater / muro / still life bloqueante** = **barrera**.
@@ -57,7 +57,7 @@ lineal de `NUCLEO.md` §5, no para el autómata—:
 |---|---|---|
 | 1 | se apaga a un estado homogéneo | colapso a un `</s>` trivial (`Λ<0`) |
 | 2 | fijo o periódico | orden `Λ≤0` (`b→0` punto fijo, u osciladores `\|λ\|=1`) |
-| 3 | caótico (regla 30) | expansivo `Λ>0` (fuga) |
+| 3 | caótico (regla 30) | **caos acotado** `Λ>0` (⚠ sin escape: el alfabeto acotado impide crecer en magnitud) |
 | 4 | estructuras complejas que interactúan (regla 110, Turing-completa; Cook, 2004) | **cerca del filo del caos** `Λ≈0`: juego infinito |
 
 ⚠ `|λ|=1` es **necesaria y no suficiente** para la Clase 4: los osciladores de la Clase 2
@@ -70,7 +70,7 @@ es un **parámetro de control de la regla**. Langton (1990) define uno —la fra
 transiciones de la tabla de reglas que van a un estado no-quiescente— que, al crecer,
 lleva al AC por una **transición de fase** de orden a caos; el máximo de complejidad
 (cómputo, estructuras persistentes) estaría en un valor crítico, el **borde del caos**, que
-se asociaría con la Clase 4 de Wolfram. ⚠ Esto es una **hipótesis** (Langton/Packard),
+se asociaría con la Clase 4 de Wolfram. ⚠ Esto es una **hipótesis** (Langton 1990),
 **objetada** por Mitchell, Hraber y Crutchfield (1993): al evolucionar AC por algoritmo
 genético, las reglas capaces de computar **no** se concentraron en el valor crítico. Tratar
 la correspondencia como analogía, no como hecho establecido.
@@ -93,9 +93,11 @@ En el orden (Clase 1/2) la vida se congela pronto —hay convergencia pero no ju
 continúa. **La libertad-como-continuación no vive en el orden ni en el caos, sino en el
 filo.** Predecir bien no es lo mismo que seguir jugando.
 
-En el lenguaje de autovalores (`NUCLEO.md` §5): el borde es el módulo de `λ = 1` —el
-entorno preserva a la persona como su propio modo (identidad, `E p = λ p`)—; el orden es
-módulo `< 1` (absorción) y el caos, módulo `> 1` (explosión). Ojo: `E p = λ p` es el caso
+En el lenguaje de autovalores (`NUCLEO.md` §5), como **imagen lineal-heurística**: el borde
+es el módulo de `λ = 1` —el entorno preserva a la persona como su propio modo (identidad,
+`E p = λ p`)—; el orden es módulo `< 1` (absorción) y el caos, módulo `> 1` (expansión
+**acotada** en un AC: sin explosión de magnitud; el objeto correcto del AC es `Λ`, §3).
+Ojo: `E p = λ p` es el caso
 **ideal y raro**. En Life, esos autovectores son justo los patrones que **sobreviven**
 (gliders, osciladores, still-lifes); una sopa genérica **no** es autovector y se transforma
 o se disuelve. El caso general y su implementación (doble atención + destilación) están en

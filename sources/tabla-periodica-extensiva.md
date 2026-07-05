@@ -158,15 +158,16 @@ al esfuerzo del otro. Sólo vive en las filas heterogéneas (F2, F4, F6, F8).
 
 Su relación con el destino, por Prop. 3 con `a=1`: los autovalores satisfacen `λ² = γ`,
 de módulo `|λ| = √|γ|`. Para `γ<0` son **imaginarios** (`λ=±i·√|γ|` — escribir `√γ` ahí no
-tiene sentido), pero el **módulo sigue decidiendo** el destino. ⚠ La Prop. 3 supone `a,c ≥ 0` (`paper.md`, Prop. 3): toda la
-zona `γ<0` es una **extensión fuera de esa hipótesis** — el álgebra es elemental, pero se
-marca `~` hasta extender la proposición.
+tiene sentido), pero el **módulo sigue decidiendo** el destino. La Prop. 3 del paper
+(versión 2026-07-05) ya cubre `a,c ∈ ℝ` —autovalores `±√(ac)` si `ac≥0`, `±i·√|ac|` si
+`ac<0`, módulo `√|ac|` siempre—, así que las filas `γ<0` son **⊢** (Corolario 1 del paper,
+`a=1`).
 
 | `γ` | `\|λ\|=√\|γ\|` | destino | marca |
 |---|---|---|---|
-| `γ<−1` | `>1` | oscilación **creciente** → escape (muerte) | ~ |
-| `γ=−1` | `=1` | rotación neutra: oscila sin crecer ni decaer | ~ |
-| `−1<γ<0` | `<1` | oscilación **amortiguada** → contrae | ~ |
+| `γ<−1` | `>1` | oscilación **creciente** → escape (muerte) | ⊢ |
+| `γ=−1` | `=1` | rotación neutra: oscila sin crecer ni decaer | ⊢ |
+| `−1<γ<0` | `<1` | oscilación **amortiguada** → contrae | ⊢ |
 | `0≤γ<1` | `<1` | contrae, monótono (`γ=0`: inerte, `\|λ\|=0`) | ⊢ |
 | `γ=1` | `=1` | filo | ⊢ |
 | `γ>1` | `>1` | expande (muerte) | ⊢ |
@@ -211,9 +212,9 @@ Nada de lo anterior usa la teoría `(V·N)/C`; esta sección es **una lectura** 
 no el mapa:
 
 - **libertad-de-continuación** ↔ el eje de columnas: máxima en la banda central, muerte en
-  los extremos (paper §7).
+  los extremos (paper §4).
 - **libertad-de-meta** `1−γ` ↔ el eje de interacción (§5). El paper la marca **máxima en
-  `γ=0`** y anota "con `γ<0` el campo ayuda" (paper §7); la corrección dinámica de §5
+  `γ=0`** y anota "con `γ<0` el campo ayuda" (paper §4); la corrección dinámica de §5
   acota esa lectura: la ayuda **oscila**, y con `γ<−1` **escapa**. "Más ayuda" no es un
   régimen mejor: el mínimo de `|λ|` está exactamente en `γ=0`.
 - **etapa 4** del marco ↔ F8 (co-aprendizaje); su sombra discreta es F4 (vía evolutiva).

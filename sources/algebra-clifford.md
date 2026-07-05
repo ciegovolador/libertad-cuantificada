@@ -13,9 +13,9 @@ El producto geométrico de dos vectores es `ab = a·b + a∧b` (parte simétrica
 antisimétrica bivector). Proyectando al grado 0: `⟨q k⟩₀ = q·k`. Es decir: el `QKᵀ` de la
 atención estándar es la componente escalar del producto geométrico.
 
-Esto es **cierto y trivial**: re-etiqueta el producto punto. **No** refuerza la Prop. 1 (que
-ya es una identidad exacta conducta = atención); escribir `α = ⟨N C⟩₀` no gana ningún
-teorema. La fuente cruda lo vendía como subsunción profunda; no lo es.
+Esto es **cierto y trivial**: re-etiqueta el producto punto. **No** refuerza la Observación 1
+del paper (la identidad exacta conducta = atención; antes "Prop. 1"); escribir `α = ⟨N C⟩₀`
+no gana ningún teorema. La fuente cruda lo vendía como subsunción profunda; no lo es.
 
 ## 2. La dirección genuina: el conflicto que `α` descarta
 

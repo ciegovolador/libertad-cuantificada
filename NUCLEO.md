@@ -37,7 +37,7 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
 - **B = f(P, E)** — la conducta es función de persona y entorno; solo el presente (contemporaneidad).
 - **necesidad N** — `Q = W_q p` — la persona proyecta lo que busca.
 - **valencia** — `αᵢ = (W_q p)ᵀ (W_k eᵢ)` — necesidad ↔ condición_i; bilineal ⇒ campo subjetivo.
-- **condiciones C** — keys `K = W_k eᵢ`; pesos `wᵢ = softmax(αᵢ/√d)` con normalizador `Z = Σⱼ exp(αⱼ/√d)` (dividir por `Z` = dividir por las condiciones).
+- **condiciones C** — keys `K = W_k eᵢ`; pesos `wᵢ = softmax(αᵢ/T)` con temperatura `T` (`T = √d` en el transformer; `T→0` = AC duro, §8) y normalizador `Z = Σⱼ exp(αⱼ/T)` (dividir por `Z` = dividir por las condiciones).
 - **valores V** — `W_v eᵢ` — lo que cada región vale/contiene.
 - **conducta** — `b = Σ wᵢ (W_v eᵢ)` = `(V·N)/C` realizado; un **vector de transformación** (el *output* del agente, como el de un LLM), no una etiqueta.
 - **locomoción** — `p_{t+1} = p_t + η·b_t` (stream residual).
@@ -76,9 +76,9 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
 - **`λ = λ'`** (sólo en ese límite) — el **autovalor `λ`** coincide con la **identidad `λ'`** (la rigidez de la autodestilación): *la identidad de la persona es la identidad del entorno* ("sos un modo de tu mundo"). El dual: `μ = μ'` (la **norma**).
 - **regímenes por el módulo de `λ`** (nombres-límite; `ρ` = radio espectral = máx del módulo):
   - módulo `< 1` — `E` **absorbe** a `P`: se disuelve → **socialización**, un `</s>` por absorción.
-  - módulo `= 1` — **identidad preservada**: `P` persiste como ella misma → **equilibrio dinámico** sostenido = **filo del caos** (§8), juego infinito, la libertad-continuación más rica.
+  - módulo `= 1` — **identidad preservada**: `P` persiste como ella misma → **equilibrio dinámico** sostenido, juego infinito, la libertad-continuación más rica (la lectura "filo del caos" es **heurística**: `|λ|=1` es necesaria y no suficiente — §8).
   - módulo `> 1` — `E` **amplifica** a `P`: crece y reforma el campo → **liderazgo** (si se descontrola, escalada / Reina Roja → `</s>` por explosión).
-  - **extremos (muerte a ambos lados del filo)**: `|λ|=0` — `E p = 0`, `P` en el **núcleo** de `E`: aniquilación total en un paso, `</s>` por absorción (`Λ=−∞`, Clase 1); `|λ|→∞` — explosión, `</s>` (`Λ=+∞`, Clase 3). Sólo `|λ|=1` es vida. ⚠ **no simétrico con `γ=0`**: `γ=0` = libertad-de-meta **máxima** (entorno inerte), `|λ|=0` = continuación **nula** (aniquilación) — `γ` mide resistencia (0=libre), `|λ|` preservación (1=neutro). Ver `cuatro-casos-libertad-0-1.md`.
+  - **extremos (muerte a ambos lados del filo)**: `|λ|=0` — `E p = 0`, `P` en el **núcleo** de `E`: aniquilación total en un paso, `</s>` por absorción (`Λ=−∞`, Clase 1); `|λ|→∞` — explosión, `</s>` por **escape** (`Λ=+∞`; ⚠ el escape **no** es la Clase 3: exige estado no acotado, y el caos de Clase 3 es **acotado** — ver la tabla periódica). Sólo `|λ|=1` es vida. ⚠ **no simétrico con `γ=0`**: `γ=0` = libertad-de-meta **máxima** (entorno inerte), `|λ|=0` = continuación **nula** (aniquilación) — `γ` mide resistencia (0=libre), `|λ|` preservación (1=neutro). Ver `cuatro-casos-libertad-0-1.md`.
 - **caso general (lo usual)** — `E p ≠ λ p`: `E` **rota/transforma** a `P`; la identidad no está dada, se **defiende** con la destilación (**`λ'`** = esfuerzo por permanecer; ya no hay un autovalor `λ` único). Sin autovectores usables → valores singulares (SVD), Jacobiano local, Lyapunov. Ver `caso-autovector-y-general.md`.
 
 ## 6. Libertad (la juntura — núcleo del paper)
@@ -107,15 +107,16 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
 - **Conway, Game of Life** — reglas locales de nacimiento / supervivencia / muerte por vecindario; todo emerge de ellas:
   - **glider / nave** = **locomoción**: un patrón que se traslada por el tablero (`p_{t+1} = p_t + η·b_t`).
   - **still life** (bloque, colmena) = `b → 0`: punto fijo / equilibrio dinámico.
-  - **oscilador** (blinker, pulsar) = **autovector**: modo periódico invariante.
+  - **oscilador** (blinker, pulsar) = **órbita periódica**: punto fijo de `Φᵏ` (la imagen "autovector, `λᵏ=1`" es del nivel lineal; el AC es no lineal).
   - **cañón de gliders / puffer** = **seguir jugando** (juego infinito): genera estructura sin fin, difiere `</s>`.
   - **semilla** = `<s>` (nacimiento) · **patrón que se extingue** = `</s>` (muerte) · **eater / muro** = **barrera**.
 - **Wolfram, A New Kind of Science** — las **cuatro clases** de comportamiento **se alinean con** nuestros regímenes (analogía heurística, no equivalencia; el AC es **no lineal** ⇒ el objeto es el **exponente de Lyapunov `Λ`**, *no* el radio espectral `ρ`, que se reserva para el operador lineal de §5):
   - **Clase 1** (homogéneo, se apaga) = colapso a un `</s>` trivial (`Λ < 0`).
   - **Clase 2** (fijo / periódico) = `b → 0` (punto fijo) u osciladores (`|λ| = 1`); orden, `Λ ≤ 0`.
-  - **Clase 3** (caótico, regla 30) = expansivo (`Λ > 0`), fuga.
+  - **Clase 3** (caótico, regla 30) = **caos acotado** (`Λ > 0`); ⚠ sin fuga: el alfabeto acotado impide el **escape** (crecer en magnitud), que es otro destino y sólo existe con estado no acotado. `Λ>0` **no** separa caos de escape; los separa la acotación.
   - **Clase 4** (estructuras complejas que interactúan, regla 110 Turing-completa) = **cerca del filo del caos** (`Λ ≈ 0`): régimen del **juego infinito**. ⚠ `|λ| = 1` es **necesaria y no suficiente** (los osciladores de Clase 2 también la cumplen); el vínculo Clase 4 ↔ borde del caos ↔ cómputo es **hipótesis** (Langton 1990), objetada por Mitchell–Hraber–Crutchfield 1993; la universalidad de la regla 110 (Cook 2004) es un hecho computacional aparte.
 - **irreducibilidad computacional** — no hay atajo: para saber el régimen hay que **correr** la dinámica = nuestra **no-introspección** (perturbar y mirar) y el **costo de saber**. **Ancla computacional**: en el nivel universal, la parada es indecidible (Turing 1936) y la pertenencia a las clases de Wolfram también (Culik–Yu 1988) — el eslogan exacto es **"predecir exige correr"** (nunca "verificar exige correr"). ⚠ dos anclas distintas: esta es **indecidibilidad**; la de la Prop. 2 es **identificabilidad** (a `v` constante no se lee la pendiente) — misma moraleja, teoremas independientes. Pregunta abierta (trabajo futuro): dónde cae el marco entero como sistema formal (Gödel 1931; `godel-lagrange-wittegtein.md` §3).
+- **tabla periódica de casos** — el mapa **teoría-independiente** del proyecto: estructura de la regla (discreta/continua × estática/adaptativa × homogénea/heterogénea) × **destino cualitativo** (vacío / atractor-fijo / ciclo / complejidad-marginal / caos-acotado / escape), con el **estatus epistémico** de cada celda (⊢ demostrado · ~ conjetura · ≈ heurística · ∅ vacío · — imposible). `Λ` y `|λ|` **ordenan** el eje de destinos pero **no lo particionan**. Ver `tabla-periodica-de-casos.md`, `tabla-periodica-extensiva.md` y paper §5.
 - **fuentes** — Conway/Gardner 1970; Wolfram 1984 (cuatro clases, Lyapunov), 2002; Cook 2004 (regla 110 universal); Langton 1990 y Mitchell–Hraber–Crutchfield 1993 (borde del caos); bisimulación y escalera de memoria: `bisimulacion.md` y `bibliografia.md` §14–§15. Ver `sources/bibliografia.md`.
 
 ## 9. Trasfondo estático (previo al destino móvil) `[P]`
@@ -158,7 +159,8 @@ fuera del proyecto.
 | `V` | valores (lo que vale cada región) | se realiza como `W_v eᵢ` · `V` (valores) ≠ `v` (esfuerzo) |
 | `S` | subjetividad `= V·N` | `libertad₀ = S/C` · ⚠ `S` (subjetividad) ≠ `s` (brecha) |
 | `α` | valencia (afinidad `QKᵀ`) | ≡ *valence* de Lewin · en estadística `α` = error tipo I |
-| `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/√d)` | `Z` es la "división por condiciones"; **función de partición** (`softmax`=Gibbs) |
+| `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/T)` | `Z` es la "división por condiciones"; **función de partición** (`softmax`=Gibbs) |
+| `T` (temperatura) | escala del softmax: `T=√d` en el transformer; `T→0` = regla dura (AC, §8) | ⚠ ≠ `T` (tiempo de viaje, trasfondo estático §9) |
 | `𝓕` | energía libre `= −ln Z` | física estadística / Friston 2010 · ⚠ ≠ `F` (combustible) ni `Φ` (potencial) |
 | `b` | conducta = **vector de transformación** (output tipo LLM) | `b = 0` = punto fijo · ≠ `k` (aerodinámico) |
 | `<s>` / `</s>` | nacimiento / muerte (tokens de inicio / fin) | vida = secuencia entre ambos; objetivo = diferir `</s>` |

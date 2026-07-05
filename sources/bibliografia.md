@@ -1,7 +1,7 @@
 src: bibliografía verificada (Crossref + búsqueda web)
 title: Bibliografía del proyecto libertad — identificadores reales
 o/: Claude Code
-verificado: 2026-07-02 (§1–§13) · 2026-07-05 (§14–§18)
+verificado: 2026-07-02 (§1–§13) · 2026-07-05 (§14–§19 y Sipper 1997)
 
 # Bibliografía
 
@@ -10,8 +10,9 @@ fecha de arriba. Convención del repo: se citan identificadores reales (DOI, ISB
 JSTOR), nunca valores de memoria. Al agregar una entrada, verificá su id y anotá
 qué aporta.
 
-- `[P]` = citada en el paper actual (`manuscript/paper.md`).
-- `[bg]` = trasfondo; mencionada en las fuentes, aún no citada en el paper.
+- `[P]` = fuente primaria del argumento (citada en el paper).
+- `[bg]` = trasfondo; puede estar citada puntualmente en el paper — la lista canónica de
+  citas es la sección Referencias de `manuscript/paper.md`.
 - `[impl]` = referencia de implementación (cómo funciona esto en la práctica).
 - `[ref]` = marco o herramienta para estudiar/cuantificar (complejidad, redes).
 - Entradas sin DOI confirmado quedan marcadas `(sin DOI confirmado)`.
@@ -111,7 +112,7 @@ qué aporta.
 - id: ISBN 978-1-4767-3171-1 (reed. Free Press)
 - aporta: el objetivo como **seguir jugando** — un juego finito se juega para *ganar* (llegar a `</s>`), uno infinito para *continuar* (diferir `</s>`).
 - notación: nuestros `<s>` / `</s>` (nacimiento / muerte) y "seguir jugando" ≡ su distinción juego finito / infinito.
-- estado: marco del objetivo en `../NUCLEO.md` §5; por decidir en el paper.
+- estado: citada en el paper (§2, la lectura vida-como-secuencia, marcada como lente).
 
 ## 8. Autómatas celulares (ejemplo concreto)
 
@@ -146,6 +147,11 @@ qué aporta.
 - Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130.
 - id: arXiv:adap-org/9303003 · (Santa Fe Institute WP 1993-03-014)
 - aporta: **objeta** la hipótesis Langton/Packard — al evolucionar AC por algoritmo genético para computar, las reglas capaces **no** se concentran en el valor crítico. Convierte "Clase 4 = borde del caos = cómputo" de hecho establecido en **conjetura discutida**; obliga a enunciar la correspondencia como analogía.
+
+### `[bg]` Sipper 1997 — Evolution of Parallel Cellular Machines (programación celular)
+- Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. Lecture Notes in Computer Science 1194. Berlín: Springer.
+- id: ISBN 978-3-540-62613-8 (eBook 978-3-540-68340-7)
+- aporta: **programación celular** — AC con reglas **heterogéneas por celda** que **co-adaptan** por vía evolutiva (sincronización, cómputo por partículas). El ejemplar de la fila adaptativa·heterogénea **discreta** (A4/F4 de las tablas periódicas): la co-adaptación de reglas discretas existe por vía evolutiva; sólo la vía por gradiente está mal formada. (Verificado 2026-07-05.)
 
 ### `[bg]` Oseledets 1968 — Teorema ergódico multiplicativo (fundamento de `Λ`)
 - Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231. (orig. *Tr. Mosk. Mat. Obs.* 19, 179–210.)
@@ -190,7 +196,7 @@ sistemas reales. Complementa §5 (Vaswani) y `../NUCLEO.md` §2–§5; ver tambi
 ### `[impl]` van der Maaten & Hinton 2008 — t-SNE
 - van der Maaten, L. y Hinton, G. (2008). Visualizing data using t-SNE. *Journal of Machine Learning Research*, 9, 2579–2605.
 - id: (JMLR v9; jmlr.org/papers/v9/vandermaaten08a.html)
-- aporta: inmersión de datos de alta dimensión en 2-D **preservando la estructura local de vecindad**. Da la lectura complementaria de §8: el tablero de un AC (regla local de Moore) como *t-SNE dinámico* del espacio de embeddings de alta dim — metáfora de **visualización** (localidad), no mecanismo.
+- aporta: inmersión de datos de alta dimensión en 2-D **preservando la estructura local de vecindad**. ⚠ La "lectura t-SNE" del tablero de un AC fue **retirada del paper** (2026-07-04): era metáfora de visualización con pérdida, no mecanismo. Queda sólo como trasfondo.
 
 ### `[impl]` Savcisens et al. 2024 — life2vec
 - Savcisens, G., Eliassi-Rad, T., Hansen, L. K., Mortensen, L. H., Lilleholt, L., Rogers, A., Zettler, I. y Lehmann, S. (2024). Using sequences of life-events to predict human lives. *Nature Computational Science*, 4(1), 43–56.
@@ -438,6 +444,16 @@ Lagrange–Kripke y Wittgenstein (`godel-lagrange-wittegtein.md` §1–§2). (Ve
 - id: doi:10.18653/v1/2020.acl-main.463 (ACL Anthology: 2020.acl-main.463)
 - aporta: **advertencia, no apoyo** — la forma sola no da el significado; fija el límite declarado del puente Wittgenstein→atención.
 
+## 19. Dos escalas de tiempo (etapa 4)
+
+El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §5 (trabajo
+futuro declarado en el paper §7). (Verificada 2026-07-05.)
+
+### `[bg]` Borkar 1997 — Stochastic approximation with two time scales
+- Borkar, V. S. (1997). Stochastic approximation with two time scales. *Systems & Control Letters*, 29(5), 291–294.
+- id: doi:10.1016/S0167-6911(97)90015-3
+- aporta: condiciones bajo las cuales una iteración acoplada con **dos escalas de tiempo** (rápida/lenta) converge — la herramienta estándar para la separación de escalas del juego de gradientes de la etapa 4. Referencia del **problema abierto**, no de un resultado propio.
+
 ---
 
 ## Concordancia de notación
@@ -471,7 +487,7 @@ está en `../NUCLEO.md`. Los ⚠ marcan **homónimos**: mismo signo, otro signif
 | no-introspección | hay que perturbar/correr | **irreducibilidad computacional** | Wolfram 2002 |
 | `λ_L` (esfuerzo/control) | régimen del campo | parámetro de orden→caos, **borde del caos** (⚠ ≠ nuestra `λ`=identidad) | Langton 1990 |
 | Clase 4 ↔ cómputo | (analogía, no equivalencia) | **objeción** al borde-del-caos-como-cómputo | Mitchell–Hraber–Crutchfield 1993 |
-| tablero 2-D ↔ espacio alta dim | proyección que preserva vecindad | **t-SNE** (inmersión de vecindad) | van der Maaten–Hinton 2008 |
+| tablero 2-D ↔ espacio alta dim | (lectura **retirada** del paper 2026-07-04) | **t-SNE** (inmersión de vecindad) | van der Maaten–Hinton 2008 |
 | vida = secuencia (`<s>`…`</s>`) | vida como eventos-token; predice hasta la muerte | *life2vec* | Savcisens+ 2024 |
 | `p`, `eᵢ`, `V`, `N` como vectores | embeddings (significado como geometría) | *word2vec* | Mikolov+ 2013 |
 | la implementación | el transformer en código / ingeniería | *nanoGPT* · *AI Engineering* | Karpathy · Huyen 2025 |

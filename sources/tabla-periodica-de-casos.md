@@ -44,7 +44,7 @@ sistemas **no lineales**; en el caso **lineal** se especializa al radio espectra
 inconcluyente — ver `tabla-periodica-extensiva.md` §4).
 
 El **signo** de `Λ` da tres regiones, pero la **continuación** no es tricótoma: los dos
-**extremos degenerados** son las **dos muertes** de §7 del paper, y con ellos son **cuatro**
+**extremos degenerados** son las **dos muertes** de §4 del paper, y con ellos son **cuatro**
 columnas (ordenadas por `|λ|`, la lectura lineal de la continuación; `Λ` es el análogo no
 lineal):
 
@@ -62,7 +62,7 @@ lineal):
 
 > ⚠ **Por qué 4 y no 3.** El *signo* de `Λ` es tricótomo, pero los **dos extremos** —`|λ|=0`
 > (disolución) y `|λ|→∞` (explosión)— son **ambos `</s>`** (muerte), y **sólo el filo `|λ|=1`
-> es vida**: un filo con muerte a los dos lados (paper §7). Meter `|λ|=0` dentro de "ordenado"
+> es vida**: un filo con muerte a los dos lados (paper §4). Meter `|λ|=0` dentro de "ordenado"
 > ocultaba **una de las dos muertes**; por eso la columna se abre en cuatro. (Esto vale en el
 > nivel **lineal**, donde `|λ|>1` implica escape; en el no lineal la expansión **acotada**
 > —el caos— no es muerte.)
@@ -97,7 +97,7 @@ Contenido = ejemplo canónico (independiente de la teoría). Marca = estado epis
 - **La vida es una sola columna.** De las cuatro, sólo el **filo `|λ|=1`** es continuación; las
   **dos extremas** son `</s>` — `aniquilación` siempre, `expansión` sólo en su lectura **no
   acotada** (escape); el caos acotado (regla 30) es `Λ>0` sin muerte por explosión. La
-  libertad-de-continuación es máxima en el centro y muere hacia ambos bordes (paper §7) — la
+  libertad-de-continuación es máxima en el centro y muere hacia ambos bordes (paper §4) — la
   tabla lo hace visible.
 - **Lo demostrable (⊢) se concentra arriba** (fila A1, regla única, y las bifurcaciones
   clásicas de A3): territorio de Wolfram y de la teoría de sistemas dinámicos.

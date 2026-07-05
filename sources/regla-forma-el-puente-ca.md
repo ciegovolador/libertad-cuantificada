@@ -133,12 +133,12 @@ teoría cerrada de su dinámica.
 
 ## 4. Las dos libertades sobre los dos ejes
 
-⚠ **Aviso: "continuación" tiene dos niveles** que el paper (§7, `NUCLEO.md §0`) unifica en el
+⚠ **Aviso: "continuación" tiene dos niveles** que el paper (§4, `NUCLEO.md §0`) unifica en el
 caso ideal `E p = λ p` pero que **en general se separan**:
 - **continuación-de-forma** (rápida, `C`): ¿persiste la **forma** bajo la regla? Es la
   estabilidad del mapa rápido (`|λ|=1` en el caso lineal / `Λ=0`; Prop. 4).
 - **continuación-de-identidad** (lenta, `S`): ¿persiste la **regla/identidad** sin disolverse
-  en la del otro? Es la **ruta de percepción** —defender `λ'` (§7)—.
+  en la del otro? Es la **ruta de percepción** —defender `λ'` (paper §4)—.
 En el autovector coinciden (la forma *es* la identidad, `P` es un modo de `E`); fuera de él,
 una forma puede persistir mientras la regla cambia, o al revés. `NUCLEO.md §0` nombra `|λ|`
 para la segunda; aquí se distinguen para no colapsarlas.
@@ -147,7 +147,7 @@ para la segunda; aquí se distinguen para no colapsarlas.
   la logran; muerte y explosión no.
 - **Libertad-de-meta** (`1−γ`) mide la reacción `u(v)` del otro al propio esfuerzo. ⚠ **El
   acoplamiento `γ` existe ya con una regla compartida** (en Conway `E` reacciona a `P` por la
-  única regla; la persecución escalar de §5–6 del paper lo formaliza). Lo que cambian los ejes
+  única regla; la persecución escalar de §3 del paper lo formaliza). Lo que cambian los ejes
   no es *si* hay `γ` sino su **carácter**: con reglas distintas (etapa 2) la reacción es
   **asimétrica**; con reglas que cambian (etapa 4), **viva** (la regla del otro se mueve
   mientras reacciona).
@@ -162,7 +162,7 @@ La etapa 4 se deja escribir como un sistema de **dos escalas de tiempo** —lo q
 capas" ya insinuaban—:
 
 - **Rápida (formas, con `S` fija por un instante).** Las formas evolucionan por el juego
-  acoplado de §3 del paper: `p_{t+1} = (1−λ')p_t + λ'\,p'_t + η\,b^P_t`, y su simétrica para
+  acoplado de §2 del paper: `p_{t+1} = (1−λ')p_t + λ'\,p'_t + η\,b^P_t`, y su simétrica para
   `E`, con `b^P = (V·N)/C` —la regla **aplicada**—. Paso `η`.
 - **Lenta (reglas).** Cada jugador **reescribe su propia regla** minimizando su **energía
   libre** `𝓕_X` (sorpresa; ruta de percepción, §0 y Apéndice C del paper):
@@ -197,7 +197,7 @@ afirmaciones sobre la regla **continua**, no sobre la tabla discreta.
 
 ⚠ **Frontera abierta (honesta).** Existencia / unicidad / estabilidad de esos equilibrios, y
 que la **separación de escalas** se sostenga (teoría de aproximación estocástica de dos
-escalas de tiempo — identificador a verificar en `bibliografia.md` antes de citar), es lo que
+escalas de tiempo: Borkar 1997, `bibliografia.md` §19), es lo que
 queda **por desarrollar**. Lo que aquí se fija es la **forma**: un **juego de gradientes
 acoplados a dos escalas**, cuyo motor es la atención mutua. Eso es lo "sólido" que, cuando
 cierre, es candidato a entrar al paper.
@@ -206,13 +206,13 @@ cierre, es candidato a entrar al paper.
 
 - **El aporte es la etapa 4** (atención mutua = motor de la variación de regla asincrónica).
   La etapa 3 **reencuadra** a Wolfram/Langton (transición de fase sincronizada); las etapas
-  1–2 son el sustrato de regla fija (Definición 5 y §7; §8; Proposiciones 3–4).
-- **Frontera declarada:** la teoría **completa** de la etapa 4 → §9 como trabajo futuro; lo
+  1–2 son el sustrato de regla fija (Definición 5 y §4; §6; Proposiciones 3–4).
+- **Frontera declarada:** la teoría **completa** de la etapa 4 → paper §7 como trabajo futuro; lo
   que sí se fija es el mecanismo.
 - **Estado:** en desarrollo en `sources/`; **aún no se lleva al paper** —a la espera de algo
   sólido (la formalización del mapa de actualización de `S` por atención mutua)—.
 - **Impacto ya aplicado:** `NUCLEO.md` §8 (fila `S`=regla / `C`=forma, límite `T→0`, reglas
-  iguales vs distintas) y `manuscript/paper.md` §8 (el puente **exacto** a temperatura cero).
+  iguales vs distintas) y `manuscript/paper.md` §6 (el puente **exacto** a temperatura cero).
 - **Relación con las fuentes:** extiende `automatas-celulares.md` (regla única → los dos ejes)
   y concreta `caso-autovector-y-general.md` (doble atención = la atención mutua de la etapa 4).
 
