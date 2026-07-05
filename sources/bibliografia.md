@@ -1,7 +1,7 @@
 src: bibliografía verificada (Crossref + búsqueda web)
 title: Bibliografía del proyecto libertad — identificadores reales
 o/: Claude Code
-verificado: 2026-07-02
+verificado: 2026-07-02 (§1–§13) · 2026-07-05 (§14–§18)
 
 # Bibliografía
 
@@ -320,6 +320,124 @@ y todo se mide en bits (Shannon). Ver `procesamiento-predictivo.md`.
 - id: (Ruelle: Bol. Soc. Bras. Mat. 9; Pesin: Russian Math. Surveys 32(4); DOIs sin confirmar)
 - aporta: el **puente entropía↔dinámica**: la tasa de entropía de Kolmogorov–Sinai `h_KS ≤ Σ λ⁺` (**desigualdad de Ruelle**), con **igualdad** para medidas suaves/SRB (**fórmula de Pesin**). Conecta el `Λ` de §8 (autómatas, borde del caos) con la entropía de Shannon: el exponente de Lyapunov **es** (esencialmente) una tasa de producción de entropía.
 
+## 14. Bisimulación y equivalencia de sistemas
+
+El estatus formal del puente CA↔atención (`bisimulacion.md`): semi-conjugación exacta a
+`T→0`, métrica de bisimulación a `T>0`. (Todas verificadas 2026-07-05.)
+
+### `[bg]` Park 1981 — Concurrency and automata on infinite sequences
+- Park, D. (1981). Concurrency and automata on infinite sequences. En P. Deussen (ed.), *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, pp. 167–183. Berlín: Springer.
+- id: doi:10.1007/BFb0017309
+- aporta: la definición original de **bisimulación** (con Milner): la relación "cada transición de uno se replica en el otro".
+
+### `[bg]` Milner 1989 — Communication and Concurrency
+- Milner, R. (1989). *Communication and Concurrency*. Hemel Hempstead: Prentice Hall.
+- id: ISBN 978-0-13-114984-7
+- aporta: la teoría clásica de bisimulación en concurrencia; el punto **traza ≠ bisimulación** para sistemas no deterministas (coinciden en el caso determinista).
+
+### `[bg]` Sangiorgi 2009 — On the origins of bisimulation and coinduction
+- Sangiorgi, D. (2009). On the origins of bisimulation and coinduction. *ACM Transactions on Programming Languages and Systems*, 31(4), 1–41.
+- id: doi:10.1145/1516507.1516510
+- aporta: la historia del concepto (Park, Milner, lógica modal, teoría de conjuntos); referencia de contexto.
+
+### `[bg]` Rutten 2000 — Universal coalgebra: a theory of systems
+- Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80.
+- id: doi:10.1016/S0304-3975(00)00056-6
+- aporta: los sistemas de transición como **coálgebras**; la bisimulación (y el homomorfismo/semi-conjugación) como su equivalencia canónica. El marco donde `φ∘F_CA = G_att(T→0)∘φ` tiene nombre.
+
+### `[bg]` Larsen & Skou 1991 — Bisimulation through probabilistic testing
+- Larsen, K. G. y Skou, A. (1991). Bisimulation through probabilistic testing. *Information and Computation*, 94(1), 1–28.
+- id: doi:10.1016/0890-5401(91)90030-6
+- aporta: **bisimulación probabilística** — la extensión de la relación exacta al caso estocástico (`T>0`).
+
+### `[bg]` Ferns, Panangaden & Precup 2004 — Metrics for finite Markov decision processes
+- Ferns, N., Panangaden, P. y Precup, D. (2004). Metrics for finite Markov decision processes. *Proceedings of the 20th Conference on Uncertainty in Artificial Intelligence (UAI 2004)*, pp. 162–169.
+- id: (actas UAI; sin DOI — ACM id 10.5555/1036843.1036863; auai.org)
+- aporta: **métricas de bisimulación** sobre la distancia de Kantorovich/Wasserstein — la "distancia principista al AC congelado" como función de la temperatura.
+
+## 15. Computabilidad: límites y expresividad
+
+La escalera de memoria y el ancla de la no-introspección (`bisimulacion.md` §2–§3).
+(Todas verificadas 2026-07-05.)
+
+### `[bg]` Turing 1936 — On computable numbers
+- Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265.
+- id: doi:10.1112/plms/s2-42.1.230
+- aporta: máquina universal e **indecidibilidad de la parada** — el ancla computacional de "predecir exige correr" (⚠ no "verificar exige correr").
+
+### `[bg]` Culik & Yu 1988 — Undecidability of CA classification schemes
+- Culik, K., II y Yu, S. (1988). Undecidability of CA classification schemes. *Complex Systems*, 2(2), 177–190.
+- id: (Complex Systems; sin DOI — complex-systems.com/abstracts/v02_i02_a02)
+- aporta: formaliza las clases de Wolfram y prueba que la **pertenencia a una clase es indecidible**: la irreducibilidad de §8, como teorema.
+
+### `[bg]` Pérez, Marinković & Barceló 2019/2021 — Attention is Turing-complete
+- Pérez, J., Marinković, J. y Barceló, P. (2019). On the Turing completeness of modern neural network architectures. arXiv:1901.03429. · Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35.
+- id: arXiv:1901.03429 · JMLR 22(75)
+- aporta: el transformer **con memoria externa no acotada** (contexto como cinta) es **Turing-completo**; sin ella, autómata finito. ⚠ la prueba exige precisión arbitraria y atención dura (idealización).
+
+### `[bg]` Merrill & Sabharwal 2023 — The parallelism tradeoff
+- Merrill, W. y Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *Transactions of the Association for Computational Linguistics*, 11, 531–545.
+- id: doi:10.1162/tacl_a_00562 · arXiv:2207.00729
+- aporta: un transformer fijo de **precisión logarítmica** cae en **TC⁰** (circuitos de umbral de profundidad constante): la cota honesta que separa el modelo idealizado (Turing-completo) del real.
+
+### `[bg]` Gödel 1931 — Über formal unentscheidbare Sätze
+- Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198.
+- id: doi:10.1007/BF01700692
+- aporta: incompletitud — el **techo** del hilo de irreducibilidad; en el proyecto es solo la pregunta abierta "¿dónde cae el marco entero como sistema formal?" (trabajo futuro, `godel-lagrange-wittegtein.md` §3), no un paso de carga.
+
+## 16. No Free Lunch y coevolución
+
+La división exacta de `no-free-lunch.md`. (Verificadas 2026-07-05.)
+
+### `[bg]` Wolpert & Macready 1997 — No free lunch theorems for optimization
+- Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82.
+- id: doi:10.1109/4235.585893
+- aporta: promediado sobre todas las funciones de costo, ningún algoritmo domina ⇒ **ninguna subjetividad `S` es universalmente mejor** a entorno desconocido (§0: ninguna ruta es un escape libre, nivel de elección de regla).
+
+### `[bg]` Wolpert & Macready 2005 — Coevolutionary free lunches
+- Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735.
+- id: doi:10.1109/TEVC.2005.856205
+- aporta: en **self-play coevolutivo** los NFL **no** se trasladan — hay almuerzos gratis, hay estrategias dominantes. Corrige la lectura ingenua: "no hay ganador en P–E" es falso; el ganador lo fija el acoplamiento `γ`/`|λ|` (resultado del proyecto).
+
+## 17. Álgebra geométrica (trabajo futuro)
+
+La valencia multivector de `algebra-clifford.md` — dirección de modelado, no paso del
+argumento. (Verificadas 2026-07-05.)
+
+### `[bg]` Brehmer et al. 2023 — Geometric Algebra Transformer (GATr)
+- Brehmer, J., de Haan, P., Behrends, S. y Cohen, T. (2023). Geometric algebra transformer. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023).
+- id: arXiv:2305.18415
+- aporta: atención sobre **multivectores** (álgebra geométrica proyectiva), equivariante E(3): existe y es sólida la atención multivector — resuelve geometría, no nuestra semántica `S/C`.
+
+### `[bg]` Ruhe et al. 2023 — Clifford Group Equivariant Neural Networks
+- Ruhe, D., Brandstetter, J. y Forré, P. (2023). Clifford group equivariant neural networks. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023).
+- id: arXiv:2305.11141
+- aporta: capas equivariantes sobre el grupo de Clifford respetando graduación y producto geométrico; el sustento técnico de una eventual valencia `⟨N,C⟩ + N∧C` (el término cuña = el "conflicto" que el escalar descarta).
+
+## 18. Reglas, interpolación y significado
+
+Lagrange–Kripke y Wittgenstein (`godel-lagrange-wittegtein.md` §1–§2). (Verificadas 2026-07-05.)
+
+### `[bg]` Berrut & Trefethen 2004 — Barycentric Lagrange interpolation
+- Berrut, J.-P. y Trefethen, L. N. (2004). Barycentric Lagrange interpolation. *SIAM Review*, 46(3), 501–517.
+- id: doi:10.1137/S0036144502417715
+- aporta: la interpolación de Lagrange (forma baricéntrica, estable): **existencia** de una regla polinómica por finitos pares condición→valor. ⚠ ajustar la muestra ≠ alcanzabilidad de un estado-meta.
+
+### `[bg]` Kripke 1982 — Wittgenstein on Rules and Private Language
+- Kripke, S. A. (1982). *Wittgenstein on Rules and Private Language: An Elementary Exposition*. Cambridge, MA: Harvard University Press.
+- id: ISBN 978-0-674-95401-4
+- aporta: la paradoja del seguimiento de reglas (*quus*/*plus*): ningún conjunto finito de casos determina la regla — la **subdeterminación** fuera de la muestra.
+
+### `[bg]` Wittgenstein 1953 — Philosophical Investigations
+- Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed. rev. Hacker–Schulte, Wiley-Blackwell 2009.)
+- id: ISBN 978-1-4051-5928-9 (4ª ed.; la 1ª ed. 1953 es pre-ISBN)
+- aporta: **significado = uso** — el puente conceptual que autoriza leer los pesos del softmax como uso-en-contexto (§0 del núcleo). Puente de modelado, no formalización de los juegos de lenguaje.
+
+### `[bg]` Bender & Koller 2020 — Climbing towards NLU
+- Bender, E. M. y Koller, A. (2020). Climbing towards NLU: on meaning, form, and understanding in the age of data. *Proceedings of the 58th Annual Meeting of the ACL*, pp. 5185–5198.
+- id: doi:10.18653/v1/2020.acl-main.463 (ACL Anthology: 2020.acl-main.463)
+- aporta: **advertencia, no apoyo** — la forma sola no da el significado; fija el límite declarado del puente Wittgenstein→atención.
+
 ---
 
 ## Concordancia de notación
@@ -362,6 +480,14 @@ está en `../NUCLEO.md`. Los ⚠ marcan **homónimos**: mismo signo, otro signif
 | propiedades de `p` / de `E` | psicología (vector) / socio-cultura (red) | mérito vs topocracia · factor Q · small-world · scale-free | Borondo–Hidalgo 2014 · Barabási |
 | `λ'` (identidad) · seguir jugando | punto fijo · no-terminación | combinador Y · Ω = `(λx.xx)(λx.xx)` · α-equivalencia | Church 1936 · Barendregt 1984 |
 | modelo formal → implementación | especificación → programa | **Curry-Howard** (proposiciones↔tipos · normalización↔evaluación) | Howard 1980 · Wadler 2015 |
+| puente CA↔atención (estatus) | `φ∘F_CA = G_att(T→0)∘φ` | **semi-conjugación / bisimulación funcional** (coálgebra) | Park 1981 · Milner 1989 · Rutten 2000 |
+| distancia al AC congelado (`T>0`) | conducta blanda vs sombra dura | **métrica de bisimulación** (Kantorovich/Wasserstein) | Larsen–Skou 1991 · Ferns+ 2004 |
+| contexto acotado / contexto = cinta | escalera de memoria | autómata finito / **Turing-completo** (⚠ precisión finita ⊆ TC⁰) | Pérez+ 2019/2021 · Merrill–Sabharwal 2023 |
+| predecir exige correr | irreducibilidad, con teorema | **parada indecidible** · clases de CA indecidibles | Turing 1936 · Culik–Yu 1988 |
+| ninguna `S` universal / ganador por `γ` | las dos mitades de NFL | **NFL** (optimización) · **free lunches** (coevolución self-play) | Wolpert–Macready 1997 · 2005 |
+| `α` descarta el conflicto | `⟨q k⟩₀ = q·k`; falta `N∧C` | producto geométrico `ab = a·b + a∧b` (trabajo futuro) | Brehmer+ 2023 · Ruhe+ 2023 |
+| existencia de regla vs alcanzabilidad | regla por finitos pares; subdeterminada | interpolación de **Lagrange** · paradoja *quus*/*plus* | Berrut–Trefethen 2004 · Kripke 1982 |
+| pesos `w` = uso-en-contexto | puente simbólico de `S` | **significado = uso** (⚠ advertencia: forma ≠ significado) | Wittgenstein 1953 · Bender–Koller 2020 |
 
 **⚠ Homónimos de `α` y `β`.** En estadística (Wald) `α, β` son errores **tipo I y II**;
 en Richardson `α, β` son coeficientes de **fatiga**. En este proyecto el acoplamiento se

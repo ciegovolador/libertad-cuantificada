@@ -1,59 +1,56 @@
-Para ser precisos con los conceptos, ClifforNet y los modelos de atención clásicos (como los Transformers) no son modelos idénticos, sino que mantienen una relación de subconjunto: **el mecanismo de atención estándar es matemáticamente equivalente a la proyección escalar (grado 0) de las interacciones multivectoriales de Clifford.** A continuación, te demuestro esta equivalencia matemática paso a paso y cómo el álgebra de Clifford generaliza el concepto de atención.
+src: síntesis (destilada; "ClifforNet", su tabla comparativa y el reclamo O(N) se descartan)
+title: Álgebra de Clifford — una valencia multivector con término de conflicto (trabajo futuro)
+o/: Claude Code
 
----
+# Clifford / álgebra geométrica: la valencia que no descarta el conflicto
 
-### **1. El Mecanismo de Atención Estándar**
+**Trabajo futuro.** No es un paso intermedio del argumento del paper: es una dirección de
+modelado simbólico. Se anota para no perderla y para fijar qué afirma y qué no.
 
-En los Transformers, la autoatención (Self-Attention) calcula la relevancia entre diferentes tokens proyectando los datos en Matrices de Consultas ($Q$), Claves ($K$) y Valores ($V$).
+## 1. La identidad de grado 0: real pero trivial
 
-La operación central es el cálculo de los "pesos de atención", que se basa en el producto punto (dot product) entre un vector query $q_i$ y un vector key $k_j$:
+El producto geométrico de dos vectores es `ab = a·b + a∧b` (parte simétrica escalar + parte
+antisimétrica bivector). Proyectando al grado 0: `⟨q k⟩₀ = q·k`. Es decir: el `QKᵀ` de la
+atención estándar es la componente escalar del producto geométrico.
 
+Esto es **cierto y trivial**: re-etiqueta el producto punto. **No** refuerza la Prop. 1 (que
+ya es una identidad exacta conducta = atención); escribir `α = ⟨N C⟩₀` no gana ningún
+teorema. La fuente cruda lo vendía como subsunción profunda; no lo es.
 
-$$s_{ij} = q_i \cdot k_j$$
+## 2. La dirección genuina: el conflicto que `α` descarta
 
-La atención completa se define como:
+La valencia escalar `α = ⟨N,C⟩` retiene solo el **alineamiento** entre necesidad y
+condición. El término cuña `N∧C` (bivector) es el plano orientado entre ambas: la parte de
+la relación necesidad–condición que **no** es alineamiento — el **"conflicto"**, con
+orientación, que el escalar tira. Una **valencia multivector**
 
+    α_mv = ⟨N,C⟩ + N∧C
 
-$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^T}{\sqrt{d}}\right)V$$
+llevaría los dos términos. Lectura de campo: una valencia de Lewin con *dirección de
+desacuerdo*, no solo signo y magnitud.
 
-El producto escalar $q_i \cdot k_j$ mide exclusivamente el **alineamiento o similitud** entre las características espaciales o semánticas.
+Estatus: **lenguaje de modelado a nivel del modelo** (agnóstico de implementación). Su
+promesa plausible es simplificar la manipulación simbólica de la teoría —qué se conserva,
+qué rota, qué conmuta—, no eficiencia ni superioridad empírica. Nada de esto está
+desarrollado.
 
-### **2. El Enfoque Geométrico de Clifford**
+## 3. Trabajo real en el área (lo citable)
 
-En arquitecturas como ClifforNet o los Geometric Algebra Transformers (GATr), las representaciones no son simples vectores euclidianos, sino **multivectores** dentro de un Álgebra de Clifford.
+- **GATr** — Brehmer, de Haan, Behrends y Cohen (2023), *Geometric Algebra Transformer*,
+  NeurIPS 2023, arXiv:2305.18415: atención sobre multivectores del álgebra geométrica
+  proyectiva, equivariante E(3).
+- **Clifford Group Equivariant Neural Networks** — Ruhe, Brandstetter y Forré (2023),
+  NeurIPS 2023, arXiv:2305.11141: capas equivariantes construidas sobre el grupo de
+  Clifford, respetando la graduación multivector y el producto geométrico.
 
-La operación fundamental que reemplaza (o generaliza) al producto punto es el **producto geométrico**. Para dos vectores $a$ y $b$, el producto geométrico se define axiomáticamente como la suma de un producto interno (simétrico) y un producto externo o producto cuña (antisimétrico):
+Ambos muestran que redes/atención sobre multivectores existen y son sólidas; resuelven
+**geometría** (equivariancia), no nuestra semántica `S/C`. La transferencia es exactamente
+el trabajo futuro.
 
+## Descartes de la fuente cruda
 
-$$ab = a \cdot b + a \wedge b$$
+"ClifforNet", el reclamo de complejidad `O(N)` y la tabla comparativa: preprint marginal y
+sobrevendido; nada de eso es carga estructural. Fuera.
 
-* **$a \cdot b$ (Producto Interno):** Devuelve un escalar (grado 0). Mide la similitud y el alineamiento.
-* **$a \wedge b$ (Producto Cuña):** Devuelve un bivector (grado 2). Representa el plano orientado que forman ambos vectores, capturando su ortogonalidad, área o "conflicto" geométrico.
-
-### **3. Demostración de la Equivalencia**
-
-Si dentro de una red de Clifford formulamos la interacción entre una matriz de consultas multivectoriales $Q_{GA}$ y claves $K_{GA}$, el cruce fundamental entre un token $q_i$ y $k_j$ se calcula mediante su producto geométrico $q_i k_j$.
-
-Para recuperar exactamente el mecanismo de atención de un Transformer clásico desde un ClifforNet, basta con aplicar el operador de proyección de grado cero $\langle \cdot \rangle_0$ sobre el producto geométrico:
-
-
-$$\langle q_i k_j \rangle_0 = q_i \cdot k_j$$
-
-**Conclusión Matemática:** El bloque de cálculo de similitud $QK^T$ de la atención clásica es formal y matemáticamente idéntico a extraer la componente escalar del producto geométrico en un álgebra de Clifford. La atención de los Transformers es simplemente un subconjunto (una versión truncada) de la atención geométrica.
-
----
-
-### **4. Por qué ClifforNet supera la equivalencia**
-
-Si bien podemos probar que contienen la misma matemática base, arquitecturas recientes como ClifforNet difieren del Transformer clásico en cómo escalan esta operación, evitando el cuello de botella de la atención global.
-
-| Característica | Transformers (Self-Attention) | ClifforNet / GATr |
-| --- | --- | --- |
-| **Operación Base** | Producto punto ($QK^T$) | Producto geométrico ($ab = a \cdot b + a \wedge b$) |
-| **Información Capturada** | Solo similitud (escalar) | Similitud + Estructura espacial/rotacional (multivector) |
-| **Complejidad Computacional** | Cuadrática **$O(N^2)$** debido al softmax global | Lineal **$O(N)$** mediante interacciones de densidad algebraica |
-
-En resumen, mientras que la atención tradicional descarta toda la información geométrica para quedarse solo con un escalar de similitud, ClifforNet utiliza el producto cuña ($a \wedge b$) para propagar actualizaciones de estado basadas en conflictos geométricos locales, logrando entender el contexto global sin necesitar una matriz de atención densa.
-
-[Redes de Álgebra Geométrica de Clifford](https://www.youtube.com/watch?v=cqedWneYouY)
-Esta presentación de David Ruhe profundiza en la parametrización de álgebras geométricas y su aplicación directa en la construcción de redes neuronales equivariantes.
+Conexión: es el mismo puente simbólico de `godel-lagrange-wittegtein.md` §2 —un lenguaje
+para `S`, no un mecanismo nuevo—. Identificadores: `bibliografia.md` §17.

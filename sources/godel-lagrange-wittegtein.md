@@ -1,84 +1,69 @@
-Para llevar estos tres conceptos al máximo rigor analítico, es necesario transitar de la literatura a la matemática pura, la lógica computacional y el procesamiento del lenguaje natural. A continuación, presento la formalización de cada uno de ellos junto con sus referencias académicas clave.
+src: síntesis (destilada; tres piezas en orden de prioridad, con sus alcances corregidos)
+title: Lagrange–Kripke, Wittgenstein, Gödel — existencia de regla, significado como uso, límites
+o/: Claude Code
 
----
+# Tres piezas: existencia de regla, puente simbólico, límites del sistema
 
-### 1. El Problema de las Series Lógicas: Interpolación y la Paradoja de Kripke
+Nota **intermedia**. Tres piezas independientes, en orden de prioridad. Cada una con lo que
+prueba y lo que no. Identificadores: `bibliografia.md` §15 y §18.
 
-El "problema" de continuar una serie numérica no es un misterio para las matemáticas, sino una consecuencia directa del álgebra polinómica y, filosóficamente, del escepticismo sobre el seguimiento de reglas.
+## 1. Lagrange + Kripke: siempre existe una regla por los puntos — y nunca alcanza
 
-#### Formalización Matemática: El Polinomio Interpolador de Lagrange
+**Existencia (⊢).** Para cualquier conjunto finito de pares (condición → valor deseado)
+`(x₀,y₀),…,(xₙ,yₙ)` con condiciones distintas, existe un polinomio de grado ≤ n que pasa
+exactamente por todos (interpolación de Lagrange; forma moderna estable: Berrut–Trefethen
+2004). Y las reglas polinómicas viven dentro del espacio de reglas de AC: las reglas
+aditivas 90/150 son exactamente las lineales sobre GF(2) (paper, Ap. B), y toda tabla de
+regla booleana es un polinomio sobre GF(2) (su forma normal algebraica — álgebra elemental).
+En vocabulario del proyecto: para finitas demandas "en la condición `Cᵢ`, valer `Vᵢ`"
+siempre existe una `S` que las satisface **sobre la muestra**.
 
-Cualquier serie finita de números puede ser descrita como un conjunto de puntos en un plano cartesianos $(x_0, y_0), (x_1, y_1), \dots, (x_n, y_n)$. El Teorema de Interpolación de Lagrange demuestra que existe un único polinomio $P(x)$ de grado a lo sumo $n$ que pasa exactamente por esos $n+1$ puntos.
+**Subdeterminación (Kripke 1982).** Infinitas reglas pasan por la misma muestra finita y
+divergen fuera de ella (*quus* vs *plus*: ningún conjunto finito de casos pasados determina
+la aplicación futura). Elegir "la" regla exige un prior —simplicidad, uso, la norma `μ'`—
+que no está en los datos.
 
-La fórmula se define como:
+⚠ **Qué afirma y qué no.** Esto es existencia de una regla que **ajusta** finitos pares
+entrada→salida. Es estrictamente **más débil** que alcanzar un *estado* deseado como
+atractor dinámico: la alcanzabilidad —que la dinámica lleve la forma `C` a la forma-meta y
+la retenga— es una afirmación aparte y más fuerte, que la interpolación **no** da. La
+versión fuerte queda abierta.
 
+≈ Contracara de la Prop. 2 (lectura, no teorema): medir `γ` con finitos sondeos también
+deja la curva `u(v)` subdeterminada fuera del tramo sondeado —el valor medio de la Prop. 2
+da `γ(ξ)` solo en `(v₁,v₂)`—. El mismo fantasma de Kripke, en versión `C¹`.
 
-$$P(x) = \sum_{j=0}^{n} y_j \prod_{\substack{k=0 \\ k \neq j}}^{n} \frac{x - x_k}{x_j - x_k}$$
+## 2. Wittgenstein: del significado-como-uso al modelo formal (puente conceptual)
 
-**Implicación formal:** Si un asesino (o un test de inteligencia) te da la secuencia $2, 4, 8, 16, \dots$ y te pide el quinto término ($x=4$), la respuesta "obvia" es $32$ asumiendo la función $f(x) = 2^x$. Sin embargo, utilizando la interpolación, puedes definir que el siguiente punto sea $y_4 = 1000$. El polinomio de Lagrange te dará una ecuación matemáticamente perfecta y válida que genera la secuencia $2, 4, 8, 16, 1000$. No hay una restricción matemática intrínseca que obligue a elegir $32$.
+Significado = uso en el lenguaje (*Investigaciones filosóficas*, 1953). La hipótesis
+distribucional lo operacionaliza: una palabra se caracteriza por sus contextos de uso. En
+el modelo formal, los pesos `w = softmax(⟨N,C⟩/√d)` sobre el contexto son una
+**cuantificación del uso-en-contexto**, y la subjetividad simbólica `S = V·N` se realiza
+como embeddings (word2vec; `NUCLEO.md` §0 "S se cuantifica").
 
-#### Referencias Clave
+Estatus exacto: es el **puente conceptual** que autoriza pasar de la subjetividad simbólica
+al modelo de atención. **No** es una formalización de los juegos de lenguaje, y **no**
+afirma que la atención *sea* el significado.
 
-* **Paradoja del seguimiento de reglas:** Kripke, S. A. (1982). *Wittgenstein on Rules and Private Language*. Harvard University Press. (Kripke formaliza la paradoja de "quus" vs "plus", demostrando lógicamente que ningún conjunto finito de ejemplos pasados de una regla determina unánimemente su aplicación futura).
-* **Matemática subyacente:** Berrut, J. P., & Trefethen, L. N. (2004). "Barycentric Lagrange Interpolation". *SIAM Review*, 46(3), 501-517. DOI: 10.1137/S0036144502417715.
+**Advertencia (se cita como tal, nunca como apoyo):** Bender–Koller 2020 argumentan que la
+forma sola no da el significado. El puente es una elección de modelado con ese límite
+declarado.
 
----
+Es el mismo puente simbólico de `algebra-clifford.md` §2: un lenguaje para `S` a nivel del
+modelo, no un mecanismo nuevo.
 
-### 2. Teoremas de Incompletitud de Gödel: Límites de los Sistemas Formales
+## 3. Gödel: ¿dónde cae el sistema entero? (trabajo futuro)
 
-Kurt Gödel destruyó el programa de Hilbert (que buscaba axiomatizar toda la matemática) demostrando que la verdad matemática y la demostrabilidad formal no son lo mismo.
+Primer teorema de incompletitud (Gödel 1931): todo sistema formal consistente que contenga
+la aritmética tiene enunciados verdaderos indecidibles; segundo: no prueba su propia
+consistencia.
 
-#### Formalización Lógica
+Para el proyecto esto es una **pregunta abierta, no un paso de carga**: si el marco
+—reglas, juegos acoplados, la tabla periódica— se formaliza como sistema con aritmética
+suficiente (y el peldaño Turing-completo de la escalera de memoria, `bisimulacion.md` §2,
+dice que la hay), entonces preguntas sobre su propio largo plazo pueden ser indecidibles
+*dentro* del marco. Es el techo del hilo de la irreducibilidad ("predecir exige correr",
+`bisimulacion.md` §3): de "sin atajo general" a "sin respuesta dentro del sistema".
 
-Para un sistema formal $F$ que sea lo suficientemente fuerte para modelar la aritmética básica (como la Aritmética de Peano) y que sea consistente (no contiene contradicciones):
-
-**Primer Teorema:**
-Gödel construyó un enunciado $G$ utilizando la "numeración de Gödel" (asignando un número único a cada símbolo y fórmula) que esencialmente dice: *"Este enunciado no es demostrable en F"*.
-
-
-$$F \vdash G \leftrightarrow \neg \text{Prov}_F(\ulcorner G \urcorner)$$
-
-
-Donde $\text{Prov}_F(x)$ es el predicado de demostrabilidad y $\ulcorner G \urcorner$ es el número de Gödel de $G$.
-Si $F$ prueba $G$, $F$ es inconsistente (prueba algo falso). Si $F$ no prueba $G$, $G$ es verdadero (porque efectivamente no es demostrable), pero inalcanzable. El sistema es **incompleto**.
-
-**Segundo Teorema:**
-Ningún sistema formal consistente puede demostrar su propia consistencia.
-
-
-$$F \not\vdash \text{Cons}(F)$$
-
-**Implicación formal:** En la epistemología (y aplicable a la resolución de crímenes como un sistema lógico), significa que la recolección exhaustiva de datos axiomatizados no garantiza llegar a todas las verdades del sistema. Siempre habrá un punto ciego analítico.
-
-#### Referencias Clave
-
-* **Fuente primaria:** Gödel, K. (1931). "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I". *Monatshefte für Mathematik und Physik*, 38, 173–198. DOI: 10.1007/BF01700692.
-* **Análisis riguroso:** Smith, P. (2013). *An Introduction to Gödel's Theorems* (2nd ed.). Cambridge University Press. DOI: 10.1017/CBO9781139149105.
-
----
-
-### 3. Wittgenstein: Formalización Computacional de los Juegos de Lenguaje
-
-En *Investigaciones Filosóficas*, Wittgenstein postula que el significado de una palabra es su uso en el lenguaje. Esta premisa anti-esencialista se formaliza hoy en la **Semántica Distribucional**, la base matemática de los LLMs.
-
-#### Formalización en Modelos de Lenguaje (Estado del Arte)
-
-La hipótesis distribucional (John Rupert Firth, inspirado en Wittgenstein) dicta que una palabra se caracteriza por su contexto. En los modelos Transformer actuales, un "juego de lenguaje" se codifica proyectando el vocabulario en un espacio de embeddings continuo $\mathbb{R}^d$.
-
-La regla del "uso" de Wittgenstein se formaliza como la predicción estocástica del próximo token, condicionada por el contexto (el estado del juego de lenguaje actual):
-
-
-$$P(w_t | w_1, \dots, w_{t-1}) = \text{softmax}(W \cdot h_{t-1} + b)$$
-
-$$P(w_t | c) = \frac{\exp(e_{w_t}^T \cdot c)}{\sum_{w \in V} \exp(e_w^T \cdot c)}$$
-
-
-Donde $e_{w_t}$ es el vector de embedding de la palabra, $c$ es el vector del contexto (el historial del juego de lenguaje), y $V$ es el vocabulario total.
-
-**Implicación formal:** Wittgenstein argumentó que el lenguaje opera por "semejanzas familiares" (conceptos difusos que se superponen) y no por límites estrictos. En un LLM, la "semejanza familiar" es literalmente la distancia euclidiana o la similitud del coseno entre dos vectores en el espacio latente. Si dos palabras comparten contextos similares en diferentes juegos de lenguaje, sus vectores operan de forma homóloga.
-
-#### Referencias Clave
-
-* **Filosofía fundacional:** Wittgenstein, L. (1953). *Philosophical Investigations* (G. E. M. Anscombe, Trans.). Blackwell.
-* **Intersección con la IA y LLMs:** Bender, E. M., & Koller, A. (2020). "Climbing towards NLU: On Meaning, Form, and Understanding in the Age of Data". *Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics* (ACL). DOI: 10.18653/v1/2020.acl-main.463. (Este paper discute críticamente si los modelos estadísticos logran capturar el "significado" wittgensteiniano o solo su "forma").
-* **Formalización distribucional:** Mikolov, T., et al. (2013). "Distributed Representations of Words and Phrases and their Compositionality". *Advances in Neural Information Processing Systems* (NeurIPS), 26.
+Lo que **no** se hace: usar a Gödel como metáfora psicológica ("puntos ciegos" del
+detective, etc.) — sobre-alcance descartado de la fuente cruda.

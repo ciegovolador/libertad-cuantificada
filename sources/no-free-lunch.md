@@ -1,57 +1,43 @@
-### El Teorema del "No Free Lunch" (Sin Almuerzo Gratis) en Optimización
+src: síntesis (destilada; corregida — el caso coevolutivo invierte la moraleja ingenua)
+title: No Free Lunch — sin subjetividad universalmente mejor; en el juego acoplado sí hay ganadores
+o/: Claude Code
 
-Imagina que un colega te dice que ha inventado el algoritmo de optimización definitivo, uno que puede resolver cualquier problema —desde encontrar la mejor ruta de entrega hasta entrenar una red neuronal compleja— de manera más rápida y eficiente que cualquier otro método existente.
+# No Free Lunch: qué prohíbe y qué no
 
-Los **Teoremas de No Free Lunch (NFL)** para la optimización, propuestos por los investigadores David Wolpert y William Macready en 1997, demuestran matemáticamente que esa persona está equivocada.
+Nota de **apoyo** a `NUCLEO.md` §0 ("ninguna ruta es un escape libre" / las dos libertades).
+La versión cruda contaba solo la mitad de 1997; la mitad de 2005 cambia la conclusión.
 
-En términos sencillos, el teorema establece que **no existe un algoritmo de búsqueda u optimización universalmente superior**.
+## 1. NFL 1997: ninguna subjetividad es universalmente mejor
 
----
+Wolpert–Macready 1997: promediado sobre **todas** las funciones de costo posibles, todo
+algoritmo de búsqueda rinde exactamente igual —incluida la búsqueda aleatoria—. Versión
+discreta: `Σ_f P(d_m|f,m,a)` no depende del algoritmo `a`.
 
-### El Concepto Central
+Leído en el vocabulario del proyecto: una subjetividad `S` es una regla de valoración y
+búsqueda. Si `S₁` supera a `S₂` en una clase de entornos `E`, pierde en otra; **detrás del
+velo —entorno desconocido— ninguna `S` es universalmente mejor**. Ese es el contenido
+legítimo: en el nivel de *elegir la regla*, no hay escape gratis (§0, mismas dos rutas).
 
-El teorema del "No Free Lunch" (que toma su nombre del adagio económico que advierte que nada es verdaderamente gratis) se resume en un principio de equilibrio estricto:
+Letra chica que la propia fuente ya tenía bien: el promedio corre sobre todas las funciones
+(casi todas ruido); los entornos reales tienen estructura; superioridad = explotar la
+estructura del `E` concreto. Coherente con el paper §9: la libertad es local y relativa.
 
-* **Si un algoritmo "A" supera a un algoritmo "B" en una clase específica de problemas, inevitablemente el algoritmo "B" superará a "A" en otra clase de problemas.**
-* Si promedias el rendimiento de cualquier algoritmo sobre **todas las funciones de coste posibles**, todos los algoritmos tienen exactamente el mismo rendimiento promedio. Incluso una búsqueda completamente aleatoria (adivinar al azar) será, en promedio global, tan buena como el algoritmo genético más sofisticado o el método de descenso de gradiente más avanzado.
+## 2. 2005: en coevolución con self-play SÍ hay almuerzos gratis
 
-#### La Formulación Matemática
+Wolpert–Macready 2005 (*Coevolutionary free lunches*): cuando dos jugadores **co-adaptan** y
+el desempeño de uno depende del otro (self-play), los teoremas NFL **no se trasladan**:
+existen almuerzos gratis — algunas estrategias dominan a otras en promedio.
 
-Para los entusiastas de la formalidad, la versión discreta del teorema se expresa mostrando que la probabilidad de obtener una secuencia de resultados al aplicar un algoritmo sobre todas las funciones es independiente del algoritmo en sí. Si $a$ y $b$ son dos algoritmos de búsqueda distintos, $f$ es la función objetivo a optimizar, y $d_m^y$ es la muestra de valores evaluados tras $m$ pasos, la suma sobre todas las funciones posibles $f$ es idéntica:
+Consecuencia para el proyecto: **"no hay ganador en el juego P–E" es FALSO como corolario de
+NFL.** El juego acoplado concreto es determinado, y lo que fija al ganador es el
+**acoplamiento**: `γ` (cautivo/perdedor si `γ>1`, libre/líder si `γ<1`) y el espectro
+`|λ|`/`ρ(J)` (Defs. 3–5, Props. 2–4 del paper). Esa mitad es resultado **propio** del
+proyecto, no de NFL — NFL solo despeja el terreno.
 
-$$\sum_{f} P(d_m^y | f, m, a) = \sum_{f} P(d_m^y | f, m, b)$$
+## 3. La división exacta
 
-Esto significa que ante una ignorancia absoluta sobre cómo es la función que estamos intentando optimizar, cualquier estrategia de búsqueda es tan buena como cualquier otra.
+- **Falla la universalidad** (NFL 1997): ninguna `S` es la mejor sobre todos los `E`.
+- **Los juegos acoplados concretos son determinados** (free lunches, W–M 2005): el
+  desenlace lo fija el acoplamiento `γ`/`|λ|` — el objeto central del paper.
 
----
-
-### Una Analogía para Entenderlo
-
-Imagina que tienes que buscar el punto más bajo en un paisaje geográfico infinito, pero estás con los ojos vendados.
-
-* **Algoritmo A (El Caminante Cauteloso):** Da un paso, toca el suelo con su bastón para ver qué lado está más bajo y camina en esa dirección (similar al descenso de gradiente). En un paisaje suave como un valle en forma de cuenco, llegará al fondo rápidamente.
-* **Algoritmo B (El Saltador en Paracaídas):** Cae aleatoriamente en diferentes puntos del mapa y anota la altitud (similar a la búsqueda aleatoria). En el valle suave, es terriblemente ineficiente comparado con el Caminante.
-
-Pero ahora imagina un paisaje distinto: un campo plano lleno de agujeros profundos y estrechos, o un paisaje completamente caótico ("ruido blanco" puro). Aquí, el Caminante Cauteloso se quedará atascado en el primer bache que encuentre. El Saltador Aleatorio, sin embargo, tiene muchas más probabilidades de caer por casualidad en un agujero profundo.
-
-Lo que dice el teorema NFL es que si sumas *todos* los paisajes posibles (valles suaves, agujeros, escaleras abstractas, ruido total), el Caminante y el Saltador empatan. Lo que el Caminante gana en los valles suaves, lo pierde en los paisajes caóticos.
-
----
-
-### La Implicación Práctica: ¿Por qué seguimos inventando algoritmos?
-
-Si todos los algoritmos rinden igual en promedio, ¿por qué la inteligencia artificial y la ciencia de datos están llenas de algoritmos de optimización cada vez más exitosos? Aquí es donde reside el "truco" de la realidad:
-
-1. **No nos importan "todas" las funciones posibles:** La inmensa mayoría de las funciones matemáticas posibles representan puro ruido blanco aleatorio. En la vida real, nunca necesitamos optimizar ruido blanco.
-2. **El mundo real tiene estructura:** Los problemas que queremos resolver (como la aerodinámica de un coche, la distribución de una red eléctrica o el reconocimiento de imágenes) tienen leyes físicas, patrones y estructuras subyacentes.
-3. **El conocimiento del dominio es la clave:** El teorema NFL nos enseña que la única forma de que un algoritmo sea superior es **diseñarlo a medida para explotar la estructura específica del problema que intentas resolver**.
-
-En conclusión, el teorema de No Free Lunch es una cura de humildad matemática. Nos recuerda que la "magia" no existe en la optimización pura; el verdadero éxito proviene de entender profundamente tu problema (tus datos, tu física, tu dominio) y elegir o adaptar el algoritmo que mejor se ajuste a ese entorno específico.
-
-El documento original y fundacional publicado por David H. Wolpert y William G. Macready en 1997 es:
-
-    Título: No Free Lunch Theorems for Optimization
-
-    Publicación: IEEE Transactions on Evolutionary Computation
-
-    DOI: 10.1109/4235.585893 (Puedes acceder a él escribiendo https://doi.org/10.1109/4235.585893 en tu navegador).
+Una línea de esto vive en `NUCLEO.md` §0. Identificadores: `bibliografia.md` §16.

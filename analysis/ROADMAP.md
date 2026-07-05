@@ -36,3 +36,22 @@ Dos `nn.Module`, loop adversarial alternado, dos teachers EMA.
 - Conectar con el juego persona–entorno de `formula-sc-transformers.md`: un patrón
   aprendido (`P`) que maximiza su continuación en un tablero adversario (`E`).
 - Protocolo de medición de `γ̂` en un AC: `automatas-celulares.md` §6.
+
+## 4. Métrica de bisimulación del puente (abierto)
+
+- Construir la **métrica de bisimulación** concreta para nuestro mapa: la distancia
+  `d(F_CA, G_att(T))` como función de la temperatura `T` (Kantorovich/Wasserstein;
+  Larsen–Skou 1991, Ferns–Panangaden–Precup 2004). A `T→0` debe anularse (semi-conjugación
+  exacta); cuantificar cómo crece al descongelar. Fundamentos en `NUCLEO.md` §8 y
+  `sources/bisimulacion.md`.
+
+## 5. Preguntas teóricas abiertas (no implementación)
+
+- **Alcanzabilidad vs. interpolación.** La interpolación de Lagrange da existencia de una
+  regla que ajusta finitos pares condición→valor (`godel-lagrange-wittegtein.md` §1); falta
+  la versión fuerte: ¿cuándo la dinámica lleva la forma `C` a la forma-meta **como atractor**
+  y la retiene? (reachability, más fuerte; abierta).
+- **¿Dónde cae el marco como sistema formal?** El peldaño Turing-completo de la escalera de
+  memoria (`bisimulacion.md` §2) sugiere que preguntas sobre el largo plazo del propio marco
+  podrían ser indecidibles dentro de él (Gödel; `godel-lagrange-wittegtein.md` §3). Trabajo
+  futuro, no paso de carga.
