@@ -49,6 +49,13 @@ empuja**. De ahí salen dos cantidades distintas, cada una con su umbral en un "
   $\rho(J)=1$, y $\Lambda = 0$ en el régimen no lineal): ¿puedo seguir siendo yo mientras
   lo intento?
 
+En este marco la persona es un **vector** $p$ y el entorno una **matriz** $E$; una red *es*
+una matriz. Esa es la distinción **individuo ↔ estructura**: $p$ es el objeto de la
+**psicología computacional** —habilidad, posición en el embedding— y $E$ el de la
+**sociología computacional** y la ciencia de redes. El formalismo $(V\cdot N)/C$ las une: un
+individuo-vector que atiende a una estructura-matriz, con libertad **medible**. Es la vieja
+tensión agencia ↔ estructura, hecha medible.
+
 ### 1.1 Contribuciones, a su peso real
 
 Cada ítem lleva su estatus. No hay teoremas profundos nuevos; el valor está en las
@@ -124,7 +131,11 @@ presente depende sólo del campo presente. Una **valencia** atrae o repele; una 
 es una necesidad sin resolver; una **barrera** bloquea; la **locomoción** es el
 desplazamiento. La forma de origen del proyecto es un eslogan: la libertad instantánea de
 un agente es su subjetividad sobre sus condiciones, $S/C = (V\cdot N)/C$. Las definiciones
-siguientes le dan forma y muestran que ese eslogan, formalizado, es la conducta.
+siguientes le dan forma y muestran que ese eslogan, formalizado, es la conducta. En una
+lectura, $S$ es el lado **informacional** —la regla, *qué* computa el agente— y $C$ el
+**sustrato físico** que la ejecuta; en un modelo de lenguaje, $S$ es el **modelo** (los
+pesos) y $C$ el **harness** (el entorno de ejecución y su memoria), lo que conecta con la
+escalera de memoria de §6.
 
 > **Definición 1 (campo y conducta).** Un **campo** es una tupla
 > $(p, \{e_i\}_{i=1}^{R}, W_q, W_k, W_v, T)$, donde $p \in \mathbb{R}^{d_p}$ es el estado de
