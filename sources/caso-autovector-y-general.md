@@ -86,14 +86,11 @@ modelo elegante (§1) y otra la implementación, que funciona **para cualquier `
   (módulo de `λ` `= 1`, Lyapunov `0`) sigue siendo el borde entre disolverse y explotar,
   pero ahora es un **equilibrio que se mantiene activamente**, no una coincidencia espectral.
 
-## 5. Próximos pasos (→ `analysis/`)
+## 5. Próximos pasos
 
-- Medir en la implementación: la **dirección** de `p` (coseno con su teacher; coseno con el
-  modo dominante de `E`); barrer `λ'` y ver disolución vs. persistencia; **valores singulares**
-  de la atención por paso (no-normalidad → crecimiento transitorio); Lyapunov para el largo
-  plazo.
-- Conectar con `automatas-celulares.md`: gliders/osciladores = el caso autovector (raro);
-  sopa genérica = el caso general.
+El plan de medición (dirección de `p`, barrido de `λ'`, valores singulares de la
+atención, Lyapunov, conexión con los autómatas) vive en `analysis/ROADMAP.md` §2 —
+única fuente del TODO de implementación.
 
 Referencias: `formula-sc-transformers.md` (atención + destilación), `lewin-former-session.md`
 (el juego), `NUCLEO.md` §5.

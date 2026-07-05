@@ -147,6 +147,36 @@ qué aporta.
 - id: arXiv:adap-org/9303003 · (Santa Fe Institute WP 1993-03-014)
 - aporta: **objeta** la hipótesis Langton/Packard — al evolucionar AC por algoritmo genético para computar, las reglas capaces **no** se concentran en el valor crítico. Convierte "Clase 4 = borde del caos = cómputo" de hecho establecido en **conjetura discutida**; obliga a enunciar la correspondencia como analogía.
 
+### `[bg]` Oseledets 1968 — Teorema ergódico multiplicativo (fundamento de `Λ`)
+- Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231. (orig. *Tr. Mosk. Mat. Obs.* 19, 179–210.)
+- id: (sin DOI; mathnet.ru/eng/mmo214)
+- aporta: el **fundamento riguroso** del exponente de Lyapunov `Λ` (los números característicos existen para casi toda órbita). Justifica usar `Λ` —no `|λ|`/`ρ`— como el objeto del régimen **no lineal**: las columnas de `tabla-periodica-de-casos.md`.
+
+### `[bg]` Feigenbaum 1978 — Universalidad cuantitativa (doblaje de periodo)
+- Feigenbaum, M. J. (1978). Quantitative universality for a class of nonlinear transformations. *Journal of Statistical Physics*, 19(1), 25–52.
+- id: doi:10.1007/BF01020332
+- aporta: la **ruta al caos por doblaje de periodo** en mapas suaves (p. ej. el logístico), con constantes universales `δ, α`. Es el caso **demostrable ⊢** de "un barrido de parámetro que cruza `Λ=0`" (fila A3 de la tabla periódica), frente al borde-del-caos de un AC, que es heurístico.
+
+### `[bg]` Sato & Crutchfield 2003 — Aprendizaje acoplado en multiagentes (caos)
+- Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R).
+- id: doi:10.1103/PhysRevE.67.015206 · arXiv:nlin/0204057
+- aporta: agentes que **aprenden** (cada uno su modelo, sin compartir) generan una **dinámica de juego** que puede **ciclar y caotizar** (piedra-papel-tijera → cuasiperiodicidad, ciclos límite, caos determinista). Respalda la celda **A4-caótica** (co-evolución sin cierre) y "la co-adaptación no siempre converge": evidencia de que la **etapa 4** es genuinamente abierta.
+
+### `[bg]` Jakobson 1981 — Caos de medida positiva en el mapa logístico
+- Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88.
+- id: doi:10.1007/BF01941800
+- aporta: **teorema** — en la familia logística hay un conjunto de parámetros de **medida positiva** con medida invariante absolutamente continua (y `Λ>0`). Convierte "caos en mapas suaves" de observación numérica en hecho probado: sostiene el **⊢** de caos-acotado en F5/F7 de `tabla-periodica-extensiva.md`. (Verificado 2026-07-05.)
+
+### `[bg]` Lanford 1982 — Prueba (asistida) de las conjeturas de Feigenbaum
+- Lanford, O. E., III (1982). A computer-assisted proof of the Feigenbaum conjectures. *Bulletin of the American Mathematical Society (N.S.)*, 6(3), 427–434.
+- id: doi:10.1090/S0273-0979-1982-15008-X
+- aporta: prueba **rigurosa** (asistida por computadora) de la universalidad de Feigenbaum: el punto fijo del operador de renormalización y sus constantes `δ, α`. Establece el **inicio del caos** (`Λ=0` en el punto de acumulación del doblaje) como teorema: sostiene el **⊢** de complejidad-marginal en F5/F7 (la lectura "marginal = complejo tipo Clase 4" sigue siendo ≈). (Verificado 2026-07-05.)
+
+### `[bg]` Benedicks & Carleson 1991 — El atractor de Hénon
+- Benedicks, M. y Carleson, L. (1991). The dynamics of the Hénon map. *Annals of Mathematics*, 133(1), 73–169.
+- id: doi:10.2307/2944326
+- aporta: **teorema** — para un conjunto de parámetros de medida positiva, el mapa de Hénon tiene un **atractor extraño** (caos acotado en dimensión 2, disipativo). Extiende el ⊢ de caos en mapas suaves de 1-D (Jakobson) a 2-D. (Verificado 2026-07-05.)
+
 ## 9. Implementación en la práctica (cómo se representa esto)
 
 Cómo el modelo elegante (atención, secuencias, embeddings) se **representa y corre** en

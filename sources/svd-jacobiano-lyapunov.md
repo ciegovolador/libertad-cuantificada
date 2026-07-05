@@ -1,3 +1,11 @@
+src: transcripción cruda de chat (sin adaptar)
+title: SVD / Jacobiano / Lyapunov — qué tienen en común
+o/: sesión externa
+
+> **Nota (2026-07-03):** transcripción sin notación del proyecto. El tratamiento
+> canónico de la cadena Jacobiano → SVD → Lyapunov está en
+> `caso-autovector-y-general.md` §2 y en `cuadro-comparativo-teorias.md` §5.
+
 que son SVD/Jacobiano/Lyapunov que tienen en comun
 
 

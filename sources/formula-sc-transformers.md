@@ -76,7 +76,8 @@ afinidad persona–región.
 `(V·N)/C = S/Z = softmax(QKᵀ/√d)·V` se lee, término a término, en cuatro vocabularios. Las
 identidades son exactas: `softmax` = distribución de **Gibbs**, `Z` = **función de partición**
 (= la evidencia `p(y)` bayesiana), `b` = **media posterior** = **promedio térmico**, y
-`𝓕 = −ln Z` = **energía libre**. La columna predictiva es el **caso base** (la atención como
+`𝓕 = −ln Z` = **energía libre** (en la convención adimensional `T=1`; ver el aviso de escala
+tras la tabla). La columna predictiva es el **caso base** (la atención como
 un ciclo de percepción); la inferencia activa (actuar para que el mundo coincida con la
 predicción) es el entorno-jugador de §3 y el acoplamiento `γ`.
 
@@ -92,6 +93,12 @@ predicción) es el entorno-jugador de §3 y el acoplamiento `γ`.
 | división `/C` | `Z=Σⱼ e^{αⱼ/√d}` | normalizador softmax | **evidencia** `p(y)` | **partición** `Z`; `𝓕=−ln Z` |
 | conducta `b=S/Z` | `(V·N)/C` | `softmax(QKᵀ/√d)V` | **media posterior** (percepto) | **promedio térmico** `⟨O⟩` |
 | actualización | `p+η·b` (residual) | conexión residual | actualizar prior / **inferencia activa** | relajación al equilibrio |
+
+⚠ Escala: la tabla exhibe la temperatura real del transformer, `T=√d` con `Eᵢ=−αᵢ`; en esa
+convención **dimensional** la energía libre es `𝓕 = −T·ln Z = −√d·ln Z`. La forma compacta
+`𝓕 = −ln Z` que se usa arriba (y en el paper) es la convención **adimensional** `T=1` con
+energías escaladas `Eᵢ=−αᵢ/√d`; las dos difieren en el factor `√d` y no deben mezclarse
+(detalle en `NUCLEO.md` §0).
 
 ⚠ Homónimo: `𝓕=−ln Z` (energía libre) ≠ `F` (combustible = costo de aprendizaje) ≠ `Φ`
 (energía-potencial). Ver `cuadro-comparativo-teorias.md` §4 y paper Apéndice C.
@@ -142,18 +149,9 @@ punto (y para el efecto por-paso se miran **valores singulares**, no autovalores
 libertad-de-meta es el margen escalar `𝓛 = 1-γ`; la libertad-continuación es sostener la
 propia dirección (módulo de `λ` `= 1` en el límite ideal).
 
-## 6. Hiperparámetros y métricas (→ `analysis/`)
+## 6. Implementación
 
-Especificación para una implementación PyTorch (dos `nn.Module`, loop adversarial alternado,
-dos teachers EMA):
-
-- **hiperparámetros:** `λ'` (identidad), `μ'` (norma), `η` (paso), `τ` (EMA), `R` (nº de
-  regiones), `n, m, d` (dims).
-- **funciones a definir:** `p*` (estado-meta) y `e*` (atractores), MLPs aprendidos o fijos
-  por experimento; máscaras de atención aprendidas como **barreras**.
-- **métricas:** `‖Δp‖ → 0` (distancia al equilibrio), entropía de atención (diferenciación
-  del campo), divergencia student–teacher por lado, y `γ̂` (régimen).
-- **experimentos:** barrido `λ'/μ'` para reproducir socialización vs. liderazgo;
-  multi-agente (varias personas, un entorno compartido).
+La especificación (hiperparámetros, métricas, experimentos) vive en
+`analysis/ROADMAP.md` §1 — única fuente del TODO de implementación.
 
 Referencias: Vaswani et al. 2017 (atención); fuente de diseño `lewin-former-session.md`.

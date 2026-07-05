@@ -19,6 +19,9 @@ que instalar nada más.
 # Figura 1 -> artifacts/fig1_tricotomia.{png,svg}
 .venv/bin/python analysis/fig_tricotomia.py
 
+# Figura 2 -> artifacts/fig2_ca_regimes.{png,svg}
+.venv/bin/python analysis/fig_ca_regimes.py
+
 # Paper -> artifacts/paper.pdf  (y paper.html intermedio, gitignored)
 .venv/bin/python analysis/build_pdf.py
 # solo el HTML, sin PDF:
@@ -30,6 +33,7 @@ que instalar nada más.
 | Archivo | Qué hace |
 |---|---|
 | `fig_tricotomia.py` | Figura 1: tricotomía del acoplamiento (Zenón / cinta / Reina Roja). Paleta divergente validada con el skill `/dataviz`. |
+| `fig_ca_regimes.py` | Figura 2 (§8): los cuatro regímenes de Wolfram como diagramas espacio-tiempo (reglas 128/108/110/30), ordenados por el signo de Λ. Simulación exacta desde una condición inicial aleatoria fija. |
 | `build_pdf.py` | Convierte `manuscript/paper.md` a PDF con math real (KaTeX) y la figura embebida. |
 | `_render_pdf.mjs` | Helper: Chromium (Playwright) imprime el HTML a PDF esperando a que KaTeX termine. |
 

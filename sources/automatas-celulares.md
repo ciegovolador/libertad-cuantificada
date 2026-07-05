@@ -120,13 +120,10 @@ Operacionalizar `γ̂ = 1 + Δṡ/Δv` en un AC:
 3. **Perturbar** `v` (dos niveles) y medir `Δṡ` → estimar `γ̂`; clasificar el régimen
    (Zenón / cinta / Reina Roja) y ubicarlo respecto de las cuatro clases.
 
-## 7. Próximos pasos (→ `analysis/`)
+## 7. Próximos pasos
 
-- Simulador de *Life*: seguir un glider frente a un eater; medir locomoción y `b→0`.
-- AC elemental 1D: barrer las 256 reglas, clasificar la clase de Wolfram y relacionarla
-  con `λ_L` y con `γ̂`; ubicar el borde del caos (regla 110, Clase 4).
-- Conectar con el juego persona–entorno de `formula-sc-transformers.md`: un patrón
-  aprendido (`P`) que maximiza su continuación en un tablero adversario (`E`).
+El plan de simulación (Life, barrido de las 256 reglas, juego persona–entorno) vive
+en `analysis/ROADMAP.md` §3 — única fuente del TODO de implementación.
 
 Referencias: Conway/Gardner 1970; Wolfram 1984, 2002; Cook 2004; Langton 1990
 (ver `bibliografia.md` §8).

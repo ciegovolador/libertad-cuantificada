@@ -2,6 +2,11 @@
 
 > Sesión exportada desde Claude.ai — 2026-07-02
 > Propósito: contexto de diseño para implementar el modelo en Claude Code.
+> **Nota (2026-07-03):** fuente primaria **cruda** `[L]`, con notación
+> **pre-renombre**: usa `λ`/`μ` (canon: `λ'`/`μ'`), `g(p)`/`c(E)` (canon:
+> `p*`/`e*`) y `s` para el nº de regiones (canon: `R`, porque `s` es la brecha).
+> La reescritura canónica es `formula-sc-transformers.md`; ante divergencia, vale
+> la canónica.
 
 ## 1. Punto de partida
 

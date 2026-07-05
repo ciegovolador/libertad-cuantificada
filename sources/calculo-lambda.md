@@ -65,13 +65,12 @@ implementación" (`caso-autovector-y-general.md`).
   diverge sin estructura; donde el cómputo *con estructura* vive (Turing-completitud, regla
   110; `automatas-celulares.md`).
 
-## 5. ¿Suma o resta? (evaluación honesta)
+## 5. Alcance
 
-- **Suma (riguroso):** la correspondencia formal→implementación (Curry-Howard) es el aporte
-  central; identidad = punto fijo (Y); seguir jugando = no-terminación (Ω); finito/infinito =
-  termina/no-termina.
-- **Descartado:** el guiño `γ ↔ β-reducción` — misma letra, cosas distintas. Por eso el
-  renombre `β → γ`.
+El aporte riguroso es la correspondencia formal→implementación (Curry-Howard):
+identidad = punto fijo (Y), seguir jugando = no-terminación (Ω), finito/infinito =
+termina/no-termina. El renombre `β → γ` (que deja `β` libre para la β-reducción)
+está declarado en el encabezado y en `NUCLEO.md`.
 
 Referencias: Church 1936, Barendregt 1984 (cálculo lambda); Howard 1980, Wadler 2015
 (Curry-Howard). Ver `bibliografia.md` §12.

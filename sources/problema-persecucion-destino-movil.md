@@ -4,6 +4,9 @@
 > Recorre el problema desde su forma **estática** (destino fijo, distancia desconocida) hasta su forma
 > **dinámica** (destino móvil con acoplamiento desconocido), y cierra con la literatura donde cada pieza
 > fue formulada.
+> Notación alineada al canon del proyecto (2026-07-03): el acoplamiento es $\gamma$ (antes $\beta$;
+> $\beta$ queda libre para la β-reducción, ver `NUCLEO.md`) y el coeficiente aerodinámico es $k$
+> ($b$ es la conducta).
 
 ---
 
@@ -31,9 +34,9 @@ conoce de antemano.
 - $T = D / v$ — tiempo de viaje (si se llega)
 
 El consumo por kilómetro tiene **forma de U**: a baja velocidad pesa el ralentí y la baja eficiencia
-($\sim c/v$); a alta velocidad pesa la resistencia aerodinámica ($\sim b v^2$).
+($\sim c/v$); a alta velocidad pesa la resistencia aerodinámica ($\sim k v^2$).
 
-$$g(v) \approx \frac{c}{v} + a + b v^2, \qquad v^\star = \left(\frac{c}{2b}\right)^{1/3}$$
+$$g(v) \approx \frac{c}{v} + a + k v^2, \qquad v^\star = \left(\frac{c}{2k}\right)^{1/3}$$
 
 $v^\star$ es la velocidad de **máxima economía** (el "sweet spot"), empíricamente por debajo del límite de
 velocidad (típicamente 50–90 km/h).
@@ -85,20 +88,20 @@ $$\dot{s} = u - v$$
 donde $u$ es la velocidad del objetivo. El acoplamiento desconocido es la función $u = u(v)$: cómo responde
 el objetivo a tu esfuerzo. Dos cantidades derivadas:
 
-$$r(v) := v - u(v)\ \text{(tasa de cierre)}, \qquad \beta(v) := \frac{du}{dv}\ \text{(coef. de acoplamiento)}, \qquad \frac{dr}{dv} = 1 - \beta(v)$$
+$$r(v) := v - u(v)\ \text{(tasa de cierre)}, \qquad \gamma(v) := \frac{du}{dv}\ \text{(coef. de acoplamiento)}, \qquad \frac{dr}{dv} = 1 - \gamma(v)$$
 
 ### 3.2 Alcanzabilidad y la tricotomía
 
 **Alcanzabilidad.** Existe $v$ factible con $v > u(v)$: la curva de reacción $u(v)$ debe cruzar por debajo de
 la diagonal de 45°. Si nunca lo hace, ningún esfuerzo alcanza.
 
-**Tricotomía (signo de $1-\beta$):**
+**Tricotomía (signo de $1-\gamma$):**
 
 | Régimen | Condición | Efecto de acelerar | Lectura |
 |---|---|---|---|
-| Zeno | $\beta < 1$ | cierra más rápido | **alcanzable** (se *siente* asintótico, es finito) |
-| Treadmill | $\beta = 1$ | no cambia nada | brecha constante (filo de cuchillo) |
-| Reina Roja | $\beta > 1$ | cierra más lento / se abre | **empujar es contraproducente** |
+| Zeno | $\gamma < 1$ | cierra más rápido | **alcanzable** (se *siente* asintótico, es finito) |
+| Treadmill | $\gamma = 1$ | no cambia nada | brecha constante (filo de cuchillo) |
+| Reina Roja | $\gamma > 1$ | cierra más lento / se abre | **empujar es contraproducente** |
 
 ### 3.3 Velocidad óptima de persecución
 
@@ -140,28 +143,28 @@ en lazo cerrado**: inferir $u(\cdot)$ mientras la controlás.
 ### 4.1 Identificabilidad (el hecho clave)
 
 > A velocidad **constante** medís $\dot s = u(v) - v$: aprendés el *valor* $u(v)$ en un punto, pero **nada**
-> sobre la pendiente $\beta$. Una persecución a velocidad fija **no puede distinguir Zeno de Reina Roja**.
-> Para identificar $\beta$ hay que *variar* $v$: la entrada tiene que ser **persistentemente excitante**.
+> sobre la pendiente $\gamma$. Una persecución a velocidad fija **no puede distinguir Zeno de Reina Roja**.
+> Para identificar $\gamma$ hay que *variar* $v$: la entrada tiene que ser **persistentemente excitante**.
 
 ### 4.2 El estimador
 
 Con dos velocidades:
 
-$$\hat{\beta} = \frac{u(v_2) - u(v_1)}{v_2 - v_1} = 1 + \frac{\dot s_2 - \dot s_1}{v_2 - v_1} = 1 + \frac{\Delta \dot s}{\Delta v}$$
+$$\hat{\gamma} = \frac{u(v_2) - u(v_1)}{v_2 - v_1} = 1 + \frac{\dot s_2 - \dot s_1}{v_2 - v_1} = 1 + \frac{\Delta \dot s}{\Delta v}$$
 
 Lectura operativa (el test):
 
-- Acelerás y la brecha cierra más rápido ($\Delta \dot s < 0$) $\Rightarrow \hat\beta < 1 \Rightarrow$ **Zeno** → seguí hacia $v^{\star\star}$.
-- Acelerás y la tasa no cambia ($\Delta \dot s \approx 0$) $\Rightarrow \hat\beta \approx 1 \Rightarrow$ **treadmill**.
-- Acelerás y cierra más lento / se abre ($\Delta \dot s > 0$) $\Rightarrow \hat\beta > 1 \Rightarrow$ **Reina Roja** → dejá de acelerar, cambiá el juego.
+- Acelerás y la brecha cierra más rápido ($\Delta \dot s < 0$) $\Rightarrow \hat\gamma < 1 \Rightarrow$ **Zeno** → seguí hacia $v^{\star\star}$.
+- Acelerás y la tasa no cambia ($\Delta \dot s \approx 0$) $\Rightarrow \hat\gamma \approx 1 \Rightarrow$ **treadmill**.
+- Acelerás y cierra más lento / se abre ($\Delta \dot s > 0$) $\Rightarrow \hat\gamma > 1 \Rightarrow$ **Reina Roja** → dejá de acelerar, cambiá el juego.
 
 ### 4.3 Con ruido: test secuencial
 
 $\dot s_i = u(v_i) - v_i + \varepsilon_i$. Se regresa $y_i := \dot s_i + v_i$ contra $v_i$; la pendiente es
-$\hat\beta$ (con intervalo de confianza). Se testea $H_0: \beta \ge 1$ vs $H_1: \beta < 1$ con un **test
+$\hat\gamma$ (con intervalo de confianza). Se testea $H_0: \gamma \ge 1$ vs $H_1: \gamma < 1$ con un **test
 secuencial** (SPRT de Wald): se sigue perturbando hasta cruzar el umbral de confianza. Versión bayesiana:
-prior sobre $\beta$ (o un proceso gaussiano sobre toda la función $u(\cdot)$ si es no lineal o depende de la
-brecha), se actualiza en línea y se decide cuando $P(\beta < 1 \mid \text{datos})$ supera la barra.
+prior sobre $\gamma$ (o un proceso gaussiano sobre toda la función $u(\cdot)$ si es no lineal o depende de la
+brecha), se actualiza en línea y se decide cuando $P(\gamma < 1 \mid \text{datos})$ supera la barra.
 
 ### 4.4 El costo de saber (control dual)
 
@@ -178,7 +181,7 @@ desconocido y hay que inferirlo en línea", pero se descompone limpiamente en re
 
 1. **Juegos diferenciales de persecución-evasión (Isaacs, 1965).** Captura como juego. El resultado de igual
    velocidad — "león y hombre" de Besicovitch, donde el perseguidor se acerca infinitamente pero nunca
-   captura — es la frontera $\beta = 1$. La teoría clasifica blancos como capturables / localmente /
+   captura — es la frontera $\gamma = 1$. La teoría clasifica blancos como capturables / localmente /
    globalmente capturables: la condición de alcanzabilidad.
 
 2. **Persecución-evasión adaptativa con oponente desconocido.** La formulación moderna *exacta*. Hay trabajo
@@ -188,15 +191,15 @@ desconocido y hay que inferirlo en línea", pero se descompone limpiamente en re
    partir del movimiento observado.
 
 3. **Modelo de carrera armamentista de Richardson (1960).** Par de EDO acopladas de acción-reacción; que el
-   sistema converja o **explote** depende de los coeficientes de acoplamiento. Es el umbral $\beta$ en
+   sistema converja o **explote** depende de los coeficientes de acoplamiento. Es el umbral $\gamma$ en
    versión bilateral.
 
 4. **Teorema de la telaraña / cobweb (Kaldor, 1934).** El análogo económico más limpio de la tricotomía:
    converge al equilibrio si y sólo si la pendiente de la demanda supera a la de la oferta; con pendientes
-   iguales, ciclos de magnitud constante ($\beta = 1$); diverge del otro lado.
+   iguales, ciclos de magnitud constante ($\gamma = 1$); diverge del otro lado.
 
-5. **Reina Roja (Van Valen, 1973) y "arms race" de Dawkins–Kreps (1979).** La versión biológica nombrada del
-   mundo $\beta \ge 1$: una adaptación en un linaje cambia la presión selectiva sobre otro, generando una
+5. **Reina Roja (Van Valen, 1973) y "arms race" de Dawkins–Krebs (1979).** La versión biológica nombrada del
+   mundo $\gamma \ge 1$: una adaptación en un linaje cambia la presión selectiva sobre otro, generando una
    contra-adaptación; recíprocamente, escalada inestable. "Correr para quedarse en el mismo lugar".
 
 6. **Identificación en lazo cerrado + control dual (Feldbaum, 1960) + persistencia de excitación.** La

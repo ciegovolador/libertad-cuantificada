@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabla periódica — bloques discreto / continuo, con Λ↔λ y γ</title>
+<style>
+  :root{
+    --bg:#fbfbf9; --ink:#141414; --muted:#6b6a66; --line:#e4e3dc; --surface:#ffffff;
+    --proven-bg:#e6f4ea; --proven-bd:#2e7d32; --proven-tx:#1b5e20;
+    --heur-bg:#eceff3; --heur-bd:#5b6b7c; --heur-tx:#3d4a57;
+    --conj-bg:#fdf3d7; --conj-bd:#c99a12; --conj-tx:#8a6a00;
+    --void-bg:#f7ecec; --void-bd:#c26b6b; --void-tx:#9c3535;
+    --imp-bg:#efeeea; --imp-bd:#b9b6ad; --imp-tx:#8a877e;
+    --death:#b23b3b;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#151513; --ink:#f2f1ec; --muted:#a3a199; --line:#333229; --surface:#1e1e1b;
+      --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
+      --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
+      --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
+      --void-bg:#2b1a1a; --void-bd:#b96a6a; --void-tx:#e79b9b;
+      --imp-bg:#242320; --imp-bd:#55524a; --imp-tx:#8f8c83;
+      --death:#e88a8a;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#151513; --ink:#f2f1ec; --muted:#a3a199; --line:#333229; --surface:#1e1e1b;
+    --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
+    --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
+    --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
+    --void-bg:#2b1a1a; --void-bd:#b96a6a; --void-tx:#e79b9b;
+    --imp-bg:#242320; --imp-bd:#55524a; --imp-tx:#8f8c83;
+    --death:#e88a8a;
+  }
+  :root[data-theme="light"]{
+    --bg:#fbfbf9; --ink:#141414; --muted:#6b6a66; --line:#e4e3dc; --surface:#ffffff;
+    --proven-bg:#e6f4ea; --proven-bd:#2e7d32; --proven-tx:#1b5e20;
+    --heur-bg:#eceff3; --heur-bd:#5b6b7c; --heur-tx:#3d4a57;
+    --conj-bg:#fdf3d7; --conj-bd:#c99a12; --conj-tx:#8a6a00;
+    --void-bg:#f7ecec; --void-bd:#c26b6b; --void-tx:#9c3535;
+    --imp-bg:#efeeea; --imp-bd:#b9b6ad; --imp-tx:#8a877e;
+    --death:#b23b3b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;padding:2rem 1.25rem 3rem}
+  .wrap{max-width:1100px;margin:0 auto}
+  h1{font-size:1.4rem;margin:0 0 .2rem;letter-spacing:-.01em}
+  h2{font-size:1.05rem;margin:2rem 0 .1rem}
+  h2 .tag{font-size:.72rem;font-weight:600;color:var(--muted);border:1px solid var(--line);
+    border-radius:20px;padding:.05rem .5rem;margin-left:.5rem;vertical-align:2px}
+  .sub{color:var(--muted);margin:0 0 .4rem;font-size:.92rem}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:.6rem}
+  table{border-collapse:separate;border-spacing:5px;min-width:820px;width:100%}
+  th,td{text-align:left;vertical-align:top}
+  thead th{font-size:.8rem;color:var(--ink);font-weight:700;padding:.25rem .45rem;
+    border-bottom:1px solid var(--line)}
+  thead th small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+  thead th.death{color:var(--death)} thead th.death small{color:var(--death)}
+  thead th.corner{border:none}
+  tbody th{font-size:.8rem;width:132px;padding:.5rem .5rem;background:var(--surface);
+    border:1px solid var(--line);border-radius:9px;font-weight:700;line-height:1.28}
+  tbody th small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;margin-top:.1rem}
+  td.cell{padding:.45rem .5rem;border-radius:9px;font-size:.76rem;line-height:1.32;
+    border:1.5px solid var(--line);background:var(--surface);min-width:118px}
+  .proven{background:var(--proven-bg);border-color:var(--proven-bd)}
+  .heur{background:var(--heur-bg);border-color:var(--heur-bd)}
+  .conj{background:var(--conj-bg);border-color:var(--conj-bd)}
+  .void{background:var(--void-bg);border-color:var(--void-bd);border-style:dashed}
+  .imp{background:var(--imp-bg);border-color:var(--imp-bd);color:var(--imp-tx);
+    text-align:center;font-weight:700}
+  .b{display:inline-block;font-weight:800;font-size:.74rem;margin-right:.1rem}
+  .b-proven{color:var(--proven-tx)} .b-heur{color:var(--heur-tx)}
+  .b-conj{color:var(--conj-tx)} .b-void{color:var(--void-tx)}
+  .cell .note{display:block;color:var(--muted);font-size:.7rem;margin-top:.25rem;font-style:italic}
+  .legend{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:1rem 0 .2rem;font-size:.8rem}
+  .legend span{display:inline-flex;align-items:center;gap:.35rem}
+  .chip{width:13px;height:13px;border-radius:4px;border:1.5px solid;flex:none}
+  .c-proven{background:var(--proven-bg);border-color:var(--proven-bd)}
+  .c-conj{background:var(--conj-bg);border-color:var(--conj-bd)}
+  .c-heur{background:var(--heur-bg);border-color:var(--heur-bd)}
+  .c-void{background:var(--void-bg);border-color:var(--void-bd);border-style:dashed}
+  .c-imp{background:var(--imp-bg);border-color:var(--imp-bd)}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.6rem}
+  @media (max-width:720px){.panels{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+  .panel h3{margin:0 0 .1rem;font-size:.95rem}
+  .panel p{margin:.15rem 0 .6rem;color:var(--muted);font-size:.82rem}
+  .mini{border-collapse:separate;border-spacing:4px;width:100%;min-width:0}
+  .mini th,.mini td{font-size:.76rem;padding:.35rem .45rem;border-radius:7px}
+  .mini thead th{color:var(--muted);font-weight:600;border:none}
+  .mini td{border:1.5px solid var(--line);background:var(--surface)}
+  .diverge{background:var(--conj-bg);border-color:var(--conj-bd);font-weight:600}
+  .agree{background:var(--proven-bg);border-color:var(--proven-bd)}
+  .mini th.rlab{color:var(--ink);font-weight:700;text-align:left;background:transparent;border:none;white-space:nowrap}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;
+    background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.05em .3em;border-radius:4px}
+  .foot{margin-top:1.6rem;color:var(--muted);font-size:.8rem}
+  .caveat{margin:.7rem 0 0;color:var(--muted);font-size:.8rem;border-left:3px solid var(--line);padding-left:.7rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tabla periódica de sistemas acoplados por reglas</h1>
+  <p class="sub">Mapa epistémico, por <b>bloques</b>. Columnas = seis <b>destinos cualitativos</b> (qué atractor; si la trayectoria queda acotada). <code>Λ</code> y <code>|λ|</code> son <b>guías, no definiciones</b>: <code>Λ→−∞</code> ⊂ <code>Λ&lt;0</code>; un ciclo atractor tiene <code>Λ&lt;0</code>; caos acotado y escape tienen ambos <code>Λ&gt;0</code> — los separa la <b>acotación</b>. Las <b style="color:var(--death)">columnas extremas</b> son muerte <code>&lt;/s&gt;</code>; la vida es la banda central.</p>
+
+  <div class="legend">
+    <span><i class="chip c-proven"></i> ⊢ demostrable</span>
+    <span><i class="chip c-conj"></i> ~ conjetura</span>
+    <span><i class="chip c-heur"></i> ≈ heurística / empírico</span>
+    <span><i class="chip c-void"></i> ∅ vacío</span>
+    <span><i class="chip c-imp"></i> — imposible por construcción</span>
+  </div>
+  <p class="sub" style="margin-top:.4rem">Convención de celda: <i>existe un ejemplar, con este estatus</i>. Una marca por afirmación; dos marcas = dos afirmaciones (ver notas en <code>sources/tabla-periodica-extensiva.md</code>).</p>
+
+  <h2>Bloque A — reglas discretas (autómatas) <span class="tag">escape = — en todo el bloque</span></h2>
+  <p class="sub">Alfabeto acotado ⇒ no puede crecer en magnitud: la columna escape se deja en <code>—</code> para <b>hacer la imposibilidad explícita</b>. La regla 30 es <b>caos-acotado</b>, nunca escape.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th class="corner"></th>
+      <th class="death">vacío <small>guía: <code>Λ→−∞</code></small></th>
+      <th>atractor-fijo <small>guía: <code>Λ&lt;0</code></small></th>
+      <th>ciclo <small>atractor: <code>Λ&lt;0</code> · neutro: <code>Λ=0</code></small></th>
+      <th>c-marginal <small>guía: <code>Λ≈0</code></small></th>
+      <th>caos-acotado <small><code>Λ&gt;0</code>, acotado</small></th>
+      <th class="death">escape <small><code>Λ&gt;0</code>, no acotado</small></th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <th>F1 · 1 AC fijo<small>Conway/Wolfram</small></th>
+        <td class="cell proven"><span class="b b-proven">⊢</span>regla 128 → vacío</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>still-life</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>blinker · pulsar</td>
+        <td class="cell conj"><span class="b b-proven">⊢</span>110 universal · <span class="b b-conj">~</span>marginal↔cómputo<span class="note">Cook 2004; Langton objetado</span></td>
+        <td class="cell conj"><span class="b b-heur">≈</span>regla 30 (<code>Λ&gt;0</code> medido) · <span class="b b-conj">~</span>aperiodicidad<span class="note">problema abierto</span></td>
+        <td class="cell imp">—</td>
+      </tr>
+      <tr>
+        <th>F2 · 2 AC fijos<small>distintos</small></th>
+        <td class="cell void"><span class="b b-void">∅</span>una borra a la otra</td>
+        <td class="cell void"><span class="b b-void">∅</span>captura</td>
+        <td class="cell heur"><span class="b b-heur">≈</span>AC híbrido (90/150)</td>
+        <td class="cell void"><span class="b b-void">∅</span>interfaz espacial</td>
+        <td class="cell heur"><span class="b b-heur">≈</span>AC no uniforme</td>
+        <td class="cell imp">—<span class="note" style="font-style:normal">γ escalar ⊢ Prop.2</span></td>
+      </tr>
+      <tr>
+        <th>F3 · barrido <code>λ_L</code><small>Wolfram/Langton</small></th>
+        <td class="cell heur"><span class="b b-heur">≈</span>orden congelado</td>
+        <td class="cell heur"><span class="b b-heur">≈</span>fase de orden</td>
+        <td class="cell heur"><span class="b b-heur">≈</span>fase periódica</td>
+        <td class="cell conj"><span class="b b-heur">≈</span>fases empíricas · <span class="b b-conj">~</span>borde↔cómputo<span class="note">Mitchell+ 1993 objeta</span></td>
+        <td class="cell heur"><span class="b b-heur">≈</span>fase caótica</td>
+        <td class="cell imp">—</td>
+      </tr>
+      <tr>
+        <th>F4 · discreta·adapt·hetero<small>co-adaptación evolutiva</small></th>
+        <td class="cell void"><span class="b b-void">∅</span></td>
+        <td class="cell void"><span class="b b-void">∅</span></td>
+        <td class="cell heur"><span class="b b-heur">≈</span>sincronización evolucionada</td>
+        <td class="cell heur"><span class="b b-heur">≈</span>cómputo por partículas<span class="note">Mitchell+ 1993; Sipper</span></td>
+        <td class="cell void"><span class="b b-void">∅</span></td>
+        <td class="cell imp">—<span class="note" style="font-style:normal">sólo la vía por gradiente está mal formada → F8</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Bloque B — reglas continuas (mapas suaves / atención) <span class="tag">escape sí aplica</span></h2>
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th class="corner"></th>
+      <th class="death">vacío <small>guía: <code>Λ→−∞</code></small></th>
+      <th>atractor-fijo <small>guía: <code>Λ&lt;0</code></small></th>
+      <th>ciclo <small>atractor: <code>Λ&lt;0</code> · neutro: <code>Λ=0</code></small></th>
+      <th>c-marginal <small>guía: <code>Λ≈0</code></small></th>
+      <th>caos-acotado <small><code>Λ&gt;0</code>, acotado</small></th>
+      <th class="death">escape <small><code>Λ&gt;0</code>, no acotado</small></th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <th>F5 · 1 mapa fijo<small>atención fija</small></th>
+        <td class="cell proven"><span class="b b-proven">⊢</span>Jacobiano nulo</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>punto fijo estable</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>logístico <code>r=3.2</code></td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>inicio del caos (Lanford 1982) · <span class="b b-heur">≈</span>"marginal=complejo"</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>Jakobson 1981 · Hénon (B–C 1991)</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>escape</td>
+      </tr>
+      <tr>
+        <th>F6 · 2 mapas fijos<small>acoplados</small></th>
+        <td class="cell conj"><span class="b b-conj">~</span>absorción mutua</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>pto fijo acoplado<span class="note">lineal, Prop. 3</span></td>
+        <td class="cell conj"><span class="b b-conj">~</span>ciclo acoplado</td>
+        <td class="cell void"><span class="b b-void">∅</span></td>
+        <td class="cell conj"><span class="b b-conj">~</span>caos acoplado</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>divergencia<span class="note">Prop. 3, <code>ac&gt;1</code></span></td>
+      </tr>
+      <tr>
+        <th>F7 · barrido / aprendizaje<small>1 regla que cambia</small></th>
+        <td class="cell conj"><span class="b b-conj">~</span>óptimo degenerado</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>convergencia<span class="note">caso convexo</span></td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>doblaje de periodo<span class="note">Feigenbaum 1978</span></td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>inicio del caos (Lanford 1982) · <span class="b b-heur">≈</span>lectura "complejo"</td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>parámetros caóticos<span class="note">Jakobson 1981; caos de aprendizaje ~</span></td>
+        <td class="cell proven"><span class="b b-proven">⊢</span>divergencia (paso grande)</td>
+      </tr>
+      <tr>
+        <th>F8 · co-aprendizaje<small>2 reglas que co-adaptan</small></th>
+        <td class="cell void"><span class="b b-void">∅</span>una absorbe a la otra</td>
+        <td class="cell conj"><span class="b b-conj">~</span>una domina</td>
+        <td class="cell conj"><span class="b b-conj">~</span>equilibrio · ciclo RPS</td>
+        <td class="cell void"><span class="b b-void">∅</span>filo de reglas</td>
+        <td class="cell conj"><span class="b b-conj">~</span>caos<span class="note">Sato–Crutchfield 2003 lo apoya</span></td>
+        <td class="cell conj"><span class="b b-conj">~</span>divergencia</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h3>La relación <code>Λ ↔ |λ|</code></h3>
+      <p><code>Λ = ln|λ|</code> <b>sólo en un punto fijo hiperbólico</b>. En el filo la linealización es <b>inconcluyente</b>: deciden los términos no lineales (variedad central), y <code>Λ</code> puede quedar en <code>0</code>.</p>
+      <table class="mini">
+        <thead><tr><th class="rlab"><code>|λ|</code> lineal</th><th>linealización</th><th><code>Λ</code></th></tr></thead>
+        <tbody>
+          <tr><th class="rlab"><code>&lt;1</code></th><td class="agree">concluyente: contrae</td><td class="agree"><code>Λ=ln|λ|&lt;0</code></td></tr>
+          <tr><th class="rlab"><code>=1</code></th><td class="diverge"><b>inconcluyente</b> — deciden los términos no lineales</td><td class="diverge"><code>Λ</code> puede quedar en <code>0</code></td></tr>
+          <tr><th class="rlab"><code>&gt;1</code></th><td class="agree">concluyente: expande</td><td class="agree"><code>Λ=ln|λ|&gt;0</code></td></tr>
+        </tbody>
+      </table>
+      <p class="caveat">Contraejemplo: <code>x_{t+1}=x−x³</code> tiene <code>λ=1</code> y es <b>estable</b>, pero converge polinomialmente: <code>Λ=0</code>. Y un ciclo <b>atractor</b> tiene <code>Λ&lt;0</code> — sólo la rotación neutra da <code>Λ=0</code>.</p>
+    </div>
+    <div class="panel">
+      <h3>El eje de interacción <code>γ = du/dv</code> <span class="tag">filas heterogéneas</span></h3>
+      <p>Caso lineal bilateral (Prop. 3, <code>a=1</code>): <code>|λ| = √|γ|</code>. Para <code>γ&lt;0</code> los autovalores son imaginarios (fase: oscila), pero el <b>módulo sigue decidiendo</b>. ⚠ La Prop. 3 supone <code>a,c ≥ 0</code>: la zona <code>γ&lt;0</code> es <b>extensión fuera de esa hipótesis</b> (~).</p>
+      <table class="mini">
+        <thead><tr><th class="rlab"><code>γ</code></th><th><code>|λ|=√|γ|</code></th><th>destino</th><th>marca</th></tr></thead>
+        <tbody>
+          <tr><th class="rlab"><code>&lt;−1</code></th><td class="diverge"><code>&gt;1</code></td><td class="diverge">oscilación <b>creciente</b> → escape (muerte)</td><td>~</td></tr>
+          <tr><th class="rlab"><code>=−1</code></th><td class="diverge"><code>=1</code></td><td class="diverge">rotación neutra</td><td>~</td></tr>
+          <tr><th class="rlab"><code>(−1,0)</code></th><td class="diverge"><code>&lt;1</code></td><td class="diverge">oscilación amortiguada → contrae</td><td>~</td></tr>
+          <tr><th class="rlab"><code>[0,1)</code></th><td class="agree"><code>&lt;1</code></td><td class="agree">contrae, monótono</td><td>⊢</td></tr>
+          <tr><th class="rlab"><code>=1</code></th><td class="agree"><code>=1</code></td><td class="agree">filo</td><td>⊢</td></tr>
+          <tr><th class="rlab"><code>&gt;1</code></th><td class="agree"><code>&gt;1</code></td><td class="agree">expande (muerte)</td><td>⊢</td></tr>
+        </tbody>
+      </table>
+      <p class="caveat">La relación de módulo <b>persiste espejada</b>; lo que se invierte en <code>γ&lt;0</code> es la <b>alineación monótona</b>: más "ayuda" ⇒ <b>mayor</b> <code>|λ|</code>. El mínimo de <code>|λ|</code> está en <code>γ=0</code>; un campo que sobre-reacciona a favor (<code>γ&lt;−1</code>) sobre-corrige y <b>escapa</b>.</p>
+    </div>
+  </div>
+
+  <p class="foot"><b>Lectura:</b> el bloque discreto no alcanza el escape (<code>—</code>): estados acotados — el eje discreto/continuo decide qué destinos existen. La vida es la banda central; las extremas son muerte. <code>⊢</code> se concentra en F1, F5/F7 (Jakobson 1981, Benedicks–Carleson 1991, Lanford 1982, Feigenbaum 1978) y los resultados lineales (Prop. 3, convexidad); las fronteras (<code>∅</code>/<code>~</code>) son F2 (interfaz espacial de dos reglas) y F8 (co-aprendizaje). La lectura teórica del proyecto (libertades, etapa 4) es una <b>capa aparte</b>. Detalle y fuentes en <code>sources/tabla-periodica-extensiva.md</code>.</p>
+</div>
+</body>
+</html>

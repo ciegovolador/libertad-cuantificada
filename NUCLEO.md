@@ -97,7 +97,8 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
 
 ## 8. Ejemplo concreto: autómatas celulares (Life, Wolfram)
 
-- **el mapeo** — el **tablero** = entorno `E`; un **subset de celdas** (un patrón) = persona `P`; las **reglas** de actualización = la interacción / acoplamiento `γ`.
+- **el mapeo** — el **tablero** = entorno `E`; un **subset de celdas** (un patrón) = persona `P`; la **regla** de actualización es la **subjetividad `S`** de cada jugador (bullet siguiente), **no** el acoplamiento: `γ` es lo que la regla **induce** —la sensibilidad de la respuesta de `E` a `P`, presente ya con **una** regla compartida (en Conway `E` reacciona a `P` por la única regla)—.
+- **`S` = regla, `C` = forma** — para cada jugador, su **regla** (p. ej. la 110) es la subjetividad `S = V·N` (la tabla de la regla = `V` **indexada por** las condiciones-vecindario; lo que el jugador *es* y lo que *quiere*) y su **forma/patrón** (glider, bloque, cañón GGG, tablero limpio) es `C`. Un **AC es `(V·N)/C` a temperatura cero**: el softmax colapsa a `argmax` (búsqueda dura), `H(w) → 0`; **Conway–Wolfram es el rincón determinista de la misma computación** (§0, Apéndice C) — puente **exacto** (mecanismo), a diferencia de la alineación 4-clases ↔ `Λ`, que sigue siendo **heurística**. Dos jugadores = **dos reglas** (`regla_P`, `regla_E`, quizá distintas): Conway estándar = regla compartida; el juego de las dos libertades = reglas distintas (= **doble atención**). Ver `sources/regla-forma-el-puente-ca.md`.
 - **Conway, Game of Life** — reglas locales de nacimiento / supervivencia / muerte por vecindario; todo emerge de ellas:
   - **glider / nave** = **locomoción**: un patrón que se traslada por el tablero (`p_{t+1} = p_t + η·b_t`).
   - **still life** (bloque, colmena) = `b → 0`: punto fijo / equilibrio dinámico.
@@ -110,8 +111,7 @@ Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concord
   - **Clase 3** (caótico, regla 30) = expansivo (`Λ > 0`), fuga.
   - **Clase 4** (estructuras complejas que interactúan, regla 110 Turing-completa) = **cerca del filo del caos** (`Λ ≈ 0`): régimen del **juego infinito**. ⚠ `|λ| = 1` es **necesaria y no suficiente** (los osciladores de Clase 2 también la cumplen); el vínculo Clase 4 ↔ borde del caos ↔ cómputo es **hipótesis** (Langton 1990), objetada por Mitchell–Hraber–Crutchfield 1993; la universalidad de la regla 110 (Cook 2004) es un hecho computacional aparte.
 - **irreducibilidad computacional** — no hay atajo: para saber el régimen hay que **correr** la dinámica = nuestra **no-introspección** (perturbar y mirar) y el **costo de saber**.
-- **lectura t-SNE** — el tablero 2-D como **inmersión de vecindad** (van der Maaten–Hinton 2008) del espacio de embeddings de alta dim (§1–§2): regla local (Moore) ≈ preservación de vecindades; patrones ≈ clusters. Metáfora de visualización (localidad), no mecanismo.
-- **fuentes** — Conway/Gardner 1970; Wolfram 1984 (cuatro clases, Lyapunov), 2002; Cook 2004 (regla 110 universal); Langton 1990 y Mitchell–Hraber–Crutchfield 1993 (borde del caos); van der Maaten–Hinton 2008 (t-SNE). Ver `sources/bibliografia.md`.
+- **fuentes** — Conway/Gardner 1970; Wolfram 1984 (cuatro clases, Lyapunov), 2002; Cook 2004 (regla 110 universal); Langton 1990 y Mitchell–Hraber–Crutchfield 1993 (borde del caos). Ver `sources/bibliografia.md`.
 
 ## 9. Trasfondo estático (previo al destino móvil) `[P]`
 
