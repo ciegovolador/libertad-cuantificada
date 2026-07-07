@@ -6,7 +6,13 @@ o/: Claude Code
 
 Nota de referencia del resultado central de la **etapa 4** (reglas distintas que co-cambian).
 Destila `manuscript/paper.md` §4.5. ⚠ **Estado:** resultado **local**, con un ejemplo exacto
-verificado a máquina; **pendiente de revisión independiente** antes de darlo por cerrado.
+verificado a máquina. Primera revisión de pares independiente (referee 2026-07-06/07):
+Teorema 1 corregido (la equivalencia con positivo-estabilidad es sólo para estabilidad
+**exponencial**, no para estabilidad simple — ver §2); Hecho 5 (la reducción de Borkar)
+verificado en detalle contra la literatura primaria y confirmado tal como estaba enunciado
+(§2); el enlace con Mazumdar–Ratliff–Sastry 2020 acotado a lo que realmente se prueba (§4).
+Persisten como abiertos: pasos constantes, (H1)/(H4) para la instancia softmax, dinámica
+lenta global (§5).
 
 ## 1. El sistema (dos escalas de tiempo)
 
@@ -25,7 +31,15 @@ verificado a máquina; **pendiente de revisión independiente** antes de darlo p
 
 - **Reducción (Hecho 5, importado — Borkar 1997/2008):** con separación de escalas y (H1), el
   iterado lento sigue la EDO `θ̇ = −ḡ(θ)`, donde `ḡ` es el **pseudo-gradiente** del juego (en
-  general **no** es un gradiente: es un juego, no un descenso).
+  general **no** es un gradiente: es un juego, no un descenso). Precisión verificada
+  2026-07-07 (referee): la conclusión "converge a un conjunto invariante internamente
+  encadenado-transitivo" **no** exige que esa EDO tenga un equilibrio globalmente estable —
+  cubre por diseño ciclos límite y órbitas neutras (mecanismo: pseudo-trayectoria asintótica,
+  Benaïm 1999; Borkar–Meyn 2000). Se triangularon fuentes secundarias independientes antes de
+  aceptarlo (Yaji–Bhatnagar, arXiv:1611.05961, restatement explícito de la reducción
+  clásica). Existe una generalización 2025 (Borkar, *Stochastic Processes and their
+  Applications* 190:104759) que releva la unicidad del equilibrio **rápido**; no es la que
+  hace falta acá, porque (H1) ya la exige.
 - **Puntos estacionarios = Nash diferencial** (necesario, no suficiente; Prop. 6).
 - **Teorema 1 (demostrado, autocontenido salvo un paso):** en `θ*` con Jacobiano del juego
   `J = Dḡ(θ*)`:
@@ -55,9 +69,19 @@ estacionario `θ*=0`. Tres regímenes (flujo lineal exacto ⇒ global):
 - `c₀−a₀ = 2`: **órbita cerrada exacta**, `spec J = {±i√(2/D)}`, período `2π√(D/2)`;
 - `c₀−a₀ > 2`: **escapa**.
 
-Lo llamativo: `θ*` es **Nash estricto para todo** `(a₀,c₀)` admisible, pero **inalcanzable**
-pasado el umbral — la patología de Mazumdar–Ratliff–Sastry 2020 en forma cerrada. La capa
-rápida es estable en todo el rango mientras la lenta cicla: **son ejes independientes**.
+Lo llamativo: `θ*` es **Nash miope estricto para todo** `(a₀,c₀)` admisible, pero
+**inalcanzable** pasado el umbral — la patología de Mazumdar–Ratliff–Sastry 2020 en forma
+cerrada, y **resuelta en su sentido genuino** (Prop. 8(vi), referee 2026-07-07, no sólo
+analogía): el "Nash" de MRS es el del juego **reducido**
+`𝓕̄_X(θ)=𝓕_X(x*(θ);θ_X)` (Def. 4 de MRS 2020, que hereda el concepto de
+Ratliff–Burden–Sastry 2016), cuyo gradiente incluye la retroalimentación por `x*`
+(Prop. 6(iii)); resulta la identidad `𝓕̄_X ≡ ½ḡ_X²` (consecuencia de `x_X⁺=x_X*(θ)` en el
+equilibrio, válida para todo `θ`, no sólo en `θ*`) ⇒ `θ*=0` es el **mínimo global** de
+ambos objetivos reducidos, con Hessiano reducido `=J_XX²` — estricto salvo `c₀=1` o
+`a₀=-1` (medida nula, nunca en el umbral `c₀-a₀=2`, porque forzaría `a₀c₀=-1`, fuera de
+`|a₀c₀|<1`). Verificado simbólicamente a mano y numéricamente (diferencias finitas contra
+la forma cerrada `J_XX²`, ver script). La capa rápida es estable en todo el rango mientras
+la lenta cicla: **son ejes independientes**.
 Regenerable: `analysis/check_stage4_lq.py`.
 
 ## 5. Fronteras honestas

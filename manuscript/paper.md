@@ -24,12 +24,15 @@ $\rho(J)=1$, con sus límites declarados: en el filo la linealización es inconc
 lento en que cada jugador reescribe su propia regla—: bajo separación de escalas
 (aproximación estocástica a dos escalas, importada de Borkar) el iterado lento sigue una
 EDO de pseudo-gradiente, y se demuestra el criterio local exacto: el punto estacionario es
-estable si y sólo si el Jacobiano del juego es positivo-estable, con el filo inconcluso
-declarado (Teorema 1); la descomposición simétrica/antisimétrica convierte la "Reina Roja
+localmente **exponencialmente** estable si y sólo si el Jacobiano del juego es
+positivo-estable —inestable si algún autovalor tiene parte real negativa, con el filo
+inconcluso declarado cuando la parte real mínima es cero— (Teorema 1); la descomposición
+simétrica/antisimétrica convierte la "Reina Roja
 a nivel de reglas" en un enunciado preciso (Proposición 7), y un caso lineal-cuadrático se
 resuelve por completo, con convergencia, ciclo exacto y escape separados por un umbral en
-forma cerrada donde un Nash miope estricto resulta dinámicamente inalcanzable
-(Proposición 8). Cuarto, una **clasificación teoría-independiente** de los sistemas guiados
+forma cerrada donde un Nash diferencial estricto del juego reducido —genuino, no sólo
+análogo— resulta dinámicamente inalcanzable (Proposición 8). Cuarto, una **clasificación
+teoría-independiente** de los sistemas guiados
 por reglas —estructura de la regla por destino cualitativo— registra el estatus epistémico
 de cada celda: demostrado, conjetura, heurística o vacío. Como ejemplo trabajado se prueba
 que un autómata celular clásico es la misma computación de atención a temperatura cero bajo
@@ -103,8 +106,9 @@ definiciones operativas, en el ensamblaje y en el mapa epistémico.
    el criterio exacto de estabilidad local (positivo-estabilidad del Jacobiano del juego,
    filo inconcluso declarado); la "Reina Roja de reglas" hecha enunciado preciso vía
    $J = S + A$ (el ciclo exige parte antisimétrica); y un caso lineal-cuadrático resuelto
-   por completo, con los tres regímenes en forma cerrada y un Nash miope estricto
-   dinámicamente inalcanzable.
+   por completo, con los tres regímenes en forma cerrada y un Nash diferencial estricto del
+   juego reducido —en el sentido exacto de Mazumdar–Ratliff–Sastry (2020), no sólo por
+   analogía— dinámicamente inalcanzable para casi todo parámetro admisible.
 9. **Problemas abiertos** (§7), declarados: lo que falta de la etapa 4 (pasos constantes,
    dinámica lenta global, la instancia softmax), la métrica de bisimulación a temperatura
    positiva, la alcanzabilidad más allá de la interpolación, y la aperiodicidad de la
@@ -217,7 +221,7 @@ propia conducta $b^{E}$; reorganiza sus valencias en respuesta a cómo se mueve 
 Es un segundo jugador con la misma forma de la Definición 1.
 
 Cada jugador se autorregula contra una copia lenta de sí mismo (su *teacher* por media
-móvil exponencial, $p'_t$ y $E'_t$). Para la persona,
+móvil exponencial, $p'_t$ y $E'_t$) — la **auto-destilación** del jugador. Para la persona,
 $$p_{t+1} \;=\; (1-\lambda')\,p_t \;+\; \lambda'\,p'_t \;+\; \eta\, b^{P}_t(p_t, E_t),$$
 y el entorno se actualiza por la forma simétrica con $(\mu', E'_t, b^{E}_t)$ en lugar de
 $(\lambda', p'_t, b^{P}_t)$. Los parámetros $\lambda', \mu' \in [0,1]$ son **de diseño**,
@@ -319,13 +323,18 @@ La lectura es directa. Si al acelerar la brecha cierra más rápido ($\Delta\dot
 $\hat\gamma<1$: campo libre. Si no cambia, filo. Si cierra más lento o se abre,
 $\hat\gamma>1$: campo cautivo; conviene dejar de empujar y cambiar el juego.
 
-Tres complementos operativos. **Con ruido**, la decisión "¿libre o cautivo?" —$H_0:
-\gamma\ge 1$ contra $H_1: \gamma<1$, con ruido i.i.d. de distribución conocida— admite la
-prueba secuencial de Wald (1945): se acumula el log-cociente de verosimilitudes
+Tres complementos operativos. **Con ruido**, la decisión "¿libre o cautivo?" admite la
+prueba secuencial de Wald (1945) en su forma exacta —hipótesis **simples**, con una zona de
+indiferencia: $H_0: \gamma=\gamma_0$ (un valor cautivo o de referencia, p. ej. $\gamma_0=1$)
+contra $H_1: \gamma=\gamma_1$ con $\gamma_1<\gamma_0$ fijo, y ruido i.i.d. de distribución
+conocida—: se acumula el log-cociente de verosimilitudes
 $\ell_n = \sum_{k\le n}\ln[f_1(\dot s_k)/f_0(\dot s_k)]$ y se detiene al cruzar
 $\ln\frac{\beta}{1-\alpha}$ (declarar cautivo) o $\ln\frac{1-\beta}{\alpha}$ (declarar
 libre), con $\alpha, \beta$ las tasas de error buscadas; entre las pruebas con esas
-garantías minimiza el número esperado de sondeos. **Conocer la propia libertad cuesta**:
+garantías minimiza el número esperado de sondeos **para esas dos hipótesis simples**
+(Wald–Wolfowitz, 1948) — la optimalidad no se extiende automáticamente a las compuestas
+$H_0:\gamma\ge\gamma_0$ vs $H_1:\gamma<\gamma_0$ sin la zona de indiferencia declarada.
+**Conocer la propia libertad cuesta**:
 cada sondeo desvía esfuerzo de la persecución para comprar información; es control dual
 (Feldbaum, 1960–1961). **La barrera es dinámica**: $\gamma>1$ no está en el espacio vital
 —no hay región bloqueada— sino en el acoplamiento; el campo cancela el esfuerzo sin ningún
@@ -424,18 +433,27 @@ en $\gamma=0$. "Más ayuda" no es "más libre".
 > $p^\star$);
 > **(ii)** si $\rho(J) > 1$, existe $\delta_0$ con $\|\delta_t\| \to \infty$
 > exponencialmente (explosión);
-> **(iii)** por lo tanto la continuación lineal —ni disolverse ni explotar— exige
-> $\rho(J) = 1$, con crecimiento a lo sumo polinómico según la estructura de Jordan de los
-> modos sobre el círculo unidad. En el caso ideal en que $E$ actúa como escalar sobre una
-> dirección invariante, $\rho(J) = |\lambda|$ y se recupera la Definición 5.
+> **(iii)** en consecuencia, para una perturbación **genérica** $\delta_0$ —con componente
+> no nula en el autoespacio de módulo espectral máximo—, la continuación lineal (ni
+> disolverse ni explotar) exige $\rho(J) = 1$: con $\rho(J)<1$ toda perturbación se disuelve
+> por (i); con $\rho(J)>1$ una perturbación genérica explota por (ii), aunque direcciones no
+> genéricas —contenidas enteramente en un autoespacio invariante de módulo $\le 1$— pueden no
+> hacerlo (p. ej. $J=\mathrm{diag}(2,1)$ y $\delta_0=(0,1)$: $\rho(J)=2$ y sin embargo
+> $\|\delta_t\|=\|\delta_0\|$ para todo $t$). Con $\rho(J)=1$, el crecimiento es a lo sumo
+> polinómico según la estructura de Jordan de los modos sobre el círculo unidad. En el caso
+> ideal en que $E$ actúa como escalar sobre una dirección invariante, $\rho(J) = |\lambda|$ y
+> se recupera la Definición 5.
 >
 > *Demostración.* $\delta_t = J^t \delta_0$ y, por la fórmula de Gelfand,
 > $\lim_t \|J^t\|^{1/t} = \rho(J)$; esto da (i). Para (ii), sea $\lambda$ un autovalor con
 > $|\lambda| = \rho(J) > 1$ y $z$ un autovector; si $\lambda$ es real se toma
 > $\delta_0 = z$, y si es complejo se toma $\delta_0$ la parte real de $z$, con
-> $\|\delta_t\| \ge c\,|\lambda|^t$ para algún $c > 0$. (iii) es la disyunción de (i) y
-> (ii), con el crecimiento polinómico dado por la forma normal de Jordan de los bloques con
-> $|\lambda| = 1$. $\blacksquare$
+> $\|\delta_t\| \ge c\,|\lambda|^t$ para algún $c > 0$ —y para $\delta_0$ genérico (componente
+> no nula en ese autoespacio) la misma cota vale, por continuidad del término dominante—.
+> (iii) es la disyunción genérica de (i) y (ii): fuera del conjunto de medida nula de
+> direcciones contenidas en autoespacios de módulo estrictamente menor que $\rho(J)$, toda
+> perturbación no nula sigue el modo de módulo máximo, con el crecimiento polinómico dado por
+> la forma normal de Jordan de los bloques con $|\lambda| = 1$ cuando $\rho(J)=1$. $\blacksquare$
 
 **Límites de la Proposición 4, declarados.** Tres, y los tres importan.
 
@@ -574,6 +592,24 @@ porque es lo que consume el teorema importado. Tercero: en el ejemplo de la Prop
 > invariante internamente encadenado-transitivo de la **EDO lenta**
 > $$\dot\theta = -\bar g(\theta), \qquad \bar g(\theta) = g\big(x^*(\theta),\theta\big).$$
 
+Precisión sobre el alcance del Hecho 5, verificada aquí porque es fácil leerlo de más o de
+menos. La conclusión sobre $\theta_k$ **no** exige que la EDO lenta tenga un equilibrio
+globalmente estable: "converge a un conjunto invariante internamente
+encadenado-transitivo" es la forma general —el iterado lento **rastrea** la EDO en el
+sentido de pseudo-trayectoria asintótica (Benaim, 1999; Borkar y Meyn, 2000)— y cubre por
+diseño los casos en que esa EDO no converge a un punto: un ciclo límite o, como en la
+Proposición 8, una órbita cerrada neutra son conjuntos internamente encadenado-transitivos
+tan legítimos como un punto fijo. Lo único que el Hecho 5 exige de la EDO lenta es lo que
+ya está en (H1)–(H4): unicidad y estabilidad global de la capa **rápida** (para que
+$x^*(\cdot)$ exista y sea Lipschitz) y acotación a.s. de los iterados —**no** una hipótesis
+adicional sobre la propia dinámica lenta—. (Existe una generalización reciente, Borkar,
+2025, que releva en cambio la unicidad del equilibrio **rápido**; no es la que se necesita
+aquí, porque (H1) ya la exige, y por eso no se cita como el resultado importado.)
+
+(Aviso de homónimo: los pasos $a_k, b_k$ del Hecho 5 son sucesiones de tamaño de paso, no
+las pendientes $a, c$ de la Proposición 3 ni la conducta $b$ de la Definición 1; comparten
+letra por ser la notación estándar de Borkar, no por referirse al mismo objeto.)
+
 Dos honestidades sobre el Hecho 5, antes de usarlo. Primera: el sistema de la Definición 7
 tiene pasos **constantes** $(\eta, \eta_s)$ y es determinista; el Hecho 5 cubre la
 idealización con pasos decrecientes y ruido de martingala. Con pasos constantes se espera
@@ -701,7 +737,10 @@ Lectura de juego. $S$ es la parte **potencial/cooperativa**: si $J(\theta)$ fues
 simétrico en todo un entorno, $\bar g$ sería localmente un gradiente (lema de Poincaré) y
 el juego lento, un descenso común. $A$ es la parte **rotacional/adversarial**. La
 descomposición análoga a nivel del campo entero —juegos potenciales más hamiltonianos— es
-de Balduzzi et al. (2018).
+de Balduzzi et al. (2018). (Aviso de homónimo: esta $S$ —parte simétrica de $J$— no es la
+$S = V\cdot N$ de la Definición 2; comparten letra, no referente. Ídem $A$ frente a la
+autonomía $A(v)$ del trasfondo estático, ausente del cuerpo del paper pero presente en
+`NUCLEO.md`.)
 
 > **Definición 9 (Reina Roja de reglas).** Un punto estacionario $\theta^*$ está en
 > **régimen Reina Roja de reglas** si $J(\theta^*)$ es no degenerado
@@ -744,8 +783,9 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > Sea $D := 1 - a_0c_0 \in (0,2)$. Entonces:
 > **(i)** (H1) vale **globalmente**: para el mapa es la Proposición 3(ii)
 > ($\rho = \sqrt{|a_0c_0|} < 1$, mapa afín), y para la EDO rápida
-> $\mathrm{spec}(M - I) = \{\pm\sqrt{a_0c_0} - 1\}$ tiene partes reales negativas. El
-> equilibrio es
+> $\mathrm{spec}(M - I) = \{\pm\sqrt{a_0c_0} - 1\}$ tiene partes reales negativas —la raíz es
+> real si $a_0c_0 \ge 0$ y imaginaria pura si $a_0c_0 < 0$ (se separan ambos casos en la
+> demostración)—. El equilibrio es
 > $$x_P^*(\theta) = \frac{\theta_P + a_0\theta_E}{D}, \qquad
 > x_E^*(\theta) = \frac{c_0\theta_P + \theta_E}{D}.$$
 > **(ii)** El campo lento es **exactamente lineal**: usando $x_P^* = a_0x_E^* + \theta_P$
@@ -779,6 +819,21 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > $c_0 - a_0 = 2$, donde $A \neq 0$ ($\|A\|_2 = 2/D$). El ciclo exacto y el escape en
 > espiral son **Reina Roja de reglas** (Definición 9); el escape con autovalores reales es
 > escalada monótona sin rotación.
+> **(vi)** (Nash del juego reducido.) Sea $\bar{\mathcal{F}}_X(\theta) :=
+> \mathcal{F}_X(x^*(\theta);\theta_X)$ el objetivo reducido de la Proposición 6(iii). Vale la
+> identidad $\bar{\mathcal{F}}_P(\theta) \equiv \tfrac12\,\bar g_P(\theta)^2$ y
+> $\bar{\mathcal{F}}_E(\theta) \equiv \tfrac12\,\bar g_E(\theta)^2$ —consecuencia directa de
+> $x_P^+ = x_P^*(\theta)$ y $x_E^+ = x_E^*(\theta)$ en el equilibrio (i)—, de donde
+> $\theta^*=0$ es el **mínimo global** de ambos objetivos reducidos, y
+> $$\partial^2_{\theta_P}\bar{\mathcal{F}}_P \equiv J_{PP}^2 = \Big(\frac{1-c_0}{D}\Big)^2,
+> \qquad
+> \partial^2_{\theta_E}\bar{\mathcal{F}}_E \equiv J_{EE}^2 = \Big(\frac{1+a_0}{D}\Big)^2.$$
+> Por lo tanto $\theta^*=0$ es un **Nash diferencial estricto del juego reducido** —en el
+> sentido exacto de la Definición 4 de Mazumdar, Ratliff y Sastry (2020), que hereda el
+> concepto de Ratliff, Burden y Sastry (2016)— para todo $(a_0,c_0)$
+> admisible salvo $c_0=1$ o $a_0=-1$ (medida nula en el plano de parámetros, y que nunca
+> coincide con el umbral $c_0-a_0=2$: $c_0=1 \wedge a_0=-1$ forzaría $a_0c_0=-1$, fuera de
+> $|a_0c_0|<1$).
 >
 > *Demostración.* (i) La Proposición 3 con $(a, c) = (a_0, c_0)$: el mapa afín con
 > $\rho(M) = \sqrt{|a_0c_0|} < 1$ tiene un único punto fijo globalmente exponencialmente
@@ -807,7 +862,20 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > decir $\|e^{-Jt}\theta_0\| \ge \|\theta_0\|\,e^{\kappa t}/C \to \infty$ para
 > $\theta_0 \neq 0$.
 > (v) Cálculo directo de $S$ y $A$; $\mathrm{tr}(S) = \mathrm{tr}(J) = (2+a_0-c_0)/D$ se
-> anula exactamente en $c_0 - a_0 = 2$. $\blacksquare$
+> anula exactamente en $c_0 - a_0 = 2$.
+> (vi) Sustituyendo $x_E^*(\theta)$ en $x_P^+ := a_0x_E+\theta_P$:
+> $a_0x_E^*(\theta)+\theta_P = [a_0c_0\theta_P+a_0\theta_E+D\theta_P]/D =
+> [(a_0c_0+D)\theta_P+a_0\theta_E]/D = [\theta_P+a_0\theta_E]/D = x_P^*(\theta)$ (usando
+> $a_0c_0+D=1$), como identidad en $\theta$, no sólo en $\theta^*$; luego
+> $\bar{\mathcal{F}}_P(\theta) = \tfrac12(x_P^*(\theta)-x_E^*(\theta))^2 =
+> \tfrac12\,\bar g_P(\theta)^2$ idénticamente, y simétricamente para $E$. Como $\bar g_P$ es
+> lineal en $\theta_P$ con coeficiente $J_{PP}$,
+> $\partial_{\theta_P}\bar{\mathcal{F}}_P = \bar g_P\cdot J_{PP}$ y
+> $\partial^2_{\theta_P}\bar{\mathcal{F}}_P = J_{PP}^2 + \bar g_P\cdot 0 = J_{PP}^2$
+> (constante en $\theta$); análogo para $E$. Como $\bar{\mathcal{F}}_P\ge 0$ con único cero
+> en $\bar g_P=0$, y $\det J\neq 0$ da $\theta^*=0$ como único cero simultáneo, $\theta^*=0$
+> es el mínimo global de ambos; es *estricto* en cada variable propia exactamente cuando
+> $J_{PP}\neq0$ y $J_{EE}\neq0$, es decir $c_0\neq1$ y $a_0\neq-1$. $\blacksquare$
 
 Qué dice el ejemplo, en tres frases. El dial es $c_0 - a_0$: el **exceso de reactividad
 rápida del entorno** sobre la de la persona. Cada jugador por separado es sano —objetivo
@@ -817,11 +885,18 @@ desestabilización viene **enteramente** de la retroalimentación por el equilib
 (los términos $(a_0 - 1)$ y $(1 + c_0)$ de $J$ son la sensibilidad
 $\nabla^2_{\theta x}\mathcal{F}\cdot\partial x^*$ del Lema 2; los unos de la diagonal son
 los Hessianos congelados). Es la patología de Mazumdar, Ratliff y Sastry (2020) —un Nash
-estricto dinámicamente inalcanzable por juego de gradientes— en forma cerrada. Y una
-independencia que importa: la capa rápida es estable para **todo** el rango ($|a_0c_0|<1$,
-Zenón de formas), mientras la capa lenta cicla o escapa (Reina Roja de reglas): la
-libertad al nivel de las formas y la convergencia al nivel de las reglas son ejes
-genuinamente distintos.
+evitado por el juego de gradientes— en forma cerrada, y aquí en su sentido genuino, no sólo
+por analogía: el "Nash" de Mazumdar–Ratliff–Sastry es el diferencial del juego **reducido**
+$\bar{\mathcal{F}}_X(\theta) = \mathcal{F}_X(x^*(\theta);\theta_X)$ (con la
+retroalimentación por $x^*$ ya incluida en la derivada, a diferencia del "Nash miope" de la
+Definición 8, que la congela; Proposición 6(iii) da la diferencia exacta entre ambos
+gradientes), y la Proposición 8(vi) prueba —no sólo conjetura— que $\theta^*=0$ es
+precisamente ese Nash diferencial estricto del juego reducido, para todo $(a_0,c_0)$
+admisible salvo la frontera de medida nula $c_0=1$ o $a_0=-1$ (que nunca cae sobre el
+umbral $c_0-a_0=2$). Y una independencia que importa: la capa rápida es estable para
+**todo** el rango ($|a_0c_0|<1$, Zenón de formas), mientras la capa lenta cicla o escapa
+(Reina Roja de reglas): la libertad al nivel de las formas y la convergencia al nivel de
+las reglas son ejes genuinamente distintos.
 
 #### 4.5.7 Qué prueba esta sección, y qué no
 
@@ -1065,7 +1140,7 @@ para computar, las reglas capaces no se concentraron en el valor crítico predic
 universalidad de la regla 110 (Hecho 2) es un hecho computacional independiente de
 cualquier medida de marginalidad dinámica.
 
-![**Figura 2. Los cuatro regímenes de Wolfram.** Diagramas espacio-tiempo de cuatro autómatas celulares elementales evolucionados desde la **misma** condición inicial aleatoria (el tiempo baja; celda viva = tinta). Ordenados por el signo del exponente de Lyapunov máximo $\Lambda$: orden (Clases 1–2, $\Lambda\le 0$), el **borde** (Clase 4, regla 110, $\Lambda\approx 0$) y caos acotado (Clase 3, regla 30, $\Lambda>0$). Las reglas son exactas y deterministas: es una simulación, no un esquema.](../artifacts/fig2_ca_regimes.png){width=100%}
+![**Figura 2. Los cuatro regímenes de Wolfram.** Diagramas espacio-tiempo de cuatro autómatas celulares elementales evolucionados desde la **misma** condición inicial aleatoria (el tiempo baja; celda viva = tinta). Ordenados por el signo del exponente de Lyapunov máximo $\Lambda$: orden (Clases 1–2, $\Lambda\le 0$), el **borde** (Clase 4, regla 110, $\Lambda\approx 0$) y caos acotado (Clase 3, regla 30, $\Lambda>0$). El signo de $\Lambda$ en cada clase es lectura empírica de esta simulación (≈), no un teorema —para la regla 30 en particular $\Lambda>0$ es medición, no prueba (§5.3, nota F1)—; las reglas mismas son exactas y deterministas: es una simulación, no un esquema.](../artifacts/fig2_ca_regimes.png){width=100%}
 
 ### 6.4 Existencia de regla no es alcanzabilidad
 
@@ -1175,7 +1250,9 @@ concordancia completa, con los avisos de homónimos, está en el material suplem
 | $\lambda$, $\rho(J)$ | autovalor de $E\,p=\lambda p$ / radio espectral del mapa linealizado (§4) | regímenes por $\lvert\lambda\rvert$; estabilidad lineal |
 | $\Lambda$ | exponente de Lyapunov máximo (régimen no lineal, §5–§6) | (Oseledets, 1968) · ⚠ no confundir con $\rho$; Apéndice B |
 | $\theta_X$ | regla del jugador $X$ (capa lenta, §4.5): $(W_q^X, W_k^X, W_v^X)$ | parámetros / pesos (aprendizaje); *policy* (multiagente) |
-| $\bar g$, $J = S + A$ | pseudo-gradiente del juego lento / Jacobiano del juego, partes simétrica y antisimétrica (§4.5) | *game gradient / game Jacobian* (Mazumdar et al., 2020); potencial + hamiltoniano (Balduzzi et al., 2018) · ⚠ este $J$ (reglas) no es el $J$ de la Prop. 4 (estados) |
+| $\bar g$, $J = S + A$ | pseudo-gradiente del juego lento / Jacobiano del juego, partes simétrica y antisimétrica (§4.5) | *game gradient / game Jacobian* (Mazumdar et al., 2020); potencial + hamiltoniano (Balduzzi et al., 2018) · ⚠ este $J$ (reglas) no es el $J$ de la Prop. 4 (estados); esta $S$ no es la $S=V\cdot N$ de la Definición 2 (§4.5.5) |
+| $a_0, c_0, D=1-a_0c_0$ | pendientes fijas de la capa rápida y su discriminante (Proposición 8, §4.5.6) | ⚠ $D$ no es la distancia del trasfondo estático (`NUCLEO.md` §9); $a_0, c_0$ no son los coeficientes $a, c$ de ese mismo trasfondo — ambos pares son ajenos al cuerpo de este paper |
+| $\omega=\sqrt{2/D}$, $\kappa_0$ | frecuencia del ciclo exacto / parte real mínima del espectro de $J$ (§4.5.4, §4.5.6) | período $2\pi/\omega$ (Proposición 8(iv)) |
 
 ## Apéndice B. $\Lambda$, $\rho$ y los límites de la linealización
 
@@ -1267,57 +1344,60 @@ en los tokens y el contexto (rápido); la de percepción, en los parámetros (le
 ## Referencias
 
 1. Balduzzi, D., Racanière, S., Martens, J., Foerster, J., Tuyls, K. y Graepel, T. (2018). The mechanics of n-player differentiable games. *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 354–363.
-2. Bender, E. M. y Koller, A. (2020). Climbing towards NLU: on meaning, form, and understanding in the age of data. *Proceedings of the 58th Annual Meeting of the ACL*, 5185–5198. doi:10.18653/v1/2020.acl-main.463
-3. Bendixson, I. (1902). Sur les racines d'une équation fondamentale. *Acta Mathematica*, 25, 359–365. doi:10.1007/BF02419030
-4. Benedicks, M. y Carleson, L. (1991). The dynamics of the Hénon map. *Annals of Mathematics*, 133(1), 73–169. doi:10.2307/2944326
-5. Berrut, J.-P. y Trefethen, L. N. (2004). Barycentric Lagrange interpolation. *SIAM Review*, 46(3), 501–517. doi:10.1137/S0036144502417715
-6. Borkar, V. S. (1997). Stochastic approximation with two time scales. *Systems & Control Letters*, 29(5), 291–294. doi:10.1016/S0167-6911(97)90015-3
-7. Borkar, V. S. (2008). *Stochastic Approximation: A Dynamical Systems Viewpoint*. Cambridge: Cambridge University Press. ISBN 978-0-521-51592-4
-8. Carse, J. P. (1986). *Finite and Infinite Games*. Nueva York: The Free Press. ISBN 978-1-4767-3171-1
-9. Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
-10. Culik, K., II y Yu, S. (1988). Undecidability of CA classification schemes. *Complex Systems*, 2(2), 177–190.
-11. Dawkins, R. (1976). *The Selfish Gene*. Oxford: Oxford University Press. ISBN 0-19-857519-X
-12. Dawkins, R. y Krebs, J. R. (1979). Arms races between and within species. *Proceedings of the Royal Society B*, 205(1161), 489–511. doi:10.1098/rspb.1979.0081
-13. Feigenbaum, M. J. (1978). Quantitative universality for a class of nonlinear transformations. *Journal of Statistical Physics*, 19(1), 25–52. doi:10.1007/BF01020332
-14. Feldbaum, A. A. (1960–1961). Theory of dual control, I–IV. *Automation and Remote Control*, 21–22.
-15. Ferns, N., Panangaden, P. y Precup, D. (2004). Metrics for finite Markov decision processes. *Proceedings of UAI 2004*, 162–169.
-16. Friston, K. (2010). The free-energy principle: a unified brain theory? *Nature Reviews Neuroscience*, 11(2), 127–138. doi:10.1038/nrn2787
-17. Gardner, M. (1970). Mathematical Games: the fantastic combinations of John Conway's new solitaire game "life". *Scientific American*, 223(4), 120–123.
-18. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
-19. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
-20. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
-21. Jaynes, E. T. (1957). Information theory and statistical mechanics. *Physical Review*, 106(4), 620–630. doi:10.1103/PhysRev.106.620
-22. Kaldor, N. (1934). A classificatory note on the determinateness of equilibrium. *The Review of Economic Studies*, 1(2), 122–136. doi:10.2307/2967618
-23. Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall. ISBN 978-0-13-067389-3
-24. Kripke, S. A. (1982). *Wittgenstein on Rules and Private Language*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-95401-4
-25. Lanford, O. E., III (1982). A computer-assisted proof of the Feigenbaum conjectures. *Bulletin of the AMS (N.S.)*, 6(3), 427–434. doi:10.1090/S0273-0979-1982-15008-X
-26. Langton, C. G. (1990). Computation at the edge of chaos: phase transitions and emergent computation. *Physica D*, 42(1–3), 12–37. doi:10.1016/0167-2789(90)90064-V
-27. Larsen, K. G. y Skou, A. (1991). Bisimulation through probabilistic testing. *Information and Computation*, 94(1), 1–28. doi:10.1016/0890-5401(91)90030-6
-28. Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill. doi:10.1037/10019-000
-29. Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310. doi:10.1037/h0062738
-30. Littlewood, J. E. (1953). *A Mathematician's Miscellany*. Londres: Methuen (rev. *Littlewood's Miscellany*, Cambridge University Press, 1986). ISBN 0-521-33702-X
-31. Mazumdar, E., Ratliff, L. J. y Sastry, S. S. (2020). On gradient-based learning in continuous games. *SIAM Journal on Mathematics of Data Science*, 2(1), 103–131. doi:10.1137/18M1231298
-32. Merrill, W. y Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *Transactions of the ACL*, 11, 531–545. doi:10.1162/tacl_a_00562
-33. Milner, R. (1989). *Communication and Concurrency*. Hemel Hempstead: Prentice Hall. ISBN 978-0-13-114984-7
-34. Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130. arXiv:adap-org/9303003
-35. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
-36. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
-37. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
-38. Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307. doi:10.1109/TAC.2016.2583518
-39. Richardson, L. F. (1960). *Arms and Insecurity* (N. Rashevsky y E. Trucco, eds.). Pittsburgh: Boxwood Press.
-40. Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80. doi:10.1016/S0304-3975(00)00056-6
-41. Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R). doi:10.1103/PhysRevE.67.015206
-42. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423, 623–656. doi:10.1002/j.1538-7305.1948.tb01338.x
-43. Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. LNCS 1194. Berlín: Springer. ISBN 978-3-540-62613-8
-44. Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265. doi:10.1112/plms/s2-42.1.230
-45. Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
-46. Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30. arXiv:1706.03762
-47. Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186. doi:10.1214/aoms/1177731118
-48. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
-49. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
-50. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
-51. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
-52. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
+2. Benaïm, M. (1999). Dynamics of stochastic approximation algorithms. En *Séminaire de Probabilités XXXIII* (J. Azéma, M. Émery, M. Ledoux y M. Yor, eds.), Lecture Notes in Mathematics 1709, 1–68. Berlín: Springer.
+3. Bender, E. M. y Koller, A. (2020). Climbing towards NLU: on meaning, form, and understanding in the age of data. *Proceedings of the 58th Annual Meeting of the ACL*, 5185–5198. doi:10.18653/v1/2020.acl-main.463
+4. Bendixson, I. (1902). Sur les racines d'une équation fondamentale. *Acta Mathematica*, 25, 359–365. doi:10.1007/BF02419030
+5. Benedicks, M. y Carleson, L. (1991). The dynamics of the Hénon map. *Annals of Mathematics*, 133(1), 73–169. doi:10.2307/2944326
+6. Berrut, J.-P. y Trefethen, L. N. (2004). Barycentric Lagrange interpolation. *SIAM Review*, 46(3), 501–517. doi:10.1137/S0036144502417715
+7. Borkar, V. S. (1997). Stochastic approximation with two time scales. *Systems & Control Letters*, 29(5), 291–294. doi:10.1016/S0167-6911(97)90015-3
+8. Borkar, V. S. (2008). *Stochastic Approximation: A Dynamical Systems Viewpoint*. Cambridge: Cambridge University Press. ISBN 978-0-521-51592-4
+9. Borkar, V. S. y Meyn, S. P. (2000). The O.D.E. method for convergence of stochastic approximation and reinforcement learning. *SIAM Journal on Control and Optimization*, 38(2), 447–469. doi:10.1137/S0363012997331639
+10. Carse, J. P. (1986). *Finite and Infinite Games*. Nueva York: The Free Press. ISBN 978-1-4767-3171-1
+11. Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
+12. Culik, K., II y Yu, S. (1988). Undecidability of CA classification schemes. *Complex Systems*, 2(2), 177–190.
+13. Dawkins, R. (1976). *The Selfish Gene*. Oxford: Oxford University Press. ISBN 0-19-857519-X
+14. Dawkins, R. y Krebs, J. R. (1979). Arms races between and within species. *Proceedings of the Royal Society B*, 205(1161), 489–511. doi:10.1098/rspb.1979.0081
+15. Feigenbaum, M. J. (1978). Quantitative universality for a class of nonlinear transformations. *Journal of Statistical Physics*, 19(1), 25–52. doi:10.1007/BF01020332
+16. Feldbaum, A. A. (1960–1961). Theory of dual control, I–IV. *Automation and Remote Control*, 21–22.
+17. Ferns, N., Panangaden, P. y Precup, D. (2004). Metrics for finite Markov decision processes. *Proceedings of UAI 2004*, 162–169.
+18. Friston, K. (2010). The free-energy principle: a unified brain theory? *Nature Reviews Neuroscience*, 11(2), 127–138. doi:10.1038/nrn2787
+19. Gardner, M. (1970). Mathematical Games: the fantastic combinations of John Conway's new solitaire game "life". *Scientific American*, 223(4), 120–123.
+20. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
+21. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
+22. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
+23. Jaynes, E. T. (1957). Information theory and statistical mechanics. *Physical Review*, 106(4), 620–630. doi:10.1103/PhysRev.106.620
+24. Kaldor, N. (1934). A classificatory note on the determinateness of equilibrium. *The Review of Economic Studies*, 1(2), 122–136. doi:10.2307/2967618
+25. Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall. ISBN 978-0-13-067389-3
+26. Kripke, S. A. (1982). *Wittgenstein on Rules and Private Language*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-95401-4
+27. Lanford, O. E., III (1982). A computer-assisted proof of the Feigenbaum conjectures. *Bulletin of the AMS (N.S.)*, 6(3), 427–434. doi:10.1090/S0273-0979-1982-15008-X
+28. Langton, C. G. (1990). Computation at the edge of chaos: phase transitions and emergent computation. *Physica D*, 42(1–3), 12–37. doi:10.1016/0167-2789(90)90064-V
+29. Larsen, K. G. y Skou, A. (1991). Bisimulation through probabilistic testing. *Information and Computation*, 94(1), 1–28. doi:10.1016/0890-5401(91)90030-6
+30. Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill. doi:10.1037/10019-000
+31. Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310. doi:10.1037/h0062738
+32. Littlewood, J. E. (1953). *A Mathematician's Miscellany*. Londres: Methuen (rev. *Littlewood's Miscellany*, Cambridge University Press, 1986). ISBN 0-521-33702-X
+33. Mazumdar, E., Ratliff, L. J. y Sastry, S. S. (2020). On gradient-based learning in continuous games. *SIAM Journal on Mathematics of Data Science*, 2(1), 103–131. doi:10.1137/18M1231298
+34. Merrill, W. y Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *Transactions of the ACL*, 11, 531–545. doi:10.1162/tacl_a_00562
+35. Milner, R. (1989). *Communication and Concurrency*. Hemel Hempstead: Prentice Hall. ISBN 978-0-13-114984-7
+36. Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130. arXiv:adap-org/9303003
+37. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
+38. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
+39. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
+40. Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307. doi:10.1109/TAC.2016.2583518
+41. Richardson, L. F. (1960). *Arms and Insecurity* (N. Rashevsky y E. Trucco, eds.). Pittsburgh: Boxwood Press.
+42. Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80. doi:10.1016/S0304-3975(00)00056-6
+43. Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R). doi:10.1103/PhysRevE.67.015206
+44. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423, 623–656. doi:10.1002/j.1538-7305.1948.tb01338.x
+45. Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. LNCS 1194. Berlín: Springer. ISBN 978-3-540-62613-8
+46. Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265. doi:10.1112/plms/s2-42.1.230
+47. Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
+48. Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30. arXiv:1706.03762
+49. Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186. doi:10.1214/aoms/1177731118
+50. Wald, A. y Wolfowitz, J. (1948). Optimum character of the sequential probability ratio test. *Annals of Mathematical Statistics*, 19(3), 326–339. doi:10.1214/aoms/1177730197
+51. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
+52. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
+53. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
+54. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
+55. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
 
 *Material suplementario: `sources/` (notas de trabajo, incluidas las tablas periódicas
 completas con sus notas), el índice conceptual `NUCLEO.md`, y los identificadores

@@ -76,7 +76,13 @@ qué aporta.
 ### `[P]` Wald 1945 — Sequential tests of statistical hypotheses
 - Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186.
 - id: doi:10.1214/aoms/1177731118
-- aporta: el **SPRT** — decidir γ<1 vs γ≥1 con ruido perturbando hasta cruzar el umbral de confianza.
+- aporta: el **SPRT** — decidir γ vs un umbral con ruido, perturbando hasta cruzar el umbral de confianza.
+- notación: ⚠ el paper testea $H_0:\gamma=\gamma_0$ vs $H_1:\gamma=\gamma_1$ (hipótesis **simples**, zona de indiferencia) — la forma compuesta $H_0:\gamma\ge1$ vs $H_1:\gamma<1$ no hereda automáticamente la optimalidad de Wald–Wolfowitz 1948 sin esa zona declarada (verificado 2026-07-07).
+
+### `[P]` Wald & Wolfowitz 1948 — Optimum character of the SPRT
+- Wald, A. y Wolfowitz, J. (1948). Optimum character of the sequential probability ratio test. *Annals of Mathematical Statistics*, 19(3), 326–339.
+- id: doi:10.1214/aoms/1177730197
+- aporta: **el teorema de optimalidad** del SPRT — entre las pruebas (secuenciales o de tamaño fijo) con las mismas tasas de error $\alpha,\beta$ para dos hipótesis **simples**, el SPRT minimiza el número esperado de observaciones bajo ambas hipótesis. Es la referencia que sostiene "minimiza el número esperado de sondeos" en el paper §3.2 — Wald 1945 solo introduce el test, no prueba su optimalidad.
 
 ### `[P]` Feldbaum 1960–1961 — Theory of dual control
 - Feldbaum, A. A. (1960–1961). Theory of dual control, I–IV. *Automation and Remote Control (Avtomatika i Telemekhanika)*, vols. 21–22.
@@ -459,6 +465,28 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 - Borkar, V. S. (2008). *Stochastic Approximation: A Dynamical Systems Viewpoint*. Cambridge: Cambridge University Press.
 - id: ISBN 978-0-521-51592-4
 - aporta: la forma moderna del teorema de dos escalas (cap. 6): convergencia a conjuntos invariantes **internamente encadenado-transitivos** de la EDO lenta — la versión que enuncia el Hecho 5 del paper. (2ª ed. ampliada: Hindustan/Springer, 2022.)
+- nota de rigor (referee 2026-07-07): esta conclusión **no** exige que la EDO lenta tenga un
+  equilibrio globalmente estable — cubre por diseño ciclos límite y otros conjuntos
+  no puntuales (mecanismo: pseudo-trayectoria asintótica, ver Benaïm 1999 y Borkar–Meyn
+  2000 abajo). Se verificó esto porque una lectura ingenua del teorema podría sospechar lo
+  contrario; confirmado por triangulación con fuentes secundarias independientes (Yaji y
+  Bhatnagar, arXiv:1611.05961, restatement explícito) antes de aceptar el Hecho 5 tal como
+  está enunciado en el paper.
+
+### `[bg]` Benaïm 1999 — Dynamics of stochastic approximation algorithms
+- Benaïm, M. (1999). Dynamics of stochastic approximation algorithms. En *Séminaire de Probabilités XXXIII* (J. Azéma, M. Émery, M. Ledoux y M. Yor, eds.), Lecture Notes in Mathematics 1709, pp. 1–68. Berlín: Springer.
+- id: (Séminaire; sin DOI unificado — numdam.org/item/?id=SPS_1999__33__1_0)
+- aporta: el marco de **pseudo-trayectorias asintóticas** — el mecanismo por el cual un iterado con paso decreciente "rastrea" una EDO y su conjunto límite es, bajo acotación, un conjunto invariante internamente encadenado-transitivo del flujo (no necesariamente un punto). Es el fundamento general que hace correcta la conclusión del Hecho 5 sin exigir estabilidad de la EDO lenta.
+
+### `[bg]` Borkar & Meyn 2000 — El método de la EDO
+- Borkar, V. S. y Meyn, S. P. (2000). The O.D.E. method for convergence of stochastic approximation and reinforcement learning. *SIAM Journal on Control and Optimization*, 38(2), 447–469.
+- id: doi:10.1137/S0363012997331639
+- aporta: la versión de una escala del mismo mecanismo (pseudo-trayectoria → conjunto internamente encadenado-transitivo), a la que el caso de dos escalas se reduce una vez que la capa rápida se promedia sobre su equilibrio $x^*(\theta)$ — la pieza que cierra, con cita, el Hecho 5 del paper.
+
+### `[bg]` Borkar 2025 — Stochastic approximation with two time scales: the general case
+- Borkar, V. S. (2025). Stochastic approximation with two time scales: the general case. *Stochastic Processes and their Applications*, 190, 104759.
+- id: doi:10.1016/j.spa.2025.104759 · arXiv:2412.19872
+- aporta: generaliza el caso clásico **relevando la unicidad/estabilidad del equilibrio rápido** $\lambda(y)$ (permite múltiples equilibrios rápidos, vía inclusiones diferenciales). **No** es la referencia que el paper necesita: (H1) del paper ya exige unicidad y estabilidad global de la capa rápida, así que el caso clásico (Borkar 1997/2008) basta y es el que se cita; verificado 2026-07-07 para no atribuir por error el Hecho 5 a este paper.
 
 ### `[P]` Ratliff, Burden & Sastry 2016 — Local Nash en juegos continuos
 - Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307.
