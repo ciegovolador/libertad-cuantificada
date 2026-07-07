@@ -102,7 +102,7 @@ El estado no está acotado: el escape sí aplica.
 | **F5** 1 mapa fijo | ⊢ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
 | **F6** 2 mapas fijos | ~ | ⊢ | ~ | ∅ | ~ | ⊢ |
 | **F7** barrido / aprendizaje | ~ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
-| **F8** co-aprendizaje | ∅ | ~ | ~ | ∅ | ~ | ~ |
+| **F8** co-aprendizaje | ∅ | ⊢ | ⊢ | ∅ | ~ | ⊢ |
 
 Notas:
 
@@ -126,8 +126,11 @@ Notas:
   divergencia con paso grande (⊢); sus ciclos y caos *de aprendizaje* siguen siendo
   conjetura (~, en la nota, no en la celda: la celda la sostiene el barrido).
 - **F8** (co-aprendizaje: dos reglas continuas que co-adaptan — la frontera).
-  Equilibrio o ciclo (piedra-papel-tijera). El caos de aprendizaje lo **apoya**
-  Sato–Crutchfield 2003 (~), no lo prueba para atención.
+  La Proposición 8 del paper (§4.5, 2026-07-05) resuelve el caso **lineal-cuadrático** y
+  puebla tres celdas con teorema: atractor-fijo (⊢, `c₀−a₀<2`), ciclo (⊢, órbitas
+  cerradas **exactas** en `c₀−a₀=2`; ciclo neutro, no atractor) y escape (⊢, `c₀−a₀>2`).
+  El caos de aprendizaje lo **apoya** Sato–Crutchfield 2003 (~), no lo prueba para
+  atención.
 
 ## 4. La relación `Λ ↔ λ`
 

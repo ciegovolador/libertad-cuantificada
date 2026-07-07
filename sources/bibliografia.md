@@ -444,15 +444,46 @@ Lagrange–Kripke y Wittgenstein (`godel-lagrange-wittegtein.md` §1–§2). (Ve
 - id: doi:10.18653/v1/2020.acl-main.463 (ACL Anthology: 2020.acl-main.463)
 - aporta: **advertencia, no apoyo** — la forma sola no da el significado; fija el límite declarado del puente Wittgenstein→atención.
 
-## 19. Dos escalas de tiempo (etapa 4)
+## 19. Dos escalas de tiempo y juego de gradientes (etapa 4)
 
-El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §5 (trabajo
-futuro declarado en el paper §7). (Verificada 2026-07-05.)
+El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §5, ahora
+**usado en el paper §4.5** (Hecho 5, Teorema 1, Proposiciones 6–8). (Verificada
+2026-07-05.)
 
-### `[bg]` Borkar 1997 — Stochastic approximation with two time scales
+### `[P]` Borkar 1997 — Stochastic approximation with two time scales
 - Borkar, V. S. (1997). Stochastic approximation with two time scales. *Systems & Control Letters*, 29(5), 291–294.
 - id: doi:10.1016/S0167-6911(97)90015-3
-- aporta: condiciones bajo las cuales una iteración acoplada con **dos escalas de tiempo** (rápida/lenta) converge — la herramienta estándar para la separación de escalas del juego de gradientes de la etapa 4. Referencia del **problema abierto**, no de un resultado propio.
+- aporta: el teorema original de **dos escalas de tiempo**: la iteración lenta sigue la EDO promediada sobre el equilibrio rápido. Es el Hecho 5 del paper (importado); exige pasos decrecientes y capa rápida globalmente estable (H1).
+
+### `[P]` Borkar 2008 — Stochastic Approximation (monografía)
+- Borkar, V. S. (2008). *Stochastic Approximation: A Dynamical Systems Viewpoint*. Cambridge: Cambridge University Press.
+- id: ISBN 978-0-521-51592-4
+- aporta: la forma moderna del teorema de dos escalas (cap. 6): convergencia a conjuntos invariantes **internamente encadenado-transitivos** de la EDO lenta — la versión que enuncia el Hecho 5 del paper. (2ª ed. ampliada: Hindustan/Springer, 2022.)
+
+### `[P]` Ratliff, Burden & Sastry 2016 — Local Nash en juegos continuos
+- Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307.
+- id: doi:10.1109/TAC.2016.2583518
+- aporta: condiciones de primer y **segundo orden** del equilibrio de **Nash diferencial**; sostiene la Proposición 6 del paper (estacionario = necesario, no suficiente).
+
+### `[P]` Mazumdar, Ratliff & Sastry 2020 — Gradient play: patologías
+- Mazumdar, E., Ratliff, L. J. y Sastry, S. S. (2020). On gradient-based learning in continuous games. *SIAM Journal on Mathematics of Data Science*, 2(1), 103–131.
+- id: doi:10.1137/18M1231298
+- aporta: el juego de gradientes puede **evitar equilibrios de Nash** y converger a atractores que no son Nash. Nuestra Proposición 8 exhibe la patología en forma cerrada (Nash miope estricto + escape).
+
+### `[P]` Balduzzi et al. 2018 — Mecánica de juegos diferenciables
+- Balduzzi, D., Racanière, S., Martens, J., Foerster, J., Tuyls, K. y Graepel, T. (2018). The mechanics of n-player differentiable games. *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 354–363.
+- id: PMLR 80:354–363 (proceedings.mlr.press/v80/balduzzi18a)
+- aporta: descomposición del campo del juego en parte **potencial** y **hamiltoniana** — el análogo a nivel de campo de nuestra $J = S + A$ puntual (Proposición 7).
+
+### `[P]` Bendixson 1902 — cota espectral de la parte simétrica
+- Bendixson, I. (1902). Sur les racines d'une équation fondamentale. *Acta Mathematica*, 25, 359–365.
+- id: doi:10.1007/BF02419030
+- aporta: $\mathrm{Re}\,\lambda(J) \in [\lambda_{\min}(S), \lambda_{\max}(S)]$ — la cota que hace de $S$ el árbitro de la parte real y de $A$ el motor de la rotación (Proposición 7; la prueba del paper es autocontenida, la cita es de procedencia).
+
+### `[P]` Khalil 2002 — Nonlinear Systems
+- Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall.
+- id: ISBN 978-0-13-067389-3
+- aporta: el método indirecto de Lyapunov (cap. 4): **inestabilidad** por linealización — el único paso importado de la demostración del Teorema 1 (la parte estable se prueba autocontenida vía ecuación de Lyapunov).
 
 ---
 
@@ -504,6 +535,7 @@ está en `../NUCLEO.md`. Los ⚠ marcan **homónimos**: mismo signo, otro signif
 | `α` descarta el conflicto | `⟨q k⟩₀ = q·k`; falta `N∧C` | producto geométrico `ab = a·b + a∧b` (trabajo futuro) | Brehmer+ 2023 · Ruhe+ 2023 |
 | existencia de regla vs alcanzabilidad | regla por finitos pares; subdeterminada | interpolación de **Lagrange** · paradoja *quus*/*plus* | Berrut–Trefethen 2004 · Kripke 1982 |
 | pesos `w` = uso-en-contexto | puente simbólico de `S` | **significado = uso** (⚠ advertencia: forma ≠ significado) | Wittgenstein 1953 · Bender–Koller 2020 |
+| `ḡ`, `J = S + A`, Reina Roja de reglas | juego lento de la etapa 4 (paper §4.5) | *individual gradient play* / *game Jacobian* · juegos potenciales + hamiltonianos · cota de la parte simétrica | Mazumdar+ 2020 · Balduzzi+ 2018 · Bendixson 1902 |
 
 **⚠ Homónimos de `α` y `β`.** En estadística (Wald) `α, β` son errores **tipo I y II**;
 en Richardson `α, β` son coeficientes de **fatiga**. En este proyecto el acoplamiento se

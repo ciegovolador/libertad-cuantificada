@@ -119,9 +119,12 @@ correspondencia, con su propio estado epistémico:
 - **filas A1–A3 ↔ etapas 1–3** del marco (regla fija / heterogénea fija / barrido
   sincronizado); **A3** *reencuadra* a Wolfram/Langton.
 - **fila A4 ↔ etapa 4** (la aportación): juego de gradientes a dos escalas por atención mutua.
-  Punto estacionario del juego lento **~** (candidato a equilibrio, **no** Nash probado);
-  "Reina Roja de reglas" **~** (conjetura, no derivada). Vive en el régimen **blando**
-  (regla continua), del que el AC duro es la sombra `T→0`.
+  En el régimen **blando** (regla continua, F8; el AC duro es la sombra `T→0`) hay ahora
+  **teorema local** (paper §4.5, 2026-07-05): estacionario = primer orden **⊢** (necesario
+  para Nash miope, no suficiente); estabilidad ⟺ `J = Dḡ` positivo-estable **⊢**; "Reina
+  Roja de reglas" = falla rotacional del espectro, **exhibida** en el caso LQ **⊢**. En esta
+  fila **discreta** (A4) nada de eso aplica —no hay gradiente sobre reglas discretas—: la
+  vía sigue siendo evolutiva (**≈/~**).
 - **alineación 4-clases ↔ régimen por `Λ`** **≈** (heurística, en todo el corpus).
 
 ## Fuentes

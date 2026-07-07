@@ -177,42 +177,44 @@ hay gradiente sobre las 256 reglas discretas.** El AC duro (§2, `T→0`) es la 
 congelada** de este flujo; "descenso en el espacio de reglas" y "equilibrio en reglas" son
 afirmaciones sobre la regla **continua**, no sobre la tabla discreta.
 
-**Qué se lee de esta forma** (nada probado; marcado):
+**Qué se lee de esta forma** (estatus actualizado 2026-07-05; el desarrollo está en el
+paper §4.5):
 
-- ~ **Puntos estacionarios del flujo lento** = `∇_{S_X}𝓕_X = 0` para ambos. Es una condición de
-  **primer orden** —necesaria, no suficiente—: puede ser mínimo mutuo, **silla** o **ciclo**.
-  Un **candidato** a equilibrio (tipo Nash sólo si además se cumple la condición de segundo
-  orden, cada Hessiano definido positivo); dos agentes minimizando cada uno su propia `𝓕` no
-  garantizan la estructura de mejor-respuesta de un juego. **Conjetura, no teorema.**
+- ⊢ **Puntos estacionarios del flujo lento** = `∇_{S_X}𝓕_X = 0` para ambos, evaluado en el
+  equilibrio rápido. Es condición de **primer orden**, necesaria para un **Nash miope** y no
+  suficiente (segundo orden: cada Hessiano propio ≻ 0; Ratliff–Burden–Sastry 2016). Ahora
+  **Proposición 6** del paper — con el aviso de que el gradiente es **miope** (estado
+  congelado), no el gradiente total a través de `x*(θ)`.
 - ⊢ **Las etapas 1 y 3 son casos degenerados de este flujo.** Etapa 1 = punto estacionario
   **simétrico** con `S_P = S_E` inmóvil; etapa 3 = las dos reglas moviéndose **juntas** por una
   trayectoria compartida (el dial `λ_L`). Etapa 4 = el juego lento general. (Inmediato por
   construcción.)
-- ~ **"Reina Roja a nivel de regla" (analogía, no derivación).** Si el juego lento **no
-  converge** (ciclos, reglas que se persiguen), *sugiere* un análogo de la `γ>1` de §5 del
-  paper un piso más arriba —la **regla** que se mueve, no la meta—. Pero `γ>1` es una condición
-  escalar de derivada (`du/dv>1`); **no** hay identidad que la ligue a la no-convergencia de un
-  juego de gradientes en alta dimensión. Es una **conjetura estructural**, no la misma
-  tricotomía.
+- ⊢/~ **"Reina Roja a nivel de regla": de analogía a enunciado.** El umbral no es un escalar
+  `γ` un piso más arriba: es el **eje imaginario**. `θ*` estable ⟺ el Jacobiano del juego
+  `J = Dḡ(θ*)` es **positivo-estable**; la falla **rotacional** (`Re λ ≤ 0` con `Im λ ≠ 0`)
+  es la Reina Roja de reglas, **exige** parte antisimétrica `A ≠ 0` (Bendixson) y está
+  **exhibida** en forma cerrada (umbral `c₀ − a₀ = 2` del caso LQ). Paper §4.5, Teorema 1,
+  Definición 9, Proposiciones 7–8. Sigue ~ lo global (ciclos límite, caos).
 
-⚠ **Frontera abierta (honesta).** Existencia / unicidad / estabilidad de esos equilibrios, y
-que la **separación de escalas** se sostenga (teoría de aproximación estocástica de dos
-escalas de tiempo: Borkar 1997, `bibliografia.md` §19), es lo que
-queda **por desarrollar**. Lo que aquí se fija es la **forma**: un **juego de gradientes
-acoplados a dos escalas**, cuyo motor es la atención mutua. Eso es lo "sólido" que, cuando
-cierre, es candidato a entrar al paper.
+⚠ **Frontera, actualizada (2026-07-05).** La **teoría local** de estos equilibrios está en el
+paper §4.5: separación de escalas por Borkar 1997/2008 (**importada**, pasos decrecientes),
+criterio exacto de estabilidad local, y el caso LQ resuelto. Queda **por desarrollar**: pasos
+constantes, la verificación de (H1)/(H4) para la instancia softmax, y la dinámica lenta
+global (`bibliografia.md` §19; paper §4.5.7 y §7).
 
 ## 6. Alcance y corpus
 
 - **El aporte es la etapa 4** (atención mutua = motor de la variación de regla asincrónica).
   La etapa 3 **reencuadra** a Wolfram/Langton (transición de fase sincronizada); las etapas
   1–2 son el sustrato de regla fija (Definición 5 y §4; §6; Proposiciones 3–4).
-- **Frontera declarada:** la teoría **completa** de la etapa 4 → paper §7 como trabajo futuro; lo
-  que sí se fija es el mecanismo.
-- **Estado:** en desarrollo en `sources/`; **aún no se lleva al paper** —a la espera de algo
-  sólido (la formalización del mapa de actualización de `S` por atención mutua)—.
-- **Impacto ya aplicado:** `NUCLEO.md` §8 (fila `S`=regla / `C`=forma, límite `T→0`, reglas
-  iguales vs distintas) y `manuscript/paper.md` §6 (el puente **exacto** a temperatura cero).
+- **Frontera declarada:** la teoría **local** de la etapa 4 está en el paper §4.5 (Teorema 1,
+  Proposiciones 6–8); lo que falta (pasos constantes, instancia softmax, dinámica global) →
+  paper §7.
+- **Estado:** **llevado al paper** (2026-07-05, §4.5): el mapa de actualización de `S` por
+  atención mutua, formalizado como juego de gradientes a dos escalas, con resultado local.
+- **Impacto ya aplicado:** `NUCLEO.md` §5 (bullets etapa 4) y §8 (fila `S`=regla / `C`=forma,
+  límite `T→0`, reglas iguales vs distintas) y `manuscript/paper.md` §4.5 (teorema local) y
+  §6 (el puente **exacto** a temperatura cero).
 - **Relación con las fuentes:** extiende `automatas-celulares.md` (regla única → los dos ejes)
   y concreta `caso-autovector-y-general.md` (doble atención = la atención mutua de la etapa 4).
 
