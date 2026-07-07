@@ -10,6 +10,10 @@ Chequea, contra las fórmulas cerradas:
   4. En el umbral, el flujo continuo (RK4) es periódico a precisión de máquina; la
      iteración discreta de paso constante deriva O(η_s) — la brecha de pasos constantes
      declarada en §4.5.7.
+  5. Prop. 8(vi) (añadido, referee 2026-07-07): el objetivo reducido F_bar_X(θ) :=
+     F_X(x*(θ);θ_X) coincide idénticamente con ½·ḡ_X(θ)² (no sólo en θ*), de donde su
+     Hessiano reducido es exactamente J_XX² — el Nash diferencial estricto del juego
+     reducido, en el sentido de Mazumdar-Ratliff-Sastry 2020, no sólo del juego miope.
 
 Uso: python3 analysis/check_stage4_lq.py
 """
@@ -31,6 +35,20 @@ def gbar(th, a0, c0):
 def J_closed(a0, c0):
     D = 1 - a0 * c0
     return np.array([[1 - c0, a0 - 1], [1 + c0, 1 + a0]]) / D
+
+
+def Fbar_P(th, a0, c0):
+    """Objetivo reducido de P: F_P(x*(theta); theta_P), theta_P = th[0]."""
+    xp, xe = xstar(th, a0, c0)
+    xp_plus = a0 * xe + th[0]
+    return 0.5 * (xp_plus - xe) ** 2
+
+
+def Fbar_E(th, a0, c0):
+    """Objetivo reducido de E: F_E(x*(theta); theta_E), theta_E = th[1]."""
+    xp, xe = xstar(th, a0, c0)
+    xe_plus = c0 * xp + th[1]
+    return 0.5 * (xe_plus + xp) ** 2
 
 
 def expm2(M):
@@ -93,6 +111,26 @@ def main():
         th = th - eta_s * g
     print(f"  discreto (η_s={eta_s}, {K} pasos): |θ| {np.linalg.norm(th0):.4f} -> "
           f"{np.linalg.norm(th):.4f}  (deriva O(η_s): brecha de pasos constantes, §4.5.7)")
+
+    print("== 5: Prop. 8(vi) — Hessiano reducido = J_XX^2 (identidad, no sólo en θ*) ==")
+    h = 1e-4
+    for a0, c0 in [(0.3, 0.5), (0.1, 1.5), (0.0, 2.0), (0.1, 5.0), (-0.5, 0.8), (0.99, 0.99)]:
+        D = 1 - a0 * c0
+        Jc = J_closed(a0, c0)
+        JPP, JEE = Jc[0, 0], Jc[1, 1]
+        th_r = rng.normal(size=2)
+        # identidad F_bar_X == 1/2 * gbar_X^2, para theta genérico (no sólo theta*)
+        fp, fe = Fbar_P(th_r, a0, c0), Fbar_E(th_r, a0, c0)
+        gP, gE = gbar(th_r, a0, c0)
+        assert abs(fp - 0.5 * gP**2) < 1e-10 and abs(fe - 0.5 * gE**2) < 1e-10
+        # Hessiano reducido por diferencias finitas centradas, en un punto genérico
+        d2p = (Fbar_P(th_r + [h, 0], a0, c0) - 2 * fp + Fbar_P(th_r - [h, 0], a0, c0)) / h**2
+        d2e = (Fbar_E(th_r + [0, h], a0, c0) - 2 * fe + Fbar_E(th_r - [0, h], a0, c0)) / h**2
+        tol = 1e-4 * max(1.0, JPP**2, JEE**2)
+        assert abs(d2p - JPP**2) < tol and abs(d2e - JEE**2) < tol
+        print(f"  a0={a0:+.2f} c0={c0:.2f}: d²F̄_P/dθ_P²={d2p:.6f} (=J_PP²={JPP**2:.6f}) "
+              f"d²F̄_E/dθ_E²={d2e:.6f} (=J_EE²={JEE**2:.6f})")
+    print("  (degenera a 0 sólo en c0=1 o a0=-1, medida nula, nunca junto con c0-a0=2)")
     print("Todo verificado.")
 
 
