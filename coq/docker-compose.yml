@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  coq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/workspace
+      - coq-opam-cache:/root/.opam
+    working_dir: /workspace
+    command: dune runtest
+    environment:
+      - OPAMYES=true
+
+  coq-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/workspace
+      - coq-opam-cache:/root/.opam
+    working_dir: /workspace
+    command: sleep infinity
+    environment:
+      - OPAMYES=true
+
+volumes:
+  coq-opam-cache:

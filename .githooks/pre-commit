@@ -1,0 +1,75 @@
+#!/bin/bash
+# Pre-commit hook for Coq formalization
+# Run: git config core.hooksPath .githooks
+
+set -e
+
+echo "🔍 Running pre-commit checks..."
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Check 1: No admits in proofs (except Axioms)
+echo -n "Checking for admits in proofs... "
+if grep -r "admit\|Admitted" coq/theories/ --include="*.v" | grep -v "Axiom" > /dev/null; then
+    echo -e "${RED}FAIL${NC}"
+    echo "Found admits in proofs (excluding Axioms):"
+    grep -r "admit\|Admitted" coq/theories/ --include="*.v" | grep -v "Axiom"
+    exit 1
+else
+    echo -e "${GREEN}PASS${NC}"
+fi
+
+# Check 2: No trailing whitespace
+echo -n "Checking for trailing whitespace... "
+if grep -r "[[:space:]]$" coq/theories/ --include="*.v" > /dev/null; then
+    echo -e "${RED}FAIL${NC}"
+    echo "Trailing whitespace found:"
+    grep -r "[[:space:]]$" coq/theories/ --include="*.v"
+    exit 1
+else
+    echo -e "${GREEN}PASS${NC}"
+fi
+
+# Check 3: No tabs (use spaces)
+echo -n "Checking for tabs... "
+if grep -r $'\t' coq/theories/ --include="*.v" > /dev/null; then
+    echo -e "${RED}FAIL${NC}"
+    echo "Tabs found (use 2 spaces):"
+    grep -r $'\t' coq/theories/ --include="*.v"
+    exit 1
+else
+    echo -e "${GREEN}PASS${NC}"
+fi
+
+# Check 4: File ends with newline
+echo -n "Checking files end with newline... "
+if find coq/theories/ -name "*.v" -exec sh -c 'tail -c1 "$1" | read || echo "$1"' _ {} \; | grep -q .; then
+    echo -e "${RED}FAIL${NC}"
+    echo "Files missing final newline:"
+    find coq/theories/ -name "*.v" -exec sh -c 'tail -c1 "$1" | read || echo "$1"' _ {} \;
+    exit 1
+else
+    echo -e "${GREEN}PASS${NC}"
+fi
+
+# Check 5: Coq syntax check (if coqc available)
+if command -v coqc &> /dev/null; then
+    echo -n "Coq syntax check... "
+    cd coq
+    if coq_makefile -f _CoqProject -o Makefile > /dev/null 2>&1 && make -j$(nproc) > /dev/null 2>&1; then
+        echo -e "${GREEN}PASS${NC}"
+    else
+        echo -e "${RED}FAIL${NC}"
+        echo "Coq compilation failed"
+        exit 1
+    fi
+    cd ..
+else
+    echo -e "${YELLOW}SKIP${NC} Coq syntax check (coqc not in PATH)"
+fi
+
+echo -e "${GREEN}✅ All pre-commit checks passed!${NC}"

@@ -1,0 +1,104 @@
+name: Coq Formalization CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'coq/**'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'coq/**'
+
+jobs:
+  build-and-test:
+    name: Build and Test (Coq ${{ matrix.coq-version }}, OCaml ${{ matrix.ocaml-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        coq-version: ['8.16', '8.17']
+        ocaml-version: ['4.14']
+      fail-fast: false
+    container:
+      image: coqorg/coq:${{ matrix.coq-version }}-ocaml-${{ matrix.ocaml-version }}-flambda
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache opam packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.opam
+          key: ${{ runner.os }}-opam-${{ matrix.coq-version }}-${{ matrix.ocaml-version }}-${{ hashFiles('coq/dune-project', 'coq/dune') }}
+          restore-keys: |
+            ${{ runner.os }}-opam-${{ matrix.coq-version }}-${{ matrix.ocaml-version }}-
+
+      - name: Install dependencies
+        working-directory: ./coq
+        run: |
+          opam update
+          opam install -y coq-mathcomp-algebra coq-mathcomp-field coq-coquelicot dune
+          opam clean -a
+
+      - name: Build project
+        working-directory: ./coq
+        run: dune build @all
+
+      - name: Run tests
+        working-directory: ./coq
+        run: dune runtest --display=short
+
+      - name: Check for admits
+        working-directory: ./coq
+        run: |
+          if grep -r "admit\|Admitted" theories/ --include="*.v" | grep -v "Axiom"; then
+            echo "❌ Found admits in proofs:"
+            grep -r "admit\|Admitted" theories/ --include="*.v" | grep -v "Axiom"
+            exit 1
+          else
+            echo "✅ No admits found in proofs"
+          fi
+
+  lint:
+    name: Lint Coq files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        working-directory: ./coq
+        run: |
+          # Check for trailing whitespace
+          if grep -r "[[:space:]]$" theories/ --include="*.v"; then
+            echo "❌ Trailing whitespace found"
+            exit 1
+          fi
+          # Check for tabs (should use spaces)
+          if grep -r $'\t' theories/ --include="*.v"; then
+            echo "❌ Tabs found (use spaces)"
+            exit 1
+          fi
+          echo "✅ Lint passed"
+
+  docs:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build docs
+        working-directory: ./coq
+        run: |
+          opam install -y coqdoc
+          dune build @doc
+        continue-on-error: true
+
+  release:
+    name: Create Release
+    needs: [build-and-test, lint]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          generate_release_notes: true

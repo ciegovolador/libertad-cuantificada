@@ -1,0 +1,37 @@
+# Development Dockerfile with interactive tools
+FROM coqorg/coq:8.17-ocaml-4.14-flambda
+
+# Install additional development tools
+RUN apt-get update && apt-get install -y \
+    git \
+    make \
+    curl \
+    wget \
+    unzip \
+    python3 \
+    python3-pip \
+    vim \
+    tmux \
+    less \
+    ripgrep \
+    fd-find \
+    bat \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install opam packages
+RUN opam update && \
+    opam install -y \
+    coq-mathcomp-algebra \
+    coq-mathcomp-field \
+    coq-coquelicot \
+    dune \
+    coq-lsp \
+    && opam clean -a
+
+# Install coq-lsp for IDE support
+RUN pip3 install --no-cache-dir coq-lsp
+
+WORKDIR /workspace
+
+# Default to interactive shell
+CMD ["bash"]

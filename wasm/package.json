@@ -1,0 +1,20 @@
+{
+  "name": "Libertad Coq - JsCoq",
+  "version": "1.0.0",
+  "description": "JsCoq configuration for running Libertad formalization in browser",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static files only'"
+  },
+  "dependencies": {
+    "jscoq": "^0.15.0",
+    "codemirror": "^5.65.0"
+  },
+  "devDependencies": {
+    "serve": "^14.0.0"
+  },
+  "keywords": ["coq", "jscoq", "formalization", "libertad"],
+  "author": "Proyecto libertad",
+  "license": "MIT"
+}

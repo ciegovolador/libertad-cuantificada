@@ -1,0 +1,22 @@
+{
+  "name": "Libertad Coq",
+  "image": "coqorg/coq:8.17",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {}
+  },
+  "postCreateCommand": "cd /workspaces/libertad/coq && opam install -y coq-mathcomp-algebra coq-mathcomp-field coq-coquelicot dune && dune build",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ejgallego.coq"
+      ],
+      "settings": {
+        "coqtop.binPath": "/usr/bin/coqtop"
+      }
+    }
+  },
+  "remoteUser": "root",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspaces/libertad,type=bind"
+  ]
+}

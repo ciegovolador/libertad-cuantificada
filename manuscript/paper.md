@@ -227,7 +227,11 @@ y el entorno se actualiza por la forma simétrica con $(\mu', E'_t, b^{E}_t)$ en
 $(\lambda', p'_t, b^{P}_t)$. Los parámetros $\lambda', \mu' \in [0,1]$ son **de diseño**,
 no cantidades medidas: $\lambda'$ es la rigidez de la **identidad** de la persona y $\mu'$
 la de la **norma** del entorno; fijan las escalas de tiempo del juego. La prima distingue
-estos parámetros del autovalor $\lambda$ de §4. Linealizando este mapa alrededor de un
+estos parámetros del autovalor $\lambda$ de §4.
+
+> **Nota.** Los parámetros $\lambda', \mu'$ gobiernan la **auto-destilación** (identidad/norma a escala lenta de aprendizaje); el acoplamiento $\gamma = u'(v)$ de §3 gobierna la **respuesta del entorno al esfuerzo** (escala rápida de persecución). Son capas de modelado distintas: la primera fija cómo cada jugador *defiende* su dirección contra el arrastre del otro; la segunda mide cómo el entorno *reacciona* cuando uno empuja. Su relación no se deriva aquí —queda declarada como arquitectura de dos escalas—; ver §4.5.7 y §7.1.
+
+Linealizando este mapa alrededor de un
 punto fijo, la continuación de cada jugador queda gobernada por el radio espectral del
 Jacobiano (Proposición 4); el caso lineal bilateral se resuelve por completo en la
 Proposición 3. En todo esto las reglas $W$ están fijas; el juego lento en que cada jugador
@@ -776,11 +780,11 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > $x = (x_P, x_E) \in \mathbb{R}^2$, reglas $\theta = (\theta_P, \theta_E) \in
 > \mathbb{R}^2$. Capa rápida, con $a_0, c_0$ fijos y $|a_0 c_0| < 1$:
 > $$x_P^{t+1} = a_0\,x_E^{t} + \theta_P, \qquad x_E^{t+1} = c_0\,x_P^{t} + \theta_E.$$
-> Energías libres, con $x_P^{+} := a_0 x_E + \theta_P$ y $x_E^{+} := c_0 x_P + \theta_E$
+> (Notación: $a_0, c_0$ son las **pendientes de la capa rápida**; **no** son los coeficientes $a, c$ del consumo estático $g(v)$ del §9 / `NUCLEO.md` —comparten letra, no referente; ver Apéndice A.) Energías libres, con $x_P^{+} := a_0 x_E + \theta_P$ y $x_E^{+} := c_0 x_P + \theta_E$
 > (el próximo estado propio bajo la regla propia):
 > $$\mathcal{F}_P(x;\theta_P) = \tfrac12\big(x_P^{+} - x_E\big)^2, \qquad
 > \mathcal{F}_E(x;\theta_E) = \tfrac12\big(x_E^{+} + x_P\big)^2.$$
-> Sea $D := 1 - a_0c_0 \in (0,2)$. Entonces:
+> Sea $D := 1 - a_0c_0 \in (0,2)$ (**discriminante de la capa rápida**; ⚠ **no** es la distancia estática $D$ del §9 / `NUCLEO.md` —comparten letra, no referente; ver Apéndice A). Entonces:
 > **(i)** (H1) vale **globalmente**: para el mapa es la Proposición 3(ii)
 > ($\rho = \sqrt{|a_0c_0|} < 1$, mapa afín), y para la EDO rápida
 > $\mathrm{spec}(M - I) = \{\pm\sqrt{a_0c_0} - 1\}$ tiene partes reales negativas —la raíz es
@@ -1025,8 +1029,7 @@ siendo ~. **F8** (dos reglas continuas que co-adaptan — la frontera): la Propo
 (§4.5) resuelve el caso lineal-cuadrático y puebla tres celdas con teorema: atractor-fijo
 (⊢, régimen $c_0 - a_0 < 2$), ciclo (⊢, órbitas cerradas exactas en $c_0 - a_0 = 2$; ciclo
 **neutro**, no atractor) y escape (⊢, $c_0 - a_0 > 2$). El caos de dinámicas de
-aprendizaje acopladas tiene respaldo en replicadores acoplados (Sato y Crutchfield, 2003),
-que lo apoya (~) pero no lo prueba para atención.
+aprendizaje acopladas tiene respaldo en **replicadores acoplados** (Sato y Crutchfield, 2003), que exhiben caos en el análogo de aprendizaje evolutivo; **no prueba** caos para gradientes de atención, pero sugiere la misma patología (rotación adversarial $A \neq 0$ en $J$).
 
 ### 5.4 El eje de interacción y la lectura del proyecto
 
@@ -1209,8 +1212,7 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    (regla continua): no hay gradiente sobre las 256 reglas discretas, cuya co-adaptación
    existe por vía evolutiva (F4, §5.3).
 2. **La métrica de bisimulación a $T>0$** para el puente de la Proposición 5: construir
-   $d(F_{CA}, G_{att}(T))$ sobre la distancia de Kantorovich y cuantificar cómo crece al
-   descongelar.
+   $d(F_{CA}, G_{att}(T))$ sobre la **distancia de Kantorovich levantada a la distancia de Hamming entre configuraciones** (Larsen y Skou, 1991; Ferns, Panangaden y Precup, 2004), parametrizada por $T$, y cuantificar cómo crece al descongelar.
 3. **Alcanzabilidad.** ¿Cuándo la dinámica lleva la forma $C$ a una forma-meta como
    atractor y la retiene? La interpolación (§6.4) sólo da ajuste sobre la muestra.
 4. **Aperiodicidad de la regla 30** (abierto en la literatura: Wolfram, 2002) y, en

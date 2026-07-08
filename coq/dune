@@ -1,0 +1,29 @@
+(lang dune 3.10)
+
+(package
+ (name libertad-coq)
+ (synopsis "Coq formalization of La libertad como acoplamiento")
+ (license MIT)
+ (authors "Proyecto libertad"))
+
+(dependencies
+ (coq
+  (coq-mathcomp-algebra)
+  (coq-mathcomp-field)
+  (coq-coquelicot)))
+
+(library
+ (name Libertad)
+ (public_name libertad)
+ (synopsis "Formalization of freedom as coupling")
+ (libraries
+  mathcomp.algebra
+  mathcomp.field
+  coquelicot)
+ (flags
+  (-q)))
+
+(test
+ (name tests)
+ (libraries libertad)
+ (flags (-q)))

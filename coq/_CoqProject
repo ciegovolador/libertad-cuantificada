@@ -1,0 +1,11 @@
+-Q theories Libertad
+-theories/FieldTheory.v
+-theories/Pursuit.v
+-theories/Continuation.v
+-theories/Stage4.v
+-theories/Classification.v
+-theories/PeriodicTable.v
+-theories/Bisimulation.v
+-theories/SVDJacobianLyapunov.v
+-theories/ThreeReadingTable.v
+-theories/Libertad.v
