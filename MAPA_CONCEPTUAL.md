@@ -80,10 +80,10 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S+A`) · **Clifford / bivector** · **Di
 
 | id | objeto | estado | nota | ref |
 |---|---|---|---|---|
-| Wolfram | clases de Wolfram | ≈ | 4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia. | §5 |
-| Prop.5 | Proposición 5 | ⊢ | AC clásico = atención a temperatura cero, bajo autodominancia de Gram. | §6.1 |
+| Wolfram | clases de Wolfram | ≈ | 4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia. | Apéndice I.3 |
+| Prop.5 | Proposición 5 | ⊢ | AC clásico = atención a temperatura cero, bajo autodominancia de Gram. | Apéndice I.1 |
 | tab-per | tabla periódica F1–F8 | ≈ | Mapa regla×destino independiente de la teoría; los vacíos dominan la fila heterogénea — el sentido de tabla periódica. | `sources/tabla-periodica-extensiva.md` |
-| bisim | bisimulación | ⊢ | `φ∘F_CA = lím(T→0) G_att(T)∘φ`: semi-conjugación en el límite, no puntual. | §6.1 |
+| bisim | bisimulación | ⊢ | `F_CA = lím(T→0) G_att(T)∘φ`: semi-conjugación en el límite, no puntual. | Apéndice I.1 |
 | Obs.2 | Observación 2 | ⊢ | No-identificabilidad: sin excitación persistente, ningún estimador identifica el parámetro. | `Pursuit.v` |
 | Leven | distancia de Levenshtein | ≈ | `d_L(x_t,x_t+τ) ≤ 2δ` bajo traslación, independiente del tamaño del patrón — candidata a "identidad bajo locomoción". | `sources/automatas-celulares.md` §6b |
 | still | still life no aprende | ⊢ | Consecuencia directa de la Observación 2: sin variación propia, no hay nada que identificar. | `ideas_main.md` |
@@ -93,16 +93,16 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S+A`) · **Clifford / bivector** · **Di
 | id | objeto | estado | nota | ref |
 |---|---|---|---|---|
 | `H(w)` | entropía | ⊢ | Entropía de la conducta: máximamente enfocada cuando `H(w)→0`. | Apéndice C |
-| empow | empowerment / opcionalidad | ≈ | `𝔈 ≤ ln\|alfabeto\|` — cota de capacidad de canal para "seguir jugando" más allá de sobrevivir. | §2.3 |
+| empow | empowerment / opcionalidad | ≈ | `𝔈 ≤ ln\|alfabeto\|` — cota de capacidad de canal para "seguir jugando" más allá de sobrevivir. | §2.3, desarrollo en Apéndice G |
 | combi | complejidad combinatoria | ∅ | Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental. | `sources/complejidad-combinatoria.md` |
 
 ### Frontera abierta (propuestas sin desarrollar)
 
 | id | objeto | estado | nota | ref |
 |---|---|---|---|---|
-| diso | disonancia de reglas | ∅ | Plomp–Levelt / Sethares — exige generalizar la Proposición 8 a frecuencias propias por jugador. | §7 ítem 6 |
-| perco | percolación explosiva | ∅ | Achlioptas et al. — candidata para "dependencia de caminos" sobre la frontera crítica. | §7 ítem 7 |
-| interp | J-lens / espacio-J | ∅ | Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que `J=S+A`. | §7 ítem 8 |
+| diso | disonancia de reglas | ∅ | Plomp–Levelt / Sethares — exige generalizar la Proposición 8 a frecuencias propias por jugador. | §5 ítem 6 |
+| perco | percolación explosiva | ∅ | Achlioptas et al. — candidata para "dependencia de caminos" sobre la frontera crítica. | §5 ítem 7 |
+| interp | J-lens / espacio-J | ∅ | Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que `J=S+A`. | §5 ítem 8 |
 | net-sci | preferential attachment / Schelling | ∅ | Citado en §1 — sin desarrollar. | §1 |
 | rever | operador de reversión | ∅ | `k̃` — el producto correcto para multivectores generales; identidad para vectores puros (todo lo que usa hoy el paper). | `sources/clifford.md` |
 | simpli | complejo simplicial | ∅ | Grado-k ↔ (k+1)-clique — conecta con "la red de `S`" de `NUCLEO.md` §10, sin desarrollar. | `sources/clifford.md` |
