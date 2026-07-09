@@ -1,7 +1,7 @@
 ---
 title: "Libertad cuantificada: definición, formalización y medida de un acoplamiento dinámico de dos jugadores"
 author: "Proyecto libertad"
-date: "5 de julio de 2026"
+date: "9 de julio de 2026"
 lang: es
 ---
 
@@ -164,8 +164,7 @@ lo construyen y las extensiones que abre.
    libres e independientes; la Observación 5 muestra, con un contraejemplo explícito en el
    caso lineal-cuadrático, que $b^P\wedge b^E$ y $B_A$ tampoco coinciden bajo ninguna de
    las dos lecturas canónicas). Se prueba que ambos grados de $\kappa$ están atados por
-   una identidad de Lagrange (Proposición 11, $\langle\kappa\rangle_0^2+
-   \|\langle\kappa\rangle_2\|^2=\|b^P\|^2\|b^E\|^2$) y que el grado 2 se anula exactamente
+   una identidad de Lagrange (Proposición 11, $\langle\kappa\rangle_0^2+ \|\langle\kappa\rangle_2\|^2=\|b^P\|^2\|b^E\|^2$) y que el grado 2 se anula exactamente
    cuando ambos jugadores comparten regla y lectura —el caso Conway estándar (Corolario
    3)—, activándose sólo con reglas heterogéneas (Apéndice H.2, filas F4/F8) —aunque la
    codificación literal del Apéndice I lo deja vacío por colapso dimensional; §E.4 da la
@@ -256,12 +255,10 @@ escalera de memoria del Apéndice I.
 > $(p, \{e_i\}_{i=1}^{R}, W_q, W_k, W_v, T)$, donde $p \in \mathbb{R}^{d_p}$ es el estado de
 > la persona, $e_1,\dots,e_R \in \mathbb{R}^{d_e}$ son las regiones del entorno,
 > $W_q \in \mathbb{R}^{d\times d_p}$ y $W_k, W_v \in \mathbb{R}^{d\times d_e}$ son matrices
-> de lectura, y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in
-> \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; los **valores**
+> de lectura, y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; los **valores**
 > son $V_i := W_v\,e_i \in \mathbb{R}^d$. La **valencia** de la región $i$ es
 > $$\alpha_i := \langle N, C_i\rangle = (W_q\,p)^{\top}(W_k\,e_i);$$
-> los **pesos** son $w_i := \exp(\alpha_i/T)/Z$ con $Z := \sum_{j=1}^{R}
-> \exp(\alpha_j/T)$; la **conducta** y su efecto sobre el estado son
+> los **pesos** son $w_i := \exp(\alpha_i/T)/Z$ con $Z := \sum_{j=1}^{R} \exp(\alpha_j/T)$; la **conducta** y su efecto sobre el estado son
 > $$b := \sum_{i=1}^{R} w_i\,V_i, \qquad p_{t+1} = p_t + \eta\, b_t, \quad \eta > 0.$$
 > El *transformer* estándar es la instancia $T = \sqrt d$.
 
@@ -559,13 +556,10 @@ Proposición 5 y el Lema 1, anteriores en el corpus, aparecen después en el tex
 
 > **Definición 7 (juego lento de reglas).** Sea $x \in \mathbb{R}^n$ el estado rápido
 > conjunto —los estados de ambos jugadores y sus *teachers*, $x = (p, p', E, E')$— y sea
-> $\theta = (\theta_P, \theta_E) \in \Theta$, con $\Theta \subseteq \mathbb{R}^{m_P}
-> \times \mathbb{R}^{m_E}$ abierto, el par de **reglas**, $\theta_X = (W_q^X, W_k^X,
-> W_v^X)$.
+> $\theta = (\theta_P, \theta_E) \in \Theta$, con $\Theta \subseteq \mathbb{R}^{m_P} \times \mathbb{R}^{m_E}$ abierto, el par de **reglas**, $\theta_X = (W_q^X, W_k^X, W_v^X)$.
 > **Capa rápida.** Con $\theta$ fijo, el estado evoluciona por el mapa acoplado de §2.2,
 > $$x_{t+1} = F(x_t;\theta), \qquad F \in C^1.$$
-> **Energías libres.** Cada jugador tiene $\mathcal{F}_X : \mathbb{R}^n \times \Theta_X
-> \to \mathbb{R}$ de clase $C^2$. La instancia del marco es la energía libre de la capa de
+> **Energías libres.** Cada jugador tiene $\mathcal{F}_X : \mathbb{R}^n \times \Theta_X \to \mathbb{R}$ de clase $C^2$. La instancia del marco es la energía libre de la capa de
 > atención (Apéndice C): para la persona,
 > $$\mathcal{F}_P(x;\theta_P) = -\ln Z_P, \qquad Z_P = \sum_{j} \exp(\alpha_j^P/T), \qquad
 > \alpha_j^P = (W_q^P\,p)^{\top}(W_k^P\,e_j),$$
@@ -686,8 +680,7 @@ general **no es el gradiente de ninguna función escalar** —su Jacobiano no es
 > en su versión miope—.
 > **(iii)** Estacionario del flujo no implica estacionario de los objetivos **reducidos**
 > $\bar{\mathcal{F}}_X(\theta) := \mathcal{F}_X\big(x^*(\theta);\theta_X\big)$: la
-> derivada total lleva el término extra $(\partial_{\theta_X}x^*)^{\top}\nabla_x
-> \mathcal{F}_X$, que el algoritmo miope no computa.
+> derivada total lleva el término extra $(\partial_{\theta_X}x^*)^{\top}\nabla_x \mathcal{F}_X$, que el algoritmo miope no computa.
 > *(Demostración: Apéndice F.8.)*
 
 Advertencia de estatus. La estacionariedad es lo que el flujo "ve", y no coincide con el
@@ -737,8 +730,7 @@ juego de gradientes no lo alcanza desde casi ninguna dirección.
 > **Proposición 7 (descomposición y cotas de Bendixson).** Sea $J = S + A$, con
 > $S := \tfrac12(J + J^{\top})$ simétrica y $A := \tfrac12(J - J^{\top})$ antisimétrica.
 > Entonces:
-> **(i)** todo $\lambda \in \mathrm{spec}(J)$ cumple $\lambda_{\min}(S) \le
-> \mathrm{Re}\,\lambda \le \lambda_{\max}(S)$ y $|\mathrm{Im}\,\lambda| \le \|A\|_2$
+> **(i)** todo $\lambda \in \mathrm{spec}(J)$ cumple $\lambda_{\min}(S) \le \mathrm{Re}\,\lambda \le \lambda_{\max}(S)$ y $|\mathrm{Im}\,\lambda| \le \|A\|_2$
 > (la cota de la parte real es Bendixson, 1902);
 > **(ii)** si $S \succ 0$, $J$ es positivo-estable y $\theta^*$ es estable (Teorema 1(i)):
 > **ninguna** intensidad de la parte antisimétrica desestabiliza un núcleo simétrico
@@ -793,8 +785,7 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 (anti-coordinación).
 
 > **Proposición 8 (persecución–evasión de reglas, forma cerrada).** Estados
-> $x = (x_P, x_E) \in \mathbb{R}^2$, reglas $\theta = (\theta_P, \theta_E) \in
-> \mathbb{R}^2$. Capa rápida, con $a_0, c_0$ fijos y $|a_0 c_0| < 1$:
+> $x = (x_P, x_E) \in \mathbb{R}^2$, reglas $\theta = (\theta_P, \theta_E) \in \mathbb{R}^2$. Capa rápida, con $a_0, c_0$ fijos y $|a_0 c_0| < 1$:
 > $$x_P^{t+1} = a_0\,x_E^{t} + \theta_P, \qquad x_E^{t+1} = c_0\,x_P^{t} + \theta_E.$$
 > (Notación: $a_0, c_0$ son las **pendientes de la capa rápida**; **no** son los coeficientes $a, c$ del consumo estático $g(v)$ de `NUCLEO.md` §9 —comparten letra, no referente; ver Apéndice A.) Energías libres, con $x_P^{+} := a_0 x_E + \theta_P$ y $x_E^{+} := c_0 x_P + \theta_E$
 > (el próximo estado propio bajo la regla propia):
@@ -814,10 +805,8 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > \text{es decir } \bar g(\theta) = J\,\theta, \quad
 > J = \frac{1}{D}\begin{pmatrix} 1-c_0 & a_0-1 \\ 1+c_0 & 1+a_0 \end{pmatrix},$$
 > con $\mathrm{tr}\,J = \dfrac{2 + a_0 - c_0}{D}$ y $\det J = \dfrac{2}{D} > 0$. El único
-> estacionario es $\theta^* = 0$, donde $x^*(\theta^*) = 0$ y $\mathcal{F}_P =
-> \mathcal{F}_E = 0$: el único punto que anula las dos sorpresas a la vez.
-> **(iii)** Los Hessianos congelados valen $\partial^2_{\theta_P}\mathcal{F}_P \equiv
-> \partial^2_{\theta_E}\mathcal{F}_E \equiv 1 > 0$: $\theta^*$ es un **Nash miope
+> estacionario es $\theta^* = 0$, donde $x^*(\theta^*) = 0$ y $\mathcal{F}_P = \mathcal{F}_E = 0$: el único punto que anula las dos sorpresas a la vez.
+> **(iii)** Los Hessianos congelados valen $\partial^2_{\theta_P}\mathcal{F}_P \equiv \partial^2_{\theta_E}\mathcal{F}_E \equiv 1 > 0$: $\theta^*$ es un **Nash miope
 > estricto** para todo $(a_0, c_0)$ admisible (Proposición 6(ii)).
 > **(iv)** Como $\det J > 0$, el signo de $\mathrm{Re}\,\mathrm{spec}(J)$ es el signo de
 > $\mathrm{tr}\,J$, y la EDO lenta $\dot\theta = -J\theta$ —lineal, de modo que el
@@ -839,8 +828,7 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > $c_0 - a_0 = 2$, donde $A \neq 0$ ($\|A\|_2 = 2/D$). El ciclo exacto y el escape en
 > espiral son **Reina Roja de reglas** (Definición 9); el escape con autovalores reales es
 > escalada monótona sin rotación.
-> **(vi)** (Nash del juego reducido.) Sea $\bar{\mathcal{F}}_X(\theta) :=
-> \mathcal{F}_X(x^*(\theta);\theta_X)$ el objetivo reducido de la Proposición 6(iii). Vale la
+> **(vi)** (Nash del juego reducido.) Sea $\bar{\mathcal{F}}_X(\theta) := \mathcal{F}_X(x^*(\theta);\theta_X)$ el objetivo reducido de la Proposición 6(iii). Vale la
 > identidad $\bar{\mathcal{F}}_P(\theta) \equiv \tfrac12\,\bar g_P(\theta)^2$ y
 > $\bar{\mathcal{F}}_E(\theta) \equiv \tfrac12\,\bar g_E(\theta)^2$ —consecuencia directa de
 > $x_P^+ = x_P^*(\theta)$ y $x_E^+ = x_E^*(\theta)$ en el equilibrio (i)—, de donde
@@ -878,8 +866,7 @@ umbral $c_0-a_0=2$). Y una independencia que importa: la capa rápida es estable
 las reglas son ejes genuinamente distintos.
 
 > **Corolario 5 (las escalas se acoplan, versión LQ exacta).** Con
-> $\rho:=\rho(M)=\sqrt{|a_0c_0|}$ (Proposición 3(i)) y $D=1-a_0c_0
-> =1-\mathrm{sgn}(a_0c_0)\rho^2$, la frecuencia del ciclo exacto (Proposición 8(iv),
+> $\rho:=\rho(M)=\sqrt{|a_0c_0|}$ (Proposición 3(i)) y $D=1-a_0c_0 =1-\mathrm{sgn}(a_0c_0)\rho^2$, la frecuencia del ciclo exacto (Proposición 8(iv),
 > $\omega=\sqrt{2/D}$) satisface
 > $$\omega^2\big(1-\mathrm{sgn}(a_0c_0)\,\rho^2\big)=2 \quad\text{exactamente}.$$
 > Para $a_0c_0>0$ (rama admisible del ciclo, p. ej. $a_0\in(0,\sqrt2-1)$, $c_0=a_0+2$),
@@ -889,8 +876,7 @@ las reglas son ejes genuinamente distintos.
 > $|\mathrm{Im}\,\lambda|$ diverge en $\rho\to1$—; para $a_0c_0<0$ el signo se invierte y
 > un acoplamiento rápido oscilatorio **enlentece** el ciclo lento
 > ($\omega=\sqrt2(1+\rho^2)^{-1/2}<\sqrt2$). Calibre: la cota general de la Proposición
-> 12(ii) diverge como $(1-\rho)^{-1}$, aquí la tasa exacta es $(1-\rho^2)^{-1/2}\sim
-> (1-\rho)^{-1/2}$ —la cota captura la divergencia pero no es ajustada; no leerla como
+> 12(ii) diverge como $(1-\rho)^{-1}$, aquí la tasa exacta es $(1-\rho^2)^{-1/2}\sim (1-\rho)^{-1/2}$ —la cota captura la divergencia pero no es ajustada; no leerla como
 > óptima.
 > *(Demostración: Apéndice F.12.)*
 
@@ -899,8 +885,7 @@ las reglas son ejes genuinamente distintos.
 > **Observación 7 (no-identificabilidad de $A$ a reglas quietas).** Fijado $\theta_0$ y
 > bajo (H1) con $F$ contracción uniforme en $x$ (forma suficiente y verificable de (H1);
 > cierta en el caso LQ), para cualquier $K\in\mathbb{R}^{n\times m}$ defínase
-> $\tilde F(x;\theta):=F(x;\theta)+K(\theta-\theta_0)$. Entonces $\tilde F(x;\theta_0)
-> =F(x;\theta_0)$ —capa rápida, punto fijo y toda observación en $\theta=\theta_0$,
+> $\tilde F(x;\theta):=F(x;\theta)+K(\theta-\theta_0)$. Entonces $\tilde F(x;\theta_0) =F(x;\theta_0)$ —capa rápida, punto fijo y toda observación en $\theta=\theta_0$,
 > idénticos— pero $D_\theta\tilde x^*(\theta_0)=(I-D_xF)^{-1}(D_\theta F+K)$ recorre
 > **todo** $\mathbb{R}^{n\times m}$ cuando $K$ lo hace. Por la Proposición 12(i): **$A$ —y
 > por tanto $B_A$ y el régimen Reina Roja— es no identificable a partir de observación con
@@ -916,10 +901,7 @@ las reglas son ejes genuinamente distintos.
 > rápida ((H1) lo garantiza), medir $x^*(\theta')-x^*(\theta_0)$. Por el TVM
 > coordenada a coordenada ($x^*\in C^1$, Lema 2(i)), el cociente incremental de la
 > componente $i$ converge, con $\Delta\to0$, a $\partial x^*_i/\partial\theta_l$; ensamblando
-> las $m$ columnas se obtiene $\widehat{D_\theta x^*}$. Con $\widehat\Sigma:=
-> G\cdot\widehat{D_\theta x^*}$ (cada jugador computa su propio bloque de $G=
-> \nabla^2_{\theta x}\mathcal{F}_X$ desde su propio objetivo) y $\widehat A:=
-> \tfrac12(\widehat\Sigma-\widehat\Sigma^\top)$, $\widehat A$ estima $A$ exactamente en la
+> las $m$ columnas se obtiene $\widehat{D_\theta x^*}$. Con $\widehat\Sigma:= G\cdot\widehat{D_\theta x^*}$ (cada jugador computa su propio bloque de $G= \nabla^2_{\theta x}\mathcal{F}_X$ desde su propio objetivo) y $\widehat A:= \tfrac12(\widehat\Sigma-\widehat\Sigma^\top)$, $\widehat A$ estima $A$ exactamente en la
 > medida en que $\widehat\Sigma$ estima $\Sigma$ —$H$ no interviene, Proposición 12(i)—; de
 > ahí $\widehat B_A:=\iota^{-1}(\widehat A)$ (Corolario 2). $H$, a diferencia de $\Sigma$, no
 > exige sondeo: cada jugador ya diferencia dos veces su propio objetivo conocido, luego
@@ -1212,8 +1194,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 ### D.2 El bivector es la parte antisimétrica del Jacobiano del juego
 
 > **Lema 3 (bivectores y matrices antisimétricas; construcción estándar, Doran y Lasenby,
-> 2003).** Sea $\Lambda^2(\mathbb{R}^m)\subset
-> \mathrm{Cl}(m,0)$ el espacio de bivectores sobre una base ortonormal $e_1,\dots,e_m$, y
+> 2003).** Sea $\Lambda^2(\mathbb{R}^m)\subset \mathrm{Cl}(m,0)$ el espacio de bivectores sobre una base ortonormal $e_1,\dots,e_m$, y
 > $\mathfrak{so}(m)$ el espacio de matrices reales antisimétricas $m\times m$. El mapa
 > lineal $\iota:\Lambda^2(\mathbb{R}^m)\to\mathfrak{so}(m)$ dado en la base
 > $\{e_i\wedge e_j\}_{i<j}$ por $\iota(e_i\wedge e_j) := E_{ij}-E_{ji}$ ($E_{ij}$ la matriz
@@ -1260,8 +1241,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > la inyectividad de $\iota$, $B_A=-\frac{2+c_0-a_0}{2D}e_1e_2$. $\blacksquare$
 
 > **Proposición 12 (el bivector de la Reina Roja es retroalimentación pura).** Bajo (H1),
-> con $\mathcal{F}_X\in C^2$: sea $H:=\mathrm{blockdiag}\big(\nabla^2_{\theta_P\theta_P}
-> \mathcal{F}_P,\ \nabla^2_{\theta_E\theta_E}\mathcal{F}_E\big)$ (simétrica, por bloques
+> con $\mathcal{F}_X\in C^2$: sea $H:=\mathrm{blockdiag}\big(\nabla^2_{\theta_P\theta_P} \mathcal{F}_P,\ \nabla^2_{\theta_E\theta_E}\mathcal{F}_E\big)$ (simétrica, por bloques
 > diagonales cada uno Hessiano) y $G$ la matriz apilada de bloques
 > $\nabla^2_{\theta_X x}\mathcal{F}_X$; con $\Sigma:=G\,D_\theta x^*(\theta)$ (Lema 2(i)),
 > el Lema 2(ii) da $J=H+\Sigma$. (Aviso de homónimo: esta $H$, Hessiano congelado por
@@ -1271,14 +1251,12 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > (Proposición 7(iii)), y el régimen Reina Roja de la Definición 9 es **imposible** —sin
 > sensibilidad del equilibrio rápido a las reglas, Nash miope estricto (Proposición 6(ii))
 > y estabilidad dinámica coinciden exactamente.
-> **(ii)** $|\mathrm{Im}\,\lambda|\le\|A\|_2\le\|\Sigma\|_2\le\|G\|_2\|D_\theta F\|_2\,/\,
-> \sigma_{\min}(I-D_xF)$ para todo $\lambda\in\mathrm{spec}(J)$; si $D_xF$ es normal,
+> **(ii)** $|\mathrm{Im}\,\lambda|\le\|A\|_2\le\|\Sigma\|_2\le\|G\|_2\|D_\theta F\|_2\,/\, \sigma_{\min}(I-D_xF)$ para todo $\lambda\in\mathrm{spec}(J)$; si $D_xF$ es normal,
 > $\sigma_{\min}(I-D_xF)\ge1-\rho(D_xF)$, y la cota diverge exactamente cuando la capa
 > rápida se acerca a su propio borde $\rho\to1$ (Proposición 4): la velocidad de rotación
 > del juego lento de reglas está acotada por el margen de contracción inverso de la capa
 > rápida.
-> **(iii)** $\lambda_{\min}(H) > \|\Sigma\|_2 \;\Rightarrow\; S\succ0 \;\Rightarrow\;
-> \theta^*$ estable (Proposición 7(ii), Teorema 1(i)): un certificado de estabilidad
+> **(iii)** $\lambda_{\min}(H) > \|\Sigma\|_2 \;\Rightarrow\; S\succ0 \;\Rightarrow\; \theta^*$ estable (Proposición 7(ii), Teorema 1(i)): un certificado de estabilidad
 > computable directamente desde los mismos ingredientes que ya evalúa el Lema 2, sin
 > necesidad de diagonalizar $J$.
 >
@@ -1290,8 +1268,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > $\|(I-D_xF)^{-1}\|_2=1/\sigma_{\min}(I-D_xF)$; si $D_xF$ es normal,
 > $\sigma_{\min}(I-D_xF)=\min_i|1-\lambda_i(D_xF)|\ge1-\max_i|\lambda_i(D_xF)|=1-\rho(D_xF)$
 > por la desigualdad triangular inversa. (iii) Por Weyl,
-> $\lambda_{\min}(S)=\lambda_{\min}(H+\tfrac12(\Sigma+\Sigma^\top))\ge\lambda_{\min}(H)-
-> \|\Sigma\|_2$; si esto es $>0$, $S\succ0$ y se aplica la Proposición 7(ii). $\blacksquare$
+> $\lambda_{\min}(S)=\lambda_{\min}(H+\tfrac12(\Sigma+\Sigma^\top))\ge\lambda_{\min}(H)- \|\Sigma\|_2$; si esto es $>0$, $S\succ0$ y se aplica la Proposición 7(ii). $\blacksquare$
 >
 > **Verificación LQ.** Con $\mathcal{F}_P,\mathcal{F}_E$ de la Proposición 8, $H=I$ y
 > $G=\begin{pmatrix}0&a_0-1\\1+c_0&0\end{pmatrix}$; $H+G\,D_\theta x^*$ reproduce la $J$ de
@@ -1312,8 +1289,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 >
 > *Demostración.* Con $S=\begin{pmatrix}s_1&s_2\\s_2&s_3\end{pmatrix}$ y
 > $A=\begin{pmatrix}0&-\omega\\ \omega&0\end{pmatrix}$ ($\omega=A_{21}=-A_{12}$, luego
-> $\|B_A\|=|\omega|$), $\det(S+A)=\det\begin{pmatrix}s_1&s_2-\omega\\s_2+\omega&s_3\end{pmatrix}
-> =s_1s_3-(s_2-\omega)(s_2+\omega)=s_1s_3-s_2^2+\omega^2=\det S+\omega^2$. Para una matriz
+> $\|B_A\|=|\omega|$), $\det(S+A)=\det\begin{pmatrix}s_1&s_2-\omega\\s_2+\omega&s_3\end{pmatrix} =s_1s_3-(s_2-\omega)(s_2+\omega)=s_1s_3-s_2^2+\omega^2=\det S+\omega^2$. Para una matriz
 > real $2\times2$, positivo-estable $\iff \mathrm{tr}>0 \wedge \det>0$ (Routh-Hurwitz en
 > grado 2), lo que da el criterio combinado con $\mathrm{tr}\,J=\mathrm{tr}\,S$. (a)–(b)
 > son lectura directa de $\det J=\det S+\omega^2$ creciente en $|\omega|$. (c) Espectro
@@ -1321,8 +1297,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > $S$ es simétrica, $(\mathrm{tr}\,S)^2-4\det S=(\lambda_1(S)-\lambda_2(S))^2$, y junto con
 > $\mathrm{Re}\,\lambda\le0 \iff \mathrm{tr}\,S\le0$ (Proposición 7(iv)) da la condición. $\blacksquare$
 >
-> **Verificación LQ.** $\det S+A_{12}^2 = \big[(1-c_0)(1+a_0)-\tfrac{(a_0+c_0)^2}{4}
-> +\tfrac{(2+c_0-a_0)^2}{4}\big]/D^2$; usando $(2+c_0-a_0)^2-(a_0+c_0)^2=4(1+c_0)(1-a_0)$,
+> **Verificación LQ.** $\det S+A_{12}^2 = \big[(1-c_0)(1+a_0)-\tfrac{(a_0+c_0)^2}{4} +\tfrac{(2+c_0-a_0)^2}{4}\big]/D^2$; usando $(2+c_0-a_0)^2-(a_0+c_0)^2=4(1+c_0)(1-a_0)$,
 > el corchete colapsa a $2D$, dando $2/D=\det J$: coincide exactamente con la Proposición
 > 8(ii). Esto muestra, en vocabulario de bivector, por qué la Proposición 8 sólo escapa por
 > $\mathrm{tr}\,S=0$ (la parte adversarial nunca es la causa) y da a la Definición 9 una
@@ -1352,8 +1327,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 >
 > *Demostración.* $\lambda_\pm=\tfrac12(\mathrm{tr}\,J\pm\sqrt{(\mathrm{tr}\,J)^2-4\det J})$
 > con $\mathrm{tr}\,J=\mathrm{tr}\,S$, $\det J=\det S+\omega^2$ (Proposición 13);
-> $(\mathrm{tr}\,J)^2-4\det J=(\mathrm{tr}\,S)^2-4\det S-4\omega^2
-> =(\lambda_1(S)-\lambda_2(S))^2-4\omega^2$ (pues $S$ es simétrica), que cambia de signo
+> $(\mathrm{tr}\,J)^2-4\det J=(\mathrm{tr}\,S)^2-4\det S-4\omega^2 =(\lambda_1(S)-\lambda_2(S))^2-4\omega^2$ (pues $S$ es simétrica), que cambia de signo
 > exactamente en $\omega=\tfrac12(\lambda_1(S)-\lambda_2(S))$; sustituyendo en cada rama de
 > $\det J$ (positivo/negativo/nulo) y el signo de $\mathrm{tr}\,S$ da la lista. $\blacksquare$
 
@@ -1382,8 +1356,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > sin hacer aquí.
 
 > **Proposición 16 (el bivector a dimensión general).** Sea $J=S+A$ (Proposición 7),
-> $B_A=\iota^{-1}(A)\in\Lambda^2(\Theta)$ (Corolario 2), $\|B_A\|^2:=\sum_{i<j}A_{ij}^2
-> =\tfrac12\|A\|_F^2$. Entonces:
+> $B_A=\iota^{-1}(A)\in\Lambda^2(\Theta)$ (Corolario 2), $\|B_A\|^2:=\sum_{i<j}A_{ij}^2 =\tfrac12\|A\|_F^2$. Entonces:
 > **(i)** (todo $m$) $\mathrm{tr}\,J=\mathrm{tr}\,S$ (ya Proposición 7(iv)) y
 > $e_2(J)=e_2(S)+\|B_A\|^2$, con $e_2$ la segunda función simétrica elemental de los
 > autovalores (suma de menores principales $2\times2$): el bivector alimenta aditivamente
@@ -1410,21 +1383,16 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 >
 > *Demostración.* **(i)** $e_2(J)=\tfrac12[(\mathrm{tr}\,J)^2-\mathrm{tr}(J^2)]$;
 > $\mathrm{tr}(J^2)=\mathrm{tr}(S^2)+2\mathrm{tr}(SA)+\mathrm{tr}(A^2)$; $\mathrm{tr}(SA)=0$
-> ($S$ simétrica, $A$ antisimétrica: $\mathrm{tr}(SA)=\mathrm{tr}((SA)^\top)
-> =\mathrm{tr}(A^\top S^\top)=-\mathrm{tr}(AS)=-\mathrm{tr}(SA)$); $\mathrm{tr}(A^2)
-> =-\|A\|_F^2=-2\|B_A\|^2$ ($A_{ij}^2+A_{ji}^2=2A_{ij}^2$ por par fuera de la diagonal).
-> Sustituyendo, $e_2(J)=\tfrac12[(\mathrm{tr}\,S)^2-\mathrm{tr}(S^2)]+\|B_A\|^2
-> =e_2(S)+\|B_A\|^2$. **(ii)** En la base ortonormal de autovectores de $S$
+> ($S$ simétrica, $A$ antisimétrica: $\mathrm{tr}(SA)=\mathrm{tr}((SA)^\top) =\mathrm{tr}(A^\top S^\top)=-\mathrm{tr}(AS)=-\mathrm{tr}(SA)$); $\mathrm{tr}(A^2) =-\|A\|_F^2=-2\|B_A\|^2$ ($A_{ij}^2+A_{ji}^2=2A_{ij}^2$ por par fuera de la diagonal).
+> Sustituyendo, $e_2(J)=\tfrac12[(\mathrm{tr}\,S)^2-\mathrm{tr}(S^2)]+\|B_A\|^2 =e_2(S)+\|B_A\|^2$. **(ii)** En la base ortonormal de autovectores de $S$
 > ($S=\mathrm{diag}(\lambda_1,\lambda_2,\lambda_3)$), expansión directa de
-> $\det(S+[\omega]_\times)$ da $\lambda_1\lambda_2\lambda_3+\omega_1^2\lambda_1
-> +\omega_2^2\lambda_2+\omega_3^2\lambda_3=\det S+\omega^\top S\omega$; la identidad es
+> $\det(S+[\omega]_\times)$ da $\lambda_1\lambda_2\lambda_3+\omega_1^2\lambda_1 +\omega_2^2\lambda_2+\omega_3^2\lambda_3=\det S+\omega^\top S\omega$; la identidad es
 > $SO(3)$-equivariante ($[Q\omega]_\times=Q[\omega]_\times Q^\top$, $Q\in SO(3)$) y ambos
 > lados son invariantes de base, luego vale para todo $S$ simétrico. **(iii)**
 > Routh–Hurwitz en grado 3 sobre $\mu^3-\mathrm{tr}(J)\mu^2+e_2(J)\mu-\det(J)$, sustituyendo
 > (i)–(ii). **(iv)** $\det(S+A)=\det S\cdot\det(I+\tilde A)$ con
 > $\tilde A:=S^{-1/2}AS^{-1/2}$ antisimétrica (autovalores imaginarios puros en pares
-> conjugados $\pm i\mu_k$); $\det(I+\tilde A)=\prod_k(1+i\mu_k)(1-i\mu_k)
-> =\prod_k(1+\mu_k^2)$. **(v)** Sustitución directa en (ii). $\blacksquare$
+> conjugados $\pm i\mu_k$); $\det(I+\tilde A)=\prod_k(1+i\mu_k)(1-i\mu_k) =\prod_k(1+\mu_k^2)$. **(v)** Sustitución directa en (ii). $\blacksquare$
 
 La Observación 7 y la Proposición 17 —no identificabilidad de $A$ a reglas quietas, y el
 protocolo de sondeo de dos niveles que la remedia— se enuncian y prueban en el cuerpo,
@@ -1439,8 +1407,7 @@ bivector.
 > $C_i=\delta_i$ (una base ortonormal de $\mathbb{R}^m$) y consulta $N=\delta_{i^\star}$
 > para el vecindario acertado, el término bivector de la valencia multivector
 > (Definición 10) es exacto y de dos valores, sin nada intermedio:
-> **(i)** en el acierto, se anula idénticamente: $N\wedge C_{i^\star} =
-> \delta_{i^\star}\wedge\delta_{i^\star} = 0$;
+> **(i)** en el acierto, se anula idénticamente: $N\wedge C_{i^\star} = \delta_{i^\star}\wedge\delta_{i^\star} = 0$;
 > **(ii)** en cualquier error, es un bivector unitario: para todo $i\neq i^\star$,
 > $N\wedge C_i = \delta_{i^\star}\wedge\delta_i$, con $\|\delta_{i^\star}\wedge\delta_i\|=1$
 > exactamente —independiente de $T$, de los valores $V_i$, y de cuál error $i$ se
@@ -1462,8 +1429,7 @@ bivector.
 > *Demostración.* (i) $a\wedge a := \tfrac12(a^2-a^2)=0$ para todo vector $a$ (definición
 > del producto cuña); con $a=\delta_{i^\star}$ se sigue la identidad. (ii) Para vectores
 > ortonormales distintos $\delta_{i^\star}, \delta_i$ ($i\neq i^\star$), el producto
-> geométrico es $\delta_{i^\star}\delta_i = \langle\delta_{i^\star},\delta_i\rangle +
-> \delta_{i^\star}\wedge\delta_i = 0 + \delta_{i^\star}\wedge\delta_i$ (el producto interno
+> geométrico es $\delta_{i^\star}\delta_i = \langle\delta_{i^\star},\delta_i\rangle + \delta_{i^\star}\wedge\delta_i = 0 + \delta_{i^\star}\wedge\delta_i$ (el producto interno
 > se anula por ortonormalidad), y $\delta_{i^\star}\wedge\delta_i$ **es**, por definición,
 > el elemento de la base ortonormal canónica de $\Lambda^2(\mathbb{R}^m)$ asociado al par
 > $(i^\star,i)$; su norma en esa base es $1$ por construcción. $\blacksquare$
@@ -1480,8 +1446,7 @@ bivector.
 > $i\neq j$ colisionando) el "sólo si" no aplica —el puente puede sobrevivir por
 > coincidencia de valores aunque $g\le0$—; la cuantificación relevante es sobre la regla,
 > no sólo sobre las claves.
-> **(ii)** Para $T>0$, con $V_{\max}:=\max_i|V_i|$ y $m$ vecindarios, $|b(T)-V_{i^\star}|
-> \le 2V_{\max}(m-1)e^{-g/T}$ uniformemente; para claves unitarias,
+> **(ii)** Para $T>0$, con $V_{\max}:=\max_i|V_i|$ y $m$ vecindarios, $|b(T)-V_{i^\star}| \le 2V_{\max}(m-1)e^{-g/T}$ uniformemente; para claves unitarias,
 > $g\ge\tfrac12\min_{i\neq j}\|C_i\wedge C_j\|^2$ (la Proposición 9(ii) es el caso extremal
 > $\|C_i\wedge C_j\|=1$, $g=1$): la tasa de la aproximación blanda está acotada, hasta
 > constante, por la norma mínima del bivector de conflicto entre claves distintas —la
@@ -1499,23 +1464,18 @@ bivector.
 > $\alpha_i\ge\alpha_{i^\star}$ y su peso no se anula (o domina) en el límite. Unitarias
 > distintas: $\langle C_i,C_i\rangle=1>\cos\theta_{ij}=\langle C_i,C_j\rangle$ para
 > $C_i\neq C_j$ ($\theta_{ij}\in(0,\pi]$). Contraejemplo no unitario: $C_1=(1,0)$,
-> $C_2=(2,0.1)$ (linealmente independientes); $\langle C_1,C_1\rangle=1<2=\langle
-> C_1,C_2\rangle$, luego $g\le-1$ y el vecindario de $C_1$ recupera erróneamente $V_2$.
+> $C_2=(2,0.1)$ (linealmente independientes); $\langle C_1,C_1\rangle=1<2=\langle C_1,C_2\rangle$, luego $g\le-1$ y el vecindario de $C_1$ recupera erróneamente $V_2$.
 > (ii) $w_i:=\mathrm{softmax}(\alpha/T)_i\le e^{(\alpha_i-\alpha_{i^\star})/T}\le e^{-g/T}$
-> para $i\neq i^\star$ (con $w_{i^\star}\le1$); $|b(T)-V_{i^\star}|=|\sum_{i\neq i^\star}
-> w_i(V_i-V_{i^\star})|\le2V_{\max}(m-1)e^{-g/T}$. Para claves unitarias,
-> $\langle C_i,C_i\rangle-\langle C_i,C_j\rangle=1-\cos\theta_{ij}=2\sin^2(\theta_{ij}/2)
-> \ge\tfrac12\sin^2\theta_{ij}=\tfrac12\|C_i\wedge C_j\|^2$ (pues
+> para $i\neq i^\star$ (con $w_{i^\star}\le1$); $|b(T)-V_{i^\star}|=|\sum_{i\neq i^\star} w_i(V_i-V_{i^\star})|\le2V_{\max}(m-1)e^{-g/T}$. Para claves unitarias,
+> $\langle C_i,C_i\rangle-\langle C_i,C_j\rangle=1-\cos\theta_{ij}=2\sin^2(\theta_{ij}/2) \ge\tfrac12\sin^2\theta_{ij}=\tfrac12\|C_i\wedge C_j\|^2$ (pues
 > $\cos^2(\theta_{ij}/2)\le1$, y $\|a\wedge b\|=\sin\theta$ para vectores unitarios). (iii)
 > La cota de (ii) es $<\delta_A/2$ exactamente cuando $T<T^\star$; entonces, para todo
-> $a\in A\setminus\{V_{i^\star}\}$, $|b(T)-a|\ge|V_{i^\star}-a|-|b(T)-V_{i^\star}|>
-> \delta_A-\delta_A/2=\delta_A/2>|b(T)-V_{i^\star}|$, luego $\psi(b(T))=V_{i^\star}$.
+> $a\in A\setminus\{V_{i^\star}\}$, $|b(T)-a|\ge|V_{i^\star}-a|-|b(T)-V_{i^\star}|> \delta_A-\delta_A/2=\delta_A/2>|b(T)-V_{i^\star}|$, luego $\psi(b(T))=V_{i^\star}$.
 > $\blacksquare$
 
 > **Observación 6 (el grado 2 agregado y la entropía de la conducta miden la misma masa
 > fuera de blanco, sin ser la misma cantidad).** En la construcción de la Proposición 5
-> con claves one-hot ortonormales, sea $\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}
-> :=\sum_i w_i\,(N\wedge C_i)$ el grado 2 agregado de la valencia multivector (suma
+> con claves one-hot ortonormales, sea $\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}} :=\sum_i w_i\,(N\wedge C_i)$ el grado 2 agregado de la valencia multivector (suma
 > pesada por softmax sobre todos los vecindarios, no sólo un error aislado como en la
 > Proposición 9(ii)). Entonces
 > $$\big\|\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}\big\|^2 \;=\;
@@ -1531,8 +1491,7 @@ bivector.
 > *(Demostración: $\{\delta_{i^\star}\wedge\delta_i\}_{i\neq i^\star}$ son elementos
 > distintos de la base ortonormal canónica de $\Lambda^2(\mathbb{R}^m)$ (Proposición
 > 9(ii)), luego mutuamente ortogonales y de norma unitaria; por Pitágoras,
-> $\|\sum_{i\neq i^\star} w_i\,\delta_{i^\star}\wedge\delta_i\|^2 = \sum_{i\neq
-> i^\star} w_i^2$, usando que el término $i=i^\star$ se anula por la Proposición 9(i).)*
+> $\|\sum_{i\neq i^\star} w_i\,\delta_{i^\star}\wedge\delta_i\|^2 = \sum_{i\neq i^\star} w_i^2$, usando que el término $i=i^\star$ se anula por la Proposición 9(i).)*
 
 > **Observación 8 (empoderamiento y $H(w)$, bajo una lectura adicional de $w$).** El
 > vínculo cuantitativo que el Apéndice G deja pendiente exige leer $w$ como una **política de
@@ -1556,8 +1515,7 @@ bivector.
 > haga cambia el futuro)—: $\mathfrak{E}$ distingue "certeza sin muerte" de
 > $\langle/s\rangle$ donde $H(w)$ por sí solo no puede.
 > *(Demostración: canal determinista $\text{acción}\to V_{\text{acción}}$ con $V_i$
-> distintos ⇒ la acción se recupera exactamente del resultado ⇒ $I(\text{acción};
-> p_{t+1})=H(\text{acción})=H(w)$; en general $I\le H(w)$ por la desigualdad de
+> distintos ⇒ la acción se recupera exactamente del resultado ⇒ $I(\text{acción}; p_{t+1})=H(\text{acción})=H(w)$; en general $I\le H(w)$ por la desigualdad de
 > procesamiento de datos. El techo de un canal determinista es el logaritmo del tamaño de
 > su imagen, $\ln\#\{V_i\text{ distintos}\}$, alcanzado por la política uniforme sobre esos
 > valores. La distinción $H(w)\to0$ vs. techo nulo es lectura directa de la Definición 6:
@@ -1602,8 +1560,7 @@ como conjeturas, no teoremas.
 >
 > *Demostración.* (i) $\langle b^P,b^E\rangle=\langle b^E,b^P\rangle$, producto interno
 > simétrico. (ii) $b^P\wedge b^E = -\,b^E\wedge b^P$, definición del producto cuña. (iii)
-> Si $b^E=t\,b^P$ para algún $t\in\mathbb{R}$ (o $b^P=0$), $b^P\wedge b^E=t\,(b^P\wedge b^P)
-> =0$. Recíprocamente, si $b^P,b^E\neq0$ no son proporcionales, existe una base ortonormal
+> Si $b^E=t\,b^P$ para algún $t\in\mathbb{R}$ (o $b^P=0$), $b^P\wedge b^E=t\,(b^P\wedge b^P) =0$. Recíprocamente, si $b^P,b^E\neq0$ no son proporcionales, existe una base ortonormal
 > en la que ambos tienen componentes no proporcionales en algún par de ejes $k,l$, y el
 > coeficiente de $e_k\wedge e_l$ en $b^P\wedge b^E$ es
 > $b^P_kb^E_l-b^P_lb^E_k\neq0$ exactamente porque $(b^P_k,b^P_l)$ y $(b^E_k,b^E_l)$ no son
@@ -1614,8 +1571,7 @@ como conjeturas, no teoremas.
 > $$\langle\kappa(P,E)\rangle_0^{\,2} \;+\; \big\|\langle\kappa(P,E)\rangle_2\big\|^2
 > \;=\; \|b^P\|^2\,\|b^E\|^2,$$
 > es decir $\langle b^P,b^E\rangle^2 + \|b^P\wedge b^E\|^2 = \|b^P\|^2\|b^E\|^2$ (la
-> identidad de Lagrange en $\mathbb{R}^d$). Escribiendo $\langle b^P,b^E\rangle =
-> \|b^P\|\,\|b^E\|\cos\theta$ para el ángulo $\theta\in[0,\pi]$ entre las dos conductas
+> identidad de Lagrange en $\mathbb{R}^d$). Escribiendo $\langle b^P,b^E\rangle = \|b^P\|\,\|b^E\|\cos\theta$ para el ángulo $\theta\in[0,\pi]$ entre las dos conductas
 > (cuando ambas son no nulas), $\|b^P\wedge b^E\| = \|b^P\|\,\|b^E\|\sin\theta$: grado 0 y
 > grado 2 de $\kappa$ no son dos observables sueltos, sino las dos coordenadas —coseno y
 > seno, a escala $\|b^P\|\|b^E\|$— de un mismo ángulo. La Proposición 10(iii) es
@@ -1662,8 +1618,7 @@ las dos conductas, **en el espacio de estados**. Aviso de homónimo explícito: 
 es el bivector $B_A \in \Lambda^2(\Theta)$ del Apéndice D (Corolario 2), que vive en el
 espacio de reglas y donde sí está demostrado que $A=\iota(B_A)$. Aquí no hay tal teorema.
 Si $d=m$ (estados y reglas de la misma dimensión, como en el caso LQ de la Proposición 8,
-donde ambos son $\mathbb{R}^2$), $\Lambda^2(\mathbb{R}^d)\cong\Lambda^2(\Theta)\cong
-\mathbb{R}$ son isomorfos —pero sólo porque ambos tienen dimensión 1 ($\binom{2}{2}=1$),
+donde ambos son $\mathbb{R}^2$), $\Lambda^2(\mathbb{R}^d)\cong\Lambda^2(\Theta)\cong \mathbb{R}$ son isomorfos —pero sólo porque ambos tienen dimensión 1 ($\binom{2}{2}=1$),
 un hecho trivial de conteo, no una identificación canónica ni una prueba de que
 $b^P\wedge b^E$ y $B_A$ coincidan salvo escala. Si existe una relación genuina entre el
 desacuerdo de las conductas (rápido, por paso) y la rotación del juego de reglas (lento,
@@ -1685,8 +1640,7 @@ asintótico), queda por proponerse con precisión y probarse; no se afirma aquí
 > juego lento se detiene—, mientras $B_A$ (Corolario 2) es constante en $\theta$ y depende
 > de la **diferencia** $c_0-a_0$, nunca de un producto de $\bar g_P,\bar g_E$. Contraejemplo
 > explícito: con $a_0=1$ (la normalización del Corolario 1) y cualquier $c_0\in(-1,1)$, el
-> coeficiente mismo se anula —$\mathcal{F}_P=\tfrac12((a_0-1)x_E+\theta_P)^2\equiv
-> \tfrac12\theta_P^2$ no depende de $x$ en absoluto—, luego $b^P\equiv0$ idénticamente en
+> coeficiente mismo se anula —$\mathcal{F}_P=\tfrac12((a_0-1)x_E+\theta_P)^2\equiv \tfrac12\theta_P^2$ no depende de $x$ en absoluto—, luego $b^P\equiv0$ idénticamente en
 > todo $(x,\theta)$, no sólo en $\theta^*$: $b^P\wedge b^E\equiv0$ en todo punto, mientras
 > $B_A=-\tfrac{1+c_0}{2D}e_1e_2\neq0$. Ninguna de las dos lecturas produce la identidad
 > conjeturada arriba; si existe una relación genuina, no es entre los bivectores
@@ -1719,8 +1673,7 @@ y `NUCLEO.md` §8—.
 > $a\wedge a=0$, ya usado en la Proposición 9); también el caso $\theta=0$ de la
 > Proposición 11. $\blacksquare$
 
-**Aviso de vacuidad, y cómo evitarla.** En la codificación literal del Apéndice I ($V_i=\varphi(i)
-\in A\subset\mathbb{R}$, escalar), $b^P,b^E\in\mathbb{R}$ y $\Lambda^2(\mathbb{R})=0$
+**Aviso de vacuidad, y cómo evitarla.** En la codificación literal del Apéndice I ($V_i=\varphi(i) \in A\subset\mathbb{R}$, escalar), $b^P,b^E\in\mathbb{R}$ y $\Lambda^2(\mathbb{R})=0$
 idénticamente: el Corolario 3 es cierto pero **no activable** en esa instancia —el grado 2
 es cero también en la fila heterogénea F4/F8, no sólo en F1—, exactamente el mismo
 colapso dimensional de la Observación 5(a). La salida natural, ya sugerida por la
@@ -1771,9 +1724,7 @@ tiene $\tilde u'(v_0) = g$.
 
 ### F.3 Proposición 2 (el test de dos niveles)
 
-*Demostración.* $\mathbb{E}[\Delta\dot s] = [u(v_2)-v_2] - [u(v_1)-v_1] = \Delta u -
-\Delta v$, de modo que $\mathbb{E}[\hat\gamma] = 1 + \Delta u/\Delta v - 1 =
-\Delta u/\Delta v$. Por el teorema del valor medio, ese cociente es $\gamma(\xi)$ con
+*Demostración.* $\mathbb{E}[\Delta\dot s] = [u(v_2)-v_2] - [u(v_1)-v_1] = \Delta u - \Delta v$, de modo que $\mathbb{E}[\hat\gamma] = 1 + \Delta u/\Delta v - 1 = \Delta u/\Delta v$. Por el teorema del valor medio, ese cociente es $\gamma(\xi)$ con
 $\xi \in (v_1, v_2)$. $\blacksquare$
 
 ### F.4 Proposición 3 (caso lineal bilateral, pendientes reales)
@@ -1785,8 +1736,7 @@ desviación $\delta_t := x_t - x^\star$ satisface $\delta_{t+1} = M\,\delta_t$. 
 $M^2 = ac\,I$, se tiene $\delta_{2m} = (ac)^m\,\delta_0$ y
 $\delta_{2m+1} = (ac)^m\,M\,\delta_0$, de donde $\|\delta_t\| \to 0 \iff |ac| < 1$,
 $\|\delta_t\| \to \infty$ para $\delta_0 \neq 0 \iff |ac| > 1$, y $\|\delta_t\|$ queda
-acotada y sin decaer si $|ac| = 1$; con $ac = -1$, $M^4 = I$. En $ac = 1$, $1 \in
-\operatorname{spec}(M)$ con multiplicidad $1$ (el otro autovalor es $-1 \neq 1$), luego
+acotada y sin decaer si $|ac| = 1$; con $ac = -1$, $M^4 = I$. En $ac = 1$, $1 \in \operatorname{spec}(M)$ con multiplicidad $1$ (el otro autovalor es $-1 \neq 1$), luego
 $\operatorname{rango}(I-M) = 1$: si $k \notin \operatorname{im}(I-M)$, $x = Mx+k$ no
 tiene solución; si $k \in \operatorname{im}(I-M)$, el conjunto de soluciones es la recta
 afín $x_0 + \ker(I-M)$ para cualquier solución particular $x_0$ — en ningún caso un punto
@@ -1817,9 +1767,7 @@ la forma normal de Jordan de los bloques con $|\lambda| = 1$ cuando $\rho(J)=1$.
 $G(x^*(\theta),\theta) = 0$. Como $\rho(D_xF) < 1$ en el equilibrio, $1$ no es autovalor
 de $D_xF$ y $D_xG = I - D_xF$ es invertible; el teorema de la función implícita da una
 rama $C^1$ de puntos fijos, que coincide con $x^*$ por la unicidad de (H1). Derivando la
-identidad $x^*(\theta) = F(x^*(\theta);\theta)$: $D_\theta x^* = D_xF\,D_\theta x^* +
-D_\theta F$, y se despeja. (ii) Regla de la cadena sobre $\bar g_X(\theta) =
-\nabla_{\theta_X}\mathcal{F}_X(x^*(\theta);\theta_X)$, que es $C^1$ por composición de
+identidad $x^*(\theta) = F(x^*(\theta);\theta)$: $D_\theta x^* = D_xF\,D_\theta x^* + D_\theta F$, y se despeja. (ii) Regla de la cadena sobre $\bar g_X(\theta) = \nabla_{\theta_X}\mathcal{F}_X(x^*(\theta);\theta_X)$, que es $C^1$ por composición de
 $C^1$. $\blacksquare$
 
 ### F.8 Proposición 6 (primer orden: necesario, no suficiente)
@@ -1840,15 +1788,12 @@ cualquier $0 < \kappa_1 < \kappa_0$. Defínase
 $$P := \int_0^{\infty} e^{A^{\top}t} e^{At}\,dt,$$
 convergente por esa cota, simétrica, y definida positiva
 ($z^{\top}Pz = \int_0^\infty \|e^{At}z\|^2\,dt > 0$ si $z \neq 0$, porque $e^{At}$ es
-invertible). Integrando la identidad $\tfrac{d}{dt}\big(e^{A^{\top}t}e^{At}\big) =
-A^{\top}e^{A^{\top}t}e^{At} + e^{A^{\top}t}e^{At}A$ entre $0$ e $\infty$ queda la
-ecuación de Lyapunov $A^{\top}P + PA = -I$. Con $V(\delta\theta) :=
-\delta\theta^{\top}P\,\delta\theta$:
+invertible). Integrando la identidad $\tfrac{d}{dt}\big(e^{A^{\top}t}e^{At}\big) = A^{\top}e^{A^{\top}t}e^{At} + e^{A^{\top}t}e^{At}A$ entre $0$ e $\infty$ queda la
+ecuación de Lyapunov $A^{\top}P + PA = -I$. Con $V(\delta\theta) := \delta\theta^{\top}P\,\delta\theta$:
 $$\dot V = \delta\theta^{\top}\big(A^{\top}P + PA\big)\delta\theta
 + 2\,\delta\theta^{\top}P\,r(\delta\theta)
 = -\|\delta\theta\|^2 + o\big(\|\delta\theta\|^2\big) \le -\tfrac12\|\delta\theta\|^2$$
-en un entorno de $0$. Como $\lambda_{\min}(P)\|\delta\theta\|^2 \le V \le
-\lambda_{\max}(P)\|\delta\theta\|^2$, se sigue $\dot V \le -V/(2\lambda_{\max}(P))$,
+en un entorno de $0$. Como $\lambda_{\min}(P)\|\delta\theta\|^2 \le V \le \lambda_{\max}(P)\|\delta\theta\|^2$, se sigue $\dot V \le -V/(2\lambda_{\max}(P))$,
 luego $V(t) \le V(0)\,e^{-t/(2\lambda_{\max}(P))}$, y la estabilidad exponencial con
 $\kappa = 1/(4\lambda_{\max}(P))$ y $c = \sqrt{\lambda_{\max}(P)/\lambda_{\min}(P)}$.
 (ii) Es el teorema de inestabilidad del método indirecto de Lyapunov: si la
@@ -1901,11 +1846,9 @@ $\theta_0 \neq 0$.
 (v) Cálculo directo de $S$ y $A$; $\mathrm{tr}(S) = \mathrm{tr}(J) = (2+a_0-c_0)/D$ se
 anula exactamente en $c_0 - a_0 = 2$.
 (vi) Sustituyendo $x_E^*(\theta)$ en $x_P^+ := a_0x_E+\theta_P$:
-$a_0x_E^*(\theta)+\theta_P = [a_0c_0\theta_P+a_0\theta_E+D\theta_P]/D =
-[(a_0c_0+D)\theta_P+a_0\theta_E]/D = [\theta_P+a_0\theta_E]/D = x_P^*(\theta)$ (usando
+$a_0x_E^*(\theta)+\theta_P = [a_0c_0\theta_P+a_0\theta_E+D\theta_P]/D = [(a_0c_0+D)\theta_P+a_0\theta_E]/D = [\theta_P+a_0\theta_E]/D = x_P^*(\theta)$ (usando
 $a_0c_0+D=1$), como identidad en $\theta$, no sólo en $\theta^*$; luego
-$\bar{\mathcal{F}}_P(\theta) = \tfrac12(x_P^*(\theta)-x_E^*(\theta))^2 =
-\tfrac12\,\bar g_P(\theta)^2$ idénticamente, y simétricamente para $E$. Como $\bar g_P$ es
+$\bar{\mathcal{F}}_P(\theta) = \tfrac12(x_P^*(\theta)-x_E^*(\theta))^2 = \tfrac12\,\bar g_P(\theta)^2$ idénticamente, y simétricamente para $E$. Como $\bar g_P$ es
 lineal en $\theta_P$ con coeficiente $J_{PP}$,
 $\partial_{\theta_P}\bar{\mathcal{F}}_P = \bar g_P\cdot J_{PP}$ y
 $\partial^2_{\theta_P}\bar{\mathcal{F}}_P = J_{PP}^2 + \bar g_P\cdot 0 = J_{PP}^2$
@@ -2143,8 +2086,7 @@ induce, presente ya con una sola regla compartida.
 ### I.1 El puente exacto
 
 > **Proposición 5 (el AC clásico es atención a temperatura cero).** Sea
-> $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito $A \subset
-> \mathbb{R}$ (p. ej. $A = \{0,1\}$), $m := |A|^{2r+1}$ vecindarios posibles, y sea
+> $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito $A \subset \mathbb{R}$ (p. ej. $A = \{0,1\}$), $m := |A|^{2r+1}$ vecindarios posibles, y sea
 > $F_{CA}$ el mapa global inducido. Codifíquese cada vecindario $i$ como
 > clave one-hot $C_i = \delta_i \in \mathbb{R}^m$, con valor $V_i := \varphi(i)$; para una
 > celda cuyo vecindario actual es $i^\star$, la consulta es $N = \delta_{i^\star}$. Sea
