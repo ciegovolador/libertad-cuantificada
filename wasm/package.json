@@ -8,13 +8,18 @@
     "build": "echo 'Static files only'"
   },
   "dependencies": {
-    "jscoq": "^0.15.0",
-    "codemirror": "^5.65.0"
+    "codemirror": "^5.65.0",
+    "jscoq": "^0.17.1"
   },
   "devDependencies": {
     "serve": "^14.0.0"
   },
-  "keywords": ["coq", "jscoq", "formalization", "libertad"],
+  "keywords": [
+    "coq",
+    "jscoq",
+    "formalization",
+    "libertad"
+  ],
   "author": "Proyecto libertad",
   "license": "MIT"
 }

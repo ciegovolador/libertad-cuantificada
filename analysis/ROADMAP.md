@@ -48,10 +48,10 @@ Dos `nn.Module`, loop adversarial alternado, dos teachers EMA.
 ## 5. Preguntas teóricas abiertas (no implementación)
 
 - **Alcanzabilidad vs. interpolación.** La interpolación de Lagrange da existencia de una
-  regla que ajusta finitos pares condición→valor (`godel-lagrange-wittegtein.md` §1); falta
+  regla que ajusta finitos pares condición→valor (`godel-lagrange-wittgenstein.md` §1); falta
   la versión fuerte: ¿cuándo la dinámica lleva la forma `C` a la forma-meta **como atractor**
   y la retiene? (reachability, más fuerte; abierta).
 - **¿Dónde cae el marco como sistema formal?** El peldaño Turing-completo de la escalera de
   memoria (`bisimulacion.md` §2) sugiere que preguntas sobre el largo plazo del propio marco
-  podrían ser indecidibles dentro de él (Gödel; `godel-lagrange-wittegtein.md` §3). Trabajo
+  podrían ser indecidibles dentro de él (Gödel; `godel-lagrange-wittgenstein.md` §3). Trabajo
   futuro, no paso de carga.

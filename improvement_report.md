@@ -212,18 +212,27 @@ All declared in §7 with clear pointers to sections.
 - "Tres partes probadas y una frontera declarada" pattern for Def 9
 - Epistemic marks replace vague "suggests", "may indicate"
 
-### 4.7 "Demostraciones en Appendice/Paper Solo Conclusiones" — PARTIAL
+### 4.7 "Demostraciones en Apéndice, Cuerpo Solo Afirmaciones" — DONE (2026-07-09)
 
-**Current state:** Proofs are **in-body** for all main results (Obs 1,2; Props 2-8; Thm 1; Lemmas 1,2; Fact 5 stated). This is a **design choice** (elementary proofs, self-contained modulo Fact 5).
+**Superseded.** The "keep as-is" recommendation below was this report's original call, made
+before this pass; the user then asked explicitly for the opposite (Zen-of-Python framing:
+move demonstration/hard math to appendices, leave only affirmations in the body, for
+readability and cadence). All 13 in-body `*Demostración.*`/`*Verificación.*` blocks (Obs 1,
+Obs 2, Props 2–8, Thm 1, Lemmas 1–2) were extracted verbatim to a new **Apéndice F** in
+`manuscript/paper.md`, each replaced in the body by a one-line pointer
+`*(Demostración: Apéndice F.n.)*`. Apéndices D and E (added after this report was written)
+keep their proofs inline by design — the convention only separates statement from proof in
+the *body*, not within an appendix that's already "proof mode." `STYLE_GUIDE.md` §IV was
+updated from aspirational to a concrete, applied rule with the exact pointer format.
 
-**Style guide says:** "Los detalles técnicos profundos... deben moverse a un apéndice... manteniendo al lector informado sobre la conclusión clave en el texto principal."
+<details><summary>Original assessment (superseded, kept for context)</summary>
 
-**Assessment:** The proofs *are* the "conclusión clave" for this paper — they're elementary and the contribution is the assembly. Moving them to appendix would fragment the reading. **Exception acceptable** for this type of theory paper. However, two proofs could be shortened with appendix pointers:
+**Current state (as of the original review):** Proofs were in-body for all main results.
+This was treated as an acceptable design choice at the time — "the proofs *are* the
+conclusión clave for this paper." That judgment call was overridden by explicit user
+instruction; see above.
 
-1. **Thm 1 proof** (Lyapunov construction) — standard; could move integral Lyapunov construction to App B, keep statement + "by standard Lyapunov theory" in body
-2. **Prop 8 proof** (direct algebra) — could move to App A or keep (it's the worked example)
-
-**Recommendation:** Keep as-is. The "elementary but assembled" framing (§1.1 item 8) justifies in-body proofs.
+</details>
 
 ---
 

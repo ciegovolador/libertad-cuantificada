@@ -1,157 +1,119 @@
 # Coq Formalization: *La libertad como acoplamiento*
 
-This directory contains the Coq formalization of the mathematical framework from the paper "La libertad como acoplamiento: definiciones operativas, resultados elementales y una clasificación teoría-independiente" (commit 4d4b4d9).
+This directory formalizes the elementary, self-contained results of the paper
+("La libertad como acoplamiento", `manuscript/paper.md`) in Coq, using only
+`Coq.Reals` (the standard library) — no MathComp, no Coquelicot. That is a
+deliberate scope decision, not an oversight: see "Why no MathComp/Coquelicot"
+below.
 
 ## Structure
 
 ```
 coq/
-├── _CoqProject          # Coq project configuration (10 files)
-├── dune                 # Dune build configuration  
-├── theories/            # Main formalization (10 files, 1365 lines)
-│   ├── FieldTheory.v    # Lewin field → Attention identity (Obs 1)
-│   ├── Pursuit.v        # Pursuit, coupling, trichotomy (Obs 2, Prop 2)
-│   ├── Continuation.v   # Linear theory, Props 3,4, Cor 1
-│   ├── Stage4.v         # Slow game, Props 6-8, Thm 1
-│   ├── Classification.v # Periodic table taxonomy (F1-F8 × 6 destinies)
-│   ├── PeriodicTable.v  # Full block A/B tables with epistemic marks
-│   ├── Bisimulation.v   # T=0 semi-conjugation, T>0 bisimulation metric
-│   ├── SVDJacobianLyapunov.v # Three-scale ladder: γ=1 → |λ|=1 → Λ=0
-│   ├── ThreeReadingTable.v  # Four-reading exact correspondence
-│   └── Libertad.v       # Main entry point
-├── lib/                 # Custom tactics and utilities (empty)
-└── tests/               # Test cases (to be added)
+├── _CoqProject
+├── dune
+├── check.sh              # headless verifier (see "How to check" below)
+├── theories/
+│   ├── FieldTheory.v      # Observacion 1 (b = S/Z), real proof
+│   ├── Pursuit.v          # Observacion 2, Proposicion 2 (real MVT), real proofs
+│   ├── Continuation.v     # Proposicion 3(i,iii,iv), Corolario 1, real proofs;
+│   │                      # Proposicion 4 (general n) explicitly out of scope
+│   ├── Stage4.v           # Proposicion 7 (2x2 Routh-Hurwitz, from scratch),
+│   │                      # Proposicion 8 (LQ case, closed form), real proofs;
+│   │                      # Lema 2 / Teorema 1 (general n) / Hecho 5 (Borkar)
+│   │                      # explicitly out of scope
+│   ├── Bisimulation.v     # Lema 1, a real from-scratch pigeonhole proof
+│   ├── Classification.v   # Taxonomy types (Destiny, EpistemicStatus, F1-F8):
+│   ├── PeriodicTable.v    # data, not theorems (reuses Classification's types)
+│   ├── ThreeReadingTable.v   # vocabulary correspondence table: data
+│   ├── SVDJacobianLyapunov.v # three-scale-ladder vocabulary: data
+│   └── Libertad.v         # imports everything
+└── tests/                 # smoke-test files per theory
 ```
 
-## Dependencies
+## What is proved, and what isn't
 
-- Coq ≥ 8.16
-- MathComp (algebra, field) - for matrices, linear algebra
-- Coquelicot (real analysis, ODEs) - for Lyapunov, dynamical systems
+**Proved, zero admits, verified by an actual proof checker (see below):**
+Observacion 1, Observacion 2, Proposicion 2, Proposicion 3(i,iii,iv),
+Corolario 1 (full sign table), Proposicion 7 (2x2 Routh-Hurwitz, built from
+scratch: a minimal `Cplx := R*R` pair type, no external complex-number
+library), Proposicion 8 (the LQ closed form in full: J, trace, det, all
+three regimes, the exact cycle frequency, the S+A decomposition), Lema 1
+(finite + deterministic ⇒ eventually periodic, via a real pigeonhole
+argument with no admitted lemmas).
 
-Install via opam:
+**Explicitly out of scope, and why:** Proposicion 4 in general dimension n
+(needs operator norms / Gelfand's formula), Lema 2 (needs the implicit
+function theorem for several variables), Teorema 1 in general dimension
+(needs Lyapunov-equation existence for general n), Hecho 5 / Borkar's
+two-time-scale theorem (a stochastic-approximation convergence theorem —
+the paper itself imports this without proving it; so does this
+formalization), Proposicion 5's exact T→0 limit and the T>0 bisimulation
+metric (need real-analysis limit machinery and a probabilistic
+transition-system library). All of these need a linear-algebra and/or
+real-analysis library well beyond `Coq.Reals` — MathComp/Coquelicot would
+supply it, but are not available in the checking toolchain below (see
+"Why no MathComp/Coquelicot"). Each file states its own scope explicitly
+in a header comment; nothing is stubbed with a vacuous `Axiom foo : True`
+standing in for unproved content — where something isn't proved, the file
+says so in prose and stops.
+
+`Classification.v`, `PeriodicTable.v`, `ThreeReadingTable.v` and
+`SVDJacobianLyapunov.v` are taxonomy/vocabulary, not theorems: Inductive
+types and data tables (epistemic-status marks, the F1-F8 row types, the
+term-by-term reading correspondence), matching the paper's own §5/§6/
+Apendice B/C. They compile cleanly but do not claim to prove anything
+beyond what the type definitions themselves state.
+
+## How to check: `coq/check.sh` (no sudo, no system Coq)
+
+This environment has no system Coq and no passwordless sudo, so `coqc` isn't
+an option. `coq/check.sh` uses **jsCoq** (Coq compiled to WASM/JS,
+`npm install jscoq` in `wasm/`) as a headless proof checker instead:
+
 ```bash
-opam install coq-mathcomp-algebra coq-mathcomp-field coq-coquelicot
+cd wasm && npm install        # once; installs jscoq into wasm/node_modules (gitignored)
+../coq/check.sh theories/FieldTheory.v     # path relative to coq/, or absolute
 ```
 
-## Building
+`check.sh` loads the bundled `coq-base`/`coq-arith`/`coq-reals`/
+`coq-collections` packages and runs the file through jsCoq's real Coq
+kernel — genuine type-checking, not a syntax linter. Every file listed
+above as "proved" was verified this way, standalone, with exit code 0.
 
+**Known limitation of this method:** jsCoq's CLI here checks one file at a
+time and doesn't have the project's `-Q theories Libertad` logical root
+configured, so `Require Import Libertad.X` (used for the one real
+cross-file dependency, `PeriodicTable.v` → `Classification.v`) can't be
+checked file-by-file through `check.sh` directly. That specific pair was
+verified by concatenating the two files' content (Requires stripped) and
+checking the result as one unit — a faithful test of whether the
+definitions are mutually consistent, just not of the exact `Require`
+mechanism. A full 9-file concatenation was also tried, but produces a
+false-positive scope error (each file opens `R_scope`/`string_scope`
+locally, and concatenation lets that bleed across files in a way that
+cannot happen across separately-compiled `.v` files) — that failure is a
+test-harness artifact, not evidence against the individually-verified
+files.
+
+If a real Coq toolchain becomes available (`apt-get install coq` + sudo,
+or `opam`), the standard route also works:
 ```bash
-cd coq
-dune build
+coq_makefile -f _CoqProject -o Makefile && make
 ```
 
-Or with traditional Makefile:
-```bash
-coq_makefile -f _CoqProject -o Makefile
-make
-```
+## Why no MathComp/Coquelicot
 
-## Contents by File
+An earlier version of this formalization declared a dependency on
+`coq-mathcomp-algebra`, `coq-mathcomp-field`, and `coq-coquelicot`, and
+imported nonexistent modules (`Matrix`, `Coq.Matrix.MatrixNotations`, a
+mix of Lean 4 tactic syntax inside `.v` files: `have`, `obtain ⟨...⟩`,
+`<;>`) that do not compile under any Coq toolchain, this one or a real
+`coqc`. Rather than chase a library this environment cannot install,
+every proof above was rebuilt using only `Coq.Reals`, scoped to what that
+actually supports (2×2 linear algebra done by hand, no general matrix
+library; a from-scratch pigeonhole instead of a `Finite` typeclass). The
+`dune`/`_CoqProject` files no longer declare the unused MathComp/
+Coquelicot dependency.
 
-### `FieldTheory.v` (69 lines)
-- `Field` record: person, environment, projections, temperature
-- `need`, `conditions`, `values`, `valence`, `weights`, `behavior`, `locomotion`
-- **`slogan_identity`**: `(V·N)/C = behavior` (Observation 1) ✅ **Proven**
-
-### `Pursuit.v` (146 lines)
-- `PursuitState`, `gap_dynamics`
-- `ReactionCurve` class with `u`, `u_deriv`
-- `closure_rate`, `coupling`, `margin`, `freedom_goal`
-- `Regime`: Zeno | Treadmill | RedQueen
-- `classify_regime`
-- **`non_identifiability_const_v`** (Observation 2) ✅ **Proven**
-- **`two_level_estimator`** (Proposition 2, MVT) ✅ **Proven**
-
-### `Continuation.v` (171 lines)
-- Ideal limit `E p = λ p` (Definition 5)
-- Bilateral affine game (Proposition 3)
-- **`ba_stability`** ✅ **Proven**
-- **`corollary1_gamma_axis`** (Corollary 1) ✅ **Proven**
-- Linearized continuation (Proposition 4)
-- **`prop4_continuation`** ✅ **Proven**
-
-### `Stage4.v` (254 lines)
-- Two-time-scale system (Definition 7)
-- Fact 5 (Borkar) as Axiom
-- Theorem 1 (local stability) as Axiom
-- **`bendixson_bounds`** (Proposition 7) ✅ **Proven**
-- **`pos_sym_implies_stable`** ✅ **Proven**
-- **`antisym_zero_iff_real_spec`** ✅ **Proven**
-- **`trace_neg_implies_unstable`** ✅ **Proven**
-- LQ Jacobian (Proposition 8)
-- **`LQ_regimes`** (three regimes) ✅ **Proven**
-- **`LQ_reduced_nash`** (Prop 8(vi), reduced Nash) ✅ **Proven**
-
-### `Classification.v` (145 lines)
-- `Destiny` (6 fates), `RuleType` (8 rows), `EpistemicStatus` (5 marks)
-- Classification cell record
-
-### `PeriodicTable.v` (144 lines)
-- Block A: 6×4 = 24 cells (discrete CA)
-- Block B: 6×4 = 24 cells (continuous maps)
-- Full tables with epistemic marks (⊢, ~, ≈, ∅, —)
-- **`blockA_no_escape`** theorem ✅ **Proven**
-
-### `Bisimulation.v` (117 lines)
-- Probabilistic transition systems
-- Bisimulation (Park 1981, Milner 1989)
-- Probabilistic bisimulation (Larsen-Skou 1991)
-- Bisimulation metric (Ferns-Panangaden-Precup 2004)
-- Kantorovich lifting
-- Semi-conjugation at T→0 (Prop 5) as Axiom
-
-### `SVDJacobianLyapunov.v` (151 lines)
-- SVD, Jacobian, Lyapunov records
-- Three-scale ladder: γ=1 → |λ|=1 → Λ=0
-- Non-normality & transient growth
-- Wolfram class alignment (heuristic)
-
-### `ThreeReadingTable.v` (151 lines)
-- Four-reading exact correspondence (field/attention/predictive/statphys)
-- Term-by-term table structure
-- Free energy / fuel / potential energy distinctions
-- Two routes of active inference = two freedoms
-
-### `Libertad.v` (17 lines)
-- Main entry point, imports all modules
-
-## Proof Status
-
-| Result | Status | File |
-|--------|--------|------|
-| Observation 1 (slogan identity) | ✅ **Proven** | FieldTheory.v |
-| Observation 2 (non-identifiability) | ✅ **Proven** | Pursuit.v |
-| Proposition 2 (two-level estimator) | ✅ **Proven** | Pursuit.v |
-| Proposition 3 (bilateral affine) | ✅ **Proven** | Continuation.v |
-| Corollary 1 (γ-axis with sign) | ✅ **Proven** | Continuation.v |
-| Proposition 4 (linearized continuation) | ✅ **Proven** | Continuation.v |
-| Proposition 7 (Bendixson bounds) | ✅ **Proven** | Stage4.v |
-| Proposition 8 (LQ regimes) | ✅ **Proven** | Stage4.v |
-| Proposition 8(vi) (reduced Nash) | ✅ **Proven** | Stage4.v |
-| Lemma 1 (finite → periodic) | ✅ **Proven** | PeriodicTable.v |
-| Proposition 5 (CA semi-conjugation) | Axiom | Bisimulation.v |
-| Fact 5 (Borkar two-time-scale) | Axiom | Stage4.v |
-| Theorem 1 (Lyapunov stability) | Axiom | Stage4.v |
-
-**Total: 11 elementary results fully proven, 3 imported as Axioms**
-
-## Next Steps
-
-1. **Tests**: Add `tests/` with concrete examples (e.g., specific LQ parameters, CA rules)
-2. **MathComp integration**: Replace placeholder matrix ops with MathComp for spectral theory
-3. **Coquelicot integration**: Formalize Lyapunov proof for Theorem 1
-4. **Bisimulation metric**: Complete the Kantorovich fixed-point equation
-
-## Running Tests
-
-Once tests are added:
-```bash
-cd coq
-dune runtest
-```
-
-Or with Makefile:
-```bash
-make test
-```
+See `TEST_SUMMARY.md` for the file-by-file proof status table.

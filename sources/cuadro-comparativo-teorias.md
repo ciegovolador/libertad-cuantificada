@@ -32,7 +32,7 @@ Los puentes se marcan **[ID]** (identidad matemática), **[AN]** (analogía evoc
 | **Autómatas celulares** (Conway 1970; Wolfram 1984; Langton 1990) · **H4** | el patrón (glider/oscilador) | el tablero + reglas | sobrevivir / persistir | regla local (vecindario de Moore) | **exponente de Lyapunov `Λ`**; 4 clases; borde del caos | `Λ` (no `ρ`); Clase 4 ≈ filo |
 | **Sistemas dinámicos** (SVD/Jacobiano/Lyapunov) | la trayectoria | el flujo no lineal | estabilidad vs caos | **Jacobiano** (linealizar) → **SVD** (estiramiento) → **Lyapunov** (destino) | valores singulares/paso; `Λ` a largo plazo; **no-normalidad = crecimiento transitorio** | el puente entre escalas (§5) |
 | **Álgebra lineal / autovalores** | el autovector `v` | la matriz `A=E` | ¿se preserva la dirección? | `E p = λ p` | `|λ|<1` absorbe / `=1` preserva / `>1` amplifica | caso ideal `E p=λ p`; `ρ`=radio espectral |
-| **Autopoiesis** (Maturana–Varela 1980; Luhmann) · [ref] | el sistema que **se produce a sí mismo** | el medio (perturbaciones) | no desintegrarse; mantener la organización | cierre operacional, autoproducción | viabilidad = seguir siendo | eco conceptual de la identidad `λ'` (no formalizado) |
+| **Autopoiesis** (Maturana–Varela 1980; Luhmann) · [ref] | el sistema que **se produce a sí mismo** | el medio (perturbaciones) | no desintegrarse; mantener la organización | cierre operacional, autoproducción | viabilidad = seguir siendo | eco conceptual de la identidad `λ'` (no formalizado); también de la **no-introspección** (§5 de `automatas-celulares.md`, `NUCLEO.md` §6/§8) — el organismo de Maturana no "lee" su propio estado, sólo sufre perturbaciones y reacciona para no desintegrarse, igual que el régimen del juego no se lee del estado, sólo se infiere perturbando (`sources/apoteiosis.md`, revisión 2026-07-09; eco, no resultado) |
 | **Memética** (Dawkins 1976) · [ref] | el meme (replicador cultural) | la cultura / otras mentes | replicarse / difundirse | copia e imitación (se instala como priors) | fidelidad de copia; `μ'` (norma) vs `λ'` (identidad) | el **acoplamiento en `S`**: cuánto la cultura moldea la subjetividad |
 | **Complejidad combinatoria** (Hidalgo–Hausmann 2009; Wolfram/Conway) | las capacidades / elementos | la red de combinaciones posibles | ¿qué se genera **combinando**? | combinación de building blocks / reglas simples | diversidad × ubicuidad | término del proyecto para `S` y `C` ("económica" = instancia sobre `C`) |
 | **Percolación / umbral** (Broadbent–Hammersley 1957; Granovetter 1978) | el clúster conectado | la red de elementos | ¿conecta el sistema o no? | agregar elementos hasta el **umbral crítico** | umbral `p_c` (transición de fase) | el **elemento crítico**: insight (`S`) / tipping point (`C`); = borde del caos, umbral a 3 escalas |
@@ -146,6 +146,11 @@ lineal. La misma criticidad —preservar la identidad, seguir jugando— a tres 
 
 *(Caveat técnico de H4: en la escala no lineal el objeto es `Λ`, **no** `ρ` —que no está
 definido para autómatas no lineales—. No es conflación: es usar el objeto propio de cada escala.)*
+
+Esta tabla es el resumen de un vistazo; el argumento completo —incluida ahora una
+**desigualdad real** entre la escala del Jacobiano de reglas (etapa 4) y el margen de
+contracción de la capa rápida, no sólo la analogía de nombres— vive en `paper.md` Apéndice
+B y en la Proposición 12 (Apéndice D). No se repite aquí.
 
 ---
 

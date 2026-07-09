@@ -19,3 +19,7 @@ secrets.*
 init-bridge.sh
 .claude/settings.local.json
 .gstack/
+
+# jsCoq (headless Coq/WASM checker for coq/check.sh) — installed via npm, not vendored
+wasm/node_modules/
+wasm/*.log

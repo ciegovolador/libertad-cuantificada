@@ -16,8 +16,20 @@ estructura y la vuelve medible.** Ese es el terreno común de dos disciplinas co
 - **`E` = matriz/red = la estructura.** El entorno es una matriz de regiones o agentes. Una
   **red es una matriz** (su matriz de adyacencia). Sus propiedades son las de la **sociología
   computacional** y la **ciencia de redes**: mundo pequeño (Watts–Strogatz 1998), libre de
-  escala (Barabási–Albert 1999), comunidades, topocracia (Borondo–Hidalgo 2014). **Ahí
-  aterriza todo el corpus de redes.**
+  escala por **preferential attachment** (Barabási–Albert 1999; "los nodos ya bien
+  conectados acumulan más"), comunidades, topocracia — recompensa por posición, no mérito
+  (Borondo, Borondo, Rodríguez-Sickert y Hidalgo, 2014, "*to each according to its
+  degree*"). **Ahí aterriza todo el corpus de redes.**
+
+Un cuarto concepto, señalado por el usuario (2026-07-09) y **sin desarrollar**: el **punto
+focal** de Schelling (1960) — un equilibrio de coordinación al que ambos jugadores
+convergen por saliencia, sin negociar. A diferencia de *preferential attachment*
+(estructural: la red concentra grados por sí sola) y de la topocracia (distributivo:
+recompensa por posición), un punto focal es **de coordinación**: candidato de lectura para
+el destino atractor-fijo (Definición 6 del paper) cuando dos reglas heterogéneas convergen
+sin que nada en el marco las coordine explícitamente. No es el Schelling de la segregación
+residencial (1971, modelo de umbral/percolación, cerca de Granovetter 1978) — dos Schelling
+distintos, no confundir. Ver `sources/bibliografia.md` §11 y `NUCLEO.md` §10.
 
 La conducta `(V·N)/C` es un **vector que atiende a una matriz**: el individuo leyendo la
 estructura. `B = f(P, E)` (Lewin) es exactamente eso.

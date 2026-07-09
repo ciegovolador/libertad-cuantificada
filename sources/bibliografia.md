@@ -272,6 +272,11 @@ propiedades del **vector `p`**, y propiedades *socio-culturales* como propiedade
 - Barabási, A.-L. (2018). *The Formula: The Universal Laws of Success*. Nueva York: Little, Brown. ISBN 978-0-316-50549-9. · Sinatra, R., Wang, D., Deville, P., Song, C. y Barabási, A.-L. (2016). Quantifying the evolution of individual scientific impact. *Science*, 354(6312), aaf5239. doi:10.1126/science.aaf5239.
 - aporta: la "ciencia del éxito"; el **factor `Q`** (habilidad intrínseca, casi constante en la carrera) = una propiedad cuantificable del **vector `p`**, separada de la suerte y de la red.
 
+### `[ref]` Schelling 1960 — Focal points como atractores de coordinación
+- Schelling, T. C. (1960). *The Strategy of Conflict*. Cambridge, MA: Harvard University Press.
+- id: ISBN 978-0-674-84031-7
+- aporta: el **punto focal** (*focal point*/*Schelling point*): un equilibrio de coordinación al que dos jugadores convergen por su saliencia, sin comunicación explícita. Candidato de lectura (no desarrollado, no un teorema del paper) para el destino **atractor-fijo** de la Definición 6 (§5) cuando la regla es heterogénea pero converge a un punto compartido, y para el **Nash miope estricto** de la Proposición 6/8 cuando además es alcanzado sin coordinación explícita entre las dos reglas. Distinto del *tipping point* de Granovetter 1978 (umbral de cambio de régimen) y del Schelling de la **segregación residencial** (1971, *Journal of Mathematical Sociology*) — ése es un modelo de percolación/umbral, no de punto focal; no confundir los dos "Schelling".
+
 ### `[ref]` Broadbent & Hammersley 1957 — Percolation processes
 - Broadbent, S. R. y Hammersley, J. M. (1957). Percolation processes I: crystals and mazes. *Proceedings of the Cambridge Philosophical Society*, 53(3), 629–641.
 - id: (origen de la teoría de percolación)
@@ -395,7 +400,7 @@ La escalera de memoria y el ancla de la no-introspección (`bisimulacion.md` §2
 ### `[bg]` Gödel 1931 — Über formal unentscheidbare Sätze
 - Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198.
 - id: doi:10.1007/BF01700692
-- aporta: incompletitud — el **techo** del hilo de irreducibilidad; en el proyecto es solo la pregunta abierta "¿dónde cae el marco entero como sistema formal?" (trabajo futuro, `godel-lagrange-wittegtein.md` §3), no un paso de carga.
+- aporta: incompletitud — el **techo** del hilo de irreducibilidad; en el proyecto es solo la pregunta abierta "¿dónde cae el marco entero como sistema formal?" (trabajo futuro, `godel-lagrange-wittgenstein.md` §3), no un paso de carga.
 
 ## 16. No Free Lunch y coevolución
 
@@ -426,9 +431,14 @@ argumento. (Verificadas 2026-07-05.)
 - id: arXiv:2305.11141
 - aporta: capas equivariantes sobre el grupo de Clifford respetando graduación y producto geométrico; el sustento técnico de una eventual valencia `⟨N,C⟩ + N∧C` (el término cuña = el "conflicto" que el escalar descarta).
 
+### `[bg]` Doran y Lasenby 2003 — Geometric Algebra for Physicists (verificada 2026-07-09)
+- Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press.
+- id: ISBN 0-521-48022-1
+- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice D (Lema 3) para identificar la parte antisimétrica `A` de `J=S+A` (Prop. 7, §4.5.5) con un bivector.
+
 ## 18. Reglas, interpolación y significado
 
-Lagrange–Kripke y Wittgenstein (`godel-lagrange-wittegtein.md` §1–§2). (Verificadas 2026-07-05.)
+Lagrange–Kripke y Wittgenstein (`godel-lagrange-wittgenstein.md` §1–§2). (Verificadas 2026-07-05.)
 
 ### `[bg]` Berrut & Trefethen 2004 — Barycentric Lagrange interpolation
 - Berrut, J.-P. y Trefethen, L. N. (2004). Barycentric Lagrange interpolation. *SIAM Review*, 46(3), 501–517.
@@ -512,6 +522,58 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 - Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall.
 - id: ISBN 978-0-13-067389-3
 - aporta: el método indirecto de Lyapunov (cap. 4): **inestabilidad** por linealización — el único paso importado de la demostración del Teorema 1 (la parte estable se prueba autocontenida vía ecuación de Lyapunov).
+
+## 20. Ideas del usuario, 2026-07-09 (disonancia, opcionalidad, observabilidad)
+
+Checkpoint de citas verificadas para el lote de ideas incorporado el 2026-07-09: disonancia
+entre reglas (§7 ítem 6 del paper), opcionalidad/*empowerment* (§2.3), dependencia de
+caminos como percolación (§7 ítem 7), y observabilidad de $p,E,S,C$ (§7 ítem 8). Ver
+`sources/disonancia-reglas.md` y `sources/complejidad-combinatoria.md` §4/§4b.
+
+### `[bg]` Plomp & Levelt 1965 — Tonal consonance and critical bandwidth
+- Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560.
+- id: doi:10.1121/1.1909741
+- aporta: la curva empírica original de disonancia entre dos tonos puros, máxima a ~1/4 del ancho de banda crítico. Origen de la pregunta del usuario (vía aatishb.com/dissonance/), no desarrollado como resultado del paper: falta un modelo de dos frecuencias propias por regla (§6 de `disonancia-reglas.md`).
+
+### `[bg]` Sethares 2005 — Tuning, Timbre, Spectrum, Scale
+- Sethares, W. A. (2005). *Tuning, Timbre, Spectrum, Scale* (2ª ed.). Londres: Springer.
+- id: ISBN 978-1-85233-797-1
+- aporta: generaliza Plomp–Levelt a espectros arbitrarios (no sólo tonos puros), forma cerrada. Origen (vía sethares.engr.wisc.edu/ttss.html); mismo estatus que la entrada anterior.
+
+### `[bg]` Achlioptas, D'Souza & Spencer 2009 — Explosive percolation
+- Achlioptas, D., D'Souza, R. M. y Spencer, J. (2009). Explosive percolation in random networks. *Science*, 323(5920), 1453–1455.
+- id: doi:10.1126/science.1167782
+- aporta: percolación donde la **regla de selección** del enlace a agregar, no sólo el número de pasos, decide si la transición de fase es continua o abrupta — candidato para formalizar "dependencia de caminos" sobre la frontera crítica del paper (Apéndice B). No propuesto con precisión (paper §7, ítem 7).
+
+### `[bg]` Klyubin, Polani & Nehaniv 2005 — Empowerment
+- Klyubin, A. S., Polani, D. y Nehaniv, C. L. (2005). Empowerment: a universal agent-centric measure of control. *2005 IEEE Congress on Evolutionary Computation*, vol. 1, 128–135.
+- id: doi:10.1109/CEC.2005.1554676
+- aporta: formaliza "opcionalidad" como capacidad de canal entre acciones y estado futuro, $\mathfrak{E}=\max I(\text{acción};\text{estado}_{t+k})$ — la lectura propuesta en paper §2.3 para afinar "seguir jugando" (Carse, 1986) más allá de la mera supervivencia.
+
+### `[bg]` Odrzywołek 2026 — eml: un operador para todas las funciones elementales
+- Odrzywołek, A. (2026). All elementary functions from a single binary operator. Preprint, **aún no revisado por pares**.
+- id: arXiv:2603.21852
+- aporta: $\mathrm{eml}(x,y)=\exp(x)-\ln(y)$ genera por composición las funciones elementales usuales. Citado en el paper (Apéndice C) sólo como curiosidad de vocabulario — el aparato del paper ya vive en $\exp$/$\ln$ —, sin carga argumental ni consecuencia afirmada.
+
+### `[bg]` Elhage et al. 2021 — A Mathematical Framework for Transformer Circuits
+- Elhage, N., Nanda, N., Olsson, C., Joseph, N., Mann, B., Askell, A. et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*.
+- id: transformer-circuits.pub/2021/framework/index.html
+- aporta: marco de interpretabilidad mecanicista para circuitos de atención — candidato instrumental para leer $S,C$ en un modelo real (paper §7, ítem 8); no aplicado aquí.
+
+### `[bg]` Bricken et al. 2023 — Towards Monosemanticity
+- Bricken, T., Templeton, A., Batson, J., Chen, B., Jermyn, A. et al. (2023). Towards monosemanticity: decomposing language models with dictionary learning. *Transformer Circuits Thread*.
+- id: transformer-circuits.pub/2023/monosemantic-features
+- aporta: diccionarios dispersos que extraen rasgos monosemánticos de las activaciones — otro candidato instrumental para §7 ítem 8; no aplicado aquí.
+
+### `[bg]` Meng, Bau, Andonian & Belinkov 2022 — ROME
+- Meng, K., Bau, D., Andonian, A. y Belinkov, Y. (2022). Locating and editing factual associations in GPT. *Advances in Neural Information Processing Systems* 35 (NeurIPS 2022).
+- id: arXiv:2202.05262
+- aporta: trazado causal/edición dirigida para localizar dónde vive una asociación factual — candidato instrumental para §7 ítem 8; no aplicado aquí.
+
+### `[bg]` Gurnee et al. 2026 — Global workspace / J-lens
+- Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*.
+- id: transformer-circuits.pub/2026/workspace/index.html
+- aporta: el "lente de Jacobiano" (*J-lens*) localiza, por token de vocabulario, el patrón de activación que más eleva su probabilidad; ese patrón coincide con el que el modelo usa para razonar en silencio y puede verbalizar ("espacio-J"). Candidato instrumental para §7 ítem 8. ⚠ **homónimo fuerte y verificado**: este "espacio-J"/Jacobiano (sobre activaciones y vocabulario) **no** es el Jacobiano del juego $J=S+A$ del paper (sobre reglas, §4.5/Apéndice D); comparten letra y la noción genérica de derivada linealizada, no referente.
 
 ---
 
