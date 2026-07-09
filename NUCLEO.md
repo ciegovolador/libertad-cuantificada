@@ -16,6 +16,13 @@ colisiones resueltas) al pie. Fuentes:
 `[L]` = `sources/lewin-former-session.md`, `[P]` = `sources/problema-persecucion-destino-movil.md`.
 Equivalencias con la bibliografía externa: `sources/bibliografia.md` § Concordancia.
 
+**Mapa de relaciones** — `MAPA_CONCEPTUAL.md` (2026-07-09, fuente de verdad): 52 objetos
+del marco y 69 relaciones entre ellos en tablas, mismo vocabulario epistémico
+`⊢`/`~`/`≈`/`∅`/`—`; cada arista cita la proposición/observación exacta que la sostiene o
+la refuta. `artifacts/mapa-conceptual.html` es la versión interactiva (grafo arrastrable),
+generada a mano desde esa tabla — si diverge, vale `MAPA_CONCEPTUAL.md`. Complementa este
+índice de texto, no lo reemplaza.
+
 ---
 
 ## 0. Origen: la libertad como (V·N)/C
