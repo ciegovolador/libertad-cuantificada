@@ -32,6 +32,10 @@ await page.goto(pathToFileURL(input).href, { waitUntil: 'networkidle', timeout: 
 await page.waitForFunction(() => window.__ready === true, { timeout: 30000 }).catch(() => {
   console.error('warning: KaTeX ready flag not seen; printing anyway');
 });
+// KaTeX's web fonts (@font-face from the CDN stylesheet) load asynchronously and
+// are not tied to window.load or __ready; without this wait, glyphs print blank.
+await page.evaluate(() => document.fonts.ready).catch(() => {});
+await page.waitForTimeout(300);
 
 const footer =
   '<div style="width:100%;font-family:Georgia,serif;font-size:8pt;color:#888;' +

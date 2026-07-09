@@ -1,0 +1,9 @@
+{
+  "name": "libertad-analysis",
+  "private": true,
+  "description": "Node dependency for build_pdf.py's server-side KaTeX rendering.",
+  "type": "commonjs",
+  "dependencies": {
+    "katex": "^0.17.0"
+  }
+}

@@ -23,3 +23,7 @@ init-bridge.sh
 # jsCoq (headless Coq/WASM checker for coq/check.sh) — installed via npm, not vendored
 wasm/node_modules/
 wasm/*.log
+
+# katex (server-side math rendering for build_pdf.py) — installed via npm, not vendored
+analysis/node_modules/
+analysis/package-lock.json

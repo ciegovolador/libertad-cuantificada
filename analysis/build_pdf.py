@@ -6,8 +6,10 @@ Pipeline (regenerable, convención del repo):
       -> strip YAML front matter (title/author/date)
       -> protect math ($…$, $$…$$) and figures from the Markdown pass
       -> Markdown -> HTML (tables, footnotes, smartypants)
-      -> restore math (typeset by KaTeX) and figures (base64-embedded)
-      -> self-contained HTML in artifacts/paper.html
+      -> restore math: rendered server-side to HTML by KaTeX (Node, _render_katex.mjs)
+         and figures (base64-embedded)
+      -> fully self-contained HTML in artifacts/paper.html (KaTeX CSS+fonts inlined
+         as base64 — no CDN, works fully offline, safe to publish behind a strict CSP)
       -> Chromium (Playwright) prints -> artifacts/paper.pdf
 
 Usage:
@@ -15,10 +17,21 @@ Usage:
     python analysis/build_pdf.py --html     # HTML only (skip the PDF step)
 
 make-pdf (gstack) is a memo tool: no math, no YAML, no local images. This builder
-exists because the paper is math-heavy. KaTeX is loaded from a CDN at print time;
-network is required only for the PDF step.
+exists because the paper is math-heavy.
+
+Node setup (once): `cd analysis && npm install` (installs katex; see package.json).
+
+Math is rendered server-side (one `node _render_katex.mjs` subprocess call per
+build, batched) rather than shipping katex.js + auto-render to scan the rendered
+page for `$...$` pairs client-side. The client-side scanner is not reliable on a
+document this math-dense: it matches delimiters by regex over the flattened page
+text, and a single stray/unclosed pair can silently swallow unrelated content
+between it and the next `$` with no visible error. Rendering each protected span
+independently, before it's ever concatenated into page text, removes the failure
+mode entirely.
 """
 import base64
+import json
 import re
 import subprocess
 import sys
@@ -31,6 +44,37 @@ SRC = ROOT / "manuscript" / "paper.md"
 OUT_HTML = ROOT / "artifacts" / "paper.html"
 OUT_PDF = ROOT / "artifacts" / "paper.pdf"
 RENDER = Path(__file__).resolve().parent / "_render_pdf.mjs"
+RENDER_KATEX = Path(__file__).resolve().parent / "_render_katex.mjs"
+KATEX_DIST = Path(__file__).resolve().parent / "node_modules" / "katex" / "dist"
+
+
+def render_katex_batch(items: list[dict]) -> list[str]:
+    """Render a batch of {"type": "inline"|"display", "tex": str} via Node/KaTeX."""
+    if not items:
+        return []
+    r = subprocess.run(
+        ["node", str(RENDER_KATEX)],
+        input=json.dumps(items), capture_output=True, text=True, check=True,
+    )
+    return json.loads(r.stdout)
+
+
+def inline_katex_css() -> str:
+    """Read KaTeX's stylesheet and inline its woff2 fonts as base64 data URIs."""
+    css = (KATEX_DIST / "katex.min.css").read_text(encoding="utf-8")
+
+    def replace_src(m: re.Match) -> str:
+        entries = re.findall(r'url\(([^)]+)\)\s*format\("([^"]+)"\)', m.group(1))
+        parts = []
+        for url_part, fmt in entries:
+            if fmt != "woff2":
+                continue
+            path = KATEX_DIST / url_part.lstrip("./")
+            data = base64.b64encode(path.read_bytes()).decode()
+            parts.append(f'url(data:font/woff2;base64,{data}) format("woff2")')
+        return "src: " + ",\n       ".join(parts) + ";"
+
+    return re.sub(r"src:\s*([^;]+);", replace_src, css)
 
 
 def parse_front_matter(text: str) -> tuple[dict, str]:
@@ -48,12 +92,12 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
     return meta, text
 
 
-def figure_html(alt: str, src: str, width: str | None) -> str:
-    """Base64-embed a local image as a <figure>; keep $…$ in the caption for KaTeX."""
+def figure_html(caption_html: str, src: str, width: str | None) -> str:
+    """Base64-embed a local image as a <figure>; caption_html has math already rendered."""
     path = (SRC.parent / src).resolve()
     data = base64.b64encode(path.read_bytes()).decode()
     mime = "image/png" if path.suffix == ".png" else "image/svg+xml"
-    caption = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", alt)
+    caption = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", caption_html)
     w = f" style=\"width:{width}\"" if width else ""
     return (
         f'<figure><img alt="figura" src="data:{mime};base64,{data}"{w}>'
@@ -64,7 +108,15 @@ def figure_html(alt: str, src: str, width: str | None) -> str:
 def build_html(md_text: str) -> str:
     meta, body = parse_front_matter(md_text)
 
-    figures: list[str] = []
+    disp: list[str] = []
+    inl: list[str] = []
+    # Display math ($$...$$) is extracted first and may span newlines (DOTALL);
+    # inline math ($...$) must live on a single source line — a $...$ that wraps
+    # across a line break is the one shape this pass can't safely isolate, since
+    # a bare "$" mid-document is otherwise ambiguous. (Enforced document-wide by
+    # normalizing the source; see the restructuring commit.)
+
+    figures: list[tuple[str, str, str | None]] = []  # (caption template, src, width)
 
     def stash_figure(m: re.Match) -> str:
         alt, src, attrs = m.group(1), m.group(2), m.group(3) or ""
@@ -72,13 +124,16 @@ def build_html(md_text: str) -> str:
         wm = re.search(r"width\s*=\s*(\d+%?)", attrs)
         if wm:
             width = wm.group(1)
-        figures.append(figure_html(alt, src, width))
+        # Captions are plain text (never spans a line break), so inline math in
+        # them is safe to protect with the same single-line regex as the body.
+        caption = re.sub(r"\$([^$\n]+?)\$",
+                          lambda mm: inl.append(mm.group(1)) or f"zzmathinlzz{len(inl)-1}zz",
+                          alt)
+        figures.append((caption, src, width))
         return f"zzfigzz{len(figures) - 1}zz"
 
     body = re.sub(r"!\[(.*?)\]\((.*?)\)(\{[^}]*\})?", stash_figure, body)
 
-    disp: list[str] = []
-    inl: list[str] = []
     body = re.sub(r"\$\$(.+?)\$\$",
                   lambda m: disp.append(m.group(1)) or f"zzmathdispzz{len(disp)-1}zz",
                   body, flags=re.DOTALL)
@@ -90,11 +145,21 @@ def build_html(md_text: str) -> str:
         body, extensions=["tables", "footnotes", "smarty", "attr_list", "sane_lists"]
     )
 
-    for i, tex in enumerate(disp):
-        html = html.replace(f"zzmathdispzz{i}zz", f"$${tex}$$")
-    for i, tex in enumerate(inl):
-        html = html.replace(f"zzmathinlzz{i}zz", f"${tex}$")
-    for i, fig in enumerate(figures):
+    batch = ([{"type": "display", "tex": t} for t in disp]
+             + [{"type": "inline", "tex": t} for t in inl])
+    rendered = render_katex_batch(batch)
+    rendered_disp = rendered[:len(disp)]
+    rendered_inl = rendered[len(disp):]
+
+    for i, rh in enumerate(rendered_disp):
+        html = html.replace(f"<p>zzmathdispzz{i}zz</p>", rh).replace(f"zzmathdispzz{i}zz", rh)
+    for i, rh in enumerate(rendered_inl):
+        html = html.replace(f"zzmathinlzz{i}zz", rh)
+
+    for i, (caption, src, width) in enumerate(figures):
+        for j, rh in enumerate(rendered_inl):
+            caption = caption.replace(f"zzmathinlzz{j}zz", rh)
+        fig = figure_html(caption, src, width)
         html = html.replace(f"<p>zzfigzz{i}zz</p>", fig).replace(f"zzfigzz{i}zz", fig)
 
     title = meta.get("title", "")
@@ -103,7 +168,8 @@ def build_html(md_text: str) -> str:
     lang = meta.get("lang", "es")
 
     return TEMPLATE.format(
-        lang=lang, title=title, author=author, date=date, body=html
+        lang=lang, title=title, author=author, date=date, body=html,
+        katex_css=inline_katex_css(),
     )
 
 
@@ -112,9 +178,9 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <title>{title}</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+{katex_css}
+</style>
 <style>
   :root {{ --ink:#111; --muted:#555; --rule:#ddd; }}
   @page {{ size: letter; margin: 1in; }}
@@ -164,18 +230,9 @@ TEMPLATE = """<!doctype html>
 </header>
 {body}
 <script>
-  window.addEventListener('load', function () {{
-    try {{
-      renderMathInElement(document.body, {{
-        delimiters: [
-          {{left: '$$', right: '$$', display: true}},
-          {{left: '$', right: '$', display: false}}
-        ],
-        throwOnError: false
-      }});
-    }} catch (e) {{ console.error(e); }}
-    window.__ready = true;
-  }});
+  // Math is already rendered server-side (see render_katex_batch); nothing to
+  // do on load. The flag is kept only because _render_pdf.mjs waits on it.
+  window.__ready = true;
 </script>
 </body>
 </html>
