@@ -62,7 +62,7 @@ comparar.
 
 Nada de esto está construido. No se afirma ninguna relación entre disonancia musical y
 estabilidad de reglas: es una analogía con un puente pendiente de construir, señalada
-como problema abierto (paper §7, ítem 6).
+como problema abierto (paper §5, ítem 6).
 
 ## 5. Conexión con lo ya construido
 

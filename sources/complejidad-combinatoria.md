@@ -58,7 +58,7 @@ real para formalizar "dependencia de caminos" (`ideas_main.md`, `STYLE_GUIDE.md`
 percolación/transición de fase — pero **no está hecho**: falta proponer con precisión cuál
 sería el proceso de adición análogo sobre la frontera crítica del paper (`γ=1`/`|λ|=1`/
 `Λ=0`, Apéndice B) y si algo en el marco corresponde genuinamente a una regla de selección
-tipo Achlioptas. Abierto en paper §7, ítem 7.
+tipo Achlioptas. Abierto en paper §5, ítem 7.
 
 ## 4b. Opcionalidad: el techo combinatorio del *empowerment*
 
