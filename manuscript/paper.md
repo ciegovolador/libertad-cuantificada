@@ -1,5 +1,5 @@
 ---
-title: "La libertad como acoplamiento: definiciones operativas, resultados elementales y una clasificación teoría-independiente"
+title: "Libertad cuantificada: definición, formalización y medida de un acoplamiento dinámico de dos jugadores"
 author: "Proyecto libertad"
 date: "5 de julio de 2026"
 lang: es
@@ -7,8 +7,11 @@ lang: es
 
 ## Resumen
 
-Este trabajo formaliza una noción de libertad para sistemas dinámicos acoplados de dos
-jugadores. Se construye en cuatro capas. Primero, una formalización mínima de la teoría de
+Este trabajo define, formaliza y **cuantifica** una noción de libertad para sistemas
+dinámicos acoplados de dos jugadores —y muestra, en cada nivel, cómo medirla—. El resultado
+central (Teorema 1, §4.5) lleva esa cuantificación hasta el juego lento de las reglas: un
+criterio exacto y demostrado de estabilidad, con protocolo de medición incluido cuando la
+cantidad no es observable en reposo. El resto se construye en cuatro capas. Primero, una formalización mínima de la teoría de
 campo de Lewin, $B = f(P,E)$, produce como conducta exactamente la atención de producto
 escalar escalado, $\operatorname{softmax}(QK^{\top}/T)\,V$; presentamos esa identidad como
 lo que es —un desempaque de definiciones (Observación 1)—, cuyo contenido está en el
@@ -86,47 +89,41 @@ tensión agencia ↔ estructura, hecha medible.
 ### 1.1 Contribuciones, a su peso real
 
 Cada ítem lleva su estatus. No hay teoremas profundos nuevos; el valor está en las
-definiciones operativas, en el ensamblaje y en el mapa epistémico.
+definiciones operativas, en el ensamblaje y en el mapa epistémico. El ítem 1 es el centro
+—lo que da título al proyecto: la libertad, cuantificada—; el resto son los peldaños que
+lo construyen y las extensiones que abre.
 
-1. **Observación 1** (definicional). La formalización mínima del campo de Lewin —valencia
+1. **Teorema 1, Proposiciones 6–8, Lema 2** (§4.5; demostrados; locales y condicionales
+   al Hecho 5, que es importado) — **el resultado central**. El juego lento de las reglas
+   —la "etapa 4"— reducido a una EDO de pseudo-gradiente por aproximación estocástica a
+   dos escalas (Borkar, 1997, 2008); estacionariedad como condición necesaria —no
+   suficiente— de Nash local miope; el criterio exacto de estabilidad local
+   (positivo-estabilidad del Jacobiano del juego, filo inconcluso declarado); la "Reina
+   Roja de reglas" hecha enunciado preciso vía $J = S + A$ (el ciclo exige parte
+   antisimétrica); y un caso lineal-cuadrático resuelto por completo, con los tres
+   regímenes en forma cerrada y un Nash diferencial estricto del juego reducido —en el
+   sentido exacto de Mazumdar–Ratliff–Sastry (2020), no sólo por analogía— que existe
+   para casi todo parámetro admisible pero que el juego de gradientes sólo **alcanza** en
+   el régimen convergente: en ciclo o escape, el mismo Nash existe y sigue siendo
+   estricto, pero es dinámicamente inalcanzable. Aquí la libertad no sólo se define: se
+   cuantifica de punta a punta, y se mide (§4.5.7).
+2. **Observación 1** (definicional). La formalización mínima del campo de Lewin —valencia
    bilineal más contemporaneidad como normalización— produce como conducta exactamente la
    atención de Vaswani et al. (2017). El álgebra es inmediata; el contenido es de modelado.
-2. **Observación 2 y Proposición 2** (elementales, demostradas). A esfuerzo constante
+3. **Observación 2 y Proposición 2** (elementales, demostradas). A esfuerzo constante
    $\gamma$ no es identificable; con dos niveles de esfuerzo, el estimador
    $\hat\gamma = 1 + \Delta\dot s/\Delta v$ tiene esperanza $\gamma(\xi)$ por el teorema del
    valor medio. Es análisis de primer curso; su interés es operativo: la libertad se mide,
    no se siente.
-3. **Proposición 3 y Corolario 1** (elementales, demostrados). El juego bilateral afín se
+4. **Proposición 3 y Corolario 1** (elementales, demostrados). El juego bilateral afín se
    resuelve por completo para pendientes reales arbitrarias: autovalores $\pm\sqrt{ac}$,
    módulo $\sqrt{|ac|}$, estabilidad global si y sólo si $|ac|<1$. El corolario corrige una
    lectura ingenua: un entorno que "ayuda" ($\gamma<0$) oscila, y con $\gamma<-1$ escapa.
-4. **Proposición 4** (elemental, demostrada; límites declarados). En el nivel linealizado,
+5. **Proposición 4** (elemental, demostrada; límites declarados). En el nivel linealizado,
    la continuación exige $\rho(J) = 1$; en ese filo la linealización es inconclusa para el
    mapa no lineal, y el objeto del régimen a largo plazo es el exponente de Lyapunov
    $\Lambda$ (Oseledets, 1968).
-5. **Clasificación teoría-independiente** (§5; taxonomía con estatus epistémico explícito).
-   Sistemas guiados por reglas, clasificados por estructura de la regla y por **destino
-   cualitativo**; cada celda marcada como demostrada, conjetura, heurística, vacía o
-   imposible. Los huecos son el punto.
-6. **Proposición 5** (construcción, demostrada; modesta). Un autómata celular clásico es la
-   computación de atención a temperatura cero bajo claves one-hot: una semi-conjugación
-   —bisimulación funcional— construida. Es una búsqueda en diccionario, y se dice así.
-7. **Hechos citados** que anclan el puente: la escalera de memoria (Pérez, Barceló y
-   Marinković, 2021; Cook, 2004), con la advertencia de precisión arbitraria (Merrill y
-   Sabharwal, 2023), y la irreducibilidad como teorema (Turing, 1936; Culik y Yu, 1988).
-8. **Teorema 1, Proposiciones 6–8, Lema 2** (§4.5; demostrados; locales y condicionales
-   al Hecho 5, que es importado). El juego lento de las reglas —la "etapa 4"— reducido a
-   una EDO de pseudo-gradiente por aproximación estocástica a dos escalas (Borkar, 1997,
-   2008); estacionariedad como condición necesaria —no suficiente— de Nash local miope;
-   el criterio exacto de estabilidad local (positivo-estabilidad del Jacobiano del juego,
-   filo inconcluso declarado); la "Reina Roja de reglas" hecha enunciado preciso vía
-   $J = S + A$ (el ciclo exige parte antisimétrica); y un caso lineal-cuadrático resuelto
-   por completo, con los tres regímenes en forma cerrada y un Nash diferencial estricto del
-   juego reducido —en el sentido exacto de Mazumdar–Ratliff–Sastry (2020), no sólo por
-   analogía— que existe para casi todo parámetro admisible pero que el juego de gradientes
-   sólo **alcanza** en el régimen convergente: en ciclo o escape, el mismo Nash existe y
-   sigue siendo estricto, pero es dinámicamente inalcanzable.
-9. **Apéndice D** (nuevo; construcción, elemental, con varios resultados adicionales). La
+6. **Apéndice D** (nuevo; construcción, elemental, con varios resultados adicionales). La
    valencia se generaliza a un multivector de Clifford (Definición 10): su grado 0 es la
    valencia escalar de siempre, su grado 2 —el "conflicto" que el escalar descarta—
    resulta ser, salvo isomorfismo, la parte antisimétrica $A$ del Jacobiano del juego de
@@ -157,23 +154,35 @@ definiciones operativas, en el ensamblaje y en el mapa epistémico.
    estabilidad más allá de $m=2$ (Proposición 16); y la Reina Roja de reglas, como la
    pendiente $\gamma$ un piso más abajo, no se siente: se mide —no identificable en reposo
    (Observación 7), pero estimable con un protocolo de sondeo de dos niveles exacto al
-   caso lineal (Proposición 17)—.
-10. **Apéndice E** (nuevo; propuesta, no demostrada, con dos hechos probados, y un caso
-    negativo cerrado). Una capa adicional —no un reemplazo de nada probado en §2–§7— que
-    lee la interacción entre las dos conductas $b^P, b^E$ como un producto de Clifford
-    $\kappa(P,E)=b^Pb^E$: su grado 0 es un candidato de alineamiento y su grado 2 un
-    candidato de desacuerdo, ninguno identificado con $\gamma$ ni con el bivector $B_A$ del
-    Apéndice D (Observación 4 prueba que $\langle\kappa\rangle_0$ y $\gamma$ son, de hecho,
-    libres e independientes; la Observación 5 muestra, con un contraejemplo explícito en el
-    caso lineal-cuadrático, que $b^P\wedge b^E$ y $B_A$ tampoco coinciden bajo ninguna de
-    las dos lecturas canónicas). Se prueba que ambos grados de $\kappa$ están atados por
-    una identidad de Lagrange (Proposición 11, $\langle\kappa\rangle_0^2+
-    \|\langle\kappa\rangle_2\|^2=\|b^P\|^2\|b^E\|^2$) y que el grado 2 se anula exactamente
-    cuando ambos jugadores comparten regla y lectura —el caso Conway estándar (Corolario
-    3)—, activándose sólo con reglas heterogéneas (§5.2, filas F4/F8) —aunque la
-    codificación literal de §6 lo deja vacío por colapso dimensional; §E.4 da la salida
-    (valores one-hot).
-11. **Problemas abiertos** (§7), declarados: lo que falta de la etapa 4 (pasos constantes,
+   caso lineal (Proposición 17), ambos ya en el ítem 1—.
+7. **Apéndice E** (nuevo; propuesta, no demostrada, con dos hechos probados, y un caso
+   negativo cerrado). Una capa adicional —no un reemplazo de nada probado en §2–§5— que
+   lee la interacción entre las dos conductas $b^P, b^E$ como un producto de Clifford
+   $\kappa(P,E)=b^Pb^E$: su grado 0 es un candidato de alineamiento y su grado 2 un
+   candidato de desacuerdo, ninguno identificado con $\gamma$ ni con el bivector $B_A$ del
+   Apéndice D (Observación 4 prueba que $\langle\kappa\rangle_0$ y $\gamma$ son, de hecho,
+   libres e independientes; la Observación 5 muestra, con un contraejemplo explícito en el
+   caso lineal-cuadrático, que $b^P\wedge b^E$ y $B_A$ tampoco coinciden bajo ninguna de
+   las dos lecturas canónicas). Se prueba que ambos grados de $\kappa$ están atados por
+   una identidad de Lagrange (Proposición 11, $\langle\kappa\rangle_0^2+
+   \|\langle\kappa\rangle_2\|^2=\|b^P\|^2\|b^E\|^2$) y que el grado 2 se anula exactamente
+   cuando ambos jugadores comparten regla y lectura —el caso Conway estándar (Corolario
+   3)—, activándose sólo con reglas heterogéneas (Apéndice H.2, filas F4/F8) —aunque la
+   codificación literal del Apéndice I lo deja vacío por colapso dimensional; §E.4 da la
+   salida (valores one-hot).
+8. **Clasificación teoría-independiente** (Apéndice H; taxonomía con estatus epistémico
+   explícito). Sistemas guiados por reglas, clasificados por estructura de la regla y por
+   **destino cualitativo**; cada celda marcada como demostrada, conjetura, heurística,
+   vacía o imposible. Los huecos son el punto.
+9. **Proposición 5** (Apéndice I; construcción, demostrada; modesta). Un autómata celular
+   clásico es la computación de atención a temperatura cero bajo claves one-hot: una
+   semi-conjugación —bisimulación funcional— construida. Es una búsqueda en diccionario,
+   y se dice así.
+10. **Hechos citados** (Apéndice I) que anclan el puente: la escalera de memoria (Pérez,
+    Barceló y Marinković, 2021; Cook, 2004), con la advertencia de precisión arbitraria
+    (Merrill y Sabharwal, 2023), y la irreducibilidad como teorema (Turing, 1936; Culik y
+    Yu, 1988).
+11. **Problemas abiertos** (§5), declarados: lo que falta de la etapa 4 (pasos constantes,
     dinámica lenta global a $m\ge3$, la instancia softmax), la métrica de bisimulación a
     temperatura positiva, la alcanzabilidad más allá de la interpolación, la aperiodicidad
     de la regla 30, si el marco mismo cae bajo algún límite tipo Gödel, la disonancia entre
@@ -182,7 +191,8 @@ definiciones operativas, en el ensamblaje y en el mapa epistémico.
 
 *Nota de numeración.* Este manuscrito conserva la numeración del corpus de trabajo: la
 antigua Proposición 1 es ahora la Observación 1; las Proposiciones 2–4 y las Definiciones
-1–5 mantienen su número.
+1–5 mantienen su número. El orden de los ítems arriba es por peso, no por orden de
+aparición: el ítem 1 corresponde a §4.5, después de §2–§4 en el cuerpo.
 
 ### 1.2 Trabajo relacionado
 
@@ -206,20 +216,25 @@ hamiltoniana de Balduzzi et al. (2018); la cota espectral de la parte simétrica
 Bendixson (1902); y los ciclos y el caos de aprendizaje acoplado, Sato y Crutchfield
 (2003). Lo que este trabajo agrega es el ensamblaje: las dos libertades como definiciones
 operativas sobre ese material, el teorema local de la etapa 4 con su contabilidad de
-hipótesis, y la clasificación de §5 con su contabilidad epistémica.
+hipótesis, y la clasificación del Apéndice H con su contabilidad epistémica.
 
 ### 1.3 Mapa de lectura
 
-§2 fija las definiciones: el campo, la conducta como atención y el juego acoplado de dos
-jugadores. §3 define y mide la libertad-de-meta. §4 define la libertad-de-continuación,
-resuelve el caso lineal y, en §4.5, da el teorema local del juego lento de las reglas (la
-etapa 4). §5 da la clasificación teoría-independiente. §6 la instancia en
-autómatas celulares y prueba el puente a temperatura cero. §7 delimita alcance y deja la
-lista de problemas abiertos. Los apéndices recogen los símbolos (A), el detalle
-$\Lambda$–$\rho$ (B), las tres lecturas de la misma computación (C), el bivector que une
-la valencia con el juego de reglas y con el límite de autómata celular (D), una capa
-propuesta —no demostrada— de acoplamiento de Clifford entre las dos conductas (E), y las
-demostraciones de §2–§6 (F): el cuerpo afirma, F prueba.
+El cuerpo lleva sólo lo que el resultado central (Teorema 1, §4.5, ítem 1 de §1.1) necesita
+para existir; todo lo demás —clasificación, instancia en autómatas celulares, capas
+propuestas y no demostradas— vive en los apéndices, íntegro, no resumido. §2 fija las
+definiciones: el campo, la conducta como atención y el juego acoplado de dos jugadores. §3
+define y mide la libertad-de-meta. §4 define la libertad-de-continuación, resuelve el caso
+lineal y, en §4.5, da el teorema local del juego lento de las reglas (la etapa 4) junto con
+su protocolo de medición (§4.5.7: la Reina Roja de reglas tampoco se siente, se mide). §5
+delimita alcance y deja la lista de problemas abiertos. Los apéndices recogen los símbolos
+(A), el detalle $\Lambda$–$\rho$ (B), las tres lecturas de la misma computación (C), el
+bivector que une la valencia con el juego de reglas y con el límite de autómata celular
+(D), una capa propuesta —no demostrada— de acoplamiento de Clifford entre las dos conductas
+(E), la nota de empowerment del §2.3 original (G), la clasificación teoría-independiente de
+sistemas guiados por reglas (H), el ejemplo trabajado de autómatas celulares y atención a
+temperatura cero, con el puente exacto a temperatura cero y la escalera de memoria (I), y
+las demostraciones del cuerpo (F): el cuerpo afirma, F prueba.
 
 ## 2. Preliminares: el campo, la conducta y el juego acoplado
 
@@ -235,7 +250,7 @@ siguientes le dan forma y muestran que ese eslogan, formalizado, es la conducta.
 lectura, $S$ es el lado **informacional** —la regla, *qué* computa el agente— y $C$ el
 **sustrato físico** que la ejecuta; en un modelo de lenguaje, $S$ es el **modelo** (los
 pesos) y $C$ el **harness** (el entorno de ejecución y su memoria), lo que conecta con la
-escalera de memoria de §6.
+escalera de memoria del Apéndice I.
 
 > **Definición 1 (campo y conducta).** Un **campo** es una tupla
 > $(p, \{e_i\}_{i=1}^{R}, W_q, W_k, W_v, T)$, donde $p \in \mathbb{R}^{d_p}$ es el estado de
@@ -295,7 +310,7 @@ no cantidades medidas: $\lambda'$ es la rigidez de la **identidad** de la person
 la de la **norma** del entorno; fijan las escalas de tiempo del juego. La prima distingue
 estos parámetros del autovalor $\lambda$ de §4.
 
-> **Nota.** Los parámetros $\lambda', \mu'$ gobiernan la **auto-destilación** (identidad/norma a escala lenta de aprendizaje); el acoplamiento $\gamma = u'(v)$ de §3 gobierna la **respuesta del entorno al esfuerzo** (escala rápida de persecución). Son capas de modelado distintas: la primera fija cómo cada jugador *defiende* su dirección contra el arrastre del otro; la segunda mide cómo el entorno *reacciona* cuando uno empuja. Su relación no se deriva aquí —queda declarada como arquitectura de dos escalas—; ver §4.5.7 y §7.
+> **Nota.** Los parámetros $\lambda', \mu'$ gobiernan la **auto-destilación** (identidad/norma a escala lenta de aprendizaje); el acoplamiento $\gamma = u'(v)$ de §3 gobierna la **respuesta del entorno al esfuerzo** (escala rápida de persecución). Son capas de modelado distintas: la primera fija cómo cada jugador *defiende* su dirección contra el arrastre del otro; la segunda mide cómo el entorno *reacciona* cuando uno empuja. Su relación no se deriva aquí —queda declarada como arquitectura de dos escalas—; ver §4.5.7 y §5.
 
 Linealizando este mapa alrededor de un
 punto fijo, la continuación de cada jugador queda gobernada por el radio espectral del
@@ -303,48 +318,6 @@ Jacobiano (Proposición 4); el caso lineal bilateral se resuelve por completo en
 Proposición 3. En todo esto las reglas $W$ están fijas; el juego lento en que cada jugador
 reescribe la suya se trata en §4.5. El Apéndice E propone, como capa adicional y no
 demostrada, leer la interacción entre $b^P$ y $b^E$ como un producto de Clifford.
-
-### 2.3 Una lectura, no una derivación: la vida como secuencia
-
-La iteración $p_{t+1} = p_t + \eta\,b_t$ admite leerse como una secuencia autoregresiva:
-una vida que va de un token de inicio $\langle s\rangle$ (nacimiento) a uno de fin
-$\langle/s\rangle$ (muerte), formalizable como estado absorbente. En esa lectura, ninguno
-de los dos jugadores juega para *ganar* —alcanzar $\langle/s\rangle$— sino para **seguir
-jugando**: es la distinción entre juego finito e infinito de Carse (1986). Nada de §3–§6
-depende de esta lectura; sí da nombre a los dos desenlaces extremos de §4 y §5 (las dos
-muertes: disolución y explosión), y por eso se fija aquí.
-
-Dos precisiones a esta misma lectura, igual de no vinculantes para §3–§6, usando la
-entropía $H(w)=-\sum_i w_i\ln w_i$ de la conducta ya definida en el Apéndice C.
-**$\langle s\rangle$** es el extremo de **máxima incertidumbre**: nada aún se decidió
-sobre qué será la trayectoria, y la distribución de pesos más honesta sobre ese "todavía
-no sé" es la de máxima entropía compatible con las restricciones del campo —$H(w)$ en su
-techo—. **$\langle/s\rangle$** es el extremo opuesto, de **máxima certeza**: un estado
-absorbente (vacío, Definición 6, o explosión) ya no tiene nada por decidir, $H(w)\to0$. La
-vida, en esta lectura, es el tránsito de la incertidumbre máxima a la certeza máxima; lo
-que ocurre en el medio es precisamente la banda donde $H(w)$ ni es $0$ ni su techo —la
-misma banda central de §4.4 y §5.1—.
-
-> **Nota (seguir jugando es maximizar opcionalidad, no sólo sobrevivir).** "Seguir
-> jugando" (Carse, 1986) nombra el desenlace —no disolverse ni explotar—, pero no dice
-> **para qué**. Una lectura más afilada: el objetivo no es sólo *continuar*, es
-> **maximizar la opcionalidad** —cuántos futuros distintos siguen alcanzables—, lo que la
-> teoría de control formaliza como **empoderamiento** (*empowerment*): la capacidad del
-> canal entre las acciones propias y el estado futuro,
-> $$\mathfrak{E} := \max_{p(\text{acción})} I(\text{acción}_{1:k}\,;\,\text{estado}_{t+k}),$$
-> información mutua máxima sobre las políticas posibles (Klyubin, Polani y Nehaniv, 2005).
-> Es coherente con —y más afilado que— "seguir jugando": un estado absorbente
-> ($\langle/s\rangle$) tiene opcionalidad nula ($\mathfrak{E}=0$, nada de lo que se haga
-> cambia el futuro), mientras que sostenerse en la banda central (§4.4) mantiene
-> $\mathfrak{E}>0$. La opcionalidad máxima posible está acotada por el tamaño del
-> **alfabeto combinatorio** de estados alcanzables, $\mathfrak{E}\le \ln|\mathcal{A}|$ (cota
-> estándar de capacidad de canal, Shannon, 1948): más combinaciones distintas del
-> diccionario de tokens (complejidad combinatoria, `NUCLEO.md` §10) es, literalmente, más
-> techo para la opcionalidad. Es una **propuesta de lectura**, no un resultado: no se
-> prueba aquí que $\mathfrak{E}$ gobierne ninguna de las dinámicas de §3–§6, ni que
-> coincida con $1-\gamma$ o con $|\lambda|$ —comparte sólo la intuición de "cuánto margen
-> de maniobra queda"—. Un vínculo cuantitativo entre $\mathfrak{E}$ y $H(w)$, condicionado
-> a una lectura adicional de $w$, se desarrolla en el Apéndice D.3 (Observación 8).
 
 ## 3. La libertad-de-meta
 
@@ -365,7 +338,7 @@ La hipótesis $C^1$ es de **régimen**, no universal. Donde el entorno cambia de
 golpe, $u(v)$ es discontinua; donde hay histéresis, multivaluada; y sólo se la supone
 estacionaria durante el sondeo (Proposición 2). En esos puntos $\gamma$ no está definido y
 la medida vale sólo localmente, entre discontinuidades. Esto es coherente con el carácter
-local y relativo de toda la medida (§7).
+local y relativo de toda la medida (§5).
 
 La **alcanzabilidad** exige que exista un esfuerzo con $v > u(v)$: la curva de reacción
 debe cruzar por debajo de la diagonal de $45°$. La pregunta operativa es otra: qué pasa
@@ -547,7 +520,7 @@ en $\gamma=0$. "Más ayuda" no es "más libre".
    un punto fijo hiperbólico ($\rho \neq 1$). Detalle en el Apéndice B.
 3. **Ni $\Lambda$ ni $\rho$ particionan los destinos.** $\Lambda > 0$ no separa caos
    acotado de escape (los separa la acotación de la trayectoria), y un ciclo atractor tiene
-   $\Lambda < 0$. Por eso la clasificación de §5 se define por destinos cualitativos y usa
+   $\Lambda < 0$. Por eso la clasificación del Apéndice H se define por destinos cualitativos y usa
    $\Lambda$ sólo como brújula.
 
 ### 4.4 Las dos libertades no son simétricas
@@ -577,7 +550,7 @@ esa EDO (Teorema 1, demostrado), la separación cooperativo/adversarial que conv
 caso lineal-cuadrático resuelto por completo, con los regímenes convergente, cíclico y de
 escape exhibidos en forma cerrada (Proposición 8, exacta). El resultado es **local** y
 **condicional**: cada hipótesis se declara con nombre, y lo que no cierra queda listado en
-§4.5.7 y §7.
+§4.5.7 y §5.
 
 *Numeración*: los resultados nuevos continúan cada contador del corpus; por eso la
 Proposición 5 y el Lema 1, anteriores en el corpus, aparecen después en el texto.
@@ -684,7 +657,7 @@ Dos honestidades sobre el Hecho 5, antes de usarlo. Primera: el sistema de la De
 tiene pasos **constantes** $(\eta, \eta_s)$ y es determinista; el Hecho 5 cubre la
 idealización con pasos decrecientes y ruido de martingala. Con pasos constantes se espera
 *tracking* con error $O(\eta + \eta_s/\eta)$ —perturbación singular / convergencia débil—,
-que **no probamos aquí**: la brecha queda declarada (§7). Segunda: (H4) —iterados
+que **no probamos aquí**: la brecha queda declarada (§5). Segunda: (H4) —iterados
 acotados— es una hipótesis, no un hecho verificado para el mapa de atención (las conductas
 $b$ son acotadas por ser promedios convexos de valores, pero la acumulación residual puede
 derivar); también declarada.
@@ -726,7 +699,7 @@ del juego de gradientes es Mazumdar, Ratliff y Sastry (2020).
 
 Precisión (la Observación 2 y la Proposición 6(iii) no son el mismo fenómeno). La primera
 es **epistémica** —identificabilidad: a $v$ constante los datos no llevan la derivada; se
-remedia sondeando (Observación 7, Proposición 17, Apéndice D)—; la segunda es
+remedia sondeando (Observación 7, Proposición 17, más abajo en §4.5.7)—; la segunda es
 **algorítmica** —el gradiente miope omite un término que puede conocerse perfectamente; se
 remedia sólo cambiando el algoritmo, no con más datos—. Testigo de que son independientes:
 en el caso LQ (Proposición 8) todo se conoce en forma cerrada —brecha de identificación
@@ -921,11 +894,53 @@ las reglas son ejes genuinamente distintos.
 > óptima.
 > *(Demostración: Apéndice F.12.)*
 
-#### 4.5.7 Qué prueba esta sección, y qué no
+#### 4.5.7 La Reina Roja tampoco se siente: se mide
+
+> **Observación 7 (no-identificabilidad de $A$ a reglas quietas).** Fijado $\theta_0$ y
+> bajo (H1) con $F$ contracción uniforme en $x$ (forma suficiente y verificable de (H1);
+> cierta en el caso LQ), para cualquier $K\in\mathbb{R}^{n\times m}$ defínase
+> $\tilde F(x;\theta):=F(x;\theta)+K(\theta-\theta_0)$. Entonces $\tilde F(x;\theta_0)
+> =F(x;\theta_0)$ —capa rápida, punto fijo y toda observación en $\theta=\theta_0$,
+> idénticos— pero $D_\theta\tilde x^*(\theta_0)=(I-D_xF)^{-1}(D_\theta F+K)$ recorre
+> **todo** $\mathbb{R}^{n\times m}$ cuando $K$ lo hace. Por la Proposición 12(i): **$A$ —y
+> por tanto $B_A$ y el régimen Reina Roja— es no identificable a partir de observación con
+> las reglas quietas**. Un juego de reglas observado en reposo no distingue un Nash
+> cooperativo de una espiral Reina Roja aún no alcanzada. Es el análogo exacto de la
+> Observación 2 (F.2) un piso más arriba —allí $\tilde u(v):=u(v_0)+g(v-v_0)$ deja $u(v_0)$
+> intacto y hace $\gamma=u'(v_0)$ arbitrario; aquí el mismo argumento, con
+> $(v,u,\gamma)$ reemplazados por $(\theta,x^*,D_\theta x^*)$.
+> *(Demostración: Apéndice F.13.)*
+
+> **Proposición 17 (test de dos niveles para la sensibilidad de reglas).** Bajo (H1) y
+> Lema 2: sondear $\theta'=\theta_0+\Delta e_l$ eje por eje, dejar reequilibrar la capa
+> rápida ((H1) lo garantiza), medir $x^*(\theta')-x^*(\theta_0)$. Por el TVM
+> coordenada a coordenada ($x^*\in C^1$, Lema 2(i)), el cociente incremental de la
+> componente $i$ converge, con $\Delta\to0$, a $\partial x^*_i/\partial\theta_l$; ensamblando
+> las $m$ columnas se obtiene $\widehat{D_\theta x^*}$. Con $\widehat\Sigma:=
+> G\cdot\widehat{D_\theta x^*}$ (cada jugador computa su propio bloque de $G=
+> \nabla^2_{\theta x}\mathcal{F}_X$ desde su propio objetivo) y $\widehat A:=
+> \tfrac12(\widehat\Sigma-\widehat\Sigma^\top)$, $\widehat A$ estima $A$ exactamente en la
+> medida en que $\widehat\Sigma$ estima $\Sigma$ —$H$ no interviene, Proposición 12(i)—; de
+> ahí $\widehat B_A:=\iota^{-1}(\widehat A)$ (Corolario 2). $H$, a diferencia de $\Sigma$, no
+> exige sondeo: cada jugador ya diferencia dos veces su propio objetivo conocido, luego
+> $\widehat H:=\mathrm{blockdiag}(\nabla^2_{\theta_X\theta_X}\mathcal{F}_X)$ es exacto (no
+> estimado), y $\widehat S:=\widehat H+\tfrac12(\widehat\Sigma+\widehat\Sigma^\top)$; a $m=2$
+> la terna $(\mathrm{tr}\,\widehat S,\det\widehat S,\|\widehat B_A\|)$ alimenta el árbol de
+> decisión del Corolario 4. **El destino del juego de reglas es un protocolo de medición
+> ejecutable**, no una introspección.
+> *(Demostración: Apéndice F.14.)*
+>
+> Costos honestos, ya declarados en otra parte del marco y que aquí no cambian: el sondeo
+> exige esperar la escala rápida (control dual, §3.2); los bloques cruzados $J_{XY}$
+> exigen sondeo de ambos jugadores (excitación persistente en $\Theta$); con ruido de
+> martingala, la falta de sesgo es exacta sólo en el caso lineal, igual que la salvedad de
+> la Proposición 2.
+
+#### 4.5.8 Qué prueba esta sección, y qué no
 
 - **Demostrado, autocontenido**: Lema 2, Proposición 6, Teorema 1(i)(iii), Proposición 7,
-  Proposición 8, Corolario 5. **Demostrado con un paso importado**: Teorema 1(ii)
-  (inestabilidad por linealización: Khalil, 2002).
+  Proposición 8, Corolario 5, Observación 7, Proposición 17. **Demostrado con un paso
+  importado**: Teorema 1(ii) (inestabilidad por linealización: Khalil, 2002).
 - **Importado, no probado aquí**: Hecho 5 (Borkar, 1997, 2008). Todo lo demostrado es
   condicional a su aplicabilidad.
 - **Hipótesis no verificadas para la instancia softmax**: (H1) global, (H2) global y (H4).
@@ -938,282 +953,7 @@ las reglas son ejes genuinamente distintos.
 - **La instancia de atención de la Proposición 8** —calcular $J$ en un estacionario del
   juego softmax real—: abierta.
 
-## 5. La clasificación teoría-independiente
-
-Esta sección no usa nada de §2–§4. Clasifica los sistemas guiados por reglas —autómatas,
-mapas acoplados, dinámicas de aprendizaje— y registra, celda por celda, el estado del
-conocimiento. La teoría de las dos libertades entra recién al final, como una lectura
-sobre este mapa.
-
-El objeto mínimo es un estado $x$ y una regla $\varphi$ con $x_{t+1} = \varphi(x_t)$.
-
-### 5.1 El eje de destinos
-
-> **Definición 6 (destinos cualitativos).** Sea $\varphi: X \to X$ un mapa sobre un espacio
-> métrico y $O(x)$ la órbita de $x$. Se distinguen seis **destinos**:
-> **vacío** (la órbita converge a un estado degenerado designado: el tablero homogéneo, el
-> origen), **atractor-fijo** (converge a un punto fijo no degenerado), **ciclo** (cae en
-> una órbita periódica, o es atraída por una), **complejidad-marginal** (acotada,
-> no eventualmente periódica, con estructuras localizadas persistentes que interactúan),
-> **caos-acotado** (acotada, con sensibilidad exponencial a condiciones iniciales,
-> $\Lambda > 0$) y **escape** (la órbita no está acotada: sale de todo conjunto acotado).
-
-Una honestidad de entrada: la complejidad-marginal es la clase peor definida del eje, y se
-usa como etiqueta descriptiva, no como invariante calculable. No es un defecto reparable
-con más cuidado: la pertenencia a las clases de comportamiento de un autómata celular es
-indecidible (Culik y Yu, 1988), de modo que ninguna definición efectiva podría partir el
-eje con exactitud. El estatus de cada celda se marca precisamente por eso.
-
-Dos destinos son, además, imposibles por construcción según el bloque: el escape lo es en
-todo sistema de estados finitos (Lema 1, más abajo); el caos-acotado lo es para el juego
-lento de reglas escalar, $\theta\in\mathbb{R}^2$ (Proposición 15, Apéndice D) —dos
-imposibilidades estructurales, una por cada extremo del eje, cerrando cada una un bloque
-distinto de la tabla de §5.3.
-
-Las dos columnas extremas son muerte —disolución y explosión, los $\langle/s\rangle$ de
-§2.3—; la vida es la banda central.
-
-**$\Lambda$ y $|\lambda|$ ordenan el eje pero no lo particionan.** Cuatro hechos
-elementales: el vacío ($\Lambda \to -\infty$) es un subcaso de contracción y lo separa el
-atractor, no $\Lambda$; un ciclo atractor de un mapa tiene $\Lambda < 0$, no $\Lambda = 0$
-(sólo la rotación neutra da $\Lambda = 0$); ciclo neutro y complejidad-marginal comparten
-$\Lambda \approx 0$; caos-acotado y escape tienen ambos $\Lambda > 0$ y los separa la
-acotación. El discriminador real es el destino cualitativo; $\Lambda$ es la brújula, no la
-frontera (Apéndice B).
-
-> **Lema 1 (acotado implica eventualmente periódico).** Si el espacio de estados $X$ es
-> finito y $\varphi$ es determinista, toda órbita es eventualmente periódica. En particular,
-> el destino escape es imposible.
-> *(Demostración: Apéndice F.13.)*
-
-### 5.2 El eje de reglas
-
-Tres preguntas binarias sobre la regla: ¿**discreta** (autómata) o **continua** (mapa
-suave, pesos)? ¿**estática** o **adaptativa** (cambia en el tiempo)? ¿**homogénea** (una
-regla compartida) o **heterogénea** (dos reglas distintas sobre un sustrato compartido)?
-Las filas se agrupan en dos bloques: discreto (F1–F4) y continuo (F5–F8).
-
-### 5.3 Las tablas
-
-Marcas epistémicas: **⊢** demostrado (con referencia) · **~** conjetura · **≈** heurística
-o evidencia empírica · **∅** vacío (no explorado) · **—** imposible por construcción. Cada
-celda afirma: *existe un ejemplar de esta combinación, con este estatus*. Si una celda
-lleva dos marcas, son dos afirmaciones distintas (detalladas en las notas).
-
-**Bloque A — reglas discretas.** Por el Lema 1, en alfabeto y tablero acotados la columna
-escape es imposible; se deja en `—` para hacer la imposibilidad explícita. Por eso la
-regla 30 es caos-acotado, nunca escape.
-
-| fila | vacío | atractor-fijo | ciclo | c-marginal | caos-acotado | escape |
-|---|---|---|---|---|---|---|
-| **F1** 1 AC fijo | ⊢ | ⊢ | ⊢ | ⊢ ~ | ≈ ~ | — |
-| **F2** 2 AC distintos | ∅ | ∅ | ≈ | ∅ | ≈ | — |
-| **F3** barrido de parámetro | ≈ | ≈ | ≈ | ≈ ~ | ≈ | — |
-| **F4** adaptativa·heterogénea | ∅ | ∅ | ≈ | ≈ | ∅ | — |
-
-Notas del bloque A. **F1** (Conway/Wolfram): vacío = regla 128 se apaga; atractor-fijo =
-*still life*; ciclo = *blinker*; c-marginal = regla 110 y *Life* —la universalidad de la
-regla 110 es teorema (⊢, Cook, 2004), la lectura "marginal ↔ cómputo" es conjetura (~,
-Langton, 1990; objetada)—; caos-acotado = regla 30, donde $\Lambda > 0$ es medición
-empírica (≈) y la aperiodicidad es problema abierto (~, Wolfram, 2002). **F2** (dos reglas
-fijas distintas): los AC no uniformes dan ejemplares empíricos —ciclos largos en híbridos
-aditivos 90/150 (≈), dinámica desordenada en mezclas (≈)—; lo inexplorado (∅) es la
-interfaz espacial de dos reglas; la versión escalar de la interacción está probada
-(Corolario 1, ⊢). **F3** (barrido de una regla compartida): el barrido de
-Wolfram/Langton; sus fases son empíricas (≈) y el borde suma la conjetura "borde ↔
-cómputo" (~, objetada por Mitchell, Hraber y Crutchfield, 1993). **F4** (reglas discretas
-que co-adaptan): existe por vía evolutiva —AC evolucionados por algoritmo genético
-(Mitchell, Hraber y Crutchfield, 1993) y la programación celular de Sipper (1997), con
-sincronización (→ ciclo, ≈) y cómputo por partículas (→ c-marginal, ≈)—; sólo la vía por
-gradiente está mal formada (no hay gradiente sobre reglas discretas); el resto queda ∅,
-no —.
-
-**Bloque B — reglas continuas.** El estado no está acotado: el escape aplica.
-
-| fila | vacío | atractor-fijo | ciclo | c-marginal | caos-acotado | escape |
-|---|---|---|---|---|---|---|
-| **F5** 1 mapa fijo | ⊢ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
-| **F6** 2 mapas fijos | ~ | ⊢ | ~ | ∅ | ~ | ⊢ |
-| **F7** barrido / aprendizaje | ~ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
-| **F8** co-aprendizaje | ∅ | ⊢ | ⊢ | ∅ | ~ | ⊢ |
-
-Notas del bloque B. **F5**: punto fijo, ciclo atractor (logístico $r=3.2$) y escape son
-estándar (⊢); el caos acotado en mapas suaves es teorema —parámetros de medida positiva
-con $\Lambda>0$ en la familia logística (⊢, Jakobson, 1981) y atractor extraño de Hénon en
-dimensión 2 (⊢, Benedicks y Carleson, 1991)—; en c-marginal hay dos afirmaciones: el
-inicio del caos en el punto de acumulación del doblaje de período está probado (⊢,
-Feigenbaum, 1978; prueba de Lanford, 1982) y leerlo como "complejidad tipo Clase 4" es
-heurística (≈). **F6**: el punto fijo acoplado y el escape del caso lineal son la
-Proposición 3 (⊢, ahora para pendientes reales arbitrarias); ciclo y caos acoplados quedan
-~. **F7**: el barrido continuo de un parámetro es el ejemplar canónico y ahí casi todo es
-teorema (Feigenbaum, Lanford, Jakobson); la lectura de aprendizaje aporta convergencia
-convexa y divergencia con paso grande (⊢); los ciclos y el caos *de aprendizaje* siguen
-siendo ~. **F8** (dos reglas continuas que co-adaptan — la frontera): la Proposición 8
-(§4.5) resuelve el caso lineal-cuadrático y puebla tres celdas con teorema: atractor-fijo
-(⊢, régimen $c_0 - a_0 < 2$), ciclo (⊢, órbitas cerradas exactas en $c_0 - a_0 = 2$; ciclo
-**neutro**, no atractor) y escape (⊢, $c_0 - a_0 > 2$). El caos de dinámicas de
-aprendizaje acopladas tiene respaldo en **replicadores acoplados** (Sato y Crutchfield, 2003), que exhiben caos en el análogo de aprendizaje evolutivo; **no prueba** caos para gradientes de atención, pero sugiere la misma patología (rotación adversarial $A \neq 0$ en $J$). Precisión de alcance: para reglas **escalares** ($m_P=m_E=1$, el caso que resuelve la
-Proposición 8) el caos acotado está **excluido**, no sólo abierto —Poincaré–Bendixson, Proposición 15 (Apéndice D)—; la marca `~` de esta celda vive enteramente en $m\ge3$.
-
-### 5.4 El eje de interacción y la lectura del proyecto
-
-Las columnas miden el destino de la trayectoria. La **interacción** entre dos subsistemas
-tiene otro eje: el acoplamiento $\gamma = u'(v)$, que sólo vive en las filas heterogéneas
-(F2, F4, F6, F8). En el caso bilateral afín, el Corolario 1 lo resuelve por completo,
-signo incluido.
-
-Qué revela el mapa. Lo demostrable se concentra en F1 (regla única fija) y F5/F7 (mapas
-suaves): territorio de Wolfram y de la teoría clásica de sistemas dinámicos. Las
-conjeturas se apilan en el borde (c-marginal) y en las filas adaptativas. Los vacíos
-dominan las filas heterogéneas: la interfaz espacial de dos reglas (F2) sigue por
-cartografiar, y en el co-aprendizaje (F8/F4) el caso lineal-cuadrático de §4.5 abre tres
-celdas con teorema; su banda central y su caos siguen abiertos. En una frase: sabemos casi
-todo de una regla fija; de varias reglas que cambian, ahora lo local y lo LQ.
-
-La lectura del proyecto, separada del mapa: la libertad-de-continuación es el eje de
-columnas (máxima en la banda central, muerte en los extremos, §4.4); la libertad-de-meta
-es el eje de interacción (Corolario 1); la fila F8 —y su sombra discreta F4— es la
-"etapa 4" del marco: su teoría local está en §4.5 (Teorema 1, Proposición 8) y lo que
-falta, en §7.
-
-## 6. Ejemplo trabajado: autómatas celulares y atención a temperatura cero
-
-Todo lo anterior tiene un modelo donde se lo ve correr. En un autómata celular (AC) el
-**tablero** es el entorno $E$; un **patrón** —un subconjunto de celdas— es la persona $P$;
-la **regla** de cada jugador es su subjetividad $S = V \cdot N$ (la tabla de la regla es
-$V$ indexada por las condiciones-vecindario) y su **forma** es $C$. El acoplamiento
-$\gamma$ no es la regla: es la sensibilidad de la respuesta del entorno que la regla
-induce, presente ya con una sola regla compartida.
-
-### 6.1 El puente exacto
-
-> **Proposición 5 (el AC clásico es atención a temperatura cero).** Sea
-> $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito $A \subset
-> \mathbb{R}$ (p. ej. $A = \{0,1\}$), $m := |A|^{2r+1}$ vecindarios posibles, y sea
-> $F_{CA}$ el mapa global inducido. Codifíquese cada vecindario $i$ como
-> clave one-hot $C_i = \delta_i \in \mathbb{R}^m$, con valor $V_i := \varphi(i)$; para una
-> celda cuyo vecindario actual es $i^\star$, la consulta es $N = \delta_{i^\star}$. Sea
-> $G_{att}(T)$ el mapa que actualiza cada celda por
-> $b(T) = \sum_i \operatorname{softmax}(\langle N, C\rangle/T)_i\,V_i$, con **reemplazo**
-> del estado (sin conexión residual). Entonces, con $\phi$ (recta, distinta de la regla
-> $\varphi$) la codificación configuración → embeddings que alimenta las consultas y
-> claves,
-> $$F_{CA} \;=\; \lim_{T \to 0^+} G_{att}(T) \circ \phi:$$
-> una **semi-conjugación en el límite** entre los dos sistemas —no la igualdad puntual
-> $F_{CA} = G_{att}(T_0)\circ\phi$ para algún $T_0$ fijo, que es falsa para todo
-> $T_0>0$ (el softmax nunca es exactamente un $\arg\max$ a temperatura positiva), sino el
-> límite de las semi-conjugaciones aproximadas cuando $T\to0^+$—; una bisimulación
-> funcional en el sentido coalgebraico (Rutten, 2000; la noción viene de Park, 1981, y
-> Milner, 1989), tomada también en ese límite.
-> *(Demostración: Apéndice F.14.)*
-
-**Estatus, sin inflar.** La Proposición 5 es una construcción: atención dura con claves
-ortonormales más una tabla de valores **es** una búsqueda en diccionario. No es un teorema
-profundo. Lo sustantivo es el encuadre: $(V\cdot N)/C$ es una regla de AC *blanda*, y
-Conway–Wolfram es el rincón de temperatura cero de la misma computación —la conducta
-máximamente enfocada, $H(w) \to 0$ (Apéndice C)—. Dos salvedades hacen falta para la
-identidad: (i) el AC **reemplaza** el estado ($p_{t+1} = b$); la conexión residual es la
-versión suave; (ii) la identidad exige que las claves cumplan una condición de
-autodominancia de Gram (Apéndice D, Proposición 14) —cualquier familia de vectores
-unitarios **distintos** la cumple, no hace falta ortogonalidad; sin ella (claves no
-unitarias mal escaladas, por ejemplo) el $\arg\max$ puede no recuperar la regla, aun con
-claves linealmente independientes. A $T > 0$ la igualdad se
-rompe y el objeto correcto es una **métrica de bisimulación** (Larsen y Skou, 1991; Ferns,
-Panangaden y Precup, 2004): la distancia principista entre la conducta blanda y su sombra
-dura, como función de $T$. La Proposición 14 (Apéndice D) da el generador explícito de esa
-distancia —una cota exponencial en $T$ con tasa fijada por el bivector mínimo de
-conflicto— y un umbral $T^\star$ por debajo del cual una lectura de redondeo la colapsa a
-$0$ exactamente; la métrica de bisimulación plena (sin redondeo, tipo Kantorovich) para
-este mapa concreto queda abierta (§7).
-
-El Apéndice D generaliza la valencia a un multivector de Clifford y muestra (Proposición 9)
-que su grado 2 —el "conflicto" entre necesidad y condición— se anula exactamente en el
-acierto de este límite, cuantizado a norma 1 en cualquier error: generalizar no mueve el
-puente duro; lo que se agrega es la contribución de errores en el régimen blando, donde la
-métrica de bisimulación de este párrafo queda abierta (cuantificada en Proposición 14).
-
-Persona y tablero pueden portar reglas distintas —una atención cada uno—; el AC clásico de
-regla única es el caso en que coinciden.
-
-### 6.2 La escalera de memoria
-
-El puente vale nivel por nivel de memoria, y en cada nivel los dos lados caen en la misma
-clase computacional.
-
-| memoria | *transformer* | autómata celular | clase común |
-|---|---|---|---|
-| acotada (contexto finito) | autómata finito | tablero acotado | estados finitos ⇒ eventualmente periódico (Lema 1) |
-| no acotada (contexto = cinta) | Turing-completo | tablero no acotado | universal |
-
-> **Hecho 1 (Pérez, Barceló y Marinković, 2021; versión previa 2019).** El *transformer* con memoria
-> externa no acotada es Turing-completo. La prueba exige precisión aritmética arbitraria y
-> atención dura.
-
-> **Hecho 2 (Cook, 2004).** La regla 110, en tablero no acotado, es Turing-completa.
-
-La advertencia que la escalera necesita: la Turing-completitud del Hecho 1 es una
-idealización. Un *transformer* fijo de precisión logarítmica cae en TC⁰ —circuitos de
-umbral de profundidad constante (Merrill y Sabharwal, 2023)—: los modelos reales viven
-varios peldaños abajo. En el nivel finito, el Lema 1 pone nombre al "acotado ⇒ sin escape"
-del bloque A: no sólo no escapa; cae en un ciclo.
-
-### 6.3 Las clases de Wolfram: alineación heurística
-
-En el *Game of Life* (Gardner, 1970) cada concepto del marco tiene su patrón: un *glider*
-es locomoción pura; un *still life* es $b \to 0$, punto fijo; un oscilador es una órbita
-periódica; un cañón de *gliders* difiere $\langle/s\rangle$ indefinidamente (crece su
-**soporte**, no su magnitud: no es inestabilidad dinámica); una semilla es
-$\langle s\rangle$ y la extinción es $\langle/s\rangle$.
-
-Wolfram (1984, 2002) clasificó el comportamiento asintótico de los AC en cuatro clases,
-que **se alinean** con los destinos de §5 —Clase 1 → vacío; Clase 2 → atractor-fijo o
-ciclo; Clase 3 → caos-acotado; Clase 4 → complejidad-marginal— (Figura 2). La alineación
-es heurística, no una equivalencia, y tres precisiones la acotan. Primera: el objeto del
-régimen es $\Lambda$, no el radio espectral (el AC es no lineal; Apéndice B); y por el
-Lema 1 la Clase 3 es caos **acotado**, nunca escape. Segunda: $|\lambda| = 1$ es necesaria
-y no suficiente para la Clase 4 —un *blinker* es un modo periódico neutro y es Clase 2—.
-Tercera: la asociación Clase 4 ↔ borde del caos ↔ computación es la conjetura de Langton
-(1990), puesta en cuestión por Mitchell, Hraber y Crutchfield (1993): al evolucionar AC
-para computar, las reglas capaces no se concentraron en el valor crítico predicho. La
-universalidad de la regla 110 (Hecho 2) es un hecho computacional independiente de
-cualquier medida de marginalidad dinámica.
-
-![**Figura 2. Los cuatro regímenes de Wolfram.** Diagramas espacio-tiempo de cuatro autómatas celulares elementales evolucionados desde la **misma** condición inicial aleatoria (el tiempo baja; celda viva = tinta). Ordenados por el signo del exponente de Lyapunov máximo $\Lambda$: orden (Clases 1–2, $\Lambda\le 0$), el **borde** (Clase 4, regla 110, $\Lambda\approx 0$) y caos acotado (Clase 3, regla 30, $\Lambda>0$). El signo de $\Lambda$ en cada clase es lectura empírica de esta simulación (≈), no un teorema —para la regla 30 en particular $\Lambda>0$ es medición, no prueba (§5.3, nota F1)—; las reglas mismas son exactas y deterministas: es una simulación, no un esquema.](../artifacts/fig2_ca_regimes.png){width=100%}
-
-### 6.4 Existencia de regla no es alcanzabilidad
-
-Para cualquier conjunto finito de pares (condición → valor deseado) existe una regla que
-los ajusta: la interpolación de Lagrange da un polinomio por los puntos (forma baricéntrica
-estable: Berrut y Trefethen, 2004), y toda tabla de regla booleana es un polinomio sobre
-$\mathrm{GF}(2)$ (su forma normal algebraica; las reglas aditivas 90 y 150 son exactamente
-las lineales). Pero infinitas reglas pasan por la misma muestra finita y divergen fuera de
-ella: es la subdeterminación de Kripke (1982). Y ajustar la muestra es estrictamente más
-débil que alcanzar un estado-meta **como atractor** y retenerlo: esa alcanzabilidad es una
-afirmación aparte, y queda abierta (§7).
-
-### 6.5 Irreducibilidad: dos anclas distintas
-
-Wolfram llama irreducibilidad computacional al hecho de que, para saber qué hará un
-sistema así, no hay atajo: hay que correrlo. En el nivel universal eso es un teorema, dos
-veces:
-
-> **Hecho 3 (Turing, 1936).** El problema de la parada es indecidible.
-
-> **Hecho 4 (Culik y Yu, 1988).** La pertenencia de un AC a las clases de comportamiento
-> de Wolfram es indecidible.
-
-El eslogan exacto es **"predecir exige correr"** —nunca "verificar exige correr":
-verificar un resultado dado puede ser mucho más barato que recomputarlo—. Y son **dos
-anclas distintas** de la misma moraleja. La de la Observación 2 y la Proposición 2 es
-**identificabilidad**: a esfuerzo constante no se lee la pendiente; se remedia variando
-$v$. La de los Hechos 3–4 es **indecidibilidad**: sin remedio general. Misma conclusión
-—perturbar y mirar—, teoremas independientes. La afirmación central del trabajo —la
-libertad se mide, no se siente— recibe aquí su respaldo más duro. Un piso más arriba, en
-el juego de reglas de §4.5, la misma afirmación se repite palabra por palabra: la Reina
-Roja de reglas tampoco se siente en reposo, sólo se mide sondeando (Observación 7,
-Proposición 17, Apéndice D).
-
-## 7. Alcance, limitaciones y problemas abiertos
+## 5. Alcance, limitaciones y problemas abiertos
 
 **La medida es local y relativa.** $\gamma$ se define respecto de una meta y un campo, en
 un punto de operación; nada obliga a que sea constante, y en las discontinuidades de
@@ -1250,13 +990,13 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    a $m\ge3$ sigue abierto, y ahí el caos de aprendizaje (Sato y Crutchfield, 2003) vuelve
    a ser un candidato genuino, no descartado por (b). El gradiente existe sólo en el
    régimen blando (regla continua): no hay gradiente sobre las 256 reglas discretas, cuya
-   co-adaptación existe por vía evolutiva (F4, §5.3).
-2. **La métrica de bisimulación a $T>0$** para el puente de la Proposición 5: construir
-   $d(F_{CA}, G_{att}(T))$ sobre la **distancia de Kantorovich levantada a la distancia de Hamming entre configuraciones** (Larsen y Skou, 1991; Ferns, Panangaden y Precup, 2004), parametrizada por $T$, y cuantificar cómo crece al descongelar.
+   co-adaptación existe por vía evolutiva (F4, Apéndice H.3).
+2. **La métrica de bisimulación a $T>0$** para el puente de la Proposición 5 (Apéndice I):
+   construir $d(F_{CA}, G_{att}(T))$ sobre la **distancia de Kantorovich levantada a la distancia de Hamming entre configuraciones** (Larsen y Skou, 1991; Ferns, Panangaden y Precup, 2004), parametrizada por $T$, y cuantificar cómo crece al descongelar.
 3. **Alcanzabilidad.** ¿Cuándo la dinámica lleva la forma $C$ a una forma-meta como
-   atractor y la retiene? La interpolación (§6.4) sólo da ajuste sobre la muestra.
+   atractor y la retiene? La interpolación (Apéndice I.4) sólo da ajuste sobre la muestra.
 4. **Aperiodicidad de la regla 30** (abierto en la literatura: Wolfram, 2002) y, en
-   general, el estatus de las celdas ∅ de §5.
+   general, el estatus de las celdas ∅ del Apéndice H.
 5. **El marco como sistema formal.** El peldaño Turing-completo de la escalera de memoria
    sugiere que preguntas sobre el largo plazo del propio marco pueden ser indecidibles
    dentro de él (Gödel, 1931). Es una pregunta, no un paso de carga.
@@ -1314,17 +1054,17 @@ concordancia completa, con los avisos de homónimos, está en el material suplem
 | $C_i$ | condiciones (claves) | *keys* $K$ (Vaswani) |
 | $V_i$ | valores | *values* $V$ (Vaswani) |
 | $\alpha$ | valencia (afinidad $\langle N, C_i\rangle$) | *valence* (Lewin) |
-| $T$ | temperatura del *softmax* ($T=\sqrt d$ en el *transformer*; $T\to 0$: regla dura, §6) | escala $1/\sqrt{d_k}$ (Vaswani); temperatura (física estadística) |
+| $T$ | temperatura del *softmax* ($T=\sqrt d$ en el *transformer*; $T\to 0$: regla dura, Apéndice I) | escala $1/\sqrt{d_k}$ (Vaswani); temperatura (física estadística) |
 | $b$ | conducta = vector de transformación | *output* / conexión residual (Vaswani) |
 | $Z,\ \mathcal{F}$ | partición del *softmax* / energía libre $\mathcal{F}=-\ln Z$ | *partition function* / *free energy* (Jaynes; Friston) · ⚠ $\mathcal{F}\neq F$ (combustible) ni $\Phi$ (potencial) |
 | $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | (Shannon, 1948) · ⚠ entropía ≠ complejidad |
-| $\langle s\rangle,\ \langle/s\rangle$ | nacimiento / muerte (tokens; §2.3) | juego finito / infinito (Carse) |
+| $\langle s\rangle,\ \langle/s\rangle$ | nacimiento / muerte (tokens; Apéndice G) | juego finito / infinito (Carse) |
 | $\lambda',\ \mu'$ | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA (aprendizaje profundo) · ⚠ $\lambda'$ no es un hecho espectral (§4.1): comparte la intuición de rigidez con el $\lambda$ de la Definición 5, ninguna identidad entre ambos se prueba aquí |
 | $s,\ u,\ v$ | brecha / esfuerzo meta / esfuerzo propio (§3) | persecución (Isaacs) |
 | $\gamma = u'(v)$ | acoplamiento (§3) | ⚠ no la $\beta$ de Richardson (fatiga) ni la de Wald (error II); ≈ coeficientes de reacción (Richardson), pendientes oferta/demanda (Kaldor) |
 | $\mathcal{L} = 1-\gamma$ | libertad-de-meta (Definición 4) | — |
 | $\lambda$, $\rho(J)$ | autovalor de $E\,p=\lambda p$ / radio espectral del mapa linealizado (§4) | regímenes por $\lvert\lambda\rvert$; estabilidad lineal |
-| $\Lambda$ | exponente de Lyapunov máximo (régimen no lineal, §5–§6) | (Oseledets, 1968) · ⚠ no confundir con $\rho$; Apéndice B |
+| $\Lambda$ | exponente de Lyapunov máximo (régimen no lineal, Apéndices H–I) | (Oseledets, 1968) · ⚠ no confundir con $\rho$; Apéndice B |
 | $\theta_X$ | regla del jugador $X$ (capa lenta, §4.5): $(W_q^X, W_k^X, W_v^X)$ | parámetros / pesos (aprendizaje); *policy* (multiagente) |
 | $\bar g$, $J = S + A$ | pseudo-gradiente del juego lento / Jacobiano del juego, partes simétrica y antisimétrica (§4.5) | *game gradient / game Jacobian* (Mazumdar et al., 2020); potencial + hamiltoniano (Balduzzi et al., 2018) · ⚠ este $J$ (reglas) no es el $J$ de la Prop. 4 (estados); esta $S$ no es la $S=V\cdot N$ de la Definición 2 (§4.5.5) |
 | $a_0, c_0, D=1-a_0c_0$ | pendientes fijas de la capa rápida y su discriminante (Proposición 8, §4.5.6) | ⚠ $D$ no es la distancia del trasfondo estático (`NUCLEO.md` §9); $a_0, c_0$ no son los coeficientes $a, c$ de ese mismo trasfondo — ambos pares son ajenos al cuerpo de este paper |
@@ -1410,8 +1150,8 @@ $H(w) = -\sum_i w_i \ln w_i$ (Shannon, 1948) mide cuán enfocada ($H$ baja) o di
 alta) es la conducta, y la temperatura la regula: el límite $T \to 0$ de la Proposición 5
 es $H(w) \to 0$, la conducta máximamente enfocada. Minimizar el error es minimizar la
 sorpresa $-\ln p(y)$. Con un aviso que importa: **la entropía no es la complejidad**. La
-entropía máxima es ruido (caos) y la nula es orden congelado; la complejidad-marginal de
-§5 vive en entropía intermedia. Por eso "más entropía" no es "más libre": la
+entropía máxima es ruido (caos) y la nula es orden congelado; la complejidad-marginal del
+Apéndice H vive en entropía intermedia. Por eso "más entropía" no es "más libre": la
 libertad-de-continuación está en el filo, no en el caos.
 
 **Las dos rutas de la inferencia activa son los dos términos de $S/C$.** Minimizar el
@@ -1686,52 +1426,11 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > conjugados $\pm i\mu_k$); $\det(I+\tilde A)=\prod_k(1+i\mu_k)(1-i\mu_k)
 > =\prod_k(1+\mu_k^2)$. **(v)** Sustitución directa en (ii). $\blacksquare$
 
-> **Observación 7 (no-identificabilidad de $A$ a reglas quietas).** Fijado $\theta_0$ y
-> bajo (H1) con $F$ contracción uniforme en $x$ (forma suficiente y verificable de (H1);
-> cierta en el caso LQ), para cualquier $K\in\mathbb{R}^{n\times m}$ defínase
-> $\tilde F(x;\theta):=F(x;\theta)+K(\theta-\theta_0)$. Entonces $\tilde F(x;\theta_0)
-> =F(x;\theta_0)$ —capa rápida, punto fijo y toda observación en $\theta=\theta_0$,
-> idénticos— pero $D_\theta\tilde x^*(\theta_0)=(I-D_xF)^{-1}(D_\theta F+K)$ recorre
-> **todo** $\mathbb{R}^{n\times m}$ cuando $K$ lo hace. Por la Proposición 12(i): **$A$ —y
-> por tanto $B_A$ y el régimen Reina Roja— es no identificable a partir de observación con
-> las reglas quietas**. Un juego de reglas observado en reposo no distingue un Nash
-> cooperativo de una espiral Reina Roja aún no alcanzada. Es el análogo exacto de la
-> Observación 2 (F.2) un piso más arriba —allí $\tilde u(v):=u(v_0)+g(v-v_0)$ deja $u(v_0)$
-> intacto y hace $\gamma=u'(v_0)$ arbitrario; aquí el mismo argumento, con
-> $(v,u,\gamma)$ reemplazados por $(\theta,x^*,D_\theta x^*)$.
->
-> *Demostración.* $\tilde F(x;\theta_0)=F(x;\theta_0)+K\cdot0=F(x;\theta_0)$; derivando,
-> $D_\theta\tilde F(\theta_0)=D_\theta F(\theta_0)+K$, y sustituyendo en la fórmula del
-> Lema 2(i) para $D_\theta x^*$ da $D_\theta\tilde x^*(\theta_0)=(I-D_xF)^{-1}(D_\theta F+K)$;
-> $K$ libre cubre $\mathbb{R}^{n\times m}$ entero. $\blacksquare$
-
-> **Proposición 17 (test de dos niveles para la sensibilidad de reglas).** Bajo (H1) y
-> Lema 2: sondear $\theta'=\theta_0+\Delta e_l$ eje por eje, dejar reequilibrar la capa
-> rápida ((H1) lo garantiza), medir $x^*(\theta')-x^*(\theta_0)$. Por el TVM
-> coordenada a coordenada ($x^*\in C^1$, Lema 2(i)), el cociente incremental de la
-> componente $i$ converge, con $\Delta\to0$, a $\partial x^*_i/\partial\theta_l$; ensamblando
-> las $m$ columnas se obtiene $\widehat{D_\theta x^*}$. Con $\widehat\Sigma:=
-> G\cdot\widehat{D_\theta x^*}$ (cada jugador computa su propio bloque de $G=
-> \nabla^2_{\theta x}\mathcal{F}_X$ desde su propio objetivo) y $\widehat A:=
-> \tfrac12(\widehat\Sigma-\widehat\Sigma^\top)$, $\widehat A$ estima $A$ exactamente en la
-> medida en que $\widehat\Sigma$ estima $\Sigma$ —$H$ no interviene, Proposición 12(i)—; de
-> ahí $\widehat B_A:=\iota^{-1}(\widehat A)$ (Corolario 2). $H$, a diferencia de $\Sigma$, no
-> exige sondeo: cada jugador ya diferencia dos veces su propio objetivo conocido, luego
-> $\widehat H:=\mathrm{blockdiag}(\nabla^2_{\theta_X\theta_X}\mathcal{F}_X)$ es exacto (no
-> estimado), y $\widehat S:=\widehat H+\tfrac12(\widehat\Sigma+\widehat\Sigma^\top)$; a $m=2$
-> la terna $(\mathrm{tr}\,\widehat S,\det\widehat S,\|\widehat B_A\|)$ alimenta el árbol de
-> decisión del Corolario 4. **El destino del juego de reglas es un protocolo de medición
-> ejecutable**, no una introspección.
->
-> *Demostración.* TVM coordenada a coordenada, igual que la Proposición 2 (Apéndice F.3) un
-> piso más abajo, sustituyendo $(v,u)$ por $(\theta_l,x^*)$; la fórmula de $\Sigma$ y la
-> cancelación de $H$ son la Proposición 12(i). $\blacksquare$
->
-> Costos honestos, ya declarados en otra parte del marco y que aquí no cambian: el sondeo
-> exige esperar la escala rápida (control dual, §3.2); los bloques cruzados $J_{XY}$
-> exigen sondeo de ambos jugadores (excitación persistente en $\Theta$); con ruido de
-> martingala, la falta de sesgo es exacta sólo en el caso lineal, igual que la salvedad de
-> la Proposición 2.
+La Observación 7 y la Proposición 17 —no identificabilidad de $A$ a reglas quietas, y el
+protocolo de sondeo de dos niveles que la remedia— se enuncian y prueban en el cuerpo,
+§4.5.7, junto al resto de la maquinaria de la etapa 4 que consumen (Lema 2, Proposición 7,
+Corolario 4); se citan desde aquí porque usan $B_A$ y $\widehat B_A$ en vocabulario de
+bivector.
 
 ### D.3 El grado 2 se anula en el límite de autómata celular
 
@@ -1757,7 +1456,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > agregada del grado 2 es una suma de estos bivectores unitarios pesada por los pesos de
 > los errores, que sí se anula cuando $T\to0$ porque los pesos de los errores lo hacen —no
 > porque el bivector de cada error deje de ser unitario—. Distinguir esto es precisamente
-> donde la Proposición 5 ya deja abierta la métrica de bisimulación (§6.1, §7): cuantificar
+> donde la Proposición 5 ya deja abierta la métrica de bisimulación (Apéndice I.1, §5): cuantificar
 > esa suma pesada de bivectores unitarios es un candidato concreto para esa métrica.
 >
 > *Demostración.* (i) $a\wedge a := \tfrac12(a^2-a^2)=0$ para todo vector $a$ (definición
@@ -1826,7 +1525,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > $T\to0^+$. No son la misma cantidad —$H(w)$ y $\sum_{i\neq i^\star}w_i^2$ son funcionales
 > distintos de $w$— pero ambas colapsan **juntas**, gobernadas por el mismo
 > $1-w_{i^\star}$, a la tasa $e^{-g/T}$ de la Proposición 14. La conducta "máximamente
-> enfocada" ($H(w)\to0$, §2.3) y el
+> enfocada" ($H(w)\to0$, Apéndice G) y el
 > acoplamiento "sin conflicto" (grado 2 agregado $\to0$, D.3) son, en el límite duro, la
 > misma afirmación leída dos veces.
 > *(Demostración: $\{\delta_{i^\star}\wedge\delta_i\}_{i\neq i^\star}$ son elementos
@@ -1836,7 +1535,7 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > i^\star} w_i^2$, usando que el término $i=i^\star$ se anula por la Proposición 9(i).)*
 
 > **Observación 8 (empoderamiento y $H(w)$, bajo una lectura adicional de $w$).** El
-> vínculo cuantitativo que §2.3 deja pendiente exige leer $w$ como una **política de
+> vínculo cuantitativo que el Apéndice G deja pendiente exige leer $w$ como una **política de
 > muestreo** —el jugador samplea $V_i\sim w$ en vez de promediar determinísticamente
 > $b=\sum_iw_iV_i$ (Definición 1)—: es una **lectura adicional propuesta, no una
 > consecuencia de las Definiciones 1–4** (bajo el campo medio determinista de la
@@ -1850,8 +1549,8 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > borre información); y el techo de un paso es
 > $\max_{p(\text{acción})}I=\ln\#\{V_i\text{ distintos}\}\le\ln|\mathcal{A}|$ (capacidad de
 > un canal determinista = log del tamaño de la imagen), lo que hace **exacta**, no sólo
-> citada, la cota $\mathfrak{E}\le\ln|\mathcal{A}|$ de §2.3. El punto que esto agrega:
-> $H(w)\to0$ (conducta enfocada, §2.3) y $\langle/s\rangle$ (estado absorbente) **no son
+> citada, la cota $\mathfrak{E}\le\ln|\mathcal{A}|$ del Apéndice G. El punto que esto agrega:
+> $H(w)\to0$ (conducta enfocada, Apéndice G) y $\langle/s\rangle$ (estado absorbente) **no son
 > la misma certeza** —en ambos $H(w)\to0$, pero el techo $\ln\#\{V_i\}$ es positivo en el
 > primero y nulo en el segundo (en un estado absorbente, por definición, nada de lo que se
 > haga cambia el futuro)—: $\mathfrak{E}$ distingue "certeza sin muerte" de
@@ -1877,7 +1576,7 @@ de esa dirección).
 ## Apéndice E. El acoplamiento de Clifford entre $b^P$ y $b^E$ (propuesta)
 
 Esta sección es distinta en estatus de todo lo anterior: es una **capa nueva y propuesta**,
-no una reinterpretación de algo ya demostrado. Nada en §2–§7 la usa ni la necesita; el
+no una reinterpretación de algo ya demostrado. Nada en §2–§5 ni en los Apéndices A–D, F–I la usa ni la necesita; el
 Teorema 1, las Proposiciones 3–8 y la Proposición 5 quedan exactamente como están. Lo que
 sigue ofrece un vocabulario —un producto de Clifford entre las dos conductas del juego de
 §2.2— para leer su interacción, con las identificaciones candidatas marcadas explícitamente
@@ -1998,16 +1697,18 @@ asintótico), queda por proponerse con precisión y probarse; no se afirma aquí
 
 ### E.4 Instancia en autómatas celulares: regla compartida vs. reglas distintas
 
-En el ejemplo de §6, $b^P$ y $b^E$ son las conductas de cada jugador sobre su vecindario
-acertado —$S=$ regla, $C=$ forma, en el diccionario ya fijado en §6 y `NUCLEO.md` §8—.
+En el ejemplo del Apéndice I, $b^P$ y $b^E$ son las conductas de cada jugador sobre su
+vecindario acertado —$S=$ regla, $C=$ forma, en el diccionario ya fijado en el Apéndice I
+y `NUCLEO.md` §8—.
 
 > **Corolario 3 (el bivector se anula bajo regla y lectura compartidas).** Si ambos
 > jugadores comparten regla y leen el mismo vecindario, de modo que $b^P=b^E$ —el caso
-> Conway estándar de una única regla, fila F1 de §5.3—, entonces $b^P\wedge b^E=0$ por la
+> Conway estándar de una única regla, fila F1 de Apéndice H.3—, entonces $b^P\wedge b^E=0$ por la
 > Proposición 10(iii): el acoplamiento de Clifford es puramente de grado 0, sin componente
 > de desacuerdo ($\theta=0$ en la Proposición 11: todo $\|b^P\|\|b^E\|$ va al coseno,
 > nada al seno). El grado 2 sólo puede activarse cuando los jugadores portan **reglas
-> distintas** que producen conductas no proporcionales —la fila heterogénea F4/F8 de §5.3,
+> distintas** que producen conductas no proporcionales —la fila heterogénea F4/F8 de
+> Apéndice H.3,
 > "el juego de las dos libertades" (`NUCLEO.md` §8)—, y entonces la Proposición 11 dice
 > exactamente cuánto: $\|b^P\wedge b^E\|=\|b^P\|\|b^E\|\sin\theta$, creciendo a costa del
 > grado 0 según se abre el ángulo entre las dos conductas. Es consistente con que la Reina
@@ -2018,7 +1719,7 @@ acertado —$S=$ regla, $C=$ forma, en el diccionario ya fijado en §6 y `NUCLEO
 > $a\wedge a=0$, ya usado en la Proposición 9); también el caso $\theta=0$ de la
 > Proposición 11. $\blacksquare$
 
-**Aviso de vacuidad, y cómo evitarla.** En la codificación literal de §6 ($V_i=\varphi(i)
+**Aviso de vacuidad, y cómo evitarla.** En la codificación literal del Apéndice I ($V_i=\varphi(i)
 \in A\subset\mathbb{R}$, escalar), $b^P,b^E\in\mathbb{R}$ y $\Lambda^2(\mathbb{R})=0$
 idénticamente: el Corolario 3 es cierto pero **no activable** en esa instancia —el grado 2
 es cero también en la fila heterogénea F4/F8, no sólo en F1—, exactamente el mismo
@@ -2032,27 +1733,29 @@ $\langle\kappa\rangle_0=\mathbb{1}\{\varphi_P(i)=\varphi_E(i)\}$,
 $\|\langle\kappa\rangle_2\|=\mathbb{1}\{\varphi_P(i)\neq\varphi_E(i)\}$: promediando sobre
 celdas, la norma media de grado 2 es exactamente el desacuerdo empírico (tipo Hamming) de
 las dos reglas a lo largo de la distribución de vecindarios realizada —el observable
-concreto que el Corolario 3 le faltaba a la fila F2/F4 de §5.3 ("interfaz espacial de dos
+concreto que el Corolario 3 le faltaba a la fila F2/F4 de Apéndice H.3 ("interfaz espacial de dos
 reglas"). No se desarrolla más aquí; es la instancia mínima que hace el Corolario 3
 no vacío.
 
 **Qué es y qué no es esto.** El Corolario 3 y la Proposición 11 son los resultados
 probados de este apéndice más allá del álgebra elemental de la Proposición 10; conectan
-con el eje homogéneo/heterogéneo de §5.2 y con la Reina Roja de reglas del Apéndice D,
+con el eje homogéneo/heterogéneo de Apéndice H.2 y con la Reina Roja de reglas del Apéndice D,
 pero no prueban que $\kappa$ sea la causa de nada, ni que su grado 0 o su grado 2 gobiernen
 ninguna dinámica: son hechos algebraicos exactos sobre un par de conductas ya definidas, no
 un mecanismo nuevo del marco. Convertir
 esta lectura en una dinámica —un flujo que use $\kappa$ para actualizar $p$ o $E$, o una
 prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es trabajo futuro.
 
-## Apéndice F. Demostraciones (§2–§6)
+## Apéndice F. Demostraciones (§2–§4, y Apéndices H–I)
 
-Convención de este paper (`STYLE_GUIDE.md` §IV): el cuerpo —§2 a §7— afirma; este apéndice
-demuestra. Cada entrada abajo corresponde a un resultado del cuerpo, en el orden en que
-aparece; el cuerpo señala hacia acá con "*(Demostración: Apéndice F.n.)*" en el punto
-exacto donde antes iba la prueba. Los Apéndices D y E son posteriores y ya siguen esta
-convención internamente (afirmación y prueba conviven ahí, dentro de su propio apéndice),
-así que sus demostraciones no se repiten aquí.
+Convención de este paper (`STYLE_GUIDE.md` §IV): el cuerpo —§2 a §5— afirma; este apéndice
+demuestra. Cada entrada abajo corresponde a un resultado del cuerpo o de los Apéndices H–I
+(reubicados desde el cuerpo por peso, no reescritos: la prueba se queda aquí, en el lugar
+que ya tenía, en vez de mudarse con el enunciado), en el orden en que aparece; el punto de
+origen señala hacia acá con "*(Demostración: Apéndice F.n.)*" en el sitio exacto donde antes
+iba la prueba. Los Apéndices D y E son posteriores y ya siguen esta convención internamente
+(afirmación y prueba conviven ahí, dentro de su propio apéndice), así que sus demostraciones
+no se repiten aquí.
 
 ### F.1 Observación 1 (la conducta es atención)
 
@@ -2220,12 +1923,25 @@ $\omega^2(1-\mathrm{sgn}(a_0c_0)\rho^2)=2$. La rama $a_0c_0>0$ exige $c_0-a_0=2$
 $|a_0c_0|<1$; con $c_0=a_0+2$, $a_0>0$: $a_0(a_0+2)<1 \iff a_0<\sqrt2-1$, rango no
 vacío. $\blacksquare$
 
-### F.13 Lema 1 (acotado implica eventualmente periódico)
+### F.13 Observación 7 (no-identificabilidad de $A$ a reglas quietas)
+
+*Demostración.* $\tilde F(x;\theta_0)=F(x;\theta_0)+K\cdot0=F(x;\theta_0)$; derivando,
+$D_\theta\tilde F(\theta_0)=D_\theta F(\theta_0)+K$, y sustituyendo en la fórmula del
+Lema 2(i) para $D_\theta x^*$ da $D_\theta\tilde x^*(\theta_0)=(I-D_xF)^{-1}(D_\theta F+K)$;
+$K$ libre cubre $\mathbb{R}^{n\times m}$ entero. $\blacksquare$
+
+### F.14 Proposición 17 (test de dos niveles para la sensibilidad de reglas)
+
+*Demostración.* TVM coordenada a coordenada, igual que la Proposición 2 (Apéndice F.3) un
+piso más abajo, sustituyendo $(v,u)$ por $(\theta_l,x^*)$; la fórmula de $\Sigma$ y la
+cancelación de $H$ son la Proposición 12(i). $\blacksquare$
+
+### F.15 Lema 1 (acotado implica eventualmente periódico)
 
 *Demostración.* Una órbita en un conjunto finito repite algún estado (casillero); por
 determinismo, desde la primera repetición la órbita es periódica. $\blacksquare$
 
-### F.14 Proposición 5 (el AC clásico es atención a temperatura cero)
+### F.16 Proposición 5 (el AC clásico es atención a temperatura cero)
 
 *Demostración.* Con claves ortonormales, $\alpha_{i^\star} = 1$ y $\alpha_i = 0$ para
 $i \neq i^\star$: la brecha entre el máximo y el resto es 1, sin empates. Cuando
@@ -2234,6 +1950,322 @@ $\arg\max$, de modo que $b(T) \to V_{i^\star} = \varphi(\text{vecindario})$. Apl
 celda a celda, el diagrama conmuta. Ambos sistemas son deterministas, de modo que la
 equivalencia de trazas y la bisimulación coinciden aquí (la distinción muerde sólo en el
 caso no determinista: Milner, 1989). $\blacksquare$
+
+## Apéndice G. Una lectura, no una derivación: la vida como secuencia
+
+La iteración $p_{t+1} = p_t + \eta\,b_t$ admite leerse como una secuencia autoregresiva:
+una vida que va de un token de inicio $\langle s\rangle$ (nacimiento) a uno de fin
+$\langle/s\rangle$ (muerte), formalizable como estado absorbente. En esa lectura, ninguno
+de los dos jugadores juega para *ganar* —alcanzar $\langle/s\rangle$— sino para **seguir
+jugando**: es la distinción entre juego finito e infinito de Carse (1986). Nada del cuerpo
+(§2–§4) depende de esta lectura; sí da nombre a los dos desenlaces extremos de §4 y del
+Apéndice H (las dos muertes: disolución y explosión), y por eso se fija aparte.
+
+Dos precisiones a esta misma lectura, igual de no vinculantes para el cuerpo, usando la
+entropía $H(w)=-\sum_i w_i\ln w_i$ de la conducta ya definida en el Apéndice C.
+**$\langle s\rangle$** es el extremo de **máxima incertidumbre**: nada aún se decidió
+sobre qué será la trayectoria, y la distribución de pesos más honesta sobre ese "todavía
+no sé" es la de máxima entropía compatible con las restricciones del campo —$H(w)$ en su
+techo—. **$\langle/s\rangle$** es el extremo opuesto, de **máxima certeza**: un estado
+absorbente (vacío, Definición 6, o explosión) ya no tiene nada por decidir, $H(w)\to0$. La
+vida, en esta lectura, es el tránsito de la incertidumbre máxima a la certeza máxima; lo
+que ocurre en el medio es precisamente la banda donde $H(w)$ ni es $0$ ni su techo —la
+misma banda central de §4.4 y el Apéndice H.1—.
+
+> **Nota (seguir jugando es maximizar opcionalidad, no sólo sobrevivir).** "Seguir
+> jugando" (Carse, 1986) nombra el desenlace —no disolverse ni explotar—, pero no dice
+> **para qué**. Una lectura más afilada: el objetivo no es sólo *continuar*, es
+> **maximizar la opcionalidad** —cuántos futuros distintos siguen alcanzables—, lo que la
+> teoría de control formaliza como **empoderamiento** (*empowerment*): la capacidad del
+> canal entre las acciones propias y el estado futuro,
+> $$\mathfrak{E} := \max_{p(\text{acción})} I(\text{acción}_{1:k}\,;\,\text{estado}_{t+k}),$$
+> información mutua máxima sobre las políticas posibles (Klyubin, Polani y Nehaniv, 2005).
+> Es coherente con —y más afilado que— "seguir jugando": un estado absorbente
+> ($\langle/s\rangle$) tiene opcionalidad nula ($\mathfrak{E}=0$, nada de lo que se haga
+> cambia el futuro), mientras que sostenerse en la banda central (§4.4) mantiene
+> $\mathfrak{E}>0$. La opcionalidad máxima posible está acotada por el tamaño del
+> **alfabeto combinatorio** de estados alcanzables, $\mathfrak{E}\le \ln|\mathcal{A}|$ (cota
+> estándar de capacidad de canal, Shannon, 1948): más combinaciones distintas del
+> diccionario de tokens (complejidad combinatoria, `NUCLEO.md` §10) es, literalmente, más
+> techo para la opcionalidad. Es una **propuesta de lectura**, no un resultado: no se
+> prueba aquí que $\mathfrak{E}$ gobierne ninguna de las dinámicas del cuerpo, ni que
+> coincida con $1-\gamma$ o con $|\lambda|$ —comparte sólo la intuición de "cuánto margen
+> de maniobra queda"—. Un vínculo cuantitativo entre $\mathfrak{E}$ y $H(w)$, condicionado
+> a una lectura adicional de $w$, se desarrolla en el Apéndice D.3 (Observación 8).
+
+## Apéndice H. La clasificación teoría-independiente
+
+Esta sección no usa nada del cuerpo. Clasifica los sistemas guiados por reglas —autómatas,
+mapas acoplados, dinámicas de aprendizaje— y registra, celda por celda, el estado del
+conocimiento. La teoría de las dos libertades entra recién al final, como una lectura
+sobre este mapa.
+
+El objeto mínimo es un estado $x$ y una regla $\varphi$ con $x_{t+1} = \varphi(x_t)$.
+
+### H.1 El eje de destinos
+
+> **Definición 6 (destinos cualitativos).** Sea $\varphi: X \to X$ un mapa sobre un espacio
+> métrico y $O(x)$ la órbita de $x$. Se distinguen seis **destinos**:
+> **vacío** (la órbita converge a un estado degenerado designado: el tablero homogéneo, el
+> origen), **atractor-fijo** (converge a un punto fijo no degenerado), **ciclo** (cae en
+> una órbita periódica, o es atraída por una), **complejidad-marginal** (acotada,
+> no eventualmente periódica, con estructuras localizadas persistentes que interactúan),
+> **caos-acotado** (acotada, con sensibilidad exponencial a condiciones iniciales,
+> $\Lambda > 0$) y **escape** (la órbita no está acotada: sale de todo conjunto acotado).
+
+Una honestidad de entrada: la complejidad-marginal es la clase peor definida del eje, y se
+usa como etiqueta descriptiva, no como invariante calculable. No es un defecto reparable
+con más cuidado: la pertenencia a las clases de comportamiento de un autómata celular es
+indecidible (Culik y Yu, 1988), de modo que ninguna definición efectiva podría partir el
+eje con exactitud. El estatus de cada celda se marca precisamente por eso.
+
+Dos destinos son, además, imposibles por construcción según el bloque: el escape lo es en
+todo sistema de estados finitos (Lema 1, más abajo); el caos-acotado lo es para el juego
+lento de reglas escalar, $\theta\in\mathbb{R}^2$ (Proposición 15, Apéndice D) —dos
+imposibilidades estructurales, una por cada extremo del eje, cerrando cada una un bloque
+distinto de la tabla de H.3.
+
+Las dos columnas extremas son muerte —disolución y explosión, los $\langle/s\rangle$ del
+Apéndice G—; la vida es la banda central.
+
+**$\Lambda$ y $|\lambda|$ ordenan el eje pero no lo particionan.** Cuatro hechos
+elementales: el vacío ($\Lambda \to -\infty$) es un subcaso de contracción y lo separa el
+atractor, no $\Lambda$; un ciclo atractor de un mapa tiene $\Lambda < 0$, no $\Lambda = 0$
+(sólo la rotación neutra da $\Lambda = 0$); ciclo neutro y complejidad-marginal comparten
+$\Lambda \approx 0$; caos-acotado y escape tienen ambos $\Lambda > 0$ y los separa la
+acotación. El discriminador real es el destino cualitativo; $\Lambda$ es la brújula, no la
+frontera (Apéndice B).
+
+> **Lema 1 (acotado implica eventualmente periódico).** Si el espacio de estados $X$ es
+> finito y $\varphi$ es determinista, toda órbita es eventualmente periódica. En particular,
+> el destino escape es imposible.
+> *(Demostración: Apéndice F.15.)*
+
+### H.2 El eje de reglas
+
+Tres preguntas binarias sobre la regla: ¿**discreta** (autómata) o **continua** (mapa
+suave, pesos)? ¿**estática** o **adaptativa** (cambia en el tiempo)? ¿**homogénea** (una
+regla compartida) o **heterogénea** (dos reglas distintas sobre un sustrato compartido)?
+Las filas se agrupan en dos bloques: discreto (F1–F4) y continuo (F5–F8).
+
+### H.3 Las tablas
+
+Marcas epistémicas: **⊢** demostrado (con referencia) · **~** conjetura · **≈** heurística
+o evidencia empírica · **∅** vacío (no explorado) · **—** imposible por construcción. Cada
+celda afirma: *existe un ejemplar de esta combinación, con este estatus*. Si una celda
+lleva dos marcas, son dos afirmaciones distintas (detalladas en las notas).
+
+**Bloque A — reglas discretas.** Por el Lema 1, en alfabeto y tablero acotados la columna
+escape es imposible; se deja en `—` para hacer la imposibilidad explícita. Por eso la
+regla 30 es caos-acotado, nunca escape.
+
+| fila | vacío | atractor-fijo | ciclo | c-marginal | caos-acotado | escape |
+|---|---|---|---|---|---|---|
+| **F1** 1 AC fijo | ⊢ | ⊢ | ⊢ | ⊢ ~ | ≈ ~ | — |
+| **F2** 2 AC distintos | ∅ | ∅ | ≈ | ∅ | ≈ | — |
+| **F3** barrido de parámetro | ≈ | ≈ | ≈ | ≈ ~ | ≈ | — |
+| **F4** adaptativa·heterogénea | ∅ | ∅ | ≈ | ≈ | ∅ | — |
+
+Notas del bloque A. **F1** (Conway/Wolfram): vacío = regla 128 se apaga; atractor-fijo =
+*still life*; ciclo = *blinker*; c-marginal = regla 110 y *Life* —la universalidad de la
+regla 110 es teorema (⊢, Cook, 2004), la lectura "marginal ↔ cómputo" es conjetura (~,
+Langton, 1990; objetada)—; caos-acotado = regla 30, donde $\Lambda > 0$ es medición
+empírica (≈) y la aperiodicidad es problema abierto (~, Wolfram, 2002). **F2** (dos reglas
+fijas distintas): los AC no uniformes dan ejemplares empíricos —ciclos largos en híbridos
+aditivos 90/150 (≈), dinámica desordenada en mezclas (≈)—; lo inexplorado (∅) es la
+interfaz espacial de dos reglas; la versión escalar de la interacción está probada
+(Corolario 1, ⊢). **F3** (barrido de una regla compartida): el barrido de
+Wolfram/Langton; sus fases son empíricas (≈) y el borde suma la conjetura "borde ↔
+cómputo" (~, objetada por Mitchell, Hraber y Crutchfield, 1993). **F4** (reglas discretas
+que co-adaptan): existe por vía evolutiva —AC evolucionados por algoritmo genético
+(Mitchell, Hraber y Crutchfield, 1993) y la programación celular de Sipper (1997), con
+sincronización (→ ciclo, ≈) y cómputo por partículas (→ c-marginal, ≈)—; sólo la vía por
+gradiente está mal formada (no hay gradiente sobre reglas discretas); el resto queda ∅,
+no —.
+
+**Bloque B — reglas continuas.** El estado no está acotado: el escape aplica.
+
+| fila | vacío | atractor-fijo | ciclo | c-marginal | caos-acotado | escape |
+|---|---|---|---|---|---|---|
+| **F5** 1 mapa fijo | ⊢ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
+| **F6** 2 mapas fijos | ~ | ⊢ | ~ | ∅ | ~ | ⊢ |
+| **F7** barrido / aprendizaje | ~ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
+| **F8** co-aprendizaje | ∅ | ⊢ | ⊢ | ∅ | ~ | ⊢ |
+
+Notas del bloque B. **F5**: punto fijo, ciclo atractor (logístico $r=3.2$) y escape son
+estándar (⊢); el caos acotado en mapas suaves es teorema —parámetros de medida positiva
+con $\Lambda>0$ en la familia logística (⊢, Jakobson, 1981) y atractor extraño de Hénon en
+dimensión 2 (⊢, Benedicks y Carleson, 1991)—; en c-marginal hay dos afirmaciones: el
+inicio del caos en el punto de acumulación del doblaje de período está probado (⊢,
+Feigenbaum, 1978; prueba de Lanford, 1982) y leerlo como "complejidad tipo Clase 4" es
+heurística (≈). **F6**: el punto fijo acoplado y el escape del caso lineal son la
+Proposición 3 (⊢, ahora para pendientes reales arbitrarias); ciclo y caos acoplados quedan
+~. **F7**: el barrido continuo de un parámetro es el ejemplar canónico y ahí casi todo es
+teorema (Feigenbaum, Lanford, Jakobson); la lectura de aprendizaje aporta convergencia
+convexa y divergencia con paso grande (⊢); los ciclos y el caos *de aprendizaje* siguen
+siendo ~. **F8** (dos reglas continuas que co-adaptan — la frontera): la Proposición 8
+(§4.5) resuelve el caso lineal-cuadrático y puebla tres celdas con teorema: atractor-fijo
+(⊢, régimen $c_0 - a_0 < 2$), ciclo (⊢, órbitas cerradas exactas en $c_0 - a_0 = 2$; ciclo
+**neutro**, no atractor) y escape (⊢, $c_0 - a_0 > 2$). El caos de dinámicas de
+aprendizaje acopladas tiene respaldo en **replicadores acoplados** (Sato y Crutchfield, 2003), que exhiben caos en el análogo de aprendizaje evolutivo; **no prueba** caos para gradientes de atención, pero sugiere la misma patología (rotación adversarial $A \neq 0$ en $J$). Precisión de alcance: para reglas **escalares** ($m_P=m_E=1$, el caso que resuelve la
+Proposición 8) el caos acotado está **excluido**, no sólo abierto —Poincaré–Bendixson, Proposición 15 (Apéndice D)—; la marca `~` de esta celda vive enteramente en $m\ge3$.
+
+### H.4 El eje de interacción y la lectura del proyecto
+
+Las columnas miden el destino de la trayectoria. La **interacción** entre dos subsistemas
+tiene otro eje: el acoplamiento $\gamma = u'(v)$, que sólo vive en las filas heterogéneas
+(F2, F4, F6, F8). En el caso bilateral afín, el Corolario 1 lo resuelve por completo,
+signo incluido.
+
+Qué revela el mapa. Lo demostrable se concentra en F1 (regla única fija) y F5/F7 (mapas
+suaves): territorio de Wolfram y de la teoría clásica de sistemas dinámicos. Las
+conjeturas se apilan en el borde (c-marginal) y en las filas adaptativas. Los vacíos
+dominan las filas heterogéneas: la interfaz espacial de dos reglas (F2) sigue por
+cartografiar, y en el co-aprendizaje (F8/F4) el caso lineal-cuadrático de §4.5 abre tres
+celdas con teorema; su banda central y su caos siguen abiertos. En una frase: sabemos casi
+todo de una regla fija; de varias reglas que cambian, ahora lo local y lo LQ.
+
+La lectura del proyecto, separada del mapa: la libertad-de-continuación es el eje de
+columnas (máxima en la banda central, muerte en los extremos, §4.4); la libertad-de-meta
+es el eje de interacción (Corolario 1); la fila F8 —y su sombra discreta F4— es la
+"etapa 4" del marco: su teoría local está en §4.5 (Teorema 1, Proposición 8) y lo que
+falta, en §5.
+
+## Apéndice I. Ejemplo trabajado: autómatas celulares y atención a temperatura cero
+
+Todo lo anterior tiene un modelo donde se lo ve correr. En un autómata celular (AC) el
+**tablero** es el entorno $E$; un **patrón** —un subconjunto de celdas— es la persona $P$;
+la **regla** de cada jugador es su subjetividad $S = V \cdot N$ (la tabla de la regla es
+$V$ indexada por las condiciones-vecindario) y su **forma** es $C$. El acoplamiento
+$\gamma$ no es la regla: es la sensibilidad de la respuesta del entorno que la regla
+induce, presente ya con una sola regla compartida.
+
+### I.1 El puente exacto
+
+> **Proposición 5 (el AC clásico es atención a temperatura cero).** Sea
+> $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito $A \subset
+> \mathbb{R}$ (p. ej. $A = \{0,1\}$), $m := |A|^{2r+1}$ vecindarios posibles, y sea
+> $F_{CA}$ el mapa global inducido. Codifíquese cada vecindario $i$ como
+> clave one-hot $C_i = \delta_i \in \mathbb{R}^m$, con valor $V_i := \varphi(i)$; para una
+> celda cuyo vecindario actual es $i^\star$, la consulta es $N = \delta_{i^\star}$. Sea
+> $G_{att}(T)$ el mapa que actualiza cada celda por
+> $b(T) = \sum_i \operatorname{softmax}(\langle N, C\rangle/T)_i\,V_i$, con **reemplazo**
+> del estado (sin conexión residual). Entonces, con $\phi$ (recta, distinta de la regla
+> $\varphi$) la codificación configuración → embeddings que alimenta las consultas y
+> claves,
+> $$F_{CA} \;=\; \lim_{T \to 0^+} G_{att}(T) \circ \phi:$$
+> una **semi-conjugación en el límite** entre los dos sistemas —no la igualdad puntual
+> $F_{CA} = G_{att}(T_0)\circ\phi$ para algún $T_0$ fijo, que es falsa para todo
+> $T_0>0$ (el softmax nunca es exactamente un $\arg\max$ a temperatura positiva), sino el
+> límite de las semi-conjugaciones aproximadas cuando $T\to0^+$—; una bisimulación
+> funcional en el sentido coalgebraico (Rutten, 2000; la noción viene de Park, 1981, y
+> Milner, 1989), tomada también en ese límite.
+> *(Demostración: Apéndice F.16.)*
+
+**Estatus, sin inflar.** La Proposición 5 es una construcción: atención dura con claves
+ortonormales más una tabla de valores **es** una búsqueda en diccionario. No es un teorema
+profundo. Lo sustantivo es el encuadre: $(V\cdot N)/C$ es una regla de AC *blanda*, y
+Conway–Wolfram es el rincón de temperatura cero de la misma computación —la conducta
+máximamente enfocada, $H(w) \to 0$ (Apéndice C)—. Dos salvedades hacen falta para la
+identidad: (i) el AC **reemplaza** el estado ($p_{t+1} = b$); la conexión residual es la
+versión suave; (ii) la identidad exige que las claves cumplan una condición de
+autodominancia de Gram (Apéndice D, Proposición 14) —cualquier familia de vectores
+unitarios **distintos** la cumple, no hace falta ortogonalidad; sin ella (claves no
+unitarias mal escaladas, por ejemplo) el $\arg\max$ puede no recuperar la regla, aun con
+claves linealmente independientes. A $T > 0$ la igualdad se
+rompe y el objeto correcto es una **métrica de bisimulación** (Larsen y Skou, 1991; Ferns,
+Panangaden y Precup, 2004): la distancia principista entre la conducta blanda y su sombra
+dura, como función de $T$. La Proposición 14 (Apéndice D) da el generador explícito de esa
+distancia —una cota exponencial en $T$ con tasa fijada por el bivector mínimo de
+conflicto— y un umbral $T^\star$ por debajo del cual una lectura de redondeo la colapsa a
+$0$ exactamente; la métrica de bisimulación plena (sin redondeo, tipo Kantorovich) para
+este mapa concreto queda abierta (§5).
+
+El Apéndice D generaliza la valencia a un multivector de Clifford y muestra (Proposición 9)
+que su grado 2 —el "conflicto" entre necesidad y condición— se anula exactamente en el
+acierto de este límite, cuantizado a norma 1 en cualquier error: generalizar no mueve el
+puente duro; lo que se agrega es la contribución de errores en el régimen blando, donde la
+métrica de bisimulación de este párrafo queda abierta (cuantificada en Proposición 14).
+
+Persona y tablero pueden portar reglas distintas —una atención cada uno—; el AC clásico de
+regla única es el caso en que coinciden.
+
+### I.2 La escalera de memoria
+
+El puente vale nivel por nivel de memoria, y en cada nivel los dos lados caen en la misma
+clase computacional.
+
+| memoria | *transformer* | autómata celular | clase común |
+|---|---|---|---|
+| acotada (contexto finito) | autómata finito | tablero acotado | estados finitos ⇒ eventualmente periódico (Lema 1) |
+| no acotada (contexto = cinta) | Turing-completo | tablero no acotado | universal |
+
+> **Hecho 1 (Pérez, Barceló y Marinković, 2021; versión previa 2019).** El *transformer* con memoria
+> externa no acotada es Turing-completo. La prueba exige precisión aritmética arbitraria y
+> atención dura.
+
+> **Hecho 2 (Cook, 2004).** La regla 110, en tablero no acotado, es Turing-completa.
+
+La advertencia que la escalera necesita: la Turing-completitud del Hecho 1 es una
+idealización. Un *transformer* fijo de precisión logarítmica cae en TC⁰ —circuitos de
+umbral de profundidad constante (Merrill y Sabharwal, 2023)—: los modelos reales viven
+varios peldaños abajo. En el nivel finito, el Lema 1 pone nombre al "acotado ⇒ sin escape"
+del bloque A: no sólo no escapa; cae en un ciclo.
+
+### I.3 Las clases de Wolfram: alineación heurística
+
+En el *Game of Life* (Gardner, 1970) cada concepto del marco tiene su patrón: un *glider*
+es locomoción pura; un *still life* es $b \to 0$, punto fijo; un oscilador es una órbita
+periódica; un cañón de *gliders* difiere $\langle/s\rangle$ indefinidamente (crece su
+**soporte**, no su magnitud: no es inestabilidad dinámica); una semilla es
+$\langle s\rangle$ y la extinción es $\langle/s\rangle$.
+
+Wolfram (1984, 2002) clasificó el comportamiento asintótico de los AC en cuatro clases,
+que **se alinean** con los destinos del Apéndice H —Clase 1 → vacío; Clase 2 → atractor-fijo o
+ciclo; Clase 3 → caos-acotado; Clase 4 → complejidad-marginal— (Figura 2). La alineación
+es heurística, no una equivalencia, y tres precisiones la acotan. Primera: el objeto del
+régimen es $\Lambda$, no el radio espectral (el AC es no lineal; Apéndice B); y por el
+Lema 1 la Clase 3 es caos **acotado**, nunca escape. Segunda: $|\lambda| = 1$ es necesaria
+y no suficiente para la Clase 4 —un *blinker* es un modo periódico neutro y es Clase 2—.
+Tercera: la asociación Clase 4 ↔ borde del caos ↔ computación es la conjetura de Langton
+(1990), puesta en cuestión por Mitchell, Hraber y Crutchfield (1993): al evolucionar AC
+para computar, las reglas capaces no se concentraron en el valor crítico predicho. La
+universalidad de la regla 110 (Hecho 2) es un hecho computacional independiente de
+cualquier medida de marginalidad dinámica.
+
+![**Figura 2. Los cuatro regímenes de Wolfram.** Diagramas espacio-tiempo de cuatro autómatas celulares elementales evolucionados desde la **misma** condición inicial aleatoria (el tiempo baja; celda viva = tinta). Ordenados por el signo del exponente de Lyapunov máximo $\Lambda$: orden (Clases 1–2, $\Lambda\le 0$), el **borde** (Clase 4, regla 110, $\Lambda\approx 0$) y caos acotado (Clase 3, regla 30, $\Lambda>0$). El signo de $\Lambda$ en cada clase es lectura empírica de esta simulación (≈), no un teorema —para la regla 30 en particular $\Lambda>0$ es medición, no prueba (Apéndice H.3, nota F1)—; las reglas mismas son exactas y deterministas: es una simulación, no un esquema.](../artifacts/fig2_ca_regimes.png){width=100%}
+
+### I.4 Existencia de regla no es alcanzabilidad
+
+Para cualquier conjunto finito de pares (condición → valor deseado) existe una regla que
+los ajusta: la interpolación de Lagrange da un polinomio por los puntos (forma baricéntrica
+estable: Berrut y Trefethen, 2004), y toda tabla de regla booleana es un polinomio sobre
+$\mathrm{GF}(2)$ (su forma normal algebraica; las reglas aditivas 90 y 150 son exactamente
+las lineales). Pero infinitas reglas pasan por la misma muestra finita y divergen fuera de
+ella: es la subdeterminación de Kripke (1982). Y ajustar la muestra es estrictamente más
+débil que alcanzar un estado-meta **como atractor** y retenerlo: esa alcanzabilidad es una
+afirmación aparte, y queda abierta (§5).
+
+### I.5 Irreducibilidad: dos anclas distintas
+
+Wolfram llama irreducibilidad computacional al hecho de que, para saber qué hará un
+sistema así, no hay atajo: hay que correrlo. En el nivel universal eso es un teorema, dos
+veces:
+
+> **Hecho 3 (Turing, 1936).** El problema de la parada es indecidible.
+
+> **Hecho 4 (Culik y Yu, 1988).** La pertenencia de un AC a las clases de comportamiento
+> de Wolfram es indecidible.
+
+El eslogan exacto es **"predecir exige correr"** —nunca "verificar exige correr":
+verificar un resultado dado puede ser mucho más barato que recomputarlo—. Y son **dos
+anclas distintas** de la misma moraleja. La de la Observación 2 y la Proposición 2 es
+**identificabilidad**: a esfuerzo constante no se lee la pendiente; se remedia variando
+$v$. La de los Hechos 3–4 es **indecidibilidad**: sin remedio general. Misma conclusión
+—perturbar y mirar—, teoremas independientes. La afirmación central del trabajo —la
+libertad se mide, no se siente— recibe aquí su respaldo más duro. Un piso más arriba, en
+el juego de reglas de §4.5, la misma afirmación se repite palabra por palabra: la Reina
+Roja de reglas tampoco se siente en reposo, sólo se mide sondeando (§4.5.7).
 
 ## Referencias
 
