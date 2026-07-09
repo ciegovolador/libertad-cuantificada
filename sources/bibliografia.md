@@ -543,7 +543,7 @@ caminos como percolación (§7 ítem 7), y observabilidad de $p,E,S,C$ (§7 íte
 ### `[bg]` Achlioptas, D'Souza & Spencer 2009 — Explosive percolation
 - Achlioptas, D., D'Souza, R. M. y Spencer, J. (2009). Explosive percolation in random networks. *Science*, 323(5920), 1453–1455.
 - id: doi:10.1126/science.1167782
-- aporta: percolación donde la **regla de selección** del enlace a agregar, no sólo el número de pasos, decide si la transición de fase es continua o abrupta — candidato para formalizar "dependencia de caminos" sobre la frontera crítica del paper (Apéndice B). No propuesto con precisión (paper §7, ítem 7).
+- aporta: percolación donde la **regla de selección** del enlace a agregar, no sólo el número de pasos, decide si la transición de fase es continua o abrupta — candidato para formalizar "dependencia de caminos" sobre la frontera crítica del paper (Apéndice B). No propuesto con precisión (paper §5, ítem 7).
 
 ### `[bg]` Klyubin, Polani & Nehaniv 2005 — Empowerment
 - Klyubin, A. S., Polani, D. y Nehaniv, C. L. (2005). Empowerment: a universal agent-centric measure of control. *2005 IEEE Congress on Evolutionary Computation*, vol. 1, 128–135.
@@ -558,7 +558,7 @@ caminos como percolación (§7 ítem 7), y observabilidad de $p,E,S,C$ (§7 íte
 ### `[bg]` Elhage et al. 2021 — A Mathematical Framework for Transformer Circuits
 - Elhage, N., Nanda, N., Olsson, C., Joseph, N., Mann, B., Askell, A. et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*.
 - id: transformer-circuits.pub/2021/framework/index.html
-- aporta: marco de interpretabilidad mecanicista para circuitos de atención — candidato instrumental para leer $S,C$ en un modelo real (paper §7, ítem 8); no aplicado aquí.
+- aporta: marco de interpretabilidad mecanicista para circuitos de atención — candidato instrumental para leer $S,C$ en un modelo real (paper §5, ítem 8); no aplicado aquí.
 
 ### `[bg]` Bricken et al. 2023 — Towards Monosemanticity
 - Bricken, T., Templeton, A., Batson, J., Chen, B., Jermyn, A. et al. (2023). Towards monosemanticity: decomposing language models with dictionary learning. *Transformer Circuits Thread*.

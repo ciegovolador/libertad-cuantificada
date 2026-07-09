@@ -61,7 +61,7 @@ Los puentes se marcan **[ID]** (identidad matemática), **[AN]** (analogía evoc
 se mantiene a sí mismo** dentro de un campo que responde. **La gran diferencia es de escala de
 descripción, no de fondo** (ver §5): la misma frontera crítica aparece como `γ=1`, `|λ|=1` y
 `Λ=0`. La fidelidad del mapeo sí varía: **exacta** en el caso lineal (Richardson/Kaldor),
-**heurística** en la alineación 4-clases ↔ `Λ` (paper §6 y Ap. B; la lectura t-SNE fue
+**heurística** en la alineación 4-clases ↔ `Λ` (paper Apéndice I y Ap. B; la lectura t-SNE fue
 **retirada** del paper el 2026-07-04).
 
 ---
@@ -136,7 +136,7 @@ de la anterior:
 |---|---|---|---|
 | **Escalar** | `γ = du/dv` (una derivada: pendiente de reacción) | `γ = 1` (⇔ `dr/dv = 0`) | persecución 1-D (paper §3) |
 | **Vectorial / operador** | `|λ|` (autovalor de `E`), `ρ` (radio espectral) | `|λ| = 1` | entorno como matriz lineal (paper §4) |
-| **No lineal** | `Λ` (exponente de Lyapunov del flujo) | `Λ = 0` | atención (softmax), autómatas (paper §6) |
+| **No lineal** | `Λ` (exponente de Lyapunov del flujo) | `Λ = 0` | atención (softmax), autómatas (paper Apéndice I) |
 
 **El puente entre escalas es el propio `SVD/Jacobiano/Lyapunov`:** se **linealiza** el flujo no
 lineal (Jacobiano) → se leen los **estiramientos por paso** (SVD, valores singulares) → se
