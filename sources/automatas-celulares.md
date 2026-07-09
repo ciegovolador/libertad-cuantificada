@@ -122,6 +122,40 @@ Operacionalizar `γ̂ = 1 + Δṡ/Δv` en un AC:
 3. **Perturbar** `v` (dos niveles) y medir `Δṡ` → estimar `γ̂`; clasificar el régimen
    (Zenón / cinta / Reina Roja) y ubicarlo respecto de las cuatro clases.
 
+## 6b. Levenshtein en vez de Hamming: una distancia que tolera locomoción (idea del
+usuario, evaluada 2026-07-09)
+
+El `s` (brecha) de §6 usa distancia de Hamming (posición a posición) — pero Hamming
+**castiga la locomoción**: un glider que se traslada `δ` celdas es, celda a celda, casi
+completamente distinto de sí mismo un paso antes (todo el soporte cambió de posición),
+aunque su **forma** (identidad, `λ'`) se conservó exactamente. Hamming no distingue "la
+figura cambió" de "la figura se movió".
+
+> **Observación (⊢, elemental — lema de traslación para distancia de edición).** Sea `x`
+> una configuración con un patrón de soporte acotado que se traslada `δ` celdas entre `t`
+> y `t+τ` sin cambiar de forma (`x_{t+τ}` = `x_t` desplazado `δ` posiciones, fondo
+> homogéneo fuera del soporte). Entonces la **distancia de Levenshtein**
+> `d_L(x_t, x_{t+τ}) ≤ 2δ`, **independiente del tamaño del patrón**: basta borrar las `δ`
+> celdas de fondo que quedaron "atrás" e insertar `δ` celdas nuevas "adelante"; el resto
+> coincide símbolo a símbolo (edición no cobra por posición, sólo por orden e identidad).
+> Contraste: `d_H(x_t,x_{t+τ})` (Hamming, alineado por posición) puede ser `Θ(|soporte|)`
+> incluso para `δ` pequeño —todo el soporte quedó comparado contra fondo—. *Demostración:*
+> construcción explícita de la secuencia de ediciones arriba; es la cota, no hace falta
+> optimalidad. $\blacksquare$
+
+**Qué da esto y qué no.** Da una candidata precisa a "distancia a un ideal que tolera
+locomoción": `d_L(x_t, x_t^{ideal})` con `x_t^{ideal}` la traslación esperada del patrón,
+en vez de comparar con la meta fija de §6. Es la lectura discreta de `λ'` (identidad bajo
+distilación, `NUCLEO.md` §2) para el régimen de AC —el glider como el caso mínimo de
+"conservar la forma cambiando de posición"—, complementaria a la lectura continua. **No
+está hecho:** (i) no se ha definido un `γ̂` basado en `d_L` (§6 sigue usando Hamming); (ii)
+la cota `≤2δ` es sólo eso, una cota —no dice qué patrones *tienen* `d_L(x_t,x_{t+τ})`
+acotado (los "portadores de forma": gliders, nave, spaceship) contra cuáles no (osciladores
+que cambian de forma en el ciclo, sopas genéricas); caracterizar esa clase, y si coincide
+con algo ya nombrado en `tabla-periodica-extensiva.md`, queda abierto. (iii) para
+configuraciones sin fondo homogéneo (dos patrones interactuando, fila A2/F2 heterogénea) la
+cota no aplica directamente — el fondo no es único, la edición barata deja de ser obvia.
+
 ## 7. Próximos pasos
 
 El plan de simulación (Life, barrido de las 256 reglas, juego persona–entorno) vive

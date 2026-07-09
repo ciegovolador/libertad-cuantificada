@@ -18,6 +18,17 @@ Dónde vive cada cosa:
   (1977) para medidas suaves/SRB.
 - **`cuadro-comparativo-teorias.md`** — fila "Teoría de la información" + §6.
 
+**Añadido 2026-07-09 (revisión fable; promovido al paper el mismo día).** Un sexto
+vínculo, que no pudo señalarse en 2026-07-03 porque el objeto con el que conecta no
+existía todavía: la entropía de la conducta `H(w)` y el bivector de conflicto agregado
+del Apéndice D del paper (Proposición 9, ampliada por la Proposición 14) son **dos
+funcionales distintos de la misma masa fuera de blanco** `1−w_{i*}` —no la misma
+cantidad, pero colapsan juntas cuando `T→0`. Ahora está en el paper como **Observación 6**
+(Apéndice D.3, justo después de la Proposición 14), con la identidad exacta
+`‖grado-2 agregado‖² = Σ_{i≠i*} wᵢ² = ‖w‖² − w_{i*}²` y su demostración de una línea
+(Pitágoras sobre la base ortonormal de bivectores de la Proposición 9(ii)). Ver
+`manuscript/paper.md` directamente; no se repite aquí.
+
 **Identificadores (verificados):** Shannon, C. E. (1948), *Bell Syst. Tech. J.*
 27:379–423, 623–656, doi:10.1002/j.1538-7305.1948.tb01338.x · Jaynes, E. T. (1957),
 *Phys. Rev.* 106:620–630, doi:10.1103/PhysRev.106.620 · Friston, K. (2010),
