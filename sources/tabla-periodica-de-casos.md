@@ -10,6 +10,15 @@ que evolucionan por reglas, y en cada celda marca **nuestro estado de conocimien
 Como la tabla de Mendeléiev, los **huecos** son el punto: predicen dónde falta trabajo. La
 teoría del proyecto entra sólo al final, como **una** interpretación sobre este mapa (§4).
 
+**Relación con `tabla-periodica-extensiva.md`.** Esta nota es la vista **gruesa**: dos ejes
+binarios (`2×2`), cuatro columnas. `tabla-periodica-extensiva.md` es la vista **fina**: tres
+ejes (`2×2×2`, con el eje discreto/continuo desdoblado en bloques A/B) y seis columnas —
+estrictamente más fina, no una segunda opinión (cada columna de aquí se abre ahí en dos: filo
+→ ciclo + complejidad-marginal, expansión → caos-acotado + escape). El paper usa el esquema
+**fino** (§5.2–§5.3 reproduce el Bloque A/B de `extensiva` casi literalmente); esta tabla se
+mantiene como resumen de un vistazo, no como una clasificación alternativa. Para cualquier
+detalle —argumento de `Λ`/`|λ|`, notas por celda, fuentes— ir directo a `extensiva`.
+
 ## 0. Marcas epistémicas
 
 | marca | significado |
@@ -67,14 +76,10 @@ lineal):
 > nivel **lineal**, donde `|λ|>1` implica escape; en el no lineal la expansión **acotada**
 > —el caos— no es muerte.)
 
-> ⚠ **Rigor (no repetir el error).** Para un **AC no lineal** el objeto es **`Λ`**, no
-> `|λ|`/`ρ` —éstos valen sólo para un **operador lineal** (la linealización local, p. ej. el
-> Jacobiano de la Prop. 4)—. Las etiquetas `|λ|` de arriba son la lectura **lineal** de la
-> continuación (§7); cada columna vale en ambos niveles por su **destino cualitativo**. Y ni
-> `Λ` ni `|λ|` **particionan** el eje: `Λ>0` no separa caos acotado de escape (lo hace la
-> **acotación**), y un **ciclo atractor** de un mapa tiene `Λ<0` —sólo la rotación neutra da
-> `Λ=0`—, así que "periódico" se define por el destino, no por `Λ=0`. Detalle en
-> `tabla-periodica-extensiva.md` §1 y §4. Cf. `paper.md` Ap. B.
+> ⚠ **Rigor (no repetir el error).** `Λ` y `|λ|` **guían, no particionan** el eje —no
+> confundirlos, y no leer `Λ=0`/`|λ|=1` como frontera exacta de cada destino. Un solo
+> lugar tiene el argumento completo, con tabla y contraejemplo, para no repetirlo aquí:
+> `tabla-periodica-extensiva.md` §1 y §4 (cf. `paper.md` Ap. B).
 
 > ⚠ **Eje independiente, no dinámico:** el **crecimiento de soporte/población** (¿crece la
 > extensión del patrón?). Un cañón de gliders es **ordenado** (`Λ≈0`) con población **no
@@ -118,13 +123,12 @@ correspondencia, con su propio estado epistémico:
   = búsqueda en diccionario; modesta).
 - **filas A1–A3 ↔ etapas 1–3** del marco (regla fija / heterogénea fija / barrido
   sincronizado); **A3** *reencuadra* a Wolfram/Langton.
-- **fila A4 ↔ etapa 4** (la aportación): juego de gradientes a dos escalas por atención mutua.
-  En el régimen **blando** (regla continua, F8; el AC duro es la sombra `T→0`) hay ahora
-  **teorema local** (paper §4.5, 2026-07-05): estacionario = primer orden **⊢** (necesario
-  para Nash miope, no suficiente); estabilidad ⟺ `J = Dḡ` positivo-estable **⊢**; "Reina
-  Roja de reglas" = falla rotacional del espectro, **exhibida** en el caso LQ **⊢**. En esta
-  fila **discreta** (A4) nada de eso aplica —no hay gradiente sobre reglas discretas—: la
-  vía sigue siendo evolutiva (**≈/~**).
+- **fila A4 ↔ etapa 4 ↔ F8** (la aportación): juego de gradientes a dos escalas por atención
+  mutua, en el régimen **blando** (el AC duro es la sombra `T→0`). El teorema local, su
+  alcance, y el bivector de la Reina Roja viven en `etapa-4-teorema.md` y
+  `tabla-periodica-extensiva.md` §3 (F8) — no se repiten aquí. En la fila **discreta** (A4)
+  nada de eso aplica —no hay gradiente sobre reglas discretas—: la vía sigue siendo
+  evolutiva (**≈/~**), el análogo de F4.
 - **alineación 4-clases ↔ régimen por `Λ`** **≈** (heurística, en todo el corpus).
 
 ## Fuentes

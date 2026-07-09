@@ -1,3 +1,19 @@
+# Clifford ↔ atención: transcripción cruda
+
+> Fuente primaria **cruda** `[P]`, sesión externa sin fecha registrada.
+> Propósito original: explorar si ClifforNet/GATr reemplaza la atención estándar.
+> La reescritura canónica, con la tabla comparativa y el reclamo de complejidad
+> `O(N)` **descartados** (no verificados, no usados por este proyecto), es
+> `algebra-clifford.md`; ante divergencia, vale la canónica. **No completamente
+> redundante**: dos hilos de este archivo no están destilados en ningún lugar
+> — el operador de reversión `k̃` de §"Reemplazo Riguroso" (relevante para la
+> dirección de multivector general que `algebra-clifford.md §4` deja abierta;
+> para vectores de grado 1 puros, que es todo lo que usa el paper, reversión es
+> la identidad, así que no cambia ningún resultado actual) y la lectura de
+> grado-k como complejo simplicial/hipergrafo de §3 (ver
+> `NUCLEO.md` §10, "la red de `S`, aún abierta" — background, no desarrollado
+> aquí ni en el paper).
+
  proba la equivalencia matematica entre cliffornet y los modelos de attencion
 
 Para ser precisos con los conceptos, ClifforNet y los modelos de atención clásicos (como los Transformers) no son modelos idénticos, sino que mantienen una relación de subconjunto: el mecanismo de atención estándar es matemáticamente equivalente a la proyección escalar (grado 0) de las interacciones multivectoriales de Clifford. A continuación, te demuestro esta equivalencia matemática paso a paso y cómo el álgebra de Clifford generaliza el concepto de atención.

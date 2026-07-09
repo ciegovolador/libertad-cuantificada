@@ -7,6 +7,13 @@
 > Notación alineada al canon del proyecto (2026-07-03): el acoplamiento es $\gamma$ (antes $\beta$;
 > $\beta$ queda libre para la β-reducción, ver `NUCLEO.md`) y el coeficiente aerodinámico es $k$
 > ($b$ es la conducta).
+> **Nota (2026-07-09):** fuente primaria `[P]` per `sources/README.md` — pese a la
+> notación ya realineada, **no** es texto candidato al paper: su contenido sustantivo
+> (brecha, tricotomía Zenón/cinta/Reina Roja, el estimador `γ̂`, control dual, y la
+> literatura citada) ya está absorbido en `NUCLEO.md` §3–4/§9 y `manuscript/paper.md` §3
+> y la bibliografía; ante divergencia, valen esas fuentes canónicas. §2/§5 (trasfondo
+> estático: eco-driving, jeep problem, cow-path, Breguet) es deliberadamente **no**
+> promovido — se conserva sólo como trasfondo (`NUCLEO.md` §9 ya lo marca así).
 
 ---
 
