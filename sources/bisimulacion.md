@@ -16,11 +16,14 @@ codificación configuración → embeddings del puente. Lo que ese puente demues
 
     φ ∘ F_CA = G_att(T→0) ∘ φ.
 
-Esa igualdad es una **semi-conjugación**: cada transición de un sistema se replica en el
-otro, y los estados relacionados por `φ` se mantienen relacionados. Es la noción estándar de
-"mismo comportamiento" de la teoría de la concurrencia —**bisimulación** (Park 1981; Milner
-1989; historia: Sangiorgi 2009)— en su versión funcional/coalgebraica (Rutten 2000: los
-sistemas de transición son coálgebras y la bisimulación es su equivalencia canónica).
+Esa igualdad es una **semi-conjugación en el límite**, no la igualdad puntual
+`φ∘F_CA = G_att(T₀)∘φ` para algún `T₀>0` fijo (falsa siempre: softmax nunca es exactamente
+`argmax` a temperatura positiva). Con esa salvedad: cada transición de un sistema se
+replica en el otro, y los estados relacionados por `φ` se mantienen relacionados, en el
+límite `T→0`. Es la noción estándar de "mismo comportamiento" de la teoría de la
+concurrencia —**bisimulación** (Park 1981; Milner 1989; historia: Sangiorgi 2009)— en su
+versión funcional/coalgebraica (Rutten 2000: los sistemas de transición son coálgebras y la
+bisimulación es su equivalencia canónica), tomada también en ese límite.
 
 - **A `T→0` la relación es exacta** (⊢ por construcción: es la identidad de
   `regla-forma-el-puente-ca.md` §2, con sus dos salvedades — sin residual, codificación
