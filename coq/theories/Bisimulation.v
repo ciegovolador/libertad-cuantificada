@@ -1,117 +1,105 @@
 (*
- * Bisimulation Metrics and Probabilistic Bisimulation
- * Corresponds to: sources/bisimulacion.md
- * 
- * The CA↔Attention bridge at T>0 is a bisimulation metric (Larsen-Skou 1991,
- * Ferns-Panangaden-Precup 2004), not an exact semi-conjugation.
+ * Corresponds to: Lema 1 (Section 5.1 of the paper) and Proposicion 5
+ * (Section 6.1), the AC <-> attention bridge.
+ *
+ * What is formalized here, honestly:
+ *   - Lema 1 (acotado implica eventualmente periodico): a genuine, from
+ *     scratch pigeonhole argument. "Finito" is formalized as "there is a
+ *     list enumerating every state" (the standard constructive notion of
+ *     a finite type), "determinista" as an ordinary function phi : X -> X.
+ *
+ * What is NOT formalized here, and why:
+ *   - Proposicion 5 (el AC clasico es atencion a temperatura cero) and
+ *     the bisimulation-metric material at T>0 (Larsen-Skou 1991; Ferns,
+ *     Panangaden y Precup, 2004) need a probabilistic-transition-system
+ *     and Kantorovich-metric library well beyond Coq.Reals; a prior
+ *     version of this file declared such a library inline (Ensembles,
+ *     an ad hoc "sup" and "kantorovich" with no definition, an Axiom
+ *     standing in for Proposicion 5) which is not a formalization, just
+ *     scaffolding. Removed rather than left broken: the honest state of
+ *     this direction is "not mechanized", not "mechanized via Axiom".
  *)
 
-Require Import Reals.
-Require Import List.
-Require Import Coq.Sets.Ensembles.
-Require Import Coq.Vectors.Vector.
-Require Import Coq.Matrix.MatrixNotations.
+Require Import List Arith Lia Classical.
+Import ListNotations.
 
-Open Scope R_scope.
+Section Lema1.
 
-(* --- 1. Probabilistic Transition Systems --- *)
+Variable X : Type.
+Variable eq_dec : forall x y : X, {x = y} + {x <> y}.
+Variable phi : X -> X.
+Variable enum : list X.
+Hypothesis Hfin : forall x : X, In x enum.
 
-Record ProbTransSys (S : Type) : Type := {
-  states : S -> Prop;                    (* state space *)
-  actions : Type;                        (* action space *)
-  trans : S -> actions -> Ensemble S;    (* transitions: s --a--> s' *)
-  prob : S -> actions -> S -> R;         (* probability of transition *)
-  prob_nonneg : forall s a s', 0 <= prob s a s';
-  prob_sum_one : forall s a,
-    (if ClassicalDecidability.classic (exists s', prob s a s' > 0)
-     then (sum_over (fun s' => prob s a s') (fun s' => states s'))
-     else 1%R) = 1%R
-}.
+Fixpoint orbit (x0 : X) (n : nat) : X :=
+  match n with
+  | O => x0
+  | S n' => phi (orbit x0 n')
+  end.
 
-(* --- 2. Bisimulation (Park 1981, Milner 1989) --- *)
+(* A list that is not NoDup has a genuine repeated element, at two
+   distinct positions. Proved directly, using classical logic only to
+   avoid re-deriving decidability of NoDup (existence, not computation,
+   is all Lema 1 needs). *)
+Lemma not_NoDup_dup (d : X) (l : list X) :
+  ~ NoDup l -> exists i j, i < j < length l /\ nth i l d = nth j l d.
+Proof.
+  induction l as [| a l IH]; intro Hnd.
+  - exfalso. apply Hnd. constructor.
+  - destruct (in_dec eq_dec a l) as [Hin | Hnin].
+    + apply (In_nth l a d) in Hin as [k [Hk Heq]].
+      exists 0, (S k). simpl. split.
+      * lia.
+      * rewrite Heq. reflexivity.
+    + destruct (classic (NoDup l)) as [HndL | HndL].
+      * exfalso. apply Hnd. constructor; assumption.
+      * destruct (IH HndL) as [i [j [Hij Heq]]].
+        exists (S i), (S j). simpl. split.
+        -- lia.
+        -- exact Heq.
+Qed.
 
-Definition bisimulation {S} (sys : ProbTransSys S) (R : S -> S -> Prop) : Prop :=
-  forall s1 s2,
-    R s1 s2 ->
-    (forall a, (* matching transitions *)
-      exists s1', sys.(prob) s1 a s1' > 0 /\ R s1' s2' /\ sys.(prob) s1 a s1' = sys.(prob) s2 a s2').
+(* Lema 1: acotado implica eventualmente periodico. With X finite
+   (enumerated by enum) and phi deterministic, every orbit repeats a
+   state within length(enum)+1 steps -- and, since phi is a function,
+   repetition forces exact periodicity from that point on. *)
+Theorem lema1_eventually_periodic (x0 : X) :
+  exists i j, i < j /\ orbit x0 i = orbit x0 j.
+Proof.
+  pose (N := length enum).
+  assert (Hnd : ~ NoDup (map (orbit x0) (seq 0 (S N)))).
+  { intro HND.
+    assert (Hincl : incl (map (orbit x0) (seq 0 (S N))) enum).
+    { intros y Hy. apply in_map_iff in Hy as [n [Heq _]]. subst y. apply Hfin. }
+    pose proof (NoDup_incl_length HND Hincl) as Hlen.
+    rewrite map_length, seq_length in Hlen. unfold N in Hlen. lia. }
+  destruct (not_NoDup_dup (orbit x0 0) (map (orbit x0) (seq 0 (S N))) Hnd)
+    as [i [j [Hij Heq]]].
+  rewrite map_length, seq_length in Hij.
+  exists i, j.
+  split; [lia |].
+  rewrite (map_nth (orbit x0) (seq 0 (S N)) 0 i) in Heq.
+  rewrite (map_nth (orbit x0) (seq 0 (S N)) 0 j) in Heq.
+  rewrite (seq_nth (len:=S N) 0 (n:=i) 0 ltac:(lia)) in Heq.
+  rewrite (seq_nth (len:=S N) 0 (n:=j) 0 ltac:(lia)) in Heq.
+  rewrite !Nat.add_0_l in Heq.
+  exact Heq.
+Qed.
 
-(* --- 3. Probabilistic Bisimulation (Larsen-Skou 1991) --- *)
+(* Repetition forces periodicity from the repeated index on: once
+   orbit i = orbit j (i<j), the orbit repeats the block [i,j) forever. *)
+Theorem lema1_periodic_from (x0 : X) (i j : nat) (Hij : i < j)
+        (Heq : orbit x0 i = orbit x0 j) :
+  forall k, orbit x0 (i + k) = orbit x0 (j + k).
+Proof.
+  induction k as [| k IH].
+  - rewrite !Nat.add_0_r. exact Heq.
+  - rewrite !Nat.add_succ_r. simpl. rewrite IH. reflexivity.
+Qed.
 
-Definition prob_bisimulation {S} (sys : ProbTransSys S) (R : S -> S -> Prop) : Prop :=
-  forall s1 s2,
-    R s1 s2 ->
-    forall a,
-      (* for every action, the probability distributions are R-related *)
-      (forall s1', sys.(prob) s1 a s1' > 0 -> 
-         exists s2', R s1' s2' /\ sys.(prob) s1 a s1' = sys.(prob) s2 a s2').
+(* En particular, el destino escape es imposible (Lema 1, segunda
+   mitad): la orbita nunca abandona el conjunto finito enum. *)
+Theorem lema1_no_escape (x0 : X) (n : nat) : In (orbit x0 n) enum.
+Proof. apply Hfin. Qed.
 
-(* --- 4. Bisimulation Metric (Ferns-Panangaden-Precup 2004) --- *)
-
-Record BisimMetric (S : Type) : Type := {
-  dist : S -> S -> R;
-  dist_nonneg : forall s1 s2, 0 <= dist s1 s2;
-  dist_sym : forall s1 s2, dist s1 s2 = dist s2 s1;
-  dist_triangle : forall s1 s2 s3, dist s1 s3 <= dist s1 s2 + dist s2 s3;
-  dist_reflexive : forall s, dist s s = 0;
-  bisim_compatible : forall s1 s2,
-    dist s1 s2 = 0 ->
-    (forall a, (* matching transitions with same probabilities *)
-      forall s1', (* if s1 can go to s1' with prob p *)
-        (* then s2 must be able to go to some s2' with same prob *)
-        (* ... *)
-        True)
-}.
-
-(* --- 5. Kantorovich (Wasserstein) Lifting --- *)
-
-(* Kantorovich distance between probability distributions *)
-Definition kantorovich {S} (d : S -> S -> R) (mu1 mu2 : S -> R) : R :=
-  sup (fun (f : S -> R) =>
-    (forall x y, f x - f y <= d x y) ->
-    (sum_over f mu1) - (sum_over f mu2)).
-
-(* --- 6. Bisimulation Metric at Temperature T --- *)
-
-(* At T=0: exact semi-conjugation (semi-conjugation = deterministic bisimulation) *)
-(* At T>0: bisimulation metric via Kantorovich lifting of Hamming distance *)
-
-Record BisimMetricAtT (S : Type) : Type := {
-  temp : R;                          (* T > 0 *)
-  temp_pos : 0 < temp;
-  base_dist : S -> S -> R;           (* e.g., Hamming distance on CA configs *)
-  metric : BisimMetric S;            (* bisimulation metric *)
-  (* The metric satisfies the fixed-point equation:
-     d_T(s1,s2) = max_a kantorovich d_T (P(s1,a), P(s2,a)) *)
-  fixed_point : forall s1 s2,
-    metric.(dist) s1 s2 = (* max over actions of Kantorovich distance *)
-      0 (* placeholder for the fixed-point equation *).
-}.
-
-(* --- 7. Semi-Conjugation at T→0 (Proposition 5) --- *)
-
-(* Exact semi-conjugation: φ ∘ F_CA = lim_{T→0} G_att(T) ∘ φ *)
-
-Record SemiConjugation (S1 S2 : Type) := {
-  phi : S1 -> S2;
-  F1 : S1 -> S1;          (* CA map *)
-  F2 : S2 -> S2;          (* Attention map at T *)
-  semi_conj : forall s, phi (F1 s) = F2 (phi s).
-}.
-
-(* Proposition 5: CA is semi-conjugate to Attention at T=0 *)
-Axiom prop5_semi_conjugation : True. (* Construction, not deep theorem *)
-
-(* --- 8. Trace Equivalence vs Bisimulation --- *)
-
-(* For deterministic systems: trace equivalence = bisimulation *)
-(* For non-deterministic: trace equivalence is strictly weaker *)
-
-Inductive SystemType := Deterministic | NonDeterministic.
-
-Lemma trace_eq_vs_bisim : forall (sys : Type) (st : SystemType),
-  st = Deterministic ->
-  (* trace equivalence implies bisimulation for deterministic systems *)
-  True.
-Proof. intros. exact I. Qed.
-
+End Lema1.

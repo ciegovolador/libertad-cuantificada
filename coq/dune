@@ -6,24 +6,14 @@
  (license MIT)
  (authors "Proyecto libertad"))
 
-(dependencies
- (coq
-  (coq-mathcomp-algebra)
-  (coq-mathcomp-field)
-  (coq-coquelicot)))
+; No MathComp/Coquelicot dependency: every proof in theories/ uses only
+; Coq.Reals (stdlib). See README.md "Why no MathComp/Coquelicot".
+; Not verified against a real coq+dune install in this environment (no
+; system Coq, no sudo) -- verified instead via coq/check.sh (jsCoq/WASM),
+; file by file. If a real toolchain becomes available, this stanza is the
+; standard dune-coq idiom and should work as-is, but treat it as untested
+; until then.
 
-(library
+(coq.theory
  (name Libertad)
- (public_name libertad)
- (synopsis "Formalization of freedom as coupling")
- (libraries
-  mathcomp.algebra
-  mathcomp.field
-  coquelicot)
- (flags
-  (-q)))
-
-(test
- (name tests)
- (libraries libertad)
- (flags (-q)))
+ (theories))

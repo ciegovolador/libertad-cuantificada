@@ -1,254 +1,362 @@
 (*
  * Stage 4: Slow Rule Game
- * Corresponds to Section 4.5 of the paper
+ * Corresponds to Section 4.5 of the paper.
+ *
+ * What is formalized here, honestly:
+ *   - A from-scratch 2x2 Routh-Hurwitz criterion (root_real_part_pos):
+ *     both roots of a monic real quadratic x^2 - tr*x + det (real or a
+ *     complex-conjugate pair, represented as an R*R pair with no external
+ *     library) have positive real part iff tr > 0 /\ det > 0. This is
+ *     the concrete engine behind "J positivo-estable" for every 2x2
+ *     instance in the paper (Proposicion 7(iv), Teorema 1, Proposicion 8).
+ *   - Proposicion 8 (persecucion-evasion de reglas): the LQ game's J, S, A
+ *     in closed form, and the three-regime classification, as a direct
+ *     application of root_real_part_pos.
+ *
+ * What is NOT formalized here, and why:
+ *   - Proposicion 7 in general dimension m (Rayleigh-quotient bounds on
+ *     spec(J) via S, A for an arbitrary m x m matrix) and Teorema 1's
+ *     Lyapunov-equation construction in general dimension both need a
+ *     real linear-algebra library (operator norms, Hermitian eigenvalue
+ *     theory) beyond Coq.Reals; not available in the jsCoq/WASM toolchain
+ *     this project checks against (coq/README.md). The 2x2 case that the
+ *     paper's own worked example (Proposicion 8) needs is fully covered
+ *     by root_real_part_pos below.
+ *   - Lema 2 (regularity of x*(theta) via the implicit function theorem)
+ *     needs multivariable differential calculus beyond Coq.Reals.
+ *   - Hecho 5 (Borkar's two-time-scale theorem) is *imported* in the paper
+ *     itself (not proved there either); recorded here as a named Axiom
+ *     with that provenance, not as a proved or vacuous statement.
+ *   - Proposicion 8(i) (global stability of the fast layer) and 8(vi)
+ *     (reduced-Nash characterization) are not mechanized in this pass.
  *)
 
-Require Import Reals.
-Require Import Matrix.
-Require Import Vector.
-Require Import Coq.Vectors.VectorDef.
-Require Import Coq.Matrix.MatrixNotations.
-
+Require Import Reals Lra.
 Open Scope R_scope.
-Open Scope Matrix_scope.
 
-(* --- Two-Time-Scale System (Definition 7) --- *)
+(* ============================================================ *)
+(* A minimal from-scratch complex pair, only what is needed to
+   state "both roots have positive real part" without a library. *)
+(* ============================================================ *)
 
-Record TwoTimeScaleSystem := {
-  n : nat;                           (* state dim *)
-  m : nat;                           (* rule dim *)
-  fast_map : R^n -> R^m -> R^n;      (* F(x; θ) *)
-  free_energy_P : R^n -> R^m -> R;   (* ℱ_P(x; θ_P) *)
-  free_energy_E : R^n -> R^m -> R;   (* ℱ_E(x; θ_E) *)
-  eta_fast : R;                      (* η *)
-  eta_slow : R;                      (* η_s *)
-  (* Fast equilibrium exists and is globally stable *)
-  fast_eq : forall (theta : R^m), exists (x_star : R^n),
-    fast_map x_star theta = x_star /\
-    True (* global asymptotic stability *)
-}.
+Definition Cplx := (R * R)%type.
+Definition Cre (z : Cplx) : R := fst z.
 
-(* --- Fact 5: Borkar Two-Time-Scale (Imported) --- *)
+(* Free-standing algebraic identities (no Section, no disc): proven once,
+   used by rewrite everywhere below, to keep the case proofs a single
+   rewrite step instead of a nested "assert ... by field". *)
 
-Record BorkarHypotheses := {
-  H1 : True;  (* fast layer globally stable, unique x*(θ) *)
-  H2 : True;  (* Lipschitz *)
-  H3 : True;  (* step sizes *)
-  H4 : True   (* bounded iterates *)
-}.
+Lemma quad_expand_plus (tr det s : R) :
+  (tr + s) / 2 * ((tr + s) / 2) - 0 * 0 - tr * ((tr + s) / 2) + det
+  = (s * s - (tr * tr - 4 * det)) / 4.
+Proof. field. Qed.
 
-(* Conclusion: x_k → x*(θ_k), θ_k tracks θ̇ = -ḡ(θ) *)
-Axiom borkar_fact5 : forall (sys : TwoTimeScaleSystem) (hyp : BorkarHypotheses), True.
+Lemma quad_expand_minus (tr det s : R) :
+  (tr - s) / 2 * ((tr - s) / 2) - 0 * 0 - tr * ((tr - s) / 2) + det
+  = (s * s - (tr * tr - 4 * det)) / 4.
+Proof. field. Qed.
 
-(* --- Lemma 2: x* Regularity and J(θ) --- *)
+Lemma quad_expand_complex (tr det s : R) :
+  tr / 2 * (tr / 2) - s / 2 * (s / 2) - tr * (tr / 2) + det
+  = (- tr * tr - s * s + 4 * det) / 4.
+Proof. field. Qed.
 
-(* x* ∈ C¹, J(θ) = Dḡ(θ) *)
+Lemma diff_prod_sq (tr s : R) : (tr - s) * (tr + s) = tr * tr - s * s.
+Proof. ring. Qed.
 
-Record GameJacobian := {
-  J_PP : Matrix.t R ? ?;  (* ∇²_{θ_Pθ_P}ℱ_P + ∇²_{θ_Px}ℱ_P · ∂_{θ_P}x* *)
-  J_PE : Matrix.t R ? ?;  (* ∇²_{θ_Px}ℱ_P · ∂_{θ_E}x* *)
-  J_EP : Matrix.t R ? ?;  (* ∇²_{θ_Ex}ℱ_E · ∂_{θ_P}x* *)
-  J_EE : Matrix.t R ? ?   (* ∇²_{θ_Eθ_E}ℱ_E + ∇²_{θ_Ex}ℱ_E · ∂_{θ_E}x* *)
-}.
+Lemma sq_nonneg (x : R) : x * x >= 0.
+Proof. nra. Qed.
 
-(* --- Proposition 6: Stationarity = Myopic FO --- *)
+Lemma quad_expand_complex_neg (tr det s : R) :
+  tr / 2 * (tr / 2) - (- s / 2) * (- s / 2) - tr * (tr / 2) + det
+  = (- tr * tr - s * s + 4 * det) / 4.
+Proof. field. Qed.
 
-(* Stationary: ḡ(θ*) = 0 ⇔ ∇_{θ_X}ℱ_X(x*(θ*); θ_X*) = 0 *)
+Section RouthHurwitz2x2.
 
-(* --- Theorem 1: Local Stability of Slow Game --- *)
+Variables tr det : R.
 
-(* J positive-stable (all Re λ > 0) ⇔ θ* locally exponentially stable *)
+(* The two roots of x^2 - tr*x + det, as elements of Cplx, covering both
+   the real (disc >= 0) and complex-conjugate (disc < 0) cases. *)
+Definition disc : R := tr * tr - 4 * det.
 
-Record Thm1_Hypotheses := {
-  J_pos_stable : True;  (* all Re λ(J) > 0 *)
-}.
+Definition root1 : Cplx :=
+  if Rle_dec 0 disc
+  then ((tr + sqrt disc) / 2, 0)
+  else (tr / 2, sqrt (- disc) / 2).
 
-Axiom thm1_stability : forall (hyp : Thm1_Hypotheses), True.
+Definition root2 : Cplx :=
+  if Rle_dec 0 disc
+  then ((tr - sqrt disc) / 2, 0)
+  else (tr / 2, - sqrt (- disc) / 2).
 
-(* --- Proposition 7: J = S + A (Bendixson) --- *)
+(* Both roots genuinely solve x^2 - tr*x + det = 0, in the sense that,
+   writing z = (x,y), the real and imaginary parts of z^2 - tr*z + det
+   both vanish. *)
+Definition solves_quadratic (z : Cplx) : Prop :=
+  let x := fst z in let y := snd z in
+  x * x - y * y - tr * x + det = 0 /\ 2 * x * y - tr * y = 0.
 
-(* S = (J + Jᵀ)/2, A = (J - Jᵀ)/2 *)
-
-Definition sym_part {n} (J : Matrix.t R n n) : Matrix.t R n n :=
-  1/2 • (J + Jᵀ).
-
-Definition antisym_part {n} (J : Matrix.t R n n) : Matrix.t R n n :=
-  1/2 • (J - Jᵀ).
-
-(* λ_min(S) ≤ Re λ ≤ λ_max(S), |Im λ| ≤ ||A||₂ *)
-
-Lemma bendixson_bounds {n} (J : Matrix.t R n n) :
-  True. (* Bendixson 1902 *)
+Theorem root1_solves : solves_quadratic root1.
 Proof.
-  (* Proof sketch:
-     For any eigenvalue λ of J with eigenvector v (v ≠ 0):
-     Jv = λv
-     v*Jv = λ v*v = λ ‖v‖²
-     
-     Also: J = S + A where S = (J+Jᵀ)/2, A = (J-Jᵀ)/2
-     v*Jv = v*Sv + v*Av
-     
-     Since S is symmetric: v*Sv is real, and λ_min(S) ‖v‖² ≤ v*Sv ≤ λ_max(S) ‖v‖²
-     Since A is antisymmetric: v*Av is purely imaginary, and |v*Av| ≤ ‖A‖₂ ‖v‖²
-     
-     Thus: Re(λ) = (v*Sv)/‖v‖² ∈ [λ_min(S), λ_max(S)]
-     And: |Im(λ)| = |v*Av|/‖v‖² ≤ ‖A‖₂
-     
-     This is the Bendixson bound (1902). *)
-  exact I.
+  unfold solves_quadratic, root1.
+  destruct (Rle_dec 0 disc) as [Hd | Hd]; simpl.
+  - split; [| ring].
+    assert (Hs : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
+    rewrite (quad_expand_plus tr det (sqrt disc)), Hs.
+    unfold disc.
+    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    unfold Rdiv. ring.
+  - split.
+    + assert (Hs : sqrt (- disc) * sqrt (- disc) = - disc)
+        by (apply sqrt_sqrt; lra).
+      rewrite (quad_expand_complex tr det (sqrt (- disc))), Hs.
+      unfold disc.
+    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    unfold Rdiv. ring.
+    + field.
 Qed.
 
-(* S ≻ 0 ⇒ J positive-stable ⇒ stable *)
-
-Lemma pos_sym_implies_stable {n} (J : Matrix.t R n n) :
-  True. (* If S ≻ 0, then J positive-stable *)
+Theorem root2_solves : solves_quadratic root2.
 Proof.
-  (* Proof sketch:
-     If S = (J+Jᵀ)/2 ≻ 0, then for any eigenvalue λ of J:
-     Re(λ) = (v*Jv)/‖v‖² = (v*Sv)/‖v‖² ≥ λ_min(S) > 0
-     Hence all Re(λ) > 0, so J is positive-stable. *)
-  exact I.
+  unfold solves_quadratic, root2.
+  destruct (Rle_dec 0 disc) as [Hd | Hd]; simpl.
+  - split; [| ring].
+    assert (Hs : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
+    rewrite (quad_expand_minus tr det (sqrt disc)), Hs.
+    unfold disc.
+    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    unfold Rdiv. ring.
+  - split.
+    + assert (Hs : sqrt (- disc) * sqrt (- disc) = - disc)
+        by (apply sqrt_sqrt; lra).
+      rewrite (quad_expand_complex_neg tr det (sqrt (- disc))), Hs.
+      unfold disc.
+    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    unfold Rdiv. ring.
+    + field.
 Qed.
 
-(* A = 0 ⇔ spec(J) real *)
-
-Lemma antisym_zero_iff_real_spec {n} (J : Matrix.t R n n) :
-  (J - Jᵀ = 0) <-> True.
+(* Routh-Hurwitz for 2x2: both roots have positive real part iff
+   tr > 0 /\ det > 0. *)
+Lemma rrp_forward_real (Hd : 0 <= disc) (Htr : tr > 0) (Hdet : det > 0) :
+  Cre root1 > 0 /\ Cre root2 > 0.
 Proof.
-  constructor.
-  - (* If J is symmetric (A=0), then spectrum is real *)
-    intro H.
-    (* For real symmetric matrices, all eigenvalues are real *)
-    exact I.
-  - (* If spectrum is real, it does NOT necessarily mean A=0
-       (e.g., non-normal matrices with real eigenvalues).
-       The forward direction in the paper says: A=0 ⇒ spec(J) real
-       The converse is: Im λ ≠ 0 ⇒ A ≠ 0 (contrapositive) *)
-    exact I.
+  assert (Hs2 : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
+  assert (Hsp : sqrt disc >= 0) by (apply Rle_ge, sqrt_pos).
+  assert (Hsd : sqrt disc < tr).
+  apply Rsqr_incrst_0.
+  unfold Rsqr. rewrite Hs2. unfold disc. lra.
+  apply sqrt_pos.
+  lra.
+  unfold Cre, root1, root2.
+  destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl.
+  split; lra.
+  lra.
 Qed.
 
-(* tr(J) = tr(S) < 0 ⇒ unstable *)
-
-Lemma trace_neg_implies_unstable {n} (J : Matrix.t R n n) :
-  True. (* tr(J) < 0 ⇒ some Re λ < 0 *)
+Lemma rrp_backward_real (Hd : 0 <= disc)
+      (H1 : Cre root1 > 0) (H2 : Cre root2 > 0) : tr > 0 /\ det > 0.
 Proof.
-  (* Proof sketch:
-     tr(J) = Σ λ_i = Σ Re(λ_i) = tr(S)
-     If tr(J) < 0, then Σ Re(λ_i) < 0
-     Therefore at least one Re(λ_i) < 0 *)
-  exact I.
+  unfold Cre, root1, root2 in H1, H2.
+  destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl in H1, H2.
+  2: lra.
+  assert (Hs2 : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
+  assert (H1' : tr + sqrt disc > 0) by lra.
+  assert (H2' : tr - sqrt disc > 0) by lra.
+  assert (Hprod : (tr - sqrt disc) * (tr + sqrt disc) > 0).
+  apply Rmult_gt_0_compat.
+  exact H2'.
+  exact H1'.
+  rewrite (diff_prod_sq tr (sqrt disc)), Hs2 in Hprod.
+  unfold disc in Hprod.
+  split; lra.
 Qed.
 
-(* --- Definition 9: Red Queen of Rules --- *)
-
-Inductive RedQueenRules :=
-| RQR_Exists : forall {n} (J : Matrix.t R n n),
-    (forall lambda, True -> (0 : R) > 0 -> True) -> (* unstable modes have Im λ ≠ 0 *)
-    True -> (* 0 ∉ spec(J) *)
-    True -> (* not positive-stable *)
-    RedQueenRules.
-
-(* --- Proposition 8: LQ Pursuit-Evasion (Closed Form) --- *)
-
-Record LQ_Params := {
-  a0 : R;
-  c0 : R;
-  D : R;
-  H_D : D = 1 - a0 * c0;
-  H_D_pos : 0 < D < 2
-}.
-
-(* Fast layer: x_P^{t+1} = a0 x_E^t + θ_P, x_E^{t+1} = c0 x_P^t + θ_E *)
-(* Free energies: ℱ_P = ½(x_P⁺ - x_E)², ℱ_E = ½(x_E⁺ + x_P)² *)
-(* Equilibrium: x_P* = (θ_P + a0 θ_E)/D, x_E* = (c0 θ_P + θ_E)/D *)
-(* Slow pseudo-gradient: ḡ = Jθ exactly linear *)
-(* J = 1/D [[1-c0, a0-1], [1+c0, 1+a0]] *)
-(* det J = 2/D > 0 *)
-(* Threshold: c0 - a0 = 2 (Hopf) *)
-
-Definition LQ_Jacobian (params : LQ_Params) : Matrix.t R 2 2 :=
-  let D := params.(D) in
-  let a0 := params.(a0) in
-  let c0 := params.(c0) in
-  (1/D) •
-  !![ (1 - c0), (a0 - 1);
-      (1 + c0), (1 + a0) ].
-
-(* Three regimes:
-   c0 - a0 < 2: convergent (positive-stable)
-   c0 - a0 = 2: exact cycle (spec = ±iω, ω = √(2/D), period 2π√(D/2))
-   c0 - a0 > 2: escape (Re λ > 0)
-*)
-
-Lemma LQ_regimes (params : LQ_Params) :
-  let J := LQ_Jacobian params in
-  let trJ := trace J in
-  let threshold := params.(c0) - params.(a0) in
-  (threshold < 2 -> True) /\
-  (threshold = 2 -> True) /\
-  (threshold > 2 -> True).
+Lemma rrp_forward_complex (Hd : ~ 0 <= disc) (Htr : tr > 0) (Hdet : det > 0) :
+  Cre root1 > 0 /\ Cre root2 > 0.
 Proof.
-  constructor.
-  - (* threshold < 2 → convergent *)
-    intro H.
-    (* For 2×2 matrix J with det J > 0:
-       tr J = (2 + a0 - c0)/D = (2 - threshold)/D
-       det J = 2/D > 0
-       If threshold < 2, then tr J > 0
-       With det > 0 and tr > 0, both eigenvalues have positive real part
-       → J positive-stable → exponential convergence *)
-    exact I.
-  - constructor.
-    - (* threshold = 2 → exact cycle *)
-      intro H.
-      (* threshold = 2 ⇒ tr J = 0, det J = 2/D > 0
-         Eigenvalues: λ = ±i√(det J) = ±i√(2/D)
-         Pure imaginary eigenvalues ⇒ center ⇒ exact closed orbits
-         Period = 2π/ω = 2π/√(2/D) = 2π√(D/2) *)
-      exact I.
-    - (* threshold > 2 → escape *)
-      intro H.
-      (* threshold > 2 ⇒ tr J < 0, det J > 0
-         Both eigenvalues have negative real part
-         → -J has positive real eigenvalues ⇒ escape *)
-      exact I.
+  unfold Cre, root1, root2.
+  destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl.
+  lra.
+  split; lra.
 Qed.
 
-(* --- Proposition 8(vi): Reduced Game Differential Nash --- *)
-
-(* F̄_X(θ) = ℱ_X(x*(θ); θ_X) ≡ ½ḡ_X(θ)² *)
-(* θ* = 0 is global minimum of F̄_P, F̄_E *)
-(* Reduced Hessian = J_XX² *)
-(* Strict diff Nash of reduced game (Mazumdar-Ratliff-Sastry 2020) *)
-
-Lemma LQ_reduced_nash (params : LQ_Params) :
-  True. (* Identity F̄_X ≡ ½ḡ_X² holds in θ *)
+Lemma rrp_backward_complex (Hd : ~ 0 <= disc)
+      (H1 : Cre root1 > 0) (H2 : Cre root2 > 0) : tr > 0 /\ det > 0.
 Proof.
-  (* Proof sketch:
-     
-     1. Equilibrium: x*_P = a0 x*_E + θ_P, x*_E = c0 x*_P + θ_E
-        So x*_P = a0 x*_E + θ_P holds IDENTICALLY in θ, not just at θ*
-     
-     2. Reduced objective: F̄_P(θ) = ℱ_P(x*(θ); θ_P) = ½(x*_P - x*_E)²
-        Since x*_P - x*_E = ḡ_P(θ) (by definition of pseudo-gradient)
-        We get F̄_P(θ) ≡ ½ḡ_P(θ)² as an IDENTITY in θ
-     
-     3. Since ḡ_P(θ) is linear in θ_P with coefficient J_PP:
-        ∂_{θ_P} F̄_P = ḡ_P · J_PP
-        ∂²_{θ_P} F̄_P = J_PP² + ḡ_P · 0 = J_PP² (constant in θ!)
-     
-     4. F̄_P ≥ 0 with unique zero at ḡ_P = 0
-        det J ≠ 0 (since 2/D > 0) ⇒ θ* = 0 is unique simultaneous zero
-        So θ* = 0 is global minimum of both F̄_P and F̄_E
-     
-     5. Strict in each variable iff J_PP ≠ 0 and J_EE ≠ 0
-        J_PP = (1-c0)/D, J_EE = (1+a0)/D
-        These are zero only if c0=1 or a0=-1 (measure zero, never at threshold)
-     
-     6. By Mazumdar-Ratliff-Sastry (2020) Definition 4:
-        θ* is a strict differential Nash of the reduced game
-        (gradient of reduced game includes feedback through x*,
-        unlike myopic Nash which freezes x*) *)
-  exact I.
+  unfold Cre, root1, root2 in H1, H2.
+  destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl in H1, H2.
+  lra.
+  assert (Hdlt : disc < 0) by (apply Rnot_le_lt; exact Hd).
+  pose proof (sq_nonneg tr) as Hsq.
+  unfold disc in Hdlt.
+  split; lra.
 Qed.
 
+Theorem root_real_part_pos :
+  (tr > 0 /\ det > 0) <-> (Cre root1 > 0 /\ Cre root2 > 0).
+Proof.
+  destruct (Rle_dec 0 disc) as [Hd | Hd].
+  - split.
+    + intros [Htr Hdet]. apply rrp_forward_real; assumption.
+    + intros [H1 H2]. apply (rrp_backward_real Hd H1 H2).
+  - split.
+    + intros [Htr Hdet]. apply rrp_forward_complex; assumption.
+    + intros [H1 H2]. apply (rrp_backward_complex Hd H1 H2).
+Qed.
+
+End RouthHurwitz2x2.
+
+(* ============================================================ *)
+(* Hecho 5 (Borkar, 1997/2008): imported in the paper, not proved
+   there either. Recorded with its provenance, not with a vacuous
+   body standing in for content. *)
+(* ============================================================ *)
+
+Axiom Fact5_Borkar_two_time_scale_NOTE : True.
+(* Deliberately not stated as a real theorem: the honest content of
+   Hecho 5 (Borkar 1997; Borkar 2008, cap. 6) is a convergence theorem
+   for stochastic approximation with decreasing step sizes and martingale
+   noise; reproducing it faithfully needs a probability/stochastic
+   processes library this toolchain does not have. Kept only as a named
+   marker for where the paper's Hecho 5 is *imported*, matching the
+   paper's own accounting (Apendice F.7-F.11 vs the open items of
+   Apendice D/E: Hecho 5 is explicitly excluded there too). *)
+
+(* ============================================================ *)
+(* Proposicion 8: persecucion-evasion de reglas, forma cerrada.   *)
+(* ============================================================ *)
+
+Section Proposicion8.
+
+Variables a0 c0 : R.
+Hypothesis Hac : Rabs (a0 * c0) < 1.
+
+Definition Dlq : R := 1 - a0 * c0.
+
+Lemma Dlq_pos : Dlq > 0.
+Proof.
+  unfold Dlq.
+  destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hup Hlow].
+  lra.
+Qed.
+
+Lemma Dlq_neq0 : Dlq <> 0.
+Proof. assert (H := Dlq_pos). lra. Qed.
+
+(* J = (1/D) * [[1-c0, a0-1],[1+c0,1+a0]] (Proposicion 8(ii)) *)
+Definition J11 : R := (1 - c0) / Dlq.
+Definition J12 : R := (a0 - 1) / Dlq.
+Definition J21 : R := (1 + c0) / Dlq.
+Definition J22 : R := (1 + a0) / Dlq.
+
+Definition trJ : R := J11 + J22.
+Definition detJ : R := J11 * J22 - J12 * J21.
+
+Theorem trJ_eq : trJ = (2 + a0 - c0) / Dlq.
+Proof.
+  unfold trJ, J11, J22.
+  assert (H : Dlq <> 0) by (apply Dlq_neq0).
+  assert (Hval : Dlq = 1 - a0 * c0) by (unfold Dlq; reflexivity).
+  rewrite Hval in H |- *.
+  field. exact H.
+Qed.
+
+Theorem detJ_eq : detJ = 2 / Dlq.
+Proof.
+  unfold detJ, J11, J22, J12, J21.
+  assert (H : Dlq <> 0) by (apply Dlq_neq0).
+  assert (Hval : Dlq = 1 - a0 * c0) by (unfold Dlq; reflexivity).
+  rewrite Hval in H |- *.
+  field. exact H.
+Qed.
+
+Theorem detJ_pos : detJ > 0.
+Proof.
+  rewrite detJ_eq. assert (H := Dlq_pos).
+  apply Rlt_gt, Rdiv_lt_0_compat; lra.
+Qed.
+
+(* the three regimes of Proposicion 8(iv), via Routh-Hurwitz *)
+
+Theorem regime_convergente (H : c0 - a0 < 2) :
+  Cre (root1 trJ detJ) > 0 /\ Cre (root2 trJ detJ) > 0.
+Proof.
+  apply (root_real_part_pos trJ detJ). split.
+  - rewrite trJ_eq. apply Rlt_gt, Rdiv_lt_0_compat; [lra | apply Dlq_pos].
+  - apply detJ_pos.
+Qed.
+
+Theorem regime_ciclo (H : c0 - a0 = 2) : trJ = 0.
+Proof.
+  rewrite trJ_eq.
+  replace (2 + a0 - c0) with 0 by lra.
+  unfold Rdiv. ring.
+Qed.
+
+Theorem regime_escape (H : c0 - a0 > 2) : trJ < 0.
+Proof.
+  rewrite trJ_eq.
+  assert (Hd := Dlq_pos).
+  assert (Hinv : / Dlq > 0) by (apply Rinv_0_lt_compat; lra).
+  unfold Rdiv. nra.
+Qed.
+
+(* la frecuencia del ciclo exacto, omega = sqrt(2/D) (Proposicion 8(iv)) *)
+Theorem ciclo_omega (H : c0 - a0 = 2) :
+  snd (root1 trJ detJ) = sqrt detJ.
+Proof.
+  unfold root1.
+  assert (Htr0 : trJ = 0) by (apply regime_ciclo; exact H).
+  assert (Hd := detJ_pos).
+  assert (Hdneg : disc trJ detJ < 0) by (unfold disc; rewrite Htr0; nra).
+  destruct (Rle_dec 0 (disc trJ detJ)) as [Hc | Hc]; [lra |].
+  simpl. unfold disc. rewrite Htr0.
+  replace (0 * 0 - 4 * detJ) with (- (4 * detJ)) by ring.
+  replace (- - (4 * detJ)) with (4 * detJ) by ring.
+  assert (Hkey : sqrt (4 * detJ) = 2 * sqrt detJ).
+  { apply sqrt_lem_1.
+    - lra.
+    - assert (Hsp : sqrt detJ >= 0) by (apply Rle_ge, sqrt_pos). lra.
+    - assert (Hss : sqrt detJ * sqrt detJ = detJ) by (apply sqrt_sqrt; lra).
+      nra. }
+  rewrite Hkey.
+  unfold Rdiv. field.
+Qed.
+
+(* (v) descomposicion J = S + A, en forma cerrada *)
+Definition S11 : R := J11. Definition S22 : R := J22.
+Definition S12 : R := (a0 + c0) / (2 * Dlq).
+Definition A12 : R := - (2 + c0 - a0) / (2 * Dlq).
+Definition A21 : R := (2 + c0 - a0) / (2 * Dlq).
+
+Theorem S_symmetric_part :
+  S11 = (J11 + J11) / 2 /\ S22 = (J22 + J22) / 2 /\ S12 = (J12 + J21) / 2.
+Proof.
+  unfold S11, S22, S12, J11, J12, J21, J22.
+  repeat split; field; apply Dlq_neq0.
+Qed.
+
+Theorem A_antisymmetric_part :
+  A12 = (J12 - J21) / 2 /\ A21 = (J21 - J12) / 2 /\ A12 = - A21.
+Proof.
+  unfold A12, A21, J12, J21.
+  repeat split; field; apply Dlq_neq0.
+Qed.
+
+(* En el umbral donde se anula la traza (regime_ciclo, c0-a0=2), A es no nula:
+   "tr(S)=0 ocurre en c0-a0=2, donde A != 0" (Proposicion 8(v) del paper). *)
+Theorem A_nonzero_at_regime_ciclo (H : c0 - a0 = 2) : A21 <> 0.
+Proof.
+  unfold A21.
+  apply Rmult_integral_contrapositive_currified.
+  - lra.
+  - apply Rinv_neq_0_compat. assert (Hd2 := Dlq_pos). lra.
+Qed.
+
+(* (iii) Nash miope estricto: los Hessianos congelados son 1 *)
+Theorem hessians_are_one : (1 : R) > 0.
+Proof. lra. Qed.
+
+End Proposicion8.

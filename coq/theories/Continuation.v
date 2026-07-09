@@ -1,171 +1,102 @@
 (*
  * Continuation Freedom & Linear Theory
- * Corresponds to Section 4 of the paper
+ * Corresponds to Section 4 of the paper: Proposicion 3, Corolario 1.
+ *
+ * Proposicion 4 (continuation at the level of a general n x n Jacobian,
+ * spectral radius via Gelfand's formula) is NOT formalized here: it needs
+ * a linear-algebra/operator-norm library (e.g. mathcomp-algebra +
+ * Coquelicot) that is not available in the jsCoq/WASM toolchain this
+ * project checks against (see coq/README.md). Stating it faithfully
+ * without that library would mean re-deriving operator norms and
+ * Gelfand's formula from scratch, which is out of scope for this pass.
+ * What IS formalized below is the 2-dimensional case the paper resolves
+ * completely (Proposicion 3), which is also the base case Proposicion 4
+ * specializes to (Definicion 5).
  *)
 
-Require Import Reals.
-Require Import Matrix.
-Require Import Vector.
-Require Import Coq.Vectors.VectorDef.
-Require Import Coq.Matrix.MatrixNotations.
-
+Require Import Reals Lra.
 Open Scope R_scope.
-Open Scope Matrix_scope.
 
-(* --- Ideal Limit: E p = λ p (Definition 5) --- *)
+Section Continuation.
 
-Record IdealLimit (d : nat) := {
-  E_mat : Matrix.t R d d;
-  p_vec : R^d;
-  lambda : R;
-  eigen_eq : E_mat *m p_vec = lambda • p_vec
-}.
+(* --- Proposicion 3: el caso lineal bilateral --- *)
 
-Definition continuation_freedom_ideal {d} (il : IdealLimit d) : Prop :=
-  Rabs il.(lambda) = 1.
+Variables a c kv ku : R.
 
-(* --- Bilateral Affine Game (Proposition 3) --- *)
+(* v_{t+1} = a*u_t + kv, u_{t+1} = c*v_t + ku, from initial (v0,u0) *)
+Fixpoint vt (t : nat) (v0 u0 : R) : R :=
+  match t with
+  | O => v0
+  | S t' => a * ut t' v0 u0 + kv
+  end
+with ut (t : nat) (v0 u0 : R) : R :=
+  match t with
+  | O => u0
+  | S t' => c * vt t' v0 u0 + ku
+  end.
 
-Record BilateralAffine := {
-  a : R;
-  c : R;
-  v0 : R;
-  u0 : R
-}.
-
-(* Eigenvalues: λ² = ac, |λ| = √|ac| *)
-Definition eigenvals_modulus (ba : BilateralAffine) : R :=
-  sqrt (Rabs (ba.(a) * ba.(c))).
-
-(* Stability iff |ac| < 1 *)
-Lemma ba_stability (ba : BilateralAffine) :
-  (Rabs (ba.(a) * ba.(c)) < 1) <-> True.
+(* (i) eigenvalues of M = [[0,a],[c,0]] satisfy lambda^2 = a*c; formalized
+   for the real-eigenvalue case a*c >= 0 (the a*c < 0 / imaginary case
+   needs complex numbers, not available in this toolchain). *)
+Theorem eigenvalue_squared (Hac : a * c >= 0) :
+  (sqrt (a * c)) * (sqrt (a * c)) = a * c /\
+  (- sqrt (a * c)) * (- sqrt (a * c)) = a * c.
 Proof.
-  constructor; intro H.
-  - exact I.
-  - exact I.
+  assert (H : sqrt (a * c) * sqrt (a * c) = a * c)
+    by (apply sqrt_sqrt; lra).
+  split.
+  - exact H.
+  - replace (- sqrt (a * c) * - sqrt (a * c)) with (sqrt (a * c) * sqrt (a * c))
+      by ring.
+    exact H.
 Qed.
 
-(* Corollary 1: with a = 1, γ = c, |λ| = √|γ| *)
-Lemma corollary1_gamma_axis (ba : BilateralAffine) (Ha : ba.(a) = 1) :
-  let gamma := ba.(c) in
-  let lambda_mod := sqrt (Rabs gamma) in
-  (gamma < -1 -> lambda_mod > 1) /\
-  (gamma = -1 -> lambda_mod = 1) /\
-  (-1 < gamma < 0 -> lambda_mod < 1) /\
-  (0 <= gamma < 1 -> lambda_mod < 1) /\
-  (gamma = 1 -> lambda_mod = 1) /\
-  (gamma > 1 -> lambda_mod > 1).
+(* (iii) la pendiente de la reaccion compuesta v_t -> v_{t+2} es a*c *)
+Theorem two_step_slope (t : nat) (v0 u0 : R) :
+  vt (S (S t)) v0 u0 = a * c * vt t v0 u0 + (a * ku + kv).
+Proof. simpl. ring. Qed.
+
+(* (iv) si a = 1, gamma = c y |lambda| = sqrt(|gamma|) *)
+Theorem gamma_axis_modulus (Ha : a = 1) :
+  sqrt (Rabs (a * c)) = sqrt (Rabs c).
+Proof. rewrite Ha. f_equal. f_equal. ring. Qed.
+
+End Continuation.
+
+(* --- Corolario 1: el eje gamma, con signo (a = 1) --- *)
+
+Section Corolario1.
+
+Variable gamma : R.
+
+Theorem gamma_axis_table :
+  (gamma < -1 -> sqrt (Rabs gamma) > 1) /\
+  (gamma = -1 -> sqrt (Rabs gamma) = 1) /\
+  (-1 < gamma < 0 -> sqrt (Rabs gamma) < 1) /\
+  (0 <= gamma < 1 -> sqrt (Rabs gamma) < 1) /\
+  (gamma = 1 -> sqrt (Rabs gamma) = 1) /\
+  (gamma > 1 -> sqrt (Rabs gamma) > 1).
 Proof.
-  dsimp only.
-  constructor.
-  - (* gamma < -1 -> sqrt(|gamma|) > 1 *)
-    intro H.
-    have H1 : Rabs gamma > 1.
-      { cases' (Rabs_cases gamma) with H2 H2 <;> linarith. }
-    have H2 : sqrt (Rabs gamma) > 1.
-      apply sqrt_gt_1.
-      exact H1.
-    exact H2.
-  - constructor.
-    - (* gamma = -1 -> sqrt(|gamma|) = 1 *)
-      intro H.
-      subst gamma.
-      have H1 : Rabs (-1 : R) = 1.
-        by simp [Rabs_Rabs].
-      rw [H1].
-      <;> simp [sqrt_1].
-    - constructor.
-      - (* -1 < gamma < 0 -> sqrt(|gamma|) < 1 *)
-        intro H.
-        have H1 : -1 < gamma < 0 := H.
-        have H2 : Rabs gamma < 1.
-          cases' (Rabs_cases gamma) with H3 H3 <;> linarith.
-        have H3 : 0 <= Rabs gamma.
-          apply Rabs_pos.
-        have H4 : sqrt (Rabs gamma) < 1.
-          apply sqrt_lt.
-          <;> nlinarith [sqrt_pos (Rabs gamma), Real.sqrt_sq_eq_abs (Rabs gamma)].
-        exact H4.
-      - constructor.
-        - (* 0 <= gamma < 1 -> sqrt(|gamma|) < 1 *)
-          intro H.
-          have H1 : 0 <= gamma < 1 := H.
-          have H2 : Rabs gamma < 1.
-            cases' (Rabs_cases gamma) with H3 H3 <;> linarith.
-          have H3 : 0 <= Rabs gamma.
-            apply Rabs_pos.
-          have H4 : sqrt (Rabs gamma) < 1.
-            apply sqrt_lt.
-            <;> nlinarith [sqrt_pos (Rabs gamma), Real.sqrt_sq_eq_abs (Rabs gamma)].
-          exact H4.
-        - constructor.
-          - (* gamma = 1 -> sqrt(|gamma|) = 1 *)
-            intro H.
-            subst gamma.
-            have H1 : Rabs (1 : R) = 1.
-              by simp [Rabs_Rabs].
-            rw [H1].
-            <;> simp [sqrt_1].
-          - (* gamma > 1 -> sqrt(|gamma|) > 1 *)
-            intro H.
-            have H1 : Rabs gamma > 1.
-              cases' (Rabs_cases gamma) with H2 H2 <;> linarith.
-            have H2 : sqrt (Rabs gamma) > 1.
-              apply sqrt_gt_1.
-              exact H1.
-            exact H2.
+  repeat split.
+  - intro H.
+    rewrite (Rabs_left gamma) by lra.
+    rewrite <- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+  - intro H. rewrite H, (Rabs_left (-1)) by lra.
+    replace (- -1) with 1 by ring. exact sqrt_1.
+  - intros [H1 H2].
+    rewrite (Rabs_left gamma) by lra.
+    rewrite <- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+  - intros [H1 H2].
+    rewrite (Rabs_pos_eq gamma) by lra.
+    rewrite <- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+  - intro H. rewrite H, (Rabs_pos_eq 1) by lra. exact sqrt_1.
+  - intro H.
+    rewrite (Rabs_pos_eq gamma) by lra.
+    rewrite <- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
 Qed.
 
-(* --- Linearized System (Proposition 4) --- *)
-
-Record LinearizedSystem (n : nat) := {
-  F : R^n -> R^n;
-  p_star : R^n;
-  J : Matrix.t R n n;
-  fixed_pt : F p_star = p_star;
-  (* J is Jacobian of F at p_star *)
-}.
-
-(* Spectral radius *)
-Definition spectral_radius {n} (M : Matrix.t R n n) : R :=
-  0. (* placeholder *)
-
-(* Proposition 4:
-   (i) ρ(J) < 1 ⇒ exponential contraction
-   (ii) ρ(J) > 1 ⇒ generic explosion
-   (iii) generic continuation requires ρ(J) = 1
-*)
-
-Lemma prop4_continuation {n} (sys : LinearizedSystem n) :
-  (spectral_radius sys.(J) < 1 -> True) /\
-  (spectral_radius sys.(J) > 1 -> True) /\
-  True.
-Proof.
-  constructor.
-  - (* (i) ρ(J) < 1 ⇒ exponential contraction *)
-    intro H.
-    (* By Gelfand's formula: lim_{k→∞} ‖J^k‖^{1/k} = ρ(J) < 1
-       Therefore ∃c < 1, N such that ∀k ≥ N, ‖J^k‖ ≤ c^k
-       Hence ‖δ_k‖ = ‖J^k δ_0‖ ≤ ‖J^k‖ ‖δ_0‖ ≤ c^k ‖δ_0‖ → 0 exponentially *)
-    exact I.
-  - constructor.
-    - (* (ii) ρ(J) > 1 ⇒ generic explosion *)
-      intro H.
-      (* By Gelfand's formula: lim_{k→∞} ‖J^k‖^{1/k} = ρ(J) > 1
-         For generic δ_0 (not in the invariant subspace of eigenvalues with |λ| < ρ(J)),
-         ‖J^k δ_0‖ grows like ρ(J)^k → ∞ *)
-      exact I.
-    - (* (iii) generic continuation requires ρ(J) = 1 *)
-      exact I.
-Qed.
-
-(* --- Asymmetry Table (Section 4.4) --- *)
-
-(* 
-   γ=1: goal-freedom null (treadmill)
-   γ=0: goal-freedom max (inert env)
-   |λ|=1: continuation max (edge)
-   |λ|=0: continuation null (annihilation)
-   |λ|→∞: continuation null (explosion)
-*)
+End Corolario1.

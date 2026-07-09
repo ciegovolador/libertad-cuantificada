@@ -8,15 +8,18 @@
  * - Epistemic status (⊢, ~, ≈, ∅, —)
  *)
 
-Require Import Reals.
 Require Import List.
-Require Import Coq.Lists.List.
-Require Import Coq.Finite.FiniteSet.
-Require Import Coq.Finite.Finite.
+Require Import Strings.String.
+Import ListNotations.
+Open Scope string_scope.
+Require Import Libertad.Classification.
 
-Open Scope R_scope.
+(* Rule types F1-F8, Destiny, EpistemicStatus and ClassificationCell are
+   defined once, in Classification.v, and reused here (not redefined) to
+   avoid two incompatible copies of the same taxonomy existing side by
+   side in the same library. *)
 
-(* --- 1. Rule Structure (3 binary questions) --- *)
+(* --- 1. Rule Structure (3 binary questions; Section 5.2) --- *)
 
 Inductive RuleKind := Discrete | Continuous.
 Inductive RuleTime := Static | Adaptive.
@@ -28,79 +31,53 @@ Record RuleStructure := {
   homo : RuleHomo       (* Homogeneous (shared) or Heterogeneous (distinct) *)
 }.
 
-(* 8 combinations = 8 rows F1-F8 *)
-Inductive RowType :=
-| F1 (* 1 CA fixed: Discrete, Static, Homogeneous *)
-| F2 (* 2 CA distinct: Discrete, Static, Heterogeneous *)
-| F3 (* Parameter sweep: Discrete, Adaptive, Homogeneous *)
-| F4 (* Adaptive heterogeneous: Discrete, Adaptive, Heterogeneous *)
-| F5 (* 1 map fixed: Continuous, Static, Homogeneous *)
-| F6 (* 2 maps fixed: Continuous, Static, Heterogeneous *)
-| F7 (* Sweep/learning: Continuous, Adaptive, Homogeneous *)
-| F8 (* Co-learning: Continuous, Adaptive, Heterogeneous *).
-
-(* --- 2. Qualitative Destinies (6 columns) --- *)
-
-Inductive Destiny :=
-| Void            (* degenerate/homogeneous state *)
-| FixedPoint      (* fixed-point attractor *)
-| Cycle           (* periodic orbit *)
-| MarginalComplexity (* bounded, aperiodic, localized structures *)
-| BoundedChaos    (* bounded, exponential sensitivity, Λ > 0 *)
-| Escape.         (* unbounded, divergence *)
-
-(* --- 3. Epistemic Status Marks --- *)
-
-Inductive EpistemicStatus :=
-| Proven       (* ⊢ *)
-| Conjecture   (* ~ *)
-| Heuristic    (* ≈ *)
-| Unexplored   (* ∅ *)
-| Impossible.  (* — *)
-
-(* --- 4. Classification Cell --- *)
-
-Record ClassificationCell := {
-  row : RowType;
-  destiny : Destiny;
-  status : EpistemicStatus;
-  reference : option string
-}.
+(* Which of the 3 binary questions each row (F1-F8) answers: *)
+Definition row_structure (r : RuleType) : RuleStructure :=
+  match r with
+  | F1 => {| kind := Discrete; time := Static; homo := Homogeneous |}
+  | F2 => {| kind := Discrete; time := Static; homo := Heterogeneous |}
+  | F3 => {| kind := Discrete; time := Adaptive; homo := Homogeneous |}
+  | F4 => {| kind := Discrete; time := Adaptive; homo := Heterogeneous |}
+  | F5 => {| kind := Continuous; time := Static; homo := Homogeneous |}
+  | F6 => {| kind := Continuous; time := Static; homo := Heterogeneous |}
+  | F7 => {| kind := Continuous; time := Adaptive; homo := Homogeneous |}
+  | F8 => {| kind := Continuous; time := Adaptive; homo := Heterogeneous |}
+  end.
 
 (* --- 5. Block A: Discrete Rules (CA) --- *)
 
-(* Lemma 1: Finite state + deterministic ⇒ eventually periodic ⇒ Escape impossible *)
-(* Therefore all Escape cells in Block A are marked — *)
-
-Theorem blockA_no_escape : True. (* All Escape cells in Block A are — *)
-Proof. exact I. Qed.
+(* Lema 1 (Bisimulation.v: lema1_eventually_periodic, lema1_no_escape):
+   estado finito + regla deterministica ⇒ eventualmente periodico ⇒ el
+   destino Escape es imposible. Por eso todas las celdas Escape del
+   Bloque A abajo llevan la marca Impossible -- no una afirmacion nueva,
+   la traduccion tabular de ese lema. *)
 
 (* Block A table data *)
 Definition blockA_table : list ClassificationCell :=
-  [ {| row := F1; destiny := Void; status := Proven; reference := Some "rule 128" |}
-  ; {| row := F1; destiny := FixedPoint; status := Proven; reference := Some "still-life" |}
-  ; {| row := F1; destiny := Cycle; status := Proven; reference := Some "blinker" |}
-  ; {| row := F1; destiny := MarginalComplexity; status := Conjecture; reference := Some "rule 110, Life" |}
-  ; {| row := F1; destiny := BoundedChaos; status := Heuristic; reference := Some "rule 30" |}
-  ; {| row := F1; destiny := Escape; status := Impossible; reference := None |}
-  ; {| row := F2; destiny := Void; status := Unexplored; reference := None |}
-  ; {| row := F2; destiny := FixedPoint; status := Unexplored; reference := None |}
-  ; {| row := F2; destiny := Cycle; status := Heuristic; reference := Some "hybrid 90/150" |}
-  ; {| row := F2; destiny := MarginalComplexity; status := Unexplored; reference := None |}
-  ; {| row := F2; destiny := BoundedChaos; status := Heuristic; reference := Some "rule mixtures" |}
-  ; {| row := F2; destiny := Escape; status := Impossible; reference := None |}
-  ; {| row := F3; destiny := Void; status := Heuristic; reference := None |}
-  ; {| row := F3; destiny := FixedPoint; status := Heuristic; reference := None |}
-  ; {| row := F3; destiny := Cycle; status := Heuristic; reference := None |}
-  ; {| row := F3; destiny := MarginalComplexity; status := Conjecture; reference := Some "Langton" |}
-  ; {| row := F3; destiny := BoundedChaos; status := Heuristic; reference := None |}
-  ; {| row := F3; destiny := Escape; status := Impossible; reference := None |}
-  ; {| row := F4; destiny := Void; status := Unexplored; reference := None |}
-  ; {| row := F4; destiny := FixedPoint; status := Unexplored; reference := None |}
-  ; {| row := F4; destiny := Cycle; status := Heuristic; reference := Some "evo GA" |}
-  ; {| row := F4; destiny := MarginalComplexity; status := Heuristic; reference := Some "Sipper" |}
-  ; {| row := F4; destiny := BoundedChaos; status := Unexplored; reference := None |}
-  ; {| row := F4; destiny := Escape; status := Impossible; reference := None |}
+  [ {| rule_type := F1; destiny := Void; status := Proven; ref := Some "rule 128" |}
+  ; {| rule_type := F1; destiny := FixedPoint; status := Proven; ref := Some "still-life" |}
+  ; {| rule_type := F1; destiny := Cycle; status := Proven; ref := Some "blinker" |}
+  ; {| rule_type := F1; destiny := Marginal; status := Conjecture; ref := Some "rule 110, Life" |}
+  ; {| rule_type := F1; destiny := BoundedChaos; status := Heuristic; ref := Some "rule 30" |}
+  ; {| rule_type := F1; destiny := Escape; status := Impossible; ref := None |}
+  ; {| rule_type := F2; destiny := Void; status := Unexplored; ref := None |}
+  ; {| rule_type := F2; destiny := FixedPoint; status := Unexplored; ref := None |}
+  ; {| rule_type := F2; destiny := Cycle; status := Heuristic; ref := Some "hybrid 90/150" |}
+  ; {| rule_type := F2; destiny := Marginal; status := Unexplored; ref := None |}
+  ; {| rule_type := F2; destiny := BoundedChaos; status := Heuristic; ref := Some "rule mixtures" |}
+  ; {| rule_type := F2; destiny := Escape; status := Impossible; ref := None |}
+  ; {| rule_type := F3; destiny := Void; status := Heuristic; ref := None |}
+  ; {| rule_type := F3; destiny := FixedPoint; status := Heuristic; ref := None |}
+  ; {| rule_type := F3; destiny := Cycle; status := Heuristic; ref := None |}
+  ; {| rule_type := F3; destiny := Marginal; status := Conjecture; ref := Some "Langton" |}
+  ; {| rule_type := F3; destiny := BoundedChaos; status := Heuristic; ref := None |}
+  ; {| rule_type := F3; destiny := Escape; status := Impossible; ref := None |}
+  ; {| rule_type := F4; destiny := Void; status := Unexplored; ref := None |}
+  ; {| rule_type := F4; destiny := FixedPoint; status := Unexplored; ref := None |}
+  ; {| rule_type := F4; destiny := Cycle; status := Heuristic; ref := Some "evo GA" |}
+  ; {| rule_type := F4; destiny := Marginal; status := Heuristic; ref := Some "Sipper" |}
+  ; {| rule_type := F4; destiny := BoundedChaos; status := Unexplored; ref := None |}
+  ; {| rule_type := F4; destiny := Escape; status := Impossible; ref := None |}
   ].
 
 (* --- 6. Block B: Continuous Rules (Maps/Attention) --- *)
@@ -108,30 +85,30 @@ Definition blockA_table : list ClassificationCell :=
 (* Escape is possible in continuous state space *)
 
 Definition blockB_table : list ClassificationCell :=
-  [ {| row := F5; destiny := Void; status := Proven; reference := Some "fixed point" |}
-  ; {| row := F5; destiny := FixedPoint; status := Proven; reference := Some "logistic r=3.2" |}
-  ; {| row := F5; destiny := Cycle; status := Proven; reference := Some "Feigenbaum" |}
-  ; {| row := F5; destiny := MarginalComplexity; status := Heuristic; reference := Some "accumulation point" |}
-  ; {| row := F5; destiny := BoundedChaos; status := Proven; reference := Some "Jakobson 1981" |}
-  ; {| row := F5; destiny := Escape; status := Proven; reference := Some "logistic r>4" |}
-  ; {| row := F6; destiny := Void; status := Conjecture; reference := None |}
-  ; {| row := F6; destiny := FixedPoint; status := Proven; reference := Some "Prop 3" |}
-  ; {| row := F6; destiny := Cycle; status := Conjecture; reference := None |}
-  ; {| row := F6; destiny := MarginalComplexity; status := Unexplored; reference := None |}
-  ; {| row := F6; destiny := BoundedChaos; status := Conjecture; reference := None |}
-  ; {| row := F6; destiny := Escape; status := Proven; reference := Some "Prop 3" |}
-  ; {| row := F7; destiny := Void; status := Conjecture; reference := None |}
-  ; {| row := F7; destiny := FixedPoint; status := Proven; reference := Some "convex conv" |}
-  ; {| row := F7; destiny := Cycle; status := Proven; reference := Some "Feigenbaum" |}
-  ; {| row := F7; destiny := MarginalComplexity; status := Heuristic; reference := Some "accumulation" |}
-  ; {| row := F7; destiny := BoundedChaos; status := Proven; reference := Some "Jakobson" |}
-  ; {| row := F7; destiny := Escape; status := Proven; reference := Some "divergence" |}
-  ; {| row := F8; destiny := Void; status := Unexplored; reference := None |}
-  ; {| row := F8; destiny := FixedPoint; status := Proven; reference := Some "Prop 8" |}
-  ; {| row := F8; destiny := Cycle; status := Proven; reference := Some "Prop 8 exact" |}
-  ; {| row := F8; destiny := MarginalComplexity; status := Unexplored; reference := None |}
-  ; {| row := F8; destiny := BoundedChaos; status := Conjecture; reference := Some "Sato-Crutchfield" |}
-  ; {| row := F8; destiny := Escape; status := Proven; reference := Some "Prop 8" |}
+  [ {| rule_type := F5; destiny := Void; status := Proven; ref := Some "fixed point" |}
+  ; {| rule_type := F5; destiny := FixedPoint; status := Proven; ref := Some "logistic r=3.2" |}
+  ; {| rule_type := F5; destiny := Cycle; status := Proven; ref := Some "Feigenbaum" |}
+  ; {| rule_type := F5; destiny := Marginal; status := Heuristic; ref := Some "accumulation point" |}
+  ; {| rule_type := F5; destiny := BoundedChaos; status := Proven; ref := Some "Jakobson 1981" |}
+  ; {| rule_type := F5; destiny := Escape; status := Proven; ref := Some "logistic r>4" |}
+  ; {| rule_type := F6; destiny := Void; status := Conjecture; ref := None |}
+  ; {| rule_type := F6; destiny := FixedPoint; status := Proven; ref := Some "Prop 3" |}
+  ; {| rule_type := F6; destiny := Cycle; status := Conjecture; ref := None |}
+  ; {| rule_type := F6; destiny := Marginal; status := Unexplored; ref := None |}
+  ; {| rule_type := F6; destiny := BoundedChaos; status := Conjecture; ref := None |}
+  ; {| rule_type := F6; destiny := Escape; status := Proven; ref := Some "Prop 3" |}
+  ; {| rule_type := F7; destiny := Void; status := Conjecture; ref := None |}
+  ; {| rule_type := F7; destiny := FixedPoint; status := Proven; ref := Some "convex conv" |}
+  ; {| rule_type := F7; destiny := Cycle; status := Proven; ref := Some "Feigenbaum" |}
+  ; {| rule_type := F7; destiny := Marginal; status := Heuristic; ref := Some "accumulation" |}
+  ; {| rule_type := F7; destiny := BoundedChaos; status := Proven; ref := Some "Jakobson" |}
+  ; {| rule_type := F7; destiny := Escape; status := Proven; ref := Some "divergence" |}
+  ; {| rule_type := F8; destiny := Void; status := Unexplored; ref := None |}
+  ; {| rule_type := F8; destiny := FixedPoint; status := Proven; ref := Some "Prop 8" |}
+  ; {| rule_type := F8; destiny := Cycle; status := Proven; ref := Some "Prop 8 exact" |}
+  ; {| rule_type := F8; destiny := Marginal; status := Unexplored; ref := None |}
+  ; {| rule_type := F8; destiny := BoundedChaos; status := Conjecture; ref := Some "Sato-Crutchfield" |}
+  ; {| rule_type := F8; destiny := Escape; status := Proven; ref := Some "Prop 8" |}
   ].
 
 (* --- 7. Epistemic Marks Summary --- *)

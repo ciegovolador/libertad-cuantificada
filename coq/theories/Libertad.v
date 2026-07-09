@@ -1,18 +1,18 @@
 (*
  * Main module - "La libertad como acoplamiento"
- * Imports all formalized theories
+ * Imports all formalized theories.
  *)
 
-Require Import FieldTheory.
-Require Import Pursuit.
-Require Import Continuation.
-Require Import Stage4.
-Require Import Classification.
-Require Import PeriodicTable.
-Require Import Bisimulation.
-Require Import SVDJacobianLyapunov.
-Require Import ThreeReadingTable.
+Require Import Libertad.FieldTheory.
+Require Import Libertad.Pursuit.
+Require Import Libertad.Continuation.
+Require Import Libertad.Stage4.
+Require Import Libertad.Classification.
+Require Import Libertad.PeriodicTable.
+Require Import Libertad.Bisimulation.
+Require Import Libertad.SVDJacobianLyapunov.
+Require Import Libertad.ThreeReadingTable.
 
-(* Example: Quick sanity check that everything compiles *)
-Lemma sanity_check : True := I.
+(* Sanity check that every theory above loads without error. *)
+Lemma sanity_check : True.
 Proof. exact I. Qed.
