@@ -334,143 +334,840 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
     { id: "meta",      label: "Meta / formal" }
   ];
 
-  var nodes = [
-    { id: "P", label: "P · persona", cluster: "nucleo", status: "core", note: "Primer jugador: ajusta su esfuerzo v según su conducta b^P = S/C.", ref: "Definición 1–2, §2" },
-    { id: "E", label: "E · entorno", cluster: "nucleo", status: "core", note: "Segundo jugador: reacciona con su propia conducta b^E; misma forma que P.", ref: "§2.2" },
-    { id: "b", label: "b = S/C", cluster: "nucleo", status: "proven", note: "La conducta realizada como atención: softmax(QKᵀ/√d)·V.", ref: "Definición 1–2, Observación 1" },
-    { id: "gamma", label: "γ = du/dv", cluster: "nucleo", status: "proven", note: "Pendiente de la curva de reacción del entorno.", ref: "Definición 3" },
-    { id: "Lmeta", label: "𝓛 = 1−γ", cluster: "nucleo", status: "proven", note: "Libertad-de-meta: margen neto por unidad de esfuerzo.", ref: "Definición 4" },
-    { id: "lambdap", label: "λ' (identidad)", cluster: "nucleo", status: "proven", note: "Libertad-de-continuación: rigidez de la autodestilación bajo E p = λ p.", ref: "Definición 5" },
-    { id: "Lambda", label: "Λ (Lyapunov)", cluster: "nucleo", status: "proven", note: "Exponente de Lyapunov del flujo no lineal; generaliza |λ| más allá del punto fijo.", ref: "Apéndice B" },
-    { id: "filo", label: "γ=1 · |λ|=1 · Λ=0", cluster: "nucleo", status: "proven", note: "La misma frontera crítica, descrita a tres escalas: ni contrae ni expande.", ref: "Apéndice B" },
-    { id: "noint", label: "No-introspección", cluster: "nucleo", status: "proven", note: "A v constante se mide u(v) pero no γ: el régimen no se lee del estado, hay que perturbar y observar.", ref: "NUCLEO §6" },
-
-    { id: "J", label: "J = S + A", cluster: "etapa4", status: "proven", note: "Jacobiano del juego de reglas; descomposición de Bendixson en simétrica + antisimétrica.", ref: "Lema 2, Proposición 7" },
-    { id: "teo1", label: "Teorema 1", cluster: "etapa4", status: "proven", note: "Estabilidad local exacta: θ* estable ⟺ J positivo-estable.", ref: "§4.5.4" },
-    { id: "reina", label: "Reina Roja de reglas", cluster: "etapa4", status: "proven", note: "Régimen rotacional: Re λ≤0 con Im λ≠0 — exige A≠0.", ref: "Definición 9" },
-    { id: "prop8", label: "Proposición 8 (LQ)", cluster: "etapa4", status: "proven", note: "Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos.", ref: "§4.5.6" },
-    { id: "hecho5", label: "Hecho 5 (Borkar)", cluster: "etapa4", status: "conjecture", note: "Aproximación estocástica a dos escalas — importada, no re-probada aquí.", ref: "§4.5.2" },
-    { id: "prop12", label: "Proposición 12", cluster: "etapa4", status: "proven", note: "A = ½(Σ−Σᵀ): el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados.", ref: "Apéndice D" },
-    { id: "prop13", label: "Proposición 13 (m=2)", cluster: "etapa4", status: "proven", note: "det J = det S + ‖B_A‖²: la parte rotacional nunca desestabiliza sola a m=2 — a veces estabiliza.", ref: "Apéndice D" },
-    { id: "cor4", label: "Corolario 4", cluster: "etapa4", status: "proven", note: "A m=2, (tr S, det S, ‖B_A‖) decide el destino total: silla / atractor-fijo / Reina Roja / filo / degenerado.", ref: "Apéndice D" },
-    { id: "prop15", label: "Proposición 15 (Poincaré–Bendixson)", cluster: "etapa4", status: "proven", note: "A m=2, el caos-acotado es imposible para el juego lento de reglas — hace falta m≥3.", ref: "Apéndice D" },
-    { id: "obs7", label: "Observación 7", cluster: "etapa4", status: "proven", note: "A (y B_A, y la Reina Roja) es no identificable a reglas quietas — análogo de la Observación 2 un piso más arriba.", ref: "Apéndice D" },
-    { id: "prop17", label: "Proposición 17 (test de dos niveles)", cluster: "etapa4", status: "proven", note: "Sondeando eje por eje se estima Σ̂, Â, B̂_A: el destino del juego de reglas es un protocolo de medición, no introspección.", ref: "Apéndice D" },
-    { id: "cor5", label: "Corolario 5", cluster: "etapa4", status: "proven", note: "ω²(1−sgn(a₀c₀)ρ²)=2 exacto en LQ: la frecuencia del ciclo de reglas y ρ de la capa rápida, acoplados en forma cerrada.", ref: "§4.5.6" },
-
-    { id: "valmv", label: "Valencia multivector", cluster: "clifford", status: "proven", note: "α_mv = ⟨N,C⟩ + N∧C: grado 0 de siempre, grado 2 el conflicto que el escalar descarta.", ref: "Definición 10" },
-    { id: "BA", label: "B_A (bivector de A)", cluster: "clifford", status: "proven", note: "A es, salvo isomorfismo Λ²(ℝᵐ)≅𝔰𝔬(m), un bivector de Clifford — no sólo una analogía.", ref: "Lema 3, Corolario 2" },
-    { id: "kappa", label: "κ(P,E) = bᴾbᴱ", cluster: "clifford", status: "conjecture", note: "Acoplamiento de Clifford entre las dos conductas — capa propuesta, no reemplazo de nada probado.", ref: "Definición 11" },
-    { id: "prop9", label: "Proposición 9", cluster: "clifford", status: "proven", note: "El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual.", ref: "Apéndice D.3" },
-    { id: "prop11", label: "Proposición 11 (Lagrange)", cluster: "clifford", status: "proven", note: "⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖bᴾ‖²‖bᴱ‖²: alineamiento y desacuerdo son coseno/seno del mismo ángulo.", ref: "Apéndice E" },
-    { id: "prop14", label: "Proposición 14", cluster: "clifford", status: "proven", note: "La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial y umbral T* exactos.", ref: "Apéndice D.3" },
-    { id: "obs5", label: "Observación 5", cluster: "clifford", status: "refuted", note: "bᴾ∧bᴱ y B_A NO coinciden en el caso LQ bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con a₀=1.", ref: "Apéndice E.3" },
-    { id: "obs6", label: "Observación 6", cluster: "clifford", status: "proven", note: "El grado 2 agregado y H(w) miden la misma masa fuera de blanco 1−w_i* — funcionales distintos, colapso conjunto.", ref: "Apéndice D.3" },
-    { id: "obs8", label: "Observación 8", cluster: "clifford", status: "proven", note: "Si w se lee como política de muestreo (lectura propuesta, no consecuencia de Def. 1–4 — la lectura misma es conjetural, lo que sigue de ella es demostrado): la opcionalidad ejercida es H(w) exactamente, y el techo ln#{V_i distintos} distingue 'certeza sin muerte' de </s>.", ref: "Apéndice D.3" },
-    { id: "prop16", label: "Proposición 16 (dimensión general)", cluster: "clifford", status: "proven", note: "e₂(J)=e₂(S)+‖B_A‖² a toda dimensión; a m=3, det J=det S+ωᵀSω y criterio Routh-Hurwitz completo; refuta que ‖B_A‖ sola decida más allá de m=2.", ref: "Apéndice D" },
-
-    { id: "wolfram", label: "Clases de Wolfram", cluster: "discreto", status: "heuristic", note: "4 clases de comportamiento asintótico — la alineación con Λ es heurística, no equivalencia.", ref: "Apéndice I.3" },
-    { id: "prop5", label: "Proposición 5", cluster: "discreto", status: "proven", note: "AC clásico = atención a temperatura cero, bajo autodominancia de Gram.", ref: "Apéndice I.1" },
-    { id: "tabper", label: "Tabla periódica F1–F8", cluster: "discreto", status: "heuristic", note: "Mapa regla×destino independiente de la teoría; los vacíos dominan la fila heterogénea — el sentido de tabla periódica.", ref: "sources/tabla-periodica-extensiva.md" },
-    { id: "bisim", label: "Bisimulación", cluster: "discreto", status: "proven", note: "F_CA = lím(T→0) G_att(T)∘φ: semi-conjugación en el límite, no puntual.", ref: "Apéndice I.1" },
-    { id: "obs2", label: "Observación 2", cluster: "discreto", status: "proven", note: "No-identificabilidad: sin excitación persistente, ningún estimador identifica el parámetro.", ref: "Pursuit.v" },
-    { id: "leven", label: "Distancia de Levenshtein", cluster: "discreto", status: "heuristic", note: "d_L(x_t,x_t+τ) ≤ 2δ bajo traslación, independiente del tamaño del patrón — candidata a 'identidad bajo locomoción'.", ref: "sources/automatas-celulares.md §6b" },
-    { id: "stilllife", label: "Still life no aprende", cluster: "discreto", status: "proven", note: "Consecuencia directa de la Observación 2: sin variación propia, no hay nada que identificar.", ref: "ideas_main.md" },
-
-    { id: "Hw", label: "H(w) entropía", cluster: "info", status: "proven", note: "Entropía de la conducta: máximamente enfocada cuando H(w)→0.", ref: "Apéndice C" },
-    { id: "empow", label: "Empowerment / opcionalidad", cluster: "info", status: "heuristic", note: "𝔈 ≤ ln|alfabeto| — cota de capacidad de canal para 'seguir jugando' más allá de sobrevivir.", ref: "§2.3, desarrollo en Apéndice G" },
-    { id: "combi", label: "Complejidad combinatoria", cluster: "info", status: "open", note: "Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental.", ref: "sources/complejidad-combinatoria.md" },
-
-    { id: "diso", label: "Disonancia de reglas", cluster: "frontera", status: "open", note: "Plomp–Levelt / Sethares — exige generalizar la Proposición 8 a frecuencias propias por jugador.", ref: "§5 ítem 6" },
-    { id: "perco", label: "Percolación explosiva", cluster: "frontera", status: "open", note: "Achlioptas et al. — candidata para 'dependencia de caminos' sobre la frontera crítica.", ref: "§5 ítem 7" },
-    { id: "interp", label: "J-lens / espacio-J", cluster: "frontera", status: "open", note: "Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que J=S+A.", ref: "§5 ítem 8" },
-    { id: "netsci", label: "Preferential attachment / Schelling", cluster: "frontera", status: "open", note: "Citado en §1 — sin desarrollar.", ref: "§1" },
-    { id: "revers", label: "Operador de reversión", cluster: "frontera", status: "open", note: "k̃ — el producto correcto para multivectores generales; identidad para vectores puros (todo lo que usa hoy el paper).", ref: "sources/clifford.md" },
-    { id: "simpli", label: "Complejo simplicial", cluster: "frontera", status: "open", note: "Grado-k ↔ (k+1)-clique — conecta con 'la red de S' de NUCLEO §10, sin desarrollar.", ref: "sources/clifford.md" },
-
-    { id: "godel", label: "Gödel / indecidibilidad", cluster: "meta", status: "conjecture", note: "¿Dónde cae el marco entero como sistema formal? — pregunta abierta, no paso de carga.", ref: "sources/godel-lagrange-wittgenstein.md" },
-    { id: "lagran", label: "Interpolación de Lagrange", cluster: "meta", status: "proven", note: "Existencia de una regla que ajusta finitos pares — no implica alcanzabilidad como atractor.", ref: "sources/godel-lagrange-wittgenstein.md" },
-    { id: "coq", label: "Formalización Coq", cluster: "meta", status: "proven", note: "9 teorías compilan, 0 admits, verificadas vía jsCoq/WASM — coq/tests/ no revisado todavía.", ref: "coq/README.md" },
-    { id: "nfl", label: "No Free Lunch", cluster: "meta", status: "proven", note: "Sin subjetividad universalmente mejor a priori — pero en coevolución sí hay ganadores, fijados por γ/|λ|.", ref: "sources/no-free-lunch.md" },
-    { id: "witt", label: "Significado = uso", cluster: "meta", status: "heuristic", note: "Los pesos w cuantifican el uso-en-contexto — puente conceptual, no identidad con el significado.", ref: "NUCLEO §0" }
+                var nodes = [
+      {
+          "id": "P",
+          "label": "persona",
+          "cluster": "nucleo",
+          "status": "core",
+          "note": "Primer jugador: ajusta su esfuerzo `v` según su conducta `b^P = S/C`.",
+          "ref": "Definición 1–2, §2"
+      },
+      {
+          "id": "E",
+          "label": "entorno",
+          "cluster": "nucleo",
+          "status": "core",
+          "note": "Segundo jugador: reacciona con su propia conducta `b^E`; misma forma que `P`.",
+          "ref": "§2.2"
+      },
+      {
+          "id": "b",
+          "label": "b = S/C",
+          "cluster": "nucleo",
+          "status": "proven",
+          "note": "La conducta realizada como atención: `softmax(QKᵀ/√d)·V`.",
+          "ref": "Definición 1–2, Observación 1"
+      },
+      {
+          "id": "γ",
+          "label": "γ = du/dv",
+          "cluster": "nucleo",
+          "status": "proven",
+          "note": "Pendiente de la curva de reacción del entorno.",
+          "ref": "Definición 3"
+      },
+      {
+          "id": "𝓛",
+          "label": "𝓛 = 1−γ",
+          "cluster": "nucleo",
+          "status": "proven",
+          "note": "Libertad-de-meta: margen neto por unidad de esfuerzo.",
+          "ref": "Definición 4"
+      },
+      {
+          "id": "λ'",
+          "label": "identidad",
+          "cluster": "nucleo",
+          "status": "proven",
+          "note": "Libertad-de-continuación: rigidez de la autodestilación bajo `E p = λ p`.",
+          "ref": "Definición 5"
+      },
+      {
+          "id": "Λ",
+          "label": "Lyapunov",
+          "cluster": "nucleo",
+          "status": "proven",
+          "note": "Exponente de Lyapunov del flujo no lineal; generaliza `\\",
+          "ref": "λ\\"
+      },
+      {
+          "id": "filo",
+          "label": "γ=1 · \\",
+          "cluster": "nucleo",
+          "status": "open",
+          "note": "=1 · Λ=0`",
+          "ref": "⊢"
+      },
+      {
+          "id": "no-int",
+          "label": "no-introspección",
+          "cluster": "nucleo",
+          "status": "proven",
+          "note": "A `v` constante se mide `u(v)` pero no `γ`: el régimen no se lee del estado, hay que perturbar.",
+          "ref": "`NUCLEO.md` §6"
+      },
+      {
+          "id": "J",
+          "label": "J = S_J + A",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "Jacobiano del juego de reglas; descomposición de Bendixson (simétrica + antisimétrica).",
+          "ref": "Lema 2, Proposición 7"
+      },
+      {
+          "id": "Teo1",
+          "label": "Teorema 1",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "Estabilidad local exacta: `θ*` estable ⟺ `J` positivo-estable.",
+          "ref": "§4.5.4"
+      },
+      {
+          "id": "RR",
+          "label": "Reina Roja de reglas",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "Régimen rotacional: `Re λ≤0` con `Im λ≠0` — exige `A≠0`.",
+          "ref": "Definición 9"
+      },
+      {
+          "id": "Prop.8",
+          "label": "Proposición 8 (LQ)",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos.",
+          "ref": "§4.5.6"
+      },
+      {
+          "id": "Hecho5",
+          "label": "Hecho 5 (Borkar)",
+          "cluster": "etapa4",
+          "status": "conjecture",
+          "note": "Aproximación estocástica a dos escalas — importada, no re-probada aquí.",
+          "ref": "§4.5.2"
+      },
+      {
+          "id": "Prop.12",
+          "label": "Proposición 12",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "`A = ½(Σ−Σᵀ)`: el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Prop.13",
+          "label": "Proposición 13 (`m=2`)",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "`det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Cor.4",
+          "label": "Corolario 4 (árbol de decisión)",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "A `m=2`, `(tr S, det S, ‖B_A‖)` decide el destino total: silla / atractor-fijo / Reina Roja / filo / degenerado.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Prop.15",
+          "label": "Proposición 15 (Poincaré–Bendixson)",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "A `m=2`, el caos-acotado es **imposible** para el juego lento de reglas — hace falta `m≥3`.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Obs.7",
+          "label": "Observación 7",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "`A` (y `B_A`, y la Reina Roja) es **no identificable** a reglas quietas — análogo de la Observación 2 un piso más arriba.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Prop.17",
+          "label": "Proposición 17 (test de dos niveles)",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "Sondeando eje por eje se estima `Σ̂`, `Â`, `B̂_A`: el destino del juego de reglas es un protocolo de medición, no introspección.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Cor.5",
+          "label": "Corolario 5 (acoplamiento de escalas)",
+          "cluster": "etapa4",
+          "status": "proven",
+          "note": "`ω²(1-sgn(a₀c₀)ρ²)=2` exacto en LQ: la frecuencia del ciclo de reglas y `ρ` de la capa rápida, acoplados en forma cerrada.",
+          "ref": "§4.5.6"
+      },
+      {
+          "id": "val-mv",
+          "label": "valencia multivector",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "`α_mv = ⟨N,C⟩ + N∧C`: grado 0 de siempre, grado 2 el conflicto que el escalar descarta.",
+          "ref": "Definición 10"
+      },
+      {
+          "id": "B_A",
+          "label": "bivector de `A",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "`A` es, salvo isomorfismo `Λ²(ℝᵐ)≅𝔰𝔬(m)`, un bivector de Clifford — no sólo una analogía.",
+          "ref": "Lema 3, Corolario 2"
+      },
+      {
+          "id": "κ",
+          "label": "κ(P,E) = b^P b^E",
+          "cluster": "clifford",
+          "status": "conjecture",
+          "note": "Acoplamiento de Clifford entre las dos conductas — capa propuesta, no reemplazo de nada probado.",
+          "ref": "Definición 11"
+      },
+      {
+          "id": "Prop.9",
+          "label": "Proposición 9",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual.",
+          "ref": "Apéndice D.3"
+      },
+      {
+          "id": "Prop.11",
+          "label": "Proposición 11 (Lagrange)",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "`⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖b^P‖²‖b^E‖²`: alineamiento y desacuerdo son coseno/seno del mismo ángulo.",
+          "ref": "Apéndice E"
+      },
+      {
+          "id": "Prop.14",
+          "label": "Proposición 14",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial y umbral `T*` exactos.",
+          "ref": "Apéndice D.3"
+      },
+      {
+          "id": "Obs.5",
+          "label": "Observación 5",
+          "cluster": "clifford",
+          "status": "refuted",
+          "note": "`b^P∧b^E` y `B_A` **no** coinciden en el caso LQ bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con `a₀=1`.",
+          "ref": "Apéndice E.3"
+      },
+      {
+          "id": "Obs.6",
+          "label": "Observación 6",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "El grado 2 agregado y `H(w)` miden la misma masa fuera de blanco `1−w_i*` — funcionales distintos, colapso conjunto.",
+          "ref": "Apéndice D.3"
+      },
+      {
+          "id": "Obs.8",
+          "label": "Observación 8",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "Si `w` se lee como política de muestreo (lectura propuesta, no consecuencia de Def. 1–4 — la lectura misma es `~`, lo que sigue de ella es `⊢`): la opcionalidad ejercida por paso es `H(w)` exactamente, y el techo `ln#{V_i distintos}` distingue \"certeza sin muerte\" de `</s>` (ambos `H(w)→0`, techo distinto).",
+          "ref": "Apéndice D.3"
+      },
+      {
+          "id": "Prop.16",
+          "label": "Proposición 16 (dimensión general)",
+          "cluster": "clifford",
+          "status": "proven",
+          "note": "`e₂(J)=e₂(S)+‖B_A‖²` a toda dimensión; a `m=3`, `det J=det S+ωᵀSω` y criterio Routh-Hurwitz completo; refuta que `‖B_A‖` sola decida más allá de `m=2`.",
+          "ref": "Apéndice D"
+      },
+      {
+          "id": "Wolfram",
+          "label": "clases de Wolfram",
+          "cluster": "discreto",
+          "status": "heuristic",
+          "note": "4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia.",
+          "ref": "Apéndice I.3"
+      },
+      {
+          "id": "Prop.5",
+          "label": "Proposición 5",
+          "cluster": "discreto",
+          "status": "proven",
+          "note": "AC clásico = atención a temperatura cero, bajo autodominancia de Gram.",
+          "ref": "Apéndice I.1"
+      },
+      {
+          "id": "tab-per",
+          "label": "tabla periódica F1–F8",
+          "cluster": "discreto",
+          "status": "heuristic",
+          "note": "Mapa regla×destino independiente de la teoría; los vacíos dominan la fila heterogénea — el sentido de tabla periódica.",
+          "ref": "`sources/tabla-periodica-extensiva.md`"
+      },
+      {
+          "id": "bisim",
+          "label": "bisimulación",
+          "cluster": "discreto",
+          "status": "proven",
+          "note": "`F_CA = lím(T→0) G_att(T)∘φ`: semi-conjugación en el límite, no puntual.",
+          "ref": "Apéndice I.1"
+      },
+      {
+          "id": "Obs.2",
+          "label": "Observación 2",
+          "cluster": "discreto",
+          "status": "proven",
+          "note": "No-identificabilidad: sin excitación persistente, ningún estimador identifica el parámetro.",
+          "ref": "`Pursuit.v`"
+      },
+      {
+          "id": "Leven",
+          "label": "distancia de Levenshtein",
+          "cluster": "discreto",
+          "status": "heuristic",
+          "note": "`d_L(x_t,x_t+τ) ≤ 2δ` bajo traslación, independiente del tamaño del patrón — candidata a \"identidad bajo locomoción\".",
+          "ref": "`sources/automatas-celulares.md` §6b"
+      },
+      {
+          "id": "still",
+          "label": "still life no aprende",
+          "cluster": "discreto",
+          "status": "proven",
+          "note": "Consecuencia directa de la Observación 2: sin variación propia, no hay nada que identificar.",
+          "ref": "`ideas_main.md`"
+      },
+      {
+          "id": "H(w)",
+          "label": "entropía",
+          "cluster": "info",
+          "status": "proven",
+          "note": "Entropía de la conducta: máximamente enfocada cuando `H(w)→0`.",
+          "ref": "Apéndice C"
+      },
+      {
+          "id": "empow",
+          "label": "empowerment / opcionalidad",
+          "cluster": "info",
+          "status": "heuristic",
+          "note": "`𝔈 ≤ ln\\",
+          "ref": "alfabeto\\"
+      },
+      {
+          "id": "combi",
+          "label": "complejidad combinatoria",
+          "cluster": "info",
+          "status": "open",
+          "note": "Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental.",
+          "ref": "`sources/complejidad-combinatoria.md`"
+      },
+      {
+          "id": "diso",
+          "label": "disonancia de reglas",
+          "cluster": "frontera",
+          "status": "open",
+          "note": "Plomp–Levelt / Sethares — exige generalizar la Proposición 8 a frecuencias propias por jugador.",
+          "ref": "§5 ítem 6"
+      },
+      {
+          "id": "perco",
+          "label": "percolación explosiva",
+          "cluster": "frontera",
+          "status": "open",
+          "note": "Achlioptas et al. — candidata para \"dependencia de caminos\" sobre la frontera crítica.",
+          "ref": "§5 ítem 7"
+      },
+      {
+          "id": "interp",
+          "label": "J-lens / espacio-J",
+          "cluster": "frontera",
+          "status": "open",
+          "note": "Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que `J=S_J+A`.",
+          "ref": "§5 ítem 8"
+      },
+      {
+          "id": "net-sci",
+          "label": "preferential attachment / Schelling",
+          "cluster": "frontera",
+          "status": "open",
+          "note": "Citado en §1 — sin desarrollar.",
+          "ref": "§1"
+      },
+      {
+          "id": "rever",
+          "label": "operador de reversión",
+          "cluster": "frontera",
+          "status": "open",
+          "note": "`k̃` — el producto correcto para multivectores generales; identidad para vectores puros (todo lo que usa hoy el paper).",
+          "ref": "`sources/clifford.md`"
+      },
+      {
+          "id": "simpli",
+          "label": "complejo simplicial",
+          "cluster": "frontera",
+          "status": "open",
+          "note": "Grado-k ↔ (k+1)-clique — conecta con \"la red de `S`\" de `NUCLEO.md` §10, sin desarrollar.",
+          "ref": "`sources/clifford.md`"
+      },
+      {
+          "id": "Gödel",
+          "label": "indecidibilidad",
+          "cluster": "meta",
+          "status": "conjecture",
+          "note": "¿Dónde cae el marco entero como sistema formal? — pregunta abierta, no paso de carga.",
+          "ref": "`sources/godel-lagrange-wittgenstein.md`"
+      },
+      {
+          "id": "Lagr",
+          "label": "interpolación de Lagrange",
+          "cluster": "meta",
+          "status": "proven",
+          "note": "Existencia de una regla que ajusta finitos pares — no implica alcanzabilidad como atractor.",
+          "ref": "`sources/godel-lagrange-wittgenstein.md`"
+      },
+      {
+          "id": "Coq",
+          "label": "formalización Coq",
+          "cluster": "meta",
+          "status": "proven",
+          "note": "9 teorías compilan, 0 admits, verificadas vía jsCoq/WASM — `coq/tests/` no revisado todavía.",
+          "ref": "`coq/README.md`"
+      },
+      {
+          "id": "NFL",
+          "label": "No Free Lunch",
+          "cluster": "meta",
+          "status": "proven",
+          "note": "Sin subjetividad universalmente mejor a priori — pero en coevolución sí hay ganadores, fijados por `γ/\\",
+          "ref": "λ\\"
+      },
+      {
+          "id": "Witt",
+          "label": "significado = uso",
+          "cluster": "meta",
+          "status": "heuristic",
+          "note": "Los pesos `w` cuantifican el uso-en-contexto — puente conceptual, no identidad con el significado.",
+          "ref": "`NUCLEO.md` §0"
+      }
   ];
 
-  var edges = [
-    ["P", "b", "proven", "b^P es la conducta de P, realizada como atención"],
-    ["E", "b", "proven", "b^E tiene la misma forma, del lado del entorno"],
-    ["b", "gamma", "proven", "γ mide cómo reacciona E al esfuerzo de P"],
-    ["gamma", "Lmeta", "proven", "𝓛 := 1−γ (Definición 4)"],
-    ["gamma", "filo", "proven", "γ=1 es el filo de Corolario 1"],
-    ["lambdap", "filo", "proven", "|λ|=1 es el mismo filo, un nivel más general"],
-    ["Lambda", "filo", "proven", "Λ=0 es el mismo filo, régimen no lineal"],
-    ["filo", "prop12", "proven", "Proposición 12 acota |Im λ| por el margen de contracción de la capa rápida — primera desigualdad real entre escalas"],
-    ["noint", "gamma", "proven", "a v constante se mide u(v) pero no γ"],
-    ["noint", "obs2", "proven", "misma prueba de no-identificabilidad, aplicada al AC"],
-    ["noint", "godel", "proven", "irreducibilidad computacional ≡ no-introspección — misma moraleja, teoremas independientes"],
-
-    ["J", "teo1", "proven", "Teorema 1: estabilidad local ⟺ J positivo-estable"],
-    ["J", "reina", "proven", "Reina Roja de reglas = espectro con Im λ≠0, Re λ≤0"],
-    ["teo1", "hecho5", "conjecture", "Teorema 1 lee los atractores locales de la EDO que Hecho 5 importa sin re-probar"],
-    ["prop8", "reina", "proven", "el caso LQ exhibe la Reina Roja en forma cerrada"],
-    ["prop8", "J", "proven", "J en forma cerrada, (1/D)·[[1−c₀,a₀−1],[1+c₀,1+a₀]]"],
-    ["J", "prop12", "proven", "A = ½(Σ−Σᵀ): descompone J en Hessianos congelados + retroalimentación"],
-    ["prop12", "reina", "proven", "sin retroalimentación (∂θx*=0) la Reina Roja es imposible"],
-    ["J", "prop13", "proven", "a m=2: det J = det S + ‖B_A‖²"],
-    ["prop13", "BA", "proven", "el criterio exacto se escribe en vocabulario de bivector"],
-    ["prop13", "cor4", "proven", "ensamblaje directo en árbol de decisión total sobre los seis destinos"],
-    ["cor4", "reina", "proven", "la rama Reina Roja del árbol es exactamente la Definición 9"],
-    ["cor4", "prop15", "proven", "el árbol local se completa con una imposibilidad global (Poincaré–Bendixson)"],
-    ["prop15", "prop16", "proven", "la imposibilidad a m=2 motiva preguntar qué sobrevive a dimensión general"],
-    ["obs7", "prop12", "proven", "A no identificable en reposo — consecuencia directa de que A es retroalimentación (Σ), no Hessianos"],
-    ["prop17", "obs7", "proven", "el sondeo de dos niveles es la respuesta constructiva a la no-identificabilidad"],
-    ["prop17", "cor4", "proven", "el estimador (tr Ŝ, det Ŝ, ‖B̂_A‖) alimenta directamente el árbol de decisión"],
-    ["cor5", "prop12", "proven", "instancia LQ exacta de la cota cruzada de escalas de la Proposición 12(ii)"],
-    ["cor5", "prop8", "proven", "sustitución directa de ρ(M) (Prop. 3(i)) en la frecuencia del ciclo (Prop. 8(iv))"],
-    ["BA", "prop16", "proven", "generaliza det J = det S + ‖B_A‖² a toda dimensión (e₂) y a m=3 en forma cerrada"],
-    ["prop13", "prop16", "refuted", "el eslogan 'la rotación nunca desestabiliza sola' no generaliza a m≥3 — contraejemplo S=diag(1,1,-1)"],
-
-    ["valmv", "prop9", "proven", "el grado 2 se anula en el acierto, unitario en cualquier error"],
-    ["valmv", "BA", "proven", "el bivector de la valencia y A son el mismo tipo de objeto"],
-    ["J", "BA", "proven", "Corolario 2: A = ι(B_A), isomorfismo Λ²(Θ)≅𝔰𝔬(m)"],
-    ["prop9", "prop5", "proven", "el puente AC↔atención vive enteramente en grado 0"],
-    ["prop9", "prop14", "proven", "Proposición 14 cuantifica la tasa con la norma del bivector de la Proposición 9"],
-    ["prop9", "obs6", "proven", "base ortonormal de bivectores unitarios ⇒ ‖grado-2 agregado‖² = ‖w‖² − w_i*²"],
-    ["obs6", "Hw", "proven", "ambas miden la misma masa fuera de blanco 1−w_i*, sin ser la misma cantidad"],
-    ["kappa", "BA", "refuted", "Observación 5: bᴾ∧bᴱ y B_A NO coinciden en LQ — contraejemplo explícito a₀=1"],
-    ["kappa", "prop11", "proven", "identidad de Lagrange: grado 0 y grado 2 de κ son coseno/seno del mismo ángulo"],
-    ["kappa", "gamma", "refuted", "Observación 4: ⟨κ⟩₀ y γ son observables libres — probado que no hay relación genérica"],
-    ["kappa", "diso", "open", "Prop. 11 da un ángulo estático, no dos frecuencias propias — no alcanza para un modelo de disonancia"],
-    ["prop14", "bisim", "proven", "genera el candidato explícito para la métrica de bisimulación que D.3 dejaba abierta"],
-    ["valmv", "revers", "open", "el producto geométrico plano no es el correcto para multivectores generales — reversión k̃ sí"],
-    ["valmv", "simpli", "open", "grado-k también se lee como (k+1)-clique de un complejo simplicial"],
-
-    ["prop5", "wolfram", "heuristic", "la alineación 4-clases↔Λ sigue siendo heurística, no equivalencia"],
-    ["prop5", "tabper", "proven", "F8 (co-aprendizaje) es donde vive la etapa 4 blanda; el AC duro es su sombra T→0"],
-    ["prop5", "prop14", "proven", "la ortonormalidad no era necesaria — Gram basta, con tasa y T* exactos"],
-    ["prop5", "bisim", "proven", "el puente es una semi-conjugación en el límite"],
-    ["b", "prop5", "proven", "a T→0 la conducta colapsa a una tabla de reglas"],
-    ["obs2", "stilllife", "proven", "un still life no varía ⇒ no puede aprender su propia regla"],
-    ["stilllife", "leven", "open", "d_L(x_t,x_t+τ)≤2δ da una candidata de 'identidad bajo locomoción' — el glider como caso mínimo"],
-    ["leven", "lambdap", "open", "lectura discreta de λ': conservar la forma cambiando de posición"],
-    ["tabper", "wolfram", "proven", "F1 (una regla fija) reencuadra las cuatro clases de Wolfram"],
-
-    ["Hw", "filo", "proven", "H(w) ni es 0 ni su techo en la banda donde 'sigue jugando'"],
-    ["Hw", "empow", "heuristic", "extremos de entropía ↔ máxima incertidumbre / máxima certeza, <s>/</s>"],
-    ["empow", "combi", "proven", "𝔈 ≤ ln|alfabeto| — cota estándar de capacidad de canal"],
-    ["empow", "obs8", "proven", "bajo la lectura de muestreo, la cota citada se vuelve exacta y H(w) es la opcionalidad ejercida"],
-    ["obs8", "Hw", "proven", "I(acción;p_t+1)=H(w) bajo canal determinista — distingue 'certeza sin muerte' de </s>"],
-    ["combi", "tabper", "open", "diccionario de tokens ↔ vecindarios posibles del AC — sin resultado propio"],
-
-    ["diso", "prop8", "open", "exige generalizar el caso LQ a frecuencias propias por jugador"],
-    ["perco", "filo", "open", "candidata para formalizar dependencia de caminos sobre la frontera crítica"],
-    ["interp", "J", "open", "⚠ homónimo fuerte: el 'espacio-J' de Gurnee et al. no es J=S+A"],
-    ["netsci", "E", "open", "preferential attachment / puntos de Schelling — citado, sin desarrollar"],
-
-    ["lagran", "godel", "conjecture", "existencia de regla ≠ alcanzabilidad; ¿dónde cae el marco como sistema formal?"],
-    ["coq", "teo1", "proven", "Stage4.v verifica la Proposición 8 con 0 admits"],
-    ["coq", "obs2", "proven", "Pursuit.v verifica la no-identificabilidad con el MVT real de Coq.Reals"],
-    ["nfl", "gamma", "proven", "sin subjetividad universalmente mejor a priori; en coevolución el ganador lo fija γ/|λ|"],
-    ["witt", "b", "heuristic", "los pesos w cuantifican el uso-en-contexto — puente conceptual"]
+                var edges = [
+      [
+          "P",
+          "b",
+          "proven",
+          "`b^P` es la conducta de `P`, realizada como atención"
+      ],
+      [
+          "E",
+          "b",
+          "proven",
+          "`b^E` tiene la misma forma, del lado del entorno"
+      ],
+      [
+          "b",
+          "γ",
+          "proven",
+          "`γ` mide cómo reacciona `E` al esfuerzo de `P`"
+      ],
+      [
+          "γ",
+          "𝓛",
+          "proven",
+          "`𝓛 := 1−γ` (Definición 4)"
+      ],
+      [
+          "γ",
+          "filo",
+          "proven",
+          "`γ=1` es el filo de Corolario 1"
+      ],
+      [
+          "λ'",
+          "filo",
+          "proven",
+          "`\\"
+      ],
+      [
+          "Λ",
+          "filo",
+          "proven",
+          "`Λ=0` es el mismo filo, régimen no lineal"
+      ],
+      [
+          "filo",
+          "Prop.12",
+          "proven",
+          "Proposición 12 acota `\\"
+      ],
+      [
+          "no-int",
+          "γ",
+          "proven",
+          "a `v` constante se mide `u(v)` pero no `γ`"
+      ],
+      [
+          "no-int",
+          "Obs.2",
+          "proven",
+          "misma prueba de no-identificabilidad, aplicada al AC"
+      ],
+      [
+          "no-int",
+          "Gödel",
+          "proven",
+          "irreducibilidad computacional ≡ no-introspección — misma moraleja, teoremas independientes"
+      ],
+      [
+          "J",
+          "Teo1",
+          "proven",
+          "Teorema 1: estabilidad local ⟺ `J` positivo-estable"
+      ],
+      [
+          "J",
+          "RR",
+          "proven",
+          "Reina Roja de reglas = espectro con `Im λ≠0`, `Re λ≤0`"
+      ],
+      [
+          "Teo1",
+          "Hecho5",
+          "conjecture",
+          "Teorema 1 lee los atractores locales de la EDO que Hecho 5 importa sin re-probar"
+      ],
+      [
+          "Prop.8",
+          "RR",
+          "proven",
+          "el caso LQ exhibe la Reina Roja en forma cerrada"
+      ],
+      [
+          "Prop.8",
+          "J",
+          "proven",
+          "`J` en forma cerrada, `(1/D)·[[1−c₀,a₀−1],[1+c₀,1+a₀]]`"
+      ],
+      [
+          "J",
+          "Prop.12",
+          "proven",
+          "`A = ½(Σ−Σᵀ)`: descompone `J` en Hessianos congelados + retroalimentación"
+      ],
+      [
+          "Prop.12",
+          "RR",
+          "proven",
+          "sin retroalimentación (`∂θx*=0`) la Reina Roja es imposible"
+      ],
+      [
+          "J",
+          "Prop.13",
+          "proven",
+          "a `m=2`: `det J = det S + ‖B_A‖²`"
+      ],
+      [
+          "Prop.13",
+          "B_A",
+          "proven",
+          "el criterio exacto se escribe en vocabulario de bivector"
+      ],
+      [
+          "Prop.13",
+          "Cor.4",
+          "proven",
+          "ensamblaje directo en árbol de decisión total sobre los seis destinos"
+      ],
+      [
+          "Cor.4",
+          "RR",
+          "proven",
+          "la rama Reina Roja del árbol es exactamente la Definición 9"
+      ],
+      [
+          "Cor.4",
+          "Prop.15",
+          "proven",
+          "el árbol local se completa con una imposibilidad global (Poincaré–Bendixson)"
+      ],
+      [
+          "Prop.15",
+          "Prop.16",
+          "proven",
+          "la imposibilidad a `m=2` motiva preguntar qué sobrevive a dimensión general"
+      ],
+      [
+          "Obs.7",
+          "Prop.12",
+          "proven",
+          "`A` no identificable en reposo — consecuencia directa de que `A` es retroalimentación (Σ), no Hessianos"
+      ],
+      [
+          "Prop.17",
+          "Obs.7",
+          "proven",
+          "el sondeo de dos niveles es la respuesta constructiva a la no-identificabilidad"
+      ],
+      [
+          "Prop.17",
+          "Cor.4",
+          "proven",
+          "el estimador `(tr Ŝ, det Ŝ, ‖B̂_A‖)` alimenta directamente el árbol de decisión"
+      ],
+      [
+          "Cor.5",
+          "Prop.12",
+          "proven",
+          "instancia LQ exacta de la cota cruzada de escalas de la Proposición 12(ii)"
+      ],
+      [
+          "Cor.5",
+          "Prop.8",
+          "proven",
+          "sustitución directa de `ρ(M)` (Prop. 3(i)) en la frecuencia del ciclo (Prop. 8(iv))"
+      ],
+      [
+          "val-mv",
+          "Prop.9",
+          "proven",
+          "el grado 2 se anula en el acierto, unitario en cualquier error"
+      ],
+      [
+          "val-mv",
+          "B_A",
+          "proven",
+          "el bivector de la valencia y `A` son el mismo tipo de objeto"
+      ],
+      [
+          "J",
+          "B_A",
+          "proven",
+          "Corolario 2: `A = ι(B_A)`, isomorfismo `Λ²(Θ)≅𝔰𝔬(m)`"
+      ],
+      [
+          "Prop.9",
+          "Prop.5",
+          "proven",
+          "el puente AC↔atención vive enteramente en grado 0"
+      ],
+      [
+          "Prop.9",
+          "Prop.14",
+          "proven",
+          "Proposición 14 cuantifica la tasa con la norma del bivector de la Proposición 9"
+      ],
+      [
+          "Prop.9",
+          "Obs.6",
+          "proven",
+          "base ortonormal de bivectores unitarios ⇒ `‖grado-2 agregado‖² = ‖w‖² − w_i*²`"
+      ],
+      [
+          "Obs.6",
+          "H(w)",
+          "proven",
+          "ambas miden la misma masa fuera de blanco `1−w_i*`, sin ser la misma cantidad"
+      ],
+      [
+          "κ",
+          "B_A",
+          "refuted",
+          "Observación 5: `b^P∧b^E` y `B_A` **no** coinciden en LQ — contraejemplo explícito `a₀=1`"
+      ],
+      [
+          "κ",
+          "Prop.11",
+          "proven",
+          "identidad de Lagrange: grado 0 y grado 2 de `κ` son coseno/seno del mismo ángulo"
+      ],
+      [
+          "κ",
+          "γ",
+          "refuted",
+          "Observación 4: `⟨κ⟩₀` y `γ` son observables libres — probado que no hay relación genérica"
+      ],
+      [
+          "κ",
+          "diso",
+          "open",
+          "Prop. 11 da un ángulo estático, no dos frecuencias propias — no alcanza para un modelo de disonancia"
+      ],
+      [
+          "Prop.14",
+          "bisim",
+          "proven",
+          "genera el candidato explícito para la métrica de bisimulación que D.3 dejaba abierta"
+      ],
+      [
+          "B_A",
+          "Prop.16",
+          "proven",
+          "generaliza `det J = det S + ‖B_A‖²` a toda dimensión (`e₂`) y a `m=3` en forma cerrada"
+      ],
+      [
+          "Prop.13",
+          "Prop.16",
+          "refuted",
+          "el eslogan \"la rotación nunca desestabiliza sola\" **no** generaliza a `m≥3` — refutación explícita, contraejemplo `S=diag(1,1,-1)`"
+      ],
+      [
+          "val-mv",
+          "rever",
+          "open",
+          "el producto geométrico plano no es el correcto para multivectores generales — reversión `k̃` sí"
+      ],
+      [
+          "val-mv",
+          "simpli",
+          "open",
+          "grado-k también se lee como (k+1)-clique de un complejo simplicial"
+      ],
+      [
+          "Prop.5",
+          "Wolfram",
+          "heuristic",
+          "la alineación 4-clases↔Λ sigue siendo heurística, no equivalencia"
+      ],
+      [
+          "Prop.5",
+          "tab-per",
+          "proven",
+          "F8 (co-aprendizaje) es donde vive la etapa 4 blanda; el AC duro es su sombra `T→0`"
+      ],
+      [
+          "Prop.5",
+          "Prop.14",
+          "proven",
+          "la ortonormalidad no era necesaria — Gram basta, con tasa y `T*` exactos"
+      ],
+      [
+          "Prop.5",
+          "bisim",
+          "proven",
+          "el puente es una semi-conjugación en el límite"
+      ],
+      [
+          "b",
+          "Prop.5",
+          "proven",
+          "a `T→0` la conducta colapsa a una tabla de reglas"
+      ],
+      [
+          "Obs.2",
+          "still",
+          "proven",
+          "un still life no varía ⇒ no puede aprender su propia regla"
+      ],
+      [
+          "still",
+          "Leven",
+          "open",
+          "`d_L(x_t,x_t+τ)≤2δ` da una candidata de \"identidad bajo locomoción\" — el glider como caso mínimo"
+      ],
+      [
+          "Leven",
+          "λ'",
+          "open",
+          "lectura discreta de `λ'`: conservar la forma cambiando de posición"
+      ],
+      [
+          "tab-per",
+          "Wolfram",
+          "proven",
+          "F1 (una regla fija) reencuadra las cuatro clases de Wolfram"
+      ],
+      [
+          "H(w)",
+          "filo",
+          "proven",
+          "`H(w)` ni es 0 ni su techo en la banda donde \"sigue jugando\""
+      ],
+      [
+          "H(w)",
+          "empow",
+          "heuristic",
+          "extremos de entropía ↔ máxima incertidumbre / máxima certeza, `<s>`/`</s>`"
+      ],
+      [
+          "empow",
+          "combi",
+          "proven",
+          "`𝔈 ≤ ln\\"
+      ],
+      [
+          "empow",
+          "Obs.8",
+          "proven",
+          "bajo la lectura de muestreo, la cota citada se vuelve exacta y `H(w)` es la opcionalidad ejercida"
+      ],
+      [
+          "Obs.8",
+          "H(w)",
+          "proven",
+          "`I(acción;p_{t+1})=H(w)` bajo canal determinista — distingue \"certeza sin muerte\" de `</s>`"
+      ],
+      [
+          "combi",
+          "tab-per",
+          "open",
+          "diccionario de tokens ↔ vecindarios posibles del AC — sin resultado propio"
+      ],
+      [
+          "diso",
+          "Prop.8",
+          "open",
+          "exige generalizar el caso LQ a frecuencias propias por jugador"
+      ],
+      [
+          "perco",
+          "filo",
+          "open",
+          "candidata para formalizar dependencia de caminos sobre la frontera crítica"
+      ],
+      [
+          "interp",
+          "J",
+          "open",
+          "⚠ homónimo fuerte: el \"espacio-J\" de Gurnee et al. no es `J=S_J+A`"
+      ],
+      [
+          "net-sci",
+          "E",
+          "open",
+          "preferential attachment / puntos de Schelling — citado, sin desarrollar"
+      ],
+      [
+          "Lagr",
+          "Gödel",
+          "conjecture",
+          "existencia de regla ≠ alcanzabilidad; ¿dónde cae el marco como sistema formal?"
+      ],
+      [
+          "Coq",
+          "Teo1",
+          "proven",
+          "`Stage4.v` verifica la Proposición 8 con 0 admits"
+      ],
+      [
+          "Coq",
+          "Obs.2",
+          "proven",
+          "`Pursuit.v` verifica la no-identificabilidad con el MVT real de `Coq.Reals`"
+      ],
+      [
+          "NFL",
+          "γ",
+          "proven",
+          "sin subjetividad universalmente mejor a priori; en coevolución el ganador lo fija `γ/\\"
+      ],
+      [
+          "Witt",
+          "b",
+          "heuristic",
+          "los pesos `w` cuantifican el uso-en-contexto — puente conceptual"
+      ]
   ];
 
   // ---------- graph setup ----------
