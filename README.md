@@ -31,6 +31,11 @@ todo queda en `artifacts/`:
 | `artifacts/paper.pdf` | El paper, listo para imprimir/leer offline. |
 | `artifacts/web/index.html` | Versión interactiva: tabla de contenidos, referencias cruzadas clicables, búsqueda, modo oscuro. |
 | `artifacts/web/ac-lab.html` | Laboratorio de autómatas celulares: AC elemental 1D (256 reglas, con presets 30/90/108/110/128/150) y el Juego de la Vida de Conway — corré, pausá, dibujá a mano. |
+| `artifacts/web/campo-lab.html` | Laboratorio del campo (§2): arrastrá la persona y las regiones, mirá los pesos softmax y la conducta *b* recalcularse en vivo. |
+| `artifacts/web/meta-lab.html` | Laboratorio de persecución (§3): la tricotomía Zenón/cinta/Reina Roja, con un botón "Sondear" que estima γ como en la Proposición 2. |
+| `artifacts/web/continuacion-lab.html` | Laboratorio de continuación (§4.1–4.4): iteración vectorial bajo una matriz E editable, y el eje γ con signo del Corolario 1. |
+| `artifacts/web/reglas-lab.html` | Laboratorio del juego lento (§4.5): el resultado central del paper en forma cerrada — plano de fases θ, el umbral exacto c₀−a₀=2, Reina Roja de reglas. |
+| `artifacts/web/ac-blando-lab.html` | Laboratorio del AC blando (Apéndice I): el mismo AC elemental, ahora a temperatura T, mostrando el descongelamiento hacia la regla dura. |
 | `artifacts/web/coq/` | Coq real, compilado a WASM, corriendo en el navegador: elegís una demostración del paper y la evaluás paso a paso, viendo cambiar el estado de la prueba. Necesita servirse por http — ver abajo. |
 | `artifacts/mapa-conceptual.html` | Grafo interactivo de los 52 objetos del marco y sus 69 relaciones (arrastrable, con filtros). |
 | `artifacts/tabla-periodica.html` | Mapa epistémico regla×destino de sistemas guiados por reglas. |
@@ -45,7 +50,8 @@ open artifacts/web/index.html          # macOS
 ```
 
 La barra superior tiene links a descargar el PDF, al mapa conceptual, a la tabla
-periódica y al laboratorio de AC — todos funcionan igual abriendo el archivo directo o
+periódica y a los seis laboratorios interactivos (AC, campo, persecución, continuación,
+juego lento, AC blando) — todos funcionan igual abriendo el archivo directo o
 sirviéndolo.
 
 **Para el Coq interactivo** — este necesita sí o sí un servidor (el navegador bloquea el

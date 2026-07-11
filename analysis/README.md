@@ -53,6 +53,11 @@ a mano.
 | `build_mapa.py` | Regenera `artifacts/mapa-conceptual.html` desde `MAPA_CONCEPTUAL.md` — ver abajo. |
 | `build_tabla.py` | Regenera `artifacts/tabla-periodica.html` desde `sources/tabla-periodica-extensiva.md` — ver abajo. |
 | `build_ac_lab.py` | Laboratorio interactivo de autómatas celulares (`artifacts/web/ac-lab.html`) — ver abajo. |
+| `build_campo_lab.py` | Laboratorio del campo (`artifacts/web/campo-lab.html`) — ver abajo. |
+| `build_meta_lab.py` | Laboratorio de persecución (`artifacts/web/meta-lab.html`) — ver abajo. |
+| `build_continuacion_lab.py` | Laboratorio de continuación (`artifacts/web/continuacion-lab.html`) — ver abajo. |
+| `build_reglas_lab.py` | Laboratorio del juego lento (`artifacts/web/reglas-lab.html`) — ver abajo. |
+| `build_ac_blando_lab.py` | Laboratorio del AC blando (`artifacts/web/ac-blando-lab.html`) — ver abajo. |
 | `build_coq_web.py` | Coq real corriendo en el navegador (`artifacts/web/coq/`) — ver abajo. |
 
 ## La versión web interactiva (`build_web.py`)
@@ -132,6 +137,52 @@ paper nombra en Apéndice I y en `fig_ca_regimes.py`) y **Juego de la Vida** de 
 (2D, click para dibujar, presets glider/blinker/block/pulsar/sopa aleatoria — los
 patrones que §2.1 y Apéndice G nombran). Vanilla JS/canvas, sin dependencias, funciona
 abriendo el archivo directo.
+
+## Los cinco laboratorios de conceptos (`build_campo_lab.py`, `build_meta_lab.py`, `build_continuacion_lab.py`, `build_reglas_lab.py`, `build_ac_blando_lab.py`)
+
+```bash
+.venv/bin/python analysis/build_campo_lab.py         # -> artifacts/web/campo-lab.html
+.venv/bin/python analysis/build_meta_lab.py           # -> artifacts/web/meta-lab.html
+.venv/bin/python analysis/build_continuacion_lab.py   # -> artifacts/web/continuacion-lab.html
+.venv/bin/python analysis/build_reglas_lab.py         # -> artifacts/web/reglas-lab.html
+.venv/bin/python analysis/build_ac_blando_lab.py      # -> artifacts/web/ac-blando-lab.html
+```
+
+Origen: `reviews/NETLOGO_MODELS_PLAN.md` — un Fable subagent decidió, tras investigar
+NetLogo Web (no es WASM, exige Scala/sbt o un servicio externo de export) y agentscript
+(módulos ES, mismo bloqueo `file://` que jsCoq), que ninguno de los dos vale su costo
+para conceptos que son casi todos sistemas dinámicos de baja dimensión, no colectivos de
+agentes. Los cinco son entonces vanilla JS/canvas puro, mismo patrón que
+`build_ac_lab.py`: contenido estático, sin dependencias, doble-click y listo (sin el
+banner `http://` de la página Coq).
+
+Cada uno legibiliza un resultado del cuerpo, con los diales continuos donde el paper
+tiene un umbral cualitativo:
+
+*   **`campo-lab.html`** — §2.1–2.2, Definiciones 1–2, Observación 1. Arrastrá la persona
+    *p* y las regiones *e_i* en el plano; la valencia α_i=⟨p,e_i⟩, los pesos softmax w_i y
+    la conducta *b* se recalculan en vivo. El slider T muestra el softmax colapsando al
+    argmax — el mismo mecanismo que reaparece en ac-blando-lab.html.
+*   **`meta-lab.html`** — §3, Definiciones 3–4, Observación 2, Proposición 2. Corré una
+    persecución 1D con esfuerzo *v* y curva de reacción u(v)=c+γv; a *v* fijo, Zenón,
+    cinta y Reina Roja se ven idénticos. El botón "Sondear" implementa el estimador
+    γ̂=1+Δṡ/Δv de la Proposición 2 exactamente.
+*   **`continuacion-lab.html`** — §4.1–4.4, Definición 5, Proposiciones 3–4, Corolario 1.
+    Dos pestañas: una matriz E 2×2 editable (nube de vectores iterada, autodirecciones
+    superpuestas) y el caso bilateral con el eje γ con signo, incluida la oscilación
+    creciente de γ<−1 ("más ayuda no es más libre").
+*   **`reglas-lab.html`** — §4.5, Teorema 1, Proposiciones 7–8, Definición 9, Corolario 5
+    — el resultado central del paper, en forma cerrada exacta. Sliders a₀, c₀; plano de
+    fases θ animado bajo θ̇=−Jθ; lectura en vivo de D, tr J, det J, ‖A‖₂, ω, y el veredicto
+    convergente/ciclo exacto/escape cruzando el umbral c₀−a₀=2. El botón "Sondear reglas"
+    implementa el protocolo del Lema 2 (perturbar θ eje por eje, reequilibrar la capa
+    rápida, reestimar Ĵ numéricamente).
+*   **`ac-blando-lab.html`** — Apéndice I, Proposiciones 5 y 14. Reusa la regla 0-255 de
+    ac-lab.html, pero cada celda es continua y su próximo valor es un softmax sobre los 8
+    patrones de vecindario (misma mecánica de campo-lab.html, aplicada vecindario a
+    vecindario); columna a columna compara el AC duro contra el blando y mide la
+    divergencia media, el análogo empírico de la métrica de bisimulación a T>0 del
+    problema abierto 2 (§5).
 
 ## Coq interactivo en el navegador (`build_coq_web.py`)
 

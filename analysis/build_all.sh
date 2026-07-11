@@ -97,6 +97,14 @@ log "Laboratorio de AC: artifacts/web/ac-lab.html (1D elemental + Juego de la Vi
 "$PY" analysis/build_ac_lab.py
 ok "artifacts/web/ac-lab.html"
 
+log "Laboratorios de conceptos: campo, meta, continuación, reglas, AC blando"
+"$PY" analysis/build_campo_lab.py
+"$PY" analysis/build_meta_lab.py
+"$PY" analysis/build_continuacion_lab.py
+"$PY" analysis/build_reglas_lab.py
+"$PY" analysis/build_ac_blando_lab.py
+ok "artifacts/web/{campo,meta,continuacion,reglas,ac-blando}-lab.html"
+
 log "Mapa conceptual: MAPA_CONCEPTUAL.md -> artifacts/mapa-conceptual.html"
 "$PY" analysis/build_mapa.py
 ok "artifacts/mapa-conceptual.html"
