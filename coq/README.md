@@ -18,7 +18,10 @@ coq/
 │   ├── Pursuit.v          # Observacion 2, Proposicion 2 (real MVT), real proofs
 │   ├── Continuation.v     # Proposicion 3(i,iii,iv), Corolario 1, real proofs;
 │   │                      # Proposicion 4 (general n) explicitly out of scope
-│   ├── Stage4.v           # Proposicion 7 (2x2 Routh-Hurwitz, from scratch),
+│   ├── Stage4.v           # 2x2 Routh-Hurwitz (from scratch; feeds Proposicion 13/
+│   │                      # the 2x2 instance of Teorema 1, NOT Proposicion 7 --
+│   │                      # Proposicion 7's own general-dimension Bendixson
+│   │                      # bounds are out of scope, see Stage4.v's header),
 │   │                      # Proposicion 8 (LQ case, closed form), real proofs;
 │   │                      # Lema 2 / Teorema 1 (general n) / Hecho 5 (Borkar)
 │   │                      # explicitly out of scope
@@ -27,20 +30,51 @@ coq/
 │   ├── PeriodicTable.v    # data, not theorems (reuses Classification's types)
 │   ├── ThreeReadingTable.v   # vocabulary correspondence table: data
 │   ├── SVDJacobianLyapunov.v # three-scale-ladder vocabulary: data
+│   ├── BivectorLagrange.v # Proposicion 10, Proposicion 11 (general d),
+│   │                      # Lema 3 at m=2 only, Corolario 2 (LQ case),
+│   │                      # real proofs; general-m Lema 3 out of scope
 │   └── Libertad.v         # imports everything
-└── tests/                 # smoke-test files per theory
+└── tests/                 # smoke-test files per theory -- currently BROKEN,
+                            # see warning below; not evidence of anything
 ```
+
+**`tests/` does not currently compile.** All 9 files under `tests/` fail
+`check.sh` (exit 1). `PursuitTests.v` in particular mixes non-Coq syntax
+(`use`, `ring_simpl`, `Derivable pt` used as if it were a proposition) with
+an `admit.`/`Admitted.` pair (the only `Admitted` anywhere in this repo).
+`TEST_SUMMARY.md` already flags this plainly ("do not cite them as
+evidence") — the same warning applies here: nothing under `tests/` should
+be read as confirming or contradicting anything about `theories/`, which
+is the actual, independently-checked formalization.
 
 ## What is proved, and what isn't
 
 **Proved, zero admits, verified by an actual proof checker (see below):**
 Observacion 1, Observacion 2, Proposicion 2, Proposicion 3(i,iii,iv),
-Corolario 1 (full sign table), Proposicion 7 (2x2 Routh-Hurwitz, built from
-scratch: a minimal `Cplx := R*R` pair type, no external complex-number
-library), Proposicion 8 (the LQ closed form in full: J, trace, det, all
-three regimes, the exact cycle frequency, the S+A decomposition), Lema 1
+Corolario 1 — but only the modulus column (`|lambda|=sqrt|gamma|` vs. 1); the
+destiny column (which regime each modulus range maps to) depends on
+Proposicion 3(ii), which is *not* formalized here (see "out of scope" below) —
+a 2x2 Routh-Hurwitz engine built from scratch (a minimal `Cplx := R*R` pair
+type, no external complex-number library; this feeds Proposicion 13 / the
+2x2 instance of Teorema 1, not Proposicion 7 — see the Stage4.v note above),
+Proposicion 8 (the LQ closed form in full: J, trace, det, all
+three regimes, the exact cycle frequency, the S+A decomposition — note `J`
+enters as a `Definition`, not derived from the free energies; Proposicion
+8(i)/(ii)/(vi) are not formalized), Lema 1
 (finite + deterministic ⇒ eventually periodic, via a real pigeonhole
-argument with no admitted lemmas).
+argument with no admitted lemmas), Proposicion 10 (all three parts, in
+general dimension d: inner-product symmetry, wedge-coefficient
+antisymmetry, and wedge-norm-zero ⟺ linear dependence, both directions),
+Proposicion 11 (the Lagrange identity ⟨a,b⟩² + ‖a∧b‖² = ‖a‖²‖b‖², in
+general dimension d, by induction on the dimension — vectors as `nat → R`
+over `sum_f_R0` finite sums, the wedge norm via its component formula, no
+Clifford structure needed), Lema 3 restricted to m=2 (the isomorphism
+Λ²(ℝ²) ≅ so(2) done concretely with a 4-field matrix record: injective,
+surjective onto antisymmetric matrices, linear, zero-preserving, plus the
+m=2 matrix-action formula), and Corolario 2 in the LQ case (the
+antisymmetric part of Stage4.v's Jacobian is `iota` of the single bivector
+coefficient B_A = −(2+c0−a0)/(2D); B_A = 0 ⟺ c0−a0 = −2 under |a0·c0|<1)
+— all in `BivectorLagrange.v`.
 
 **Explicitly out of scope, and why:** Proposicion 4 in general dimension n
 (needs operator norms / Gelfand's formula), Lema 2 (needs the implicit
@@ -50,13 +84,22 @@ two-time-scale theorem (a stochastic-approximation convergence theorem —
 the paper itself imports this without proving it; so does this
 formalization), Proposicion 5's exact T→0 limit and the T>0 bisimulation
 metric (need real-analysis limit machinery and a probabilistic
-transition-system library). All of these need a linear-algebra and/or
+transition-system library), and Lema 3 in general dimension m (the
+Λ²(ℝᵐ) ≅ so(m) isomorphism with the Clifford commutator identity
+ι(B)v = (Bv−vB)/2 needs a graded Clifford-algebra structure built from
+scratch; only the m=2 case — the one Corolario 2 actually instantiates —
+is covered, in `BivectorLagrange.v`). All of these need a linear-algebra and/or
 real-analysis library well beyond `Coq.Reals` — MathComp/Coquelicot would
 supply it, but are not available in the checking toolchain below (see
 "Why no MathComp/Coquelicot"). Each file states its own scope explicitly
-in a header comment; nothing is stubbed with a vacuous `Axiom foo : True`
-standing in for unproved content — where something isn't proved, the file
-says so in prose and stops.
+in a header comment; where something isn't proved, the file says so in
+prose and stops — with one narrow, harmless exception: `Stage4.v` has
+`Axiom Fact5_Borkar_two_time_scale_NOTE : True`, a marker for the imported
+Hecho 5 (Borkar's two-time-scale theorem, not re-derived by the paper
+either). Its type is `True`, so it cannot smuggle in any actual content —
+it documents an import, it doesn't stand in for a proof — but it is,
+literally, an `Axiom foo : True`, so the stronger claim above ("nothing is
+stubbed with...") was inaccurate and has been corrected here.
 
 `Classification.v`, `PeriodicTable.v`, `ThreeReadingTable.v` and
 `SVDJacobianLyapunov.v` are taxonomy/vocabulary, not theorems: Inductive
@@ -83,9 +126,10 @@ above as "proved" was verified this way, standalone, with exit code 0.
 
 **Known limitation of this method:** jsCoq's CLI here checks one file at a
 time and doesn't have the project's `-Q theories Libertad` logical root
-configured, so `Require Import Libertad.X` (used for the one real
-cross-file dependency, `PeriodicTable.v` → `Classification.v`) can't be
-checked file-by-file through `check.sh` directly. That specific pair was
+configured, so `Require Import Libertad.X` (used for the two real
+cross-file dependencies, `PeriodicTable.v` → `Classification.v` and
+`BivectorLagrange.v` → `Stage4.v`) can't be
+checked file-by-file through `check.sh` directly. Each such pair was
 verified by concatenating the two files' content (Requires stripped) and
 checking the result as one unit — a faithful test of whether the
 definitions are mutually consistent, just not of the exact `Require`

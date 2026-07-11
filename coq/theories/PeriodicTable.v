@@ -1,6 +1,7 @@
 (*
  * Theory-Independent Classification (Periodic Table)
- * Corresponds to: sources/tabla-periodica-extensiva.md, paper §5
+ * Corresponds to: sources/tabla-periodica-extensiva.md, paper Apendice H
+ * (post-restructure numbering; formerly "paper §5")
  * 
  * Classification of rule-guided systems by:
  * - Rule structure (discrete/continuous × static/adaptive × homogeneous/heterogeneous)
@@ -19,7 +20,7 @@ Require Import Libertad.Classification.
    avoid two incompatible copies of the same taxonomy existing side by
    side in the same library. *)
 
-(* --- 1. Rule Structure (3 binary questions; Section 5.2) --- *)
+(* --- 1. Rule Structure (3 binary questions; Apendice H.2) --- *)
 
 Inductive RuleKind := Discrete | Continuous.
 Inductive RuleTime := Static | Adaptive.

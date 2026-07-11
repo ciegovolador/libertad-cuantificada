@@ -8,4 +8,5 @@
 -theories/Bisimulation.v
 -theories/SVDJacobianLyapunov.v
 -theories/ThreeReadingTable.v
+-theories/BivectorLagrange.v
 -theories/Libertad.v

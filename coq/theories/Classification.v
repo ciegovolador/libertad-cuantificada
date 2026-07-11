@@ -1,9 +1,10 @@
 (*
  * Classification & CA Bridge
- * Corresponds to Sections 5 and 6 of the paper.
+ * Corresponds to Apendice H and Apendice I of the paper (post-restructure
+ * numbering; formerly "Sections 5 and 6").
  *
  * This file is taxonomy, not theorems: Definicion 6 (destinos), the
- * epistemic-status marks of Section 5.3, and the row types F1-F8 are
+ * epistemic-status marks of Apendice H.3, and the row types F1-F8 are
  * data, not claims to prove. The one real theorem this section leans on
  * -- Lema 1, finite + deterministic implies eventually periodic, hence
  * Escape is impossible for discrete/bounded rules -- is proved from
@@ -30,7 +31,7 @@ Inductive Destiny :=
 | BoundedChaos (* caos-acotado, Lambda > 0 *)
 | Escape.      (* escape *)
 
-(* --- Marcas epistemicas (Section 5.3) --- *)
+(* --- Marcas epistemicas (Apendice H.3) --- *)
 
 Inductive EpistemicStatus :=
 | Proven      (* con-vdash, demostrado con referencia *)
@@ -39,7 +40,7 @@ Inductive EpistemicStatus :=
 | Unexplored  (* empty-set *)
 | Impossible. (* em-dash, imposible por construccion *)
 
-(* --- El eje de reglas: F1-F8 (Section 5.2) --- *)
+(* --- El eje de reglas: F1-F8 (Apendice H.2) --- *)
 
 Inductive RuleType :=
 | F1  (* 1 AC fijo *)
@@ -76,7 +77,7 @@ Record CA_Rule := {
   local_rule : list alphabet -> alphabet
 }.
 
-(* --- Wolfram Classes: alineacion heuristica (Section 6.3) --- *)
+(* --- Wolfram Classes: alineacion heuristica (Apendice I.3) --- *)
 
 Inductive LambdaSign := LambdaNonPos | LambdaPos | LambdaNearZero.
 

@@ -12,6 +12,7 @@ Require Import Libertad.PeriodicTable.
 Require Import Libertad.Bisimulation.
 Require Import Libertad.SVDJacobianLyapunov.
 Require Import Libertad.ThreeReadingTable.
+Require Import Libertad.BivectorLagrange.
 
 (* Sanity check that every theory above loads without error. *)
 Lemma sanity_check : True.

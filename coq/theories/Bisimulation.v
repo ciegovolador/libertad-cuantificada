@@ -1,6 +1,7 @@
 (*
- * Corresponds to: Lema 1 (Section 5.1 of the paper) and Proposicion 5
- * (Section 6.1), the AC <-> attention bridge.
+ * Corresponds to: Lema 1 (Apendice F.15 of the paper, referenced from
+ * Apendice H.1) and Proposicion 5 (Apendice I.1), the AC <-> attention
+ * bridge.
  *
  * What is formalized here, honestly:
  *   - Lema 1 (acotado implica eventualmente periodico): a genuine, from

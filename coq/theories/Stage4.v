@@ -355,7 +355,14 @@ Proof.
   - apply Rinv_neq_0_compat. assert (Hd2 := Dlq_pos). lra.
 Qed.
 
-(* (iii) Nash miope estricto: los Hessianos congelados son 1 *)
+(* (iii) Nash miope estricto: los Hessianos congelados son 1.
+   NOTE (audit 2026-07-10): this theorem does NOT compute any Hessian --
+   the frozen Hessians equal 1 by the LQ objectives' construction
+   (Fcal_P, Fcal_E are literally 1/2*(...)^2, so d^2/dx^2 = 1 by
+   inspection, never mechanized here); this lemma only records the
+   downstream fact used elsewhere (that 1 > 0, i.e. strict convexity)
+   under a name that suggests more than it proves. Treat it as a named
+   fact, not as verification that the Hessians are 1. *)
 Theorem hessians_are_one : (1 : R) > 0.
 Proof. lra. Qed.
 

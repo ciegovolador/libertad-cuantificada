@@ -4,19 +4,23 @@
  *
  * This file is descriptive vocabulary, not theorems: it records the
  * three-scale correspondence (gamma=1 scalar / |lambda|=1 operator /
- * Lambda=0 nonlinear flow) that Apendice B discusses. The genuinely
- * provable piece of that discussion -- Proposicion 4's linearized
- * criterion -- is proved in full in Continuation.v (see
- * rrp_forward_real & co. there, and Proposicion 4's own statement).
- * What is NOT provable here, and why:
+ * Lambda=0 nonlinear flow) that Apendice B discusses. Proposicion 4
+ * itself (the general n x n linearized continuation criterion) is
+ * NOT formalized anywhere in this Coq development -- see
+ * Continuation.v's header, which states this explicitly and gives the
+ * reason (no linear-algebra/operator-norm library in this toolchain).
+ * `rrp_forward_real` in Stage4.v is unrelated: it is the 2x2
+ * Routh-Hurwitz root-sign lemma feeding Proposicion 8/13, not
+ * Proposicion 4. What is NOT provable here, and why:
  *   - "Lambda = ln|lambda| at a hyperbolic fixed point" needs Oseledets'
  *     multiplicative ergodic theorem (1968), a measure-theoretic result
  *     about products of Jacobians along a.e. trajectory; this is cited
  *     as an imported fact in the paper (Apendice B) and not re-derived
  *     there either.
  *   - The two counterexamples at the edge (x -> x -/+ x^3) are stated
- *     descriptively; Continuation.v's Proposicion 4 discussion already
- *     covers the substance (rho(J)=1 is necessary, not sufficient).
+ *     descriptively only, here and in the paper's Proposicion 4 remark
+ *     (paper.md, criterio general linealizado): neither is formalized
+ *     in this Coq development.
  *   - The general SVD of an n x n Jacobian needs a linear-algebra
  *     library (singular values, orthogonal factors) beyond Coq.Reals;
  *     not available in the jsCoq/WASM toolchain this project checks
@@ -69,7 +73,7 @@ Definition wolfram_lambda_alignment (c : WolframClassLambda) : LambdaSignSVD :=
   | Class4 => LambdaNearZero   (* borde del caos *)
   end.
 
-(* Aviso (paper Apendice B, §6.3): esta alineacion es heuristica, no una
+(* Aviso (paper Apendice B, Apendice I.3): esta alineacion es heuristica, no una
    equivalencia -- los osciladores neutros de Clase 2 tambien tienen
    |lambda|=1, igual que el borde de Clase 4; Lambda por si solo no
    distingue "periodico" de "borde". *)

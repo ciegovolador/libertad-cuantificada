@@ -1,0 +1,404 @@
+(*
+ * Bivector algebra for the Clifford coupling kappa and the Red Queen bivector.
+ * Corresponds to Apendice D (Lema 3 at m=2, Corolario 2) and Apendice E
+ * (Proposicion 10, Proposicion 11) of the paper.
+ *
+ * What is formalized here, honestly:
+ *   - Proposicion 10 (simetria de kappa), in GENERAL dimension d:
+ *     (i) symmetry of the inner product (ip_sym), (ii) antisymmetry of the
+ *     wedge coefficients (wcoef_antisym), (iii) the wedge norm-squared
+ *     vanishes iff the two vectors are linearly dependent, both directions
+ *     (prop10_iii). Vectors are functions nat -> R restricted to indices
+ *     0..n (dimension d = n+1), inner products are sum_f_R0 finite sums,
+ *     and the wedge norm-squared is defined directly by its component
+ *     formula ||a /\ b||^2 = sum_{i<j} (a_i b_j - a_j b_i)^2 -- no
+ *     Clifford-algebra structure is needed to state or prove any of this.
+ *   - Proposicion 11 (identidad de Lagrange), in GENERAL dimension d:
+ *     <a,b>^2 + ||a /\ b||^2 = ||a||^2 ||b||^2 (lagrange_identity), proved
+ *     by induction on the dimension with a from-scratch cross-term lemma.
+ *   - Lema 3 restricted to m=2 ONLY: the isomorphism iota between
+ *     Lambda^2(R^2) (one real coefficient, beta e1e2) and 2x2 antisymmetric
+ *     matrices, done concretely with a 4-field record (iota_antisym,
+ *     iota_inj, iota_surj, iota_add, iota_scale, iota_zero_iff), plus the
+ *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
+ *     (iota_action) as plain matrix-vector algebra.
+ *   - Corolario 2 restricted to the LQ case (m=2, Proposicion 8): the
+ *     antisymmetric part A of Stage4.v's Jacobiano is iota of the single
+ *     bivector coefficient B_A = -(2+c0-a0)/(2D) (corolario2_LQ_bivector,
+ *     corolario2_LQ_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
+ *     standing hypothesis |a0*c0| < 1 (corolario2_A_zero_iff). This
+ *     connects to Stage4.v's existing A12/A21 definitions rather than
+ *     redefining them.
+ *
+ * What is NOT formalized here, and why:
+ *   - Lema 3 in general dimension m (bivectors of Cl(m,0) isomorphic to
+ *     so(m), with the commutator-product identity iota(B)v = (Bv-vB)/2 in
+ *     the Clifford algebra) genuinely needs a Clifford-algebra structure
+ *     (graded products, grade projections) that would have to be built
+ *     from scratch on top of Coq.Reals; out of scope for this pass. Only
+ *     the m=2 case -- the only case the paper's Corolario 2 instantiates
+ *     (Proposicion 8, Theta iso R^2) -- is covered, and there the "Clifford
+ *     commutator" side is replaced by its concrete matrix action.
+ *   - Proposicion 12, 16 and the general-m parts of Corolario 2 stay with
+ *     the general-dimension linear algebra listed as out of scope in
+ *     Stage4.v's header.
+ *)
+
+Require Import Reals Lra Lia Arith.
+Open Scope R_scope.
+
+(* ============================================================ *)
+(* Part 1. Apendice E: the Clifford coupling kappa(P,E) = <bP,bE>
+   + bP /\ bE, componentwise over R^d, d = n+1, no library.       *)
+(* ============================================================ *)
+
+(* inner product <a,b> over indices 0..n *)
+Definition ip (a b : nat -> R) (n : nat) : R :=
+  sum_f_R0 (fun k => a k * b k) n.
+
+(* the (i,j) coefficient of the wedge a /\ b in the basis e_i /\ e_j *)
+Definition wcoef (a b : nat -> R) (i j : nat) : R :=
+  a i * b j - a j * b i.
+
+(* ||a /\ b||^2 = sum_{i<j<=n} wcoef(i,j)^2. The inner sum runs over
+   i <= pred j; for j = 0 the only term is wcoef(0,0)^2 = 0, so this is
+   exactly the sum over strict pairs i < j <= n. *)
+Definition wsq (a b : nat -> R) (n : nat) : R :=
+  sum_f_R0
+    (fun j => sum_f_R0 (fun i => wcoef a b i j * wcoef a b i j) (pred j))
+    n.
+
+(* unfolding lemmas, kept explicit so the induction steps below are
+   single rewrites *)
+Lemma ip_S (a b : nat -> R) (n : nat) :
+  ip a b (S n) = ip a b n + a (S n) * b (S n).
+Proof. reflexivity. Qed.
+
+Lemma wsq_S (a b : nat -> R) (n : nat) :
+  wsq a b (S n)
+  = wsq a b n
+    + sum_f_R0 (fun i => wcoef a b i (S n) * wcoef a b i (S n)) n.
+Proof. reflexivity. Qed.
+
+(* --- Proposicion 10(i): <kappa(P,E)>_0 = <kappa(E,P)>_0 --- *)
+Theorem ip_sym (a b : nat -> R) (n : nat) : ip a b n = ip b a n.
+Proof.
+  unfold ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 10(ii): <kappa(P,E)>_2 = - <kappa(E,P)>_2, at the
+   level of every wedge coefficient --- *)
+Theorem wcoef_antisym (a b : nat -> R) (i j : nat) :
+  wcoef a b i j = - wcoef b a i j.
+Proof. unfold wcoef. ring. Qed.
+
+(* swapping the two indices also flips the sign *)
+Lemma wcoef_swap (a b : nat -> R) (i j : nat) :
+  wcoef a b i j = - wcoef a b j i.
+Proof. unfold wcoef. ring. Qed.
+
+(* consequence of (ii) at the norm level: ||a /\ b||^2 = ||b /\ a||^2 *)
+Lemma wsq_sym (a b : nat -> R) (n : nat) : wsq a b n = wsq b a n.
+Proof.
+  unfold wsq. apply sum_eq. intros j _.
+  apply sum_eq. intros i _.
+  rewrite (wcoef_antisym a b i j). ring.
+Qed.
+
+(* --- the cross-term engine: sum_{i<=n} wcoef(i,m)^2 in closed form --- *)
+Lemma cross_sum (a b : nat -> R) (m n : nat) :
+  sum_f_R0 (fun i => wcoef a b i m * wcoef a b i m) n
+  = b m * b m * ip a a n + a m * a m * ip b b n
+    - 2 * a m * b m * ip a b n.
+Proof.
+  unfold wcoef, ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 11 (identidad de Lagrange):
+   <a,b>^2 + ||a /\ b||^2 = ||a||^2 ||b||^2, general dimension --- *)
+Theorem lagrange_identity (a b : nat -> R) (n : nat) :
+  ip a b n * ip a b n + wsq a b n = ip a a n * ip b b n.
+Proof.
+  induction n as [| n IH].
+  - unfold ip, wsq, wcoef. simpl. ring.
+  - rewrite ip_S, ip_S, ip_S, wsq_S.
+    rewrite (cross_sum a b (S n) n).
+    assert (Hw : wsq a b n = ip a a n * ip b b n - ip a b n * ip a b n)
+      by lra.
+    rewrite Hw. ring.
+Qed.
+
+(* ------------------------------------------------------------ *)
+(* Proposicion 10(iii): ||a /\ b||^2 = 0 iff a, b are linearly
+   dependent (as vectors over indices 0..n). Both directions.    *)
+(* ------------------------------------------------------------ *)
+
+(* helper: a sum of terms that all vanish is zero *)
+Lemma sum_all_zero (f : nat -> R) (n : nat) :
+  (forall i : nat, (i <= n)%nat -> f i = 0) -> sum_f_R0 f n = 0.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - rewrite IH, H; [ring | lia | intros; apply H; lia].
+Qed.
+
+(* helper: a finite sum of nonnegative terms is nonnegative *)
+Lemma sum_nonneg (f : nat -> R) (n : nat) :
+  (forall i : nat, (i <= n)%nat -> 0 <= f i) -> 0 <= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - assert (0 <= sum_f_R0 f n) by (apply IH; intros; apply H; lia).
+    assert (0 <= f (S n)) by (apply H; lia).
+    lra.
+Qed.
+
+(* helper: if a sum of nonnegative terms is zero, every term is zero *)
+Lemma sum_nonneg_all_zero (f : nat -> R) (n : nat) :
+  (forall i : nat, (i <= n)%nat -> 0 <= f i) ->
+  sum_f_R0 f n = 0 ->
+  forall i : nat, (i <= n)%nat -> f i = 0.
+Proof.
+  induction n as [| n IH]; intros Hpos Hsum i Hi.
+  - simpl in Hsum. assert (i = 0)%nat by lia. subst. exact Hsum.
+  - simpl in Hsum.
+    assert (Hs : 0 <= sum_f_R0 f n)
+      by (apply sum_nonneg; intros; apply Hpos; lia).
+    assert (Hl : 0 <= f (S n)) by (apply Hpos; lia).
+    destruct (Nat.eq_dec i (S n)) as [-> | Hne].
+    + lra.
+    + apply IH; [intros; apply Hpos; lia | lra | lia].
+Qed.
+
+(* if ||a /\ b||^2 = 0 then every wedge coefficient over 0..n vanishes *)
+Lemma wsq_zero_coef (a b : nat -> R) (n : nat) :
+  wsq a b n = 0 ->
+  forall i j : nat, (i <= n)%nat -> (j <= n)%nat -> wcoef a b i j = 0.
+Proof.
+  intros H i j Hi Hj.
+  (* every inner sum vanishes *)
+  assert (Hinner : forall j', (j' <= n)%nat ->
+    sum_f_R0 (fun i' => wcoef a b i' j' * wcoef a b i' j') (pred j') = 0).
+  { intros j' Hj'.
+    apply (sum_nonneg_all_zero
+      (fun j0 => sum_f_R0
+        (fun i0 => wcoef a b i0 j0 * wcoef a b i0 j0) (pred j0)) n);
+      [| exact H | exact Hj'].
+    intros k _. apply sum_nonneg. intros l _. nra. }
+  (* hence every square vanishes, for i' <= pred j' *)
+  assert (Hsq : forall i' j', (j' <= n)%nat -> (i' <= pred j')%nat ->
+    wcoef a b i' j' = 0).
+  { intros i' j' Hj' Hi'.
+    assert (Hz : wcoef a b i' j' * wcoef a b i' j' = 0).
+    { apply (sum_nonneg_all_zero
+        (fun i0 => wcoef a b i0 j' * wcoef a b i0 j') (pred j'));
+        [intros l _; nra | apply Hinner; exact Hj' | exact Hi']. }
+    destruct (Rmult_integral _ _ Hz); assumption. }
+  destruct (lt_eq_lt_dec i j) as [[Hlt | Heq] | Hgt].
+  - apply Hsq; lia.
+  - subst. unfold wcoef. ring.
+  - rewrite (wcoef_swap a b i j), (Hsq j i); [ring | lia | lia].
+Qed.
+
+(* either a vanishes on 0..n, or it has a nonzero coordinate there *)
+Lemma find_nonzero (a : nat -> R) (n : nat) :
+  (forall k : nat, (k <= n)%nat -> a k = 0)
+  \/ (exists k : nat, (k <= n)%nat /\ a k <> 0).
+Proof.
+  induction n as [| n IH].
+  - destruct (Req_dec (a 0%nat) 0) as [H | H].
+    + left. intros k Hk. assert (k = 0)%nat by lia. subst. exact H.
+    + right. exists 0%nat. split; [lia | exact H].
+  - destruct (Req_dec (a (S n)) 0) as [H | H].
+    + destruct IH as [Hall | [k [Hk Hne]]].
+      * left. intros k Hk.
+        destruct (Nat.eq_dec k (S n)) as [-> | Hne];
+          [exact H | apply Hall; lia].
+      * right. exists k. split; [lia | exact Hne].
+    + right. exists (S n). split; [lia | exact H].
+Qed.
+
+(* forward direction: linear dependence kills the wedge *)
+Lemma dep_wsq_zero (a b : nat -> R) (n : nat) (t : R) :
+  (forall k : nat, (k <= n)%nat -> b k = t * a k) -> wsq a b n = 0.
+Proof.
+  intros H. unfold wsq.
+  apply sum_all_zero. intros j Hj.
+  apply sum_all_zero. intros i Hi.
+  unfold wcoef. rewrite (H i), (H j); [ring | lia | lia].
+Qed.
+
+(* backward direction: zero wedge forces proportionality *)
+Lemma wsq_zero_dep (a b : nat -> R) (n : nat) :
+  wsq a b n = 0 ->
+  (exists t : R, forall k : nat, (k <= n)%nat -> b k = t * a k)
+  \/ (exists t : R, forall k : nat, (k <= n)%nat -> a k = t * b k).
+Proof.
+  intros H.
+  destruct (find_nonzero a n) as [Hall | [k0 [Hk0 Hne]]].
+  - (* a = 0 on 0..n: then a = 0 * b *)
+    right. exists 0. intros k Hk. rewrite (Hall k Hk). ring.
+  - left. exists (b k0 / a k0). intros k Hk.
+    assert (Hc := wsq_zero_coef a b n H k0 k Hk0 Hk).
+    unfold wcoef in Hc.
+    apply Rmult_eq_reg_l with (r := a k0); [| exact Hne].
+    replace (a k0 * (b k0 / a k0 * a k)) with (a k * b k0)
+      by (field; exact Hne).
+    lra.
+Qed.
+
+(* --- Proposicion 10(iii), both directions --- *)
+Theorem prop10_iii (a b : nat -> R) (n : nat) :
+  wsq a b n = 0
+  <-> ((exists t : R, forall k : nat, (k <= n)%nat -> b k = t * a k)
+       \/ (exists t : R, forall k : nat, (k <= n)%nat -> a k = t * b k)).
+Proof.
+  split.
+  - apply wsq_zero_dep.
+  - intros [[t Ht] | [t Ht]].
+    + apply (dep_wsq_zero a b n t Ht).
+    + rewrite wsq_sym. apply (dep_wsq_zero b a n t Ht).
+Qed.
+
+(* the "in particular" cases of Proposicion 10(iii) *)
+Corollary wsq_self_zero (a : nat -> R) (n : nat) : wsq a a n = 0.
+Proof. apply (dep_wsq_zero a a n 1). intros. ring. Qed.
+
+Corollary wsq_left_zero (a b : nat -> R) (n : nat) :
+  (forall k : nat, (k <= n)%nat -> a k = 0) -> wsq a b n = 0.
+Proof.
+  intros H. rewrite wsq_sym. apply (dep_wsq_zero b a n 0).
+  intros k Hk. rewrite (H k Hk). ring.
+Qed.
+
+(* ============================================================ *)
+(* Part 2. Apendice D: Lema 3 at m = 2 and Corolario 2 (LQ case). *)
+(* A 2x2 antisymmetric matrix has one free parameter; the bivector *)
+(* B = beta e1e2 is that parameter relabeled.                      *)
+(* ============================================================ *)
+
+Record Mat2 : Type := mkMat2 { m11 : R; m12 : R; m21 : R; m22 : R }.
+
+Definition antisym (A : Mat2) : Prop :=
+  m11 A = 0 /\ m22 A = 0 /\ m12 A = - m21 A.
+
+Definition madd (A B : Mat2) : Mat2 :=
+  mkMat2 (m11 A + m11 B) (m12 A + m12 B) (m21 A + m21 B) (m22 A + m22 B).
+
+Definition mscale (s : R) (A : Mat2) : Mat2 :=
+  mkMat2 (s * m11 A) (s * m12 A) (s * m21 A) (s * m22 A).
+
+Definition mzero : Mat2 := mkMat2 0 0 0 0.
+
+(* Lema 3's map iota at m=2: iota(e1 /\ e2) = E12 - E21, so
+   iota(beta e1e2) = [[0, beta], [-beta, 0]]. *)
+Definition iota (beta : R) : Mat2 := mkMat2 0 beta (- beta) 0.
+
+Theorem iota_antisym (beta : R) : antisym (iota beta).
+Proof. unfold antisym, iota; simpl. repeat split; ring. Qed.
+
+(* iota is injective ... *)
+Theorem iota_inj (b1 b2 : R) : iota b1 = iota b2 -> b1 = b2.
+Proof.
+  intros H. apply (f_equal m12) in H. exact H.
+Qed.
+
+(* ... and surjective onto the antisymmetric matrices: every 2x2
+   antisymmetric A is iota of its single free coefficient m12 A. With
+   iota_inj this is the m=2 case of Lema 3's linear isomorphism
+   Lambda^2(R^2) ~ so(2). *)
+Theorem iota_surj (A : Mat2) : antisym A -> A = iota (m12 A).
+Proof.
+  destruct A as [a11 a12 a21 a22].
+  unfold antisym, iota; simpl.
+  intros (H11 & H22 & H12). subst. f_equal; lra.
+Qed.
+
+(* linearity of iota *)
+Theorem iota_add (b1 b2 : R) : iota (b1 + b2) = madd (iota b1) (iota b2).
+Proof. unfold iota, madd; simpl. f_equal; ring. Qed.
+
+Theorem iota_scale (s beta : R) : iota (s * beta) = mscale s (iota beta).
+Proof. unfold iota, mscale; simpl. f_equal; ring. Qed.
+
+(* A != 0 iff B_A != 0, at m=2 *)
+Theorem iota_zero_iff (beta : R) : iota beta = mzero <-> beta = 0.
+Proof.
+  split.
+  - intros H. apply (f_equal m12) in H. exact H.
+  - intros ->. unfold iota, mzero. f_equal; ring.
+Qed.
+
+(* the m=2 instance of Lema 3's action formula: for B = beta e1e2 and
+   v = v1 e1 + v2 e2, iota(B) v = beta (v2 e1 - v1 e2). (In Lema 3 this
+   equals the Clifford commutator (Bv - vB)/2; here, without a Clifford
+   structure, only the matrix side is stated.) *)
+Definition matvec (A : Mat2) (v1 v2 : R) : R * R :=
+  (m11 A * v1 + m12 A * v2, m21 A * v1 + m22 A * v2).
+
+Theorem iota_action (beta v1 v2 : R) :
+  matvec (iota beta) v1 v2 = (beta * v2, - (beta * v1)).
+Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
+
+(* ------------------------------------------------------------ *)
+(* Corolario 2, LQ case (m=2): the antisymmetric part A of the LQ
+   Jacobiano (Stage4.v, Proposicion 8(v)) is iota of the single
+   bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
+(* ------------------------------------------------------------ *)
+
+Require Import Libertad.Stage4.
+
+Section Corolario2LQ.
+
+Variables a0 c0 : R.
+
+(* B_A := sum_{i<j} A_ij e_i e_j has, at m=2, the single coefficient
+   A_12 -- exactly Stage4.v's A12. *)
+Definition B_A : R := A12 a0 c0.
+
+(* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
+Theorem corolario2_LQ_value : B_A = - (2 + c0 - a0) / (2 * Dlq a0 c0).
+Proof. reflexivity. Qed.
+
+(* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
+   from Stage4.v's A12/A21, is exactly the image of the bivector
+   coefficient under Lema 3's m=2 isomorphism. *)
+Theorem corolario2_LQ_bivector :
+  mkMat2 0 (A12 a0 c0) (A21 a0 c0) 0 = iota B_A.
+Proof.
+  unfold iota, B_A, A12, A21, Rdiv. f_equal. ring.
+Qed.
+
+(* A != 0 iff B_A != 0, instantiated on the LQ matrix *)
+Theorem corolario2_A_nonzero_iff :
+  mkMat2 0 (A12 a0 c0) (A21 a0 c0) 0 <> mzero <-> B_A <> 0.
+Proof.
+  rewrite corolario2_LQ_bivector.
+  split; intros H Hz; apply H.
+  - rewrite Hz. apply (proj2 (iota_zero_iff 0)). reflexivity.
+  - exact (proj1 (iota_zero_iff B_A) Hz).
+Qed.
+
+(* under the standing LQ hypothesis |a0*c0| < 1 (so D > 0):
+   B_A = 0 iff c0 - a0 = -2 -- the interior point of the convergent
+   regime singled out by Corolario 2. *)
+Theorem corolario2_A_zero_iff (Hac : Rabs (a0 * c0) < 1) :
+  B_A = 0 <-> c0 - a0 = -2.
+Proof.
+  assert (Hd : Dlq a0 c0 > 0) by (apply Dlq_pos; exact Hac).
+  unfold B_A, A12. split.
+  - intros H.
+    assert (Hinv : / (2 * Dlq a0 c0) <> 0)
+      by (apply Rinv_neq_0_compat; lra).
+    unfold Rdiv in H.
+    destruct (Rmult_integral _ _ H) as [Hnum | Habs];
+      [lra | exact (False_ind _ (Hinv Habs))].
+  - intros H. replace (- (2 + c0 - a0)) with 0 by lra.
+    unfold Rdiv. ring.
+Qed.
+
+End Corolario2LQ.
