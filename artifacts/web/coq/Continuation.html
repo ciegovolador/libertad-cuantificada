@@ -1,0 +1,160 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<title>Coq interactivo — Continuation</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<style>
+  body { margin: 0; font-family: -apple-system, sans-serif; }
+  #banner {
+    background: #2a2417; color: #f2ecd8; padding: .6rem 1rem; font-size: 13px;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  #banner code { background: rgba(255,255,255,.12); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #e0c07a; }
+  #nav { padding: .5rem 1rem; font-size: 13px; background: #f1efe9; border-bottom: 1px solid #ddd; }
+  #nav a { color: #8a3b2f; text-decoration: none; margin: 0 .2em; }
+  #nav .cur { font-weight: 700; margin: 0 .2em; }
+  #doc-title { padding: .8rem 1rem .2rem; font-size: 15px; color: #444; }
+  .CodeMirror-lines { padding-bottom: 40vh !important; }
+</style>
+</head>
+<body class="jscoq-main">
+  <div id="banner">
+    ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+    <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+    bloquea el Worker que usa). Desde la raíz del repo:
+    <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
+    <code>http://localhost:8000/coq/</code>.
+    <a href="../index.html">← volver al paper</a>
+  </div>
+  <div id="nav"><a href="FieldTheory.html">FieldTheory</a> · <a href="Pursuit.html">Pursuit</a> · <span class="cur">Continuation</span> · <a href="Stage4.html">Stage4</a> · <a href="Bisimulation.html">Bisimulation</a> · <a href="Classification.html">Classification</a> · <a href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a> · <a href="ThreeReadingTable.html">ThreeReadingTable</a></div>
+  <div id="doc-title"><code>coq/theories/Continuation.v</code> — click en cualquier línea y
+  usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
+  <div id="ide-wrapper" class="toggled" data-filename="Continuation.v">
+    <div id="code-wrapper">
+      <div id="document">
+        <textarea id="coq-code">(*
+ * Continuation Freedom &amp; Linear Theory
+ * Corresponds to Section 4 of the paper: Proposicion 3, Corolario 1.
+ *
+ * Proposicion 4 (continuation at the level of a general n x n Jacobian,
+ * spectral radius via Gelfand's formula) is NOT formalized here: it needs
+ * a linear-algebra/operator-norm library (e.g. mathcomp-algebra +
+ * Coquelicot) that is not available in the jsCoq/WASM toolchain this
+ * project checks against (see coq/README.md). Stating it faithfully
+ * without that library would mean re-deriving operator norms and
+ * Gelfand's formula from scratch, which is out of scope for this pass.
+ * What IS formalized below is the 2-dimensional case the paper resolves
+ * completely (Proposicion 3), which is also the base case Proposicion 4
+ * specializes to (Definicion 5).
+ *)
+
+Require Import Reals Lra.
+Open Scope R_scope.
+
+Section Continuation.
+
+(* --- Proposicion 3: el caso lineal bilateral --- *)
+
+Variables a c kv ku : R.
+
+(* v_{t+1} = a*u_t + kv, u_{t+1} = c*v_t + ku, from initial (v0,u0) *)
+Fixpoint vt (t : nat) (v0 u0 : R) : R :=
+  match t with
+  | O =&gt; v0
+  | S t' =&gt; a * ut t' v0 u0 + kv
+  end
+with ut (t : nat) (v0 u0 : R) : R :=
+  match t with
+  | O =&gt; u0
+  | S t' =&gt; c * vt t' v0 u0 + ku
+  end.
+
+(* (i) eigenvalues of M = [[0,a],[c,0]] satisfy lambda^2 = a*c; formalized
+   for the real-eigenvalue case a*c &gt;= 0 (the a*c &lt; 0 / imaginary case
+   needs complex numbers, not available in this toolchain). *)
+Theorem eigenvalue_squared (Hac : a * c &gt;= 0) :
+  (sqrt (a * c)) * (sqrt (a * c)) = a * c /\
+  (- sqrt (a * c)) * (- sqrt (a * c)) = a * c.
+Proof.
+  assert (H : sqrt (a * c) * sqrt (a * c) = a * c)
+    by (apply sqrt_sqrt; lra).
+  split.
+  - exact H.
+  - replace (- sqrt (a * c) * - sqrt (a * c)) with (sqrt (a * c) * sqrt (a * c))
+      by ring.
+    exact H.
+Qed.
+
+(* (iii) la pendiente de la reaccion compuesta v_t -&gt; v_{t+2} es a*c *)
+Theorem two_step_slope (t : nat) (v0 u0 : R) :
+  vt (S (S t)) v0 u0 = a * c * vt t v0 u0 + (a * ku + kv).
+Proof. simpl. ring. Qed.
+
+(* (iv) si a = 1, gamma = c y |lambda| = sqrt(|gamma|) *)
+Theorem gamma_axis_modulus (Ha : a = 1) :
+  sqrt (Rabs (a * c)) = sqrt (Rabs c).
+Proof. rewrite Ha. f_equal. f_equal. ring. Qed.
+
+End Continuation.
+
+(* --- Corolario 1: el eje gamma, con signo (a = 1) --- *)
+
+Section Corolario1.
+
+Variable gamma : R.
+
+Theorem gamma_axis_table :
+  (gamma &lt; -1 -&gt; sqrt (Rabs gamma) &gt; 1) /\
+  (gamma = -1 -&gt; sqrt (Rabs gamma) = 1) /\
+  (-1 &lt; gamma &lt; 0 -&gt; sqrt (Rabs gamma) &lt; 1) /\
+  (0 &lt;= gamma &lt; 1 -&gt; sqrt (Rabs gamma) &lt; 1) /\
+  (gamma = 1 -&gt; sqrt (Rabs gamma) = 1) /\
+  (gamma &gt; 1 -&gt; sqrt (Rabs gamma) &gt; 1).
+Proof.
+  repeat split.
+  - intro H.
+    rewrite (Rabs_left gamma) by lra.
+    rewrite &lt;- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+  - intro H. rewrite H, (Rabs_left (-1)) by lra.
+    replace (- -1) with 1 by ring. exact sqrt_1.
+  - intros [H1 H2].
+    rewrite (Rabs_left gamma) by lra.
+    rewrite &lt;- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+  - intros [H1 H2].
+    rewrite (Rabs_pos_eq gamma) by lra.
+    rewrite &lt;- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+  - intro H. rewrite H, (Rabs_pos_eq 1) by lra. exact sqrt_1.
+  - intro H.
+    rewrite (Rabs_pos_eq gamma) by lra.
+    rewrite &lt;- sqrt_1.
+    apply sqrt_lt_1_alt. lra.
+Qed.
+
+End Corolario1.
+</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+    var jscoq_ids  = ['coq-code'];
+    var jscoq_opts = {
+        node_modules_path: ['./vendor/'],
+        prelude:       true,
+        implicit_libs: true,
+        editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+        init_pkgs:     ['init'],
+        all_pkgs:      ['coq']
+    };
+
+    JsCoq.start(jscoq_ids, jscoq_opts);
+  </script>
+</body>
+</html>

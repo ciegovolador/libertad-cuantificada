@@ -24,6 +24,10 @@ init-bridge.sh
 wasm/node_modules/
 wasm/*.log
 
+# jsCoq runtime, copied into the web build by build_coq_web.py — regenerated on every
+# build from wasm/node_modules/jscoq, ~60MB of third-party WASM/Coq packages, not source
+artifacts/web/coq/vendor/
+
 # katex (server-side math rendering for build_pdf.py) — installed via npm, not vendored
 analysis/node_modules/
 analysis/package-lock.json

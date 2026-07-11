@@ -1,0 +1,155 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<title>Coq interactivo — ThreeReadingTable</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<style>
+  body { margin: 0; font-family: -apple-system, sans-serif; }
+  #banner {
+    background: #2a2417; color: #f2ecd8; padding: .6rem 1rem; font-size: 13px;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  #banner code { background: rgba(255,255,255,.12); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #e0c07a; }
+  #nav { padding: .5rem 1rem; font-size: 13px; background: #f1efe9; border-bottom: 1px solid #ddd; }
+  #nav a { color: #8a3b2f; text-decoration: none; margin: 0 .2em; }
+  #nav .cur { font-weight: 700; margin: 0 .2em; }
+  #doc-title { padding: .8rem 1rem .2rem; font-size: 15px; color: #444; }
+  .CodeMirror-lines { padding-bottom: 40vh !important; }
+</style>
+</head>
+<body class="jscoq-main">
+  <div id="banner">
+    ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+    <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+    bloquea el Worker que usa). Desde la raíz del repo:
+    <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
+    <code>http://localhost:8000/coq/</code>.
+    <a href="../index.html">← volver al paper</a>
+  </div>
+  <div id="nav"><a href="FieldTheory.html">FieldTheory</a> · <a href="Pursuit.html">Pursuit</a> · <a href="Continuation.html">Continuation</a> · <a href="Stage4.html">Stage4</a> · <a href="Bisimulation.html">Bisimulation</a> · <a href="Classification.html">Classification</a> · <a href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a> · <span class="cur">ThreeReadingTable</span></div>
+  <div id="doc-title"><code>coq/theories/ThreeReadingTable.v</code> — click en cualquier línea y
+  usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
+  <div id="ide-wrapper" class="toggled" data-filename="ThreeReadingTable.v">
+    <div id="code-wrapper">
+      <div id="document">
+        <textarea id="coq-code">(*
+ * Three-Reading Table: Exact Correspondences
+ * Corresponds to: sources/cuadro-comparativo-teorias.md; paper Apendice C.
+ *
+ * This file is vocabulary, not a theorem: Apendice C's claim is that
+ * b = (V.N)/C admits three equivalent readings (field/attention already
+ * proved identical in FieldTheory.v's slogan_identity; predictive coding
+ * and statistical physics are the same computation under a relabeling of
+ * terms, not a separate computation to verify). What is recorded here is
+ * the term-by-term dictionary itself, as data, matching the paper's
+ * table -- there is nothing further to prove beyond FieldTheory.v's
+ * identity, which the paper itself says explicitly ("el cuerpo del texto
+ * usa solo el vocabulario de campo").
+ *)
+
+Require Import Reals List Strings.String.
+Import ListNotations.
+Open Scope R_scope.
+Open Scope string_scope.
+
+(* --- Las cuatro lecturas, como registros de vocabulario --- *)
+
+Inductive Reading := FieldTheoryReading | AttentionReading
+                    | PredictiveCodingReading | StatPhysicsReading.
+
+Record TermEntry := {
+  field_term : string;       (* nombre en el campo de Lewin *)
+  attention_term : string;   (* nombre en atencion (Vaswani 2017) *)
+  predictive_term : string;  (* nombre en codificacion predictiva (Friston 2010) *)
+  statphys_term : string     (* nombre en fisica estadistica (Jaynes 1957) *)
+}.
+
+(* La correspondencia termino a termino de la tabla del Apendice C *)
+Definition three_reading_dictionary : list TermEntry :=
+  [ {| field_term := "necesidad N";
+       attention_term := "query Q = W_q p";
+       predictive_term := "prior / prediccion";
+       statphys_term := "campo aplicado" |}
+  ; {| field_term := "condiciones C";
+       attention_term := "keys K = W_k e_i";
+       predictive_term := "hipotesis / datos sensoriales";
+       statphys_term := "microestados i" |}
+  ; {| field_term := "valores V";
+       attention_term := "values W_v e_i";
+       predictive_term := "consecuencia de cada hipotesis";
+       statphys_term := "observable O_i" |}
+  ; {| field_term := "valencia alpha = &lt;N,C_i&gt;";
+       attention_term := "Q K_i^T";
+       predictive_term := "(log)verosimilitud";
+       statphys_term := "energia -E_i" |}
+  ; {| field_term := "temperatura T";
+       attention_term := "escala 1/sqrt(d)";
+       predictive_term := "precision";
+       statphys_term := "temperatura T" |}
+  ; {| field_term := "pesos w_i";
+       attention_term := "softmax";
+       predictive_term := "posterior p(i|.)";
+       statphys_term := "distribucion de Boltzmann" |}
+  ; {| field_term := "conducta b = S/Z";
+       attention_term := "softmax(QK^T/T) V";
+       predictive_term := "media posterior (percepto)";
+       statphys_term := "promedio termico &lt;O&gt;" |}
+  ].
+
+(* --- Simbolos de energia: tres letras que no se mezclan (Apendice C) --- *)
+
+Inductive EnergySymbol :=
+| FreeEnergy      (* F-script = -ln Z, energia libre (Jaynes; Friston) *)
+| Fuel            (* F = combustible, costo de aprendizaje (Feldbaum) *)
+| PotentialEnergy (* Phi = potencial compartido *).
+
+(* --- Entropia, no complejidad (Apendice C) --- *)
+
+Inductive EntropyRegime := MaxEntropyNoise | MinEntropyFrozen | IntermediateComplexity.
+
+Record EntropyNote := {
+  regime : EntropyRegime;
+  wolfram_class : nat  (* 1 (frozen), 3 (noise), o 4 (intermedio) *)
+}.
+
+(* --- Las dos rutas de la inferencia activa = los dos terminos de S/C --- *)
+
+Inductive InferenceRoute := Perception | Action.
+
+Record ActiveInferenceRoute := {
+  route : InferenceRoute;
+  revises : string;   (* "la subjetividad" (percepcion) o "las condiciones" (accion) *)
+  in_SC : string;      (* "numerador S=V.N" o "denominador C" *)
+  freedom_axis : string (* "continuacion (|lambda|)" o "de-meta (1-gamma)" *)
+}.
+
+Definition active_inference_routes : list ActiveInferenceRoute :=
+  [ {| route := Perception; revises := "la subjetividad";
+       in_SC := "numerador S=V.N"; freedom_axis := "continuacion (|lambda|)" |}
+  ; {| route := Action; revises := "las condiciones";
+       in_SC := "denominador C"; freedom_axis := "de-meta (1-gamma)" |}
+  ].
+</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+    var jscoq_ids  = ['coq-code'];
+    var jscoq_opts = {
+        node_modules_path: ['./vendor/'],
+        prelude:       true,
+        implicit_libs: true,
+        editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+        init_pkgs:     ['init'],
+        all_pkgs:      ['coq']
+    };
+
+    JsCoq.start(jscoq_ids, jscoq_opts);
+  </script>
+</body>
+</html>

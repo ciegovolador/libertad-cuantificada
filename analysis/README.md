@@ -13,7 +13,19 @@ uv pip install -p .venv numpy matplotlib markdown
 Node (para el PDF) usa el Chromium ya cacheado por Playwright de gstack; no hay
 que instalar nada más.
 
-## Regenerar
+## Regenerar todo: `build_all.sh`
+
+```bash
+analysis/build_all.sh              # figuras + paper.pdf, en orden de dependencia
+analysis/build_all.sh --html-only  # paper.html, sin el paso de Chromium/PDF
+analysis/build_all.sh --verify-coq # además, corre coq/check.sh sobre cada theories/*.v
+```
+
+Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
+(lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
+a mano.
+
+## Regenerar una pieza a mano
 
 ```bash
 # Figura 1 -> artifacts/fig1_tricotomia.{png,svg}
@@ -32,10 +44,126 @@ que instalar nada más.
 
 | Archivo | Qué hace |
 |---|---|
+| `build_all.sh` | Orquestador: corre todo lo de abajo en el orden correcto, un solo comando. |
 | `fig_tricotomia.py` | Figura 1: tricotomía del acoplamiento (Zenón / cinta / Reina Roja). Paleta divergente validada con el skill `/dataviz`. |
 | `fig_ca_regimes.py` | Figura 2 (§8): los cuatro regímenes de Wolfram como diagramas espacio-tiempo (reglas 128/108/110/30), ordenados por el signo de Λ. Simulación exacta desde una condición inicial aleatoria fija. |
 | `build_pdf.py` | Convierte `manuscript/paper.md` a PDF con math real (KaTeX) y la figura embebida. |
 | `_render_pdf.mjs` | Helper: Chromium (Playwright) imprime el HTML a PDF esperando a que KaTeX termine. |
+| `build_web.py` | Versión web interactiva de `manuscript/paper.md` — ver abajo. |
+| `build_mapa.py` | Regenera `artifacts/mapa-conceptual.html` desde `MAPA_CONCEPTUAL.md` — ver abajo. |
+| `build_tabla.py` | Regenera `artifacts/tabla-periodica.html` desde `sources/tabla-periodica-extensiva.md` — ver abajo. |
+| `build_ac_lab.py` | Laboratorio interactivo de autómatas celulares (`artifacts/web/ac-lab.html`) — ver abajo. |
+| `build_coq_web.py` | Coq real corriendo en el navegador (`artifacts/web/coq/`) — ver abajo. |
+
+## La versión web interactiva (`build_web.py`)
+
+```bash
+.venv/bin/python analysis/build_web.py   # -> artifacts/web/index.html (autocontenido)
+```
+
+Reusa el mismo pipeline de math/figuras que `build_pdf.py` (mismo KaTeX server-side,
+mismas figuras embebidas en base64) pero en vez de imprimir a PDF genera un HTML de
+una sola página con:
+
+*   **Sidebar con tabla de contenidos** (todas las secciones y subsecciones,
+    `##`/`###`), con resaltado de la sección activa al hacer scroll.
+*   **Referencias cruzadas clicables**: cada mención en prosa de "Proposición N",
+    "Definición N", "§N.M" o "Apéndice X" es un link interno al enunciado exacto —
+    computado automáticamente a partir del propio texto, no a mano.
+*   **Punteros de demostración navegables**: cada `*(Demostración: Apéndice F.n.)*`
+    salta directo a la prueba en Apéndice F.
+*   **Modo claro/oscuro** persistente (`localStorage`), con paleta separada de la
+    del PDF (pensada para pantalla, no para imprimir).
+*   **Búsqueda en el cliente** (`/` o `Cmd/Ctrl+K` para enfocar), con conteo de
+    resultados y salto entre coincidencias.
+
+Todo en un único archivo (~4 MB: KaTeX + fuentes + las dos figuras, todo en base64,
+cero dependencias externas, funciona sin conexión y detrás de un CSP estricto) — el
+mismo criterio de autocontención que ya usa `build_pdf.py` para el PDF.
+
+**Cómo se resuelven los ids, en una frase:** el `id` de cada header y de cada bloque
+de enunciado se calcula en una sola pasada, *después* de que el math ya está
+renderizado por KaTeX — calcularlo antes (como hace por defecto la extensión `toc`
+de `python-markdown`) hornea el placeholder del math dentro del atributo `id`, y la
+sustitución global posterior lo corrompe con HTML crudo. Ver el comentario al inicio
+de `retag_headers()` en `build_web.py` si se toca este archivo.
+
+## El mapa conceptual (`build_mapa.py`)
+
+```bash
+.venv/bin/python analysis/build_mapa.py   # -> artifacts/mapa-conceptual.html
+```
+
+`MAPA_CONCEPTUAL.md` es la fuente de verdad (52 objetos, 69 relaciones en tablas pipe,
+agrupadas por `### racimo`). El grafo interactivo (canvas, force-directed, arrastrable,
+tooltips, filtros por racimo/estatus — motor vanilla JS hecho a mano, sin librerías) no
+se reescribe desde cero: el script **parsea la tabla y sustituye únicamente los arrays
+`nodes`/`edges`** dentro del `.html` existente, byte-a-byte idéntico en todo lo demás
+(CSS, fuentes embebidas, motor de dibujo). Para agregar un nodo o arista: editá
+`MAPA_CONCEPTUAL.md`, corré el script — nunca edites los arrays del `.html` a mano, se
+pierden en la próxima corrida.
+
+## La tabla periódica (`build_tabla.py`)
+
+```bash
+.venv/bin/python analysis/build_tabla.py   # -> artifacts/tabla-periodica.html
+```
+
+Fuente: `sources/tabla-periodica-extensiva.md` (tablas compactas fila×destino, marca por
+celda, más una nota en prosa por fila bajo "Notas:"). **Alcance honesto**: la fuente sólo
+estructura una marca por celda + una nota por fila entera (las seis columnas juntas), no
+una anotación corta por celda — así que el HTML regenerado muestra los marcadores por
+celda (idénticos a la fuente) y la nota completa de la fila en un `<details>` expandible
+debajo del nombre de fila, en vez de las anotaciones cortas por celda que tenía la versión
+anterior hecha a mano. Si en algún momento se quiere esa granularidad de vuelta, el lugar
+para arreglarlo es la fuente (reestructurar las notas a formato por celda), no el HTML.
+
+## El laboratorio de AC (`build_ac_lab.py`)
+
+```bash
+.venv/bin/python analysis/build_ac_lab.py   # -> artifacts/web/ac-lab.html
+```
+
+Contenido puramente estático (no hay markdown fuente que parsear — el script sólo
+escribe el archivo), pero pasa igual por `analysis/` y por `build_all.sh` para no ser el
+único rincón hecho a mano. Dos modos, un tab cada uno: **AC elemental 1D** (256 reglas,
+canvas de diagrama espacio-tiempo, presets 30/90/108/110/128/150 — las reglas que el
+paper nombra en Apéndice I y en `fig_ca_regimes.py`) y **Juego de la Vida** de Conway
+(2D, click para dibujar, presets glider/blinker/block/pulsar/sopa aleatoria — los
+patrones que §2.1 y Apéndice G nombran). Vanilla JS/canvas, sin dependencias, funciona
+abriendo el archivo directo.
+
+## Coq interactivo en el navegador (`build_coq_web.py`)
+
+```bash
+.venv/bin/python analysis/build_coq_web.py   # -> artifacts/web/coq/
+```
+
+Embebe **jsCoq** (el mismo motor Coq-a-WASM que ya usa `coq/check.sh` para verificar
+headless) con un editor real: se puede evaluar cada demostración del paper línea por
+línea y ver cambiar el estado de la prueba en vivo. Genera una página por cada teoría
+**autocontenida** (sin `Require Import Libertad.*`: `FieldTheory`, `Pursuit`,
+`Continuation`, `Stage4`, `Bisimulation`, `Classification`, `SVDJacobianLyapunov`,
+`ThreeReadingTable` — las dos que sí importan otro módulo, `BivectorLagrange` y
+`PeriodicTable`, quedan para una vuelta futura que resuelva el *module path* entre
+archivos), cada una con el `.v` real pre-cargado en el editor, más un `index.html` que
+apunta a `Stage4.html` (la demostración más rica del lote autocontenido).
+
+**Restricción real, no un bug:** el kernel de Coq corre en un Web Worker, y los
+navegadores no lo dejan arrancar desde una página abierta con doble-click
+(`file://` no tiene un origen válido para un Worker ni para el `import` de ES modules
+que usa jsCoq). Cada página generada lo dice arriba con un banner. Hace falta un
+servidor — `cd artifacts/web && python3 -m http.server`, después `http://localhost:8000/coq/` — y tiene que ser `artifacts/web/` la raíz servida, no `artifacts/`
+(si no, `coq/vendor/...` no resuelve).
+
+La primera corrida instala jsCoq en `wasm/node_modules/` (`npm install`, ~230 paquetes,
+gitignorado, igual que la instalación que ya usaba `coq/check.sh`) y copia sólo lo que
+hace falta —el worker WASM, el editor, y los cuatro paquetes Coq que `check.sh` carga
+(`init`, `coq-base`, `coq-arith`, `coq-reals`, `coq-collections`; no `ltac2`, no
+ejemplos/docs de jsCoq)— a `artifacts/web/coq/vendor/jscoq/` (~60MB,
+**gitignorado**, se regenera en cada build, no se versiona — igual tratamiento que
+`wasm/node_modules/`). `analysis/build_all.sh --skip-coq-web` salta este paso si no
+hace falta (evita el install la primera vez).
 
 ## Por qué un builder propio y no `/make-pdf`
 

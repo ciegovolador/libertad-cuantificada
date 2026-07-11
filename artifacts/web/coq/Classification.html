@@ -1,0 +1,145 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<title>Coq interactivo — Classification</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<style>
+  body { margin: 0; font-family: -apple-system, sans-serif; }
+  #banner {
+    background: #2a2417; color: #f2ecd8; padding: .6rem 1rem; font-size: 13px;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  #banner code { background: rgba(255,255,255,.12); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #e0c07a; }
+  #nav { padding: .5rem 1rem; font-size: 13px; background: #f1efe9; border-bottom: 1px solid #ddd; }
+  #nav a { color: #8a3b2f; text-decoration: none; margin: 0 .2em; }
+  #nav .cur { font-weight: 700; margin: 0 .2em; }
+  #doc-title { padding: .8rem 1rem .2rem; font-size: 15px; color: #444; }
+  .CodeMirror-lines { padding-bottom: 40vh !important; }
+</style>
+</head>
+<body class="jscoq-main">
+  <div id="banner">
+    ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+    <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+    bloquea el Worker que usa). Desde la raíz del repo:
+    <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
+    <code>http://localhost:8000/coq/</code>.
+    <a href="../index.html">← volver al paper</a>
+  </div>
+  <div id="nav"><a href="FieldTheory.html">FieldTheory</a> · <a href="Pursuit.html">Pursuit</a> · <a href="Continuation.html">Continuation</a> · <a href="Stage4.html">Stage4</a> · <a href="Bisimulation.html">Bisimulation</a> · <span class="cur">Classification</span> · <a href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a> · <a href="ThreeReadingTable.html">ThreeReadingTable</a></div>
+  <div id="doc-title"><code>coq/theories/Classification.v</code> — click en cualquier línea y
+  usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
+  <div id="ide-wrapper" class="toggled" data-filename="Classification.v">
+    <div id="code-wrapper">
+      <div id="document">
+        <textarea id="coq-code">(*
+ * Classification &amp; CA Bridge
+ * Corresponds to Apendice H and Apendice I of the paper (post-restructure
+ * numbering; formerly "Sections 5 and 6").
+ *
+ * This file is taxonomy, not theorems: Definicion 6 (destinos), the
+ * epistemic-status marks of Apendice H.3, and the row types F1-F8 are
+ * data, not claims to prove. The one real theorem this section leans on
+ * -- Lema 1, finite + deterministic implies eventually periodic, hence
+ * Escape is impossible for discrete/bounded rules -- is proved from
+ * scratch in Bisimulation.v (lema1_eventually_periodic, lema1_no_escape);
+ * it is not re-proved here, only referenced.
+ *
+ * Proposicion 5 (el AC clasico es atencion a temperatura cero) is not
+ * mechanized in this file: see coq/README.md for what would be needed
+ * (a real number limit T -&gt; 0+, beyond what a bare taxonomy file uses).
+ *)
+
+Require Import List.
+Require Import Strings.String.
+Import ListNotations.
+Open Scope string_scope.
+
+(* --- Definicion 6: destinos cualitativos --- *)
+
+Inductive Destiny :=
+| Void         (* vacio *)
+| FixedPoint   (* atractor-fijo *)
+| Cycle        (* ciclo *)
+| Marginal     (* complejidad-marginal *)
+| BoundedChaos (* caos-acotado, Lambda &gt; 0 *)
+| Escape.      (* escape *)
+
+(* --- Marcas epistemicas (Apendice H.3) --- *)
+
+Inductive EpistemicStatus :=
+| Proven      (* con-vdash, demostrado con referencia *)
+| Conjecture  (* tilde *)
+| Heuristic   (* approx *)
+| Unexplored  (* empty-set *)
+| Impossible. (* em-dash, imposible por construccion *)
+
+(* --- El eje de reglas: F1-F8 (Apendice H.2) --- *)
+
+Inductive RuleType :=
+| F1  (* 1 AC fijo *)
+| F2  (* 2 AC distintos *)
+| F3  (* barrido de parametro *)
+| F4  (* adaptativa-heterogenea *)
+| F5  (* 1 mapa fijo *)
+| F6  (* 2 mapas fijos *)
+| F7  (* barrido / aprendizaje *)
+| F8. (* co-aprendizaje *)
+
+Record ClassificationCell := {
+  rule_type : RuleType;
+  destiny : Destiny;
+  status : EpistemicStatus;
+  ref : option string
+}.
+
+(* --- Lema 1 y la imposibilidad de Escape en el Bloque A ---
+   Ver Bisimulation.v: lema1_eventually_periodic prueba que, con estado
+   finito (enum) y regla deterministica (phi), toda orbita repite un
+   estado; lema1_no_escape prueba que la orbita nunca deja el conjunto
+   finito. Juntas dan, para cualquier instancia concreta del Bloque A
+   (alfabeto y tablero finitos), que la columna Escape es imposible --
+   la marca "impossible" en blockA_table (PeriodicTable.v) para esa
+   columna es la traduccion tabular de ese hecho, no una afirmacion
+   nueva. *)
+
+(* --- CA_Rule: la forma minima de una regla de automata celular --- *)
+
+Record CA_Rule := {
+  alphabet : Type;
+  neighborhood_size : nat;
+  local_rule : list alphabet -&gt; alphabet
+}.
+
+(* --- Wolfram Classes: alineacion heuristica (Apendice I.3) --- *)
+
+Inductive LambdaSign := LambdaNonPos | LambdaPos | LambdaNearZero.
+
+Record WolframClass := {
+  class_num : nat;         (* 1, 2, 3, o 4 *)
+  lambda_sign : LambdaSign
+}.
+</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+    var jscoq_ids  = ['coq-code'];
+    var jscoq_opts = {
+        node_modules_path: ['./vendor/'],
+        prelude:       true,
+        implicit_libs: true,
+        editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+        init_pkgs:     ['init'],
+        all_pkgs:      ['coq']
+    };
+
+    JsCoq.start(jscoq_ids, jscoq_opts);
+  </script>
+</body>
+</html>

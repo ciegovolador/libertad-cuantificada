@@ -1,0 +1,131 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<title>Coq interactivo — Pursuit</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<style>
+  body { margin: 0; font-family: -apple-system, sans-serif; }
+  #banner {
+    background: #2a2417; color: #f2ecd8; padding: .6rem 1rem; font-size: 13px;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  #banner code { background: rgba(255,255,255,.12); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #e0c07a; }
+  #nav { padding: .5rem 1rem; font-size: 13px; background: #f1efe9; border-bottom: 1px solid #ddd; }
+  #nav a { color: #8a3b2f; text-decoration: none; margin: 0 .2em; }
+  #nav .cur { font-weight: 700; margin: 0 .2em; }
+  #doc-title { padding: .8rem 1rem .2rem; font-size: 15px; color: #444; }
+  .CodeMirror-lines { padding-bottom: 40vh !important; }
+</style>
+</head>
+<body class="jscoq-main">
+  <div id="banner">
+    ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+    <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+    bloquea el Worker que usa). Desde la raíz del repo:
+    <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
+    <code>http://localhost:8000/coq/</code>.
+    <a href="../index.html">← volver al paper</a>
+  </div>
+  <div id="nav"><a href="FieldTheory.html">FieldTheory</a> · <span class="cur">Pursuit</span> · <a href="Continuation.html">Continuation</a> · <a href="Stage4.html">Stage4</a> · <a href="Bisimulation.html">Bisimulation</a> · <a href="Classification.html">Classification</a> · <a href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a> · <a href="ThreeReadingTable.html">ThreeReadingTable</a></div>
+  <div id="doc-title"><code>coq/theories/Pursuit.v</code> — click en cualquier línea y
+  usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
+  <div id="ide-wrapper" class="toggled" data-filename="Pursuit.v">
+    <div id="code-wrapper">
+      <div id="document">
+        <textarea id="coq-code">(*
+ * Pursuit &amp; Coupling
+ * Corresponds to Section 3 of the paper (Definicion 3-4, Observacion 2,
+ * Proposicion 2).
+ *
+ * Modeling simplification: the paper's u(.) is C^1 only on a neighborhood
+ * of the operating point; here u is taken derivable everywhere, which is
+ * all Observacion 2 and Proposicion 2 actually use.
+ *)
+
+Require Import Reals Lra.
+Open Scope R_scope.
+
+Section Pursuit.
+
+Variable u : R -&gt; R.
+Variable u' : R -&gt; R.
+Hypothesis Hderiv : forall x, derivable_pt_lim u x (u' x).
+
+(* --- Definicion 3: curva de reaccion y acoplamiento --- *)
+
+Definition closure_rate (v : R) : R := v - u v.
+Definition coupling (v : R) : R := u' v.
+
+(* --- Definicion 4: libertad-de-meta --- *)
+
+Definition margin (v : R) : R := 1 - coupling v.
+
+(* --- Observacion 2: no identificabilidad a esfuerzo constante --- *)
+
+Theorem non_identifiability (v0 g : R) :
+  exists utilde : R -&gt; R,
+    utilde v0 = u v0 /\
+    (forall v, utilde v = u v0 + g * (v - v0)) /\
+    derivable_pt_lim utilde v0 g.
+Proof.
+  exists (fun v =&gt; u v0 + g * (v - v0)).
+  split; [| split].
+  - lra.
+  - intro v. reflexivity.
+  - assert (H : derivable_pt_lim (fun v =&gt; u v0 + g * (v - v0)) v0
+                  (0 + g * (1 - 0))).
+    { apply derivable_pt_lim_plus.
+      - apply derivable_pt_lim_const.
+      - apply derivable_pt_lim_scal.
+        apply derivable_pt_lim_minus.
+        + apply derivable_pt_lim_id.
+        + apply derivable_pt_lim_const. }
+    replace (0 + g * (1 - 0)) with g in H by ring.
+    exact H.
+Qed.
+
+(* --- Proposicion 2: el test de dos niveles --- *)
+
+Theorem two_level_estimator (v1 v2 : R) (Hv : v1 &lt; v2) :
+  exists xi : R,
+    v1 &lt; xi &lt; v2 /\ coupling xi = (u v2 - u v1) / (v2 - v1).
+Proof.
+  assert (Hne : v2 - v1 &lt;&gt; 0) by (intro Hz; lra).
+  pose (pr := fun x =&gt; exist (fun l =&gt; derivable_pt_lim u x l) (u' x) (Hderiv x)
+              : derivable_pt u x).
+  destruct (MVT_cor1 u v1 v2 pr Hv) as [xi [Heq Hxi]].
+  exists xi. split.
+  - exact Hxi.
+  - unfold coupling.
+    assert (Hd : derive_pt u xi (pr xi) = u' xi)
+      by (apply derive_pt_eq; apply Hderiv).
+    rewrite &lt;- Hd, Heq.
+    field.
+    exact Hne.
+Qed.
+
+End Pursuit.
+</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+    var jscoq_ids  = ['coq-code'];
+    var jscoq_opts = {
+        node_modules_path: ['./vendor/'],
+        prelude:       true,
+        implicit_libs: true,
+        editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+        init_pkgs:     ['init'],
+        all_pkgs:      ['coq']
+    };
+
+    JsCoq.start(jscoq_ids, jscoq_opts);
+  </script>
+</body>
+</html>

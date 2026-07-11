@@ -1,0 +1,164 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<title>Coq interactivo — Bisimulation</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<style>
+  body { margin: 0; font-family: -apple-system, sans-serif; }
+  #banner {
+    background: #2a2417; color: #f2ecd8; padding: .6rem 1rem; font-size: 13px;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  #banner code { background: rgba(255,255,255,.12); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #e0c07a; }
+  #nav { padding: .5rem 1rem; font-size: 13px; background: #f1efe9; border-bottom: 1px solid #ddd; }
+  #nav a { color: #8a3b2f; text-decoration: none; margin: 0 .2em; }
+  #nav .cur { font-weight: 700; margin: 0 .2em; }
+  #doc-title { padding: .8rem 1rem .2rem; font-size: 15px; color: #444; }
+  .CodeMirror-lines { padding-bottom: 40vh !important; }
+</style>
+</head>
+<body class="jscoq-main">
+  <div id="banner">
+    ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+    <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+    bloquea el Worker que usa). Desde la raíz del repo:
+    <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
+    <code>http://localhost:8000/coq/</code>.
+    <a href="../index.html">← volver al paper</a>
+  </div>
+  <div id="nav"><a href="FieldTheory.html">FieldTheory</a> · <a href="Pursuit.html">Pursuit</a> · <a href="Continuation.html">Continuation</a> · <a href="Stage4.html">Stage4</a> · <span class="cur">Bisimulation</span> · <a href="Classification.html">Classification</a> · <a href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a> · <a href="ThreeReadingTable.html">ThreeReadingTable</a></div>
+  <div id="doc-title"><code>coq/theories/Bisimulation.v</code> — click en cualquier línea y
+  usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
+  <div id="ide-wrapper" class="toggled" data-filename="Bisimulation.v">
+    <div id="code-wrapper">
+      <div id="document">
+        <textarea id="coq-code">(*
+ * Corresponds to: Lema 1 (Apendice F.15 of the paper, referenced from
+ * Apendice H.1) and Proposicion 5 (Apendice I.1), the AC &lt;-&gt; attention
+ * bridge.
+ *
+ * What is formalized here, honestly:
+ *   - Lema 1 (acotado implica eventualmente periodico): a genuine, from
+ *     scratch pigeonhole argument. "Finito" is formalized as "there is a
+ *     list enumerating every state" (the standard constructive notion of
+ *     a finite type), "determinista" as an ordinary function phi : X -&gt; X.
+ *
+ * What is NOT formalized here, and why:
+ *   - Proposicion 5 (el AC clasico es atencion a temperatura cero) and
+ *     the bisimulation-metric material at T&gt;0 (Larsen-Skou 1991; Ferns,
+ *     Panangaden y Precup, 2004) need a probabilistic-transition-system
+ *     and Kantorovich-metric library well beyond Coq.Reals; a prior
+ *     version of this file declared such a library inline (Ensembles,
+ *     an ad hoc "sup" and "kantorovich" with no definition, an Axiom
+ *     standing in for Proposicion 5) which is not a formalization, just
+ *     scaffolding. Removed rather than left broken: the honest state of
+ *     this direction is "not mechanized", not "mechanized via Axiom".
+ *)
+
+Require Import List Arith Lia Classical.
+Import ListNotations.
+
+Section Lema1.
+
+Variable X : Type.
+Variable eq_dec : forall x y : X, {x = y} + {x &lt;&gt; y}.
+Variable phi : X -&gt; X.
+Variable enum : list X.
+Hypothesis Hfin : forall x : X, In x enum.
+
+Fixpoint orbit (x0 : X) (n : nat) : X :=
+  match n with
+  | O =&gt; x0
+  | S n' =&gt; phi (orbit x0 n')
+  end.
+
+(* A list that is not NoDup has a genuine repeated element, at two
+   distinct positions. Proved directly, using classical logic only to
+   avoid re-deriving decidability of NoDup (existence, not computation,
+   is all Lema 1 needs). *)
+Lemma not_NoDup_dup (d : X) (l : list X) :
+  ~ NoDup l -&gt; exists i j, i &lt; j &lt; length l /\ nth i l d = nth j l d.
+Proof.
+  induction l as [| a l IH]; intro Hnd.
+  - exfalso. apply Hnd. constructor.
+  - destruct (in_dec eq_dec a l) as [Hin | Hnin].
+    + apply (In_nth l a d) in Hin as [k [Hk Heq]].
+      exists 0, (S k). simpl. split.
+      * lia.
+      * rewrite Heq. reflexivity.
+    + destruct (classic (NoDup l)) as [HndL | HndL].
+      * exfalso. apply Hnd. constructor; assumption.
+      * destruct (IH HndL) as [i [j [Hij Heq]]].
+        exists (S i), (S j). simpl. split.
+        -- lia.
+        -- exact Heq.
+Qed.
+
+(* Lema 1: acotado implica eventualmente periodico. With X finite
+   (enumerated by enum) and phi deterministic, every orbit repeats a
+   state within length(enum)+1 steps -- and, since phi is a function,
+   repetition forces exact periodicity from that point on. *)
+Theorem lema1_eventually_periodic (x0 : X) :
+  exists i j, i &lt; j /\ orbit x0 i = orbit x0 j.
+Proof.
+  pose (N := length enum).
+  assert (Hnd : ~ NoDup (map (orbit x0) (seq 0 (S N)))).
+  { intro HND.
+    assert (Hincl : incl (map (orbit x0) (seq 0 (S N))) enum).
+    { intros y Hy. apply in_map_iff in Hy as [n [Heq _]]. subst y. apply Hfin. }
+    pose proof (NoDup_incl_length HND Hincl) as Hlen.
+    rewrite map_length, seq_length in Hlen. unfold N in Hlen. lia. }
+  destruct (not_NoDup_dup (orbit x0 0) (map (orbit x0) (seq 0 (S N))) Hnd)
+    as [i [j [Hij Heq]]].
+  rewrite map_length, seq_length in Hij.
+  exists i, j.
+  split; [lia |].
+  rewrite (map_nth (orbit x0) (seq 0 (S N)) 0 i) in Heq.
+  rewrite (map_nth (orbit x0) (seq 0 (S N)) 0 j) in Heq.
+  rewrite (seq_nth (len:=S N) 0 (n:=i) 0 ltac:(lia)) in Heq.
+  rewrite (seq_nth (len:=S N) 0 (n:=j) 0 ltac:(lia)) in Heq.
+  rewrite !Nat.add_0_l in Heq.
+  exact Heq.
+Qed.
+
+(* Repetition forces periodicity from the repeated index on: once
+   orbit i = orbit j (i&lt;j), the orbit repeats the block [i,j) forever. *)
+Theorem lema1_periodic_from (x0 : X) (i j : nat) (Hij : i &lt; j)
+        (Heq : orbit x0 i = orbit x0 j) :
+  forall k, orbit x0 (i + k) = orbit x0 (j + k).
+Proof.
+  induction k as [| k IH].
+  - rewrite !Nat.add_0_r. exact Heq.
+  - rewrite !Nat.add_succ_r. simpl. rewrite IH. reflexivity.
+Qed.
+
+(* En particular, el destino escape es imposible (Lema 1, segunda
+   mitad): la orbita nunca abandona el conjunto finito enum. *)
+Theorem lema1_no_escape (x0 : X) (n : nat) : In (orbit x0 n) enum.
+Proof. apply Hfin. Qed.
+
+End Lema1.
+</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+    var jscoq_ids  = ['coq-code'];
+    var jscoq_opts = {
+        node_modules_path: ['./vendor/'],
+        prelude:       true,
+        implicit_libs: true,
+        editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+        init_pkgs:     ['init'],
+        all_pkgs:      ['coq']
+    };
+
+    JsCoq.start(jscoq_ids, jscoq_opts);
+  </script>
+</body>
+</html>
