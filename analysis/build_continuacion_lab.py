@@ -47,6 +47,9 @@ HTML = r"""<!doctype html>
   .wrap { max-width: 1000px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 74ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 74ch; }
   .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
   .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule);
     border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
@@ -84,6 +87,9 @@ HTML = r"""<!doctype html>
 <button id="theme-toggle" title="Modo claro/oscuro">◐</button>
 <div class="wrap">
   <h1>Laboratorio de continuación</h1>
+  <p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
+  intacto, a veces te apaga poco a poco, y a veces te amplifica hasta romperte. Este
+  laboratorio muestra los tres destinos, en vivo.</p>
   <p class="sub">Libertad-de-continuación (§4.1–4.4, Definición 5, Proposiciones 3–4,
   Corolario 1). El módulo espectral decide todo: absorción, preservación o amplificación —
   y "más ayuda no es más libre" (γ&lt;−1 escapa oscilando pese a que el entorno cede).</p>
@@ -111,9 +117,9 @@ HTML = r"""<!doctype html>
     </div>
     <canvas id="av-canvas" width="560" height="420"></canvas>
     <div class="readout">
-      <div>autovalores <b id="av-eig">—</b></div>
-      <div>|λ| máx <b id="av-mod">—</b></div>
-      <div>régimen <b id="av-regime">—</b></div>
+      <div title="Las direcciones especiales del entorno E que sólo se estiran o encogen, nunca rotan.">autovalores <b id="av-eig">—</b></div>
+      <div title="El factor de escala más grande entre esas direcciones — decide si la nube crece o se achica.">|λ| máx <b id="av-mod">—</b></div>
+      <div title="Qué le pasa a la persona en el límite: se disuelve, se preserva, o explota.">régimen <b id="av-regime">—</b></div>
     </div>
     <p class="note">La nube de puntos son 24 vectores iniciales; se iteran como p→Ep cada
     paso. Las dos líneas superpuestas son las autodirecciones (si son reales).</p>
@@ -128,8 +134,8 @@ HTML = r"""<!doctype html>
     </div>
     <canvas id="bl-canvas" width="560" height="420"></canvas>
     <div class="readout">
-      <div>|λ|=√|γ| <b id="bl-mod">—</b></div>
-      <div>régimen <b id="bl-regime">—</b></div>
+      <div title="Cuánto crece o se achica la brecha entre los dos jugadores en cada vuelta.">|λ|=√|γ| <b id="bl-mod">—</b></div>
+      <div title="El destino final: converge, oscila, o escapa — según dónde caiga γ.">régimen <b id="bl-regime">—</b></div>
     </div>
     <table class="cor1" id="cor1-table">
       <tr><th>γ</th><th>|λ|</th><th>destino</th></tr>
@@ -145,7 +151,8 @@ HTML = r"""<!doctype html>
     sobre-corregir (γ&lt;−1) escapa igual de letal que γ&gt;1.</p>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="reglas-lab.html">laboratorio del juego lento</a>.</p>
+  <p class="note">Volver al <a href="index.html">paper</a> · <a href="reglas-lab.html">laboratorio del juego lento</a> ·
+  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>.</p>
 </div>
 <script>
 (function () {

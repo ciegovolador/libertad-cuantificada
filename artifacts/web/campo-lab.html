@@ -42,6 +42,9 @@
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 76ch; }
   .layout { display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: flex-start; }
   .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
   .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
@@ -71,6 +74,9 @@
 <button id="theme-toggle" title="Modo claro/oscuro">◐</button>
 <div class="wrap">
   <h1>Laboratorio del campo</h1>
+  <p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
+  fiesta llena de gente? Eso es exactamente lo que hace este laboratorio — con matemática
+  de por medio.</p>
   <p class="sub">§2.1–2.2, Definiciones 1–2, Observación 1: la conducta <var>b = (V·N)/C</var>
   es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
   <span style="color:var(--persona)">●</span> y las regiones <span style="color:var(--region)">●</span>
@@ -95,16 +101,17 @@
       <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w_i (softmax)</h3>
       <div class="weights" id="weights"></div>
       <div class="readout">
-        <div>Z <b id="ro-z">—</b></div>
-        <div>H(w) (entropía) <b id="ro-h">—</b></div>
-        <div>‖b‖ <b id="ro-b">—</b></div>
+        <div title="La suma que reparte la atención entre todas las regiones — más alto, más 'competencia' por la persona.">Z <b id="ro-z">—</b></div>
+        <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">H(w) (entropía) <b id="ro-h">—</b></div>
+        <div title="El largo de la flecha dorada — cuánto se va a mover la persona en el próximo paso.">‖b‖ <b id="ro-b">—</b></div>
       </div>
       <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
       colapsada en una región, log R = uniforme.</p>
     </div>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="ac-blando-lab.html">laboratorio de AC blando</a>.</p>
+  <p class="note">Volver al <a href="index.html">paper</a> · <a href="ac-blando-lab.html">laboratorio de AC blando</a> ·
+  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>.</p>
 </div>
 <script>
 (function () {

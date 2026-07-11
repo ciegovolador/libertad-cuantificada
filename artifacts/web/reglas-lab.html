@@ -42,6 +42,9 @@
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 76ch; }
   .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
   .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
@@ -72,6 +75,9 @@
 <button id="theme-toggle" title="Modo claro/oscuro">◐</button>
 <div class="wrap">
   <h1>Laboratorio del juego lento</h1>
+  <p class="eli5">Dos personas van cambiando, de a poco, las reglas del juego que juegan
+  entre ellas. A veces se acomodan solas; otras veces entran en una espiral que nunca se
+  calma. Este laboratorio es el resultado central del paper — jugable.</p>
   <p class="sub">Caso lineal-cuadrático de §4.5 (Teorema 1, Proposiciones 7–8, Definición 9,
   Corolario 5) — el resultado central del paper, en forma cerrada. El dial es
   <var>c₀ − a₀</var>: convergente si &lt;2, <b>ciclo exacto</b> si =2, escape si &gt;2 — el
@@ -101,12 +107,12 @@
         <canvas id="fast" width="280" height="420"></canvas>
       </div>
       <div class="readout">
-        <div>D = 1−a₀c₀ <b id="ro-D">—</b></div>
-        <div>c₀−a₀ (umbral 2) <b id="ro-delta">—</b></div>
-        <div>tr J <b id="ro-tr">—</b></div>
-        <div>det J <b id="ro-det">—</b></div>
-        <div>‖A‖₂ <b id="ro-A">—</b></div>
-        <div>ω (si ciclo) <b id="ro-omega">—</b></div>
+        <div title="Sensibilidad de la capa rápida — un número técnico auxiliar, ninguna regla depende de mirarlo.">D = 1−a₀c₀ <b id="ro-D">—</b></div>
+        <div title="El dial de todo el laboratorio: cuánto más reactivo es c₀ que a₀. Cruza 2 y el juego deja de converger.">c₀−a₀ (umbral 2) <b id="ro-delta">—</b></div>
+        <div title="Traza de J: suma de cuánto 'se estira' cada regla por separado. Negativa = tiende a calmarse.">tr J <b id="ro-tr">—</b></div>
+        <div title="Determinante de J: siempre positivo acá, así que solo la traza decide si converge.">det J <b id="ro-det">—</b></div>
+        <div title="Cuánta 'rotación' hay entre las dos reglas — más grande, más fuerte la Reina Roja.">‖A‖₂ <b id="ro-A">—</b></div>
+        <div title="Si el juego cicla, esta es la velocidad del ciclo — cuántas vueltas por unidad de tiempo.">ω (si ciclo) <b id="ro-omega">—</b></div>
       </div>
       <div id="verdict-out"></div>
     </div>
@@ -120,7 +126,8 @@
     </div>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="continuacion-lab.html">laboratorio de continuación</a>.</p>
+  <p class="note">Volver al <a href="index.html">paper</a> · <a href="continuacion-lab.html">laboratorio de continuación</a> ·
+  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a> (¿qué es "Reina Roja de reglas"?).</p>
 </div>
 <script>
 (function () {

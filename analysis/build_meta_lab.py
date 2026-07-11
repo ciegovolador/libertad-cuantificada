@@ -43,6 +43,9 @@ HTML = r"""<!doctype html>
   .wrap { max-width: 980px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
   .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
   .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
@@ -76,6 +79,9 @@ HTML = r"""<!doctype html>
 <button id="theme-toggle" title="Modo claro/oscuro">◐</button>
 <div class="wrap">
   <h1>Laboratorio de persecución</h1>
+  <p class="eli5">Perseguís algo que se aleja: a veces lo alcanzás, a veces empatan para
+  siempre, y a veces —por más que corras— se aleja cada vez más rápido. Este laboratorio
+  te deja sentir la diferencia entre las tres.</p>
   <p class="sub">Libertad-de-meta (§3, Definiciones 3–4, Observación 2, Proposición 2, Figura 1).
   La persona invierte esfuerzo <var>v</var>; el entorno reacciona con una curva
   <var>u(v) = c + γv</var>. A un único nivel de esfuerzo, Zenón, cinta y Reina Roja
@@ -121,7 +127,8 @@ HTML = r"""<!doctype html>
     </div>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="ac-lab.html">laboratorio de AC</a>.</p>
+  <p class="note">Volver al <a href="index.html">paper</a> · <a href="ac-lab.html">laboratorio de AC</a> ·
+  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a> (¿qué es "Reina Roja"?).</p>
 </div>
 <script>
 (function () {
