@@ -50,10 +50,10 @@ lenta global (§5).
 
 ## 3. La Reina Roja de reglas, hecha precisa
 
-- **Prop. 7 (Bendixson 1902):** con `J = S + A` (simétrica `S` + antisimétrica `A`), todo
-  autovalor tiene `Re λ ∈ [λ_min(S), λ_max(S)]` y `|Im λ| ≤ ‖A‖`. Corolarios: `S ≻ 0` ⇒ estable
+- **Prop. 7 (Bendixson 1902):** con `J = S_J + A` (simétrica `S_J` + antisimétrica `A`), todo
+  autovalor tiene `Re λ ∈ [λ_min(S_J), λ_max(S_J)]` y `|Im λ| ≤ ‖A‖`. Corolarios: `S_J ≻ 0` ⇒ estable
   (ningún `A` adversario desestabiliza un núcleo cooperativo definido positivo); la **rotación
-  exige `A ≠ 0`**; `tr S < 0` ⇒ inestable (certificado computable).
+  exige `A ≠ 0`**; `tr S_J < 0` ⇒ inestable (certificado computable).
 - **La "Reina Roja de reglas" (conjetura del corpus) es ahora un enunciado:** la inestabilidad
   por rotación es cruzar el **eje imaginario** (`Im λ ≠ 0`) — **no** un escalar `γ` un piso más
   arriba. El umbral de la etapa 4 es el eje imaginario.

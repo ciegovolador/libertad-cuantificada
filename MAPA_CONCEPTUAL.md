@@ -5,12 +5,13 @@ o/: Claude Code
 # Mapa conceptual
 
 **Esta tabla es la fuente de verdad.** `artifacts/mapa-conceptual.html` es la versión
-interactiva (grafo arrastrable, tooltips, filtros) **generada a partir de esta tabla**, a
-mano, no por un build automático — si agregás o cambiás una fila acá, el HTML queda
-desactualizado hasta que alguien lo regenere (el layout de nodos/aristas del `.html` vive
-en su propio `<script>`, en los arrays `nodes`/`edges`). Si sólo necesitás **leer** las
-relaciones, esta tabla alcanza y es más fácil de diffear en git; si querés **explorarlas**
-visualmente, abrí el artefacto.
+interactiva (grafo arrastrable, tooltips, filtros), **regenerable** desde esta tabla con
+`analysis/build_mapa.py` (parsea los `### Cluster` con sus tablas de nodos/aristas y
+sustituye los arrays `nodes`/`edges` del `.html`, sin tocar el resto del archivo —
+CSS/motor del grafo). Si agregás o cambiás una fila acá, correr ese script alcanza; no
+edites los arrays del `.html` a mano, se pierden en la próxima corrida. Si sólo necesitás
+**leer** las relaciones, esta tabla alcanza y es más fácil de diffear en git; si querés
+**explorarlas** visualmente, corré el build y abrí el artefacto.
 
 Mismo vocabulario epistémico que `manuscript/paper.md` y `NUCLEO.md`:
 
@@ -23,7 +24,7 @@ Mismo vocabulario epistémico que `manuscript/paper.md` y `NUCLEO.md`:
 | `—` | revisado y **refutado** — se buscó la conexión y no se sostiene |
 | `★` | núcleo (`P`, `E`) — no lleva marca epistémica propia |
 
-Racimos: **Núcleo** · **Etapa 4** (`J=S+A`) · **Clifford / bivector** · **Discreto / AC** ·
+Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **Discreto / AC** ·
 **Información** · **Frontera abierta** (propuestas sin desarrollar) · **Meta / formal**.
 
 ---
@@ -44,11 +45,11 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S+A`) · **Clifford / bivector** · **Di
 | filo | `γ=1 · \|λ\|=1 · Λ=0` | ⊢ | La misma frontera crítica, descrita a tres escalas: ni contrae ni expande. | Apéndice B |
 | no-int | no-introspección | ⊢ | A `v` constante se mide `u(v)` pero no `γ`: el régimen no se lee del estado, hay que perturbar. | `NUCLEO.md` §6 |
 
-### Etapa 4 (`J = S + A`)
+### Etapa 4 (`J = S_J + A`)
 
 | id | objeto | estado | nota | ref |
 |---|---|---|---|---|
-| `J` | `J = S + A` | ⊢ | Jacobiano del juego de reglas; descomposición de Bendixson (simétrica + antisimétrica). | Lema 2, Proposición 7 |
+| `J` | `J = S_J + A` | ⊢ | Jacobiano del juego de reglas; descomposición de Bendixson (simétrica + antisimétrica). | Lema 2, Proposición 7 |
 | Teo1 | Teorema 1 | ⊢ | Estabilidad local exacta: `θ*` estable ⟺ `J` positivo-estable. | §4.5.4 |
 | RR | Reina Roja de reglas | ⊢ | Régimen rotacional: `Re λ≤0` con `Im λ≠0` — exige `A≠0`. | Definición 9 |
 | Prop.8 | Proposición 8 (LQ) | ⊢ | Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos. | §4.5.6 |
@@ -102,7 +103,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S+A`) · **Clifford / bivector** · **Di
 |---|---|---|---|---|
 | diso | disonancia de reglas | ∅ | Plomp–Levelt / Sethares — exige generalizar la Proposición 8 a frecuencias propias por jugador. | §5 ítem 6 |
 | perco | percolación explosiva | ∅ | Achlioptas et al. — candidata para "dependencia de caminos" sobre la frontera crítica. | §5 ítem 7 |
-| interp | J-lens / espacio-J | ∅ | Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que `J=S+A`. | §5 ítem 8 |
+| interp | J-lens / espacio-J | ∅ | Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que `J=S_J+A`. | §5 ítem 8 |
 | net-sci | preferential attachment / Schelling | ∅ | Citado en §1 — sin desarrollar. | §1 |
 | rever | operador de reversión | ∅ | `k̃` — el producto correcto para multivectores generales; identidad para vectores puros (todo lo que usa hoy el paper). | `sources/clifford.md` |
 | simpli | complejo simplicial | ∅ | Grado-k ↔ (k+1)-clique — conecta con "la red de `S`" de `NUCLEO.md` §10, sin desarrollar. | `sources/clifford.md` |
@@ -214,7 +215,7 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 |---|---|---|
 | `diso → Prop.8` | ∅ | exige generalizar el caso LQ a frecuencias propias por jugador |
 | `perco → filo` | ∅ | candidata para formalizar dependencia de caminos sobre la frontera crítica |
-| `interp → J` | ∅ | ⚠ homónimo fuerte: el "espacio-J" de Gurnee et al. no es `J=S+A` |
+| `interp → J` | ∅ | ⚠ homónimo fuerte: el "espacio-J" de Gurnee et al. no es `J=S_J+A` |
 | `net-sci → E` | ∅ | preferential attachment / puntos de Schelling — citado, sin desarrollar |
 
 ### Meta / formal
@@ -231,8 +232,8 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 
 **Cómo mantenerlo en sync.** Al agregar un resultado nuevo al paper: (1) agregá o editá la
 fila correspondiente acá primero (nodo si es un objeto nuevo, arista si es una relación
-nueva entre objetos existentes); (2) reflejá el mismo cambio en los arrays `nodes`/`edges`
-de `artifacts/mapa-conceptual.html` (mismos `id`, mismo texto de `note`/`ref`, para que no
-diverjan); (3) si el objeto ya vive en `NUCLEO.md`, no dupliques la explicación completa
-acá — esta tabla es sólo el grafo (qué se conecta con qué y con qué estatus), no una
-segunda copia de la nota conceptual.
+nueva entre objetos existentes); (2) corré `python analysis/build_mapa.py` para propagar
+el cambio a `artifacts/mapa-conceptual.html` (ya no hace falta editar sus arrays a mano);
+(3) si el objeto ya vive en `NUCLEO.md`, no dupliques la explicación completa acá — esta
+tabla es sólo el grafo (qué se conecta con qué y con qué estatus), no una segunda copia de
+la nota conceptual.

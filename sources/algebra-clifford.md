@@ -60,7 +60,7 @@ enunciado y qué queda pendiente.
 
 **(a) `A` es un bivector (Lema 3, Corolario 2).** El isomorfismo estándar de álgebra
 geométrica entre bivectores y matrices antisimétricas —`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto
-conmutador `ι(B)v = ½(Bv - vB)`— identifica la parte antisimétrica `A` de `J = S + A`
+conmutador `ι(B)v = ½(Bv - vB)`— identifica la parte antisimétrica `A` de `J = S_J + A`
 (descomposición de Bendixson, Proposición 7 del paper, §4.5.5) con un único bivector
 `B_A ∈ Λ²(Θ)`. En el caso lineal-cuadrático (Proposición 8(v)), `B_A = -((2+c₀-a₀)/2D)·e₁e₂`.
 Es decir: la parte "rotacional/adversarial" del juego de reglas —lo que hace que la
@@ -157,6 +157,24 @@ resultados más en Apéndice D, uno negativo en Apéndice E:
   sobre la base ortonormal de bivectores de la Proposición 9(ii)), mientras `H(w)→0` por
   el mismo `1−w_{i*}`. La conducta "máximamente enfocada" (§2.3) y el acoplamiento "sin
   conflicto" (D.3) son la misma afirmación leída dos veces.
+
+## 6. El bivector genera un rotor — y el rotor **es** la actualización predictiva (2026-07-10)
+
+Conexión no explorada entre este archivo y `sources/procesamiento-predictivo.md`/paper
+Apéndice C, más específica que "ambos hablan de error": en Clifford, un bivector `B`
+**genera** una rotación vía la exponencial `e^B` (rotor). La valencia multivector es
+`α_mv = ⟨N,C⟩ + N∧C` (Definición 10): el grado 0 es alineamiento prior↔dato, el grado 2
+`N∧C` es el error **orientado**. En codificación predictiva, minimizar la sorpresa =
+alinear el prior `N` con el dato `C`; en lenguaje Clifford, **esa alineación es
+exactamente aplicar el rotor generado por el bivector de conflicto `N∧C`**. El paso de
+actualización predictiva *es* la rotación que el bivector genera, y minimizar `‖N∧C‖` =
+llevar el rotor a la identidad.
+
+**Acción concreta:** una observación en D.1 o en el Apéndice C que exhiba
+`N_{t+1} = e^{-η N∧C} N_t` (o su linealización a primer orden) como el paso predictivo,
+cerrando el puente C↔D que hoy es sólo temático (ambos citados en el mismo párrafo del
+Apéndice C sin que se derive nada de eso). Ver `reviews/MATH_AUDIT.md`
+(historial) — este archivo es ahora la ubicación canónica de la idea.
 
 ## Descartes de la fuente cruda
 

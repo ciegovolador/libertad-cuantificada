@@ -69,6 +69,23 @@ memoria**, y en cada nivel los dos lados del puente caen en la **misma clase**.
   profundidad constante; Merrill–Sabharwal 2023). La escalera habla de los modelos
   idealizados; los modelos reales de precisión finita viven varios peldaños abajo.
 
+## 2b. Subir la escalera **es** ejercer libertad-de-meta sobre `C` (2026-07-10)
+
+Conexión no hecha en el corpus: `NUCLEO.md §0` fija `C = harness = memoria externa`, y
+la escalera de arriba da memoria acotada → autómata finito, memoria no acotada →
+Turing-completo. Nadie las cruza con la definición de libertad. **Extender el propio
+harness/contexto es actuar sobre `C` = ejercer libertad-de-meta `1−γ`**, y hacerlo mueve
+al agente hacia arriba en la escalera de memoria (finito → universal). Entonces la
+libertad-de-meta no es sólo "cambiar el mundo": en su instancia computacional **es
+aumento de clase computacional** (más combinatoria de `C` = más capacidades = literalmente
+más poder de cómputo). Tercer orden: un agente LLM que gana herramientas/memoria está
+aumentando su `1−γ` sobre el harness de forma medible, y ese aumento es el mismo eje que
+lo lleva de TC⁰ (precisión finita, Merrill–Sabharwal 2023) hacia Turing-completitud.
+Convierte la escalera de memoria de curiosidad computacional en una instancia
+cuantificable de la libertad central. No desarrollado; candidato de observación para
+`NUCLEO.md §0` o para el paper §5 (observabilidad, ítem 8), donde encajaría junto al
+resto de puentes instrumentales.
+
 ## 3. Ancla computacional de la no-introspección
 
 En el nivel universal, Turing-completitud ⇒ el problema de la parada es **indecidible**

@@ -103,4 +103,4 @@ segunda/tercera pasada de Clifford)
   Jacobiano / espacio-J, Gurnee et al. 2026; monosemanticidad, Bricken et al. 2023; marco
   matemático de circuitos, Elhage et al. 2021; trazado causal, Meng et al. 2022) — no
   desarrollado más allá de citarlos como puente instrumental faltante; nuevo ítem en paper
-  §7 (ítem 8). ⚠ homónimo: el "espacio-J" de Gurnee et al. no es el `J=S+A` del paper.
+  §7 (ítem 8). ⚠ homónimo: el "espacio-J" de Gurnee et al. no es el `J=S_J+A` del paper.

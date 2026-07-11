@@ -16,6 +16,16 @@
 > que **no** está hecho es la traducción formal de ese argumento al escenario exacto de
 > "aprender la tabla de la regla a partir de la propia secuencia de formas" —eso sigue
 > siendo trabajo futuro, tal como quedó anotado en `ideas_main.md`.
+> **Segundo orden (2026-07-10):** este mismo requisito
+> —**variación propia persistente**— es también lo que separa `𝔈=0` de `𝔈>0`
+> (empoderamiento, Observación 8, Apéndice G) y late en la sub-partición no dibujada del
+> filo `|λ|=1`: un *still life* sobrevive (`|λ|=1`, punto fijo eterno) pero no varía, así
+> que tiene `𝔈=0` y no puede conocer su propia regla — continuación **trivial**; un
+> *glider* sobrevive **y** varía, `𝔈>0`, sí puede identificar su regla — continuación
+> **rica**. Libertad-de-continuación (sobrevivir) y empoderamiento/auto-conocimiento están
+> desacoplados: hace falta ambas condiciones para "vivo y jugando" en sentido pleno, no
+> sólo la primera. No incorporado a `NUCLEO.md` §6 todavía, sólo señalado aquí y en
+> `NUCLEO.md` §12.
 
 en el juego de la vida de conway, se pueden aprender las reglas a partir del comportamiento de una figura en el tablero (obserbando)
 

@@ -73,6 +73,28 @@ diccionario de tokens—. No está probado que `𝔈` gobierne ninguna dinámica
 es una propuesta de lectura sobre "seguir jugando" (Carse, 1986), no una identidad con
 `1-γ` ni con `|λ|`.
 
+## 4c. Empoderamiento de regla (no de estado) — cierra el hueco entre `𝔈` y el Nash de reglas (2026-07-10)
+
+`𝔈` de §4b está definida sobre la capa **rápida** (estados). El proyecto tiene dos capas
+(§4.5 del paper). El empoderamiento **de regla** —`I(cambio de regla; regla futura)`,
+opcionalidad sobre la propia `S`, no sobre el estado— es el objeto natural para "seguir
+jugando" en la etapa 4, y conecta con el análisis de Nash de forma directa: un Nash de
+reglas estable = `𝔈`-de-regla **baja** (regla clavada), un ciclo Reina Roja de reglas =
+`𝔈`-de-regla **alta**. Desarrollo sugerido: definir `𝔈_S` sobre el flujo lento, mostrar
+que se minimiza en los estacionarios de Prop. 6 y se maximiza en las órbitas cerradas de
+Prop. 8. Es la versión cuantitativa de `sources/juego-lento-literatura-externa.md §5`
+(el ciclo puntúa alto en continuación, bajo en meta).
+
+**Diagnóstico relacionado (Observación 8 del paper, Apéndice D.3):** distingue "certeza
+sin muerte" (`H(w)→0`, techo `𝔈>0`) de `</s>` (`H(w)→0`, techo `𝔈=0`) — ambas colapsan en
+entropía pero difieren en el techo `ln#{V_i distintos}`. Da un criterio operacional para
+distinguir un agente enfocado-pero-vivo de uno muerto mirando no `H(w)` (que colapsa en
+ambos) sino la **cardinalidad del rango de valores alcanzables**. En un LLM real: dos
+estados con atención igualmente colapsada son distinguibles por si el espacio de salidas
+sigue teniendo alfabeto (`𝔈>0`, sigue vivo) o colapsó a un punto (`𝔈=0`, `</s>`). Candidato
+a primer diagnóstico medible para el ítem de observabilidad del paper §5 (ítem 8); conecta
+el Apéndice G (empoderamiento) con §5, hoy inconexos.
+
 ## 5. ⚠ Entropía ≠ complejidad
 
 La entropía máxima es **ruido** (Clase 3); la nula es **orden congelado** (Clase 1). La

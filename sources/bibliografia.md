@@ -434,7 +434,7 @@ argumento. (Verificadas 2026-07-05.)
 ### `[bg]` Doran y Lasenby 2003 — Geometric Algebra for Physicists (verificada 2026-07-09)
 - Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press.
 - id: ISBN 0-521-48022-1
-- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice D (Lema 3) para identificar la parte antisimétrica `A` de `J=S+A` (Prop. 7, §4.5.5) con un bivector.
+- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice D (Lema 3) para identificar la parte antisimétrica `A` de `J=S_J+A` (Prop. 7, §4.5.5) con un bivector.
 
 ## 18. Reglas, interpolación y significado
 
@@ -511,12 +511,12 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 ### `[P]` Balduzzi et al. 2018 — Mecánica de juegos diferenciables
 - Balduzzi, D., Racanière, S., Martens, J., Foerster, J., Tuyls, K. y Graepel, T. (2018). The mechanics of n-player differentiable games. *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 354–363.
 - id: PMLR 80:354–363 (proceedings.mlr.press/v80/balduzzi18a)
-- aporta: descomposición del campo del juego en parte **potencial** y **hamiltoniana** — el análogo a nivel de campo de nuestra $J = S + A$ puntual (Proposición 7).
+- aporta: descomposición del campo del juego en parte **potencial** y **hamiltoniana** — no un análogo, sino **la misma descomposición** que $J = S_J + A$ (Proposición 7): $S_J$ = parte potencial, $A$ = parte hamiltoniana. Consecuencia no explotada aún (ver `sources/juego-lento-literatura-externa.md §1-2`): Balduzzi define el **Symplectic Gradient Adjustment**, un algoritmo que estabiliza justo el régimen rotacional $A\neq0$ que este proyecto identifica como la Reina Roja de reglas — una cura ya publicada, candidata a probarse sobre el caso LQ de la Proposición 8.
 
 ### `[P]` Bendixson 1902 — cota espectral de la parte simétrica
 - Bendixson, I. (1902). Sur les racines d'une équation fondamentale. *Acta Mathematica*, 25, 359–365.
 - id: doi:10.1007/BF02419030
-- aporta: $\mathrm{Re}\,\lambda(J) \in [\lambda_{\min}(S), \lambda_{\max}(S)]$ — la cota que hace de $S$ el árbitro de la parte real y de $A$ el motor de la rotación (Proposición 7; la prueba del paper es autocontenida, la cita es de procedencia).
+- aporta: $\mathrm{Re}\,\lambda(J) \in [\lambda_{\min}(S_J), \lambda_{\max}(S_J)]$ — la cota que hace de $S_J$ el árbitro de la parte real y de $A$ el motor de la rotación (Proposición 7; la prueba del paper es autocontenida, la cita es de procedencia).
 
 ### `[P]` Khalil 2002 — Nonlinear Systems
 - Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall.
@@ -573,7 +573,69 @@ caminos como percolación (§7 ítem 7), y observabilidad de $p,E,S,C$ (§7 íte
 ### `[bg]` Gurnee et al. 2026 — Global workspace / J-lens
 - Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*.
 - id: transformer-circuits.pub/2026/workspace/index.html
-- aporta: el "lente de Jacobiano" (*J-lens*) localiza, por token de vocabulario, el patrón de activación que más eleva su probabilidad; ese patrón coincide con el que el modelo usa para razonar en silencio y puede verbalizar ("espacio-J"). Candidato instrumental para §7 ítem 8. ⚠ **homónimo fuerte y verificado**: este "espacio-J"/Jacobiano (sobre activaciones y vocabulario) **no** es el Jacobiano del juego $J=S+A$ del paper (sobre reglas, §4.5/Apéndice D); comparten letra y la noción genérica de derivada linealizada, no referente.
+- aporta: el "lente de Jacobiano" (*J-lens*) localiza, por token de vocabulario, el patrón de activación que más eleva su probabilidad; ese patrón coincide con el que el modelo usa para razonar en silencio y puede verbalizar ("espacio-J"). Candidato instrumental para §7 ítem 8. ⚠ **homónimo fuerte y verificado**: este "espacio-J"/Jacobiano (sobre activaciones y vocabulario) **no** es el Jacobiano del juego $J=S_J+A$ del paper (sobre reglas, §4.5/Apéndice D); comparten letra y la noción genérica de derivada linealizada, no referente.
+
+## 21. Exploración 2026-07-10 (conexiones perdidas e importaciones cruzadas)
+
+Checkpoint de citas verificadas para el lote de conexiones/ideas de `sources/juego-lento-literatura-externa.md`, `sources/algebra-clifford.md §6`, `sources/complejidad-combinatoria.md §4c`, `sources/shannon-entropia-informacion.md` y `sources/bisimulacion.md §2b`
+(lectura completa del corpus, agente Opus). Ninguna de estas referencias está todavía
+citada en `manuscript/paper.md` — son candidatas, no incorporaciones; ver el documento de
+exploración para el razonamiento completo detrás de cada una.
+
+### `[bg]` Dieckmann & Law 1996 — La ecuación canónica de la dinámica adaptativa
+- Dieckmann, U. y Law, R. (1996). The dynamical theory of coevolution: a derivation from stochastic ecological processes. *Journal of Mathematical Biology*, 34(5-6), 579–612.
+- id: doi:10.1007/BF02409751
+- aporta: la "ecuación canónica" de la dinámica adaptativa — la reducción de una capa ecológica rápida a una EDO lenta sobre el espacio de estrategias — es, derivada de forma independiente en biología, el mismo objeto que la reducción de Borkar del proyecto (`θ̇=-ḡ(θ)`, §4.5). Ver `sources/juego-lento-literatura-externa.md §9`.
+
+### `[bg]` Geritz, Kisdi, Meszéna & Metz 1998 — Estrategias evolutivamente singulares
+- Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57.
+- id: doi:10.1023/A:1006554906681
+- aporta: distingue **estabilidad de convergencia** (¿el gradiente lleva a la estrategia singular?) de **estabilidad evolutiva/ESS** (¿es invadible?) — dos condiciones de Jacobiano distintas, más finas que el criterio único de estabilidad local del Teorema 1; introduce el **branching evolutivo**, un destino cualitativo sin columna propia en la tabla periódica del proyecto. Ver `sources/juego-lento-literatura-externa.md §9`.
+
+### `[bg]` Neubert & Caswell 1997 — Reactividad ecológica
+- Neubert, M. G. y Caswell, H. (1997). Alternatives to resilience for measuring the responses of ecological systems to perturbations. *Ecology*, 78(3), 653–665.
+- id: doi:10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2
+- aporta: la **reactividad** `λ_max(½(J+Jᵀ))` cuantifica la amplificación transitoria máxima de un sistema aun cuando todos los `|λ|<1` (no-normalidad) — exactamente `λ_max(S_J)` del proyecto, que hoy sólo describe ese fenómeno en prosa (`caso-autovector-y-general.md` §2). Ver `sources/caso-autovector-y-general.md §2`.
+
+### `[bg]` Foerster et al. 2018 — Learning with Opponent-Learning Awareness (LOLA)
+- Foerster, J., Chen, R. Y., Al-Shedivat, M., Whiteson, S., Abbeel, P. y Mordatch, I. (2018). Learning with opponent-learning awareness. *Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS)*, 122–130.
+- id: arXiv:1709.04326
+- aporta: modifica el aprendizaje incluyendo el término de cómo el propio update mueve la política del otro jugador — exactamente el objeto `∂_θx*` que la Proposición 12 aísla como el origen íntegro de la parte antisimétrica `A` (Reina Roja de reglas). Ver `sources/juego-lento-literatura-externa.md §9`.
+
+### `[bg]` Letcher et al. 2019 — Stable Opponent Shaping (SOS)
+- Letcher, A., Foerster, J., Balduzzi, D., Rocktäschel, T. y Whiteson, S. (2019). Stable opponent shaping in differentiable games. *International Conference on Learning Representations (ICLR)*.
+- id: arXiv:1811.08469
+- aporta: versión de LOLA con garantías de convergencia local — candidata adicional (junto con SGA de Balduzzi 2018 y *consensus optimization* de Mescheder 2017) para "curar" el régimen rotacional `A≠0`. Ver `sources/juego-lento-literatura-externa.md §1, §9`.
+
+### `[bg]` Theocharis 1960 — Estabilidad del oligopolio de Cournot
+- Theocharis, R. D. (1960). On the stability of the Cournot solution on the oligopoly problem. *The Review of Economic Studies*, 27(2), 133–134.
+- id: doi:10.2307/2296135
+- aporta: precedente de 1960, en teoría de juegos económica, del patrón "`m=2` estable / `m≥3` inestable" que el proyecto rederiva vía Poincaré–Bendixson (Proposición 15/16): con *best-response* dinámico, el equilibrio de Cournot es estable con 2 firmas pero oscila/diverge con 3 o más. Ver `sources/juego-lento-literatura-externa.md §6, §9`.
+
+### `[bg]` Monderer & Shapley 1996 — Juegos potenciales
+- Monderer, D. y Shapley, L. S. (1996). Potential games. *Games and Economic Behavior*, 14(1), 124–143.
+- id: doi:10.1006/game.1996.0044
+- aporta: define formalmente los juegos con función potencial (donde *best-response* converge) — el ancla del lado "`S_J` puro" de la identificación Bendixson = potencial/hamiltoniano de Balduzzi 2018. Ver `sources/juego-lento-literatura-externa.md §2`.
+
+### `[bg]` Mescheder, Nowozin & Geiger 2017 — Consensus optimization para GANs
+- Mescheder, L., Nowozin, S. y Geiger, A. (2017). The numerics of GANs. *Advances in Neural Information Processing Systems (NeurIPS)*, 30.
+- id: arXiv:1705.10461
+- aporta: el estabilizador *consensus optimization* añade el gradiente de `½‖campo vectorial‖²` al entrenamiento de GANs — algebraicamente, agregar una parte simétrica `S_J≻0` al Jacobiano del juego, la misma cura que la Proposición 13 describe. Ver `sources/juego-lento-literatura-externa.md §8`.
+
+### `[bg]` Mescheder, Geiger & Nowozin 2018 — Dirac-GAN
+- Mescheder, L., Geiger, A. y Nowozin, S. (2018). Which training methods for GANs do actually converge? *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 3481–3490.
+- id: PMLR 80:3481–3490 (proceedings.mlr.press/v80/mescheder18a)
+- aporta: el modelo mínimo Dirac-GAN tiene, término a término, la misma estructura de no-convergencia por autovalores imaginarios puros que el juego LQ de la Proposición 8 — instancia empírica ya estudiada del mismo ciclo. Ver `sources/juego-lento-literatura-externa.md §8`.
+
+### `[bg]` Zhai et al. 2023 — Colapso de entropía de atención
+- Zhai, S., Likhomanenko, T., Littwin, E., Busbridge, D., Ramapuram, J., Zhang, Y., Gu, J. y Susskind, J. M. (2023). Stabilizing transformer training by preventing attention entropy collapse. *Proceedings of the 40th International Conference on Machine Learning*, PMLR 202, 40770–40803.
+- id: arXiv:2303.06296
+- aporta: cuando la entropía de los pesos de atención `H(w)→0`, el entrenamiento de transformers se desestabiliza — evidencia empírica independiente de que el rincón frío del *softmax* (`T→0`, AC duro) es un borde y no un óptimo, para un modelo que efectivamente aprende. Ver `sources/shannon-entropia-informacion.md`.
+
+### `[bg]` Pinkard & Waller 2022 — Introducción visual a la teoría de la información
+- Pinkard, H. y Waller, L. (2022). A visual introduction to information theory. arXiv preprint.
+- id: arXiv:2206.07867
+- aporta: deriva entropía, información mutua y capacidad de canal desde la probabilidad básica con intuición visual — ancla pedagógica para el aparato de `H(w)`, `𝔈` (empoderamiento) y el techo `ln|alfabeto|` que el proyecto usa disperso entre Shannon 1948, Jaynes 1957 y Klyubin–Polani–Nehaniv 2005. Ver `sources/shannon-entropia-informacion.md`.
 
 ---
 
@@ -625,7 +687,14 @@ está en `../NUCLEO.md`. Los ⚠ marcan **homónimos**: mismo signo, otro signif
 | `α` descarta el conflicto | `⟨q k⟩₀ = q·k`; falta `N∧C` | producto geométrico `ab = a·b + a∧b` (trabajo futuro) | Brehmer+ 2023 · Ruhe+ 2023 |
 | existencia de regla vs alcanzabilidad | regla por finitos pares; subdeterminada | interpolación de **Lagrange** · paradoja *quus*/*plus* | Berrut–Trefethen 2004 · Kripke 1982 |
 | pesos `w` = uso-en-contexto | puente simbólico de `S` | **significado = uso** (⚠ advertencia: forma ≠ significado) | Wittgenstein 1953 · Bender–Koller 2020 |
-| `ḡ`, `J = S + A`, Reina Roja de reglas | juego lento de la etapa 4 (paper §4.5) | *individual gradient play* / *game Jacobian* · juegos potenciales + hamiltonianos · cota de la parte simétrica | Mazumdar+ 2020 · Balduzzi+ 2018 · Bendixson 1902 |
+| `ḡ`, `J = S_J + A`, Reina Roja de reglas | juego lento de la etapa 4 (paper §4.5) | *individual gradient play* / *game Jacobian* · juegos potenciales + hamiltonianos · cota de la parte simétrica | Mazumdar+ 2020 · Balduzzi+ 2018 · Bendixson 1902 |
+| `S_J` como reactividad ecológica | crecimiento transitorio no-normal (`caso-autovector-y-general.md` §2) | **reactividad** `λ_max(½(J+Jᵀ))` | Neubert–Caswell 1997 |
+| etapa 4 = dinámica adaptativa | juego lento de reglas sobre capa rápida en equilibrio | **ecuación canónica** / estrategias evolutivamente singulares | Dieckmann–Law 1996 · Geritz+ 1998 |
+| `∂_θx*` (Proposición 12) | sensibilidad del equilibrio rápido a la regla del otro jugador | *opponent shaping* (LOLA) / *Stable Opponent Shaping* | Foerster+ 2018 · Letcher+ 2019 |
+| `m≥3` inestable (Proposición 15/16) | umbral de dimensión para dinámica rica | inestabilidad de Cournot a `m≥3` firmas | Theocharis 1960 |
+| `J = S_J + A` como juego diferencial | marco algebraico potencial/hamiltoniano | **juegos potenciales** | Monderer–Shapley 1996 |
+| Proposición 8 (persecución-evasión LQ) | ciclo por autovalores imaginarios puros | **Dirac-GAN** / *consensus optimization* como cura (`S_J≻0` añadida) | Mescheder+ 2017 · Mescheder+ 2018 |
+| colapso de `H(w)→0` (borde del *softmax*) | entropía intermedia óptima, tres instancias (ver `sources/shannon-entropia-informacion.md`) | *attention entropy collapse* empírico | Zhai+ 2023 |
 
 **⚠ Homónimos de `α` y `β`.** En estadística (Wald) `α, β` son errores **tipo I y II**;
 en Richardson `α, β` son coeficientes de **fatiga**. En este proyecto el acoplamiento se
