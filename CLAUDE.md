@@ -39,3 +39,12 @@ preference: do not use `ctx_*` tools.** Get the same token savings with native t
 ## Connectors (MCP)
 See .mcp.json — project-scoped MCP servers auto-load in Claude Code.
 Add more with:  claude mcp add <name> --scope project -- <command>
+
+## Design System
+Always read DESIGN.md before making any visual or UI decisions in `artifacts/web/`.
+Font choices, colors, and aesthetic direction for the labs and book are defined
+there — the paper itself (`manuscript/paper.md`/`artifacts/paper.pdf`) is explicitly
+out of scope for DESIGN.md and keeps its own existing typesetting. Do not deviate
+from DESIGN.md without explicit user approval. In QA mode, flag any lab HTML that
+still uses the old `-apple-system` font stack or a rust-only color scheme instead of
+the 3-accent system.

@@ -18,6 +18,8 @@ Usage:
 """
 from pathlib import Path
 
+import lab_theme
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "ac-lab.html"
 
@@ -27,27 +29,20 @@ HTML = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratorio de autómatas celulares — libertad cuantificada</title>
+<!--FONT_LINKS-->
 <style>
-  :root {
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
-    --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9; --alive:#8a3b2f; --dead:#f1efe9;
-  }
-  :root[data-theme="dark"] {
-    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-    --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a; --alive:#e0a08a; --dead:#211f1a;
-  }
+/*THEME*/
+  :root { --alive:#8a3b2f; --dead:#f1efe9; }
+  :root[data-theme="dark"] { --alive:#e0a08a; --dead:#211f1a; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-      --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a; --alive:#e0a08a; --dead:#211f1a;
-    }
+    :root:not([data-theme="light"]) { --alive:#e0a08a; --dead:#211f1a; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:var(--font-body);
     line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 980px; margin: 0 auto; }
-  h1 { font-size: 1.5rem; margin: 0 0 .2em; }
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
   .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
   .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule);
@@ -362,9 +357,13 @@ HTML = r"""<!doctype html>
 """
 
 
+def render() -> str:
+    return HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS).replace("/*THEME*/", lab_theme.CSS_THEME)
+
+
 def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(HTML, encoding="utf-8")
+    OUT.write_text(render(), encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 
