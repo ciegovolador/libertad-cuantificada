@@ -1,0 +1,112 @@
+"""Single source of truth for cross-page navigation across the interactive site.
+
+Consumed by `lab_theme.py` (the shared nav rail), `build_portada.py` (the
+entry-point hub), and all 6 `build_*_lab.py` scripts (uniform footers). No
+concept↔page mapping is ever hand-duplicated in a second place.
+
+`paper_anchor` values are copied from `analysis/build_web.py`'s `slugify()`
+output (as of 2026-07-11/12 — see `slugify()` at build_web.py:44) rather than
+computed live, because `build_web.py` is out of scope for this pass (see
+plan-eng-review, "UX entry point" review). `tests/test_nav.py` recomputes
+`slugify()` fresh from `manuscript/paper.md`'s actual headings and fails
+loudly if these drift — see that test before hand-editing an anchor here.
+
+`has_rail` gates whether the shared nav rail (lab_theme.NAV_HTML) renders a
+dot for this stop. Only the 6 labs get `has_rail=True` this pass — tabla-
+periodica and mapa-conceptual are TODO'd (their builders haven't had an
+architecture review yet) and coq/ never gets the rail at all (DESIGN.md
+excludes it — it's tool UI, not part of the "fun" narrative register).
+"""
+
+ROUTE = [
+    {
+        "slug": "campo-lab",
+        "title": "Laboratorio del campo",
+        "next_phrase": "persecución: ¿podés cambiar el mundo?",
+        "paper_anchor": "21-el-campo-y-la-conducta",
+        "has_rail": True,
+    },
+    {
+        "slug": "meta-lab",
+        "title": "Laboratorio de persecución",
+        "next_phrase": "continuación: ¿podés seguir siendo vos?",
+        "paper_anchor": "3-la-libertad-de-meta",
+        "has_rail": True,
+    },
+    {
+        "slug": "continuacion-lab",
+        "title": "Laboratorio de continuación",
+        "next_phrase": "el juego lento: el resultado central del paper",
+        "paper_anchor": "4-la-libertad-de-continuación",
+        "has_rail": True,
+    },
+    {
+        "slug": "reglas-lab",
+        "title": "Laboratorio del juego lento",
+        "next_phrase": "autómatas celulares: el ejemplo concreto",
+        "paper_anchor": "45-el-juego-lento-de-las-reglas-un-teorema-local-para-la-etapa-4",
+        "has_rail": True,
+    },
+    {
+        "slug": "ac-lab",
+        "title": "Laboratorio de autómatas celulares",
+        "next_phrase": "el AC blando: el puente a temperatura T",
+        "paper_anchor": "apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero",
+        "has_rail": True,
+    },
+    {
+        "slug": "ac-blando-lab",
+        "title": "Laboratorio del AC blando",
+        "next_phrase": "la tabla periódica: el mapa de todos los casos",
+        "paper_anchor": "i1-el-puente-exacto",
+        "has_rail": True,
+    },
+    {
+        "slug": "tabla-periodica",
+        "title": "Tabla periódica de sistemas acoplados por reglas",
+        "next_phrase": "el mapa conceptual: el grafo completo",
+        "paper_anchor": "apéndice-h-la-clasificación-teoría-independiente",
+        "has_rail": False,  # TODO: nav rail extension, see TODOS.md
+    },
+    {
+        "slug": "mapa-conceptual",
+        "title": "Mapa conceptual",
+        "next_phrase": "las pruebas: para quien quiera verlas correr",
+        "paper_anchor": "resumen-accesible",
+        "has_rail": False,  # TODO: nav rail extension, see TODOS.md
+    },
+    {
+        "slug": "coq",
+        "title": "Coq interactivo",
+        "next_phrase": None,  # last stop
+        "paper_anchor": "apéndice-f-demostraciones-24-y-apéndices-hi",
+        "has_rail": False,  # DESIGN.md excludes coq/ from the fun-register rail permanently
+    },
+]
+
+RAIL_STOPS = [entry for entry in ROUTE if entry["has_rail"]]
+
+
+def next_slug(current_slug: str) -> str | None:
+    """Return the slug after `current_slug` in RAIL_STOPS, or None if last."""
+    slugs = [e["slug"] for e in RAIL_STOPS]
+    if current_slug not in slugs:
+        return None
+    i = slugs.index(current_slug)
+    return slugs[i + 1] if i + 1 < len(slugs) else None
+
+
+def prev_slug(current_slug: str) -> str | None:
+    """Return the slug before `current_slug` in RAIL_STOPS, or None if first."""
+    slugs = [e["slug"] for e in RAIL_STOPS]
+    if current_slug not in slugs:
+        return None
+    i = slugs.index(current_slug)
+    return slugs[i - 1] if i > 0 else None
+
+
+def entry_for(slug: str) -> dict:
+    for e in ROUTE:
+        if e["slug"] == slug:
+            return e
+    raise KeyError(f"no nav_map entry for slug {slug!r}")

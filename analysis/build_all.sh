@@ -105,6 +105,10 @@ log "Laboratorios de conceptos: campo, meta, continuación, reglas, AC blando"
 "$PY" analysis/build_ac_blando_lab.py
 ok "artifacts/web/{campo,meta,continuacion,reglas,ac-blando}-lab.html"
 
+log "Portada: artifacts/web/portada.html (punto de entrada único)"
+"$PY" analysis/build_portada.py
+ok "artifacts/web/portada.html"
+
 log "Mapa conceptual: MAPA_CONCEPTUAL.md -> artifacts/mapa-conceptual.html"
 "$PY" analysis/build_mapa.py
 ok "artifacts/mapa-conceptual.html"

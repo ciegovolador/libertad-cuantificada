@@ -1,0 +1,215 @@
+"""Tests for the cross-page navigation layer (nav_map.py, lab_theme.py's
+NAV_* additions, build_portada.py) added by plan-eng-review's "UX entry
+point" pass (2026-07-11/12). Scoped to this change per that review's D3 —
+matches the project's established pytest precedent (tests/test_lab_theme.py).
+"""
+import importlib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+
+import lab_theme  # noqa: E402
+import nav_map  # noqa: E402
+
+LAB_SLUGS = [
+    "campo-lab", "meta-lab", "continuacion-lab",
+    "reglas-lab", "ac-lab", "ac-blando-lab",
+]
+LAB_MODULES = {
+    "campo-lab": "build_campo_lab",
+    "meta-lab": "build_meta_lab",
+    "continuacion-lab": "build_continuacion_lab",
+    "reglas-lab": "build_reglas_lab",
+    "ac-lab": "build_ac_lab",
+    "ac-blando-lab": "build_ac_blando_lab",
+}
+
+
+def _render(slug: str) -> str:
+    return importlib.import_module(LAB_MODULES[slug]).render()
+
+
+# ---------------------------------------------------------------- nav_map --
+
+def test_route_has_six_rail_stops_in_lab_order():
+    rail_slugs = [e["slug"] for e in nav_map.RAIL_STOPS]
+    assert rail_slugs == LAB_SLUGS
+
+
+def test_route_slugs_unique():
+    slugs = [e["slug"] for e in nav_map.ROUTE]
+    assert len(slugs) == len(set(slugs))
+
+
+def test_every_entry_has_nonempty_paper_anchor():
+    for e in nav_map.ROUTE:
+        assert e["paper_anchor"], f"{e['slug']} has an empty paper_anchor"
+
+
+def test_every_rail_stop_except_last_has_next_phrase():
+    for e in nav_map.RAIL_STOPS[:-1]:
+        assert e["next_phrase"], f"{e['slug']} has an empty next_phrase"
+
+
+def test_next_prev_slug_chain():
+    assert nav_map.next_slug("campo-lab") == "meta-lab"
+    assert nav_map.prev_slug("meta-lab") == "campo-lab"
+    assert nav_map.prev_slug("campo-lab") is None
+    assert nav_map.next_slug("ac-blando-lab") is None  # last rail stop
+
+
+def test_entry_for_unknown_slug_raises():
+    import pytest
+    with pytest.raises(KeyError):
+        nav_map.entry_for("does-not-exist")
+
+
+def test_anchor_drift_paper_headings_match_slugify():
+    """Recomputes slugify() (build_web.py's algorithm, copied here rather
+    than imported — see nav_map.py's module docstring for why build_web.py
+    isn't a dependency this pass) against manuscript/paper.md's actual
+    headings, and fails if any of nav_map.py's hardcoded paper_anchor
+    values have drifted from what the live headings would produce.
+    Cross-model-tension #3 from the eng review that added this test."""
+    def slugify(text: str) -> str:
+        text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip().lower()
+        text = re.sub(r"[-\s]+", "-", text)
+        return text or "sec"
+
+    paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^#{2,3} (.+)$", paper, flags=re.MULTILINE)
+    live_anchors = {slugify(h) for h in headings}
+
+    # Only the 6 lab entries are checked here — tabla/mapa/coq's anchors
+    # point at Apéndice H / Resumen accesible / Apéndice F respectively,
+    # which are exercised too since they're also real headings.
+    for e in nav_map.ROUTE:
+        assert e["paper_anchor"] in live_anchors, (
+            f"{e['slug']}'s paper_anchor {e['paper_anchor']!r} does not match "
+            f"any current heading in manuscript/paper.md — a heading was "
+            f"probably reworded. Recompute via build_web.py's slugify()."
+        )
+
+
+# -------------------------------------------------------------- lab_theme --
+
+def test_nav_html_renders_exactly_six_rail_slugs():
+    html = lab_theme.NAV_HTML("meta-lab")
+    for slug in LAB_SLUGS:
+        assert f'data-visited-key="{slug}"' in html
+    # non-rail stops must NOT appear as dots
+    for slug in ("tabla-periodica", "mapa-conceptual", "coq"):
+        assert f'data-visited-key="{slug}"' not in html
+
+
+def test_nav_html_marks_current_stop():
+    html = lab_theme.NAV_HTML("reglas-lab")
+    assert 'class="current"' in html
+    # exactly one dot should carry the current class
+    assert html.count('class="current"') == 1
+
+
+def test_nav_head_js_is_theme_restore_only():
+    assert "libertad-theme" in lab_theme.NAV_HEAD_JS
+    assert "<script>" in lab_theme.NAV_HEAD_JS
+
+
+def test_nav_js_tail_references_visited_key():
+    assert "libertad-visitado" in lab_theme.NAV_JS_TAIL
+
+
+# ----------------------------------------------------- build_*_lab.py x6 --
+
+def test_all_labs_have_nav_before_wrap_div():
+    for slug in LAB_SLUGS:
+        html = _render(slug)
+        nav_pos = html.find('id="site-nav"')
+        wrap_pos = html.find('<div class="wrap">')
+        assert nav_pos != -1 and wrap_pos != -1
+        assert nav_pos < wrap_pos, f"{slug}: nav rail should render before .wrap"
+
+
+def test_all_labs_theme_restore_is_in_head_not_body_script():
+    """D1's FOUC fix: the theme-restore call must happen via NAV_HEAD_JS in
+    <head>, and must NOT reappear as a second restore inside the per-lab
+    body <script> (that was the original bug — restoring late, after body
+    had already rendered light-mode)."""
+    for slug in LAB_SLUGS:
+        html = _render(slug)
+        head_end = html.index("</head>")
+        assert "libertad-theme" in html[:head_end], f"{slug}: no theme restore in <head>"
+        body_script_start = html.index("<script>", head_end)
+        # the body's own script should only WRITE theme (on click), not
+        # read-and-restore it a second time
+        body_script = html[body_script_start:]
+        assert "getItem('libertad-theme')" not in body_script, (
+            f"{slug}: body script still restores theme — should only be in NAV_HEAD_JS"
+        )
+
+
+def test_all_labs_footer_has_route_and_paper_and_glossary_links():
+    for slug in LAB_SLUGS:
+        html = _render(slug)
+        entry = nav_map.entry_for(slug)
+        assert f'href="index.html#{entry["paper_anchor"]}"' in html
+        assert "apéndice-k-glosario-de-términos-externos" in html  # regression vs QA session
+        if nav_map.next_slug(slug):
+            assert "Siguiente en la ruta" in html
+        if nav_map.prev_slug(slug):
+            assert f'href="{nav_map.prev_slug(slug)}.html"' in html
+
+
+def test_no_unsubstituted_placeholders_in_any_lab():
+    placeholders = ["<!--FONT_LINKS-->", "/*THEME*/", "/*NAV_CSS*/",
+                     "<!--NAV_HEAD_JS-->", "<!--NAV-->", "<!--NAV_JS_TAIL-->",
+                     "<!--FOOTER-->"]
+    for slug in LAB_SLUGS:
+        html = _render(slug)
+        for p in placeholders:
+            assert p not in html, f"{slug}: unsubstituted placeholder {p!r}"
+
+
+# --------------------------------------------------------- build_portada --
+
+def test_portada_has_three_doors():
+    import build_portada
+    html = build_portada.render()
+    assert html.count('class="door"') == 3
+
+
+def test_portada_reuses_all_six_eli5_texts_verbatim():
+    import build_portada
+    html = build_portada.render()
+    for slug in LAB_SLUGS:
+        eli5 = build_portada.extract_eli5(slug)
+        assert eli5 in html, f"{slug}'s .eli5 text not found verbatim in portada"
+
+
+def test_portada_no_unsubstituted_placeholders():
+    import build_portada
+    html = build_portada.render()
+    for p in ["<!--FONT_LINKS-->", "/*THEME*/", "/*NAV_CSS*/",
+              "<!--NAV_HEAD_JS-->", "<!--NAV-->", "<!--CARDS-->"]:
+        assert p not in html, f"portada: unsubstituted placeholder {p!r}"
+
+
+def test_portada_grid_has_nine_cards():
+    import build_portada
+    html = build_portada.render()
+    assert html.count('class="card"') == len(nav_map.ROUTE)
+
+
+def test_portada_doors_have_no_nested_anchors():
+    """Regression: a door originally contained a nested <a href="paper.pdf">
+    inside the outer <a class="door">, which is invalid HTML — browsers
+    auto-close the outer anchor early, breaking the flex layout (caught by
+    /plan-eng-review's manual QA pass, 2026-07-12, screenshot showed a
+    stray floating box). Every door's markup between its opening <a
+    class="door" and closing </a> must contain no other <a>."""
+    import build_portada
+    html = build_portada.render()
+    for m in re.finditer(r'<a class="door"[^>]*>(.*?)</a>', html, re.DOTALL):
+        assert "<a " not in m.group(1), "door contains a nested <a> tag"

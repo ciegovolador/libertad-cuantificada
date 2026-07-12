@@ -18,6 +18,7 @@ Usage:
 from pathlib import Path
 
 import lab_theme
+import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "meta-lab.html"
@@ -27,10 +28,12 @@ HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--NAV_HEAD_JS-->
 <title>Laboratorio de persecución — libertad-de-meta</title>
 <!--FONT_LINKS-->
 <style>
 /*THEME*/
+/*NAV_CSS*/
   :root { --persona:#8a3b2f; --meta:#3b6e8a; --gap:#c99a3a; }
   :root[data-theme="dark"] { --persona:#e0a08a; --meta:#8ab8e0; --gap:#e0c27a; }
   @media (prefers-color-scheme: dark) {
@@ -70,13 +73,11 @@ HTML = r"""<!doctype html>
   .verdict.zenon { background: var(--wichi-soft); color: var(--wichi); }
   .verdict.cinta { background: var(--ochre-soft); color: var(--ochre); }
   .verdict.reina { background: var(--accent-soft); color: var(--accent); }
-  #theme-toggle { position: fixed; top: 1rem; right: 1rem; border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--panel); color: var(--ink); cursor: pointer; padding: .4em .6em; }
   a { color: var(--accent); }
 </style>
 </head>
-<body>
-<button id="theme-toggle" title="Modo claro/oscuro">◐</button>
+<body data-nav-slug="meta-lab">
+<!--NAV-->
 <div class="wrap">
   <h1>Laboratorio de persecución</h1>
   <p class="eli5">Perseguís algo que se aleja: a veces lo alcanzás, a veces empatan para
@@ -127,15 +128,12 @@ HTML = r"""<!doctype html>
     </div>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="ac-lab.html">laboratorio de AC</a> ·
-  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a> (¿qué es "Reina Roja"?).</p>
+  <!--FOOTER-->
 </div>
 <script>
 (function () {
   "use strict";
   var root = document.documentElement;
-  var saved = localStorage.getItem('libertad-theme');
-  if (saved) root.setAttribute('data-theme', saved);
   document.getElementById('theme-toggle').addEventListener('click', function () {
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
@@ -296,6 +294,7 @@ HTML = r"""<!doctype html>
 
   reset();
   showVerdict();
+<!--NAV_JS_TAIL-->
 })();
 </script>
 </body>
@@ -304,7 +303,32 @@ HTML = r"""<!doctype html>
 
 
 def render() -> str:
-    return HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS).replace("/*THEME*/", lab_theme.CSS_THEME)
+    slug = "meta-lab"
+    nxt = nav_map.next_slug(slug)
+    prv = nav_map.prev_slug(slug)
+    entry = nav_map.entry_for(slug)
+    next_link = (
+        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
+        if nxt else ""
+    )
+    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+    footer = (
+        '<p class="note">'
+        + (prev_link + " · " if prev_link else "")
+        + (next_link + " · " if next_link else "")
+        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + "</p>"
+    )
+    return (
+        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+        .replace("/*THEME*/", lab_theme.CSS_THEME)
+        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
+        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+        .replace("<!--FOOTER-->", footer)
+    )
 
 
 def main() -> int:

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
 <title>Laboratorio del juego lento — Reina Roja de reglas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +30,25 @@
       --ochre:#e0bb6a; --ochre-soft:#3a3016;
       --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
     }
+  }
+  #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
+    gap: .6rem; height: 48px; padding: 0 1rem; background: var(--panel);
+    border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
+  #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
+    text-decoration: none; white-space: nowrap; }
+  #site-nav .dots { display: flex; align-items: center; gap: .35em; flex: 1; justify-content: center; }
+  #site-nav .dots a { width: 9px; height: 9px; border-radius: 999px; background: var(--rule);
+    display: inline-block; text-decoration: none; }
+  #site-nav .dots a.visited { background: var(--ochre); }
+  #site-nav .dots a.current { background: var(--accent); width: 12px; height: 12px; }
+  #site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 6px; }
+  #site-nav .arrow:hover { background: var(--code-bg); }
+  #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
+  #site-nav #theme-toggle { border-radius: 8px; border: 1px solid var(--rule);
+    background: var(--code-bg); color: var(--ink); cursor: pointer; padding: .35em .6em; }
+  @media (max-width: 560px) {
+    #site-nav .dots a:not(.current) { display: none; }
+    #site-nav .dots::before { content: attr(data-progress); color: var(--muted); font-size: .8rem; }
   }
   :root { --theta:#8a3b2f; --fast:#3b6e8a; --axis:#999; }
   :root[data-theme="dark"] { --theta:#e0a08a; --fast:#8ab8e0; --axis:#665f52; }
@@ -66,13 +86,11 @@
   .verdict.conv { background: var(--wichi-soft); color: var(--wichi); }
   .verdict.ciclo { background: var(--ochre-soft); color: var(--ochre); }
   .verdict.escape { background: var(--accent-soft); color: var(--accent); }
-  #theme-toggle { position: fixed; top: 1rem; right: 1rem; border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--panel); color: var(--ink); cursor: pointer; padding: .4em .6em; }
   a { color: var(--accent); }
 </style>
 </head>
-<body>
-<button id="theme-toggle" title="Modo claro/oscuro">◐</button>
+<body data-nav-slug="reglas-lab">
+<nav id="site-nav"><a class="home" href="portada.html" title="Portada">⌂ Libertad</a><a class="arrow" href="continuacion-lab.html" title="Anterior">←</a><span class="dots" data-progress="4/6"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="current" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a></span><a class="arrow" href="ac-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
 <div class="wrap">
   <h1>Laboratorio del juego lento</h1>
   <p class="eli5">Dos personas van cambiando, de a poco, las reglas del juego que juegan
@@ -126,15 +144,12 @@
     </div>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="continuacion-lab.html">laboratorio de continuación</a> ·
-  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a> (¿qué es "Reina Roja de reglas"?).</p>
+  <p class="note"><a href="continuacion-lab.html">← Laboratorio de continuación</a> · <a href="ac-lab.html">Siguiente en la ruta → Laboratorio de autómatas celulares</a> · <a href="index.html#45-el-juego-lento-de-las-reglas-un-teorema-local-para-la-etapa-4">volver a su sección del paper</a> · <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a></p>
 </div>
 <script>
 (function () {
   "use strict";
   var root = document.documentElement;
-  var saved = localStorage.getItem('libertad-theme');
-  if (saved) root.setAttribute('data-theme', saved);
   document.getElementById('theme-toggle').addEventListener('click', function () {
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
@@ -311,6 +326,19 @@
   });
 
   reset();
+
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+      });
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+  })();
 })();
 </script>
 </body>

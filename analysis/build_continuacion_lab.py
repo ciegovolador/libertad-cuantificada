@@ -22,6 +22,7 @@ Usage:
 from pathlib import Path
 
 import lab_theme
+import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "continuacion-lab.html"
@@ -31,10 +32,12 @@ HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--NAV_HEAD_JS-->
 <title>Laboratorio de continuación — |λ|, ρ(J) y el eje γ</title>
 <!--FONT_LINKS-->
 <style>
 /*THEME*/
+/*NAV_CSS*/
   :root { --pt:#8a3b2f; --axis:#999; --eig:#3b6e8a; }
   :root[data-theme="dark"] { --pt:#e0a08a; --axis:#665f52; --eig:#8ab8e0; }
   @media (prefers-color-scheme: dark) {
@@ -78,13 +81,11 @@ HTML = r"""<!doctype html>
   table.cor1 { border-collapse: collapse; width: 100%; font-size: .84rem; margin-top: .8rem; }
   table.cor1 th, table.cor1 td { border: 1px solid var(--rule); padding: .4em .6em; text-align: left; }
   table.cor1 tr.hit { background: var(--accent-soft); font-weight: 600; }
-  #theme-toggle { position: fixed; top: 1rem; right: 1rem; border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--panel); color: var(--ink); cursor: pointer; padding: .4em .6em; }
   a { color: var(--accent); }
 </style>
 </head>
-<body>
-<button id="theme-toggle" title="Modo claro/oscuro">◐</button>
+<body data-nav-slug="continuacion-lab">
+<!--NAV-->
 <div class="wrap">
   <h1>Laboratorio de continuación</h1>
   <p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
@@ -151,15 +152,12 @@ HTML = r"""<!doctype html>
     sobre-corregir (γ&lt;−1) escapa igual de letal que γ&gt;1.</p>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="reglas-lab.html">laboratorio del juego lento</a> ·
-  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>.</p>
+  <!--FOOTER-->
 </div>
 <script>
 (function () {
   "use strict";
   var root = document.documentElement;
-  var saved = localStorage.getItem('libertad-theme');
-  if (saved) root.setAttribute('data-theme', saved);
   document.getElementById('theme-toggle').addEventListener('click', function () {
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
@@ -333,6 +331,7 @@ HTML = r"""<!doctype html>
     gSlider.addEventListener('input', draw);
     reset();
   })();
+<!--NAV_JS_TAIL-->
 })();
 </script>
 </body>
@@ -341,7 +340,32 @@ HTML = r"""<!doctype html>
 
 
 def render() -> str:
-    return HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS).replace("/*THEME*/", lab_theme.CSS_THEME)
+    slug = "continuacion-lab"
+    nxt = nav_map.next_slug(slug)
+    prv = nav_map.prev_slug(slug)
+    entry = nav_map.entry_for(slug)
+    next_link = (
+        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
+        if nxt else ""
+    )
+    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+    footer = (
+        '<p class="note">'
+        + (prev_link + " · " if prev_link else "")
+        + (next_link + " · " if next_link else "")
+        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + "</p>"
+    )
+    return (
+        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+        .replace("/*THEME*/", lab_theme.CSS_THEME)
+        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
+        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+        .replace("<!--FOOTER-->", footer)
+    )
 
 
 def main() -> int:

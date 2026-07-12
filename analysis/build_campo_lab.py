@@ -19,6 +19,7 @@ Usage:
 from pathlib import Path
 
 import lab_theme
+import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "campo-lab.html"
@@ -28,10 +29,12 @@ HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--NAV_HEAD_JS-->
 <title>Laboratorio del campo — la conducta es atención</title>
 <!--FONT_LINKS-->
 <style>
 /*THEME*/
+/*NAV_CSS*/
   :root { --persona:#8a3b2f; --region:#3b6e8a; --b:#c99a3a; }
   :root[data-theme="dark"] { --persona:#e0a08a; --region:#8ab8e0; --b:#e0c27a; }
   @media (prefers-color-scheme: dark) {
@@ -67,13 +70,11 @@ HTML = r"""<!doctype html>
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em,1fr)); gap: .5rem; margin-top: .7rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.02rem; }
-  #theme-toggle { position: fixed; top: 1rem; right: 1rem; border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--panel); color: var(--ink); cursor: pointer; padding: .4em .6em; }
   a { color: var(--accent); }
 </style>
 </head>
-<body>
-<button id="theme-toggle" title="Modo claro/oscuro">◐</button>
+<body data-nav-slug="campo-lab">
+<!--NAV-->
 <div class="wrap">
   <h1>Laboratorio del campo</h1>
   <p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
@@ -112,15 +113,12 @@ HTML = r"""<!doctype html>
     </div>
   </div>
 
-  <p class="note">Volver al <a href="index.html">paper</a> · <a href="ac-blando-lab.html">laboratorio de AC blando</a> ·
-  <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>.</p>
+  <!--FOOTER-->
 </div>
 <script>
 (function () {
   "use strict";
   var root = document.documentElement;
-  var saved = localStorage.getItem('libertad-theme');
-  if (saved) root.setAttribute('data-theme', saved);
   document.getElementById('theme-toggle').addEventListener('click', function () {
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
@@ -254,6 +252,7 @@ HTML = r"""<!doctype html>
   window.addEventListener('mouseup', function () { dragging = null; });
 
   reset();
+<!--NAV_JS_TAIL-->
 })();
 </script>
 </body>
@@ -262,7 +261,32 @@ HTML = r"""<!doctype html>
 
 
 def render() -> str:
-    return HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS).replace("/*THEME*/", lab_theme.CSS_THEME)
+    slug = "campo-lab"
+    nxt = nav_map.next_slug(slug)
+    prv = nav_map.prev_slug(slug)
+    entry = nav_map.entry_for(slug)
+    next_link = (
+        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
+        if nxt else ""
+    )
+    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+    footer = (
+        '<p class="note">'
+        + (prev_link + " · " if prev_link else "")
+        + (next_link + " · " if next_link else "")
+        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + "</p>"
+    )
+    return (
+        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+        .replace("/*THEME*/", lab_theme.CSS_THEME)
+        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
+        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+        .replace("<!--FOOTER-->", footer)
+    )
 
 
 def main() -> int:
