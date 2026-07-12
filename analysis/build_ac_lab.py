@@ -70,8 +70,6 @@ HTML = r"""<!doctype html>
   .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
     color: var(--ink); cursor: pointer; font-size: .82rem; }
   .preset:hover { background: var(--accent-soft); }
-  .preset.target { border-color: var(--wichi); color: var(--wichi); }
-  .preset.target:hover { background: var(--wichi-soft); }
   canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; image-rendering: pixelated;
     background: var(--dead); display: block; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
@@ -134,19 +132,10 @@ HTML = r"""<!doctype html>
       <button class="preset" data-pattern="pulsar">Pulsar</button>
       <button class="preset" data-pattern="random">Sopa aleatoria</button>
     </div>
-    <div class="controls">
-      <span class="note" style="margin:0">Forma objetivo — vos elegís una meta para medir contra ella,
-      el tablero no "sabe" que existe ni la busca (Apéndice J.9):</span>
-      <button class="preset target" data-target="block">Objetivo: block</button>
-      <button class="preset target" data-target="blinker">Objetivo: blinker</button>
-      <button class="preset target" data-target="glider">Objetivo: glider</button>
-      <button class="act secondary" id="life-target-clear">Borrar objetivo</button>
-    </div>
     <canvas id="life-canvas" width="800" height="480"></canvas>
-    <p class="note">Click en una celda para prenderla/apagarla a mano. Un patrón o un
-    objetivo elegido arriba se coloca centrado en el próximo click (el objetivo se dibuja
-    con contorno <span style="color:var(--wichi)">▢</span>, no cuenta como celda viva).</p>
-    <p class="note" id="life-target-readout"></p>
+    <p class="note">Click en una celda para prenderla/apagarla a mano. Un patrón elegido
+    arriba se coloca centrado en el próximo click.</p>
+    <p class="note" id="life-shape-readout"></p>
   </div>
 
   <p class="sub">Esto es lo que conecta con el resto del sitio: la regla de estas casillas es
@@ -281,8 +270,8 @@ HTML = r"""<!doctype html>
     var speedInput = document.getElementById('life-speed');
     var runBtn = document.getElementById('life-run');
     var running = false, timer = null;
-    var n, cellPx, grid, targetMask;
-    var pendingAction = null; // {type: 'pattern'|'target', name: string}
+    var n, cellPx, grid, startGrid, visitedShapes, genCount;
+    var pendingAction = null; // {name: string}
 
     var PATTERNS = {
       glider: [[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]],
@@ -319,39 +308,51 @@ HTML = r"""<!doctype html>
       sizeInput.value = n;
       cellPx = Math.max(2, Math.floor(canvas.width / n));
       grid = new Uint8Array(n * n);
-      targetMask = new Uint8Array(n * n);
+      startGrid = null;
+      visitedShapes = {};
+      genCount = 0;
       draw();
     }
 
     function idx(x, y) { return ((y % n) + n) % n * n + ((x % n) + n) % n; }
 
+    function hashGrid(g) {
+      var h = 2166136261;
+      for (var i = 0; i < g.length; i++) { h ^= g[i]; h = (h * 16777619) >>> 0; }
+      return h;
+    }
+
     function draw() {
       ctx.fillStyle = cssVar('--dead');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = cssVar('--wichi');
-      for (var ty = 0; ty < n; ty++)
-        for (var tx = 0; tx < n; tx++)
-          if (targetMask[idx(tx, ty)]) ctx.strokeRect(tx * cellPx + 0.5, ty * cellPx + 0.5, cellPx - 1, cellPx - 1);
       ctx.fillStyle = cssVar('--alive');
       for (var y = 0; y < n; y++)
         for (var x = 0; x < n; x++)
           if (grid[idx(x, y)]) ctx.fillRect(x * cellPx, y * cellPx, cellPx - 1, cellPx - 1);
-      updateTargetReadout();
+      updateShapeReadout();
     }
 
-    function updateTargetReadout() {
-      var out = document.getElementById('life-target-readout');
-      var hasTarget = false;
-      for (var i = 0; i < targetMask.length; i++) { if (targetMask[i]) { hasTarget = true; break; } }
-      if (!hasTarget) { out.textContent = ''; return; }
+    // "Posibles formas" del tablero como espacio vital (Lewin, §2.1): cada estado del
+    // tablero es una versión posible de la misma forma — no hay una forma "correcta" (esa
+    // lectura queda explícitamente descartada, Apéndice J.9). Dos lecturas, ninguna postula
+    // una meta externa: (a) complejidad — cuántas celdas cambiaron desde el inicio (Hamming,
+    // caso particular de Levenshtein cuando el tablero no cambia de tamaño); (b)
+    // optionalidad — cuántas formas distintas visitó esta corrida (economía: diversidad de
+    // capacidades expresadas, Apéndice J.8).
+    function updateShapeReadout() {
+      var out = document.getElementById('life-shape-readout');
+      if (!startGrid) { out.textContent = ''; return; }
       var dist = 0;
-      for (var j = 0; j < grid.length; j++) if (grid[j] !== targetMask[j]) dist++;
-      out.textContent = 'Distancia a la forma objetivo: ' + dist + ' celdas (Hamming — caso ' +
-        'particular de la distancia de Levenshtein cuando ambas formas ocupan el mismo ' +
-        'tablero; Apéndice J.9). Corré la regla y mirá si esta distancia baja sola o no.';
+      for (var i = 0; i < grid.length; i++) if (grid[i] !== startGrid[i]) dist++;
+      var options = Object.keys(visitedShapes).length;
+      out.textContent = 'Generación ' + genCount + ' — complejidad: ' + dist + ' celdas ' +
+        'distintas de la forma inicial (Hamming/Levenshtein, Apéndice J.9) · optionalidad: ' +
+        options + ' formas distintas visitadas (Apéndice J.8). Ninguna forma es "la meta" —' +
+        ' son versiones posibles del mismo espacio vital.';
     }
 
     function step() {
+      if (!startGrid) startGrid = grid.slice();
       var next = new Uint8Array(n * n);
       for (var y = 0; y < n; y++) {
         for (var x = 0; x < n; x++) {
@@ -364,6 +365,8 @@ HTML = r"""<!doctype html>
         }
       }
       grid = next;
+      genCount++;
+      visitedShapes[hashGrid(grid)] = true;
       draw();
     }
 
@@ -383,10 +386,7 @@ HTML = r"""<!doctype html>
     });
     document.getElementById('life-clear').addEventListener('click', function () {
       running = false; runBtn.textContent = 'Correr'; clearTimeout(timer);
-      grid = new Uint8Array(n * n); draw();
-    });
-    document.getElementById('life-target-clear').addEventListener('click', function () {
-      targetMask = new Uint8Array(n * n); draw();
+      grid = new Uint8Array(n * n); startGrid = null; visitedShapes = {}; genCount = 0; draw();
     });
     sizeInput.addEventListener('change', makeGrid);
 
@@ -395,14 +395,7 @@ HTML = r"""<!doctype html>
       var scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
       var px = Math.floor((evt.clientX - rect.left) * scaleX / cellPx);
       var py = Math.floor((evt.clientY - rect.top) * scaleY / cellPx);
-      if (pendingAction && pendingAction.type === 'target') {
-        targetMask = new Uint8Array(n * n);
-        if (PATTERNS[pendingAction.name]) {
-          PATTERNS[pendingAction.name].forEach(function (off) {
-            targetMask[idx(px + off[1], py + off[0])] = 1;
-          });
-        }
-      } else if (pendingAction && pendingAction.name === 'random') {
+      if (pendingAction && pendingAction.name === 'random') {
         for (var i = 0; i < grid.length; i++) grid[i] = Math.random() < 0.35 ? 1 : 0;
       } else if (pendingAction && PATTERNS[pendingAction.name]) {
         PATTERNS[pendingAction.name].forEach(function (off) {
@@ -414,11 +407,8 @@ HTML = r"""<!doctype html>
       pendingAction = null;
       draw();
     });
-    document.querySelectorAll('#panel-life .preset:not(.target)').forEach(function (btn) {
-      btn.addEventListener('click', function () { pendingAction = { type: 'pattern', name: btn.dataset.pattern }; });
-    });
-    document.querySelectorAll('#panel-life .preset.target').forEach(function (btn) {
-      btn.addEventListener('click', function () { pendingAction = { type: 'target', name: btn.dataset.target }; });
+    document.querySelectorAll('#panel-life .preset').forEach(function (btn) {
+      btn.addEventListener('click', function () { pendingAction = { name: btn.dataset.pattern }; });
     });
 
     makeGrid();
