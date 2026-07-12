@@ -1,5 +1,28 @@
 # TODOs
 
+## Referee report follow-ups (Fable review, 2026-07-12, should-fix items not yet applied)
+
+Must-fix items already fixed (commit `b149998`): fabricated Apéndice I quote in §4.5,
+J.8 citation author-order + phantom duplicate, J.9's I.1/I.4 scope error. Remaining
+should-fix/nitpicks from the same referee report, not yet applied:
+
+- J.9's "$d_{Lev}(C,C')$ ... verificar si su límite a $T\to0^+$ coincide con la cota de
+  la Proposición 14" compares a distance to a bound — ill-posed as phrased ("es
+  compatible con / está dominada por" instead of "coincide con").
+- J.9 cites Apéndice I.3 for the glider/block cell counts; I.3 mentions gliders and
+  still-lifes but never states cell counts explicitly — verify or cite Apéndice I.3's
+  actual text / Gardner 1970 directly instead.
+- J.8: "$C$ ... literalmente la forma del tablero" — in Apéndice I the board is $E$;
+  $C$ is each *player's own* shape. Only the environment-player's $C$ happens to equal
+  the board shape. Tighten the phrasing.
+- J.9's "Falta (ii)" (formalizing $\hat C$ as separate from $C$ in Definición 1) should
+  say explicitly this requires first promoting $C$ to a formal object in Definición 1,
+  which the paper currently never does (Definición 1 only defines $C_i:=W_k e_i$, a
+  family, not a single $C$).
+- Bibliography ordering nitpick: entry 32 (Hidalgo y Hausmann 2009) and entry 33
+  (Hidalgo, Klinger, Barabási y Hausmann 2007) are same-first-author — should be
+  chronological (2007 before 2009), currently reversed.
+
 ## THREE NEW LABS REQUESTED (2026-07-12, out of tokens — not built, spec only)
 
 User asked for four things in one message; only the smallest (ac-lab rework, done,
