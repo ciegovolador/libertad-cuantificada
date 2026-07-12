@@ -142,7 +142,7 @@ TEMPLATE = """<!doctype html>
     bloquea el Worker que usa). Desde la raíz del repo:
     <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
     <code>http://localhost:8000/coq/</code>.
-    <a href="../index.html">← volver al paper</a>
+    <a href="../paper.html">← volver al paper</a>
   </div>
   <div id="nav">{nav}</div>
   <div id="doc-title"><code>coq/theories/{theory}.v</code> — click en cualquier línea y

@@ -92,7 +92,7 @@
 </style>
 </head>
 <body data-nav-slug="ac-lab">
-<nav id="site-nav"><a class="home" href="portada.html" title="Portada">⌂ Libertad</a><a class="arrow" href="reglas-lab.html" title="Anterior">←</a><span class="dots" data-progress="5/6"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="current" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a></span><a class="arrow" href="ac-blando-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="reglas-lab.html" title="Anterior">←</a><span class="dots" data-progress="6/7"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="current" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a></span><a class="arrow" href="ac-blando-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
 <div class="wrap">
   <h1>Laboratorio de autómatas celulares</h1>
   <p class="eli5">Una fila de casillas prendidas y apagadas, repetida miles de veces con una
@@ -151,7 +151,12 @@
     arriba se coloca centrado en el próximo click.</p>
   </div>
 
-  <p class="note"><a href="reglas-lab.html">← Laboratorio del juego lento</a> · <a href="ac-blando-lab.html">Siguiente en la ruta → Laboratorio del AC blando</a> · <a href="index.html#apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero">volver a su sección del paper</a> · <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a></p>
+  <p class="sub">Esto es lo que conecta con el resto del sitio: la regla de estas casillas es
+  la misma idea que "cuánto querés" (S) en el laboratorio de S/C, y el tablero donde corre es
+  "cuánto podés" (C) — reglas simples, corridas muchas veces, alcanzan para producir vacío,
+  ciclos perfectos o puro caos.</p>
+
+  <p class="note"><a href="reglas-lab.html">← Laboratorio del juego lento</a> · <a href="ac-blando-lab.html">Siguiente en la ruta → Laboratorio del AC blando</a> · <a href="paper.html#apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero">volver a su sección del paper</a> · <a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a></p>
 </div>
 <script>
 (function () {
@@ -376,6 +381,7 @@
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
       seen[document.body.dataset.navSlug] = true;
       localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      localStorage.setItem('libertad-ruta', document.body.dataset.navSlug);
       document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
         if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
           a.classList.add('visited');

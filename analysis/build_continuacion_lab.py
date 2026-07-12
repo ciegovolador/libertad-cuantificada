@@ -101,6 +101,9 @@ HTML = r"""<!doctype html>
   </div>
 
   <div class="panel active" id="panel-autovector">
+    <p class="note">Estos cuatro números son "el mundo": cómo empuja lo tuyo hacia lo tuyo y
+    hacia lo del otro, en cada paso. No hace falta entenderlos uno por uno — probá los presets
+    de abajo y mirá qué le pasa a la nube de puntos.</p>
     <div class="controls">
       <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1"></label>
       <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1"></label>
@@ -151,6 +154,10 @@ HTML = r"""<!doctype html>
     γ=0 — "ayudar" (γ&lt;0) sube el margen 1−γ de la Definición 4 pero <em>oscila</em>, y
     sobre-corregir (γ&lt;−1) escapa igual de letal que γ&gt;1.</p>
   </div>
+
+  <p class="sub">Esto es lo que sentís cuando tratás de "seguir siendo vos" mientras el mundo
+  te empuja: si el empujón es chico, volvés a tu centro solo; si es grande, te alejás cada vez
+  más de quien eras. El número que separa esos dos casos es lo que este laboratorio te deja ver.</p>
 
   <!--FOOTER-->
 </div>
@@ -353,8 +360,8 @@ def render() -> str:
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
-        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
     return (

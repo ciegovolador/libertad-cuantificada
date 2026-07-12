@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/portada.html — el punto de entrada único del sitio.
+"""Write artifacts/web/index.html — el punto de entrada único del sitio.
 
-plan-eng-review, 2026-07-11/12, "UX entry point" review, item 3 (T4). Hero +
-tres puertas (empezar de cero / leer el paper / ya conozco esto) + una
-grilla de 9 tarjetas, una por parada de nav_map.ROUTE, reusando cada .eli5
-verbatim (extraído del HTML ya renderizado de cada lab — nunca reescrito a
-mano acá, para que no haya una segunda copia que pueda desalinearse).
+plan-eng-review, 2026-07-11/12, "UX entry point" review, item 3 (T4); moved
+to index.html (2026-07-12, design pass) so it's what "/" actually serves
+instead of the paper. Hero + tres puertas (empezar de cero / leer el paper /
+ya conozco esto) + una grilla de tarjetas, una por parada de nav_map.ROUTE,
+reusando cada .eli5 verbatim (extraído del HTML ya renderizado de cada lab —
+nunca reescrito a mano acá, para que no haya una segunda copia que pueda
+desalinearse).
 
-index.html (el paper) no se toca ni se renombra — sigue siendo el paper;
-esta es la entrada nueva a la que apuntan README y el link "⌂ Libertad" del
-rail compartido (lab_theme.NAV_HTML).
+The paper's web version now lives at paper.html (build_web.py) — "leer el
+paper" links there, not to this file. The "⌂ Libertad" link in the shared
+rail (lab_theme.NAV_HTML) points back at index.html.
 
 Usage:
     python analysis/build_portada.py
@@ -24,14 +26,15 @@ import lab_theme  # noqa: E402
 import nav_map  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "artifacts" / "web" / "portada.html"
+OUT = ROOT / "artifacts" / "web" / "index.html"
 
-# Only the 6 has_rail=True stops have a build_*_lab module to import and an
+# Only the 7 has_rail=True stops have a build_*_lab module to import and an
 # .eli5 paragraph to extract. tabla-periodica/mapa-conceptual/coq (has_rail=
 # False this pass) get a plain description in the grid instead — see
 # NO_ELI5_BLURB below.
 LAB_MODULES = {
     "campo-lab": "build_campo_lab",
+    "sc-lab": "build_sc_lab",
     "meta-lab": "build_meta_lab",
     "continuacion-lab": "build_continuacion_lab",
     "reglas-lab": "build_reglas_lab",
@@ -69,8 +72,10 @@ def build_cards() -> str:
             blurb = NO_ELI5_BLURB[slug]
             badge = '<span class="badge">avanzado</span>'
         n = nav_map.ROUTE.index(entry) + 1
+        # coq is a directory (artifacts/web/coq/index.html), not a flat page
+        href = "coq/index.html" if slug == "coq" else f"{slug}.html"
         cards.append(f"""
-    <a class="card" href="{slug}.html" data-visited-key="{slug}">
+    <a class="card" href="{href}" data-visited-key="{slug}">
       <div class="card-head"><span class="num">{n}</span>{badge}</div>
       <h3>{entry["title"]}</h3>
       <p>{blurb}</p>
@@ -92,17 +97,20 @@ HTML = r"""<!doctype html>
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
     font-family:var(--font-body); line-height:1.5; padding-bottom: 4rem; }
-  .hero { max-width: 780px; margin: 0 auto; padding: 3rem 1.25rem 1.5rem; text-align: center; }
-  .hero h1 { font-family: var(--font-display); font-size: 2rem; margin: 0 0 .5em; }
-  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 60ch; margin: 0 auto 2rem; }
-  .doors { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin: 0 auto 3rem;
-    max-width: 900px; padding: 0 1.25rem; }
-  .door { flex: 1 1 220px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel);
-    padding: 1.4rem 1.2rem; text-decoration: none; color: var(--ink); text-align: center; }
-  .door:hover { background: var(--accent-soft); }
-  .door .icon { font-size: 1.6rem; display: block; margin-bottom: .4em; }
-  .door h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 .3em; }
-  .door p { color: var(--muted); font-size: .85rem; margin: 0; }
+  .hero { max-width: 1040px; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
+  .hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.6rem);
+    line-height: 1.15; margin: 0 0 .5em; max-width: 16ch; }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 52ch; margin: 0 0 1.6rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem; }
+  .cta { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    padding: .7em 1.3em; border-radius: 8px; }
+  .cta:hover { opacity: .9; }
+  .cta-sub { color: var(--muted); font-size: .82rem; margin: .5em 0 0; }
+  .secondary-links { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }
+  .secondary-links a { color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
+    padding-bottom: .1em; }
+  .secondary-links a:hover { border-color: var(--accent); color: var(--accent); }
   .grid-title { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; font-family: var(--font-display);
     font-size: 1.1rem; color: var(--muted); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;
@@ -117,6 +125,7 @@ HTML = r"""<!doctype html>
   .card h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 .3em; }
   .card p { color: var(--muted); font-size: .85rem; margin: 0; }
   .card.visited { border-color: var(--wichi); }
+  .card.visited .num::after { content: " ✓"; color: var(--wichi); }
   .foot { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-size: .82rem; color: var(--muted); }
   .foot a { color: var(--accent); }
 </style>
@@ -128,35 +137,27 @@ HTML = r"""<!doctype html>
   <p>Dos medidas: ¿puedo cambiar el mundo? y ¿puedo seguir siendo yo mientras lo
   intento? Un marco matemático las cuantifica — y este sitio te deja jugar con
   cada pieza antes (o en vez) de leer las pruebas.</p>
+  <div class="hero-actions">
+    <div>
+      <a class="cta" href="campo-lab.html" id="door-empezar">Empezar de cero →</a>
+      <p class="cta-sub">Siete laboratorios, en el orden que construye intuición
+      (más tres paradas extra abajo, para quien ya conoce el terreno).</p>
+    </div>
+    <div class="secondary-links">
+      <a href="paper.html">Leer el paper</a>
+      <a href="#grid">Ir directo a la grilla</a>
+    </div>
+  </div>
 </div>
 
-<div class="doors">
-  <a class="door" href="campo-lab.html" id="door-empezar">
-    <span class="icon">🌱</span>
-    <h2>Empezar de cero</h2>
-    <p>Seis laboratorios interactivos, en el orden que construye intuición.</p>
-  </a>
-  <a class="door" href="index.html">
-    <span class="icon">📄</span>
-    <h2>Leer el paper</h2>
-    <p>La versión rigurosa (también hay PDF para descargar en su barra).</p>
-  </a>
-  <a class="door" href="#grid">
-    <span class="icon">🗺️</span>
-    <h2>Ya conozco esto</h2>
-    <p>Llevame directo a la grilla — quiero elegir yo.</p>
-  </a>
-</div>
-
-<h2 class="grid-title" id="grid">Las nueve paradas</h2>
+<h2 class="grid-title" id="grid">Las diez paradas</h2>
 <div class="grid">
 <!--CARDS-->
 </div>
 
 <p class="foot">Cada tarjeta tiene su frase en criollo antes de la matemática.
-Los checks <span style="color:var(--wichi)">●</span> se llenan solos a medida
-que visitás cada página (guardado en tu navegador, nada se manda a ningún
-lado).</p>
+Un <span style="color:var(--wichi)">✓</span> aparece solo a medida que visitás
+cada página (guardado en tu navegador, nada se manda a ningún lado).</p>
 <script>
 (function () {
   "use strict";
@@ -175,10 +176,11 @@ lado).</p>
     });
     if (lastRoute && seen[lastRoute]) {
       var btn = document.getElementById('door-empezar');
+      var sub = btn ? btn.parentElement.querySelector('.cta-sub') : null;
       var target = document.querySelector('.card[data-visited-key="' + lastRoute + '"]');
-      if (btn && target) {
-        btn.querySelector('h2').textContent = 'Continuar donde quedaste';
-        btn.querySelector('p').textContent = target.querySelector('h3').textContent;
+      if (btn && sub && target) {
+        btn.textContent = 'Continuar donde quedaste →';
+        sub.textContent = target.querySelector('h3').textContent;
         btn.setAttribute('href', lastRoute + '.html');
       }
     }
@@ -191,11 +193,11 @@ lado).</p>
 
 
 def _portada_nav() -> str:
-    """Portada isn't a rail stop (has_rail entries are the 6 labs), so it
+    """Portada isn't a rail stop (has_rail entries are the 7 labs), so it
     gets a minimal nav: just the home logo + theme toggle, no dots/arrows."""
     return (
         '<nav id="site-nav">'
-        '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+        '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
         '<span style="flex:1"></span>'
         '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
         "</nav>"

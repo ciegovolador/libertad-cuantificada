@@ -76,8 +76,8 @@ HTML = r"""<!doctype html>
 <div class="wrap">
   <h1>Laboratorio del AC blando</h1>
   <p class="eli5">Una foto puede estar nítida o desenfocada. Este laboratorio muestra cómo
-  una regla del Juego de la Vida se "desenfoca" con la temperatura — y cómo, al enfocar de
-  nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
+  una de las reglas de casillas del laboratorio anterior se "desenfoca" con la temperatura —
+  y cómo, al enfocar de nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
   <p class="sub">Apéndice I, Proposiciones 5 y 14: un autómata celular clásico es la misma
   computación de atención a temperatura cero. Cada celda blanda promedia por softmax sobre
   los 8 patrones de vecindario posibles (igual mecánica que campo-lab.html, aplicada a un
@@ -116,10 +116,16 @@ HTML = r"""<!doctype html>
       <div>divergencia media |duro−blando| <b id="ro-div">—</b></div>
       <div>umbral T* aprox. <b id="ro-tstar">—</b></div>
     </div>
-    <p class="note">La divergencia media entre columnas es la "métrica de bisimulación a T&gt;0"
-    del problema abierto 2 (§5): con T bajo debería mantenerse en cero (semi-conjugación
-    exacta); al subir T crece. T* es donde deja de ser exactamente cero en esta corrida.</p>
+    <p class="note">La divergencia media entre columnas es una versión casera (L1, no la
+    definición formal) de la distancia que el problema abierto 2 (§5) pide definir en serio
+    — la "métrica de bisimulación a T&gt;0" queda abierta en el paper. Acá: con T bajo debería
+    mantenerse en cero (semi-conjugación exacta); al subir T crece. T* es donde deja de ser
+    exactamente cero en esta corrida.</p>
   </div>
+
+  <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
+  "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
+  pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados.</p>
 
   <!--FOOTER-->
 </div>
@@ -277,8 +283,8 @@ def render() -> str:
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
-        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
     return (

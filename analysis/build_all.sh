@@ -4,8 +4,9 @@
 # Order matters: figures must exist before the PDF build (it embeds them).
 #   1. fig1_tricotomia.{png,svg}
 #   2. fig2_ca_regimes.{png,svg}
-#   3. paper.{html,pdf}, web/index.html   <- the main deliverables
+#   3. paper.{html,pdf}, web/paper.html    <- the paper, rigorous version
 #   4. mapa-conceptual.html, tabla-periodica.html
+#   5. web/index.html (portada)            <- the site's actual home page
 #
 # Usage:
 #   analysis/build_all.sh              # build everything
@@ -89,25 +90,22 @@ else
   ok "artifacts/paper.pdf"
 fi
 
-log "Web version: manuscript/paper.md -> artifacts/web/index.html (interactivo)"
+log "Web version: manuscript/paper.md -> artifacts/web/paper.html (interactivo)"
 "$PY" analysis/build_web.py
-ok "artifacts/web/index.html"
+ok "artifacts/web/paper.html"
 
 log "Laboratorio de AC: artifacts/web/ac-lab.html (1D elemental + Juego de la Vida)"
 "$PY" analysis/build_ac_lab.py
 ok "artifacts/web/ac-lab.html"
 
-log "Laboratorios de conceptos: campo, meta, continuación, reglas, AC blando"
+log "Laboratorios de conceptos: campo, S/C, meta, continuación, reglas, AC blando"
 "$PY" analysis/build_campo_lab.py
+"$PY" analysis/build_sc_lab.py
 "$PY" analysis/build_meta_lab.py
 "$PY" analysis/build_continuacion_lab.py
 "$PY" analysis/build_reglas_lab.py
 "$PY" analysis/build_ac_blando_lab.py
-ok "artifacts/web/{campo,meta,continuacion,reglas,ac-blando}-lab.html"
-
-log "Portada: artifacts/web/portada.html (punto de entrada único)"
-"$PY" analysis/build_portada.py
-ok "artifacts/web/portada.html"
+ok "artifacts/web/{campo,sc,meta,continuacion,reglas,ac-blando}-lab.html"
 
 log "Mapa conceptual: MAPA_CONCEPTUAL.md -> artifacts/mapa-conceptual.html"
 "$PY" analysis/build_mapa.py
@@ -118,7 +116,7 @@ log "Tabla periódica: sources/tabla-periodica-extensiva.md -> artifacts/tabla-p
 ok "artifacts/tabla-periodica.html"
 
 # Copy the three cross-linked deliverables into artifacts/web/ itself, alongside
-# index.html: the toolbar's links use same-directory relative paths so they work
+# paper.html: the toolbar's links use same-directory relative paths so they work
 # both opened directly (file://) and served (python3 -m http.server), from either
 # artifacts/ or artifacts/web/ as root. A "../" link works from file:// but 404s
 # the moment someone serves artifacts/web/ as its own root — it tries to escape
@@ -127,6 +125,10 @@ ok "artifacts/tabla-periodica.html"
 cp artifacts/mapa-conceptual.html artifacts/web/mapa-conceptual.html
 cp artifacts/tabla-periodica.html artifacts/web/tabla-periodica.html
 ok "artifacts/web/{paper.pdf,mapa-conceptual.html,tabla-periodica.html} (copias para la barra de navegación)"
+
+log "Portada: artifacts/web/index.html (punto de entrada único, home page)"
+"$PY" analysis/build_portada.py
+ok "artifacts/web/index.html"
 
 if [ "$SKIP_COQ_WEB" -eq 0 ]; then
   log "Coq interactivo: coq/theories/*.v -> artifacts/web/coq/ (jsCoq en el navegador)"

@@ -1,5 +1,60 @@
 # TODOs
 
+## Conceptual root gaps in the source material (flagged by user, 2026-07-12, session pause)
+
+**What:** While reviewing the ELI5 web platform, the user found gaps that trace back
+to `manuscript/paper.md` itself, not just its popularization on the web — i.e. issues
+in the source math/framing, not presentation bugs. Specifics not yet captured; user
+paused the session before detailing them.
+
+**Why:** Flagged as a blocker-adjacent concern: web-layer ELI5 fixes (this session's
+work) can't fully resolve gaps that originate in the paper's own definitions/framing.
+
+**Status:** placeholder — needs a follow-up session where the user walks through the
+specific conceptual gaps found, before any paper.md changes are scoped.
+
+**Depends on / blocked by:** User detailing the specific gaps.
+
+## campo-lab: first-5-seconds orientation gap (flagged by user, 2026-07-12)
+
+**What:** `campo-lab.html`'s opening `.eli5` ("¿Alguna vez giraste la cabeza hacia lo
+que más te llamó la atención en una fiesta llena de gente? Eso es exactamente lo que
+hace este laboratorio") never cashes out what "eso" refers to on screen, and the
+canvas gives a first-time visitor two colors of dots — `--persona`, `--region` — with
+no legend. The very next paragraph (`.sub`) is dense §2.1–2.2 notation (α_i = ⟨p,e_i⟩,
+W_q=W_k=I, softmax) before the reader has been told which dot is "you." User's flag:
+"does[n't] say anything, what is the first, what is it referring to" — a first-time
+visitor has no clear first action and no idea what the metaphor cashes out to.
+
+**Proposed fix:** (1) rewrite the `.eli5` to close the loop explicitly — name the
+dots directly: "la bolita `<rust>` sos vos; las bolitas de colores son las cosas que
+compiten por tu atención." (2) Add a one-line "empezá acá" note right above the
+canvas, before the technical `.sub` paragraph, e.g. "Arrastrá la bolita rust — mirá
+cómo cambian los pesos de cada región." (3) Optionally add tiny on-canvas text labels
+("vos" / region names) rendered next to each dot on first load, matching the
+`--persona`/`--region` CSS vars already defined.
+
+**Why:** Same first-5-seconds/orientation principle already applied to the other 6
+labs (ELI5 callout + clear first action) — campo-lab is the entry point right after
+the home page (`RAIL_STOPS[0]`), so this is the highest-traffic page with the gap.
+
+**Status:** proposed, awaiting user confirmation before implementing.
+
+## campo-lab: raw underscore notation reads as unrendered LaTeX (flagged by user, 2026-07-12)
+
+**What:** `build_campo_lab.py`'s `.sub` paragraph (and the "Pesos w_i" h3) use raw
+underscore subscripts — `α_i`, `e_i`, `V_i`, `w_i`, `W_q=W_k=I` — instead of real
+subscript rendering. Every other lab that shows subscripted math (meta-lab's `v₁,v₂`,
+reglas-lab's `θ₀`, `Ĵ₁₁`) uses proper subscript characters/`<sub>` — campo-lab is the
+one outlier, and it visually reads exactly like unrendered LaTeX source.
+
+**Proposed fix:** wrap subscripts in `<sub>` tags (`e<sub>i</sub>`, `W<sub>q</sub>`) —
+more reliable than unicode subscript glyphs since Unicode has no subscript "q", so
+`<sub>` is needed anyway for `W_q`/`W_k`. Apply consistently to both the `.sub`
+paragraph and the "Pesos w_i" heading.
+
+**Status:** implementing now (unambiguous fix, matches existing site convention).
+
 ## Add ELI5 onboarding to mapa-conceptual.html and tabla-periodica.html
 
 **What:** Same treatment as the 6 interactive labs (`/qa`, 2026-07-11,

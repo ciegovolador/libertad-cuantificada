@@ -94,7 +94,7 @@ HTML = r"""<!doctype html>
       <div class="controls">
         <label>Esfuerzo propio v <input type="range" id="v-slider" min="0" max="2" step="0.02" value="1"></label>
         <span id="v-val" class="note" style="margin:0"></span>
-        <label>γ <input type="range" id="gamma-slider" min="-1.5" max="2.5" step="0.05" value="0.5"></label>
+        <label>γ — cuánto reacciona el mundo <input type="range" id="gamma-slider" min="-1.5" max="2.5" step="0.05" value="0.5"></label>
         <span id="gamma-val" class="note" style="margin:0"></span>
         <label>ruido <input type="checkbox" id="noise-box"></label>
         <button class="act" id="run-btn">Correr</button>
@@ -121,12 +121,16 @@ HTML = r"""<!doctype html>
 
     <div class="card">
       <div class="controls">
-        <button class="act" id="sondear-btn">Sondear (Proposición 2)</button>
-        <span class="note" style="margin:0">corre a v y a v+Δv, mide Δ(ds/dt)/Δv</span>
+        <button class="act" id="sondear-btn">Probar empujando distinto</button>
+        <span class="note" style="margin:0">corre a v y a v+Δv, mide Δ(ds/dt)/Δv (Proposición 2)</span>
       </div>
       <div id="sondeo-out"></div>
     </div>
   </div>
+
+  <p class="sub">Esto es lo que sentís cuando perseguís algo que se mueve: a un solo ritmo de
+  esfuerzo, alcanzar, empatar y perder terreno para siempre se sienten exactamente igual — hace
+  falta empujar distinto para notar la diferencia, en la vida como en este laboratorio.</p>
 
   <!--FOOTER-->
 </div>
@@ -316,8 +320,8 @@ def render() -> str:
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
-        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
     return (

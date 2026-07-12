@@ -136,6 +136,11 @@ HTML = r"""<!doctype html>
     arriba se coloca centrado en el próximo click.</p>
   </div>
 
+  <p class="sub">Esto es lo que conecta con el resto del sitio: la regla de estas casillas es
+  la misma idea que "cuánto querés" (S) en el laboratorio de S/C, y el tablero donde corre es
+  "cuánto podés" (C) — reglas simples, corridas muchas veces, alcanzan para producir vacío,
+  ciclos perfectos o puro caos.</p>
+
   <!--FOOTER-->
 </div>
 <script>
@@ -377,8 +382,8 @@ def render() -> str:
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
-        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
     return (

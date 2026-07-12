@@ -1,7 +1,7 @@
 """Single source of truth for cross-page navigation across the interactive site.
 
 Consumed by `lab_theme.py` (the shared nav rail), `build_portada.py` (the
-entry-point hub), and all 6 `build_*_lab.py` scripts (uniform footers). No
+entry-point hub), and all 7 `build_*_lab.py` scripts (uniform footers). No
 concept↔page mapping is ever hand-duplicated in a second place.
 
 `paper_anchor` values are copied from `analysis/build_web.py`'s `slugify()`
@@ -12,18 +12,31 @@ plan-eng-review, "UX entry point" review). `tests/test_nav.py` recomputes
 loudly if these drift — see that test before hand-editing an anchor here.
 
 `has_rail` gates whether the shared nav rail (lab_theme.NAV_HTML) renders a
-dot for this stop. Only the 6 labs get `has_rail=True` this pass — tabla-
+dot for this stop. Only the 7 labs get `has_rail=True` this pass — tabla-
 periodica and mapa-conceptual are TODO'd (their builders haven't had an
 architecture review yet) and coq/ never gets the rail at all (DESIGN.md
 excludes it — it's tool UI, not part of the "fun" narrative register).
+
+Note on naming (design/content audit, 2026-07-12): "S" and "C" (subjetividad/
+sustrato, §2.2) are NOT the paper's "two freedoms" — those are libertad-de-
+meta (§3) and libertad-de-continuación (§4). S/C is the ratio that resolves
+into libertad-de-meta's γ; keep `next_phrase`/titles below phrased as "S y C"
+(the fraction), never "las dos libertades", to avoid conflating the two.
 """
 
 ROUTE = [
     {
         "slug": "campo-lab",
         "title": "Laboratorio del campo",
-        "next_phrase": "persecución: ¿podés cambiar el mundo?",
+        "next_phrase": "S y C: la fracción detrás de las dos libertades",
         "paper_anchor": "21-el-campo-y-la-conducta",
+        "has_rail": True,
+    },
+    {
+        "slug": "sc-lab",
+        "title": "Laboratorio de S/C — cuánto querés, cuánto podés",
+        "next_phrase": "persecución: ¿podés cambiar el mundo?",
+        "paper_anchor": "22-dos-jugadores-el-juego-acoplado",
         "has_rail": True,
     },
     {

@@ -29,9 +29,11 @@ todo queda en `artifacts/`:
 | Archivo | Qué es |
 |---|---|
 | `artifacts/paper.pdf` | El paper, listo para imprimir/leer offline. |
-| `artifacts/web/index.html` | Versión interactiva: tabla de contenidos, referencias cruzadas clicables, búsqueda, modo oscuro. |
+| `artifacts/web/index.html` | Portada: el punto de entrada único del sitio — hero, tres puertas, grilla con las siete paradas interactivas. |
+| `artifacts/web/paper.html` | Versión interactiva del paper: tabla de contenidos, referencias cruzadas clicables, búsqueda, modo oscuro. |
 | `artifacts/web/ac-lab.html` | Laboratorio de autómatas celulares: AC elemental 1D (256 reglas, con presets 30/90/108/110/128/150) y el Juego de la Vida de Conway — corré, pausá, dibujá a mano. |
 | `artifacts/web/campo-lab.html` | Laboratorio del campo (§2): arrastrá la persona y las regiones, mirá los pesos softmax y la conducta *b* recalcularse en vivo. |
+| `artifacts/web/sc-lab.html` | Laboratorio de S/C (§1–§2.2): scrollytelling de las dos libertades y el puente al autómata (regla=S, forma=C). |
 | `artifacts/web/meta-lab.html` | Laboratorio de persecución (§3): la tricotomía Zenón/cinta/Reina Roja, con un botón "Sondear" que estima γ como en la Proposición 2. |
 | `artifacts/web/continuacion-lab.html` | Laboratorio de continuación (§4.1–4.4): iteración vectorial bajo una matriz E editable, y el eje γ con signo del Corolario 1. |
 | `artifacts/web/reglas-lab.html` | Laboratorio del juego lento (§4.5): el resultado central del paper en forma cerrada — plano de fases θ, el umbral exacto c₀−a₀=2, Reina Roja de reglas. |
@@ -41,17 +43,16 @@ todo queda en `artifacts/`:
 | `artifacts/tabla-periodica.html` | Mapa epistémico regla×destino de sistemas guiados por reglas. |
 | `artifacts/fig1_tricotomia.{png,svg}`, `artifacts/fig2_ca_regimes.{png,svg}` | Las dos figuras del paper, sueltas. |
 
-**Para leer** (versión interactiva, con links cruzados) — abrí `index.html` directo,
-sin servidor:
+**Para explorar** (portada, con acceso a todo) — abrí `index.html` directo, sin servidor:
 
 ```bash
 xdg-open artifacts/web/index.html      # Linux
 open artifacts/web/index.html          # macOS
 ```
 
-La barra superior tiene links a descargar el PDF, al mapa conceptual, a la tabla
-periódica y a los seis laboratorios interactivos (AC, campo, persecución, continuación,
-juego lento, AC blando) — todos funcionan igual abriendo el archivo directo o
+La portada tiene links a descargar el PDF, al paper interactivo, al mapa conceptual, a la
+tabla periódica y a los siete laboratorios interactivos (AC, campo, S/C, persecución,
+continuación, juego lento, AC blando) — todos funcionan igual abriendo el archivo directo o
 sirviéndolo.
 
 **Para el Coq interactivo** — este necesita sí o sí un servidor (el navegador bloquea el

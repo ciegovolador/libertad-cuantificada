@@ -15,11 +15,12 @@ import lab_theme  # noqa: E402
 import nav_map  # noqa: E402
 
 LAB_SLUGS = [
-    "campo-lab", "meta-lab", "continuacion-lab",
+    "campo-lab", "sc-lab", "meta-lab", "continuacion-lab",
     "reglas-lab", "ac-lab", "ac-blando-lab",
 ]
 LAB_MODULES = {
     "campo-lab": "build_campo_lab",
+    "sc-lab": "build_sc_lab",
     "meta-lab": "build_meta_lab",
     "continuacion-lab": "build_continuacion_lab",
     "reglas-lab": "build_reglas_lab",
@@ -34,7 +35,7 @@ def _render(slug: str) -> str:
 
 # ---------------------------------------------------------------- nav_map --
 
-def test_route_has_six_rail_stops_in_lab_order():
+def test_route_has_seven_rail_stops_in_lab_order():
     rail_slugs = [e["slug"] for e in nav_map.RAIL_STOPS]
     assert rail_slugs == LAB_SLUGS
 
@@ -55,8 +56,10 @@ def test_every_rail_stop_except_last_has_next_phrase():
 
 
 def test_next_prev_slug_chain():
-    assert nav_map.next_slug("campo-lab") == "meta-lab"
-    assert nav_map.prev_slug("meta-lab") == "campo-lab"
+    assert nav_map.next_slug("campo-lab") == "sc-lab"
+    assert nav_map.prev_slug("sc-lab") == "campo-lab"
+    assert nav_map.next_slug("sc-lab") == "meta-lab"
+    assert nav_map.prev_slug("meta-lab") == "sc-lab"
     assert nav_map.prev_slug("campo-lab") is None
     assert nav_map.next_slug("ac-blando-lab") is None  # last rail stop
 
@@ -121,6 +124,23 @@ def test_nav_js_tail_references_visited_key():
     assert "libertad-visitado" in lab_theme.NAV_JS_TAIL
 
 
+def test_nav_js_tail_records_last_route_for_portada_resume():
+    """Regression (design/eng pass 2026-07-12): build_portada.py's 'Continuar
+    donde quedaste' button reads localStorage 'libertad-ruta', but nothing
+    ever wrote that key — the resume feature was dead. NAV_JS_TAIL must
+    record the current slug so the portada can resume."""
+    assert "libertad-ruta" in lab_theme.NAV_JS_TAIL
+
+
+def test_portada_coq_card_links_to_directory_index():
+    """Regression: coq is artifacts/web/coq/index.html (a directory), not
+    coq.html — the flat href 404'd from the portada grid."""
+    import build_portada
+    html = build_portada.render()
+    assert 'href="coq/index.html"' in html
+    assert 'href="coq.html"' not in html
+
+
 # ----------------------------------------------------- build_*_lab.py x6 --
 
 def test_all_labs_have_nav_before_wrap_div():
@@ -154,7 +174,7 @@ def test_all_labs_footer_has_route_and_paper_and_glossary_links():
     for slug in LAB_SLUGS:
         html = _render(slug)
         entry = nav_map.entry_for(slug)
-        assert f'href="index.html#{entry["paper_anchor"]}"' in html
+        assert f'href="paper.html#{entry["paper_anchor"]}"' in html
         assert "apéndice-k-glosario-de-términos-externos" in html  # regression vs QA session
         if nav_map.next_slug(slug):
             assert "Siguiente en la ruta" in html
@@ -174,13 +194,21 @@ def test_no_unsubstituted_placeholders_in_any_lab():
 
 # --------------------------------------------------------- build_portada --
 
-def test_portada_has_three_doors():
+def test_portada_hero_has_one_primary_cta_and_two_secondary_links():
+    """Design-review fix (2026-07-12): the old three-door emoji-icon grid was
+    the AI-slop feature-grid pattern. Replaced with one primary CTA (start
+    from zero) + two plain secondary links (paper, jump to grid) — asymmetric
+    hierarchy instead of three identical boxes."""
     import build_portada
     html = build_portada.render()
-    assert html.count('class="door"') == 3
+    assert html.count('class="cta"') == 1
+    assert html.count('class="secondary-links"') == 1
+    import re
+    m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
+    assert m and m.group(1).count("<a ") == 2
 
 
-def test_portada_reuses_all_six_eli5_texts_verbatim():
+def test_portada_reuses_all_seven_eli5_texts_verbatim():
     import build_portada
     html = build_portada.render()
     for slug in LAB_SLUGS:
@@ -196,20 +224,20 @@ def test_portada_no_unsubstituted_placeholders():
         assert p not in html, f"portada: unsubstituted placeholder {p!r}"
 
 
-def test_portada_grid_has_nine_cards():
+def test_portada_grid_has_one_card_per_route_entry():
     import build_portada
     html = build_portada.render()
     assert html.count('class="card"') == len(nav_map.ROUTE)
 
 
-def test_portada_doors_have_no_nested_anchors():
-    """Regression: a door originally contained a nested <a href="paper.pdf">
+def test_portada_cards_have_no_nested_anchors():
+    """Regression: a card/door originally contained a nested <a href="paper.pdf">
     inside the outer <a class="door">, which is invalid HTML — browsers
     auto-close the outer anchor early, breaking the flex layout (caught by
     /plan-eng-review's manual QA pass, 2026-07-12, screenshot showed a
-    stray floating box). Every door's markup between its opening <a
-    class="door" and closing </a> must contain no other <a>."""
+    stray floating box). Every card's markup between its opening <a
+    class="card" and closing </a> must contain no other <a>."""
     import build_portada
     html = build_portada.render()
-    for m in re.finditer(r'<a class="door"[^>]*>(.*?)</a>', html, re.DOTALL):
-        assert "<a " not in m.group(1), "door contains a nested <a> tag"
+    for m in re.finditer(r'<a class="card"[^>]*>(.*?)</a>', html, re.DOTALL):
+        assert "<a " not in m.group(1), "card contains a nested <a> tag"

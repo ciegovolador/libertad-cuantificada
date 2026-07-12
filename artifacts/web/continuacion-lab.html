@@ -97,7 +97,7 @@
 </style>
 </head>
 <body data-nav-slug="continuacion-lab">
-<nav id="site-nav"><a class="home" href="portada.html" title="Portada">⌂ Libertad</a><a class="arrow" href="meta-lab.html" title="Anterior">←</a><span class="dots" data-progress="3/6"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="current" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a></span><a class="arrow" href="reglas-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="meta-lab.html" title="Anterior">←</a><span class="dots" data-progress="4/7"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="current" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a></span><a class="arrow" href="reglas-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
 <div class="wrap">
   <h1>Laboratorio de continuación</h1>
   <p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
@@ -113,6 +113,9 @@
   </div>
 
   <div class="panel active" id="panel-autovector">
+    <p class="note">Estos cuatro números son "el mundo": cómo empuja lo tuyo hacia lo tuyo y
+    hacia lo del otro, en cada paso. No hace falta entenderlos uno por uno — probá los presets
+    de abajo y mirá qué le pasa a la nube de puntos.</p>
     <div class="controls">
       <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1"></label>
       <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1"></label>
@@ -164,7 +167,11 @@
     sobre-corregir (γ&lt;−1) escapa igual de letal que γ&gt;1.</p>
   </div>
 
-  <p class="note"><a href="meta-lab.html">← Laboratorio de persecución</a> · <a href="reglas-lab.html">Siguiente en la ruta → Laboratorio del juego lento</a> · <a href="index.html#4-la-libertad-de-continuación">volver a su sección del paper</a> · <a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a></p>
+  <p class="sub">Esto es lo que sentís cuando tratás de "seguir siendo vos" mientras el mundo
+  te empuja: si el empujón es chico, volvés a tu centro solo; si es grande, te alejás cada vez
+  más de quien eras. El número que separa esos dos casos es lo que este laboratorio te deja ver.</p>
+
+  <p class="note"><a href="meta-lab.html">← Laboratorio de persecución</a> · <a href="reglas-lab.html">Siguiente en la ruta → Laboratorio del juego lento</a> · <a href="paper.html#4-la-libertad-de-continuación">volver a su sección del paper</a> · <a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a></p>
 </div>
 <script>
 (function () {
@@ -349,6 +356,7 @@
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
       seen[document.body.dataset.navSlug] = true;
       localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      localStorage.setItem('libertad-ruta', document.body.dataset.navSlug);
       document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
         if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
           a.classList.add('visited');

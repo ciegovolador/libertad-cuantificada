@@ -15,7 +15,7 @@ Pipeline (regenerable, convención del repo, hermano de build_pdf.py):
          único HTML autocontenido (KaTeX y figuras embebidos como en el PDF)
 
 Usage:
-    python analysis/build_web.py            # escribe artifacts/web/index.html
+    python analysis/build_web.py            # escribe artifacts/web/paper.html
 """
 import re
 import sys
@@ -30,7 +30,7 @@ from build_pdf import (  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "artifacts" / "web"
-OUT_HTML = OUT_DIR / "index.html"
+OUT_HTML = OUT_DIR / "paper.html"
 
 LABEL_PREFIX = {
     "Definición": "def", "Observación": "obs", "Proposición": "prop",

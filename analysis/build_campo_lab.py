@@ -78,21 +78,27 @@ HTML = r"""<!doctype html>
 <div class="wrap">
   <h1>Laboratorio del campo</h1>
   <p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
-  fiesta llena de gente? Eso es exactamente lo que hace este laboratorio — con matemática
-  de por medio.</p>
+  fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
+  <span style="color:var(--persona)">●</span> sos vos; las bolitas
+  <span style="color:var(--region)">●</span> son las cosas que compiten por tu atención.</p>
+  <p class="note" style="max-width:70ch">Empezá acá: arrastrá la bolita
+  <span style="color:var(--persona)">●</span> (vos) más cerca de una de las
+  <span style="color:var(--region)">●</span> (una cosa que te llama la atención) y mirá cómo
+  cambian los pesos de la derecha — después probá "Dar un paso".</p>
   <p class="sub">§2.1–2.2, Definiciones 1–2, Observación 1: la conducta <var>b = (V·N)/C</var>
   es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
   <span style="color:var(--persona)">●</span> y las regiones <span style="color:var(--region)">●</span>
-  — la valencia α_i = ⟨p, e_i⟩ (con W_q=W_k=I) decide los pesos w_i por softmax, y la conducta
-  b (flecha dorada) es su promedio pesado de los valores V_i.</p>
+  — la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide
+  los pesos w<sub>i</sub> por softmax, y la conducta b (flecha dorada) es su promedio pesado
+  de los valores V<sub>i</sub>.</p>
 
   <div class="layout">
     <div class="card">
       <div class="controls">
         <label>Temperatura T <input type="range" id="t-slider" min="0.05" max="4" step="0.05" value="1"></label>
         <span id="t-val" class="note" style="margin:0"></span>
-        <label>η (paso) <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
-        <button class="act" id="step-btn">Paso p_(t+1)=p_t+ηb</button>
+        <label>η — tamaño del paso <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
+        <button class="act" id="step-btn">Dar un paso</button>
         <button class="act secondary" id="reset-btn">Reiniciar</button>
       </div>
       <canvas id="campo" width="560" height="480"></canvas>
@@ -101,17 +107,21 @@ HTML = r"""<!doctype html>
       entre varias.</p>
     </div>
     <div class="side card">
-      <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w_i (softmax)</h3>
+      <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w<sub>i</sub> (softmax)</h3>
       <div class="weights" id="weights"></div>
       <div class="readout">
-        <div title="La suma que reparte la atención entre todas las regiones — más alto, más 'competencia' por la persona.">Z <b id="ro-z">—</b></div>
-        <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">H(w) (entropía) <b id="ro-h">—</b></div>
-        <div title="El largo de la flecha dorada — cuánto se va a mover la persona en el próximo paso.">‖b‖ <b id="ro-b">—</b></div>
+        <div title="La suma que reparte la atención entre todas las regiones — más alto, más 'competencia' por la persona.">Competencia (Z) <b id="ro-z">—</b></div>
+        <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">Atención repartida (H) <b id="ro-h">—</b></div>
+        <div title="El largo de la flecha dorada — cuánto se va a mover la persona en el próximo paso.">Empuje (‖b‖) <b id="ro-b">—</b></div>
       </div>
       <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
       colapsada en una región, log R = uniforme.</p>
     </div>
   </div>
+
+  <p class="sub">Esto es lo que sentís cuando algo te llama la atención sin que lo decidas:
+  varias cosas compiten por vos, una "gana" más que las otras, y eso empuja lo que hacés
+  después — antes de que puedas ponerlo en palabras.</p>
 
   <!--FOOTER-->
 </div>
@@ -274,8 +284,8 @@ def render() -> str:
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
-        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
     return (

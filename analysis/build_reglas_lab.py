@@ -86,56 +86,64 @@ HTML = r"""<!doctype html>
 <!--NAV-->
 <div class="wrap">
   <h1>Laboratorio del juego lento</h1>
-  <p class="eli5">Dos personas van cambiando, de a poco, las reglas del juego que juegan
-  entre ellas. A veces se acomodan solas; otras veces entran en una espiral que nunca se
-  calma. Este laboratorio es el resultado central del paper — jugable.</p>
+  <p class="eli5">Hasta acá, en los laboratorios anteriores, los jugadores cambiaban su
+  jugada. Acá cambian, despacio, las <b>reglas</b> con las que juegan. A veces se acomodan
+  solas; otras veces entran en una espiral que nunca se calma. Este laboratorio es el
+  resultado central del paper — jugable.</p>
   <p class="sub">Caso lineal-cuadrático de §4.5 (Teorema 1, Proposiciones 7–8, Definición 9,
   Corolario 5) — el resultado central del paper, en forma cerrada. El dial es
   <var>c₀ − a₀</var>: convergente si &lt;2, <b>ciclo exacto</b> si =2, escape si &gt;2 — el
-  umbral exacto donde la parte antisimétrica <var>A</var> (Proposición 7) hace que el juego
+  umbral exacto donde la parte antisimétrica <var>A</var> (Proposición 8) hace que el juego
   de gradientes deje de converger pese a que la capa rápida sigue siendo Zenón de formas en
   todo el rango admisible.</p>
 
   <div class="grid">
     <div class="card">
       <div class="controls">
-        <label>a₀ <input type="range" id="a0-slider" min="-0.9" max="0.9" step="0.01" value="0.2"></label>
-        <span id="a0-val" class="note" style="margin:0"></span>
-        <label>c₀ <input type="range" id="c0-slider" min="-0.9" max="2.9" step="0.01" value="1.5"></label>
-        <span id="c0-val" class="note" style="margin:0"></span>
-        <button class="act" id="run-btn">Correr</button>
-        <button class="act secondary" id="reset-btn">Reiniciar</button>
-      </div>
-      <div class="controls">
-        <span class="note" style="margin:0">Presets (c₀−a₀):</span>
+        <span class="note" style="margin:0">Empezá por acá — presets (c₀−a₀):</span>
         <button class="act secondary" data-a0="0.2" data-c0="1.0">convergente (Δ=0.8)</button>
         <button class="act secondary" data-a0="0.2" data-c0="2.2">ciclo exacto (Δ=2)</button>
         <button class="act secondary" data-a0="0.2" data-c0="2.6">escape (Δ=2.4)</button>
+      </div>
+      <div class="controls">
+        <label>a₀ — cuánto copia la persona <input type="range" id="a0-slider" min="-0.9" max="0.9" step="0.01" value="0.2"></label>
+        <span id="a0-val" class="note" style="margin:0"></span>
+        <label>c₀ — cuánto reacciona el entorno <input type="range" id="c0-slider" min="-0.9" max="2.9" step="0.01" value="1.5"></label>
+        <span id="c0-val" class="note" style="margin:0"></span>
+        <button class="act" id="run-btn">Correr</button>
+        <button class="act secondary" id="reset-btn">Reiniciar</button>
       </div>
       <p class="note">Click en el plano de fases para fijar θ(0).</p>
       <div class="canvases">
         <canvas id="phase" width="560" height="420"></canvas>
         <canvas id="fast" width="280" height="420"></canvas>
       </div>
-      <div class="readout">
-        <div title="Sensibilidad de la capa rápida — un número técnico auxiliar, ninguna regla depende de mirarlo.">D = 1−a₀c₀ <b id="ro-D">—</b></div>
-        <div title="El dial de todo el laboratorio: cuánto más reactivo es c₀ que a₀. Cruza 2 y el juego deja de converger.">c₀−a₀ (umbral 2) <b id="ro-delta">—</b></div>
-        <div title="Traza de J: suma de cuánto 'se estira' cada regla por separado. Negativa = tiende a calmarse.">tr J <b id="ro-tr">—</b></div>
-        <div title="Determinante de J: siempre positivo acá, así que solo la traza decide si converge.">det J <b id="ro-det">—</b></div>
-        <div title="Cuánta 'rotación' hay entre las dos reglas — más grande, más fuerte la Reina Roja.">‖A‖₂ <b id="ro-A">—</b></div>
-        <div title="Si el juego cicla, esta es la velocidad del ciclo — cuántas vueltas por unidad de tiempo.">ω (si ciclo) <b id="ro-omega">—</b></div>
-      </div>
       <div id="verdict-out"></div>
+      <details>
+        <summary class="note" style="cursor:pointer">Números para el que quiere verificar</summary>
+        <div class="readout">
+          <div title="Sensibilidad de la capa rápida — un número técnico auxiliar, ninguna regla depende de mirarlo.">D = 1−a₀c₀ <b id="ro-D">—</b></div>
+          <div title="El dial de todo el laboratorio: cuánto más reactivo es c₀ que a₀. Cruza 2 y el juego deja de converger.">c₀−a₀ (umbral 2) <b id="ro-delta">—</b></div>
+          <div title="Traza de J: suma de cuánto 'se estira' cada regla por separado. Negativa = tiende a calmarse.">tr J <b id="ro-tr">—</b></div>
+          <div title="Determinante de J: siempre positivo acá, así que solo la traza decide si converge.">det J <b id="ro-det">—</b></div>
+          <div title="Cuánta 'rotación' hay entre las dos reglas — más grande, más fuerte la Reina Roja.">‖A‖₂ <b id="ro-A">—</b></div>
+          <div title="Si el juego cicla, esta es la velocidad del ciclo — cuántas vueltas por unidad de tiempo.">ω (si ciclo) <b id="ro-omega">—</b></div>
+        </div>
+      </details>
     </div>
 
     <div class="card">
       <div class="controls">
-        <button class="act" id="sondear-btn">Sondear reglas (Lema 2)</button>
-        <span class="note" style="margin:0">perturba θ eje por eje, reequilibra la capa rápida, reestima J</span>
+        <button class="act" id="sondear-btn">Probar reglas distintas</button>
+        <span class="note" style="margin:0">perturba θ eje por eje, reequilibra la capa rápida, reestima J (Lema 2)</span>
       </div>
       <div id="sondeo-out"></div>
     </div>
   </div>
+  <p class="sub">Esto es lo que sentís cuando dos personas (o dos países, o dos versiones de
+  vos) van ajustando sus propias reglas en respuesta a las del otro: a veces el ajuste se
+  calma solo, a veces queda dando vueltas para siempre, y a veces se dispara — y hay un
+  número exacto, no una sensación, que separa los tres casos.</p>
 
   <!--FOOTER-->
 </div>
@@ -167,7 +175,7 @@ HTML = r"""<!doctype html>
     var J = [[(1 - c0v) / D, (a0v - 1) / D], [(1 + c0v) / D, (1 + a0v) / D]];
     var trJ = (2 + a0v - c0v) / D;
     var detJ = 2 / D;
-    var normA = Math.abs(2 / D); // ||A||_2 = 2/D, per Proposición 7
+    var normA = Math.abs((2 + c0v - a0v) / (2 * D)); // ||A||_2, Proposición 8(v); = 2/D only at c0-a0=2
     var delta = c0v - a0v;
     var omega = null;
     if (Math.abs(delta - 2) < 1e-6) {
@@ -341,8 +349,8 @@ def render() -> str:
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
-        + f'<a href="index.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="index.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
     return (

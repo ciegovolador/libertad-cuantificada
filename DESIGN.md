@@ -19,7 +19,7 @@ vs. its marketing site — different tone, same underlying quality bar, so that 
 on either one first makes you want to see the other:
 
 - **El paper (rigor / "legal"):** `manuscript/paper.md` → `artifacts/paper.pdf` /
-  `artifacts/web/index.html`. **Left untouched by this design system** — its existing
+  `artifacts/web/paper.html`. **Left untouched by this design system** — its existing
   KaTeX/serif-math typesetting already reads like a well-typeset math book, which is
   exactly the point. Do not restyle it to match the labs.
 - **Labs + book (the "fun" side / marketing):** `artifacts/web/*-lab.html` and the
@@ -111,7 +111,7 @@ own color, consistently, across every lab that needs it.
   simulation loops and CSS transitions are not in scope for this design system.
 
 ## What This Document Does NOT Cover
-- `manuscript/paper.md` / `artifacts/paper.pdf` / `artifacts/web/index.html`'s own
+- `manuscript/paper.md` / `artifacts/paper.pdf` / `artifacts/web/paper.html`'s own
   typesetting — deliberately left as-is (see "Two Registers" above).
 - Coq-in-browser pages (`artifacts/web/coq/`) — utility/tool UI, not a marketing
   surface; out of scope.
@@ -125,3 +125,5 @@ own color, consistently, across every lab that needs it.
 | 2026-07-11 | Chaco/wichí-qom sourced palette (crudo/rust/ochre/wichí-blue) instead of inventing colors or converging to 3blue1brown-style blue | Grounds the labs' already-shipped accidental palette in something real; differentiates from category convention (math-explainer sites default to blue) |
 | 2026-07-11 | Fraunces (display) + DM Sans (body) replacing `-apple-system` stack | Existing font stack is a slop signal; Fraunces/DM Sans pairs warmth with real typographic craft |
 | 2026-07-11 | 3-accent system (rust/ochre/wichí-blue) mapped to regime indicators | Labs already color-code qualitative regimes (Corolario 1, Definición 9) but only had 1 accent available |
+| 2026-07-12 | Portada moved to `artifacts/web/index.html` (paper moved to `paper.html`); portada is governed by this design system as part of the "fun" register | User: "make it the home page" — the entry point, not the paper, should be what `/` serves |
+| 2026-07-12 | Portada hero de-centered, three-door emoji-icon grid replaced with an asymmetric single-CTA + secondary-links layout | User: "look like slop" — centered hero + 3 equal icon-cards is the AI-slop feature-grid pattern (blacklist #2, #4, #7) |

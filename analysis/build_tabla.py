@@ -20,6 +20,8 @@ Usage:
 import re
 from pathlib import Path
 
+import lab_theme
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "tabla-periodica-extensiva.md"
 OUT = ROOT / "artifacts" / "tabla-periodica.html"
@@ -97,6 +99,8 @@ def main() -> int:
     introB, rowsB, notesB = parse_block(md, "Bloque B")
 
     html = TEMPLATE.format(
+        font_links=lab_theme.FONT_LINKS,
+        head_js=lab_theme.NAV_HEAD_JS,
         blockA=table_html("Bloque A — reglas discretas (autómatas)",
                            "escape = — en todo el bloque", introA, rowsA, notesA),
         blockB=table_html("Bloque B — reglas continuas (mapas suaves / atención)",
@@ -112,7 +116,9 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{head_js}
 <title>Tabla periódica de sistemas acoplados por reglas</title>
+{font_links}
 <style>
   :root {{
     --bg:#fbfbf9; --ink:#141414; --muted:#6b6a66; --line:#e4e3dc; --surface:#ffffff;
@@ -142,11 +148,11 @@ TEMPLATE = """<!doctype html>
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin:0; background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:'DM Sans',-apple-system,sans-serif;
     line-height:1.5; padding:2rem 1.25rem 4rem; }}
   .wrap {{ max-width: 1100px; margin: 0 auto; }}
-  h1 {{ font-size: 1.6rem; margin: 0 0 .3em; }}
-  h2 {{ font-size: 1.15rem; margin: 2em 0 .2em; }}
+  h1 {{ font-family:'Fraunces',Georgia,serif; font-size: 1.6rem; margin: 0 0 .3em; }}
+  h2 {{ font-family:'Fraunces',Georgia,serif; font-size: 1.15rem; margin: 2em 0 .2em; }}
   .tag {{ font-size: .7rem; font-weight: 400; color: var(--muted); border: 1px solid var(--line);
           border-radius: 999px; padding: .15em .7em; margin-left: .5em; }}
   .sub {{ color: var(--muted); font-size: .92rem; max-width: 70ch; }}
@@ -203,8 +209,6 @@ TEMPLATE = """<!doctype html>
 <script>
 (function() {{
   var root = document.documentElement;
-  var saved = localStorage.getItem('libertad-theme');
-  if (saved) root.setAttribute('data-theme', saved);
   document.getElementById('theme-toggle').addEventListener('click', function() {{
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));

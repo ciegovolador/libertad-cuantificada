@@ -110,7 +110,7 @@ def NAV_HTML(current_slug: str) -> str:
     )
     return (
         '<nav id="site-nav">'
-        '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+        '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
         f'{prev_html}'
         f'<span class="dots" data-progress="{idx + 1}/{len(stops)}">{"".join(dots)}</span>'
         f'{next_html}'
@@ -127,6 +127,7 @@ NAV_JS_TAIL = r"""
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
       seen[document.body.dataset.navSlug] = true;
       localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      localStorage.setItem('libertad-ruta', document.body.dataset.navSlug);
       document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
         if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
           a.classList.add('visited');
