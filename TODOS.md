@@ -50,21 +50,19 @@ progress was made — see below — but this thread is NOT finished. Pick up her
    J.9's Levenshtein proposal, with a disclaimer matching the metaphysics fix above
    ("el tablero no 'sabe' que existe ni la busca").
 
-**UNCOMMITTED at cutoff** (`git status`): `manuscript/paper.md`,
-`analysis/build_ac_lab.py`, `artifacts/web/ac-lab.html`, `.gitignore` (unrelated
-graphify tweak, already flagged to leave separate — see below). **First action next
-session: review these changes, then commit them** (tests pass: `python3 -m pytest
-tests/ -q` → 28 passed, verified at cutoff).
+**Update (same day, later):** all of the above is now committed (`de9d0d0`, `9b28302`,
+`00c8126`, `7f5fd66`). `sc-lab.html` Scene 4 also got the forma-objetivo + Hamming
+readout (`7f5fd66`) — the "already developed labs, plural" request is now satisfied
+for both ac-lab (2D/Conway) and sc-lab (1D). **User clarified the still-open thread is
+specifically the PAPER's conceptual/theoretical writing, not more lab code** — the labs
+are considered done for now. Next session should stay in `manuscript/paper.md` itself.
 
-**Not yet done / open threads for next session:**
-- User said the glider-gun/target-shape idea is "key" and wanted it "in already
-  developed labs" (plural) — only `ac-lab.html` got it. Consider whether `sc-lab.html`
-  Scene 4 (which already has a shape/boundary selector) should get the same
-  $\tilde C$ + Hamming/Levenshtein readout treatment, per J.9's own framing.
-- User also mentioned "rules, to change his shape" — not fully explored. Possible
-  reading: Life-like ruleset variants (e.g. HighLife B36/S23 vs standard B3/S23)
-  showing the *same* starting shape evolving differently under different rules —
-  not implemented, needs the user to confirm this is what they meant.
+**Not yet done / open threads for next session (paper-focused):**
+- User also mentioned "rules, to change his shape" during the original brainstorm —
+  not yet explored as a *theoretical* idea in the paper (only got a lab-side gloss).
+  Possible reading: does the paper's existing "juego lento de reglas" (§4.5, where the
+  rule itself evolves) already cover this, or is there a distinct claim being reached
+  for? Ask the user directly before drafting anything else.
 - J.8/J.9 are still "propuesta, no desarrollada" by design (matches J.1–J.7's own
   epistemic status) — but the user hasn't done a final read-through of the drafted
   paper prose itself (only reviewed the *concepts* via chat, not the actual written
