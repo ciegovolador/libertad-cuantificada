@@ -57,12 +57,18 @@ for both ac-lab (2D/Conway) and sc-lab (1D). **User clarified the still-open thr
 specifically the PAPER's conceptual/theoretical writing, not more lab code** — the labs
 are considered done for now. Next session should stay in `manuscript/paper.md` itself.
 
+**Update (same day, later still):** "rules that change shape" resolved and landed —
+§4.5 now opens with a bridge paragraph connecting el juego lento de reglas to Lewin's
+locomoción/espacio vital from §2.1 (commit `348251e`): the rule-space walk is a
+second-order recorrido through possible shapes of the espacio vital, Definición 6's six
+destinos apply one level up, ties to J.9's $\tilde C$ (measurement candidate, never a
+goal). No new theorem — just made an existing connection explicit, per user's direction.
+
 **Not yet done / open threads for next session (paper-focused):**
-- User also mentioned "rules, to change his shape" during the original brainstorm —
-  not yet explored as a *theoretical* idea in the paper (only got a lab-side gloss).
-  Possible reading: does the paper's existing "juego lento de reglas" (§4.5, where the
-  rule itself evolves) already cover this, or is there a distinct claim being reached
-  for? Ask the user directly before drafting anything else.
+- J.8/J.9 (and now the §4.5 bridge paragraph) are drafted but the user hasn't done a
+  full read-through of the actual written prose yet (only discussed the concepts live).
+  Good next step: read `manuscript/paper.md`'s Apéndice J.8/J.9 and the new §4.5 opening
+  paragraph together and sanity-check tone/accuracy.
 - J.8/J.9 are still "propuesta, no desarrollada" by design (matches J.1–J.7's own
   epistemic status) — but the user hasn't done a final read-through of the drafted
   paper prose itself (only reviewed the *concepts* via chat, not the actual written
