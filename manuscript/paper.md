@@ -2479,8 +2479,9 @@ productos hace un país) y la **ubicuidad** (cuántos países hacen un producto)
 por iteración de autovector (el "método de reflexiones") en el Índice de Complejidad
 Económica (ECI) — estructuralmente el mismo cómputo de punto-fijo/autovalor dominante que
 decide la libertad-de-continuación en §4 (Apéndice B). Bajo esta lectura, $C$ (el
-"sustrato", la forma que en el AC de Apéndice I es literalmente la forma del tablero) deja
-de ser una etiqueta abstracta y adquiere una operacionalización empírica ya validada en
+"sustrato" de cada jugador; en el AC de Apéndice I, la forma del jugador-entorno en
+particular es la forma del tablero) deja de ser una etiqueta abstracta y adquiere una
+operacionalización empírica ya validada en
 economía: $C \sim$ diversidad×ubicuidad del espacio de capacidades productivas del
 sustrato — el **espacio de productos** (*product space*, Hidalgo, Klinger, Barabási y
 Hausmann, 2007) es, bajo esta identificación, una instancia concreta de la red $E$ ya
@@ -2513,7 +2514,8 @@ la conducta blanda y su sombra dura a $T>0$ — ahí ambos objetos comparados vi
 levantamiento; Levenshtein no aporta nada nuevo a I.1 específicamente. Donde sí aporta es
 en I.4, que deja abierta la alcanzabilidad de un estado-meta **como atractor** — ahí la
 comparación es entre configuraciones que pueden tener soporte de tamaño distinto (p. ej. un
-*glider* de 5 celdas contra un *block* de 4, Apéndice I.3), y Hamming no está ni definida.
+*glider* de 5 celdas contra un *block* de 4, patrones ambos de Gardner, 1970), y Hamming
+no está ni definida.
 La distancia de edición de Levenshtein (1966) — el mínimo número de inserciones, borrados y
 sustituciones de celda para llevar $C_t$ a un candidato de comparación $\tilde C$ (medido,
 no postulado) — generaliza Hamming exactamente en ese caso. Dos advertencias, no una:
@@ -2549,10 +2551,12 @@ entorno — una posible explicación estructural de por qué la libertad "no se 
 incluso para un agente que sí mide $S/\hat C$ correctamente. Falta para ser resultado:
 (i) definir formalmente $d_{Lev}(C_t,\tilde C)$ para patrones de AC ($\tilde C$ un
 candidato de comparación fijado por quien mide, nunca una meta postulada por la teoría) y
-verificar si su límite a $T\to0^+$ coincide con la cota de la Proposición 14 en el caso
-donde ambas están definidas; (ii) formalizar $\hat C$ como una variable separada de $C$ en
-la Definición 1 (un tercer objeto leído por el agente, distinto de $N$ y de las
-condiciones $C_i$) y medir $d_{Lev}(C,\hat C)$ como cota de error de la percepción — esto
+verificar si es compatible con (o queda dominada por) la cota de la Proposición 14 en el
+caso donde ambas están definidas; (ii) la Definición 1 sólo define $C_i := W_k e_i$, una
+familia de vectores, no un objeto único $C$ — antes de formalizar $\hat C$ como una
+variable separada haría falta primero promover $C$ a un objeto formal de la Definición 1
+(algo que el cuerpo del paper deliberadamente nunca hace); hecho eso, medir
+$d_{Lev}(C,\hat C)$ como cota de error de la percepción — esto
 sí es interno a la teoría, a diferencia de $\tilde C$; (iii) verificar si la celda
 desconocido-desconocido del entorno admite alguna cota (aunque sea no constructiva) en el
 marco ya existente, o si es irreducible en el sentido de I.5 (Hechos 3–4).
@@ -2699,8 +2703,8 @@ lento de reglas — Apéndice J.3.
 29. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
 30. Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57. doi:10.1023/A:1006554906681
 31. Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*. transformer-circuits.pub/2026/workspace/index.html
-32. Hidalgo, C. A. y Hausmann, R. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
-33. Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487. doi:10.1126/science.1144581
+32. Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487. doi:10.1126/science.1144581
+33. Hidalgo, C. A. y Hausmann, R. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
 34. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
 35. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
 36. Jaynes, E. T. (1957). Information theory and statistical mechanics. *Physical Review*, 106(4), 620–630. doi:10.1103/PhysRev.106.620
