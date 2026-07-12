@@ -206,9 +206,10 @@
     <p class="sub">Ahora vos elegís S (la regla) y C (la forma del tablero) y ves qué
     destino emerge. Importante (Lema 1): un tablero <em>acotado</em> siempre termina siendo
     periódico — nunca "escapa" en sentido literal. Por eso la lectura de más abajo dice "sin
-    período visible en las filas renderizadas", no "escapó para siempre". (El
-    <a href="ac-lab.html">laboratorio de autómatas celulares</a> tiene una versión 2D de
-    esta misma idea — Apéndice J.9 — con una forma objetivo y una distancia medible.)</p>
+    período visible en las filas renderizadas", no "escapó para siempre". Más abajo podés
+    fijar una fila objetivo y medir la distancia (Apéndice J.9) — y el
+    <a href="ac-lab.html">laboratorio de autómatas celulares</a> tiene la misma idea en 2D,
+    con un cañón de gliders incluido.</p>
     <div class="card">
       <div class="controls">
         <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
@@ -232,8 +233,15 @@
         <button class="preset" data-rule="110">110 · Clase 4</button>
         <button class="preset" data-rule="30">30 · caos-acotado</button>
       </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Forma objetivo — vos elegís una fila para medir
+        contra ella, el tablero no "sabe" que existe ni la busca (Apéndice J.9):</span>
+        <button class="act secondary" id="sandbox-target-set">Fijar fila actual como objetivo</button>
+        <button class="act secondary" id="sandbox-target-clear">Borrar objetivo</button>
+      </div>
       <canvas id="sandbox-canvas" width="800" height="420"></canvas>
       <div id="sandbox-verdict"></div>
+      <p class="note" id="sandbox-target-readout"></p>
     </div>
   </section>
 
@@ -395,6 +403,7 @@
     var verdictOut = document.getElementById('sandbox-verdict');
     var running = false, timer = null;
     var row, y, cellPx, width, history;
+    var targetRow = null;
 
     function ruleTable(n) {
       var bits = [];
@@ -422,6 +431,21 @@
       ctx.fillStyle = cssVar('--dead'); ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRow();
       verdictOut.innerHTML = '';
+      updateTargetReadout();
+    }
+
+    function updateTargetReadout() {
+      var out = document.getElementById('sandbox-target-readout');
+      if (!targetRow) { out.textContent = ''; return; }
+      if (targetRow.length !== row.length) {
+        out.textContent = 'El objetivo fijado es de otro ancho (cambió la forma) — fijá uno nuevo.';
+        return;
+      }
+      var dist = 0;
+      for (var i = 0; i < row.length; i++) if (row[i] !== targetRow[i]) dist++;
+      out.textContent = 'Distancia a la fila objetivo: ' + dist + ' celdas (Hamming — caso ' +
+        'particular de la distancia de Levenshtein cuando ambas filas tienen el mismo ancho; ' +
+        'Apéndice J.9).';
     }
 
     function drawRow() {
@@ -472,9 +496,11 @@
         running = false; runBtn.textContent = 'Correr';
         var vd = classify();
         verdictOut.innerHTML = '<div class="verdict ' + vd.cls + '">' + vd.text + '</div>';
+        updateTargetReadout();
         return;
       }
       drawRow();
+      updateTargetReadout();
     }
 
     function loop() {
@@ -498,6 +524,12 @@
     });
     document.getElementById('sandbox-reset').addEventListener('click', function () {
       running = false; runBtn.textContent = 'Correr'; clearTimeout(timer); reset();
+    });
+    document.getElementById('sandbox-target-set').addEventListener('click', function () {
+      targetRow = row.slice(); updateTargetReadout();
+    });
+    document.getElementById('sandbox-target-clear').addEventListener('click', function () {
+      targetRow = null; updateTargetReadout();
     });
     ruleSlider.addEventListener('input', function () { ruleNum.value = ruleSlider.value; reset(); });
     ruleNum.addEventListener('input', function () {
