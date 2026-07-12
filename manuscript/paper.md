@@ -2470,56 +2470,49 @@ con pasos de discriminador/generador desbalanceados): el período del ciclo lent
 divergir como $(1-\rho^2)^{-1/2}$ cuando el radio espectral $\rho$ de la capa rápida se
 acerca a su borde. No verificado contra ningún sistema real aquí.
 
-**J.8 (Complejidad económica como fundamento empírico de $C$).** §1 ya liga la
-matriz-entorno $E$ a la ciencia de redes (Barabási y Albert, 1999; Borondo, Borondo,
-Rodríguez-Sickert y Hidalgo, 2014, sobre topocracia). La complejidad económica
-(Hidalgo y Hausmann, 2009) da una instancia concreta y medida
-del mismo objeto: la red bipartita país×producto, donde la **diversidad** (cuántos
-productos hace un país) y la **ubicuidad** (cuántos países hacen un producto) se combinan
-por iteración de autovector (el "método de reflexiones") en el Índice de Complejidad
-Económica (ECI). Bajo esta lectura, $C$ (el "sustrato" de cada jugador; en el AC de
-Apéndice I, la forma del jugador-entorno en particular es la forma del tablero) deja de
-ser una etiqueta abstracta y adquiere una operacionalización empírica ya validada en
-economía: $C \sim$ diversidad×ubicuidad del espacio de capacidades productivas del
-sustrato — el **espacio de productos** (*product space*, Hidalgo, Klinger, Barabási y
-Hausmann, 2007) es, bajo esta identificación, una instancia concreta de la red $E$ ya
-presente en §1.
+**J.8 (Complejidad combinatoria: productos complejos exigen combinar productos previos, y
+buscar complejidad es buscar opcionalidad).** No es una identificación con la literatura
+económica — es una lectura en abstracto de la que la economía es sólo una instancia. El
+principio, en cualquiera de sus dominios (reglas, tokens, formas): **un producto complejo
+no se genera desde cero; se genera combinando productos más simples que ya existen como
+building blocks.** En este paper eso ya está presente dos veces, sin nombre común hasta
+ahora: $S = V\cdot N$ (Definición 2) es, literalmente, una combinación de los tokens $V,N$
+del lado de la percepción; las condiciones $C_i := W_k e_i$ (Definición 1) son los tokens
+del lado de la capacidad, y la conducta $b=\sum_i w_i V_i$ es un producto (en ambos
+sentidos de la palabra) sobre esa combinatoria. Wolfram/Conway dan la misma idea del lado
+de las reglas: reglas locales simples, combinadas por su propia recursión, producen
+comportamiento arbitrariamente complejo (Apéndice I.3). La complejidad económica
+(Hidalgo y Hausmann, 2009; espacio de productos, Hidalgo, Klinger, Barabási y Hausmann,
+2007) es la instancia externa donde este principio ya está cuantificado: la riqueza
+productiva de un país no es la cantidad de productos que hace, es cómo sus capacidades
+(tokens) se recombinan para alcanzar productos cada vez menos ubicuos — se cita aquí como
+un dato a favor de que el principio generaliza, no como el objeto que el paper formaliza.
 
-**Corrección, no confirmación.** La tentación es decir que la iteración del ECI "es
-estructuralmente el mismo cómputo" que la Proposición 4 — es falsa en el detalle que
-importa, y vale la pena decir por qué en vez de dejarlo como analogía suelta.
+**La segunda mitad del principio ya está en el cuerpo, con nombre propio.** Apéndice G
+(Nota, "seguir jugando es maximizar opcionalidad") ya identifica que el objetivo de
+sostenerse no es sólo *no morir*, es maximizar el **empoderamiento**
+$\mathfrak{E} := \max_{p(\text{acción})} I(\text{acción}_{1:k}\,;\,\text{estado}_{t+k})$
+(Klyubin, Polani y Nehaniv, 2005), acotado por el tamaño del alfabeto combinatorio de
+estados alcanzables, $\mathfrak{E}\le\ln|\mathcal A|$. Esa cota **es** la complejidad
+combinatoria de la sección anterior, leída como techo: más tokens recombinables (más $V,N$
+distintos del lado de $S$; más $C_i$ distintos del lado de $C$) es, literalmente, más
+techo para $\mathfrak{E}$. "Buscar aumentar complejidad" y "buscar aumentar opcionalidad"
+no son dos ideas — son la misma cantidad ($\mathfrak{E}$, o su techo $\ln|\mathcal A|$)
+mirada desde el lado de la construcción (cómo se combinan los tokens) o desde el lado del
+objetivo (cuántos futuros deja abiertos esa combinación). Ninguna de las dos mitades es
+nueva; lo que faltaba era decir que son la misma.
 
-> **Proposición (J.8', demostrada).** Sea $M\in\{0,1\}^{n_c\times n_p}$ la matriz
-> país×producto (sin filas ni columnas nulas), $D:=\mathrm{diag}(M\mathbf 1)$,
-> $U:=\mathrm{diag}(M^\top\mathbf 1)$, y $\tilde M := D^{-1}MU^{-1}M^\top$. Los iterados
-> pares del método de reflexiones son $k^{(2N)} = \tilde M^N k^{(0)}$; $\tilde M$ es
-> estocástica por filas, luego $\rho(\tilde M)=1$ idénticamente para toda economía y
-> $\tilde M\mathbf 1=\mathbf 1$ es su autovector dominante trivial. El ECI se define como
-> el **segundo** autovector, $\lambda_2(\tilde M)$. En consecuencia, la tricotomía
-> $\rho\lessgtr1$ de la Proposición 4 aplicada a $\tilde M$ es **vacua** — cae siempre en
-> el caso $\rho=1$ (Apéndice B) — y la cantidad realmente informativa del lado económico
-> es la brecha espectral $1-|\lambda_2|$, un objeto tipo Cheeger/mezcla que la
-> Proposición 4 no trata.
->
-> *Demostración.* $\tilde M\mathbf 1 = D^{-1}MU^{-1}M^\top\mathbf 1 = D^{-1}M\mathbf 1 =
-> D^{-1}D\mathbf 1 = \mathbf 1$ por definición de $D$; como $\tilde M\ge0$ y sus filas
-> suman 1, $\rho(\tilde M)\le\|\tilde M\|_\infty=1$, y la igualdad se alcanza en
-> $\mathbf 1$. El resto es sustitución directa de la definición del método de
-> reflexiones (Hidalgo y Hausmann, 2009). $\blacksquare$
-
-Esto no mata la identificación de J.8 — la reubica. El puente honesto no es "$C$ hereda
-el criterio $\rho\lessgtr1$ de la libertad-de-continuación", sino que ambos objetos
-(el juego lento y el espacio de productos) comparten la misma *familia* de algoritmo
-(iteración de punto fijo/potencia) sobre matrices de estructura distinta —una con
-$\rho$ no trivial, otra estocástica con $\rho\equiv1$—, y lo que el espacio de productos
-aportaría de nuevo es una segunda cantidad espectral ($\lambda_2$) que este paper no
-usa en ningún otro lugar. Falta para ser resultado: (i) definir formalmente una clase de
-matrices-entorno $\mathcal E$ de la que $E$ (Definición 1) y $\tilde M$ sean instancias, y
-un mapa $M\mapsto E_M\in\mathcal E$ explícito — sin eso, "instancia concreta de $E$" es
-también metáfora, no identificación; (ii) verificar si el mismo umbral $m=2$ dócil /
-$m\ge3$ salvaje de Theocharis (J.6) reaparece en alguna dinámica del espacio de productos
-— pero esto exige antes un **modelo dinámico** del espacio de productos, que ni este
-paper ni Hidalgo et al. (2007), que es estático, proveen.
+Falta para ser resultado: (i) formalizar la "combinatoria de tokens" como un objeto
+matemático único del que $S=V\cdot N$, $C=\{C_i\}$, y el alfabeto $\mathcal A$ de
+Apéndice G sean casos particulares — hoy son tres lecturas paralelas, no una estructura
+compartida con una definición; (ii) verificar si $\mathfrak{E}$ (o su techo) crece
+monótonamente con alguna medida de "cuántos productos complejos son alcanzables" en el
+caso lineal-cuadrático ya resuelto (Proposición 8) — un candidato concreto y chico donde
+probar la conexión antes de generalizarla; (iii) la observación de percolación de
+`sources/complejidad-combinatoria.md` §4 (un solo token nuevo puede cruzar un umbral y
+reorganizar todo — percolación explosiva, Achlioptas, D'Souza y Spencer, 2009) es un
+candidato para formalizar por qué la combinatoria de tokens no crece suave sino a saltos,
+pero no está desarrollado aquí.
 
 **J.9 (Distancia de edición de Levenshtein como candidata concreta para la
 alcanzabilidad abierta en I.4, y como lente sobre $V\cdot N$).** Advertencia previa, para no
