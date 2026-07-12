@@ -1,5 +1,17 @@
 # TODOs
 
+## Demonstrability pass — CLOSED for now (2026-07-12, commit `6ab4d00`)
+
+Second Fable review rated every J.8/J.9 claim 1–5 on provability. Promoted the two
+that hit 4–5 (J.8's ECI/rho correction, J.9's 1D Levenshtein metric + Prop 14
+corollary) to real Lema/Proposición with proofs. Everything else in J.8/J.9 (product
+space as formal instance of $E$, Theocharis threshold in product-space dynamics, the
+Johari taxonomy, the unknown-unknown blind-spot bound) rated 1/5 — genuinely needs new
+machinery (environment-class axioms, a dynamic product-space model, an agent
+estimation model) this paper doesn't have. Left as explicitly-labeled conjecture/
+taxonomy, not further pushed — pushing those without the missing machinery would be
+manufacturing false rigor, which the review explicitly warned against.
+
 ## Referee report — CLOSED (2026-07-12)
 
 Fable's referee review of J.8/J.9/§4.5 is fully resolved: must-fix items in `b149998`,
