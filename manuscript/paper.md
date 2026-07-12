@@ -2477,19 +2477,49 @@ Rodríguez-Sickert y Hidalgo, 2014, sobre topocracia). La complejidad económica
 del mismo objeto: la red bipartita país×producto, donde la **diversidad** (cuántos
 productos hace un país) y la **ubicuidad** (cuántos países hacen un producto) se combinan
 por iteración de autovector (el "método de reflexiones") en el Índice de Complejidad
-Económica (ECI) — estructuralmente el mismo cómputo de punto-fijo/autovalor dominante que
-decide la libertad-de-continuación en §4 (Apéndice B). Bajo esta lectura, $C$ (el
-"sustrato" de cada jugador; en el AC de Apéndice I, la forma del jugador-entorno en
-particular es la forma del tablero) deja de ser una etiqueta abstracta y adquiere una
-operacionalización empírica ya validada en
+Económica (ECI). Bajo esta lectura, $C$ (el "sustrato" de cada jugador; en el AC de
+Apéndice I, la forma del jugador-entorno en particular es la forma del tablero) deja de
+ser una etiqueta abstracta y adquiere una operacionalización empírica ya validada en
 economía: $C \sim$ diversidad×ubicuidad del espacio de capacidades productivas del
 sustrato — el **espacio de productos** (*product space*, Hidalgo, Klinger, Barabási y
 Hausmann, 2007) es, bajo esta identificación, una instancia concreta de la red $E$ ya
-presente en §1. Falta para ser resultado: mapear la iteración de autovector del ECI sobre
-la maquinaria de radio espectral de la Proposición 4/Apéndice B término a término, y
-verificar si el mismo umbral $m=2$ dócil / $m\ge3$ salvaje de Theocharis (J.6) reaparece
-en la dinámica del espacio de productos cuando se agregan más de dos "jugadores"
-(países/firmas) compitiendo por las mismas capacidades.
+presente en §1.
+
+**Corrección, no confirmación.** La tentación es decir que la iteración del ECI "es
+estructuralmente el mismo cómputo" que la Proposición 4 — es falsa en el detalle que
+importa, y vale la pena decir por qué en vez de dejarlo como analogía suelta.
+
+> **Proposición (J.8', demostrada).** Sea $M\in\{0,1\}^{n_c\times n_p}$ la matriz
+> país×producto (sin filas ni columnas nulas), $D:=\mathrm{diag}(M\mathbf 1)$,
+> $U:=\mathrm{diag}(M^\top\mathbf 1)$, y $\tilde M := D^{-1}MU^{-1}M^\top$. Los iterados
+> pares del método de reflexiones son $k^{(2N)} = \tilde M^N k^{(0)}$; $\tilde M$ es
+> estocástica por filas, luego $\rho(\tilde M)=1$ idénticamente para toda economía y
+> $\tilde M\mathbf 1=\mathbf 1$ es su autovector dominante trivial. El ECI se define como
+> el **segundo** autovector, $\lambda_2(\tilde M)$. En consecuencia, la tricotomía
+> $\rho\lessgtr1$ de la Proposición 4 aplicada a $\tilde M$ es **vacua** — cae siempre en
+> el caso $\rho=1$ (Apéndice B) — y la cantidad realmente informativa del lado económico
+> es la brecha espectral $1-|\lambda_2|$, un objeto tipo Cheeger/mezcla que la
+> Proposición 4 no trata.
+>
+> *Demostración.* $\tilde M\mathbf 1 = D^{-1}MU^{-1}M^\top\mathbf 1 = D^{-1}M\mathbf 1 =
+> D^{-1}D\mathbf 1 = \mathbf 1$ por definición de $D$; como $\tilde M\ge0$ y sus filas
+> suman 1, $\rho(\tilde M)\le\|\tilde M\|_\infty=1$, y la igualdad se alcanza en
+> $\mathbf 1$. El resto es sustitución directa de la definición del método de
+> reflexiones (Hidalgo y Hausmann, 2009). $\blacksquare$
+
+Esto no mata la identificación de J.8 — la reubica. El puente honesto no es "$C$ hereda
+el criterio $\rho\lessgtr1$ de la libertad-de-continuación", sino que ambos objetos
+(el juego lento y el espacio de productos) comparten la misma *familia* de algoritmo
+(iteración de punto fijo/potencia) sobre matrices de estructura distinta —una con
+$\rho$ no trivial, otra estocástica con $\rho\equiv1$—, y lo que el espacio de productos
+aportaría de nuevo es una segunda cantidad espectral ($\lambda_2$) que este paper no
+usa en ningún otro lugar. Falta para ser resultado: (i) definir formalmente una clase de
+matrices-entorno $\mathcal E$ de la que $E$ (Definición 1) y $\tilde M$ sean instancias, y
+un mapa $M\mapsto E_M\in\mathcal E$ explícito — sin eso, "instancia concreta de $E$" es
+también metáfora, no identificación; (ii) verificar si el mismo umbral $m=2$ dócil /
+$m\ge3$ salvaje de Theocharis (J.6) reaparece en alguna dinámica del espacio de productos
+— pero esto exige antes un **modelo dinámico** del espacio de productos, que ni este
+paper ni Hidalgo et al. (2007), que es estático, proveen.
 
 **J.9 (Distancia de edición de Levenshtein como candidata concreta para la
 alcanzabilidad abierta en I.4, y como lente sobre $V\cdot N$).** Advertencia previa, para no
@@ -2518,17 +2548,56 @@ comparación es entre configuraciones que pueden tener soporte de tamaño distin
 no está ni definida.
 La distancia de edición de Levenshtein (1966) — el mínimo número de inserciones, borrados y
 sustituciones de celda para llevar $C_t$ a un candidato de comparación $\tilde C$ (medido,
-no postulado) — generaliza Hamming exactamente en ese caso. Dos advertencias, no una:
-para AC elemental (1D) es directa; para Conway (2D) exige antes fijar una linearización de
-la grilla, y el resultado no es invariante a traslación (un *glider* comparado consigo
-mismo un paso después puede dar $d_{Lev}\neq0$) — sin cocientar por traslación/rotación, la
-noción de "alcanzabilidad de un atractor" que motiva I.4 no queda bien capturada. Falta
-para ser resultado: definir esa clase de equivalencia antes de declarar $d_{Lev}$ operativa.
+no postulado) — generaliza Hamming exactamente en ese caso, y para AC elemental (1D) esto
+ya es demostrable, no sólo propuesto:
+
+> **Lema (J.9', demostrado).** Sea $\mathcal P$ el conjunto de configuraciones 1D de
+> soporte finito sobre el alfabeto $A$, módulo traslación, representando cada clase $[C]$
+> por su palabra de soporte $w(C)\in A^*$ (del primer al último símbolo no-quiescente).
+> Entonces $\bar d([C],[C']) := d_{Lev}(w(C),w(C'))$ está bien definida y es una métrica
+> en $\mathcal P$; y si $|w(C)|=|w(C')|$, $\bar d([C],[C']) \le d_{Ham}(w(C),w(C'))$.
+>
+> *Demostración.* $w(C)$ es invariante por traslación por construcción, luego $\bar d$
+> está bien definida en clases. Los axiomas de métrica se heredan de $d_{Lev}$ en $A^*$
+> (Levenshtein, 1966): $\bar d\ge0$ con igualdad syss $w(C)=w(C')$ syss $[C]=[C']$;
+> simetría y desigualdad triangular son propiedades estándar de la distancia de edición.
+> La cota contra Hamming sigue de tomar el guion de edición que sólo usa sustituciones
+> celda a celda cuando las palabras tienen igual longitud. $\blacksquare$
+>
+> **Corolario (compatibilidad con la Proposición 14).** Para $T<T^\star$ (Prop. 14(iii)),
+> $\psi\circ G_{att}(T)\circ\phi = F_{CA}$ exactamente, luego $d_{Ham}=0$ y por el Lema
+> $\bar d=0$ entre la órbita dura y su sombra blanda redondeada, para todo $t$: la cota de
+> Levenshtein es compatible con (queda dominada por) la cota exponencial de la
+> Proposición 14 en ese régimen. Para $T\ge T^\star$ no hay tal cota: en Clase 3/4 (regla
+> 30/110) un error de una celda puede propagarse sin control Lipschitz, de modo que
+> $F_{CA}$ **no** es Lipschitz respecto de $\bar d$ ni de $d_{Ham}$ — $\bar d$ mide la
+> distancia presente, no acota la divergencia futura.
+
+Para Conway (2D) el Lema no se extiende sin trabajo extra: hace falta fijar una
+linearización de la grilla, y el resultado no es invariante a rotación (sí a traslación,
+vía el mismo cociente) — un *glider* rotado 90° respecto de sí mismo puede dar
+$d_{Lev}\neq0$ pese a ser, cualitativamente, "la misma forma". Sin cocientar también por
+rotación, la noción de "alcanzabilidad de un atractor" que motiva I.4 queda capturada sólo
+parcialmente en 2D. Falta para ser resultado en 2D: extender el cociente del Lema a
+rotaciones/reflexiones del grupo diedral, y verificar si $\bar d$ sigue siendo una métrica
+bajo esa acción de grupo (no es automático: cociente por un grupo no siempre preserva la
+desigualdad triangular sin una elección cuidadosa de representante canónico). Más allá de
+la métrica misma, la pregunta de alcanzabilidad de I.4 es un predicado —
+$\mathrm{Reach}(\varphi,C_0,[\tilde C]) :\Leftrightarrow \exists t_0\,\forall t\ge t_0:
+F_{CA}^t(C_0)\in[\tilde C]$— y $\bar d\to0$ sólo equivale a él de forma trivial en un
+espacio discreto ($\bar d\to0$ syss eventualmente $\bar d=0$); una versión no trivial
+(decidibilidad de $\mathrm{Reach}$ para reglas universales) heredaría la indecidibilidad de
+los Hechos 3–4 vía la universalidad de la regla 110 (Cook, 2004), pero eso es una
+demostración nueva, no una consecuencia del Lema.
+
 Segundo, y más especulativo: la matriz epistémica clásica
 *conocido/desconocido* ×
 *conocido/desconocido* (Luft y Ingham, 1955, la "ventana de Johari"; popularizada como
-"known unknowns" por Rumsfeld, 2002, pero el objeto es de 1955) da una lectura precisa —no
-sólo una analogía— de por qué $S$ y $C$ ya son objetos distintos en el cuerpo del paper.
+"known unknowns" por Rumsfeld, 2002) es, por ahora, una **taxonomía**, no una proposición
+demostrable: la Definición 1 no define un objeto único $C$ (sólo la familia
+$C_i:=W_k e_i$), así que las cuatro celdas no tienen todavía un espacio medible del que
+ser partición. Es útil como lente de por qué $S$ y $C$ ya son objetos distintos en el
+cuerpo del paper — no como resultado.
 **Conocido-conocido** y **conocido-desconocido** son las dos celdas que $S=V\cdot N$
 efectivamente cubre: $V$ es lo que el agente **percibe** disponible, $N$ es lo que
 **percibe** que le falta — ambas viven del lado de la percepción, no del sustrato. La
