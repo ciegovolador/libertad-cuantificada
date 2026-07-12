@@ -2448,6 +2448,89 @@ con pasos de discriminador/generador desbalanceados): el período del ciclo lent
 divergir como $(1-\rho^2)^{-1/2}$ cuando el radio espectral $\rho$ de la capa rápida se
 acerca a su borde. No verificado contra ningún sistema real aquí.
 
+**J.8 (Complejidad económica como fundamento empírico de $C$).** §1 ya liga la
+matriz-entorno $E$ a la ciencia de redes (Barabási y Albert, 1999; Borondo, Borondo,
+Rodríguez-Sickert y Hidalgo, 2014, sobre topocracia). La complejidad económica
+(Hausmann y Hidalgo, 2009; Hidalgo y Hausmann, 2009) da una instancia concreta y medida
+del mismo objeto: la red bipartita país×producto, donde la **diversidad** (cuántos
+productos hace un país) y la **ubicuidad** (cuántos países hacen un producto) se combinan
+por iteración de autovector (el "método de reflexiones") en el Índice de Complejidad
+Económica (ECI) — estructuralmente el mismo cómputo de punto-fijo/autovalor dominante que
+decide la libertad-de-continuación en §4 (Apéndice B). Bajo esta lectura, $C$ (el
+"sustrato", la forma que en el AC de Apéndice I es literalmente la forma del tablero) deja
+de ser una etiqueta abstracta y adquiere una operacionalización empírica ya validada en
+economía: $C \sim$ diversidad×ubicuidad del espacio de capacidades productivas del
+sustrato — el **espacio de productos** (*product space*, Hidalgo, Klinger, Barabási y
+Hausmann, 2007) es, bajo esta identificación, una instancia concreta de la red $E$ ya
+presente en §1. Falta para ser resultado: mapear la iteración de autovector del ECI sobre
+la maquinaria de radio espectral de la Proposición 4/Apéndice B término a término, y
+verificar si el mismo umbral $m=2$ dócil / $m\ge3$ salvaje de Theocharis (J.6) reaparece
+en la dinámica del espacio de productos cuando se agregan más de dos "jugadores"
+(países/firmas) compitiendo por las mismas capacidades.
+
+**J.9 (Distancia de edición de Levenshtein como candidata concreta para la métrica de
+bisimulación abierta, y como lente sobre $V\cdot N$).** Advertencia previa, para no
+introducir de contrabando lo que el cuerpo evita a propósito: nada aquí postula una forma
+"deseada" $C'$ como objeto dado externamente — eso sería metafísica de diseño (un tercero
+que fija la meta), exactamente lo que la Definición 6 evita al clasificar destinos **por
+el comportamiento de la órbita**, no por comparación contra un ideal previo. Lo único dado
+en la Definición 1 es la estructura del campo ($W_q,W_k,W_v,T$); la "meta", si existe, es
+$N=W_q p$ **derivada del propio agente**, y lo que emerge es cuál $C_i$ ya presente en el
+entorno resuena más con esa $N$ ($b=\sum_i w_i V_i$, argmax a $T\to0$) — nunca una forma
+inyectada desde afuera. Un candidato de comparación $\tilde C$ (una forma fija elegida por
+quien corre la simulación, como en el laboratorio de AC) es una herramienta de medición,
+no una afirmación de que el sistema "quiere" llegar ahí; la única pregunta legítima de la
+teoría es si la órbita cae en el destino **atractor-fijo** de la Definición 6 en absoluto,
+no si acierta un $\tilde C$ prescrito de antemano — esa segunda pregunta (alcanzabilidad de
+un $\tilde C$ prescrito) es estrictamente más fuerte y es la que I.4 deja abierta junto con
+la subdeterminación de Kripke.
+
+Dos huecos abiertos del cuerpo comparten una misma forma no explotada. Primero: I.1 deja
+abierta "la métrica de bisimulación plena (sin redondeo, tipo Kantorovich)" entre la
+conducta blanda y su sombra dura a $T>0$; I.4 deja abierta la alcanzabilidad de un
+estado-meta **como atractor**, distinta de sólo ajustar una muestra finita. Ambas piden una
+noción de distancia entre dos configuraciones del sustrato — la forma actual $C_t$ en el
+tiempo $t$ y un candidato de comparación $\tilde C$ (medido, no postulado) — que la
+distancia de Hamming no cubre cuando $C_t$ y $\tilde C$ tienen soporte de tamaño distinto
+(p. ej. un *glider* de 5 celdas contra un *block* de 4, Apéndice I.3). La distancia de
+edición de Levenshtein (1966) — el mínimo número de inserciones, borrados y sustituciones
+de celda para llevar $C_t$ a $\tilde C$ — generaliza Hamming exactamente en ese caso, y es
+computable en cualquier AC finito (Conway o elemental) sin más maquinaria que la ya
+presente en Apéndice I. Segundo, y más especulativo: la matriz epistémica clásica
+*conocido/desconocido* ×
+*conocido/desconocido* (Luft y Ingham, 1955, la "ventana de Johari"; popularizada como
+"known unknowns" por Rumsfeld, 2002, pero el objeto es de 1955) da una lectura precisa —no
+sólo una analogía— de por qué $S$ y $C$ ya son objetos distintos en el cuerpo del paper.
+**Conocido-conocido** y **conocido-desconocido** son las dos celdas que $S=V\cdot N$
+efectivamente cubre: $V$ es lo que el agente **percibe** disponible, $N$ es lo que
+**percibe** que le falta — ambas viven del lado de la percepción, no del sustrato. La
+celda **desconocido-conocido** es $C$ mismo: el sustrato real, el "hardware"/*harness*,
+existe y determina el resultado con independencia de si el agente lo percibe bien — es
+"conocido" en el sentido de que es un hecho fijo del mundo, "desconocido" en que el agente
+sólo tiene acceso a él *a través de* su percepción ($S$ incluye una percepción de $C$, que
+no es $C$). Esto hace explícito algo que el cuerpo del paper nunca fuerza: $S/C$, tal como
+un agente puede efectivamente calcularlo, en realidad usa $\hat C$ (su estimación de $C$),
+no $C$ — la brecha $C-\hat C$ es exactamente la celda desconocido-conocido, y no tiene
+por qué ser chica. La celda **desconocido-desconocido**, por último, no es una propiedad
+del agente sino del **entorno** $E$: es la razón última por la que hace falta atención en
+absoluto (§2.1) y por la que cada jugador se autorregula contra una copia lenta de sí
+mismo, la auto-destilación de $\lambda',\mu'$ (§2.2) — el entorno se reorganiza de formas
+que ni siquiera están en el espacio de hipótesis del agente, y ninguna cantidad de
+percepción correcta de $V$ y $N$ puede blindar contra eso. Bajo esta lectura, $S=V\cdot N$
+es una medida **optimista de la percepción**, no de la realidad: por construcción no
+puede anticipar una Reina Roja que se origina en la celda desconocido-desconocido del
+entorno — una posible explicación estructural de por qué la libertad "no se siente" (I.5)
+incluso para un agente que sí mide $S/\hat C$ correctamente. Falta para ser resultado:
+(i) definir formalmente $d_{Lev}(C_t,\tilde C)$ para patrones de AC ($\tilde C$ un
+candidato de comparación fijado por quien mide, nunca una meta postulada por la teoría) y
+verificar si su límite a $T\to0^+$ coincide con la cota de la Proposición 14 en el caso
+donde ambas están definidas; (ii) formalizar $\hat C$ como una variable separada de $C$ en
+la Definición 1 (un tercer objeto leído por el agente, distinto de $N$ y de las
+condiciones $C_i$) y medir $d_{Lev}(C,\hat C)$ como cota de error de la percepción — esto
+sí es interno a la teoría, a diferencia de $\tilde C$; (iii) verificar si la celda
+desconocido-desconocido del entorno admite alguna cota (aunque sea no constructiva) en el
+marco ya existente, o si es irreducible en el sentido de I.5 (Hechos 3–4).
+
 Ninguna entrada de este apéndice se usa en ningún otro lugar del paper.
 
 ## Apéndice K. Glosario de términos externos
@@ -2590,53 +2673,58 @@ lento de reglas — Apéndice J.3.
 29. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
 30. Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57. doi:10.1023/A:1006554906681
 31. Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*. transformer-circuits.pub/2026/workspace/index.html
-32. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
-33. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
-34. Jaynes, E. T. (1957). Information theory and statistical mechanics. *Physical Review*, 106(4), 620–630. doi:10.1103/PhysRev.106.620
-35. Kaldor, N. (1934). A classificatory note on the determinateness of equilibrium. *The Review of Economic Studies*, 1(2), 122–136. doi:10.2307/2967618
-36. Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall. ISBN 978-0-13-067389-3
-37. Klyubin, A. S., Polani, D. y Nehaniv, C. L. (2005). Empowerment: a universal agent-centric measure of control. *2005 IEEE Congress on Evolutionary Computation*, vol. 1, 128–135. doi:10.1109/CEC.2005.1554676
-38. Kripke, S. A. (1982). *Wittgenstein on Rules and Private Language*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-95401-4
-39. Lanford, O. E., III (1982). A computer-assisted proof of the Feigenbaum conjectures. *Bulletin of the AMS (N.S.)*, 6(3), 427–434. doi:10.1090/S0273-0979-1982-15008-X
-40. Langton, C. G. (1990). Computation at the edge of chaos: phase transitions and emergent computation. *Physica D*, 42(1–3), 12–37. doi:10.1016/0167-2789(90)90064-V
-41. Larsen, K. G. y Skou, A. (1991). Bisimulation through probabilistic testing. *Information and Computation*, 94(1), 1–28. doi:10.1016/0890-5401(91)90030-6
-42. Letcher, A., Foerster, J., Balduzzi, D., Rocktäschel, T. y Whiteson, S. (2019). Stable opponent shaping in differentiable games. *International Conference on Learning Representations (ICLR)*. arXiv:1811.08469
-43. Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill. doi:10.1037/10019-000
-44. Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310. doi:10.1037/h0062738
-45. Littlewood, J. E. (1953). *A Mathematician's Miscellany*. Londres: Methuen (rev. *Littlewood's Miscellany*, Cambridge University Press, 1986). ISBN 0-521-33702-X
-46. Mazumdar, E., Ratliff, L. J. y Sastry, S. S. (2020). On gradient-based learning in continuous games. *SIAM Journal on Mathematics of Data Science*, 2(1), 103–131. doi:10.1137/18M1231298
-47. Meng, K., Bau, D., Andonian, A. y Belinkov, Y. (2022). Locating and editing factual associations in GPT. *Advances in Neural Information Processing Systems* 35 (NeurIPS 2022). arXiv:2202.05262
-48. Merrill, W. y Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *Transactions of the ACL*, 11, 531–545. doi:10.1162/tacl_a_00562
-49. Mescheder, L., Nowozin, S. y Geiger, A. (2017). The numerics of GANs. *Advances in Neural Information Processing Systems (NeurIPS)*, 30. arXiv:1705.10461
-50. Mescheder, L., Geiger, A. y Nowozin, S. (2018). Which training methods for GANs do actually converge? *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 3481–3490.
-51. Milner, R. (1989). *Communication and Concurrency*. Hemel Hempstead: Prentice Hall. ISBN 978-0-13-114984-7
-52. Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130. arXiv:adap-org/9303003
-53. Monderer, D. y Shapley, L. S. (1996). Potential games. *Games and Economic Behavior*, 14(1), 124–143. doi:10.1006/game.1996.0044
-54. Odrzywołek, A. (2026). All elementary functions from a single binary operator. *arXiv preprint, aún no revisado por pares*. arXiv:2603.21852
-55. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
-56. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
-57. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
-58. Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560. doi:10.1121/1.1909741
-59. Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307. doi:10.1109/TAC.2016.2583518
-60. Richardson, L. F. (1960). *Arms and Insecurity* (N. Rashevsky y E. Trucco, eds.). Pittsburgh: Boxwood Press.
-61. Ruhe, D., Brandstetter, J. y Forré, P. (2023). Clifford group equivariant neural networks. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.11141
-62. Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80. doi:10.1016/S0304-3975(00)00056-6
-63. Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R). doi:10.1103/PhysRevE.67.015206
-64. Schelling, T. C. (1960). *The Strategy of Conflict*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-84031-7
-65. Sethares, W. A. (2005). *Tuning, Timbre, Spectrum, Scale* (2ª ed.). Londres: Springer. ISBN 978-1-85233-797-1
-66. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423, 623–656. doi:10.1002/j.1538-7305.1948.tb01338.x
-67. Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. LNCS 1194. Berlín: Springer. ISBN 978-3-540-62613-8
-68. Theocharis, R. D. (1960). On the stability of the Cournot solution on the oligopoly problem. *The Review of Economic Studies*, 27(2), 133–134. doi:10.2307/2296135
-69. Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265. doi:10.1112/plms/s2-42.1.230
-70. Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
-71. Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30. arXiv:1706.03762
-72. Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186. doi:10.1214/aoms/1177731118
-73. Wald, A. y Wolfowitz, J. (1948). Optimum character of the sequential probability ratio test. *Annals of Mathematical Statistics*, 19(3), 326–339. doi:10.1214/aoms/1177730197
-74. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
-75. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
-76. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
-77. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
-78. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
+32. Hausmann, R. y Hidalgo, C. A. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
+33. Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487. doi:10.1126/science.1144581
+34. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
+35. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
+36. Jaynes, E. T. (1957). Information theory and statistical mechanics. *Physical Review*, 106(4), 620–630. doi:10.1103/PhysRev.106.620
+37. Kaldor, N. (1934). A classificatory note on the determinateness of equilibrium. *The Review of Economic Studies*, 1(2), 122–136. doi:10.2307/2967618
+38. Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall. ISBN 978-0-13-067389-3
+39. Klyubin, A. S., Polani, D. y Nehaniv, C. L. (2005). Empowerment: a universal agent-centric measure of control. *2005 IEEE Congress on Evolutionary Computation*, vol. 1, 128–135. doi:10.1109/CEC.2005.1554676
+40. Kripke, S. A. (1982). *Wittgenstein on Rules and Private Language*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-95401-4
+41. Lanford, O. E., III (1982). A computer-assisted proof of the Feigenbaum conjectures. *Bulletin of the AMS (N.S.)*, 6(3), 427–434. doi:10.1090/S0273-0979-1982-15008-X
+42. Langton, C. G. (1990). Computation at the edge of chaos: phase transitions and emergent computation. *Physica D*, 42(1–3), 12–37. doi:10.1016/0167-2789(90)90064-V
+43. Larsen, K. G. y Skou, A. (1991). Bisimulation through probabilistic testing. *Information and Computation*, 94(1), 1–28. doi:10.1016/0890-5401(91)90030-6
+44. Letcher, A., Foerster, J., Balduzzi, D., Rocktäschel, T. y Whiteson, S. (2019). Stable opponent shaping in differentiable games. *International Conference on Learning Representations (ICLR)*. arXiv:1811.08469
+45. Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707–710.
+46. Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill. doi:10.1037/10019-000
+47. Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310. doi:10.1037/h0062738
+48. Littlewood, J. E. (1953). *A Mathematician's Miscellany*. Londres: Methuen (rev. *Littlewood's Miscellany*, Cambridge University Press, 1986). ISBN 0-521-33702-X
+49. Luft, J. y Ingham, H. (1955). The Johari window, a graphic model of interpersonal awareness. *Proceedings of the Western Training Laboratory in Group Development*. Los Ángeles: UCLA.
+50. Mazumdar, E., Ratliff, L. J. y Sastry, S. S. (2020). On gradient-based learning in continuous games. *SIAM Journal on Mathematics of Data Science*, 2(1), 103–131. doi:10.1137/18M1231298
+51. Meng, K., Bau, D., Andonian, A. y Belinkov, Y. (2022). Locating and editing factual associations in GPT. *Advances in Neural Information Processing Systems* 35 (NeurIPS 2022). arXiv:2202.05262
+52. Merrill, W. y Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *Transactions of the ACL*, 11, 531–545. doi:10.1162/tacl_a_00562
+53. Mescheder, L., Nowozin, S. y Geiger, A. (2017). The numerics of GANs. *Advances in Neural Information Processing Systems (NeurIPS)*, 30. arXiv:1705.10461
+54. Mescheder, L., Geiger, A. y Nowozin, S. (2018). Which training methods for GANs do actually converge? *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 3481–3490.
+55. Milner, R. (1989). *Communication and Concurrency*. Hemel Hempstead: Prentice Hall. ISBN 978-0-13-114984-7
+56. Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130. arXiv:adap-org/9303003
+57. Monderer, D. y Shapley, L. S. (1996). Potential games. *Games and Economic Behavior*, 14(1), 124–143. doi:10.1006/game.1996.0044
+58. Odrzywołek, A. (2026). All elementary functions from a single binary operator. *arXiv preprint, aún no revisado por pares*. arXiv:2603.21852
+59. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
+60. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
+61. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
+62. Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560. doi:10.1121/1.1909741
+63. Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307. doi:10.1109/TAC.2016.2583518
+64. Richardson, L. F. (1960). *Arms and Insecurity* (N. Rashevsky y E. Trucco, eds.). Pittsburgh: Boxwood Press.
+65. Ruhe, D., Brandstetter, J. y Forré, P. (2023). Clifford group equivariant neural networks. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.11141
+66. Rumsfeld, D. (2002). DoD news briefing (12 de febrero de 2002) — origen de la frase "known unknowns" (el objeto formal es de Luft e Ingham, 1955). Departamento de Defensa de EE. UU., transcripción oficial.
+67. Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80. doi:10.1016/S0304-3975(00)00056-6
+68. Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R). doi:10.1103/PhysRevE.67.015206
+69. Schelling, T. C. (1960). *The Strategy of Conflict*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-84031-7
+70. Sethares, W. A. (2005). *Tuning, Timbre, Spectrum, Scale* (2ª ed.). Londres: Springer. ISBN 978-1-85233-797-1
+71. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423, 623–656. doi:10.1002/j.1538-7305.1948.tb01338.x
+72. Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. LNCS 1194. Berlín: Springer. ISBN 978-3-540-62613-8
+73. Theocharis, R. D. (1960). On the stability of the Cournot solution on the oligopoly problem. *The Review of Economic Studies*, 27(2), 133–134. doi:10.2307/2296135
+74. Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265. doi:10.1112/plms/s2-42.1.230
+75. Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
+76. Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30. arXiv:1706.03762
+77. Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186. doi:10.1214/aoms/1177731118
+78. Wald, A. y Wolfowitz, J. (1948). Optimum character of the sequential probability ratio test. *Annals of Mathematical Statistics*, 19(3), 326–339. doi:10.1214/aoms/1177730197
+79. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
+80. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
+81. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
+82. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
+83. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
 
 *Material suplementario: [PLACEHOLDER — enlace a la versión web con notas de trabajo,
 tablas periódicas completas y bibliografía verificada, a publicar].*

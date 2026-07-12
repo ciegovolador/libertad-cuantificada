@@ -1,59 +1,80 @@
 # TODOs
 
-## Conceptual root gaps in the source material (flagged by user, 2026-07-12, session pause)
+## SESSION HANDOFF — read this first (2026-07-12, ran out of tokens mid-session)
 
-**What:** While reviewing the ELI5 web platform, the user found gaps that trace back
-to `manuscript/paper.md` itself, not just its popularization on the web — i.e. issues
-in the source math/framing, not presentation bugs. Specifics not yet captured; user
-paused the session before detailing them.
+**Where things stand:** the "conceptual root gaps" the user flagged turned out to be
+about `manuscript/paper.md`'s own foundational framing, not the web layer. Substantial
+progress was made — see below — but this thread is NOT finished. Pick up here.
 
-**Why:** Flagged as a blocker-adjacent concern: web-layer ELI5 fixes (this session's
-work) can't fully resolve gaps that originate in the paper's own definitions/framing.
+**What got done this session, in order:**
+1. campo-lab's first-5-seconds orientation gap — **fixed** (rewrote `.eli5`, added
+   "empezá acá" note above canvas, both in `analysis/build_campo_lab.py`, committed
+   in `de9d0d0`).
+2. campo-lab's raw underscore notation (`α_i`, `W_q=W_k=I`) — **fixed**, wrapped in
+   `<sub>` tags, matches site convention (also in `de9d0d0`).
+3. User's core insight: *Levenshtein distance* and *economic complexity* (Hidalgo/
+   Hausmann) should be fundamental to the paper, framed as "V·N is available/missing
+   tokens." Clarified through discussion into a precise mapping — **drafted into
+   `manuscript/paper.md` Apéndice J as J.8 and J.9** (not yet committed — see
+   uncommitted changes below):
+   - **J.8**: economic complexity (ECI, product space — Hausmann & Hidalgo 2009,
+     Hidalgo et al. 2007) as the empirical grounding for $C$ (sustrato), extending
+     the network-science citations already in §1 (Barabási-Albert, Hidalgo via
+     Borondo et al. 2014).
+   - **J.9**: Levenshtein edit distance as the concrete candidate for TWO existing
+     open problems — I.1's "métrica de bisimulación tipo Kantorovich" at $T>0$, and
+     I.4's reachability-of-a-goal-state question. Also reframes $S=V\cdot N$ via the
+     Johari-window 2×2 (known/unknown × known/unknown): $V,N$ = the known-side cells
+     (agent's own *perception*); $C$ = **unknown-known** (the real substrate/hardware,
+     only accessible through $S$'s perception of it — surfaces $\hat C$ vs $C$ as a
+     formalizable gap); the environment $E$ = **unknown-unknown** (true blind-spot
+     risk, tied to §2.2's auto-destilación $\lambda',\mu'$ — explains why Reina Roja
+     can blindside even a correctly-measuring agent).
+   - **Critical correction mid-session** (user caught this, don't re-lose it): the
+     lab can freely posit a "forma objetivo" $C'$ as a pedagogical device, but the
+     THEORY must never posit $C'$ as externally given — that's metaphysics/third-party
+     design, exactly what Definición 6 avoids by classifying destinos from the
+     orbit's own behavior. J.9 now opens with an explicit warning, renames the
+     comparison object $C'\to\tilde C$ throughout (a *measurement tool*, never a
+     postulated goal), and states the real claim: the only theory-legitimate question
+     is whether the orbit reaches Definición 6's **atractor-fijo** destino at all —
+     not whether it hits a prescribed $\tilde C$ (that stronger question is what I.4
+     already leaves open). 5 new references added (Hausmann & Hidalgo 2009, Hidalgo
+     et al. 2007, Levenshtein 1966, Luft & Ingham 1955, Rumsfeld 2002), ref list
+     renumbered 1–83.
+4. `ac-lab.html` (Juego de la Vida tab) — **implemented and committed as
+   uncommitted work** (see below): added the Gosper Glider Gun preset (36 cells,
+   the canonical "rule that keeps generating shapes forever") and a "forma objetivo"
+   mechanic — pick a target shape, it's drawn as a wichí outline (not alive cells),
+   live Hamming-distance readout, explicitly captioned as the computable case of
+   J.9's Levenshtein proposal, with a disclaimer matching the metaphysics fix above
+   ("el tablero no 'sabe' que existe ni la busca").
 
-**Status:** placeholder — needs a follow-up session where the user walks through the
-specific conceptual gaps found, before any paper.md changes are scoped.
+**UNCOMMITTED at cutoff** (`git status`): `manuscript/paper.md`,
+`analysis/build_ac_lab.py`, `artifacts/web/ac-lab.html`, `.gitignore` (unrelated
+graphify tweak, already flagged to leave separate — see below). **First action next
+session: review these changes, then commit them** (tests pass: `python3 -m pytest
+tests/ -q` → 28 passed, verified at cutoff).
 
-**Depends on / blocked by:** User detailing the specific gaps.
+**Not yet done / open threads for next session:**
+- User said the glider-gun/target-shape idea is "key" and wanted it "in already
+  developed labs" (plural) — only `ac-lab.html` got it. Consider whether `sc-lab.html`
+  Scene 4 (which already has a shape/boundary selector) should get the same
+  $\tilde C$ + Hamming/Levenshtein readout treatment, per J.9's own framing.
+- User also mentioned "rules, to change his shape" — not fully explored. Possible
+  reading: Life-like ruleset variants (e.g. HighLife B36/S23 vs standard B3/S23)
+  showing the *same* starting shape evolving differently under different rules —
+  not implemented, needs the user to confirm this is what they meant.
+- J.8/J.9 are still "propuesta, no desarrollada" by design (matches J.1–J.7's own
+  epistemic status) — but the user hasn't done a final read-through of the drafted
+  paper prose itself (only reviewed the *concepts* via chat, not the actual written
+  paragraphs). Worth a read-aloud/review pass before considering this settled.
+- The original placeholder below (superseded by this entry, kept for history) never
+  got more specific than what's captured above — if the user has MORE conceptual
+  gaps beyond J.8/J.9, those are still uncaptured.
 
-## campo-lab: first-5-seconds orientation gap (flagged by user, 2026-07-12)
-
-**What:** `campo-lab.html`'s opening `.eli5` ("¿Alguna vez giraste la cabeza hacia lo
-que más te llamó la atención en una fiesta llena de gente? Eso es exactamente lo que
-hace este laboratorio") never cashes out what "eso" refers to on screen, and the
-canvas gives a first-time visitor two colors of dots — `--persona`, `--region` — with
-no legend. The very next paragraph (`.sub`) is dense §2.1–2.2 notation (α_i = ⟨p,e_i⟩,
-W_q=W_k=I, softmax) before the reader has been told which dot is "you." User's flag:
-"does[n't] say anything, what is the first, what is it referring to" — a first-time
-visitor has no clear first action and no idea what the metaphor cashes out to.
-
-**Proposed fix:** (1) rewrite the `.eli5` to close the loop explicitly — name the
-dots directly: "la bolita `<rust>` sos vos; las bolitas de colores son las cosas que
-compiten por tu atención." (2) Add a one-line "empezá acá" note right above the
-canvas, before the technical `.sub` paragraph, e.g. "Arrastrá la bolita rust — mirá
-cómo cambian los pesos de cada región." (3) Optionally add tiny on-canvas text labels
-("vos" / region names) rendered next to each dot on first load, matching the
-`--persona`/`--region` CSS vars already defined.
-
-**Why:** Same first-5-seconds/orientation principle already applied to the other 6
-labs (ELI5 callout + clear first action) — campo-lab is the entry point right after
-the home page (`RAIL_STOPS[0]`), so this is the highest-traffic page with the gap.
-
-**Status:** proposed, awaiting user confirmation before implementing.
-
-## campo-lab: raw underscore notation reads as unrendered LaTeX (flagged by user, 2026-07-12)
-
-**What:** `build_campo_lab.py`'s `.sub` paragraph (and the "Pesos w_i" h3) use raw
-underscore subscripts — `α_i`, `e_i`, `V_i`, `w_i`, `W_q=W_k=I` — instead of real
-subscript rendering. Every other lab that shows subscripted math (meta-lab's `v₁,v₂`,
-reglas-lab's `θ₀`, `Ĵ₁₁`) uses proper subscript characters/`<sub>` — campo-lab is the
-one outlier, and it visually reads exactly like unrendered LaTeX source.
-
-**Proposed fix:** wrap subscripts in `<sub>` tags (`e<sub>i</sub>`, `W<sub>q</sub>`) —
-more reliable than unicode subscript glyphs since Unicode has no subscript "q", so
-`<sub>` is needed anyway for `W_q`/`W_k`. Apply consistently to both the `.sub`
-paragraph and the "Pesos w_i" heading.
-
-**Status:** implementing now (unambiguous fix, matches existing site convention).
+**Depends on / blocked by:** nothing technical — just needs the user's continued
+attention next session.
 
 ## Add ELI5 onboarding to mapa-conceptual.html and tabla-periodica.html
 
