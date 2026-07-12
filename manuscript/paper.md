@@ -437,6 +437,23 @@ jugar" se estabiliza en algo o se dispara para siempre. La "etapa 4" del marco �
 reescribe su
 propia regla mientras el otro reescribe la suya— es, de todo lo planteado en las
 secciones anteriores, el primer problema que quedaba abierto.
+
+Es la misma locomoción de Lewin (§2.1), un piso más arriba. Ahí, la locomoción es el
+desplazamiento de $p$ dentro de un espacio vital de forma fija — la conducta $b$ mueve a
+la persona, pero el espacio mismo (sus regiones, sus barreras) no cambia mientras tanto.
+Acá el objeto que se mueve es la regla, y la regla es lo que fija la forma del espacio vital
+(en el autómata celular de Apéndice I, literalmente: "la regla ... es $C$", su forma). Cada
+$\theta_t$ del juego lento induce, entonces, una versión posible distinta del mismo espacio
+vital — no una meta externa hacia la que el juego "quiere" llegar (esa lectura es
+exactamente la que J.9 descarta), sino una parada más en un **recorrido de segundo orden**:
+el juego lento no camina por el espacio vital, camina por el espacio de sus formas
+posibles. Los seis destinos de la Definición 6 (vacío, atractor-fijo, ciclo,
+complejidad-marginal, caos-acotado, escape) se aplican igual a este recorrido de reglas
+que al recorrido de conducta original — es la misma clasificación, leída un nivel más
+arriba —, y cualquier $\theta_t$ visitado a lo largo del camino puede servir de candidato
+de comparación $\tilde C$ (J.9) para medir cuánto cambió la forma, sin que eso implique que
+el juego lo estaba buscando.
+
 Esta sección prueba lo que hoy es demostrable, y sólo eso: la reducción del sistema de dos
 escalas a una EDO lenta (importada: Hecho 5), el criterio exacto de estabilidad local de
 esa EDO (Teorema 1, demostrado), la separación cooperativo/adversarial que convierte la
