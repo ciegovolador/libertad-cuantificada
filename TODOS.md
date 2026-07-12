@@ -1,5 +1,43 @@
 # TODOs
 
+## THREE NEW LABS REQUESTED (2026-07-12, out of tokens — not built, spec only)
+
+User asked for four things in one message; only the smallest (ac-lab rework, done,
+`ad01a90`) fit in the remaining budget. The other three are new `build_*_lab.py` files
+— each is a real multi-hundred-line addition (HTML+CSS+JS, `nav_map.py` route entry,
+`build_portada.py`/`build_all.sh`/`tests/test_nav.py` updates, same pattern as
+`build_sc_lab.py`). Do NOT half-build these — scope each properly next session.
+
+**1. Levenshtein + economic complexity lab, "from a token perspective."** User's own
+words. Likely: a lab where the reader edits a sequence of "tokens" (not a 2D board)
+and sees live Levenshtein distance to a comparison sequence, plus an economic-complexity-
+style diversity×ubiquity score if multiple "capability" sequences are shown side by
+side (product-space intuition, J.8). Needs a clarifying question before building: what
+counts as a "token" here — literal AC cell states, or something more abstract (skills/
+capabilities)? Ground in Apéndice J.8/J.9.
+
+**2. Attention/transformer lab (encoder-decoder).** Paper already has the exact
+formalism needed — Definición 1 (Q/K/V, softmax attention) and Observación 1
+("la conducta es atención") are already worked out in `campo-lab.html`. This new lab
+would go further: show an actual encoder-decoder pair (two attention blocks) rather
+than campo-lab's single self-attention step, visualizing query/key/value flow between
+a "encoder" sequence and a "decoder" sequence. Natural home in the nav route: right
+after campo-lab (which already ends with a pointer to §2.1's attention identity) or
+as a deeper dive linked FROM campo-lab rather than a new rail stop — ask the user
+which.
+
+**3. Shannon information-theory lab, "similar to the cited paper."** Need to find out
+WHICH cited paper the user means — check `manuscript/paper.md`'s references for
+Shannon-adjacent citations (Jaynes 1957 "Information theory and statistical mechanics"
+is already in the reference list, #34/similar) before assuming. §2.1's entropy
+H(w) (already surfaced in campo-lab's readout, "Atención repartida (H)") is the
+existing formal hook — clarify with the user whether this new lab should visualize
+H(w) more deeply (channel capacity, source coding) or something else entirely.
+
+**Before building any of the three:** ask the user (a) what "token" means for #1,
+(b) placement/nav-rail question for #2, (c) which paper #3 refers to. Don't guess and
+build — these are meaty enough that a wrong guess wastes a full session.
+
 ## SESSION HANDOFF — read this first (2026-07-12, ran out of tokens mid-session)
 
 **Where things stand:** the "conceptual root gaps" the user flagged turned out to be
