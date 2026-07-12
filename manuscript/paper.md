@@ -441,18 +441,23 @@ secciones anteriores, el primer problema que quedaba abierto.
 Es la misma locomoción de Lewin (§2.1), un piso más arriba. Ahí, la locomoción es el
 desplazamiento de $p$ dentro de un espacio vital de forma fija — la conducta $b$ mueve a
 la persona, pero el espacio mismo (sus regiones, sus barreras) no cambia mientras tanto.
-Acá el objeto que se mueve es la regla, y la regla es lo que fija la forma del espacio vital
-(en el autómata celular de Apéndice I, literalmente: "la regla ... es $C$", su forma). Cada
-$\theta_t$ del juego lento induce, entonces, una versión posible distinta del mismo espacio
-vital — no una meta externa hacia la que el juego "quiere" llegar (esa lectura es
-exactamente la que J.9 descarta), sino una parada más en un **recorrido de segundo orden**:
-el juego lento no camina por el espacio vital, camina por el espacio de sus formas
-posibles. Los seis destinos de la Definición 6 (vacío, atractor-fijo, ciclo,
-complejidad-marginal, caos-acotado, escape) se aplican igual a este recorrido de reglas
-que al recorrido de conducta original — es la misma clasificación, leída un nivel más
-arriba —, y cualquier $\theta_t$ visitado a lo largo del camino puede servir de candidato
-de comparación $\tilde C$ (J.9) para medir cuánto cambió la forma, sin que eso implique que
-el juego lo estaba buscando.
+Acá el objeto que se mueve es la regla ($S$, en el eslogan de §1: la subjetividad, no la
+forma), pero esa regla **determina** la forma: en el autómata celular de Apéndice I, $C$
+es la forma del tablero, y en la Definición 1 las condiciones $C_i := W_k e_i$ dependen de
+$W_k$ — la misma matriz que el juego lento reescribe. Mover la regla, entonces, mueve
+indirectamente qué configuraciones $C_i$ el otro jugador lee. Cada $\theta_t$ del juego
+lento induce, así, una versión posible distinta del mismo espacio vital — no una meta
+externa hacia la que el juego "quiere" llegar (esa lectura es la que J.9 deja explícitamente
+fuera de alcance, no refutada, sólo no asumida), sino una parada más en un **recorrido de
+segundo orden**: el juego lento no camina por el espacio vital, camina por el espacio de
+las formas que ese espacio vital puede tomar. Los seis destinos de la Definición 6 (vacío,
+atractor-fijo, ciclo, complejidad-marginal, caos-acotado, escape) valen, como
+**definición**, para cualquier órbita — incluida la de $\theta_t$ — pero que este recorrido
+de reglas caiga en tal o cual destino, celda por celda, no es algo que este paper pruebe;
+sólo el caso lineal-cuadrático de la Proposición 8 se resuelve por completo. Cualquier
+$\theta_t$ visitado a lo largo del camino puede servir de candidato de comparación
+$\tilde C$ (J.9, restringido a la lectura tipo I.4) para medir cuánto cambió la forma, sin
+que eso implique que el juego lo estaba buscando.
 
 Esta sección prueba lo que hoy es demostrable, y sólo eso: la reducción del sistema de dos
 escalas a una EDO lenta (importada: Hecho 5), el criterio exacto de estabilidad local de
@@ -2468,7 +2473,7 @@ acerca a su borde. No verificado contra ningún sistema real aquí.
 **J.8 (Complejidad económica como fundamento empírico de $C$).** §1 ya liga la
 matriz-entorno $E$ a la ciencia de redes (Barabási y Albert, 1999; Borondo, Borondo,
 Rodríguez-Sickert y Hidalgo, 2014, sobre topocracia). La complejidad económica
-(Hausmann y Hidalgo, 2009; Hidalgo y Hausmann, 2009) da una instancia concreta y medida
+(Hidalgo y Hausmann, 2009) da una instancia concreta y medida
 del mismo objeto: la red bipartita país×producto, donde la **diversidad** (cuántos
 productos hace un país) y la **ubicuidad** (cuántos países hacen un producto) se combinan
 por iteración de autovector (el "método de reflexiones") en el Índice de Complejidad
@@ -2485,8 +2490,8 @@ verificar si el mismo umbral $m=2$ dócil / $m\ge3$ salvaje de Theocharis (J.6) 
 en la dinámica del espacio de productos cuando se agregan más de dos "jugadores"
 (países/firmas) compitiendo por las mismas capacidades.
 
-**J.9 (Distancia de edición de Levenshtein como candidata concreta para la métrica de
-bisimulación abierta, y como lente sobre $V\cdot N$).** Advertencia previa, para no
+**J.9 (Distancia de edición de Levenshtein como candidata concreta para la
+alcanzabilidad abierta en I.4, y como lente sobre $V\cdot N$).** Advertencia previa, para no
 introducir de contrabando lo que el cuerpo evita a propósito: nada aquí postula una forma
 "deseada" $C'$ como objeto dado externamente — eso sería metafísica de diseño (un tercero
 que fija la meta), exactamente lo que la Definición 6 evita al clasificar destinos **por
@@ -2502,18 +2507,22 @@ no si acierta un $\tilde C$ prescrito de antemano — esa segunda pregunta (alca
 un $\tilde C$ prescrito) es estrictamente más fuerte y es la que I.4 deja abierta junto con
 la subdeterminación de Kripke.
 
-Dos huecos abiertos del cuerpo comparten una misma forma no explotada. Primero: I.1 deja
-abierta "la métrica de bisimulación plena (sin redondeo, tipo Kantorovich)" entre la
-conducta blanda y su sombra dura a $T>0$; I.4 deja abierta la alcanzabilidad de un
-estado-meta **como atractor**, distinta de sólo ajustar una muestra finita. Ambas piden una
-noción de distancia entre dos configuraciones del sustrato — la forma actual $C_t$ en el
-tiempo $t$ y un candidato de comparación $\tilde C$ (medido, no postulado) — que la
-distancia de Hamming no cubre cuando $C_t$ y $\tilde C$ tienen soporte de tamaño distinto
-(p. ej. un *glider* de 5 celdas contra un *block* de 4, Apéndice I.3). La distancia de
-edición de Levenshtein (1966) — el mínimo número de inserciones, borrados y sustituciones
-de celda para llevar $C_t$ a $\tilde C$ — generaliza Hamming exactamente en ese caso, y es
-computable en cualquier AC finito (Conway o elemental) sin más maquinaria que la ya
-presente en Apéndice I. Segundo, y más especulativo: la matriz epistémica clásica
+I.1 deja abierta "la métrica de bisimulación plena (sin redondeo, tipo Kantorovich)" entre
+la conducta blanda y su sombra dura a $T>0$ — ahí ambos objetos comparados viven en el
+**mismo** tablero, y Hamming ya es un buen punto de partida como métrica base bajo ese
+levantamiento; Levenshtein no aporta nada nuevo a I.1 específicamente. Donde sí aporta es
+en I.4, que deja abierta la alcanzabilidad de un estado-meta **como atractor** — ahí la
+comparación es entre configuraciones que pueden tener soporte de tamaño distinto (p. ej. un
+*glider* de 5 celdas contra un *block* de 4, Apéndice I.3), y Hamming no está ni definida.
+La distancia de edición de Levenshtein (1966) — el mínimo número de inserciones, borrados y
+sustituciones de celda para llevar $C_t$ a un candidato de comparación $\tilde C$ (medido,
+no postulado) — generaliza Hamming exactamente en ese caso. Dos advertencias, no una:
+para AC elemental (1D) es directa; para Conway (2D) exige antes fijar una linearización de
+la grilla, y el resultado no es invariante a traslación (un *glider* comparado consigo
+mismo un paso después puede dar $d_{Lev}\neq0$) — sin cocientar por traslación/rotación, la
+noción de "alcanzabilidad de un atractor" que motiva I.4 no queda bien capturada. Falta
+para ser resultado: definir esa clase de equivalencia antes de declarar $d_{Lev}$ operativa.
+Segundo, y más especulativo: la matriz epistémica clásica
 *conocido/desconocido* ×
 *conocido/desconocido* (Luft y Ingham, 1955, la "ventana de Johari"; popularizada como
 "known unknowns" por Rumsfeld, 2002, pero el objeto es de 1955) da una lectura precisa —no
@@ -2690,7 +2699,7 @@ lento de reglas — Apéndice J.3.
 29. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
 30. Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57. doi:10.1023/A:1006554906681
 31. Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*. transformer-circuits.pub/2026/workspace/index.html
-32. Hausmann, R. y Hidalgo, C. A. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
+32. Hidalgo, C. A. y Hausmann, R. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
 33. Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487. doi:10.1126/science.1144581
 34. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
 35. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
