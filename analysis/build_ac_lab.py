@@ -111,8 +111,14 @@ HTML = r"""<!doctype html>
       <button class="preset" data-rule="110">110 · Clase 4, universal</button>
       <button class="preset" data-rule="30">30 · caos-acotado</button>
     </div>
+    <div class="controls">
+      <label><input type="checkbox" id="ac1d-combine"> combinar con Regla B (Apéndice J.8)</label>
+      <label>Regla B <input type="number" id="ac1d-ruleB" min="0" max="255" value="90"></label>
+      <label>cada <input type="number" id="ac1d-alternate" min="1" max="50" value="4"> filas alternar</label>
+    </div>
     <canvas id="ac1d-canvas" width="800" height="480"></canvas>
     <p class="note" id="ac1d-info"></p>
+    <p class="note" id="ac1d-shape-readout"></p>
   </div>
 
   <div class="panel" id="panel-life">
@@ -181,12 +187,31 @@ HTML = r"""<!doctype html>
     var runBtn = document.getElementById('ac1d-run');
     var info = document.getElementById('ac1d-info');
     var running = false, rafId = null;
-    var row, y, cellPx;
+    var row, y, cellPx, startRow, visitedRows, genCount;
+    var combineBox = document.getElementById('ac1d-combine');
+    var ruleBInput = document.getElementById('ac1d-ruleB');
+    var alternateInput = document.getElementById('ac1d-alternate');
 
     function ruleTable(n) {
       var bits = [];
       for (var i = 0; i < 8; i++) bits.push((n >> i) & 1);
       return bits; // bits[pattern 0..7] -> next state
+    }
+
+    function hashRow(r) {
+      var h = 2166136261;
+      for (var i = 0; i < r.length; i++) { h ^= r[i]; h = (h * 16777619) >>> 0; }
+      return h;
+    }
+
+    // Qué regla corre en la fila `gen` — si "combinar" está activo, alterna Regla A y
+    // Regla B cada N filas: dos reglas-tokens simples, combinadas, para mostrar en vivo
+    // la idea de Apéndice J.8 (complejidad combinatoria) sobre autómatas de Wolfram.
+    function ruleForGen(gen) {
+      if (!combineBox.checked) return parseInt(ruleNum.value, 10) || 0;
+      var period = Math.max(1, parseInt(alternateInput.value, 10) || 4);
+      var half = Math.floor(gen / period) % 2 === 0;
+      return half ? (parseInt(ruleNum.value, 10) || 0) : (parseInt(ruleBInput.value, 10) || 0);
     }
 
     function reset() {
@@ -201,10 +226,14 @@ HTML = r"""<!doctype html>
         row[Math.floor(w / 2)] = 1;
       }
       y = 0;
+      startRow = row.slice();
+      visitedRows = {};
+      genCount = 0;
       ctx.fillStyle = cssVar('--dead');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRow();
       info.textContent = 'Regla ' + ruleNum.value + ' — fila 0 de ' + rows + ' (ancho ' + w + ')';
+      updateShapeReadout();
     }
 
     function drawRow() {
@@ -214,8 +243,23 @@ HTML = r"""<!doctype html>
       }
     }
 
+    // Misma lectura que la pestaña de Vida: complejidad = distancia (Hamming/Levenshtein,
+    // Apéndice J.9) desde la fila inicial; optionalidad = cuántas filas distintas se
+    // visitaron (Apéndice J.8/J.9) — más reglas combinadas, más filas distintas posibles.
+    function updateShapeReadout() {
+      var out = document.getElementById('ac1d-shape-readout');
+      if (!out) return;
+      var dist = 0;
+      for (var i = 0; i < row.length; i++) if (row[i] !== startRow[i]) dist++;
+      var options = Object.keys(visitedRows).length;
+      out.textContent = 'complejidad: ' + dist + ' celdas distintas de la fila inicial · ' +
+        'optionalidad: ' + options + ' filas distintas visitadas' +
+        (combineBox.checked ? ' (combinando Regla ' + ruleNum.value + ' + Regla ' + ruleBInput.value + ')' : '') +
+        ' — Apéndice J.8/J.9.';
+    }
+
     function step() {
-      var table = ruleTable(parseInt(ruleNum.value, 10) || 0);
+      var table = ruleTable(ruleForGen(y));
       var w = row.length;
       var next = new Uint8Array(w);
       for (var i = 0; i < w; i++) {
@@ -225,10 +269,14 @@ HTML = r"""<!doctype html>
       }
       row = next;
       y++;
+      genCount++;
+      visitedRows[hashRow(row)] = true;
       var rows = Math.floor(canvas.height / cellPx);
-      if (y >= rows) { running = false; runBtn.textContent = 'Correr'; return; }
+      if (y >= rows) { running = false; runBtn.textContent = 'Correr'; updateShapeReadout(); return; }
       drawRow();
-      info.textContent = 'Regla ' + ruleNum.value + ' — fila ' + y + ' de ' + rows;
+      info.textContent = 'Regla ' + (combineBox.checked ? ruleForGen(y) + ' (alternando)' : ruleNum.value) +
+        ' — fila ' + y + ' de ' + rows;
+      updateShapeReadout();
     }
 
     function loop() {
@@ -253,6 +301,9 @@ HTML = r"""<!doctype html>
     });
     widthInput.addEventListener('change', reset);
     randomBox.addEventListener('change', reset);
+    combineBox.addEventListener('change', reset);
+    ruleBInput.addEventListener('input', reset);
+    alternateInput.addEventListener('input', reset);
     document.querySelectorAll('#panel-ac1d .preset').forEach(function (btn) {
       btn.addEventListener('click', function () {
         ruleNum.value = btn.dataset.rule; ruleSlider.value = btn.dataset.rule; reset();

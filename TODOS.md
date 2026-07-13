@@ -1,5 +1,52 @@
 # TODOs
 
+## NEGATIVE RESULT: "optionalidad" metric does not support J.8's combine-rules claim (2026-07-12)
+
+**What was tested:** J.8 claims combining simpler building-block tokens (here: two
+elementary Wolfram CA rules) should increase combinatorial complexity/optionality. The
+uncommitted ac-lab AC1D "combinar con Regla B" feature added an "optionalidad" readout
+(count of distinct rows visited) meant to visualize this. Ran a standalone probe (not
+via Fable — its session hit a rate limit mid-task) reimplementing the same step function
+and metric outside the repo, comparing rule-alone vs. rule-combined runs across 6 rule
+pairs (90+30, 110+150, 128+90, 30+110, 150+90, 110+30), width 81, 200 generations,
+alternating period k∈{4,8}.
+
+**Result — does NOT support the claim, and one case actively contradicts it:**
+```
+      pair  alone A  alone B  combined(k=4)  combined(k=8)
+  90+30        201      201            201            201
+ 110+150       201      201            201            201
+ 128+90          2      201              2              2
+  30+110       201      201            201            201
+ 150+90        201      201            201            201
+ 110+30        201      201            201            201
+```
+For every chaotic/Class-3-4 rule pair, "distinct rows visited" saturates at
+generations+1 (201) whether alone or combined — the metric doesn't discriminate at all
+in that regime, because almost every row differs from every prior row regardless of
+rule. In the one case where it does discriminate (rule 128, which converges to empty),
+combining with rule 90 did NOT raise optionality — it stayed locked at 2, same as rule
+128 alone. A degenerate rule combined with a complex one just wins; complexity did not
+emerge from the combination.
+
+**Why, and what NOT to do next:** "count of distinct rows visited" is too weak an
+operationalization of J.8's claim — it's closer to a saturating novelty counter than a
+combinatorial-complexity measure. It does NOT mean J.8's underlying claim is false; it
+means this particular empirical test of it was uninformative-to-negative. Do NOT cite
+this experiment as support for J.8 in the paper. Do NOT quietly re-run more rule pairs
+hoping for a better result (that's the exact overclaim-then-walk-back pattern this
+session already had to correct twice via referee passes) — if this gets revisited, it
+needs a genuinely different metric (something closer to Kolmogorov complexity of the
+row-sequence, or an actual computation of the empowerment integral $\mathfrak E$ from
+Apéndice G, not a distinct-states counter) before trying again.
+
+**Status of the uncommitted ac-lab feature:** the "combinar con Regla B" mechanic and
+readouts are still sitting uncommitted in `analysis/build_ac_lab.py` /
+`artifacts/web/ac-lab.html`. Given this negative result, the "optionalidad" framing in
+that readout's caption is now known to be empirically unsupported — needs a decision
+(fix the caption to not claim what the probe just disproved, or revert the feature)
+before committing. Ask the user.
+
 ## Demonstrability pass — CLOSED for now (2026-07-12, commit `6ab4d00`)
 
 Second Fable review rated every J.8/J.9 claim 1–5 on provability. Promoted the two
