@@ -69,29 +69,79 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font-family: var(--font-body); line-height: 1.5; min-height: 100vh; }
-  .shell { display: grid; grid-template-columns: 280px 1fr; gap: 0; height: 100vh; }
-  @media (max-width: 1150px) { .shell { grid-template-columns: 1fr; } }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+  .shell main { flex: 1; min-height: 0; }
   
   /* Nav rail (shared) - already injected via NAV_CSS */
   
   main { padding: 1rem; overflow: auto; background: var(--bg); }
   #banner {
     background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
-    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; border-radius: 0 0 8px 8px;
-    margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
   }
+  #banner.dismissed { display: none; }
   #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
   #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
   #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
-  
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
   /* Coq IDE layout */
-  .coq-shell { display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 160px); min-height: 500px; }
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
   @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
   .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
   .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
-  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; }
-  .coq-state h3 { margin: 0 0 .8rem; font-size: .95rem; font-weight: 600; color: var(--accent); }
-  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-body); color: var(--ink); }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+  #query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
   
   /* jsCoq customizations */
   .jscoq-main { min-height: 100vh; }
@@ -122,6 +172,34 @@
   @media (max-width: 1000px) {
     .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
   }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
 </style>
 </head>
 <body class="jscoq-main" data-nav-slug="coq">
@@ -130,15 +208,32 @@
   <nav id="site-nav"><a class="home" href="../portada.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
   <main>
     <div id="banner">
-      ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
       <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
       bloquea el Worker que usa). Desde la raíz del repo:
       <code>cd artifacts/web && python3 -m http.server</code>, después abrí
       <code>http://localhost:8000/coq/</code>.
-      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a>
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
     </div>
-    <div id="doc-title"><code>coq/theories/Stage4.v</code> — click en cualquier línea y usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
-    <div class="coq-shell">
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <div id="doc-title"><code>coq/theories/Stage4.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Otras demostraciones:</span><a class="theory-chip" href="FieldTheory.html">FieldTheory</a><a class="theory-chip" href="Pursuit.html">Pursuit</a><a class="theory-chip" href="Continuation.html">Continuation</a><a class="theory-chip current" href="Stage4.html">Stage4</a><a class="theory-chip" href="Bisimulation.html">Bisimulation</a><a class="theory-chip" href="Classification.html">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html">ThreeReadingTable</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
       <div class="coq-editor">
         <div id="code-wrapper">
           <div id="document">
@@ -150,7 +245,7 @@
  *   - A from-scratch 2x2 Routh-Hurwitz criterion (root_real_part_pos):
  *     both roots of a monic real quadratic x^2 - tr*x + det (real or a
  *     complex-conjugate pair, represented as an R*R pair with no external
- *     library) have positive real part iff tr > 0 /\ det > 0. This is
+ *     library) have positive real part iff tr &gt; 0 /\ det &gt; 0. This is
  *     the concrete engine behind "J positivo-estable" for every 2x2
  *     instance in the paper (Proposicion 7(iv), Teorema 1, Proposicion 8).
  *   - Proposicion 8 (persecucion-evasion de reglas): the LQ game's J, S, A
@@ -208,7 +303,7 @@ Proof. field. Qed.
 Lemma diff_prod_sq (tr s : R) : (tr - s) * (tr + s) = tr * tr - s * s.
 Proof. ring. Qed.
 
-Lemma sq_nonneg (x : R) : x * x >= 0.
+Lemma sq_nonneg (x : R) : x * x &gt;= 0.
 Proof. nra. Qed.
 
 Lemma quad_expand_complex_neg (tr det s : R) :
@@ -221,7 +316,7 @@ Section RouthHurwitz2x2.
 Variables tr det : R.
 
 (* The two roots of x^2 - tr*x + det, as elements of Cplx, covering both
-   the real (disc >= 0) and complex-conjugate (disc < 0) cases. *)
+   the real (disc &gt;= 0) and complex-conjugate (disc &lt; 0) cases. *)
 Definition disc : R := tr * tr - 4 * det.
 
 Definition root1 : Cplx :=
@@ -249,14 +344,14 @@ Proof.
     assert (Hs : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
     rewrite (quad_expand_plus tr det (sqrt disc)), Hs.
     unfold disc.
-    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    match goal with |- ?n / 4 = 0 =&gt; replace n with 0 by ring end.
     unfold Rdiv. ring.
   - split.
     + assert (Hs : sqrt (- disc) * sqrt (- disc) = - disc)
         by (apply sqrt_sqrt; lra).
       rewrite (quad_expand_complex tr det (sqrt (- disc))), Hs.
       unfold disc.
-    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    match goal with |- ?n / 4 = 0 =&gt; replace n with 0 by ring end.
     unfold Rdiv. ring.
     + field.
 Qed.
@@ -269,26 +364,26 @@ Proof.
     assert (Hs : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
     rewrite (quad_expand_minus tr det (sqrt disc)), Hs.
     unfold disc.
-    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    match goal with |- ?n / 4 = 0 =&gt; replace n with 0 by ring end.
     unfold Rdiv. ring.
   - split.
     + assert (Hs : sqrt (- disc) * sqrt (- disc) = - disc)
         by (apply sqrt_sqrt; lra).
       rewrite (quad_expand_complex_neg tr det (sqrt (- disc))), Hs.
       unfold disc.
-    match goal with |- ?n / 4 = 0 => replace n with 0 by ring end.
+    match goal with |- ?n / 4 = 0 =&gt; replace n with 0 by ring end.
     unfold Rdiv. ring.
     + field.
 Qed.
 
 (* Routh-Hurwitz for 2x2: both roots have positive real part iff
-   tr > 0 /\ det > 0. *)
-Lemma rrp_forward_real (Hd : 0 <= disc) (Htr : tr > 0) (Hdet : det > 0) :
-  Cre root1 > 0 /\ Cre root2 > 0.
+   tr &gt; 0 /\ det &gt; 0. *)
+Lemma rrp_forward_real (Hd : 0 &lt;= disc) (Htr : tr &gt; 0) (Hdet : det &gt; 0) :
+  Cre root1 &gt; 0 /\ Cre root2 &gt; 0.
 Proof.
   assert (Hs2 : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
-  assert (Hsp : sqrt disc >= 0) by (apply Rle_ge, sqrt_pos).
-  assert (Hsd : sqrt disc < tr).
+  assert (Hsp : sqrt disc &gt;= 0) by (apply Rle_ge, sqrt_pos).
+  assert (Hsd : sqrt disc &lt; tr).
   apply Rsqr_incrst_0.
   unfold Rsqr. rewrite Hs2. unfold disc. lra.
   apply sqrt_pos.
@@ -299,16 +394,16 @@ Proof.
   lra.
 Qed.
 
-Lemma rrp_backward_real (Hd : 0 <= disc)
-      (H1 : Cre root1 > 0) (H2 : Cre root2 > 0) : tr > 0 /\ det > 0.
+Lemma rrp_backward_real (Hd : 0 &lt;= disc)
+      (H1 : Cre root1 &gt; 0) (H2 : Cre root2 &gt; 0) : tr &gt; 0 /\ det &gt; 0.
 Proof.
   unfold Cre, root1, root2 in H1, H2.
   destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl in H1, H2.
   2: lra.
   assert (Hs2 : sqrt disc * sqrt disc = disc) by (apply sqrt_sqrt; lra).
-  assert (H1' : tr + sqrt disc > 0) by lra.
-  assert (H2' : tr - sqrt disc > 0) by lra.
-  assert (Hprod : (tr - sqrt disc) * (tr + sqrt disc) > 0).
+  assert (H1' : tr + sqrt disc &gt; 0) by lra.
+  assert (H2' : tr - sqrt disc &gt; 0) by lra.
+  assert (Hprod : (tr - sqrt disc) * (tr + sqrt disc) &gt; 0).
   apply Rmult_gt_0_compat.
   exact H2'.
   exact H1'.
@@ -317,8 +412,8 @@ Proof.
   split; lra.
 Qed.
 
-Lemma rrp_forward_complex (Hd : ~ 0 <= disc) (Htr : tr > 0) (Hdet : det > 0) :
-  Cre root1 > 0 /\ Cre root2 > 0.
+Lemma rrp_forward_complex (Hd : ~ 0 &lt;= disc) (Htr : tr &gt; 0) (Hdet : det &gt; 0) :
+  Cre root1 &gt; 0 /\ Cre root2 &gt; 0.
 Proof.
   unfold Cre, root1, root2.
   destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl.
@@ -326,20 +421,20 @@ Proof.
   split; lra.
 Qed.
 
-Lemma rrp_backward_complex (Hd : ~ 0 <= disc)
-      (H1 : Cre root1 > 0) (H2 : Cre root2 > 0) : tr > 0 /\ det > 0.
+Lemma rrp_backward_complex (Hd : ~ 0 &lt;= disc)
+      (H1 : Cre root1 &gt; 0) (H2 : Cre root2 &gt; 0) : tr &gt; 0 /\ det &gt; 0.
 Proof.
   unfold Cre, root1, root2 in H1, H2.
   destruct (Rle_dec 0 disc) as [Hd' | Hd']; simpl in H1, H2.
   lra.
-  assert (Hdlt : disc < 0) by (apply Rnot_le_lt; exact Hd).
+  assert (Hdlt : disc &lt; 0) by (apply Rnot_le_lt; exact Hd).
   pose proof (sq_nonneg tr) as Hsq.
   unfold disc in Hdlt.
   split; lra.
 Qed.
 
 Theorem root_real_part_pos :
-  (tr > 0 /\ det > 0) <-> (Cre root1 > 0 /\ Cre root2 > 0).
+  (tr &gt; 0 /\ det &gt; 0) &lt;-&gt; (Cre root1 &gt; 0 /\ Cre root2 &gt; 0).
 Proof.
   destruct (Rle_dec 0 disc) as [Hd | Hd].
   - split.
@@ -375,18 +470,18 @@ Axiom Fact5_Borkar_two_time_scale_NOTE : True.
 Section Proposicion8.
 
 Variables a0 c0 : R.
-Hypothesis Hac : Rabs (a0 * c0) < 1.
+Hypothesis Hac : Rabs (a0 * c0) &lt; 1.
 
 Definition Dlq : R := 1 - a0 * c0.
 
-Lemma Dlq_pos : Dlq > 0.
+Lemma Dlq_pos : Dlq &gt; 0.
 Proof.
   unfold Dlq.
   destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hup Hlow].
   lra.
 Qed.
 
-Lemma Dlq_neq0 : Dlq <> 0.
+Lemma Dlq_neq0 : Dlq &lt;&gt; 0.
 Proof. assert (H := Dlq_pos). lra. Qed.
 
 (* J = (1/D) * [[1-c0, a0-1],[1+c0,1+a0]] (Proposicion 8(ii)) *)
@@ -401,7 +496,7 @@ Definition detJ : R := J11 * J22 - J12 * J21.
 Theorem trJ_eq : trJ = (2 + a0 - c0) / Dlq.
 Proof.
   unfold trJ, J11, J22.
-  assert (H : Dlq <> 0) by (apply Dlq_neq0).
+  assert (H : Dlq &lt;&gt; 0) by (apply Dlq_neq0).
   assert (Hval : Dlq = 1 - a0 * c0) by (unfold Dlq; reflexivity).
   rewrite Hval in H |- *.
   field. exact H.
@@ -410,13 +505,13 @@ Qed.
 Theorem detJ_eq : detJ = 2 / Dlq.
 Proof.
   unfold detJ, J11, J22, J12, J21.
-  assert (H : Dlq <> 0) by (apply Dlq_neq0).
+  assert (H : Dlq &lt;&gt; 0) by (apply Dlq_neq0).
   assert (Hval : Dlq = 1 - a0 * c0) by (unfold Dlq; reflexivity).
   rewrite Hval in H |- *.
   field. exact H.
 Qed.
 
-Theorem detJ_pos : detJ > 0.
+Theorem detJ_pos : detJ &gt; 0.
 Proof.
   rewrite detJ_eq. assert (H := Dlq_pos).
   apply Rlt_gt, Rdiv_lt_0_compat; lra.
@@ -424,8 +519,8 @@ Qed.
 
 (* the three regimes of Proposicion 8(iv), via Routh-Hurwitz *)
 
-Theorem regime_convergente (H : c0 - a0 < 2) :
-  Cre (root1 trJ detJ) > 0 /\ Cre (root2 trJ detJ) > 0.
+Theorem regime_convergente (H : c0 - a0 &lt; 2) :
+  Cre (root1 trJ detJ) &gt; 0 /\ Cre (root2 trJ detJ) &gt; 0.
 Proof.
   apply (root_real_part_pos trJ detJ). split.
   - rewrite trJ_eq. apply Rlt_gt, Rdiv_lt_0_compat; [lra | apply Dlq_pos].
@@ -439,11 +534,11 @@ Proof.
   unfold Rdiv. ring.
 Qed.
 
-Theorem regime_escape (H : c0 - a0 > 2) : trJ < 0.
+Theorem regime_escape (H : c0 - a0 &gt; 2) : trJ &lt; 0.
 Proof.
   rewrite trJ_eq.
   assert (Hd := Dlq_pos).
-  assert (Hinv : / Dlq > 0) by (apply Rinv_0_lt_compat; lra).
+  assert (Hinv : / Dlq &gt; 0) by (apply Rinv_0_lt_compat; lra).
   unfold Rdiv. nra.
 Qed.
 
@@ -454,7 +549,7 @@ Proof.
   unfold root1.
   assert (Htr0 : trJ = 0) by (apply regime_ciclo; exact H).
   assert (Hd := detJ_pos).
-  assert (Hdneg : disc trJ detJ < 0) by (unfold disc; rewrite Htr0; nra).
+  assert (Hdneg : disc trJ detJ &lt; 0) by (unfold disc; rewrite Htr0; nra).
   destruct (Rle_dec 0 (disc trJ detJ)) as [Hc | Hc]; [lra |].
   simpl. unfold disc. rewrite Htr0.
   replace (0 * 0 - 4 * detJ) with (- (4 * detJ)) by ring.
@@ -462,7 +557,7 @@ Proof.
   assert (Hkey : sqrt (4 * detJ) = 2 * sqrt detJ).
   { apply sqrt_lem_1.
     - lra.
-    - assert (Hsp : sqrt detJ >= 0) by (apply Rle_ge, sqrt_pos). lra.
+    - assert (Hsp : sqrt detJ &gt;= 0) by (apply Rle_ge, sqrt_pos). lra.
     - assert (Hss : sqrt detJ * sqrt detJ = detJ) by (apply sqrt_sqrt; lra).
       nra. }
   rewrite Hkey.
@@ -491,7 +586,7 @@ Qed.
 
 (* En el umbral donde se anula la traza (regime_ciclo, c0-a0=2), A es no nula:
    "tr(S)=0 ocurre en c0-a0=2, donde A != 0" (Proposicion 8(v) del paper). *)
-Theorem A_nonzero_at_regime_ciclo (H : c0 - a0 = 2) : A21 <> 0.
+Theorem A_nonzero_at_regime_ciclo (H : c0 - a0 = 2) : A21 &lt;&gt; 0.
 Proof.
   unfold A21.
   apply Rmult_integral_contrapositive_currified.
@@ -504,10 +599,10 @@ Qed.
    the frozen Hessians equal 1 by the LQ objectives' construction
    (Fcal_P, Fcal_E are literally 1/2*(...)^2, so d^2/dx^2 = 1 by
    inspection, never mechanized here); this lemma only records the
-   downstream fact used elsewhere (that 1 > 0, i.e. strict convexity)
+   downstream fact used elsewhere (that 1 &gt; 0, i.e. strict convexity)
    under a name that suggests more than it proves. Treat it as a named
    fact, not as verification that the Hessians are 1. *)
-Theorem hessians_are_one : (1 : R) > 0.
+Theorem hessians_are_one : (1 : R) &gt; 0.
 Proof. lra. Qed.
 
 End Proposicion8.
@@ -515,15 +610,24 @@ End Proposicion8.
           </div>
         </div>
       </div>
-      <aside class="coq-state" aria-label="Estado de la prueba">
-        <h3>Estado de la prueba</h3>
-        <div class="goal" id="coq-goal">Cargando kernel Coq…</div>
-      </aside>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
     </div>
   </main>
-  <div id="right-rail"></div>
 </div>
 <script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
 
   (function () {
     try {
@@ -547,77 +651,77 @@ var jscoq_opts = {
     node_modules_path: ['./vendor/'],
     prelude:       true,
     implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
     editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
     init_pkgs:     ['init'],
     all_pkgs:      ['coq']
 };
 
-var cm = null;
 var coq = null;
 
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
 async function init() {
+  setLoading(true);
+  setError(false);
   try {
-    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
-    cm = coq.editors['coq-code'];
-    setupStatePanel();
-  } catch (e) {
-    document.getElementById('coq-goal').textContent = 'Error cargando Coq: ' + e.message;
-    console.error(e);
-  }
-}
-
-function setupStatePanel() {
-  if (!cm) return;
-  
-  function updateGoal() {
-    try {
-      var state = cm.getDoc().getCoqState ? cm.getDoc().getCoqState() : null;
-      var goalEl = document.getElementById('coq-goal');
-      if (state && state.goals && state.goals.length > 0) {
-        var g = state.goals[0];
-        var lines = [];
-        if (g.name) lines.push('<span class="goal-tag">' + g.name + '</span> : ' + g.type);
-        else lines.push('<span class="goal-tag">Goal</span> : ' + g.type);
-        if (g.hypotheses && g.hypotheses.length > 0) {
-          lines.push('<hr style="margin:.5rem 0;border-color:var(--coq-border)">');
-          g.hypotheses.forEach(function(h) {
-            lines.push('<span class="hyp-tag">' + h.name + '</span> : ' + h.type);
-          });
-        }
-        goalEl.innerHTML = lines.join('<br>');
-      } else if (state && state.message) {
-        goalEl.textContent = state.message;
-      } else {
-        goalEl.textContent = 'Sin objetivos — la prueba está completa.';
-      }
-    } catch (e) {
-      console.warn('Goal update error:', e);
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
     }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
   }
-  
-  // Update on cursor activity
-  cm.on('cursorActivity', updateGoal);
-  cm.on('changes', updateGoal);
-  
-  // Initial
-  setTimeout(updateGoal, 500);
 }
 
-init();
-</script>
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
 
-  (function () {
-    try {
-      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
-      seen[document.body.dataset.navSlug] = true;
-      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
-      localStorage.setItem('libertad-ruta', document.body.dataset.navSlug);
-      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
-        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
-          a.classList.add('visited');
-        }
-      });
-    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
-  })();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
 </body>
 </html>
