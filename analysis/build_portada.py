@@ -1,89 +1,116 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/index.html — el punto de entrada único del sitio.
+"""Generate artifacts/web/portada.html — the single entry point hub.
 
-plan-eng-review, 2026-07-11/12, "UX entry point" review, item 3 (T4); moved
-to index.html (2026-07-12, design pass) so it's what "/" actually serves
-instead of the paper. Hero + tres puertas (empezar de cero / leer el paper /
-ya conozco esto) + una grilla de tarjetas, una por parada de nav_map.ROUTE,
-reusando cada .eli5 verbatim (extraído del HTML ya renderizado de cada lab —
-nunca reescrito a mano acá, para que no haya una segunda copia que pueda
-desalinearse).
-
-The paper's web version now lives at paper.html (build_web.py) — "leer el
-paper" links there, not to this file. The "⌂ Libertad" link in the shared
-rail (lab_theme.NAV_HTML) points back at index.html.
-
-Usage:
-    python analysis/build_portada.py
+Single self-contained HTML file (vanilla JS/CSS, no deps), opened directly
+via file:// or served. Uses the same DESIGN.md palette/fonts as the labs,
+and the same localStorage keys for theme + visited tracking.
 """
-import importlib
-import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import lab_theme  # noqa: E402
-import nav_map  # noqa: E402
+import lab_theme
+import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "artifacts" / "web" / "index.html"
+OUT = ROOT / "artifacts" / "web" / "portada.html"
 
-# Only the 7 has_rail=True stops have a build_*_lab module to import and an
-# .eli5 paragraph to extract. tabla-periodica/mapa-conceptual/coq (has_rail=
-# False this pass) get a plain description in the grid instead — see
-# NO_ELI5_BLURB below.
-LAB_MODULES = {
-    "campo-lab": "build_campo_lab",
-    "sc-lab": "build_sc_lab",
-    "meta-lab": "build_meta_lab",
-    "continuacion-lab": "build_continuacion_lab",
-    "reglas-lab": "build_reglas_lab",
-    "ac-lab": "build_ac_lab",
-    "ac-blando-lab": "build_ac_blando_lab",
+# ELI5 text for each slug in nav_map.ROUTE (except portada itself)
+# Sourced from each lab's .eli5 or the paper
+ELI5_MAP = {
+    "campo-lab": "Mover un punto por un campo de fuerzas y ver cómo su intención se vuelve conducta.",
+    "sc-lab": "Dos libertades: ¿puedo cambiar el mundo? ¿puedo seguir siendo yo mientras lo intento?",
+    "meta-lab": "Corrés tras una meta que se mueve: a veces la alcanzás, a veces empatás, a veces correr más te aleja.",
+    "continuacion-lab": "Editá una matriz y mirá si el sistema se calma, oscila o escapa: la identidad bajo transformación.",
+    "reglas-lab": "Cada jugador reescribe su propia regla: el umbral exacto donde la cooperación se vuelve carrera sin fin.",
+    "ac-lab": "256 reglas simples, un tablero: fractales, ciclos, caos — y el Cañón de Gliders que nunca para.",
+    "ac-blando-lab": "El mismo autómata, pero a temperatura: las reglas se deshielan y el caos ordenado se vuelve borroso.",
+    "tabla-periodica": "Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró.",
+    "mapa-conceptual": "52 ideas conectadas por 69 flechas: arrastrá, filtrá, tocá un nodo para ver su definición exacta.",
+    "coq": "Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso.",
 }
-
-NO_ELI5_BLURB = {
-    "tabla-periodica": "El mapa epistémico completo: qué está demostrado, qué es conjetura, qué sigue abierto.",
-    "mapa-conceptual": "Los 52 objetos del proyecto y sus 69 relaciones, en un grafo que se puede arrastrar.",
-    "coq": "Las demostraciones del paper, corriendo de verdad en el navegador (necesita servidor http).",
-}
-
-ELI5_RE = re.compile(r'<p class="eli5">(.*?)</p>', re.DOTALL)
 
 
 def extract_eli5(slug: str) -> str:
-    module = importlib.import_module(LAB_MODULES[slug])
-    html = module.render()
-    m = ELI5_RE.search(html)
-    if not m:
-        raise RuntimeError(f"no .eli5 paragraph found in {slug}'s rendered HTML")
-    # collapse the source's line-wrapping whitespace to single spaces
-    return re.sub(r"\s+", " ", m.group(1)).strip()
+    """Return the ELI5 text for a given slug (used by tests)."""
+    return ELI5_MAP.get(slug, "")
 
 
-def build_cards() -> str:
+def render() -> str:
+    # Build cards for all route entries except portada itself
     cards = []
+    num_map = {
+        "portada": "⌂",
+        "campo-lab": "①", "sc-lab": "②", "meta-lab": "③",
+        "continuacion-lab": "④", "reglas-lab": "⑤", "ac-lab": "⑥",
+        "ac-blando-lab": "⑦", "tabla-periodica": "⑧", "mapa-conceptual": "⑨",
+        "coq": "⑩",
+    }
     for entry in nav_map.ROUTE:
         slug = entry["slug"]
-        if slug in LAB_MODULES:
-            blurb = extract_eli5(slug)
-            badge = ""
-        else:
-            blurb = NO_ELI5_BLURB[slug]
-            badge = '<span class="badge">avanzado</span>'
-        n = nav_map.ROUTE.index(entry) + 1
-        # coq is a directory (artifacts/web/coq/index.html), not a flat page
+        num = num_map.get(slug, "•")
+        advanced = slug in ("tabla-periodica", "mapa-conceptual")
+        coq_warning = slug == "coq"
+
+        advanced_pill = (
+            '<span class="pill adv">avanzado</span>' if advanced else ""
+        )
+        coq_warn = (
+            '<span class="pill warn">⚠ necesita http://</span>'
+            if coq_warning else ""
+        )
+        paper_section_map = {
+            "campo-lab": "§2.1–2.2", "sc-lab": "§2.2–3", "meta-lab": "§3",
+            "continuacion-lab": "§4.1–4.4", "reglas-lab": "§4.5",
+            "ac-lab": "Ap. I, H, G", "ac-blando-lab": "Ap. I",
+            "tabla-periodica": "Ap. H", "mapa-conceptual": "todo",
+            "coq": "Ap. F",
+        }
         href = "coq/index.html" if slug == "coq" else f"{slug}.html"
         cards.append(f"""
-    <a class="card" href="{href}" data-visited-key="{slug}">
-      <div class="card-head"><span class="num">{n}</span>{badge}</div>
-      <h3>{entry["title"]}</h3>
-      <p>{blurb}</p>
-    </a>""")
-    return "".join(cards)
+        <article class="card" data-slug="{slug}">
+          <div class="card-top">
+            <span class="num">{num}</span>
+            {advanced_pill}
+          </div>
+          <h3>{entry['title']}</h3>
+          <p class="eli5">{ELI5_MAP.get(slug, '')}</p>
+          <div class="card-bottom">
+            <span class="section">{paper_section_map.get(slug, '')}</span>
+            <a class="go" href="{href}" data-slug="{slug}">Ir →</a>
+          </div>
+          <div class="visited-mark" aria-hidden="true">✓</div>
+          {coq_warn}
+        </article>""")
 
+    # Continue-where-left-off banner
+    continue_banner = """
+    <div id="continue-banner" class="continue-banner" style="display:none">
+      <span id="continue-text"></span>
+      <a id="continue-link" class="cta" href="#">Continuar →</a>
+    </div>"""
 
-HTML = r"""<!doctype html>
+    # Primary CTA + two secondary links in secondary-links div
+    doors = """
+    <div class="doors">
+      <a class="door primary cta" href="campo-lab.html" data-slug="campo-lab">
+        <span class="door-icon">▶</span>
+        <span class="door-label">Empezar de cero</span>
+        <span class="door-desc">primera parada: el campo y la conducta</span>
+      </a>
+      <div class="secondary-links">
+        <a class="door secondary" href="paper.html" target="_blank" rel="noopener">
+          <span class="door-icon">📄</span>
+          <span class="door-label">Leer el paper</span>
+          <span class="door-desc">versión rigurosa · PDF disponible</span>
+        </a>
+        <a class="door secondary" href="mapa-conceptual.html" data-slug="mapa-conceptual">
+          <span class="door-icon">🗺</span>
+          <span class="door-label">Ya conozco esto</span>
+          <span class="door-desc">llevame al mapa completo</span>
+        </a>
+      </div>
+    </div>"""
+
+    html = f"""<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -91,128 +118,163 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Libertad cuantificada — portada</title>
 <!--FONT_LINKS-->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 /*THEME*/
 /*NAV_CSS*/
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body); line-height:1.5; padding-bottom: 4rem; }
-  .hero { max-width: 1040px; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
-  .hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.6rem);
-    line-height: 1.15; margin: 0 0 .5em; max-width: 16ch; }
-  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 52ch; margin: 0 0 1.6rem; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem; }
-  .cta { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
-    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
-    padding: .7em 1.3em; border-radius: 8px; }
-  .cta:hover { opacity: .9; }
-  .cta-sub { color: var(--muted); font-size: .82rem; margin: .5em 0 0; }
-  .secondary-links { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }
-  .secondary-links a { color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
-    padding-bottom: .1em; }
-  .secondary-links a:hover { border-color: var(--accent); color: var(--accent); }
-  .grid-title { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; font-family: var(--font-display);
-    font-size: 1.1rem; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;
-    max-width: 1040px; margin: 1rem auto 0; padding: 0 1.25rem; }
-  .card { border: 1px solid var(--rule); border-radius: 10px; background: var(--panel);
-    padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); display: block; }
-  .card:hover { background: var(--accent-soft); }
-  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4em; }
-  .card .num { font-family: var(--font-display); color: var(--accent); font-weight: 600; }
-  .card .badge { font-size: .72rem; background: var(--ochre-soft); color: var(--ochre);
-    border-radius: 999px; padding: .15em .6em; }
-  .card h3 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 .3em; }
-  .card p { color: var(--muted); font-size: .85rem; margin: 0; }
-  .card.visited { border-color: var(--wichi); }
-  .card.visited .num::after { content: " ✓"; color: var(--wichi); }
-  .foot { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-size: .82rem; color: var(--muted); }
-  .foot a { color: var(--accent); }
+  :root {{
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
+    --accent:#8a3b2f; --accent-soft:#f4e6e1;
+    --ochre:#c9962e; --ochre-soft:#f7ecd4;
+    --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
+  }}
+  :root[data-theme="dark"] {{
+    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+    --accent:#e0a08a; --accent-soft:#3a2620;
+    --ochre:#e0bb6a; --ochre-soft:#3a3016;
+    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+  }}
+  @media (prefers-color-scheme: dark) {{
+    :root:not([data-theme="light"]) {{
+      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+      --accent:#e0a08a; --accent-soft:#3a2620;
+      --ochre:#e0bb6a; --ochre-soft:#3a3016;
+      --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+    }}
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); line-height:1.6; padding: 0; }}
+  .wrap {{ max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
+  header.hero {{ text-align: center; margin-bottom: 2.5rem; }}
+  header.hero h1 {{ font-family: var(--font-display); font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.2; margin: 0 0 .5rem; font-weight: 700; }}
+  header.hero .tagline {{ font-family: var(--font-display); font-style: italic; font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    color: var(--muted); margin: 0 0 1.5rem; max-width: 60ch; margin-left: auto; margin-right: auto; }}
+  .doors {{ display: flex; flex-direction: column; gap: 1rem; margin: 2rem auto 3rem; max-width: 520px; }}
+  .door {{ display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border-radius: 12px;
+    text-decoration: none; border: 2px solid var(--rule); background: var(--panel);
+    transition: border-color .2s, background .2s, transform .1s; }}
+  .door:active {{ transform: scale(0.99); }}
+  .door.primary {{ border-color: var(--accent); background: var(--accent-soft); }}
+  .door.primary:hover {{ border-color: var(--accent); background: var(--accent); color: #fff; }}
+  .door.secondary:hover {{ border-color: var(--accent); background: var(--accent-soft); }}
+  .secondary-links {{ display: flex; flex-direction: column; gap: 1rem; width: 100%; }}
+  .door-icon {{ font-size: 1.5rem; line-height: 1; flex-shrink: 0; }}
+  .door-label {{ font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--ink); }}
+  .door.primary .door-label {{ color: var(--accent); }}
+  .door.primary:hover .door-label {{ color: #fff; }}
+  .door-desc {{ font-size: .9rem; color: var(--muted); }}
+  .door.primary:hover .door-desc {{ color: rgba(255,255,255,.85); }}
+
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem; margin-top: 2rem; }}
+  .card {{ position: relative; border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--panel); padding: 1.25rem; display: flex; flex-direction: column;
+    min-height: 220px; transition: border-color .2s, box-shadow .2s; }}
+  .card:hover {{ border-color: var(--accent); box-shadow: 0 8px 24px var(--shadow); }}
+  .card-top {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .5rem; }}
+  .card .num {{ font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1; }}
+  .pill {{ font-size: .65rem; font-weight: 600; padding: .15em .55em; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: .04em; }}
+  .pill.adv {{ background: var(--ochre-soft); color: var(--ochre); border: 1px solid var(--ochre); }}
+  .pill.warn {{ background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }}
+  .card h3 {{ font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 .5rem; font-weight: 600; }}
+  .card .eli5 {{ font-family: var(--font-display); font-style: italic; font-size: .92rem;
+    color: var(--ink); line-height: 1.5; margin: 0 0 1rem; flex: 1; }}
+  .card-bottom {{ display: flex; justify-content: space-between; align-items: center; margin-top: auto; }}
+  .card .section {{ font-size: .78rem; color: var(--muted); font-family: var(--font-body); }}
+  .card .go {{ font-family: var(--font-display); font-size: .9rem; color: var(--accent);
+    text-decoration: none; font-weight: 500; }}
+  .card .go:hover {{ text-decoration: underline; }}
+  .visited-mark {{ position: absolute; top: .75rem; right: .75rem; font-size: 1.2rem;
+    color: var(--ochre); opacity: 0; transition: opacity .3s; pointer-events: none; }}
+  .card.visited .visited-mark {{ opacity: 1; }}
+  .continue-banner {{ display: flex; align-items: center; justify-content: center; gap: 1rem;
+    padding: 1rem 1.5rem; background: var(--accent-soft); border: 2px solid var(--accent);
+    border-radius: 10px; margin-bottom: 2rem; font-family: var(--font-display); }}
+  .continue-banner #continue-text {{ color: var(--ink); }}
+  .cta {{ display: inline-block; background: var(--accent); color: #fff; padding: .6em 1.2em;
+    border-radius: 8px; text-decoration: none; font-weight: 600; font-family: var(--font-body); }}
+  .cta:hover {{ opacity: .9; }}
+
+  @media (max-width: 560px) {{
+    .door {{ flex-direction: column; text-align: center; gap: .5rem; }}
+    .door-label {{ font-size: 1rem; }}
+  }}
 </style>
 </head>
-<body data-nav-slug="portada">
+<body>
 <!--NAV-->
-<div class="hero">
-  <h1>¿Qué significa ser libre, en números?</h1>
-  <p>Dos medidas: ¿puedo cambiar el mundo? y ¿puedo seguir siendo yo mientras lo
-  intento? Un marco matemático las cuantifica — y este sitio te deja jugar con
-  cada pieza antes (o en vez) de leer las pruebas.</p>
-  <div class="hero-actions">
-    <div>
-      <a class="cta" href="campo-lab.html" id="door-empezar">Empezar de cero →</a>
-      <p class="cta-sub">Siete laboratorios, en el orden que construye intuición
-      (más tres paradas extra abajo, para quien ya conoce el terreno).</p>
-    </div>
-    <div class="secondary-links">
-      <a href="paper.html">Leer el paper</a>
-      <a href="#grid">Ir directo a la grilla</a>
-    </div>
+<div class="wrap">
+  <header class="hero">
+    <h1>Libertad cuantificada</h1>
+    <p class="tagline">¿Qué significa ser libre, en números? Dos medidas: ¿puedo cambiar el mundo? y ¿puedo seguir siendo yo mientras lo intento?</p>
+  </header>
+  {continue_banner}
+  {doors}
+  <div class="grid" id="grid">
+    {''.join(cards)}
   </div>
+  <p style="text-align:center; color:var(--muted); font-size:.85rem; margin-top:2.5rem;">
+    Coq interactivo → <a href="coq/index.html" target="_blank" rel="noopener" style="color:var(--accent);">coq/index.html</a>
+    <span class="pill warn" style="margin-left:.5rem;">⚠ necesita http://</span>
+  </p>
 </div>
-
-<h2 class="grid-title" id="grid">Las diez paradas</h2>
-<div class="grid">
-<!--CARDS-->
-</div>
-
-<p class="foot">Cada tarjeta tiene su frase en criollo antes de la matemática.
-Un <span style="color:var(--wichi)">✓</span> aparece solo a medida que visitás
-cada página (guardado en tu navegador, nada se manda a ningún lado).</p>
 <script>
-(function () {
-  "use strict";
-  var root = document.documentElement;
-  document.getElementById('theme-toggle').addEventListener('click', function () {
-    var cur = root.getAttribute('data-theme');
-    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('libertad-theme', next);
-  });
-  try {
-    var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
-    var lastRoute = localStorage.getItem('libertad-ruta');
-    document.querySelectorAll('.card[data-visited-key]').forEach(function (c) {
-      if (seen[c.dataset.visitedKey]) c.classList.add('visited');
-    });
-    if (lastRoute && seen[lastRoute]) {
-      var btn = document.getElementById('door-empezar');
-      var sub = btn ? btn.parentElement.querySelector('.cta-sub') : null;
-      var target = document.querySelector('.card[data-visited-key="' + lastRoute + '"]');
-      if (btn && sub && target) {
-        btn.textContent = 'Continuar donde quedaste →';
-        sub.textContent = target.querySelector('h3').textContent;
-        btn.setAttribute('href', lastRoute + '.html');
-      }
-    }
-  } catch (e) { /* localStorage unavailable — doors still work, no resume/checks */ }
-})();
+(function() {{
+  // Theme restore (must run before paint)
+  var t = localStorage.getItem('libertad-theme');
+  if (t) document.documentElement.setAttribute('data-theme', t);
+
+  // Theme toggle (delegated to nav rail's button)
+  var themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {{
+    themeBtn.addEventListener('click', function() {{
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('libertad-theme', next);
+    }});
+  }}
+
+  // Visited cards from localStorage
+  var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{{}}');
+  document.querySelectorAll('.card[data-slug]').forEach(function(card) {{
+    if (seen[card.dataset.slug]) card.classList.add('visited');
+  }});
+
+  // Continue banner
+  var ruta = localStorage.getItem('libertad-ruta');
+  if (ruta) {{
+    var entry = STOPS.find(function(s) {{ return s.slug === ruta; }});
+    if (entry) {{
+      var banner = document.getElementById('continue-banner');
+      var text = document.getElementById('continue-text');
+      var link = document.getElementById('continue-link');
+      text.textContent = 'Continuar donde quedaste: ' + entry.num + ' ' + entry.title;
+      link.href = entry.slug + '.html';
+      banner.style.display = 'flex';
+    }}
+  }}
+
+  // STOPS data for continue banner
+  var STOPS = {list(ELI5_MAP.items())};
+}})();
 </script>
 </body>
-</html>
-"""
+</html>"""
 
-
-def _portada_nav() -> str:
-    """Portada isn't a rail stop (has_rail entries are the 7 labs), so it
-    gets a minimal nav: just the home logo + theme toggle, no dots/arrows."""
-    return (
-        '<nav id="site-nav">'
-        '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
-        '<span style="flex:1"></span>'
-        '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
-        "</nav>"
-    )
-
-
-def render() -> str:
-    return (
-        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-        .replace("/*THEME*/", lab_theme.CSS_THEME)
-        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-        .replace("<!--NAV-->", _portada_nav())
-        .replace("<!--CARDS-->", build_cards())
-    )
+    # Replace placeholders
+    html = html.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
+    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML("portada"))
+    # Note: NAV_JS_TAIL not needed on portada (no slug to mark visited)
+    return html
 
 
 def main() -> int:

@@ -27,6 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_pdf import (  # noqa: E402
     SRC, figure_html, inline_katex_css, parse_front_matter, render_katex_batch,
 )
+import nav_map  # noqa: E402
+import shared_utils  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "artifacts" / "web"
@@ -39,12 +41,6 @@ LABEL_PREFIX = {
 LABEL_RE = re.compile(
     r"\b(Definición|Observación|Proposición|Teorema|Lema|Corolario|Hecho)\s+(\d+)\b"
 )
-
-
-def slugify(text: str) -> str:
-    text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip().lower()
-    text = re.sub(r"[-\s]+", "-", text)
-    return text or "sec"
 
 
 def build_body_html(md_text: str):
@@ -160,7 +156,7 @@ def retag_headers(html: str):
         if f_match:
             slug = unique(f"f-{f_match.group(1).lower()}-{f_match.group(2)}")
         else:
-            slug = unique(slugify(text)[:80])
+            slug = unique(shared_utils.slugify(text)[:80])
 
         if num_match:
             sec_map[num_match.group(1)] = slug
@@ -267,6 +263,38 @@ def build_sidebar(flat_toc) -> str:
     return "<ul>" + "".join(items) + "</ul>"
 
 
+def inject_paper_lab_chips(html: str) -> str:
+    """Inject '▶ probalo en el lab' chips after headings that have a corresponding lab."""
+    # Map of paper section slug (from slugify in retag_headers) -> lab slug
+    # Uses nav_map.ROUTE's paper_anchor values
+    lab_for_section = {}
+    for entry in nav_map.ROUTE:
+        if entry.get("paper_anchor") and entry["slug"] != "portada":
+            lab_for_section[entry["paper_anchor"]] = entry["slug"]
+
+    # Find all h2/h3 headers with id and inject chip after them if they match
+    def repl(m: re.Match) -> str:
+        tag, hid, inner = m.group(1), m.group(2), m.group(3)
+        lab_slug = lab_for_section.get(hid)
+        if lab_slug:
+            entry = nav_map.entry_for(lab_slug)
+            chip = (
+                f'<a class="lab-chip" href="{lab_slug}.html" '
+                f'title="Abrir {entry["title"]}">▶ probalo en el lab</a>'
+            )
+            return f'<{tag} id="{hid}">{inner}</{tag}>' + chip
+        return m.group(0)
+
+    # Match <h2 id="...">...</h2> or <h3 id="...">...</h3>
+    html = re.sub(
+        r'<(h[23])\s+id="([^"]+)">(.*?)</\1>',
+        repl,
+        html,
+        flags=re.DOTALL,
+    )
+    return html
+
+
 def main() -> int:
     md_text = SRC.read_text(encoding="utf-8")
     meta, html = build_body_html(md_text)
@@ -275,6 +303,7 @@ def main() -> int:
     html, label_ids = tag_theorem_blocks(html)
     html = link_demostracion_pointers(html)
     html = autolink_xrefs(html, label_ids, sec_map, apx_map)
+    html = inject_paper_lab_chips(html)
 
     sidebar = build_sidebar(flat_toc)
 
@@ -399,6 +428,13 @@ TEMPLATE = """<!doctype html>
   hr {{ border: none; border-top: 1px solid var(--rule); margin: 2em 0; }}
   .katex-display {{ margin: 1em 0; overflow-x: auto; overflow-y: hidden; }}
   .footnote {{ font-size: .85rem; }}
+  .lab-chip {{
+    display: inline-block; margin-left: .75em; padding: .15em .6em;
+    font-size: .8rem; font-family: var(--font-body); color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; text-decoration: none;
+    vertical-align: middle; opacity: .85; transition: opacity .2s, background .2s;
+  }}
+  .lab-chip:hover {{ opacity: 1; background: var(--accent); color: #fff; }}
   #right-rail {{ position: sticky; top: 1.5rem; align-self: start; padding-top: 6.2rem; }}
   @media (max-width: 1150px) {{ #right-rail {{ display: none; }} }}
   @media (max-width: 880px) {{
@@ -422,14 +458,14 @@ TEMPLATE = """<!doctype html>
       <input type="search" id="search-box" placeholder="Buscar en el paper… (Enter = siguiente)">
       <span class="search-count" id="search-count"></span>
       <a class="tb-link" href="paper.pdf" target="_blank" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>
-      <a class="tb-link" href="mapa-conceptual.html" target="_blank" rel="noopener">Mapa conceptual</a>
-      <a class="tb-link" href="tabla-periodica.html" target="_blank" rel="noopener">Tabla periódica</a>
-      <a class="tb-link" href="ac-lab.html" target="_blank" rel="noopener">Laboratorio de AC</a>
-      <a class="tb-link" href="campo-lab.html" target="_blank" rel="noopener">Lab. de campo</a>
-      <a class="tb-link" href="meta-lab.html" target="_blank" rel="noopener">Lab. de persecución</a>
-      <a class="tb-link" href="continuacion-lab.html" target="_blank" rel="noopener">Lab. de continuación</a>
-      <a class="tb-link" href="reglas-lab.html" target="_blank" rel="noopener">Lab. del juego lento</a>
-      <a class="tb-link" href="ac-blando-lab.html" target="_blank" rel="noopener">Lab. de AC blando</a>
+      <a class="tb-link" href="mapa-conceptual.html">Mapa conceptual</a>
+      <a class="tb-link" href="tabla-periodica.html">Tabla periódica</a>
+      <a class="tb-link" href="ac-lab.html">Laboratorio de AC</a>
+      <a class="tb-link" href="campo-lab.html">Lab. de campo</a>
+      <a class="tb-link" href="meta-lab.html">Lab. de persecución</a>
+      <a class="tb-link" href="continuacion-lab.html">Lab. de continuación</a>
+      <a class="tb-link" href="reglas-lab.html">Lab. del juego lento</a>
+      <a class="tb-link" href="ac-blando-lab.html">Lab. de AC blando</a>
       <a class="tb-link" href="coq/index.html" target="_blank" rel="noopener">Coq interactivo</a>
     </div>
     <header class="title">
@@ -605,6 +641,29 @@ TEMPLATE = """<!doctype html>
       e.preventDefault(); searchBox.focus();
     }}
   }});
+
+  // IntersectionObserver for lazy-loading images (fade-in on scroll)
+  if ('IntersectionObserver' in window) {{
+    var observer = new IntersectionObserver(function(entries) {{
+      entries.forEach(function(entry) {{
+        if (entry.isIntersecting) {{
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }}
+      }});
+    }}, {{ rootMargin: '100px' }});
+    document.querySelectorAll('figure img[loading="lazy"]').forEach(function(img) {{
+      img.style.opacity = '0';
+      img.style.transition = 'opacity 0.6s ease';
+      observer.observe(img);
+    }});
+    // Also observe math-heavy sections for progressive rendering hint
+    document.querySelectorAll('.katex-display').forEach(function(el) {{
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.4s ease';
+      observer.observe(el);
+    }});
+  }}
 
   window.__ready = true;
 }})();

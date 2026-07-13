@@ -268,7 +268,13 @@ HTML = r"""<!doctype html>
     fctx.fillText('capa rápida x', 8, 14);
   }
 
-  function loop() { if (!running) return; step(); timer = setTimeout(loop, 30); }
+  function loop() {
+    if (!running) return;
+    // Pause when tab is hidden
+    if (document.visibilityState === 'hidden') return;
+    step();
+    timer = requestAnimationFrame(function() { setTimeout(loop, 30); });
+  }
 
   runBtn.addEventListener('click', function () {
     running = !running;

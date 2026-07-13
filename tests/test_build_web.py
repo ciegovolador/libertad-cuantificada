@@ -1,0 +1,210 @@
+"""Unit tests for analysis/build_web.py pure functions.
+
+These tests cover the core HTML transformation pipeline:
+- slugify()
+- retag_headers()
+- tag_theorem_blocks()
+- link_demostracion_pointers()
+- autolink_xrefs()
+- inject_paper_lab_chips()
+- build_sidebar()
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+
+import build_web  # noqa: E402
+import nav_map  # noqa: E402
+import shared_utils  # noqa: E402
+
+
+class TestSlugify:
+    """Test the slugify function matches build_web.py's algorithm."""
+
+    def test_basic(self):
+        assert shared_utils.slugify("Hello World") == "hello-world"
+
+    def test_unicode(self):
+        assert shared_utils.slugify("2.1 El campo y la conducta") == "21-el-campo-y-la-conducta"
+
+    def test_special_chars(self):
+        # Unicode word chars are preserved; only punctuation stripped
+        assert shared_utils.slugify("¿Qué pasa?") == "qué-pasa"
+
+    def test_empty(self):
+        assert shared_utils.slugify("") == "sec"
+        assert shared_utils.slugify("   ") == "sec"
+
+    def test_dashes(self):
+        assert shared_utils.slugify("a---b  c") == "a-b-c"
+
+
+class TestRetagHeaders:
+    """Test retag_headers: math-safe ID assignment on final HTML."""
+
+    def test_numbered_header(self):
+        html = '<h2>2.1 El campo y la conducta</h2>'
+        out, flat_toc, sec_map, apx_map = build_web.retag_headers(html)
+        assert 'id="21-el-campo-y-la-conducta"' in out
+        assert flat_toc == [(0, "21-el-campo-y-la-conducta", "2.1 El campo y la conducta")]
+        assert sec_map == {"2.1": "21-el-campo-y-la-conducta"}
+
+    def test_unnumbered_header(self):
+        html = '<h2>Introducción</h2>'
+        out, flat_toc, sec_map, apx_map = build_web.retag_headers(html)
+        assert 'id="introducción"' in out
+        assert flat_toc == [(0, "introducción", "Introducción")]
+        # unnumbered headers don't get sec_map entries
+        assert sec_map == {}
+
+    def test_math_in_header(self):
+        # KaTeX renders math with hidden MathML that should be stripped
+        html = '<h2><span class="katex-mathml"><math>...</math></span><span class="katex-html">E=mc^2</span></h2>'
+        out, _, _, _ = build_web.retag_headers(html)
+        # Should not contain the MathML garbage in the ID
+        assert 'id="emc2"' in out or 'id="e-mc2"' in out
+
+    def test_apendice_f_special(self):
+        # F.1 pattern is for proof entries in Apéndice F, gets f- slug
+        # but apx_map is only populated for "Apéndice X" headers
+        # num_match only matches digit-leading numbers, so F.1 gets no sec_map entry
+        html = '<h2>F.1 Observación 1</h2>'
+        out, _, sec_map, apx_map = build_web.retag_headers(html)
+        assert 'id="f-f-1"' in out
+        # This is a proof entry, not an Apéndice header, so no apx_map entry
+        assert apx_map == {}
+        # num_match only matches digit-leading numbers, so F.1 gets no sec_map entry
+        assert sec_map == {}
+
+    def test_apendice_general(self):
+        html = '<h2>Apéndice H</h2>'
+        out, _, _, apx_map = build_web.retag_headers(html)
+        assert apx_map == {"H": "apéndice-h"}
+
+
+class TestTagTheoremBlocks:
+    """Test tag_theorem_blocks: anchors for Definición/Proposición/etc."""
+
+    def test_proposicion(self):
+        html = '<blockquote><p><strong>Proposición 8</strong> algo</p></blockquote>'
+        out, label_ids = build_web.tag_theorem_blocks(html)
+        assert 'id="prop-8"' in out
+        assert label_ids["Proposición 8"] == "prop-8"
+
+    def test_multiple(self):
+        html = (
+            '<blockquote><p><strong>Definición 1</strong></p></blockquote>'
+            '<blockquote><p><strong>Lema 2</strong></p></blockquote>'
+        )
+        out, label_ids = build_web.tag_theorem_blocks(html)
+        assert 'id="def-1"' in out
+        assert 'id="lema-2"' in out
+        assert len(label_ids) == 2
+
+
+class TestLinkDemostracionPointers:
+    """Test link_demostracion_pointers: (Demostración: Apéndice F.9.) -> jump link."""
+
+    def test_basic(self):
+        html = '(Demostración: Apéndice F.9.)'
+        out = build_web.link_demostracion_pointers(html)
+        assert '<a class="proof-jump" href="#f-f-9">Demostración: Apéndice F.9</a>' in out
+
+    def test_verificacion(self):
+        html = '(Verificación: Apéndice F.1.)'
+        out = build_web.link_demostracion_pointers(html)
+        assert 'href="#f-f-1"' in out
+        assert 'Verificación: Apéndice F.1</a>' in out
+
+    def test_formalizacion(self):
+        html = '(Formalización: Apéndice F.2.)'
+        out = build_web.link_demostracion_pointers(html)
+        assert 'href="#f-f-2"' in out
+
+
+class TestAutolinkXrefs:
+    """Test autolink_xrefs: cross-references in prose."""
+
+    def test_label_xref(self):
+        label_ids = {"Proposición 8": "prop-8"}
+        html = 'Como dice la Proposición 8, ...'
+        out = build_web.autolink_xrefs(html, label_ids, {}, {})
+        assert '<a class="xref" href="#prop-8">Proposición 8</a>' in out
+
+    def test_section_xref(self):
+        sec_map = {"2.1": "sec-2-1"}
+        html = 'En la §2.1 vimos que...'
+        out = build_web.autolink_xrefs(html, {}, sec_map, {})
+        assert '<a class="xref" href="#sec-2-1">§2.1</a>' in out
+
+    def test_apendice_xref(self):
+        apx_map = {"H": "apendice-h"}
+        html = 'Ver Apéndice H para más detalles.'
+        out = build_web.autolink_xrefs(html, {}, {}, apx_map)
+        assert '<a class="xref" href="#apendice-h">Apéndice H</a>' in out
+
+    def test_skips_inside_blockquote(self):
+        """Xrefs inside blockquotes (proofs/statements) should NOT be linked."""
+        label_ids = {"Proposición 8": "prop-8"}
+        html = '<blockquote><p>Ver Proposición 8</p></blockquote>Fuera Proposición 8'
+        out = build_web.autolink_xrefs(html, label_ids, {}, {})
+        # Inside blockquote: no link
+        assert 'Ver Proposición 8</p>' in out
+        # Outside: linked
+        assert '<a class="xref" href="#prop-8">Proposición 8</a>' in out
+
+
+class TestInjectPaperLabChips:
+    """Test inject_paper_lab_chips: paper→lab navigation chips."""
+
+    def test_injects_chip(self):
+        # The function uses nav_map.entry_for and nav_map.PAPER_LAB_CHIPS
+        html = '<h2 id="21-el-campo-y-la-conducta">2.1 El campo y la conducta</h2>'
+        out = build_web.inject_paper_lab_chips(html)
+        assert '▶ probalo en el lab' in out
+        assert 'href="campo-lab.html"' in out
+
+    def test_no_chip_for_unknown(self):
+        html = '<h2 id="unknown-section">Unknown</h2>'
+        out = build_web.inject_paper_lab_chips(html)
+        assert out == html  # unchanged
+
+
+class TestBuildSidebar:
+    """Test build_sidebar: TOC from flat_toc."""
+
+    def test_depth_filtering(self):
+        flat_toc = [
+            (0, "sec-1", "Sección 1"),
+            (1, "sec-1-1", "Subsección 1.1"),
+            (2, "sec-1-1-1", "Sub-sub 1.1.1"),  # depth > 1, should be skipped
+        ]
+        out = build_web.build_sidebar(flat_toc)
+        assert 'toc-l1' in out
+        assert 'toc-l2' in out
+        # depth 2 should not appear
+        assert 'sec-1-1-1' not in out
+
+
+class TestNavMapIntegration:
+    """Integration tests with nav_map.PAPER_LAB_CHIPS."""
+
+    def test_all_paper_anchors_exist_in_nav_map(self):
+        """Every PAPER_LAB_CHIPS key should have a corresponding entry in nav_map.ROUTE."""
+        for anchor, slug in nav_map.PAPER_LAB_CHIPS.items():
+            entry = nav_map.entry_for(slug)
+            assert entry["paper_anchor"] == anchor, f"{slug}: paper_anchor mismatch"
+
+    def test_anchor_drift_detection(self):
+        """Reuse shared_utils validation logic."""
+        from shared_utils import validate_paper_anchors
+        errors = validate_paper_anchors(nav_map.ROUTE, ROOT / "manuscript" / "paper.md")
+        assert not errors, f"Anchor drift detected:\n" + "\n".join(errors)
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])

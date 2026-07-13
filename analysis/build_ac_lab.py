@@ -245,7 +245,10 @@ HTML = r"""<!doctype html>
 
     // Misma lectura que la pestaña de Vida: complejidad = distancia (Hamming/Levenshtein,
     // Apéndice J.9) desde la fila inicial; optionalidad = cuántas filas distintas se
-    // visitaron (Apéndice J.8/J.9) — más reglas combinadas, más filas distintas posibles.
+    // visitaron — NOTA: la "optionalidad" aquí es un contador simple de filas distintas;
+    // un experimento controlado (TODOS.md, 2026-07-12) mostró que NO discrimina en
+    // regímenes caóticos (satura) y falla en regla 128+90 — no sostiene la tesis de
+    // Apéndice J.8; se mantiene como lectura ilustrativa, no probada.
     function updateShapeReadout() {
       var out = document.getElementById('ac1d-shape-readout');
       if (!out) return;
@@ -253,9 +256,8 @@ HTML = r"""<!doctype html>
       for (var i = 0; i < row.length; i++) if (row[i] !== startRow[i]) dist++;
       var options = Object.keys(visitedRows).length;
       out.textContent = 'complejidad: ' + dist + ' celdas distintas de la fila inicial · ' +
-        'optionalidad: ' + options + ' filas distintas visitadas' +
-        (combineBox.checked ? ' (combinando Regla ' + ruleNum.value + ' + Regla ' + ruleBInput.value + ')' : '') +
-        ' — Apéndice J.8/J.9.';
+        'optionalidad: ' + options + ' filas distintas visitadas (contador simple; no validado ' +
+        'como métrica de complejidad combinatoria — ver Apéndice J.8 y TODOS.md)';
     }
 
     function step() {
@@ -281,8 +283,11 @@ HTML = r"""<!doctype html>
 
     function loop() {
       if (!running) return;
+      // Pause when tab is hidden (visibility API)
+      if (document.visibilityState === 'hidden') return;
       step();
-      rafId = setTimeout(loop, 35);
+      // Use rAF with 35ms throttle for smoother animation
+      rafId = requestAnimationFrame(function() { setTimeout(loop, 35); });
     }
 
     runBtn.addEventListener('click', function () {
@@ -389,7 +394,9 @@ HTML = r"""<!doctype html>
     // una meta externa: (a) complejidad — cuántas celdas cambiaron desde el inicio (Hamming,
     // caso particular de Levenshtein cuando el tablero no cambia de tamaño); (b)
     // optionalidad — cuántas formas distintas visitó esta corrida (economía: diversidad de
-    // capacidades expresadas, Apéndice J.8).
+    // capacidades expresadas, Apéndice J.8). NOTA: "optionalidad" aquí = contador de
+    // formas distintas; un experimento (TODOS.md 2026-07-12) mostró que NO valida la
+    // tesis de J.8 (satura en caos, falla en regla 128+90) — lectura ilustrativa.
     function updateShapeReadout() {
       var out = document.getElementById('life-shape-readout');
       if (!startGrid) { out.textContent = ''; return; }
@@ -423,8 +430,10 @@ HTML = r"""<!doctype html>
 
     function loop() {
       if (!running) return;
+      // Pause when tab is hidden
+      if (document.visibilityState === 'hidden') return;
       step();
-      timer = setTimeout(loop, 550 - parseInt(speedInput.value, 10) * 25);
+      timer = requestAnimationFrame(function() { setTimeout(loop, 550 - parseInt(speedInput.value, 10) * 25); });
     }
 
     runBtn.addEventListener('click', function () {

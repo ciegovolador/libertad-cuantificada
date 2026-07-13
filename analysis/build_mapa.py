@@ -18,6 +18,9 @@ import re
 import sys
 from pathlib import Path
 
+import lab_theme
+import nav_map
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "MAPA_CONCEPTUAL.md"
 OUT = ROOT / "artifacts" / "mapa-conceptual.html"
@@ -150,6 +153,29 @@ def main() -> int:
     nodes = parse_nodes(md_text)
     edges = parse_edges(md_text)
 
+    # Add lab cross-links to nodes that have a corresponding lab
+    lab_for_node = {
+        "P": "campo-lab", "E": "campo-lab", "b": "campo-lab", "γ": "meta-lab",
+        "𝓛": "meta-lab", "λ'": "continuacion-lab", "Λ": "continuacion-lab",
+        "filo": "meta-lab", "no-int": "meta-lab",
+        "J": "reglas-lab", "Teo1": "reglas-lab", "RR": "reglas-lab",
+        "Prop.8": "reglas-lab", "Hecho5": "reglas-lab", "Prop.12": "reglas-lab",
+        "Prop.13": "reglas-lab", "Cor.4": "reglas-lab", "Prop.15": "reglas-lab",
+        "Obs.7": "reglas-lab", "Prop.17": "reglas-lab", "Cor.5": "reglas-lab",
+        "val-mv": "ac-blando-lab", "B_A": "ac-blando-lab", "κ": "ac-blando-lab",
+        "Prop.9": "ac-blando-lab", "Prop.11": "ac-blando-lab", "Prop.14": "ac-blando-lab",
+        "Obs.5": "ac-blando-lab", "Obs.6": "ac-blando-lab", "Obs.8": "ac-blando-lab",
+        "Prop.16": "reglas-lab",
+        "Wolfram": "ac-lab", "Prop.5": "ac-blando-lab", "tab-per": "tabla-periodica",
+        "bisim": "ac-blando-lab", "Obs.2": "meta-lab", "Leven": "ac-lab",
+        "still": "ac-lab",
+        "H(w)": "campo-lab", "empow": "meta-lab", "combi": "tabla-periodica",
+    }
+    for node in nodes:
+        lab = lab_for_node.get(node["id"])
+        if lab:
+            node["lab_link"] = lab
+
     node_ids = {n["id"] for n in nodes}
     dangling = [(s, d) for s, d, _, _ in edges if s not in node_ids or d not in node_ids]
     if dangling:
@@ -159,10 +185,67 @@ def main() -> int:
     html = substitute_array(html, "nodes", nodes)
     html = substitute_array(html, "edges", edges)
 
+    # Inject shared theme + nav rail
+    slug = "mapa-conceptual"
+    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
+    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
+    html = html.replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT}  ({len(nodes)} nodos, {len(edges)} aristas, "
           f"{len(dangling)} aristas colgantes)")
     return 0
+
+
+def render() -> str:
+    if not OUT.exists():
+        return ""
+    md_text = SRC.read_text(encoding="utf-8")
+    html = OUT.read_text(encoding="utf-8")
+
+    nodes = parse_nodes(md_text)
+    edges = parse_edges(md_text)
+
+    # Add lab cross-links to nodes that have a corresponding lab
+    lab_for_node = {
+        "P": "campo-lab", "E": "campo-lab", "b": "campo-lab", "γ": "meta-lab",
+        "𝓛": "meta-lab", "λ'": "continuacion-lab", "Λ": "continuacion-lab",
+        "filo": "meta-lab", "no-int": "meta-lab",
+        "J": "reglas-lab", "Teo1": "reglas-lab", "RR": "reglas-lab",
+        "Prop.8": "reglas-lab", "Hecho5": "reglas-lab", "Prop.12": "reglas-lab",
+        "Prop.13": "reglas-lab", "Cor.4": "reglas-lab", "Prop.15": "reglas-lab",
+        "Obs.7": "reglas-lab", "Prop.17": "reglas-lab", "Cor.5": "reglas-lab",
+        "val-mv": "ac-blando-lab", "B_A": "ac-blando-lab", "κ": "ac-blando-lab",
+        "Prop.9": "ac-blando-lab", "Prop.11": "ac-blando-lab", "Prop.14": "ac-blando-lab",
+        "Obs.5": "ac-blando-lab", "Obs.6": "ac-blando-lab", "Obs.8": "ac-blando-lab",
+        "Prop.16": "reglas-lab",
+        "Wolfram": "ac-lab", "Prop.5": "ac-blando-lab", "tab-per": "tabla-periodica",
+        "bisim": "ac-blando-lab", "Obs.2": "meta-lab", "Leven": "ac-lab",
+        "still": "ac-lab",
+        "H(w)": "campo-lab", "empow": "meta-lab", "combi": "tabla-periodica",
+    }
+    for node in nodes:
+        lab = lab_for_node.get(node["id"])
+        if lab:
+            node["lab_link"] = lab
+
+    node_ids = {n["id"] for n in nodes}
+    dangling = [(s, d) for s, d, _, _ in edges if s not in node_ids or d not in node_ids]
+
+    html = substitute_array(html, "nodes", nodes)
+    html = substitute_array(html, "edges", edges)
+
+    # Inject shared theme + nav rail
+    slug = "mapa-conceptual"
+    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
+    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
+    html = html.replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+
+    return html
 
 
 if __name__ == "__main__":

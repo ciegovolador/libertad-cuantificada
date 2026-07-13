@@ -99,8 +99,10 @@ def figure_html(caption_html: str, src: str, width: str | None) -> str:
     mime = "image/png" if path.suffix == ".png" else "image/svg+xml"
     caption = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", caption_html)
     w = f" style=\"width:{width}\"" if width else ""
+    # loading="lazy" for future-proofing if we switch to external images
+    # IntersectionObserver in template handles fade-in on scroll
     return (
-        f'<figure><img alt="figura" src="data:{mime};base64,{data}"{w}>'
+        f'<figure><img alt="figura" src="data:{mime};base64,{data}"{w} loading="lazy">'
         f"<figcaption>{caption}</figcaption></figure>"
     )
 

@@ -251,7 +251,13 @@ HTML = r"""<!doctype html>
       document.getElementById('av-regime').textContent = regime;
     }
 
-    function loop() { if (!running) return; step(); timer = setTimeout(loop, 220); }
+    function loop() {
+      if (!running) return;
+      // Pause when tab is hidden
+      if (document.visibilityState === 'hidden') return;
+      step();
+      timer = requestAnimationFrame(function() { setTimeout(loop, 220); });
+    }
     document.getElementById('av-run').addEventListener('click', function (evt) {
       running = !running; evt.target.textContent = running ? 'Pausar' : 'Correr';
       if (running) loop(); else clearTimeout(timer);

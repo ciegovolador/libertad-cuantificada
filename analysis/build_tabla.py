@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 
 import lab_theme
+import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "tabla-periodica-extensiva.md"
@@ -31,6 +32,12 @@ MARK_CLASS = {"⊢": "proven", "~": "conj", "≈": "heur", "∅": "void", "—":
 MARK_LABEL = {
     "⊢": "demostrable", "~": "conjetura", "≈": "heurística / empírico",
     "∅": "vacío", "—": "imposible por construcción",
+}
+
+# Row ID -> lab slug for cross-linking proven (⊢) cells
+ROW_LAB_LINK = {
+    "F1": "ac-lab", "F2": "ac-lab", "F3": "meta-lab", "F4": "meta-lab",
+    "F5": "continuacion-lab", "F6": "reglas-lab", "F7": "reglas-lab", "F8": "reglas-lab",
 }
 
 
@@ -63,21 +70,31 @@ def parse_block(md: str, heading: str):
     return intro, rows, notes
 
 
-def marks_html(cell: str) -> str:
+def marks_html(cell: str, row_id: str = "") -> str:
     marks = cell.split()
     if not marks:
         return ""
-    return "".join(
-        f'<span class="b b-{MARK_CLASS.get(m, "void")}" title="{esc(MARK_LABEL.get(m, m))}">{m}</span>'
-        for m in marks
-    )
+    lab = ROW_LAB_LINK.get(row_id)
+    out = []
+    for m in marks:
+        cls = MARK_CLASS.get(m, "void")
+        title = esc(MARK_LABEL.get(m, m))
+        if m == "⊢" and lab:
+            out.append(
+                f'<a href="{lab}.html" class="b b-{cls}" title="{title} → probalo en el lab">{m}</a>'
+            )
+        else:
+            out.append(
+                f'<span class="b b-{cls}" title="{title}">{m}</span>'
+            )
+    return "".join(out)
 
 
 def table_html(title: str, tag: str, intro: str, rows: list, notes: dict) -> str:
     thead = "".join(f"<th>{c}</th>" for c in COLS)
     body_rows = []
     for r in rows:
-        cells = "".join(f'<td class="cell">{marks_html(m)}</td>' for m in r["marks"])
+        cells = "".join(f'<td class="cell">{marks_html(m, r["id"])}</td>' for m in r["marks"])
         note = notes.get(r["id"], "")
         note_html = (
             f'<details><summary>nota</summary><p>{esc(note)}</p></details>' if note else ""
@@ -100,7 +117,11 @@ def main() -> int:
 
     html = TEMPLATE.format(
         font_links=lab_theme.FONT_LINKS,
-        head_js=lab_theme.NAV_HEAD_JS,
+        theme=lab_theme.CSS_THEME,
+        nav_css=lab_theme.NAV_CSS,
+        nav_head_js=lab_theme.NAV_HEAD_JS,
+        nav_html=lab_theme.NAV_HTML("tabla-periodica"),
+        nav_js_tail=lab_theme.NAV_JS_TAIL,
         blockA=table_html("Bloque A — reglas discretas (autómatas)",
                            "escape = — en todo el bloque", introA, rowsA, notesA),
         blockB=table_html("Bloque B — reglas continuas (mapas suaves / atención)",
@@ -116,21 +137,31 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{head_js}
+{nav_head_js}
 <title>Tabla periódica de sistemas acoplados por reglas</title>
 {font_links}
 <style>
+/*THEME*/
+/*NAV_CSS*/
   :root {{
     --bg:#fbfbf9; --ink:#141414; --muted:#6b6a66; --line:#e4e3dc; --surface:#ffffff;
+    --accent:#8a3b2f; --accent-soft:#f4e6e1;
+    --ochre:#c9962e; --ochre-soft:#f7ecd4;
+    --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
     --proven-bg:#e6f4ea; --proven-bd:#2e7d32; --proven-tx:#1b5e20;
     --heur-bg:#eceff3; --heur-bd:#5b6b7c; --heur-tx:#3d4a57;
     --conj-bg:#fdf3d7; --conj-bd:#c99a12; --conj-tx:#8a6a00;
     --void-bg:#f7ecec; --void-bd:#c26b6b; --void-tx:#9c3535;
     --imp-bg:#efeeea; --imp-bd:#b9b6ad; --imp-tx:#8a877e;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
   }}
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) {{
       --bg:#151513; --ink:#f2f1ec; --muted:#a3a199; --line:#333229; --surface:#1e1e1b;
+      --accent:#e0a08a; --accent-soft:#3a2620;
+      --ochre:#e0bb6a; --ochre-soft:#3a3016;
+      --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
       --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
       --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
       --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
@@ -140,6 +171,9 @@ TEMPLATE = """<!doctype html>
   }}
   :root[data-theme="dark"] {{
     --bg:#151513; --ink:#f2f1ec; --muted:#a3a199; --line:#333229; --surface:#1e1e1b;
+    --accent:#e0a08a; --accent-soft:#3a2620;
+    --ochre:#e0bb6a; --ochre-soft:#3a3016;
+    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
     --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
     --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
     --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
@@ -148,14 +182,17 @@ TEMPLATE = """<!doctype html>
   }}
   * {{ box-sizing: border-box; }}
   body {{ margin:0; background:var(--bg); color:var(--ink);
-    font-family:'DM Sans',-apple-system,sans-serif;
+    font-family:var(--font-body);
     line-height:1.5; padding:2rem 1.25rem 4rem; }}
   .wrap {{ max-width: 1100px; margin: 0 auto; }}
-  h1 {{ font-family:'Fraunces',Georgia,serif; font-size: 1.6rem; margin: 0 0 .3em; }}
-  h2 {{ font-family:'Fraunces',Georgia,serif; font-size: 1.15rem; margin: 2em 0 .2em; }}
+  h1 {{ font-family:var(--font-display); font-size: 1.6rem; margin: 0 0 .3em; }}
+  h2 {{ font-family:var(--font-display); font-size: 1.15rem; margin: 2em 0 .2em; }}
   .tag {{ font-size: .7rem; font-weight: 400; color: var(--muted); border: 1px solid var(--line);
           border-radius: 999px; padding: .15em .7em; margin-left: .5em; }}
   .sub {{ color: var(--muted); font-size: .92rem; max-width: 70ch; }}
+  .eli5 {{ font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }}
   .legend {{ display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; margin: 1rem 0; }}
   .legend span {{ display: inline-flex; align-items: center; gap: .4em; }}
   .chip {{ width: 1em; height: 1em; border-radius: 4px; display: inline-block; }}
@@ -186,10 +223,11 @@ TEMPLATE = """<!doctype html>
                     background: var(--surface); color: var(--ink); cursor: pointer; padding: .4em .6em; }}
 </style>
 </head>
-<body>
-<button id="theme-toggle" title="Modo claro/oscuro">◐</button>
+<body data-nav-slug="tabla-periodica">
+<!--NAV-->
 <div class="wrap">
   <h1>Tabla periódica de sistemas acoplados por reglas</h1>
+  <p class="eli5">Una tabla como la de los elementos químicos, pero para "reglas que interactúan": cada celda dice si sabemos qué pasa cuando dos reglas corren juntas — o si es un misterio.</p>
   <p class="sub">Mapa epistémico, por <b>bloques</b>. Columnas = seis <b>destinos
   cualitativos</b> (qué atractor; si la trayectoria queda acotada). Filas = estructura de
   la regla (discreta/continua × estática/adaptativa × homogénea/heterogénea). Cada celda
@@ -206,20 +244,30 @@ TEMPLATE = """<!doctype html>
   {blockA}
   {blockB}
 </div>
-<script>
-(function() {{
-  var root = document.documentElement;
-  document.getElementById('theme-toggle').addEventListener('click', function() {{
-    var cur = root.getAttribute('data-theme');
-    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('libertad-theme', next);
-  }});
-}})();
-</script>
+<!--NAV_JS_TAIL-->
 </body>
 </html>
 """
+
+
+def render() -> str:
+    md = SRC.read_text(encoding="utf-8")
+    introA, rowsA, notesA = parse_block(md, "Bloque A")
+    introB, rowsB, notesB = parse_block(md, "Bloque B")
+
+    html = TEMPLATE.format(
+        font_links=lab_theme.FONT_LINKS,
+        theme=lab_theme.CSS_THEME,
+        nav_css=lab_theme.NAV_CSS,
+        nav_head_js=lab_theme.NAV_HEAD_JS,
+        nav_html=lab_theme.NAV_HTML("tabla-periodica"),
+        nav_js_tail=lab_theme.NAV_JS_TAIL,
+        blockA=table_html("Bloque A — reglas discretas (autómatas)",
+                           "escape = — en todo el bloque", introA, rowsA, notesA),
+        blockB=table_html("Bloque B — reglas continuas (mapas suaves / atención)",
+                           "escape sí aplica", introB, rowsB, notesB),
+    )
+    return html
 
 
 if __name__ == "__main__":

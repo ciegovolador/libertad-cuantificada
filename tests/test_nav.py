@@ -13,11 +13,14 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import lab_theme  # noqa: E402
 import nav_map  # noqa: E402
+import shared_utils  # noqa: E402
 
 LAB_SLUGS = [
     "campo-lab", "sc-lab", "meta-lab", "continuacion-lab",
     "reglas-lab", "ac-lab", "ac-blando-lab",
 ]
+REFERENCE_SLUGS = ["tabla-periodica", "mapa-conceptual"]
+RAIL_SLUGS = LAB_SLUGS + REFERENCE_SLUGS
 LAB_MODULES = {
     "campo-lab": "build_campo_lab",
     "sc-lab": "build_sc_lab",
@@ -37,7 +40,7 @@ def _render(slug: str) -> str:
 
 def test_route_has_seven_rail_stops_in_lab_order():
     rail_slugs = [e["slug"] for e in nav_map.RAIL_STOPS]
-    assert rail_slugs == LAB_SLUGS
+    assert rail_slugs == RAIL_SLUGS
 
 
 def test_route_slugs_unique():
@@ -61,7 +64,7 @@ def test_next_prev_slug_chain():
     assert nav_map.next_slug("sc-lab") == "meta-lab"
     assert nav_map.prev_slug("meta-lab") == "sc-lab"
     assert nav_map.prev_slug("campo-lab") is None
-    assert nav_map.next_slug("ac-blando-lab") is None  # last rail stop
+    assert nav_map.next_slug("mapa-conceptual") is None  # last rail stop
 
 
 def test_entry_for_unknown_slug_raises():
@@ -71,41 +74,23 @@ def test_entry_for_unknown_slug_raises():
 
 
 def test_anchor_drift_paper_headings_match_slugify():
-    """Recomputes slugify() (build_web.py's algorithm, copied here rather
-    than imported — see nav_map.py's module docstring for why build_web.py
-    isn't a dependency this pass) against manuscript/paper.md's actual
-    headings, and fails if any of nav_map.py's hardcoded paper_anchor
-    values have drifted from what the live headings would produce.
-    Cross-model-tension #3 from the eng review that added this test."""
-    def slugify(text: str) -> str:
-        text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip().lower()
-        text = re.sub(r"[-\s]+", "-", text)
-        return text or "sec"
-
-    paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
-    headings = re.findall(r"^#{2,3} (.+)$", paper, flags=re.MULTILINE)
-    live_anchors = {slugify(h) for h in headings}
-
-    # Only the 6 lab entries are checked here — tabla/mapa/coq's anchors
-    # point at Apéndice H / Resumen accesible / Apéndice F respectively,
-    # which are exercised too since they're also real headings.
-    for e in nav_map.ROUTE:
-        assert e["paper_anchor"] in live_anchors, (
-            f"{e['slug']}'s paper_anchor {e['paper_anchor']!r} does not match "
-            f"any current heading in manuscript/paper.md — a heading was "
-            f"probably reworded. Recompute via build_web.py's slugify()."
-        )
+    """Validates that nav_map.py's hardcoded paper_anchor values match
+    the live headings in manuscript/paper.md using shared_utils.slugify().
+    """
+    paper_path = ROOT / "manuscript" / "paper.md"
+    errors = shared_utils.validate_paper_anchors(nav_map.ROUTE, paper_path)
+    assert not errors, "\n".join(errors)
 
 
 # -------------------------------------------------------------- lab_theme --
 
 def test_nav_html_renders_exactly_six_rail_slugs():
     html = lab_theme.NAV_HTML("meta-lab")
-    for slug in LAB_SLUGS:
+    # 7 labs + tabla-periodica + mapa-conceptual = 9 rail stops
+    for slug in LAB_SLUGS + ["tabla-periodica", "mapa-conceptual"]:
         assert f'data-visited-key="{slug}"' in html
-    # non-rail stops must NOT appear as dots
-    for slug in ("tabla-periodica", "mapa-conceptual", "coq"):
-        assert f'data-visited-key="{slug}"' not in html
+    # coq must NOT appear as a dot
+    assert f'data-visited-key="coq"' not in html
 
 
 def test_nav_html_marks_current_stop():

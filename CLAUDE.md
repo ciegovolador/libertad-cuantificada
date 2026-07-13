@@ -58,3 +58,40 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+
+## Coq Interactive (WASM)
+
+The `artifacts/web/coq/` directory contains an interactive Coq environment running in the browser via **jsCoq** (Coq compiled to WebAssembly).
+
+### Dependency-free WASM path (recommended)
+
+No native `coqc` or `opam` installation required. The WASM bundle is pre-built and committed:
+
+```bash
+# Just serve the artifacts/web/coq/ directory
+cd artifacts/web/coq && python3 -m http.server 8080
+# Open http://localhost:8080
+```
+
+Or use the project's build script (which handles the jsCoq npm dependencies):
+
+```bash
+./analysis/build_all.sh --skip-coq-web  # skip Coq (faster)
+./analysis/build_all.sh  # includes Coq (requires Node/npm for jsCoq)
+```
+
+The `build_coq_web.py` script:
+1. Runs `npm install` in `analysis/` (installs jsCoq ~140MB)
+2. Compiles `.v` files from `coq/theories/` to jsCoq format
+3. Outputs to `artifacts/web/coq/`
+
+### Native Coq path (optional, for development)
+
+If you want to verify proofs natively before browser testing:
+
+```bash
+# Requires opam + coq (Coq 8.17+)
+cd coq && ./check.sh theories/MyTheorem.v
+```
+
+The WASM bundle in `artifacts/web/coq/` is the **canonical artifact** — it works offline, requires no native toolchain, and is what readers interact with. Native `coqc` is only for author-time proof development.

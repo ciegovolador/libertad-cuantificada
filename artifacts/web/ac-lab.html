@@ -92,7 +92,7 @@
 </style>
 </head>
 <body data-nav-slug="ac-lab">
-<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="reglas-lab.html" title="Anterior">←</a><span class="dots" data-progress="6/7"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="current" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a></span><a class="arrow" href="ac-blando-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+<nav id="site-nav"><a class="home" href="portada.html" title="Portada">⌂ Libertad</a><a class="arrow" href="reglas-lab.html" title="Anterior">←</a><span class="dots" data-progress="6/9"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="current" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del AC blando" data-visited-key="ac-blando-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><a class="arrow" href="ac-blando-lab.html" title="Siguiente">→</a><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
 <div class="wrap">
   <h1>Laboratorio de autómatas celulares</h1>
   <p class="eli5">Una fila de casillas prendidas y apagadas, repetida miles de veces con una
@@ -260,7 +260,10 @@
 
     // Misma lectura que la pestaña de Vida: complejidad = distancia (Hamming/Levenshtein,
     // Apéndice J.9) desde la fila inicial; optionalidad = cuántas filas distintas se
-    // visitaron (Apéndice J.8/J.9) — más reglas combinadas, más filas distintas posibles.
+    // visitaron — NOTA: la "optionalidad" aquí es un contador simple de filas distintas;
+    // un experimento controlado (TODOS.md, 2026-07-12) mostró que NO discrimina en
+    // regímenes caóticos (satura) y falla en regla 128+90 — no sostiene la tesis de
+    // Apéndice J.8; se mantiene como lectura ilustrativa, no probada.
     function updateShapeReadout() {
       var out = document.getElementById('ac1d-shape-readout');
       if (!out) return;
@@ -268,9 +271,8 @@
       for (var i = 0; i < row.length; i++) if (row[i] !== startRow[i]) dist++;
       var options = Object.keys(visitedRows).length;
       out.textContent = 'complejidad: ' + dist + ' celdas distintas de la fila inicial · ' +
-        'optionalidad: ' + options + ' filas distintas visitadas' +
-        (combineBox.checked ? ' (combinando Regla ' + ruleNum.value + ' + Regla ' + ruleBInput.value + ')' : '') +
-        ' — Apéndice J.8/J.9.';
+        'optionalidad: ' + options + ' filas distintas visitadas (contador simple; no validado ' +
+        'como métrica de complejidad combinatoria — ver Apéndice J.8 y TODOS.md)';
     }
 
     function step() {
@@ -296,8 +298,11 @@
 
     function loop() {
       if (!running) return;
+      // Pause when tab is hidden (visibility API)
+      if (document.visibilityState === 'hidden') return;
       step();
-      rafId = setTimeout(loop, 35);
+      // Use rAF with 35ms throttle for smoother animation
+      rafId = requestAnimationFrame(function() { setTimeout(loop, 35); });
     }
 
     runBtn.addEventListener('click', function () {
@@ -404,7 +409,9 @@
     // una meta externa: (a) complejidad — cuántas celdas cambiaron desde el inicio (Hamming,
     // caso particular de Levenshtein cuando el tablero no cambia de tamaño); (b)
     // optionalidad — cuántas formas distintas visitó esta corrida (economía: diversidad de
-    // capacidades expresadas, Apéndice J.8).
+    // capacidades expresadas, Apéndice J.8). NOTA: "optionalidad" aquí = contador de
+    // formas distintas; un experimento (TODOS.md 2026-07-12) mostró que NO valida la
+    // tesis de J.8 (satura en caos, falla en regla 128+90) — lectura ilustrativa.
     function updateShapeReadout() {
       var out = document.getElementById('life-shape-readout');
       if (!startGrid) { out.textContent = ''; return; }
@@ -438,8 +445,10 @@
 
     function loop() {
       if (!running) return;
+      // Pause when tab is hidden
+      if (document.visibilityState === 'hidden') return;
       step();
-      timer = setTimeout(loop, 550 - parseInt(speedInput.value, 10) * 25);
+      timer = requestAnimationFrame(function() { setTimeout(loop, 550 - parseInt(speedInput.value, 10) * 25); });
     }
 
     runBtn.addEventListener('click', function () {

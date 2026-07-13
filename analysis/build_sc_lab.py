@@ -496,8 +496,10 @@ HTML = r"""<!doctype html>
 
     function loop() {
       if (!running) return;
+      // Pause when tab is hidden
+      if (document.visibilityState === 'hidden') return;
       step();
-      if (running) timer = setTimeout(loop, 30);
+      if (running) timer = requestAnimationFrame(function() { setTimeout(loop, 30); });
     }
 
     runBtn.addEventListener('click', function () {

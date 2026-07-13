@@ -1,5 +1,54 @@
 # TODOs
 
+## New thread, next session: J.11 candidate (Orban 2026) + social digital twins + implementation search
+
+**What:** User wants to continue the Apéndice J bridge-building thread (J.1–J.10 now
+in the paper) with: (a) David Orban, "Civilizational Metamaterials: Engineering
+Coordination Under Capability Gradients and Structural Turbulence," arXiv:2606.00235
+(verified real, accepted AGI-26/Springer LNAI) — user described it as reaching "the
+same formula from a different place, more focused on implementation." **Verified via
+abstract only, not the full paper**: Orban's core result is
+$R_{\text{eff}}=\beta(1-\rho)(1-\tau)(1-\gamma\rho\tau)$ with threshold $R_{\text{eff}}=1$
+separating self-healing from self-destabilizing institutional dynamics — same
+qualitative pattern (threshold-at-1 phase transition) as J.6/J.7's existing precedents
+(Theocharis 1960, Lotka-Volterra), NOT literally the same formula as $(V\cdot N)/C$.
+Honest framing if pursued: a new J.11 in the "precedent, not identification" register
+of J.6/J.7, not a stronger claim. (b) Social digital twins as an implementation
+domain — real research area confirmed (e.g. MDPI "Integrating Social Dimensions into
+Urban Digital Twins"), not yet connected to anything in this paper. (c) User also
+asked to "look for other cases" (more independent-discovery precedents) — not started.
+
+**Why not done tonight:** this session already ran five independent rigor rounds on
+the V·N/Levenshtein/Kalman thread (four found real errors, all fixed, final commit
+`442a67c`). Starting a sixth deep thread on a paper only read at the abstract level,
+this late, risks the same overclaim-then-correct cycle with less budget left to catch
+it. Better to start fresh next session with full attention on reading Orban's actual
+derivation before claiming any structural connection.
+
+**Depends on / blocked by:** reading arXiv:2606.00235 in full (PDF/HTML, not just
+abstract) before drafting anything — same "verify before claiming" discipline the
+Kalman/Levenshtein thread needed.
+
+**More leads found (2026-07-13, verified by search, not read in full):**
+- **Social digital twins — implementation domain, not a formula-precedent.** "Integrating
+  Social Dimensions into Urban Digital Twins: A Review and Proposed Framework for Social
+  Digital Twins," MDPI, Feb 2025 (review/framework paper — a place to *apply* S/C, not a
+  matching derivation). "Towards an LLM-Powered Social Digital Twinning Platform,"
+  Springer — LLM agents simulating coupled social systems, structurally close to this
+  paper's coupled-two-player setup; could be a concrete implementation target. "Agentic
+  Digital Twins: A Taxonomy of Capabilities for Understanding Possible Futures,"
+  arXiv:2601.18799 — capability-gradient taxonomy, same genre as Orban's framing.
+- **Strongest "other case" found: $R_0$ in epidemiology.** The basic reproduction number
+  is literally the dominant eigenvalue of the next-generation operator, with threshold
+  $R_0=1$ separating stable (disease-free equilibrium) from unstable — structurally
+  identical to this paper's own $\rho(J)\gtrless1$ criterion (Apéndice B/Proposición 4).
+  Arguably cleaner and more famous than Theocharis (J.6) or Lotka-Volterra (J.7), same
+  "precedent, not identification" register. Candidate for J.12, or folded alongside J.6/
+  J.7 as a third precedent for the same threshold-at-1 pattern. Not read in full/formalized
+  — needs the exact next-generation-operator construction verified before drafting.
+
+## Demonstrability pass — CLOSED for now (2026-07-12, commit `6ab4d00`)
+
 ## NEGATIVE RESULT: "optionalidad" metric does not support J.8's combine-rules claim (2026-07-12)
 
 **What was tested:** J.8 claims combining simpler building-block tokens (here: two

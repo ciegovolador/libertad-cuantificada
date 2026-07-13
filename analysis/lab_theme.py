@@ -90,6 +90,38 @@ NAV_CSS = r"""  #site-nav { position: sticky; top: 0; z-index: 50; display: flex
 def NAV_HTML(current_slug: str) -> str:
     """Render the shared nav rail for `current_slug`. See nav_map.RAIL_STOPS."""
     stops = nav_map.RAIL_STOPS
+    # Special case: portada is the hub, not a rail stop. Show all 9 dots
+    # without a "current" marker; client-side JS in NAV_JS_TAIL will
+    # apply visited/current from localStorage after page load.
+    if current_slug == "portada":
+        dots = []
+        for i, e in enumerate(stops):
+            dots.append(
+                f'<a href="{e["slug"]}.html" title="{e["title"]}" '
+                f'data-visited-key="{e["slug"]}"></a>'
+            )
+        return (
+            '<nav id="site-nav">'
+            '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+            '<span class="arrow disabled">←</span>'
+            f'<span class="dots" data-progress="0/{len(stops)}">{"".join(dots)}</span>'
+            '<span class="arrow disabled">→</span>'
+            '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
+            '</nav>'
+        )
+
+    # Special case: slugs not in RAIL_STOPS (e.g., "coq") get a minimal nav
+    if current_slug not in [e["slug"] for e in stops]:
+        return (
+            '<nav id="site-nav">'
+            '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+            '<span class="arrow disabled">←</span>'
+            f'<span class="dots" data-progress="0/{len(stops)}"></span>'
+            '<span class="arrow disabled">→</span>'
+            '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
+            '</nav>'
+        )
+
     idx = next(i for i, e in enumerate(stops) if e["slug"] == current_slug)
     dots = []
     for i, e in enumerate(stops):
@@ -110,7 +142,7 @@ def NAV_HTML(current_slug: str) -> str:
     )
     return (
         '<nav id="site-nav">'
-        '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
+        '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
         f'{prev_html}'
         f'<span class="dots" data-progress="{idx + 1}/{len(stops)}">{"".join(dots)}</span>'
         f'{next_html}'

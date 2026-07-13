@@ -23,6 +23,7 @@ What this script does:
      else in artifacts/.
   3. Writes one HTML page per standalone theory, textarea pre-filled with the
      real file content, plus an index linking all of them.
+  4. Uses shared DESIGN.md theme + nav rail for consistency with labs.
 
 Usage:
     python analysis/build_coq_web.py
@@ -78,20 +79,45 @@ def copy_vendor() -> None:
                 shutil.copy2(src, pkg_dir / f"{pkg}{suffix}")
 
 
-def page_html(theory_name: str, source: str, nav: str) -> str:
-    escaped = (source.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-    return TEMPLATE.format(theory=theory_name, source=escaped, nav=nav)
+# Import shared theme + nav
+sys.path.insert(0, str(ROOT / "analysis"))
+import lab_theme
+import nav_map
 
 
-def build_nav(current: str) -> str:
-    items = []
-    for f in STANDALONE:
-        label = f[:-2]
-        if f == current:
-            items.append(f'<span class="cur">{label}</span>')
-        else:
-            items.append(f'<a href="{label}.html">{label}</a>')
-    return " · ".join(items)
+def build_coq_nav(current: str) -> str:
+    """Build nav rail for Coq pages (not a rail stop itself, but shows the rail)."""
+    stops = nav_map.RAIL_STOPS
+    dots = []
+    for i, e in enumerate(stops):
+        dots.append(
+            f'<a href="../{e["slug"]}.html" title="{e["title"]}" '
+            f'data-visited-key="{e["slug"]}"></a>'
+        )
+    return (
+        '<nav id="site-nav">'
+        '<a class="home" href="../portada.html" title="Portada">⌂ Libertad</a>'
+        '<span class="arrow disabled">←</span>'
+        f'<span class="dots" data-progress="9/9">{"".join(dots)}</span>'
+        '<span class="arrow disabled">→</span>'
+        '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
+        '</nav>'
+    )
+
+
+def page_html(theory_name: str, source: str) -> str:
+    escaped = (source.replace("&", "&").replace("<", "<").replace(">", ">"))
+    nav_html = build_coq_nav(theory_name + ".html")
+    return COQ_TEMPLATE.format(
+        theory=theory_name,
+        source=escaped,
+        nav_html=nav_html,
+        font_links=lab_theme.FONT_LINKS,
+        theme=lab_theme.CSS_THEME,
+        nav_css=lab_theme.NAV_CSS,
+        nav_head_js=lab_theme.NAV_HEAD_JS,
+        nav_js_tail=lab_theme.NAV_JS_TAIL,
+    )
 
 
 def main() -> int:
@@ -103,8 +129,7 @@ def main() -> int:
         src_path = THEORIES_DIR / f
         source = src_path.read_text(encoding="utf-8")
         name = f[:-2]
-        nav = build_nav(f)
-        html = page_html(name, source, nav)
+        html = page_html(name, source)
         (OUT_DIR / f"{name}.html").write_text(html, encoding="utf-8")
 
     # index.html = the featured theory, so the toolbar link lands on something useful
@@ -114,62 +139,191 @@ def main() -> int:
     return 0
 
 
-TEMPLATE = """<!doctype html>
+COQ_TEMPLATE = """<!doctype html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
-<title>Coq interactivo — {theory}</title>
+<title>Coq interactivo — {theory} — libertad cuantificada</title>
 <link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+{font_links}
 <style>
-  body {{ margin: 0; font-family: -apple-system, sans-serif; }}
-  #banner {{
-    background: #2a2417; color: #f2ecd8; padding: .6rem 1rem; font-size: 13px;
-    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+{theme}
+{nav_css}
+  :root {{
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
+    --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
   }}
-  #banner code {{ background: rgba(255,255,255,.12); padding: .1em .4em; border-radius: 4px; }}
-  #banner a {{ color: #e0c07a; }}
-  #nav {{ padding: .5rem 1rem; font-size: 13px; background: #f1efe9; border-bottom: 1px solid #ddd; }}
-  #nav a {{ color: #8a3b2f; text-decoration: none; margin: 0 .2em; }}
-  #nav .cur {{ font-weight: 700; margin: 0 .2em; }}
-  #doc-title {{ padding: .8rem 1rem .2rem; font-size: 15px; color: #444; }}
-  .CodeMirror-lines {{ padding-bottom: 40vh !important; }}
+  :root[data-theme="dark"] {{
+    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+    --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }}
+  @media (prefers-color-scheme: dark) {{
+    :root:not([data-theme="light"]) {{
+      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+      --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }}
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); line-height: 1.5; min-height: 100vh; }}
+  .shell {{ display: grid; grid-template-columns: 280px 1fr; gap: 0; height: 100vh; }}
+  @media (max-width: 1150px) {{ .shell {{ grid-template-columns: 1fr; }} }}
+  
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  
+  main {{ padding: 1rem; overflow: auto; background: var(--bg); }}
+  #banner {{
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; border-radius: 0 0 8px 8px;
+    margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }}
+  #banner code {{ background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }}
+  #banner a {{ color: #ffe0b2; font-weight: 600; }}
+  #doc-title {{ padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }}
+  
+  /* Coq IDE layout */
+  .coq-shell {{ display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 160px); min-height: 500px; }}
+  @media (max-width: 1000px) {{ .coq-shell {{ grid-template-columns: 1fr; grid-template-rows: 1fr auto; }} }}
+  .coq-editor {{ background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }}
+  .coq-editor .CodeMirror {{ height: 100% !important; font-size: 14px; line-height: 1.5; }}
+  .coq-state {{ background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; }}
+  .coq-state h3 {{ margin: 0 0 .8rem; font-size: .95rem; font-weight: 600; color: var(--accent); }}
+  .coq-state .goal {{ white-space: pre-wrap; font-family: var(--font-body); color: var(--ink); }}
+  
+  /* jsCoq customizations */
+  .jscoq-main {{ min-height: 100vh; }}
+  #ide-wrapper {{ background: transparent !important; }}
+  #code-wrapper {{ height: 100% !important; }}
+  .CodeMirror {{ background: var(--coq-bg) !important; color: var(--ink) !important; }}
+  .CodeMirror-gutters {{ background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }}
+  .CodeMirror-linenumber {{ color: var(--muted) !important; }}
+  .CodeMirror-cursor {{ border-left: 2px solid var(--accent) !important; }}
+  .CodeMirror-selected {{ background: var(--accent-soft) !important; }}
+  .CodeMirror-activeline-background {{ background: var(--accent-soft) !important; }}
+  .cm-header {{ color: var(--muted) !important; }}
+  .cm-comment {{ color: var(--muted) !important; font-style: italic; }}
+  .cm-keyword {{ color: var(--accent) !important; font-weight: 600; }}
+  .cm-def {{ color: #2f5d8a !important; }}
+  .cm-variable {{ color: var(--ink) !important; }}
+  .cm-number {{ color: #c9962e !important; }}
+  .cm-string {{ color: #8a3b2f !important; }}
+  .cm-operator {{ color: var(--accent) !important; }}
+  .cm-bracket {{ color: var(--muted) !important; }}
+  
+  /* State panel styles */
+  .coq-state .goal-hyp {{ margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }}
+  .coq-state .goal-hyp:last-child {{ border-bottom: none; margin-bottom: 0; padding-bottom: 0; }}
+  .coq-state .goal-tag {{ color: var(--accent); font-weight: 600; margin-right: .5rem; }}
+  .coq-state .hyp-tag {{ color: var(--muted); font-weight: 500; margin-right: .5rem; }}
+  
+  @media (max-width: 1000px) {{
+    .coq-state {{ border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }}
+  }}
 </style>
 </head>
-<body class="jscoq-main">
-  <div id="banner">
-    ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
-    <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
-    bloquea el Worker que usa). Desde la raíz del repo:
-    <code>cd artifacts/web &amp;&amp; python3 -m http.server</code>, después abrí
-    <code>http://localhost:8000/coq/</code>.
-    <a href="../paper.html">← volver al paper</a>
-  </div>
-  <div id="nav">{nav}</div>
-  <div id="doc-title"><code>coq/theories/{theory}.v</code> — click en cualquier línea y
-  usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
-  <div id="ide-wrapper" class="toggled" data-filename="{theory}.v">
-    <div id="code-wrapper">
-      <div id="document">
-        <textarea id="coq-code">{source}</textarea>
-      </div>
+<body class="jscoq-main" data-nav-slug="coq">
+{nav_head_js}
+<div class="shell">
+  {nav_html}
+  <main>
+    <div id="banner">
+      ⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>cd artifacts/web && python3 -m http.server</code>, después abrí
+      <code>http://localhost:8000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a>
     </div>
-  </div>
+    <div id="doc-title"><code>coq/theories/{theory}.v</code> — click en cualquier línea y usá los botones del panel (o Alt+↓/↑) para avanzar/retroceder la prueba paso a paso.</div>
+    <div class="coq-shell">
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">{source}</textarea>
+          </div>
+        </div>
+      </div>
+      <aside class="coq-state" aria-label="Estado de la prueba">
+        <h3>Estado de la prueba</h3>
+        <div class="goal" id="coq-goal">Cargando kernel Coq…</div>
+      </aside>
+    </div>
+  </main>
+  <div id="right-rail"></div>
+</div>
+<script>
+{nav_js_tail}
+</script>
+<script type="module">
+import {{ JsCoq }} from './vendor/jscoq/jscoq.js';
 
-  <script type="module">
-    import {{ JsCoq }} from './vendor/jscoq/jscoq.js';
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {{
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    editor:        {{ mode: {{ 'company-coq': true }}, keyMap: 'default' }},
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+}};
 
-    var jscoq_ids  = ['coq-code'];
-    var jscoq_opts = {{
-        node_modules_path: ['./vendor/'],
-        prelude:       true,
-        implicit_libs: true,
-        editor:        {{ mode: {{ 'company-coq': true }}, keyMap: 'default' }},
-        init_pkgs:     ['init'],
-        all_pkgs:      ['coq']
-    }};
+var cm = null;
+var coq = null;
 
-    JsCoq.start(jscoq_ids, jscoq_opts);
-  </script>
+async function init() {{
+  try {{
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    cm = coq.editors['coq-code'];
+    setupStatePanel();
+  }} catch (e) {{
+    document.getElementById('coq-goal').textContent = 'Error cargando Coq: ' + e.message;
+    console.error(e);
+  }}
+}}
+
+function setupStatePanel() {{
+  if (!cm) return;
+  
+  function updateGoal() {{
+    try {{
+      var state = cm.getDoc().getCoqState ? cm.getDoc().getCoqState() : null;
+      var goalEl = document.getElementById('coq-goal');
+      if (state && state.goals && state.goals.length > 0) {{
+        var g = state.goals[0];
+        var lines = [];
+        if (g.name) lines.push('<span class="goal-tag">' + g.name + '</span> : ' + g.type);
+        else lines.push('<span class="goal-tag">Goal</span> : ' + g.type);
+        if (g.hypotheses && g.hypotheses.length > 0) {{
+          lines.push('<hr style="margin:.5rem 0;border-color:var(--coq-border)">');
+          g.hypotheses.forEach(function(h) {{
+            lines.push('<span class="hyp-tag">' + h.name + '</span> : ' + h.type);
+          }});
+        }}
+        goalEl.innerHTML = lines.join('<br>');
+      }} else if (state && state.message) {{
+        goalEl.textContent = state.message;
+      }} else {{
+        goalEl.textContent = 'Sin objetivos — la prueba está completa.';
+      }}
+    }} catch (e) {{
+      console.warn('Goal update error:', e);
+    }}
+  }}
+  
+  // Update on cursor activity
+  cm.on('cursorActivity', updateGoal);
+  cm.on('changes', updateGoal);
+  
+  // Initial
+  setTimeout(updateGoal, 500);
+}}
+
+init();
+</script>
+{nav_js_tail}
 </body>
 </html>
 """

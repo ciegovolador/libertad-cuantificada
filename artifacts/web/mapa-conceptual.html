@@ -40,6 +40,7 @@
   --ink-dim: #6b6250;
   --rule: #d9cfb6;
   --accent-core: #a3762a;
+  --accent-soft: #f5ebe0;
   --proven: #1f7a68;
   --proven-bg: #1f7a681a;
   --conjecture: #b3781b;
@@ -62,6 +63,7 @@
     --ink-dim: #97a0b3;
     --rule: #2a3346;
     --accent-core: #d9b45a;
+    --accent-soft: #3a2620;
     --proven: #5fc1ad;
     --proven-bg: #5fc1ad22;
     --conjecture: #e5ac4c;
@@ -78,6 +80,7 @@
 :root[data-theme="dark"] {
   --bg: #0e1420; --bg-grid: #131b2b; --surface: #161d2d; --surface-2: #1c2437;
   --ink: #ece4d3; --ink-dim: #97a0b3; --rule: #2a3346; --accent-core: #d9b45a;
+  --accent-soft: #3a2620;
   --proven: #5fc1ad; --proven-bg: #5fc1ad22;
   --conjecture: #e5ac4c; --conjecture-bg: #e5ac4c22;
   --heuristic: #c39ee0; --heuristic-bg: #c39ee022;
@@ -269,6 +272,7 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
   <header class="masthead">
     <span class="eyebrow">la libertad como acoplamiento · mapa conceptual</span>
     <h1>Conectar los puntos, <em>literalmente</em></h1>
+    <p class="eli5" style="font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch;">Imagina un mapa donde cada punto es una idea clave del paper y cada línea dice cómo se relacionan. Arrastra, haz click, explora: así se ve la libertad matemática hecha visible.</p>
     <p class="dek">52 objetos del proyecto y 69 relaciones entre ellos, en el mismo vocabulario
       epistémico que usa el paper: <code>⊢</code> demostrado, <code>~</code> conjetura,
       <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y
@@ -334,14 +338,15 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
     { id: "meta",      label: "Meta / formal" }
   ];
 
-                    var nodes = [
+                                                                          var nodes = [
       {
           "id": "P",
           "label": "persona",
           "cluster": "nucleo",
           "status": "core",
           "note": "Primer jugador: ajusta su esfuerzo `v` según su conducta `b^P = S/C`.",
-          "ref": "Definición 1–2, §2"
+          "ref": "Definición 1–2, §2",
+          "lab_link": "campo-lab"
       },
       {
           "id": "E",
@@ -349,7 +354,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "core",
           "note": "Segundo jugador: reacciona con su propia conducta `b^E`; misma forma que `P`.",
-          "ref": "§2.2"
+          "ref": "§2.2",
+          "lab_link": "campo-lab"
       },
       {
           "id": "b",
@@ -357,7 +363,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "proven",
           "note": "La conducta realizada como atención: `softmax(QKᵀ/√d)·V`.",
-          "ref": "Definición 1–2, Observación 1"
+          "ref": "Definición 1–2, Observación 1",
+          "lab_link": "campo-lab"
       },
       {
           "id": "γ",
@@ -365,7 +372,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "proven",
           "note": "Pendiente de la curva de reacción del entorno.",
-          "ref": "Definición 3"
+          "ref": "Definición 3",
+          "lab_link": "meta-lab"
       },
       {
           "id": "𝓛",
@@ -373,7 +381,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "proven",
           "note": "Libertad-de-meta: margen neto por unidad de esfuerzo.",
-          "ref": "Definición 4"
+          "ref": "Definición 4",
+          "lab_link": "meta-lab"
       },
       {
           "id": "λ'",
@@ -381,7 +390,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "proven",
           "note": "Libertad-de-continuación: rigidez de la autodestilación bajo `E p = λ p`.",
-          "ref": "Definición 5"
+          "ref": "Definición 5",
+          "lab_link": "continuacion-lab"
       },
       {
           "id": "Λ",
@@ -389,7 +399,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "proven",
           "note": "Exponente de Lyapunov del flujo no lineal; generaliza `\\",
-          "ref": "λ\\"
+          "ref": "λ\\",
+          "lab_link": "continuacion-lab"
       },
       {
           "id": "filo",
@@ -397,7 +408,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "open",
           "note": "=1 · Λ=0`",
-          "ref": "⊢"
+          "ref": "⊢",
+          "lab_link": "meta-lab"
       },
       {
           "id": "no-int",
@@ -405,7 +417,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "nucleo",
           "status": "proven",
           "note": "A `v` constante se mide `u(v)` pero no `γ`: el régimen no se lee del estado, hay que perturbar.",
-          "ref": "`NUCLEO.md` §6"
+          "ref": "`NUCLEO.md` §6",
+          "lab_link": "meta-lab"
       },
       {
           "id": "J",
@@ -413,7 +426,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "Jacobiano del juego de reglas; descomposición de Bendixson (simétrica + antisimétrica).",
-          "ref": "Lema 2, Proposición 7"
+          "ref": "Lema 2, Proposición 7",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Teo1",
@@ -421,7 +435,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "Estabilidad local exacta: `θ*` estable ⟺ `J` positivo-estable.",
-          "ref": "§4.5.4"
+          "ref": "§4.5.4",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "RR",
@@ -429,7 +444,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "Régimen rotacional: `Re λ≤0` con `Im λ≠0` — exige `A≠0`.",
-          "ref": "Definición 9"
+          "ref": "Definición 9",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Prop.8",
@@ -437,7 +453,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos.",
-          "ref": "§4.5.6"
+          "ref": "§4.5.6",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Hecho5",
@@ -445,7 +462,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "conjecture",
           "note": "Aproximación estocástica a dos escalas — importada, no re-probada aquí.",
-          "ref": "§4.5.2"
+          "ref": "§4.5.2",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Prop.12",
@@ -453,7 +471,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "`A = ½(Σ−Σᵀ)`: el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Prop.13",
@@ -461,7 +480,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "`det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Cor.4",
@@ -469,7 +489,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "A `m=2`, `(tr S, det S, ‖B_A‖)` decide el destino total: silla / atractor-fijo / Reina Roja / filo / degenerado.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Prop.15",
@@ -477,7 +498,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "A `m=2`, el caos-acotado es **imposible** para el juego lento de reglas — hace falta `m≥3`.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Obs.7",
@@ -485,7 +507,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "`A` (y `B_A`, y la Reina Roja) es **no identificable** a reglas quietas — análogo de la Observación 2 un piso más arriba.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Prop.17",
@@ -493,7 +516,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "Sondeando eje por eje se estima `Σ̂`, `Â`, `B̂_A`: el destino del juego de reglas es un protocolo de medición, no introspección.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Cor.5",
@@ -501,7 +525,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "etapa4",
           "status": "proven",
           "note": "`ω²(1-sgn(a₀c₀)ρ²)=2` exacto en LQ: la frecuencia del ciclo de reglas y `ρ` de la capa rápida, acoplados en forma cerrada.",
-          "ref": "§4.5.6"
+          "ref": "§4.5.6",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "val-mv",
@@ -509,7 +534,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "`α_mv = ⟨N,C⟩ + N∧C`: grado 0 de siempre, grado 2 el conflicto que el escalar descarta.",
-          "ref": "Definición 10"
+          "ref": "Definición 10",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "B_A",
@@ -517,7 +543,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "`A` es, salvo isomorfismo `Λ²(ℝᵐ)≅𝔰𝔬(m)`, un bivector de Clifford — no sólo una analogía.",
-          "ref": "Lema 3, Corolario 2"
+          "ref": "Lema 3, Corolario 2",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "κ",
@@ -525,7 +552,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "conjecture",
           "note": "Acoplamiento de Clifford entre las dos conductas — capa propuesta, no reemplazo de nada probado.",
-          "ref": "Definición 11"
+          "ref": "Definición 11",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Prop.9",
@@ -533,7 +561,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual.",
-          "ref": "Apéndice D.3"
+          "ref": "Apéndice D.3",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Prop.11",
@@ -541,7 +570,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "`⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖b^P‖²‖b^E‖²`: alineamiento y desacuerdo son coseno/seno del mismo ángulo.",
-          "ref": "Apéndice E"
+          "ref": "Apéndice E",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Prop.14",
@@ -549,7 +579,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial y umbral `T*` exactos.",
-          "ref": "Apéndice D.3"
+          "ref": "Apéndice D.3",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Obs.5",
@@ -557,7 +588,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "refuted",
           "note": "`b^P∧b^E` y `B_A` **no** coinciden en el caso LQ bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con `a₀=1`.",
-          "ref": "Apéndice E.3"
+          "ref": "Apéndice E.3",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Obs.6",
@@ -565,7 +597,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "El grado 2 agregado y `H(w)` miden la misma masa fuera de blanco `1−w_i*` — funcionales distintos, colapso conjunto.",
-          "ref": "Apéndice D.3"
+          "ref": "Apéndice D.3",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Obs.8",
@@ -573,7 +606,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "Si `w` se lee como política de muestreo (lectura propuesta, no consecuencia de Def. 1–4 — la lectura misma es `~`, lo que sigue de ella es `⊢`): la opcionalidad ejercida por paso es `H(w)` exactamente, y el techo `ln#{V_i distintos}` distingue \"certeza sin muerte\" de `</s>` (ambos `H(w)→0`, techo distinto).",
-          "ref": "Apéndice D.3"
+          "ref": "Apéndice D.3",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Prop.16",
@@ -581,7 +615,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "clifford",
           "status": "proven",
           "note": "`e₂(J)=e₂(S)+‖B_A‖²` a toda dimensión; a `m=3`, `det J=det S+ωᵀSω` y criterio Routh-Hurwitz completo; refuta que `‖B_A‖` sola decida más allá de `m=2`.",
-          "ref": "Apéndice D"
+          "ref": "Apéndice D",
+          "lab_link": "reglas-lab"
       },
       {
           "id": "Wolfram",
@@ -589,7 +624,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "heuristic",
           "note": "4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia.",
-          "ref": "Apéndice I.3"
+          "ref": "Apéndice I.3",
+          "lab_link": "ac-lab"
       },
       {
           "id": "Prop.5",
@@ -597,7 +633,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "proven",
           "note": "AC clásico = atención a temperatura cero, bajo autodominancia de Gram.",
-          "ref": "Apéndice I.1"
+          "ref": "Apéndice I.1",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "tab-per",
@@ -605,7 +642,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "heuristic",
           "note": "Mapa regla×destino independiente de la teoría; los vacíos dominan la fila heterogénea — el sentido de tabla periódica.",
-          "ref": "`sources/tabla-periodica-extensiva.md`"
+          "ref": "`sources/tabla-periodica-extensiva.md`",
+          "lab_link": "tabla-periodica"
       },
       {
           "id": "bisim",
@@ -613,7 +651,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "proven",
           "note": "`F_CA = lím(T→0) G_att(T)∘φ`: semi-conjugación en el límite, no puntual.",
-          "ref": "Apéndice I.1"
+          "ref": "Apéndice I.1",
+          "lab_link": "ac-blando-lab"
       },
       {
           "id": "Obs.2",
@@ -621,7 +660,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "proven",
           "note": "No-identificabilidad: sin excitación persistente, ningún estimador identifica el parámetro.",
-          "ref": "`Pursuit.v`"
+          "ref": "`Pursuit.v`",
+          "lab_link": "meta-lab"
       },
       {
           "id": "Leven",
@@ -629,7 +669,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "heuristic",
           "note": "`d_L(x_t,x_t+τ) ≤ 2δ` bajo traslación, independiente del tamaño del patrón — candidata a \"identidad bajo locomoción\".",
-          "ref": "`sources/automatas-celulares.md` §6b"
+          "ref": "`sources/automatas-celulares.md` §6b",
+          "lab_link": "ac-lab"
       },
       {
           "id": "still",
@@ -637,7 +678,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "discreto",
           "status": "proven",
           "note": "Consecuencia directa de la Observación 2: sin variación propia, no hay nada que identificar.",
-          "ref": "`ideas_main.md`"
+          "ref": "`ideas_main.md`",
+          "lab_link": "ac-lab"
       },
       {
           "id": "H(w)",
@@ -645,7 +687,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "info",
           "status": "proven",
           "note": "Entropía de la conducta: máximamente enfocada cuando `H(w)→0`.",
-          "ref": "Apéndice C"
+          "ref": "Apéndice C",
+          "lab_link": "campo-lab"
       },
       {
           "id": "empow",
@@ -653,7 +696,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "info",
           "status": "heuristic",
           "note": "`𝔈 ≤ ln\\",
-          "ref": "alfabeto\\"
+          "ref": "alfabeto\\",
+          "lab_link": "meta-lab"
       },
       {
           "id": "combi",
@@ -661,7 +705,8 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
           "cluster": "info",
           "status": "open",
           "note": "Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental.",
-          "ref": "`sources/complejidad-combinatoria.md`"
+          "ref": "`sources/complejidad-combinatoria.md`",
+          "lab_link": "tabla-periodica"
       },
       {
           "id": "diso",
@@ -753,7 +798,7 @@ footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size:
       }
   ];
 
-                    var edges = [
+                                                                          var edges = [
       [
           "P",
           "b",
