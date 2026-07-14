@@ -293,6 +293,21 @@ veredicto por ítem abajo. Nodos correspondientes ya en `artifacts/mapa-conceptu
 
 ---
 
+## 14. Revisión formal 2026-07-14
+
+Workbench de gaps en paper.md, demostrados con rigor, más mecanización Coq:
+`sources/gaps-demostrados.md`, `coq/theories/RedQueenIndependence.v`.
+- **§1.2 (cota softmax, Gap 1):** cotas no verificadas para el Jacobiano softmax
+  (‖∂b/∂p‖). No formalizable en Coq.Reals (requiere normas de operador).
+- **§2.2 (Dos Reinas Rojas independientes, Gap 3):** formalizado y verificado en Coq.
+  RR1 (`γ>1`) y RR2 (régimen rotacional, `trJ≤0 ∧ discJ<0`) son independientes.
+  Ver `coq/theories/RedQueenIndependence.v`.
+- **§3 (marcas ≈ en Apéndice H, Gap 5):** meta-matemático, no formalizable en Coq.
+  El estatus epistémico de cada celda es un claim sobre la literatura, no sobre
+  un objeto matemático.
+
+---
+
 ## Tabla de símbolos (canónica)
 
 Un símbolo, un significado. La columna *nota* marca las colisiones que se

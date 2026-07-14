@@ -1,5 +1,18 @@
 # TODOs
 
+## 2026-07-14: project-wide cleanup (ghost dir, unused imports, CI, NUCLEO, Coq register)
+
+- **Ghost directory `coq/tests/`** — removed malformed tree entry `ThreeReadingTests.v\n<parameter`,
+  staged for deletion.
+- **`PursuitTests.v` Admitted** — replaced with proper proof of `derivable_pt` for affine function.
+- **`_CoqProject`** — added `PriceAttention.v` and `RedQueenIndependence.v`.
+- **`build_coq_web.py` STANDALONE** — added `PriceAttention.v` and `RedQueenIndependence.v`.
+- **Unused imports/variables** — fixed 6 ruff warnings across 4 analysis files.
+- **CI** — added Coq 8.18, replaced deprecated `@v1`→`@v2`, added Python lint job.
+- **`NUCLEO.md`** — added §14 entry for gaps-demostrados and Coq verification.
+- **`TODOS.md`** — updated.
+- **Rename:** `WorkbenchGaps.v` → `RedQueenIndependence.v`, `workbench-gaps.md` → `gaps-demostrados.md`.
+
 ## New thread, next session: J.11 candidate (Orban 2026) + social digital twins + implementation search
 
 **What:** User wants to continue the Apéndice J bridge-building thread (J.1–J.10 now
@@ -151,7 +164,7 @@ H(w) more deeply (channel capacity, source coding) or something else entirely.
 (b) placement/nav-rail question for #2, (c) which paper #3 refers to. Don't guess and
 build — these are meaty enough that a wrong guess wastes a full session.
 
-## SESSION HANDOFF — read this first (2026-07-12, ran out of tokens mid-session)
+## SESSION HANDOFF — CLOSED (2026-07-12, all commits landed by 2026-07-13)
 
 **Where things stand:** the "conceptual root gaps" the user flagged turned out to be
 about `manuscript/paper.md`'s own foundational framing, not the web layer. Substantial
