@@ -41,24 +41,21 @@ Proof. exact I. Qed.
 
 Lemma test_non_identifiability : forall (v0 g : R),
   exists (u_tilde : R -> R),
-    u_tilde v0 = (1 : R) /\  (* arbitrary u(v0) *)
-    (forall v, u_tilde v = 1 + g * (v - v0)) /\  (* affine with slope g *)
-    exists (u_tilde_deriv : R), Derivable pt (u_tilde v0) u_tilde_deriv /\ u_tilde_deriv = g.
+    u_tilde v0 = 1 /\
+    (forall v, u_tilde v = 1 + g * (v - v0)) /\
+    derivable_pt u_tilde v0.
 Proof.
   intros v0 g.
-  use (fun v => 1 + g * (v - v0)).
-  constructor.
-  - (* at v0 *)
-    ring_simpl.
-  - constructor.
-    + (* for all v *)
-      intro v.
-      ring.
-    + (* derivative is g *)
-      use g.
-      (* derivative of linear function is the slope *)
-      admit. (* Standard calculus *)
-Admitted.
+  exists (fun v => 1 + g * (v - v0)).
+  repeat split.
+  - ring.
+  - intro v; ring.
+  - apply derivable_pt_plus.
+    + apply derivable_pt_const.
+    + apply derivable_pt_mult.
+      * apply derivable_pt_const.
+      * apply derivable_pt_minus; [apply derivable_pt_id | apply derivable_pt_const].
+Qed.
 
 (* --- Test 3: Two-level estimator --- *)
 

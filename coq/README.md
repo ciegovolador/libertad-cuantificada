@@ -33,6 +33,9 @@ coq/
 │   ├── BivectorLagrange.v # Proposicion 10, Proposicion 11 (general d),
 │   │                      # Lema 3 at m=2 only, Corolario 2 (LQ case),
 │   │                      # real proofs; general-m Lema 3 out of scope
+│   ├── RedQueenIndependence.v    # Two Red Queens independence (RR1 ∧ ¬RR2
+│   │                            # and RR2 ∧ ¬RR1 in LQ model, verified
+│   │                            # with explicit witnesses)
 │   └── Libertad.v         # imports everything
 └── tests/                 # smoke-test files per theory -- currently BROKEN,
                             # see warning below; not evidence of anything

@@ -13,6 +13,7 @@ Require Import Libertad.Bisimulation.
 Require Import Libertad.SVDJacobianLyapunov.
 Require Import Libertad.ThreeReadingTable.
 Require Import Libertad.BivectorLagrange.
+Require Import Libertad.RedQueenIndependence.
 
 (* Sanity check that every theory above loads without error. *)
 Lemma sanity_check : True.

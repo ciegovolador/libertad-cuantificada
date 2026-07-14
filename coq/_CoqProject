@@ -9,4 +9,6 @@
 -theories/SVDJacobianLyapunov.v
 -theories/ThreeReadingTable.v
 -theories/BivectorLagrange.v
+-theories/PriceAttention.v
+-theories/RedQueenIndependence.v
 -theories/Libertad.v

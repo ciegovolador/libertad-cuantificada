@@ -215,13 +215,15 @@ End RouthHurwitz2x2.
 (* ============================================================ *)
 
 Axiom Fact5_Borkar_two_time_scale_NOTE : True.
-(* Deliberately not stated as a real theorem: the honest content of
-   Hecho 5 (Borkar 1997; Borkar 2008, cap. 6) is a convergence theorem
-   for stochastic approximation with decreasing step sizes and martingale
-   noise; reproducing it faithfully needs a probability/stochastic
-   processes library this toolchain does not have. Kept only as a named
-   marker for where the paper's Hecho 5 is *imported*, matching the
-   paper's own accounting (Apendice F.7-F.11 vs the open items of
+
+(*
+  Imported result — not proved here. Honest content of Hecho 5 (Borkar 1997;
+  Borkar 2008, cap. 6): a convergence theorem for stochastic approximation
+  with decreasing step sizes and martingale noise. Reproducing it faithfully
+  would need a probability/stochastic-processes library this toolchain does
+  not have. Kept as a named marker recording where the paper's Hecho 5 is
+  *imported*, matching the paper's own accounting (Apendice F.7-F.11 vs the
+  open items of
    Apendice D/E: Hecho 5 is explicitly excluded there too). *)
 
 (* ============================================================ *)
