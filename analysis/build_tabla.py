@@ -21,7 +21,6 @@ import re
 from pathlib import Path
 
 import lab_theme
-import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "tabla-periodica-extensiva.md"

@@ -19,7 +19,6 @@ import sys
 from pathlib import Path
 
 import lab_theme
-import nav_map
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "MAPA_CONCEPTUAL.md"
@@ -230,9 +229,6 @@ def render() -> str:
         lab = lab_for_node.get(node["id"])
         if lab:
             node["lab_link"] = lab
-
-    node_ids = {n["id"] for n in nodes}
-    dangling = [(s, d) for s, d, _, _ in edges if s not in node_ids or d not in node_ids]
 
     html = substitute_array(html, "nodes", nodes)
     html = substitute_array(html, "edges", edges)

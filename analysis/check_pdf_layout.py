@@ -27,7 +27,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "artifacts" / "paper.pdf"
@@ -161,7 +160,7 @@ def audit(pdf: Path) -> int:
             continue
         last_y0, last_y1, last_text = content_lines[-1]
         gap = PRINTABLE_BOTTOM - last_y1
-        is_last_page = False  # refined below once we know total page count
+        # (is_last_page refinement would go here once total page count is known)
 
         # Orphan heading: the last line on the page reads like one of the
         # source's own headings, and there's real dead space beneath it

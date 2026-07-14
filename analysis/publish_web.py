@@ -19,7 +19,6 @@ The script:
 4. Pushes to origin/gh-pages
 """
 import argparse
-import os
 import shutil
 import subprocess
 import sys
