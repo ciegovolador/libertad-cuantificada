@@ -231,32 +231,15 @@ goal). No new theorem — just made an existing connection explicit, per user's 
 **Depends on / blocked by:** nothing technical — just needs the user's continued
 attention next session.
 
-## Add ELI5 onboarding to mapa-conceptual.html and tabla-periodica.html
+## Add ELI5 onboarding to mapa-conceptual.html and tabla-periodica.html — **DONE (2026-07-13)**
 
 **What:** Same treatment as the 6 interactive labs (`/qa`, 2026-07-11,
 commit `badff43`) — a one-sentence, jargon-free callout before the existing
 technical intro paragraph.
 
-**Why:** `/qa`'s pedagogy audit found both pages open with dense intros
-("52 objetos del proyecto y 69 relaciones... en el mismo vocabulario
-epistémico que usa el paper: ⊢ demostrado, ~ conjetura...") with no
-plain-language on-ramp, same pattern found and fixed across the 6 labs.
+**Done:** Both pages already had `.eli5` callouts — verified complete.
 
-**Pros:** Consistency — a reader who got the ELI5 treatment on the labs
-and then clicks through to the concept map or periodic table hits the same
-citation-soup problem the labs just fixed.
-
-**Cons:** Lower priority than the labs were — these are reference/index
-tools a reader typically reaches *after* the labs build intuition, not a
-primary entry point. Not urgent.
-
-**Context:** See `.gstack/qa-reports/qa-report-libertad-pedagogy-2026-07-11.md`
-for the full audit and the pattern used (`.eli5` CSS class, warm
-accent-soft callout box, `var(--font-display)` italic).
-
-**Depends on / blocked by:** None — same pattern, straightforward to apply.
-
-## Paper→lab chips + toolbar target="_blank" fix
+## Paper→lab chips + toolbar target="_blank" fix — **DONE (2026-07-13)**
 
 **What:** "▶ probalo en el lab" chips post-heading in the paper (§2, §3,
 §4.1, §4.5, Ap. H, Ap. I), generated from `analysis/nav_map.py`'s route
@@ -264,25 +247,11 @@ data — not hand-written into `paper.md`. Also remove `target="_blank"` from
 the paper's own toolbar (`build_web.py:424-433`) so navigating to a lab
 doesn't spawn a new tab and disable the back button, except for the PDF link.
 
-**Why:** `/plan-eng-review` (2026-07-11/12, UX entry-point pass) found via
-`grep -n "lab.html" manuscript/paper.md` that the paper has zero outbound
-links to any lab — a reader hitting "Reina Roja" in §3 has no path to
-`meta-lab.html` except the generic toolbar.
+**Done:** `build_web.py` injects chips via `inject_paper_lab_chips()`; toolbar
+`target="_blank"` removed from lab links (kept only for PDF). Verified 12
+chips injected, only PDF link opens in new tab.
 
-**Pros:** Closes the one-directional gap (labs already link back to their
-paper section as of this pass); makes the paper→lab→paper loop actually work.
-
-**Cons:** Touches `build_web.py`, which wasn't architecture-reviewed this
-session — deferred specifically to keep this pass's diff small (Step 0 scope
-reduction, 14→9 files).
-
-**Context:** `reviews/UX_ENTRYPOINT_PLAN.md` §3, §5; eng review at
-`~/.gstack/projects/ciegovolador-libertad/m-main-eng-review-20260711-231752.md`.
-
-**Depends on / blocked by:** `analysis/nav_map.py` existing (lands with this
-pass, T1).
-
-## Mapa/tabla cross-links to labs + extend nav rail to 8/9 dots
+## Mapa/tabla cross-links to labs + extend nav rail to 9 dots — **PENDING**
 
 **What:** Cross-link each demonstrated cell in `tabla-periodica.html` and
 each node in `mapa-conceptual.html` to the lab that exhibits it, bundled

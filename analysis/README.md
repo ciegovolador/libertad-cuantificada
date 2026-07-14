@@ -25,6 +25,10 @@ Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
 (lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
 a mano.
 
+Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
+(lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
+a mano.
+
 ## Regenerar una pieza a mano
 
 ```bash
@@ -59,6 +63,31 @@ a mano.
 | `build_reglas_lab.py` | Laboratorio del juego lento (`artifacts/web/reglas-lab.html`) — ver abajo. |
 | `build_ac_blando_lab.py` | Laboratorio del AC blando (`artifacts/web/ac-blando-lab.html`) — ver abajo. |
 | `build_coq_web.py` | Coq real corriendo en el navegador (`artifacts/web/coq/`) — ver abajo. |
+| `build_sc_lab.py` | Laboratorio de S/C — tricotomía + puente al autómata (`artifacts/web/sc-lab.html`). |
+| `build_portada.py` | Portada/entry point (`artifacts/web/index.html`) con hero, grilla de 9 tarjetas, banner "continuar". |
+| `shared_utils.py` | Utilidades compartidas: `slugify()`, validación de `paper_anchor` contra headings vivos del paper. |
+| `template_base.py` | Template base compartido (`render_page()`) — elimina ~300 líneas de HTML duplicado entre 8 builders. |
+| `simulation.js` | Lógica pura de simulación (AC 1D, Game of Life) extraída para testing. |
+| `publish_web.py` | Deploy de `artifacts/web/` a `gh-pages` branch (GitHub Pages). |
+| `nav_map.py` | Single source of truth para navegación cross-page (11 rutas, paper_anchors, rail). |
+| `lab_theme.py` | Tema compartido (CSS vars, fuentes, nav rail) — DESIGN.md aplicado. |
+| `_render_katex.mjs` | Helper Node: KaTeX batch render server-side. |
+| `_render_pdf.mjs` | Helper Node: Chromium/Playwright print to PDF. |
+| `package.json` / `package-lock.json` | Node deps (KaTeX, Playwright/Chromium, jsCoq). |
+
+## Tests
+
+```bash
+# Python tests (pytest)
+python -m pytest tests/ -v
+
+# JS tests (Jest)
+npx jest --config=jest.config.js
+```
+
+**Tests Python (`tests/`):** `test_nav.py` (28 tests nav/portada/labs), `test_lab_theme.py` (6 tests tema/fuentes), `test_build_web.py` (24 tests funciones puras de `build_web.py`).
+
+**Tests JS (`tests/`):** `simulation.test.js` (22 tests AC 1D / Game of Life lógica pura).
 
 ## La versión web interactiva (`build_web.py`)
 

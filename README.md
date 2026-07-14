@@ -65,6 +65,32 @@ cd artifacts/web && python3 -m http.server 8000
 # abrí http://localhost:8000/ (el paper) o http://localhost:8000/coq/ (Coq interactivo)
 ```
 
+## Deploy to GitHub Pages
+
+```bash
+# Dry run (preview what would be deployed)
+python analysis/publish_web.py --dry-run --allow-dirty
+
+# Deploy to gh-pages branch
+python analysis/publish_web.py --allow-dirty
+
+# Custom commit message
+python analysis/publish_web.py --message "deploy: v1.0 release" --allow-dirty
+```
+
+Requires: `gh-pages` branch (auto-created), `origin` remote, git.
+
+### Useful options
+
+| Flag | Description |
+|------|-------------|
+| `--dry-run` | Preview without pushing |
+| `--allow-dirty` | Allow uncommitted changes |
+| `--message "msg"` | Custom commit message |
+| `--skip-build` | Skip rebuild, use existing `artifacts/web/` |
+
+The script runs `build_all.sh --html-only`, copies `artifacts/web/` to a temp dir, initializes git, commits, and force-pushes to `origin/gh-pages`. First deploy creates the `gh-pages` branch; enable GitHub Pages in repo settings (source: `gh-pages` branch, root).
+
 ## Variantes útiles del build
 
 ```bash

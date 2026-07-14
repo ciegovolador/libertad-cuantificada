@@ -70,6 +70,40 @@ Tres candidatos, encontrados por búsqueda (2026-07-13), no leídos en profundid
 **Estado: dominio de implementación real, sin prototipo ni formalización específica
 todavía.**
 
+## 1b. Orban vs. libertad-de-meta (no vs. J.11/$\rho(J)$) — corrección de blanco
+
+**Hallazgo de esta sesión (2026-07-13):** al comparar la forma algebraica de Orban
+($R_{\text{eff}}=\beta(1-\rho)(1-\tau)(1-\gamma\rho\tau)$, producto de fricciones,
+umbral en 1) contra las dos cantidades de libertad del proyecto, el mejor blanco
+estructural **no es** $\rho(J)$ de la Proposición 4 (criterio espectral/Jacobiano,
+J.11 ya lo compara contra $R_0$ epidemiológico) — es **libertad-de-meta**
+($\mathcal{L}=1-\gamma$, Definición 4, §3): ambas son de la familia "margen = 1 menos
+un producto de fricciones/probabilidades de falla", no de la familia "radio espectral
+de una linealización". No verificado si esto es coincidencia de forma superficial o
+apunta a algo más profundo — señalado, no reclamado. Ver
+`sources/medicion-formal-libertad.md` para el argumento de por qué libertad-de-meta
+es de todos modos un objeto distinto (local/dinámico) del resto de la literatura de
+medición de libertad.
+
+## 1c. Búsqueda en sociofísica (2026-07-13) — precedentes establecidos, un lead sin verificar
+
+**Precedentes sociofísicos establecidos** (mismo registro "precedente, no
+identificación" que J.6/J.7/J.11): modelo de umbral de Granovetter (1978) para acción
+colectiva; modelo de mayoría de Galam; dinámica de opinión tipo Ising — todos muestran
+transiciones de fase consenso↔polarización al cruzar un parámetro crítico. Ninguno
+buscado a texto completo todavía.
+
+**Lead más interesante, no verificable todavía — NO citar sin leer texto completo:**
+"Threshold Instability in Large-Scale Human Systems: Quantitative Evidence for
+Collapse Beyond Extreme Complexity" (Research Square, preprint, 2026-05-19). Define
+una "razón de sobregiro energético-informacional" = presión generativa ÷ capacidad
+estabilizadora, contra datos históricos de polities pre-modernas (base Seshat) —
+estructuralmente parecido a $(V\cdot N)/C$ de este proyecto. **Bloqueado:** MDPI y
+ResearchGate devolvieron 403 en los dos intentos de esta sesión; no hay autores
+confirmados ni fórmula exacta verificada — es preprint sin revisión por pares.
+Siguiente sesión: intentar Google Scholar cache o Semantic Scholar antes de
+considerar esto un candidato real.
+
 ## 3. Otros dominios de implementación a explorar (no buscado todavía)
 
 Lista de candidatos a investigar en una sesión futura, ninguno verificado:

@@ -639,6 +639,82 @@ exploración para el razonamiento completo detrás de cada una.
 
 ---
 
+## 22. Aplicabilidad institucional (Orban, gemelos digitales) y medición formal de la libertad (Carter/Pattanaik–Xu/Sen)
+
+Checkpoint de citas verificadas para dos hilos de la sesión 2026-07-13: (a) el
+candidato de aplicabilidad de `sources/areas-de-aplicabilidad.md` §1–2 (Orban 2026,
+gemelos digitales sociales); (b) la crítica de un revisor externo — el paper reclama
+"definir, formalizar y cuantificar" la libertad sin engancharse con la literatura de
+30 años de medición formal de la libertad en teoría de la elección social
+(Pattanaik–Xu, Carter, Sen, Sugden, van Hees). Ninguna de estas diez referencias
+está todavía citada en `manuscript/paper.md` — son candidatas verificadas, no
+incorporaciones. **Nota de proceso:** las 10 entradas fueron insertadas por error
+directamente en la lista de Referencias de `manuscript/paper.md` antes de pasar por
+este archivo intermedio; el usuario pidió priorizar el contenido y arreglar el
+orden de bibliografía al final — ver TODOS.md.
+
+### `[bg]` Orban 2026 — Civilizational Metamaterials
+- Orban, D. (2026). Civilizational Metamaterials: Engineering Coordination Under Capability Gradients and Structural Turbulence. Aceptado en AGI-26 (Springer LNAI).
+- id: arXiv:2606.00235
+- aporta: candidato de **aplicabilidad, no de identificación** — $R_{\text{eff}}=\beta(1-\rho)(1-\tau)(1-\gamma\rho\tau)$ es un ansatz fenomenológico (los autores: "justificación empírica, como Hooke u Ohm") con umbral $R_{\text{eff}}=1$ heredado de procesos de ramificación/epidemiología, sin autovalores/Jacobiano/atención. Ver `sources/areas-de-aplicabilidad.md §1`.
+- notación: ⚠ su `ρ` (fidelidad de procedencia) no es nuestro `ρ(J)` (radio espectral, Proposición 4) — homónimo puro, distinto objeto.
+
+### `[bg]` Qanazi, Leclerc & Bosredon 2025 — Gemelos digitales sociales urbanos
+- Qanazi, S., Leclerc, E. y Bosredon, P. (2025). Integrating social dimensions into urban digital twins: a review and proposed framework for social digital twins. *Smart Cities*, 8(1), 23.
+- id: doi:10.3390/smartcities8010023
+- aporta: paper de revisión, sin identificación matemática específica — dominio de aplicación: un gemelo digital social es candidato a formalizarse como el par (persona-vector, entorno-matriz) de Definición 1. Texto completo no accesible (403 en MDPI y ResearchGate); leído solo a nivel resumen/búsqueda. Ver `sources/areas-de-aplicabilidad.md §2`.
+
+### `[bg]` Gürcan, Falck, Rousseau & Lima 2025 — Plataforma de gemelos digitales sociales con LLM
+- Gürcan, Ö., Falck, V., Rousseau, M. G. y Lima, L. L. (2025). Towards an LLM-powered social digital twinning platform.
+- id: arXiv:2505.10681
+- aporta: candidato más concreto que Qanazi et al. — separa explícitamente una capa física determinista de una capa social (agentes LLM) descrita como "frontera epistémica desconocida"; si esos agentes son modelos de atención (Observación 1), la libertad-de-meta/continuación de este paper podría usarse como métrica de salud del gemelo simulado. Leído a texto completo (no solo resumen). Ver `sources/areas-de-aplicabilidad.md §2`.
+
+### `[bg]` Batel & Aharon-Gutman 2023 — El giro social en gemelos digitales urbanos
+- Batel, Y. R. y Aharon-Gutman, M. (2023). The social digital twin: the social turn in the field of smart cities. *Environment and Planning B: Urban Analytics and City Science*, 50(6), 1455–1470.
+- id: doi:10.1177/23998083221137079
+- aporta: precursor (2023) del framework de Qanazi et al. (2025) — mismo dominio de aplicabilidad, no leído en profundidad todavía.
+
+### `[bg]` Carter 1999 — A Measure of Freedom
+- Carter, I. (1999). *A Measure of Freedom*. Oxford: Oxford University Press.
+- id: ISBN 0-19-829453-0
+- aporta: primer tratamiento sistemático filosófico de juicios de **grado** de libertad ("no-específica" vs. "específica"); el paper del proyecto no se posiciona todavía contra esta literatura pese a reclamar "definir/formalizar/cuantificar" la libertad — gap señalado por revisor externo, 2026-07-13.
+
+### `[bg]` Pattanaik & Xu 1990 — Ranking de conjuntos de oportunidad
+- Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3), 383–390.
+- id: (sin DOI confirmado; ver EconPapers/IDEAS RePEc ctl:louvre:1990036)
+- aporta: axiomatización seminal de la regla de cardinalidad (más alternativas = más libertad) para *ranking* de conjuntos de oportunidad — la contraparte **estática** de axiomas a la que la libertad-de-meta dinámica ($\mathcal{L}=1-\gamma(v)$, Definición 4) tendría que compararse explícitamente.
+
+### `[bg]` Sen 1985 — Commodities and Capabilities
+- Sen, A. (1985). *Commodities and Capabilities*. Amsterdam: North-Holland.
+- id: ISBN 0-444-87730-2
+- aporta: origen del enfoque de capacidades — la libertad como conjunto de *funcionamientos* alcanzables, no solo el resultado elegido.
+
+### `[bg]` Sen 1992 — Inequality Reexamined
+- Sen, A. (1992). *Inequality Reexamined*. Oxford: Clarendon Press / Cambridge, MA: Harvard University Press.
+- id: ISBN 0-19-828334-2
+- aporta: extensión y defensa madura del enfoque de capacidades contra críticas operacionales — ver Sugden 1993 abajo, la reseña que originó esa crítica.
+
+### `[bg]` Sugden 1993 — Reseña crítica de Inequality Reexamined
+- Sugden, R. (1993). Welfare, resources, and capabilities: a review of *Inequality Reexamined* by Amartya Sen. *Journal of Economic Literature*, 31(4), 1947–1962.
+- id: (sin DOI confirmado; JSTOR 2728383)
+- aporta: crítica influyente de que el enfoque de capacidades de Sen no ofrece un marco operacional coherente para comparar bienestar interpersonalmente — el contrapunto necesario si el proyecto se compara con Sen, no solo lo cita.
+
+### `[bg]` Van Hees 1998 — Análisis de la libertad negativa
+- Van Hees, M. (1998). On the analysis of negative freedom. *Theory and Decision*, 45(2), 175–197.
+- id: doi:10.1023/A:1004938512267
+- aporta: formalización de la libertad negativa (ausencia de restricciones) en términos de teoría de la elección social — tercera esquina de la literatura (junto a Pattanaik–Xu y Carter) contra la que el revisor pide posicionar Definición 4/Proposición 4.
+
+**Estado: diez candidatas verificadas (id real confirmado), ninguna incorporada al
+paper. Falta**: (i) decidir home real en `manuscript/paper.md` — §6.2 "Trabajo
+relacionado" (línea ~1077) es el candidato natural, ya identificado por lectura
+completa de esa sección; (ii) escribir el párrafo de distinción real (libertad-de-meta
+dinámica/local vs. *ranking* estático de conjuntos de oportunidad) — no es solo pegar
+citas, es un argumento nuevo que hay que redactar con cuidado; (iii) suavizar el
+título/abstract ("define, formaliza y cuantifica") para no sonar como si el campo
+estuviera vacío.
+
+---
+
 ## Concordancia de notación
 
 Cómo se llama cada símbolo/término **nuestro** en cada fuente, para que el lector

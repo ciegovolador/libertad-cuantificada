@@ -92,17 +92,26 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
     return meta, text
 
 
-def figure_html(caption_html: str, src: str, width: str | None) -> str:
-    """Base64-embed a local image as a <figure>; caption_html has math already rendered."""
+def figure_html(caption_html: str, src: str, width: str | None, lazy: bool = True) -> str:
+    """Base64-embed a local image as a <figure>; caption_html has math already rendered.
+
+    `lazy=True` (the web build's default) pairs with build_web.py's
+    IntersectionObserver fade-in — real browser scrolling triggers it. The
+    PDF build passes `lazy=False`: Playwright's printToPDF renders the whole
+    page without ever scrolling it into view, so a lazy `<img>` never decodes
+    and prints as blank space under a caption that still renders fine (plain
+    text, no loading state) — silently missing figures with no error anywhere
+    in the pipeline. Since these are base64 data URIs already inlined in the
+    page (no network fetch to defer), lazy-loading buys nothing for print.
+    """
     path = (SRC.parent / src).resolve()
     data = base64.b64encode(path.read_bytes()).decode()
     mime = "image/png" if path.suffix == ".png" else "image/svg+xml"
     caption = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", caption_html)
     w = f" style=\"width:{width}\"" if width else ""
-    # loading="lazy" for future-proofing if we switch to external images
-    # IntersectionObserver in template handles fade-in on scroll
+    loading_attr = ' loading="lazy"' if lazy else ""
     return (
-        f'<figure><img alt="figura" src="data:{mime};base64,{data}"{w} loading="lazy">'
+        f'<figure><img alt="figura" src="data:{mime};base64,{data}"{w}{loading_attr}>'
         f"<figcaption>{caption}</figcaption></figure>"
     )
 
@@ -117,6 +126,14 @@ def build_html(md_text: str) -> str:
     # across a line break is the one shape this pass can't safely isolate, since
     # a bare "$" mid-document is otherwise ambiguous. (Enforced document-wide by
     # normalizing the source; see the restructuring commit.)
+    #
+    # A display block that spans multiple lines of a Markdown blockquote (every
+    # continuation line prefixed with "> ") captures those literal "> " markers
+    # inside the TeX string, since DOTALL matches straight through them. KaTeX
+    # then either errors or renders the ">" as a relational operator — strip
+    # "\n" + optional blockquote markers back down to a single space so the
+    # extracted TeX reads as if it were one line, regardless of how the source
+    # is hand-wrapped inside a blockquote.
 
     figures: list[tuple[str, str, str | None]] = []  # (caption template, src, width)
 
@@ -136,9 +153,12 @@ def build_html(md_text: str) -> str:
 
     body = re.sub(r"!\[(.*?)\]\((.*?)\)(\{[^}]*\})?", stash_figure, body)
 
-    body = re.sub(r"\$\$(.+?)\$\$",
-                  lambda m: disp.append(m.group(1)) or f"zzmathdispzz{len(disp)-1}zz",
-                  body, flags=re.DOTALL)
+    def stash_display(m: re.Match) -> str:
+        tex = re.sub(r"\n\s*>?\s*", " ", m.group(1)).strip()
+        disp.append(tex)
+        return f"zzmathdispzz{len(disp)-1}zz"
+
+    body = re.sub(r"\$\$(.+?)\$\$", stash_display, body, flags=re.DOTALL)
     body = re.sub(r"\$([^$\n]+?)\$",
                   lambda m: inl.append(m.group(1)) or f"zzmathinlzz{len(inl)-1}zz",
                   body)
@@ -161,7 +181,7 @@ def build_html(md_text: str) -> str:
     for i, (caption, src, width) in enumerate(figures):
         for j, rh in enumerate(rendered_inl):
             caption = caption.replace(f"zzmathinlzz{j}zz", rh)
-        fig = figure_html(caption, src, width)
+        fig = figure_html(caption, src, width, lazy=False)
         html = html.replace(f"<p>zzfigzz{i}zz</p>", fig).replace(f"zzfigzz{i}zz", fig)
 
     title = meta.get("title", "")
@@ -199,19 +219,49 @@ TEMPLATE = """<!doctype html>
   }}
   header.title .byline {{ color: var(--muted); font-size: 10.5pt; }}
   header.title .rule {{ width: 3.2em; border-top: 1px solid var(--ink); margin: .9em auto; }}
-  h2 {{ font-size: 12.5pt; margin: 1.5em 0 .5em; font-weight: 700; hyphens: none; }}
+  h2, h3, h4 {{
+    font-weight: 700; hyphens: none; break-after: avoid; break-inside: avoid;
+  }}
+  h2 {{ font-size: 12.5pt; margin: 1.5em 0 .5em; }}
   h2:first-of-type {{ margin-top: 0; }}
+  h3 {{ font-size: 11.3pt; margin: 1.3em 0 .45em; }}
+  h4 {{ font-size: 10.8pt; margin: 1.1em 0 .4em; font-style: italic; }}
+  /* A heading is only useful glued to what follows it: break-after:avoid keeps
+     it from being stranded alone at the bottom of a page (the browser instead
+     carries heading + next block together onto the next page). */
+  h2 + *, h3 + *, h4 + * {{ break-before: avoid; }}
+  /* orphans/widows: 2 is the standard minimum (never leave a single stray
+     line at a page break) — 3 was tried and was too strict: a short
+     paragraph that can't fit 3 lines on both sides of a break gets pushed
+     whole to the next page instead of splitting, leaving a large blank gap
+     on the page it left. */
   p {{ margin: 0 0 .7em; orphans: 2; widows: 2; }}
   a {{ color: inherit; text-decoration: none; }}
   code {{ font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: .88em;
           background: #f4f4f2; padding: .05em .3em; border-radius: 3px; }}
   blockquote {{
     margin: 1em 0; padding: .5em 1.1em; border-left: 2.5px solid #bbb;
-    background: #fafaf8; color: #222; break-inside: avoid;
+    background: #fafaf8; color: #222;
   }}
+  /* No break-inside:avoid here on purpose: statements range from 3 lines to
+     60+ (e.g. Proposición 8), and forcing an oversized block to stay whole
+     pushes it entirely onto the next page, leaving the previous page mostly
+     blank. Real typeset math books split long theorem blocks across a page
+     break routinely; what must be avoided is a 1-line orphan/widow at the
+     split, which orphans/widows below already handles. */
+  blockquote p {{ orphans: 2; widows: 2; }}
   blockquote p:last-child {{ margin-bottom: 0; }}
-  table {{ border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 10pt;
-           break-inside: avoid; }}
+  /* The bold statement label ("Definición N (...).") must not be the last
+     line on a page, stranded from the statement it introduces. */
+  blockquote > p:first-child {{ break-after: avoid; }}
+  /* Same reasoning as blockquote above: a long table (e.g. Apéndice A's
+     symbol table) must not be forced whole onto the next page — only
+     individual rows are protected from splitting, and the header row
+     repeats at the top of each page the table spans (thead's
+     display:table-header-group), same as a real book. */
+  table {{ border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 10pt; }}
+  thead {{ display: table-header-group; }}
+  tr {{ break-inside: avoid; }}
   th, td {{ text-align: left; padding: .4em .6em; border-bottom: 1px solid var(--rule);
             vertical-align: top; }}
   thead th {{ border-bottom: 1.5px solid #999; }}
@@ -249,7 +299,21 @@ def main() -> int:
     if "--html" in sys.argv:
         return 0
     r = subprocess.run(["node", str(RENDER), str(OUT_HTML), str(OUT_PDF)])
-    return r.returncode
+    if r.returncode != 0:
+        return r.returncode
+    # artifacts/paper.pdf is the only build target; artifacts/web/paper.pdf is a
+    # copy kept only because the web toolbar's link must stay inside the served
+    # artifacts/web/ root (see README's note on not letting `paper.pdf` escape
+    # the served directory). Copying it here — inside build_pdf.py itself,
+    # unconditionally, every run — instead of leaving it to build_all.sh means
+    # the two can never silently drift out of sync just because someone (or a
+    # future session) reruns this script directly instead of the full
+    # orchestrator, which is exactly how they went out of sync today.
+    web_copy = OUT_PDF.parent / "web" / OUT_PDF.name
+    if web_copy.parent.is_dir():
+        web_copy.write_bytes(OUT_PDF.read_bytes())
+        print(f"wrote {web_copy} (copy, kept in sync automatically)")
+    return 0
 
 
 if __name__ == "__main__":

@@ -229,6 +229,68 @@ del paper, salvo lo que el paper Apéndice J y §5 ítem 9 recogen con estatus d
   soporte de `V`, no la entropía de `w` — primer diagnóstico medible candidato para el ítem
   de observabilidad. Ver `sources/complejidad-combinatoria.md §4c`.
 
+## 13. Exploración 2026-07-13 (Price/atención, cultura de dos lados, medición formal de libertad)
+
+Sesión con tres hilos nuevos, ninguno incorporado a `manuscript/paper.md` todavía.
+Revisados por un referí adversarial (agente separado, no el autor) el mismo día;
+veredicto por ítem abajo. Nodos correspondientes ya en `artifacts/mapa-conceptual.html`
+(`PriceA`, `Abel`, `Price-γ`, `Γcult`).
+
+- **Lema A (⊢, mecanizado)** — `b = Σwᵢ Vᵢ` (Definición 1) es, a un instante fijo,
+  una instancia **literal** del término de selección de la ecuación de Price (1970):
+  `b = V̄ + R·Cov(w,V)`. No depende de `Σwᵢ=1` (verificado en el script Coq: la
+  hipótesis se mantiene por fidelidad al enunciado informal pero no se usa en la
+  prueba). Mecanizado en `coq/theories/PriceAttention.v`, **0 admits**. Ver
+  `sources/price-atencion-cultura-doble.md` §A.
+- **identidad de Abel/diacrónica (⊢, mecanizada, pero distinta de Price)** —
+  `Δb = R·Cov(Δw,V(t)) + Σwᵢ(t+1)ΔVᵢ`: covaría `Δw`, no `w` — análogo estructural,
+  no la misma ecuación. A diferencia del Lema A, **sí** depende de `Σw(t)=Σw(t+1)=1`
+  (confirmado en Coq vía `sum_dw_zero`). Mismo archivo, §A.2.
+- **Price ⟹ γ (~, hipótesis motivada, no resultado — revisión 2026-07-14 x2)** —
+  `v_t:=η⟨b^P_t,g⟩` (proyección sobre la dirección de meta `g`) es la reducción más
+  natural dada la Definición 3, y sobre ella el desglose de Price/Abel es un teorema
+  directo (misma prueba de `abel_identity`, sin admits nuevos) — eso es sólido.
+  **No** está probado que esa proyección sea forzada de forma única, ni que
+  `γ(v)` emerja si y sólo si `g` es dirección propia del Jacobiano acoplado `J` de
+  la Proposición 4 (`Jg=ζg`) — esa condición está motivada por el contraejemplo de
+  Prop. 4(iii), no derivada como iff general (referí adversarial lo marcó
+  sobreclamado, corregido). El caso LQ (Prop. 8) se descartó como banco de pruebas
+  por **dos** vías independientes (población `θ_P,θ_E` y población región/valencia
+  de la Definición 1), ambas negativas — cerrado, no reabrir, ver §B.1. Sin
+  literatura externa que conecte Price con curvas de reacción (verificado
+  2026-07-14). Ver §B/§B.1 de `price-atencion-cultura-doble.md`.
+- **cultura de dos lados: `S^E` (⊢, extensión trivial) y `Γ` (~, propuesta)** —
+  `S^E := V^E·N^E` es la misma `S=V·N` superindexada por jugador, consecuencia
+  directa de la simetría P/E ya afirmada (§2.2) — no es un cuarto sentido de `S`.
+  `Γ := Cov_t(S^P,S^E) ∈ ℝ^{d×d}` (covarianza cruzada sobre una ventana temporal) es
+  el candidato propuesto para "cultura" del lado de `P`, complementando —no
+  reemplazando— `μ'` (la norma de `E`, §0/§2). El vínculo `Γ̂ ≈ μ'` es propuesta
+  explícita, no identidad. Ver §C.
+- **`Γ` vs. `κ=b^Pb^E` (acoplamiento de Clifford, Def. 11) — sin relación probada**:
+  categorías distintas (`Γ` es un ensamble temporal, `κ` es un producto en un
+  instante); ningún escalar/traza de `Γ` se ha igualado a `κ`, y `Γ` no es
+  antisimétrica en general (no es lectura bivector directa). Flagged como candidato
+  a falso amigo, mismo régimen que Obs. 4/5 del Apéndice E.
+- **medición formal de la libertad — hueco real señalado por revisor externo** — el
+  paper reclama "definir/formalizar/cuantificar" la libertad sin citar 30 años de
+  medición formal en teoría de la elección social (Pattanaik–Xu 1990, Carter 1999,
+  Sen 1985/1992, Sugden 1993, van Hees 1998). Distinción real trabajada en
+  `sources/demo-genero-dinamico-vs-estatico.md`: `L(v)=1-γ(v)` y `ρ(J)` (Prop. 4) son
+  **locales/dinámicos** (derivada de curva de reacción / criterio espectral), esos
+  cinco autores son **estáticos** (rankean/miden un conjunto de oportunidad a un
+  instante) — probado por contraejemplo, no por axioma de imposibilidad.
+  **Proposición A: ⊢ (cerrada 2026-07-14)** — Instancia 2 ya no se afirma sin
+  exhibir: spline de Hermite por tramos explícita, verificada nudo a nudo (valor,
+  derivada, monotonía, imagen exacta $[0,\tfrac12]$); un error aritmético de factor 2
+  en la derivada de un tramo fue encontrado y corregido por un referí adversarial el
+  mismo día, sin afectar el signo ni el resultado. Referencias verificadas (Price
+  1970, Frank 1995, Grafen 2000, Frank 2025) en `sources/bibliografia.md` §22 —
+  candidatas, no incorporadas.
+- **Estado general**: nada de este bloque está en `manuscript/paper.md`. Antes de
+  incorporar cualquier pieza, falta agregar a la tabla de símbolos de abajo la
+  colisión `γ`/`γ_SIR` (ya hecho, ver fila `γ`) y decidir home (§3.x vs §6.2, y
+  dónde vive `Γ` si se formaliza).
+
 ---
 
 ## Tabla de símbolos (canónica)
@@ -246,7 +308,8 @@ fuera del proyecto.
 | `N` | necesidad (lo que `P` busca) | se realiza como query `Q = W_q p` · `N ≡ Q` en Vaswani 2017 |
 | `C` | condiciones (gatean la relevancia) | se realizan como keys `K = W_k eᵢ`; la "división por `C`" es la partición `Z = Z(C)` (la **misma** `C` contraída a escalar), no un normalizador aparte |
 | `V` | valores (lo que vale cada región) | se realiza como `W_v eᵢ` · `V` (valores) ≠ `v` (esfuerzo) |
-| `S` | subjetividad `= V·N` | `libertad₀ = S/C` · ⚠ `S` (subjetividad) ≠ `s` (brecha) ≠ `S_J`, la parte simétrica de `J=S_J+A` (etapa 4, fila `θ_X` abajo) |
+| `S` | subjetividad `= V·N` | `libertad₀ = S/C` · ⚠ `S` (subjetividad) ≠ `s` (brecha) ≠ `S_J`, la parte simétrica de `J=S_J+A` (etapa 4, fila `θ_X` abajo) · `S^P`,`S^E` (`price-atencion-cultura-doble.md` §C) son la misma `S=V·N` superindexada por jugador, no un quinto sentido |
+| `Γ` | covarianza cruzada `Cov_t(S^P,S^E) ∈ ℝ^{d×d}` — candidato a "cultura" (propuesta, no demostrada) | distinta de `κ=b^Pb^E` (Def. 11, instante único, Clifford): sin escalar de `Γ` igualado a `κ`, `Γ` no es antisimétrica en general; vínculo con `μ'` es propuesta, no identidad. Ver `price-atencion-cultura-doble.md` §C |
 | `α` | valencia (afinidad `QKᵀ`) | ≡ *valence* de Lewin · en estadística `α` = error tipo I |
 | `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/T)` | `Z` es la "división por condiciones"; **función de partición** (`softmax`=Gibbs) |
 | `T` (temperatura) | escala del softmax: `T=√d` en el transformer; `T→0` = regla dura (AC, §8) | ⚠ ≠ `T` (tiempo de viaje, trasfondo estático §9) |
@@ -261,7 +324,7 @@ fuera del proyecto.
 | `s` | brecha (distancia a la meta) | |
 | `u` / `v` | esfuerzo de la meta / propio | `ṡ = u − v` |
 | `r` | tasa de cierre `v − u` | ≠ `R` (regiones), ≠ autonomía `A(v)` |
-| `γ` | acoplamiento `du/dv` (**renombrado desde `β`**) | **≠ la `β` de Richardson (fatiga) ni la de Wald (error tipo II)**; `β` queda libre para β-reducción |
+| `γ` | acoplamiento `du/dv` (**renombrado desde `β`**) | **≠ la `β` de Richardson (fatiga) ni la de Wald (error tipo II)**; `β` queda libre para β-reducción · ⚠ tampoco es la `γ` epidemiológica (SIR/Daley-Kendall, tasa de recuperación, `R₀=β/γ`) en `sources/meme-levistein-complexity.md`/`price-atencion-cultura-doble.md` §D — sin relación algebraica; usar `γ_SIR` si se incorpora |
 | `𝓛` | libertad `1 − γ` | script; ≠ `L_P, L_E` (pérdidas de `[L]`) |
 | `ρ`, `spec(J)` | radio espectral (máx del módulo de `λ`) / espectro — **nivel operador lineal** (§5) | módulo de `λ` = 1 → identidad preservada (equilibrio dinámico) |
 | `θ_X` / `ḡ` / `J = S_J + A` | regla lenta de `X` / pseudo-gradiente del juego de reglas / **Jacobiano del juego** y sus partes simétrica-antisimétrica (etapa 4, §5; paper §4.5) | **exponencialmente** estable ⟺ `J` positivo-estable; ciclo exige `A ≠ 0` · ⚠ este `J` (reglas) ≠ el Jacobiano de estados de la Prop. 4 · ⚠ esta `S_J` (simétrica de `J`) ≠ `S=V·N` (subjetividad, §0); esta `A` (antisimétrica) ≠ `A(v)` (autonomía, fila estática abajo) |
