@@ -46,6 +46,14 @@ PRINTABLE_BOTTOM = PAGE_H_PT - MARGIN_PT
 # failure mode, not ordinary paragraph-boundary raggedness.)
 GAP_THRESHOLD_PT = 145.0
 
+PAGE_W_PT = 612.0
+LEFT_MARGIN_PT = 72.0
+RIGHT_MARGIN_PT = PAGE_W_PT - 72.0
+# A few pt of slack: shaded statement boxes have their own left rule + inset
+# that legitimately sits a couple pt off the raw page margin — only flag a
+# real overflow past the page's actual printable width, not that variation.
+MARGIN_SLACK_PT = 4.0
+
 
 def heading_texts() -> set[str]:
     """Plain-text (no markdown markers) of every ##/###/#### heading in the source."""
@@ -96,10 +104,44 @@ def parse_pages(xml_text: str):
         yield i, float(height), line_tuples
 
 
+def find_margin_overflows(xml_text: str) -> list[str]:
+    """Words whose bounding box extends past the page's printable width.
+
+    Found live: a long single-line display equation (Definición 7's "capa
+    lenta" formula, several comma-separated clauses with no line break)
+    overflowed the page margins on both sides — Typst's default math layout
+    doesn't wrap or shrink to fit, unlike a paragraph. Fixed at the source
+    with an auto-shrink show rule for oversized block equations in
+    build_pdf_typst.py's PREAMBLE; this is the permanent regression check
+    for that fix and for the whole defect class (any content, not just
+    equations, that ends up wider than the page).
+    """
+    page_re = re.compile(r'<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', re.S)
+    word_re = re.compile(
+        r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>'
+    )
+    findings = []
+    for page_no, m in enumerate(page_re.finditer(xml_text), start=1):
+        _, _, body = m.groups()
+        for wm in word_re.finditer(body):
+            x0, y0, x1, _text = float(wm.group(1)), float(wm.group(2)), float(wm.group(3)), wm.group(5)
+            if x0 < LEFT_MARGIN_PT - MARGIN_SLACK_PT:
+                findings.append(
+                    f"page {page_no}: word starts {LEFT_MARGIN_PT - x0:.0f}pt left of the "
+                    f"margin (y={y0:.0f}) — content overflowing off the left edge"
+                )
+            elif x1 > RIGHT_MARGIN_PT + MARGIN_SLACK_PT:
+                findings.append(
+                    f"page {page_no}: word extends {x1 - RIGHT_MARGIN_PT:.0f}pt past the "
+                    f"right margin (y={y0:.0f}) — content overflowing off the right edge"
+                )
+    return findings
+
+
 def audit(pdf: Path) -> int:
     headings = heading_texts()
     xml_text = run_pdftotext_bbox(pdf)
-    findings = []
+    findings = find_margin_overflows(xml_text)
     all_pages = list(parse_pages(xml_text))
 
     for idx, (page_no, height, lines) in enumerate(all_pages):

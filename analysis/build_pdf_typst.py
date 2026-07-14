@@ -99,6 +99,13 @@ def preprocess(body: str) -> str:
     # product), and forces real spacing Typst's writer won't drop.
     body = body.replace(r"^{\top}\nabla_x", r"^{\top}\cdot\nabla_x")
     body = SPACING_CMD_RE.sub(" ", body)
+    # A mid-word "·" (e.g. "adaptativa·heterogénea") has no whitespace
+    # around it, so it's not a legal line-break point — inside a narrow
+    # table column this overflows past the column/page edge instead of
+    # wrapping (found live in the Apéndice H rule-taxonomy table). A
+    # zero-width space right after "·" is an invisible break opportunity:
+    # same rendered text, but now wrappable when the column is too narrow.
+    body = re.sub(r"(?<=[a-záéíóúñ])·(?=[a-záéíóúñ])", "·​", body)
     # ](../artifacts/foo.png) -> ](/artifacts/foo.png): root-relative, so it
     # resolves regardless of where the intermediate .md/.typ files live.
     body = re.sub(r"\]\(\.\./artifacts/", "](/artifacts/", body)
@@ -132,6 +139,25 @@ PREAMBLE = r"""
   #set text(size: 10.8pt, weight: "bold", style: "italic")
   #it.body
 ]
+
+// Some source display equations are long enough (several comma-separated
+// clauses on one line, e.g. Definición 7's "capa lenta" formula) that
+// Typst's default math layout — unlike a paragraph, it does not wrap —
+// overflows the page margins on both sides rather than shrinking or
+// breaking. Auto-shrink any block equation wider than its available
+// width (which correctly accounts for the shaded statement boxes' own
+// inset, since layout() measures the actual surrounding container, not
+// just the page) instead of hunting down and hand-fixing every long
+// equation in the document one at a time.
+#show math.equation.where(block: true): it => layout(size => {
+  let natural = measure(it)
+  if natural.width > size.width {
+    let ratio = size.width / natural.width
+    box(width: size.width, scale(x: ratio * 100%, y: ratio * 100%, origin: top + left, reflow: true)[#it])
+  } else {
+    it
+  }
+})
 
 // Formal-statement boxes (Definición/Observación/Proposición/Teorema/Lema/
 // Corolario/Hecho): shaded background + left rule, matching the paper's
