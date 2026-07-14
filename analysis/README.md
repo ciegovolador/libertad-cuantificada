@@ -10,8 +10,21 @@ uv venv --system-site-packages .venv          # reutiliza torch del sistema si e
 uv pip install -p .venv numpy matplotlib markdown
 ```
 
-Node (para el PDF) usa el Chromium ya cacheado por Playwright de gstack; no hay
-que instalar nada más.
+El PDF (`artifacts/paper.pdf`) se genera con Pandoc + Typst (ver
+`build_pdf_typst.py`), no con Chromium — instalá los binarios standalone (no
+hace falta root ni TeXLive):
+
+```bash
+curl -sL https://github.com/jgm/pandoc/releases/latest/download/pandoc-3.10-linux-amd64.tar.gz \
+  | tar xz -C /tmp && cp /tmp/pandoc-*/bin/pandoc ~/.local/bin/
+curl -sL https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz \
+  | tar xJ -C /tmp && cp /tmp/typst-*/typst ~/.local/bin/
+```
+
+(La versión exacta del tarball de pandoc puede cambiar entre releases —
+`https://github.com/jgm/pandoc/releases/latest` para el nombre real.) El
+HTML interactivo (`artifacts/web/paper.html`) sigue usando Node/KaTeX vía el
+Chromium ya cacheado por Playwright de gstack — eso no cambió.
 
 ## Regenerar todo: `build_all.sh`
 
@@ -51,8 +64,10 @@ a mano.
 | `build_all.sh` | Orquestador: corre todo lo de abajo en el orden correcto, un solo comando. |
 | `fig_tricotomia.py` | Figura 1: tricotomía del acoplamiento (Zenón / cinta / Reina Roja). Paleta divergente validada con el skill `/dataviz`. |
 | `fig_ca_regimes.py` | Figura 2 (§8): los cuatro regímenes de Wolfram como diagramas espacio-tiempo (reglas 128/108/110/30), ordenados por el signo de Λ. Simulación exacta desde una condición inicial aleatoria fija. |
-| `build_pdf.py` | Convierte `manuscript/paper.md` a PDF con math real (KaTeX) y la figura embebida. |
-| `_render_pdf.mjs` | Helper: Chromium (Playwright) imprime el HTML a PDF esperando a que KaTeX termine. |
+| `build_pdf.py` | Escribe `artifacts/paper.html` (usado por `build_web.py`) y delega el PDF a `build_pdf_typst.py`. |
+| `build_pdf_typst.py` | El PDF real: `manuscript/paper.md` → Pandoc → Typst → `artifacts/paper.pdf` (+ copia automática a `artifacts/web/`). Reemplaza el pipeline anterior de Chromium/CSS Paged Media — ver el docstring del archivo para el porqué y los fixups conocidos (glue bugs de Pandoc→Typst, unwrap de `figure()` en tablas). |
+| `check_pdf_layout.py` | Auditoría reusable del PDF: headings huérfanos, huecos en blanco grandes, drift entre `artifacts/paper.pdf` y `artifacts/web/paper.pdf`. `python analysis/check_pdf_layout.py --rebuild`. |
+| `_render_pdf.mjs` | Sin uso actualmente (quedó del pipeline Chromium/PDF anterior); `render_katex_batch` en `build_pdf.py` sigue usando Node/KaTeX para el HTML. |
 | `build_web.py` | Versión web interactiva de `manuscript/paper.md` — ver abajo. |
 | `build_mapa.py` | Regenera `artifacts/mapa-conceptual.html` desde `MAPA_CONCEPTUAL.md` — ver abajo. |
 | `build_tabla.py` | Regenera `artifacts/tabla-periodica.html` desde `sources/tabla-periodica-extensiva.md` — ver abajo. |

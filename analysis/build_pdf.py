@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
-"""Render manuscript/paper.md to a publication-quality PDF with real math.
+"""Render manuscript/paper.md to artifacts/paper.html and artifacts/paper.pdf.
 
-Pipeline (regenerable, convención del repo):
-    manuscript/paper.md
-      -> strip YAML front matter (title/author/date)
-      -> protect math ($…$, $$…$$) and figures from the Markdown pass
-      -> Markdown -> HTML (tables, footnotes, smartypants)
-      -> restore math: rendered server-side to HTML by KaTeX (Node, _render_katex.mjs)
-         and figures (base64-embedded)
-      -> fully self-contained HTML in artifacts/paper.html (KaTeX CSS+fonts inlined
-         as base64 — no CDN, works fully offline, safe to publish behind a strict CSP)
-      -> Chromium (Playwright) prints -> artifacts/paper.pdf
+Two independent outputs, two independent pipelines sharing this module's
+helper functions:
+
+  - artifacts/paper.html: Markdown -> HTML, math rendered server-side by
+    KaTeX (Node, _render_katex.mjs), figures base64-embedded — fully
+    self-contained, no CDN. Used directly by `--html`, and imported by
+    build_web.py (SRC, figure_html, inline_katex_css, parse_front_matter,
+    render_katex_batch) to build the *interactive* web version — do not
+    remove or rename these without checking build_web.py first.
+
+  - artifacts/paper.pdf: Markdown -> Pandoc -> Typst -> PDF (see
+    build_pdf_typst.py for the full pipeline and its known fixups). This
+    replaced an earlier Chromium/CSS-Paged-Media pipeline (Markdown -> the
+    same HTML above -> Playwright printToPDF): CSS Paged Media is a
+    best-effort browser approximation of pagination and needed five
+    separate rounds of patching (orphan headings, oversized blocks forced
+    onto a fresh page wasting up to half of it, lazy-loaded images never
+    decoding under headless print, orphan/widow thresholds fighting short
+    paragraphs) with no guarantee the next edit wouldn't need a sixth.
+    Typst is a real typesetting engine with deterministic layout
+    algorithms — the same category of tool (LaTeX being the other) actual
+    academic publishers use — so page layout is no longer this file's
+    problem to solve by hand.
 
 Usage:
     python analysis/build_pdf.py            # writes artifacts/paper.{html,pdf}
@@ -43,7 +56,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "manuscript" / "paper.md"
 OUT_HTML = ROOT / "artifacts" / "paper.html"
 OUT_PDF = ROOT / "artifacts" / "paper.pdf"
-RENDER = Path(__file__).resolve().parent / "_render_pdf.mjs"
 RENDER_KATEX = Path(__file__).resolve().parent / "_render_katex.mjs"
 KATEX_DIST = Path(__file__).resolve().parent / "node_modules" / "katex" / "dist"
 
@@ -298,22 +310,8 @@ def main() -> int:
     print(f"wrote {OUT_HTML}")
     if "--html" in sys.argv:
         return 0
-    r = subprocess.run(["node", str(RENDER), str(OUT_HTML), str(OUT_PDF)])
-    if r.returncode != 0:
-        return r.returncode
-    # artifacts/paper.pdf is the only build target; artifacts/web/paper.pdf is a
-    # copy kept only because the web toolbar's link must stay inside the served
-    # artifacts/web/ root (see README's note on not letting `paper.pdf` escape
-    # the served directory). Copying it here — inside build_pdf.py itself,
-    # unconditionally, every run — instead of leaving it to build_all.sh means
-    # the two can never silently drift out of sync just because someone (or a
-    # future session) reruns this script directly instead of the full
-    # orchestrator, which is exactly how they went out of sync today.
-    web_copy = OUT_PDF.parent / "web" / OUT_PDF.name
-    if web_copy.parent.is_dir():
-        web_copy.write_bytes(OUT_PDF.read_bytes())
-        print(f"wrote {web_copy} (copy, kept in sync automatically)")
-    return 0
+    import build_pdf_typst
+    return build_pdf_typst.build()
 
 
 if __name__ == "__main__":

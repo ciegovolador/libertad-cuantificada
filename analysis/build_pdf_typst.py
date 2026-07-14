@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""Render manuscript/paper.md to a publication-quality PDF via Typst.
+
+Replaces the previous Chromium/CSS-Paged-Media pipeline (still available as
+the HTML build in build_pdf.py) with a real typesetting engine. CSS Paged
+Media is a best-effort browser approximation of pagination; it required five
+separate rounds of patching (orphan headings, oversized blocks forced onto
+fresh pages, lazy-loaded images never decoding under headless print, orphan/
+widow thresholds fighting short paragraphs) and each fix could surface a new
+edge case. Typst has deterministic, purpose-built layout algorithms (the
+same category of tool — TeX/LaTeX being the other major one — that actual
+academic publishers use), so this is a different category of fix, not one
+more patch.
+
+Pipeline:
+    manuscript/paper.md
+      -> strip YAML front matter (kept for the hand-built title block below;
+         Pandoc's raw `-t typst` writer, without --standalone/--template,
+         does not emit one)
+      -> strip \\big/\\Big/\\bigl/\\bigr/... (LaTeX manual delimiter-sizing;
+         Typst auto-sizes delimiters natively and Pandoc's texmath -> Typst
+         math writer mishandles these, emitting a broken #scale() hack)
+      -> rewrite image paths to be root-relative (../artifacts/x.png in the
+         source, relative to manuscript/, isn't reachable from wherever
+         Typst's project root ends up; root-relative paths always resolve)
+      -> Pandoc (-f markdown -t typst): Markdown -> Typst markup, including
+         native math (texmath), tables, footnotes, figures
+      -> prepend a hand-written preamble (page geometry, fonts, heading
+         styles, the shaded/left-ruled box for Definición/Proposición/...
+         statements, table styling) + a title block built from the YAML
+         front matter
+      -> `typst compile` (--root repo root, so /artifacts/... resolves)
+
+Usage:
+    python analysis/build_pdf_typst.py
+
+Requires `pandoc` and `typst` on PATH (both are standalone static binaries,
+no LaTeX/TeXLive install needed — see README for where to fetch them).
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "manuscript" / "paper.md"
+OUT_TYP = ROOT / "artifacts" / "paper.typ"
+OUT_PDF = ROOT / "artifacts" / "paper.pdf"
+WEB_COPY = ROOT / "artifacts" / "web" / "paper.pdf"
+
+# LaTeX manual delimiter-sizing commands: Typst's math mode auto-sizes
+# delimiters, so these can simply be dropped, keeping the delimiter itself.
+BIG_CMD_RE = re.compile(r"\\[Bb]ig{1,2}[lr]?(?=[(){}\[\]|.])")
+
+# LaTeX manual spacing commands (\, thin, \; medium, \! negative thin): kept
+# as plain spaces. Pandoc's Typst math writer renders \, as the bare Typst
+# keyword `thin`, which — with no separating whitespace in the writer's own
+# output — silently concatenates onto whatever token precedes it (e.g. a
+# superscript `^t` immediately followed by `\,` becomes the single unknown
+# identifier `tthin`). Typst's own automatic math spacing is good enough
+# that the fine distinction isn't worth the fragility.
+SPACING_CMD_RE = re.compile(r"\\[,;!](?=[^a-zA-Z]|$)")
+
+
+def parse_front_matter(text: str) -> tuple[dict, str]:
+    meta: dict[str, str] = {}
+    if text.startswith("---"):
+        end = text.find("\n---", 3)
+        if end != -1:
+            block = text[3:end].strip()
+            body = text[end + 4:].lstrip("\n")
+            for line in block.splitlines():
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    meta[k.strip()] = v.strip().strip('"').strip("'")
+            return meta, body
+    return meta, text
+
+
+def preprocess(body: str) -> str:
+    body = BIG_CMD_RE.sub("", body)
+    # One-off: a bare space between a superscript exponent and a following
+    # \|...\| (norm) is insignificant in TeX math and correctly dropped by
+    # Pandoc's math parser — but Pandoc's Typst writer then emits the
+    # exponent's bare identifier immediately adjacent to the next token's
+    # keyword (e.g. Typst's `parallel` for \|), which Typst parses as one
+    # glued identifier (`tparallel`). An explicit \cdot forces real spacing
+    # on both sides; safe here since juxtaposition already meant
+    # multiplication in this specific expression. Must run before the
+    # general spacing-command substitution below, which would otherwise
+    # consume the \, this pattern matches on.
+    body = body.replace(r"|\lambda|^t\,\|p\|", r"|\lambda|^t\cdot\|p\|")
+    # Same glue bug, second (and per a full-document grep, last) occurrence:
+    # `^{\top}\nabla_x` -> Typst's writer emits `top` immediately glued to
+    # `nabla_x` with no separator ("topnabla_x"). \cdot is mathematically
+    # apt here too (transpose of a Jacobian times a gradient — a genuine
+    # product), and forces real spacing Typst's writer won't drop.
+    body = body.replace(r"^{\top}\nabla_x", r"^{\top}\cdot\nabla_x")
+    body = SPACING_CMD_RE.sub(" ", body)
+    # ](../artifacts/foo.png) -> ](/artifacts/foo.png): root-relative, so it
+    # resolves regardless of where the intermediate .md/.typ files live.
+    body = re.sub(r"\]\(\.\./artifacts/", "](/artifacts/", body)
+    return body
+
+
+PREAMBLE = r"""
+#set page(
+  paper: "us-letter",
+  margin: 1in,
+  numbering: "1 / 1",
+  number-align: center,
+)
+#set text(font: ("Libertinus Serif", "New Computer Modern", "DejaVu Serif"), size: 10.8pt, lang: "es", hyphenate: false)
+#set par(justify: true, leading: 0.65em, first-line-indent: 0pt)
+#set heading(numbering: none)
+#show heading.where(level: 2): it => block(above: 1.5em, below: 0.6em, sticky: true)[
+  #set text(size: 12.5pt, weight: "bold")
+  #it.body
+]
+#show heading.where(level: 3): it => block(above: 1.3em, below: 0.5em, sticky: true)[
+  #set text(size: 11.3pt, weight: "bold")
+  #it.body
+]
+#show heading.where(level: 4): it => block(above: 1.1em, below: 0.4em, sticky: true)[
+  #set text(size: 10.8pt, weight: "bold", style: "italic")
+  #it.body
+]
+
+// Formal-statement boxes (Definición/Observación/Proposición/Teorema/Lema/
+// Corolario/Hecho): shaded background + left rule, matching the paper's
+// established visual language. breakable:true lets a long statement (e.g.
+// Proposición 8, 60+ lines) split across a page instead of being forced
+// whole onto a fresh one — the CSS pipeline's worst recurring bug.
+#show quote.where(block: true): it => block(
+  fill: rgb("#fafaf8"),
+  stroke: (left: 2.5pt + rgb("#bbbbbb")),
+  inset: (left: 1.1em, right: 0.9em, top: 0.6em, bottom: 0.6em),
+  width: 100%,
+  breakable: true,
+  it.body,
+)
+
+#set table(stroke: (x, y) => if y == 0 { (bottom: 1.2pt) } else { (bottom: 0.5pt + gray) })
+#show table.cell.where(y: 0): set text(weight: "bold")
+#set figure(gap: 0.8em)
+#show figure.caption: set text(size: 9.2pt, style: "normal", fill: rgb("#555555"))
+#show figure.caption: it => block(width: 100%, align(left, it))
+
+#show link: set text(fill: rgb("#111111"))
+#show raw: set text(font: ("DejaVu Sans Mono", "Liberation Mono"), size: 0.92em)
+"""
+
+
+# Pandoc's Typst math writer occasionally emits a superscript/subscript
+# immediately glued to the next token with no separating space (e.g.
+# `^t\,` -> `tthin`, `^{\top}\nabla_x` -> `topnabla_x`), which Typst then
+# parses as one unknown identifier. A general regex heuristic to catch this
+# was tried and discarded: it can't distinguish a genuine glue bug from
+# ordinary multi-letter subscript content that pandoc already renders
+# correctly (e.g. `\lambda_{\max}(S_J)` -> `lambda_max\(S_J\)`, which is
+# fine as-is — the escaped `\(` is not a further token to glue with), and a
+# lookahead-based version actively corrupted that case by backtracking to a
+# shorter alternative. Every real occurrence in the current document (found
+# by compiling and fixing each error in turn, not by guessing) is patched
+# below as a literal substring replacement on Pandoc's actual output — more
+# reliable than trying to prevent the glue upstream in the LaTeX source,
+# since the source side has no visibility into which Typst keyword the
+# writer will pick for a given macro, or whether that keyword will glue.
+# If a future edit introduces a new instance, `typst compile` will fail
+# loudly with the `unknown variable` error shown above — add the fix here.
+KNOWN_GLUE_FIXES = (
+    ("tdot.op", "t dot.op"),  # `|\lambda|^t\cdot\|p\|` (§4.1, autovector caso ideal)
+    ("topdot.op", "top dot.op"),  # `^{\top}\cdot\nabla_x` (Prop. 6, gradiente miope)
+    ("timesQ", "times Q"),  # `[\omega]_\times Q^\top` (Apéndice D, eje axial)
+    ("iarrow.r", "i arrow.r"),  # `_i\to 0` (softmax subscript immediately before \to)
+    ("ilt.eq", "i lt.eq"),  # `_i\le` (softmax weight bound)
+    ("ithin", "i thin"),  # `_i\,V_i` (softmax weighted sum) — "thin" is itself
+    # a valid Typst spacing keyword, so this both fixes the glue and keeps
+    # the intended thin space, unlike the other fixes above which drop it.
+    ("mdelta", "m delta"),  # `(ac)^m\delta_0` (Prop. 8-adjacent LQ scaling)
+    ("mthin", "m thin"),  # `(ac)^m\,M\delta_0` (same LQ scaling block, odd case)
+    # Multi-hyphen compound terms: Typst's line-breaker, when it needs to
+    # wrap a long doubly-hyphenated word like "libertad-de-meta", was
+    # observed inserting a spurious duplicate hyphen at the wrap point
+    # (hyphenate:false does not affect this — it's about *explicit*
+    # hyphens, not automatic ones). Non-breaking hyphens (U+2011) keep
+    # these frequent, load-bearing terms of art visually intact.
+    ("libertad-de-meta", "libertad‑de‑meta"),
+    ("libertad-de-continuación", "libertad‑de‑continuación"),
+)
+
+
+def fix_known_glue_bugs(typ_src: str) -> str:
+    # Apply line-by-line, skipping Pandoc's auto-generated heading anchor
+    # labels (`<la-libertad-de-continuación>`) — Typst labels must be plain
+    # ASCII identifiers, and the non-breaking-hyphen fixes above would
+    # otherwise corrupt them ("unclosed label" compile error).
+    lines = typ_src.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("<") and line.endswith(">"):
+            continue
+        for bad, good in KNOWN_GLUE_FIXES:
+            line = line.replace(bad, good)
+        lines[i] = line
+    return "\n".join(lines)
+
+
+# The Apéndice A symbol table (~47 rows, multi-page) has one row that
+# renders overlapping/garbled specifically when it lands straddling a page
+# boundary — a minimal single-row reproduction outside the full document
+# renders that exact content correctly, so the bug is in pagination, not
+# content. table.cell(breakable: false) on the row didn't fix it, and
+# neither did forcing the table to start at the top of a fresh page
+# (#pagebreak before it) — the bad row is deep inside the table's own
+# multi-page span regardless of where the table starts. Pandoc wraps every
+# table in #figure(align(center)[#table(...)]), and Typst's figure() may
+# not compose cleanly with a table breaking across pages the way a bare
+# table does — none of this document's tables have captions (figure() is
+# only needed for the two real image figures), so unwrap tables from their
+# figure() wrapper entirely and let them flow as plain tables.
+def unwrap_table_figures(typ_src: str) -> str:
+    # Pandoc emits table figures as:
+    #   #figure(
+    #     align(center)[#table( ... )]
+    #     , kind: table
+    #     )
+    # i.e. `align(center)[...]` (bracket-delimited content, not parens) is
+    # only PART of #figure(...)'s parenthesized argument list — the trailing
+    # `, kind: table` is a second argument that must be discarded too, not
+    # kept as if it were part of the align/table content (an earlier version
+    # of this function took everything up to #figure's matching ")",
+    # including that trailer, which then printed as bare literal text once
+    # outside a real function call: "] , kind: table").
+    outer_marker = "#figure(\n  align(center)[#table("
+    inner_marker = "align(center)["
+    out = []
+    i = 0
+    n_unwrapped = 0
+    while True:
+        j = typ_src.find(outer_marker, i)
+        if j == -1:
+            out.append(typ_src[i:])
+            break
+        out.append(typ_src[i:j])
+        align_start = j + len("#figure(\n  ")
+        assert typ_src[align_start:].startswith(inner_marker)
+        # Find the matching "]" for align(center)['s "[", by bracket depth
+        # (table cell content can itself contain "[...]" content blocks, so
+        # this has to be a real counter, not a next-"]" search).
+        depth = 1
+        k = align_start + len(inner_marker)
+        while depth > 0:
+            if typ_src[k] == "[":
+                depth += 1
+            elif typ_src[k] == "]":
+                depth -= 1
+            k += 1
+        # "#" prefix restored: inside #figure(...)'s argument list this was
+        # already in code mode, so "align(center)[...]" needed no "#" of its
+        # own — but once unwrapped to sit directly in markup/prose context,
+        # omitting it left "align(center)" printing as literal visible text
+        # before every table (a content block `[...]` is valid bare markup,
+        # so Typst didn't error — it just silently mis-rendered).
+        out.append("#" + typ_src[align_start:k])
+        # Now skip forward past #figure(...)'s own matching ")" — discarding
+        # the ", kind: table" (or any other figure-only argument) in between
+        # — by resuming the outer paren-depth count from right after
+        # "#figure(" itself.
+        depth = 1
+        m = j + len("#figure(")
+        while depth > 0:
+            if typ_src[m] == "(":
+                depth += 1
+            elif typ_src[m] == ")":
+                depth -= 1
+            m += 1
+        n_unwrapped += 1
+        i = m
+    if n_unwrapped == 0:
+        raise RuntimeError(
+            "No table figure()s found to unwrap — Pandoc's table-wrapping "
+            "output shape changed; update the markers above."
+        )
+    return "".join(out)
+
+
+def title_block(meta: dict) -> str:
+    title = meta.get("title", "").replace('"', '\\"')
+    author = meta.get("author", "")
+    date = meta.get("date", "")
+    return f"""
+#align(center)[
+  #text(size: 17pt, weight: "bold")[{title}]
+  #v(0.6em)
+  #line(length: 3.2em, stroke: 0.8pt)
+  #v(0.6em)
+  #text(size: 10.5pt, fill: rgb("#555555"))[{author} · {date}]
+]
+#v(1.2em)
+"""
+
+
+def build() -> int:
+    """Run the full pipeline. Called directly by build_pdf.py's main()."""
+    meta, body = parse_front_matter(SRC.read_text(encoding="utf-8"))
+    body = preprocess(body)
+
+    tmp_md = OUT_TYP.with_suffix(".pp.md")
+    tmp_md.write_text(body, encoding="utf-8")
+
+    r = subprocess.run(
+        ["pandoc", str(tmp_md), "-f", "markdown", "-t", "typst", "-o", "-"],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        print(r.stderr, file=sys.stderr)
+        return r.returncode
+    body_typ = fix_known_glue_bugs(r.stdout)
+    body_typ = unwrap_table_figures(body_typ)
+
+    OUT_TYP.parent.mkdir(exist_ok=True)
+    OUT_TYP.write_text(PREAMBLE + title_block(meta) + body_typ, encoding="utf-8")
+    tmp_md.unlink()
+    print(f"wrote {OUT_TYP}")
+
+    r = subprocess.run(
+        ["typst", "compile", "--root", str(ROOT), str(OUT_TYP), str(OUT_PDF)],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        print(r.stdout, file=sys.stderr)
+        print(r.stderr, file=sys.stderr)
+        return r.returncode
+    if r.stderr.strip():
+        print(r.stderr, file=sys.stderr)  # warnings only, non-fatal
+    print(f"wrote {OUT_PDF}")
+
+    if WEB_COPY.parent.is_dir():
+        WEB_COPY.write_bytes(OUT_PDF.read_bytes())
+        print(f"wrote {WEB_COPY} (copy, kept in sync automatically)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(build())

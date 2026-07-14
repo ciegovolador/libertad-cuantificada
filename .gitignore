@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 .lean-ctx/
 artifacts/paper.html
+artifacts/paper.typ
 *.aux
 *.log
 *.out
