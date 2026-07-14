@@ -11,4 +11,8 @@
 -theories/BivectorLagrange.v
 -theories/PriceAttention.v
 -theories/RedQueenIndependence.v
+-theories/RecursiveSelfImprovement.v
+-theories/VerifiableRSI.v
+-theories/ZKFormalization.v
 -theories/Libertad.v
+-theories/LinearAttention.v
