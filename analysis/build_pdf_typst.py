@@ -37,6 +37,8 @@ Usage:
 Requires `pandoc` and `typst` on PATH (both are standalone static binaries,
 no LaTeX/TeXLive install needed — see README for where to fetch them).
 """
+import datetime
+import hashlib
 import re
 import subprocess
 import sys
@@ -107,8 +109,13 @@ PREAMBLE = r"""
 #set page(
   paper: "us-letter",
   margin: 1in,
-  numbering: "1 / 1",
-  number-align: center,
+  footer: context [
+    #set align(center)
+    #set text(size: 9pt)
+    #counter(page).display() / #counter(page).final().at(0)
+    #h(0.6em) · #h(0.6em)
+    #text(fill: rgb("#999999"), size: 7.5pt)[__BUILD_FINGERPRINT__]
+  ],
 )
 #set text(font: ("Libertinus Serif", "New Computer Modern", "DejaVu Serif"), size: 10.8pt, lang: "es", hyphenate: false)
 #set par(justify: true, leading: 0.65em, first-line-indent: 0pt)
@@ -300,6 +307,26 @@ def title_block(meta: dict) -> str:
 """
 
 
+# A visible build fingerprint in the page footer (short content hash +
+# build date) exists for exactly one reason: to make a stale copy
+# self-evidently stale, on sight, without relying on anyone trusting that
+# "it's fixed now" or manually diffing file timestamps. Hashes the source
+# markdown AND this pipeline script, so either a content edit or a pipeline
+# fix changes the fingerprint — a rebuild with no real change reproduces
+# the same fingerprint byte-for-byte (useful for confirming "nothing to
+# rebuild" too). This directly answers a recurring failure mode this
+# session: multiple rounds of "still broken" that were actually stale
+# browser/server caches showing an old build, indistinguishable from a
+# real bug without a way to check at a glance.
+def build_fingerprint() -> str:
+    h = hashlib.sha256()
+    h.update(SRC.read_bytes())
+    h.update(Path(__file__).read_bytes())
+    short = h.hexdigest()[:8]
+    today = datetime.date.today().isoformat()
+    return f"build {short} · {today}"
+
+
 def build() -> int:
     """Run the full pipeline. Called directly by build_pdf.py's main()."""
     meta, body = parse_front_matter(SRC.read_text(encoding="utf-8"))
@@ -319,7 +346,8 @@ def build() -> int:
     body_typ = unwrap_table_figures(body_typ)
 
     OUT_TYP.parent.mkdir(exist_ok=True)
-    OUT_TYP.write_text(PREAMBLE + title_block(meta) + body_typ, encoding="utf-8")
+    preamble = PREAMBLE.replace("__BUILD_FINGERPRINT__", build_fingerprint())
+    OUT_TYP.write_text(preamble + title_block(meta) + body_typ, encoding="utf-8")
     tmp_md.unlink()
     print(f"wrote {OUT_TYP}")
 
