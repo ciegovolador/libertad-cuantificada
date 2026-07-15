@@ -44,7 +44,8 @@ VENDOR_DIR = OUT_DIR / "vendor" / "jscoq"
 STANDALONE = [
     "FieldTheory.v", "Pursuit.v", "Continuation.v", "Stage4.v",
     "Bisimulation.v", "Classification.v", "SVDJacobianLyapunov.v", "ThreeReadingTable.v",
-    "PriceAttention.v", "RedQueenIndependence.v",
+    "PriceAttention.v", "RedQueenIndependence.v", "VerifiableRSI.v", "RecursiveSelfImprovement.v",
+    "ZKFormalization.v", "BivectorLagrange.v", "PeriodicTable.v",
 ]
 FEATURED = "Stage4.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 

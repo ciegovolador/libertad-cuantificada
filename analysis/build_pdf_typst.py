@@ -212,6 +212,10 @@ KNOWN_GLUE_FIXES = (
     # the intended thin space, unlike the other fixes above which drop it.
     ("mdelta", "m delta"),  # `(ac)^m\delta_0` (Prop. 8-adjacent LQ scaling)
     ("mthin", "m thin"),  # `(ac)^m\,M\delta_0` (same LQ scaling block, odd case)
+    # Pandoc's Typst writer emits `#horizontalrule` for Markdown `---`
+    # horizontal rules, but Typst has no such function. Replace with
+    # a full-width line rule.
+    ("#horizontalrule", "#line(length: 100%)"),
     # Multi-hyphen compound terms: Typst's line-breaker, when it needs to
     # wrap a long doubly-hyphenated word like "libertad-de-meta", was
     # observed inserting a spurious duplicate hyphen at the wrap point
