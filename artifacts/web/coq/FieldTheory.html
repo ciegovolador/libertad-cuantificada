@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
@@ -222,7 +222,7 @@
       }
     </script>
     <div id="doc-title"><code>coq/theories/FieldTheory.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
-    <div id="theory-picker"><span class="label">Otras demostraciones:</span><a class="theory-chip current" href="FieldTheory.html">FieldTheory</a><a class="theory-chip" href="Pursuit.html">Pursuit</a><a class="theory-chip" href="Continuation.html">Continuation</a><a class="theory-chip" href="Stage4.html">Stage4</a><a class="theory-chip" href="Bisimulation.html">Bisimulation</a><a class="theory-chip" href="Classification.html">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html">ThreeReadingTable</a></div>
+    <div id="theory-picker"><span class="label">Otras demostraciones:</span><a class="theory-chip current" href="FieldTheory.html">FieldTheory</a><a class="theory-chip" href="Pursuit.html">Pursuit</a><a class="theory-chip" href="Continuation.html">Continuation</a><a class="theory-chip" href="Stage4.html">Stage4</a><a class="theory-chip" href="Bisimulation.html">Bisimulation</a><a class="theory-chip" href="Classification.html">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html">ThreeReadingTable</a><a class="theory-chip" href="PriceAttention.html">PriceAttention</a><a class="theory-chip" href="RedQueenIndependence.html">RedQueenIndependence</a><a class="theory-chip" href="VerifiableRSI.html">VerifiableRSI</a><a class="theory-chip" href="RecursiveSelfImprovement.html">RecursiveSelfImprovement</a><a class="theory-chip" href="ZKFormalization.html">ZKFormalization</a><a class="theory-chip" href="BivectorLagrange.html">BivectorLagrange</a><a class="theory-chip" href="PeriodicTable.html">PeriodicTable</a></div>
     <div class="coq-shell" id="ide-wrapper">
       <div id="coq-loading">
         <div class="spinner"></div>
@@ -355,6 +355,10 @@ if (bannerDismiss) {
         }
       });
     } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
   })();
 </script>
 <script type="module">
