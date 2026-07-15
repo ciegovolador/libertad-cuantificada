@@ -4,6 +4,7 @@
   "description": "Node dependency for build_pdf.py's server-side KaTeX rendering.",
   "type": "commonjs",
   "dependencies": {
+    "jscoq": "^0.17.1",
     "katex": "^0.17.0"
   }
 }

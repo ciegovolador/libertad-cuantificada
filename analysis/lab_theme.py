@@ -33,7 +33,7 @@ FONT_LINKS = (
 )
 
 CSS_THEME = r"""  :root {
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
@@ -140,6 +140,12 @@ def NAV_HTML(current_slug: str) -> str:
         f'<a class="arrow" href="{next_e}.html" title="Siguiente">→</a>'
         if next_e else '<span class="arrow disabled">→</span>'
     )
+    # Prefetch hints for adjacent pages (improves perceived navigation speed)
+    prefetch_html = ""
+    if prev_e:
+        prefetch_html += f'<link rel="prefetch" href="{prev_e}.html">'
+    if next_e:
+        prefetch_html += f'<link rel="prefetch" href="{next_e}.html">'
     return (
         '<nav id="site-nav">'
         '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
@@ -148,11 +154,14 @@ def NAV_HTML(current_slug: str) -> str:
         f'{next_html}'
         '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
         '</nav>'
+        + prefetch_html
     )
 
 
 # Appended near the end of each lab's existing body-script IIFE — marks this
 # page visited in localStorage and paints the rail's visited/current dots.
+# Also registers a service worker for offline support (when served over HTTP/HTTPS;
+# file:// protocol doesn't support service workers due to browser security).
 NAV_JS_TAIL = r"""
   (function () {
     try {
@@ -166,4 +175,8 @@ NAV_JS_TAIL = r"""
         }
       });
     } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
   })();"""

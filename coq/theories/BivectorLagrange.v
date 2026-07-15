@@ -350,32 +350,41 @@ Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
    bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
 (* ------------------------------------------------------------ *)
 
-Require Import Libertad.Stage4.
-
 Section Corolario2LQ.
 
 Variables a0 c0 : R.
 
+(* replicated from Stage4.v:238-241 for jsCoq standalone *)
+Let Dlq : R := 1 - a0 * c0.
+Lemma Dlq_pos (Hac : Rabs (a0 * c0) < 1) : Dlq > 0.
+Proof.
+  unfold Dlq.
+  destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hlow _].
+  lra.
+Qed.
+Let A12 : R := - (2 + c0 - a0) / (2 * Dlq).
+Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
+
 (* B_A := sum_{i<j} A_ij e_i e_j has, at m=2, the single coefficient
    A_12 -- exactly Stage4.v's A12. *)
-Definition B_A : R := A12 a0 c0.
+Definition B_A : R := A12.
 
 (* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
-Theorem corolario2_LQ_value : B_A = - (2 + c0 - a0) / (2 * Dlq a0 c0).
+Theorem corolario2_LQ_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
 Proof. reflexivity. Qed.
 
 (* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
    from Stage4.v's A12/A21, is exactly the image of the bivector
    coefficient under Lema 3's m=2 isomorphism. *)
 Theorem corolario2_LQ_bivector :
-  mkMat2 0 (A12 a0 c0) (A21 a0 c0) 0 = iota B_A.
+  mkMat2 0 A12 A21 0 = iota B_A.
 Proof.
   unfold iota, B_A, A12, A21, Rdiv. f_equal. ring.
 Qed.
 
 (* A != 0 iff B_A != 0, instantiated on the LQ matrix *)
 Theorem corolario2_A_nonzero_iff :
-  mkMat2 0 (A12 a0 c0) (A21 a0 c0) 0 <> mzero <-> B_A <> 0.
+  mkMat2 0 A12 A21 0 <> mzero <-> B_A <> 0.
 Proof.
   rewrite corolario2_LQ_bivector.
   split; intros H Hz; apply H.
@@ -389,10 +398,10 @@ Qed.
 Theorem corolario2_A_zero_iff (Hac : Rabs (a0 * c0) < 1) :
   B_A = 0 <-> c0 - a0 = -2.
 Proof.
-  assert (Hd : Dlq a0 c0 > 0) by (apply Dlq_pos; exact Hac).
+  assert (Hd : Dlq > 0) by (exact (Dlq_pos Hac)).
   unfold B_A, A12. split.
   - intros H.
-    assert (Hinv : / (2 * Dlq a0 c0) <> 0)
+    assert (Hinv : / (2 * Dlq) <> 0)
       by (apply Rinv_neq_0_compat; lra).
     unfold Rdiv in H.
     destruct (Rmult_integral _ _ H) as [Hnum | Habs];

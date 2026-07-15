@@ -291,6 +291,17 @@ Los gaps demostrados arriba son:
 Ninguno invalida resultados existentes. Todos son consistentes con la honestidad
 epistémica que el paper se exige a sí mismo —algunos la refinan.
 
+### 4.1 Nota sobre el PLACEHOLDER en paper.md:2922
+
+La línea 2922 contiene `*Material suplementario: [PLACEHOLDER — enlace ...]*`. No es un
+gap formal —el contenido del material suplementario está definido—, es una deuda de
+publicación (identificada en TOP_JOURNAL_REVIEW_2026-07-10 como ítem 8, severidad "aviso").
+Se resuelve antes del preprint: reemplazar con un enlace real (Zenodo, arXiv ancillary,
+o repositorio público). El enlace debe apuntar a:
+- `artifacts/` (figuras, tablas)
+- `coq/` (verificaciones formales)
+- `sources/` (notas de trabajo estructuradas por sección del paper)
+
 ---
 *Formalismo:* todas las definiciones, lemas y proposiciones de este workbench usan
 la notación de `paper.md` §2–§5. Las referencias son las mismas de la bibliografía
@@ -301,13 +312,7 @@ del paper. Este archivo no es citable desde el manuscrito; es un workbench inter
 ### §2.2 (Dos Reinas Rojas independientes)
 
 Formalizado y verificado en `coq/theories/RedQueenIndependence.v` con jsCoq 0.17 (WASM,
-Coq.Reals + Lra). El teorema central:
-
-```coq
-Theorem two_red_queens_independent :
-  (∃ a0 c0, admissible a0 c0 ∧ RR1 c0 ∧ ¬RR2_LQ a0 c0) ∧
-  (∃ a0 c0, admissible a0 c0 ∧ RR2_LQ a0 c0 ∧ ¬RR1 c0).
-```
+Coq.Reals + Lra). El teorema central es `two_red_queens_independent`:
 
 La demostración usa dos testigos explícitos:
 - **RR1 ∧ ¬RR2:** `a0 = 0, c0 = 3/2`. Se cumple `γ = c0 = 1.5 > 1` (RR1) pero

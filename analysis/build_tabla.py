@@ -143,7 +143,7 @@ TEMPLATE = """<!doctype html>
 /*THEME*/
 /*NAV_CSS*/
   :root {{
-    --bg:#fbfbf9; --ink:#141414; --muted:#6b6a66; --line:#e4e3dc; --surface:#ffffff;
+    --bg:#fbfbf9; --ink:#141414; --muted:#6b6255; --line:#e4e3dc; --surface:#ffffff;
     --accent:#8a3b2f; --accent-soft:#f4e6e1;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
@@ -157,7 +157,7 @@ TEMPLATE = """<!doctype html>
   }}
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) {{
-      --bg:#151513; --ink:#f2f1ec; --muted:#a3a199; --line:#333229; --surface:#1e1e1b;
+      --bg:#151513; --ink:#f2f1ec; --muted:#a39c8c; --line:#333229; --surface:#1e1e1b;
       --accent:#e0a08a; --accent-soft:#3a2620;
       --ochre:#e0bb6a; --ochre-soft:#3a3016;
       --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
@@ -169,7 +169,7 @@ TEMPLATE = """<!doctype html>
     }}
   }}
   :root[data-theme="dark"] {{
-    --bg:#151513; --ink:#f2f1ec; --muted:#a3a199; --line:#333229; --surface:#1e1e1b;
+    --bg:#151513; --ink:#f2f1ec; --muted:#a39c8c; --line:#333229; --surface:#1e1e1b;
     --accent:#e0a08a; --accent-soft:#3a2620;
     --ochre:#e0bb6a; --ochre-soft:#3a3016;
     --wichi:#8ab0d8; --wichi-soft:#1c2c3a;

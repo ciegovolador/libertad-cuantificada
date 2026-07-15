@@ -312,10 +312,14 @@ def main() -> int:
     date = meta.get("date", "")
     lang = meta.get("lang", "es")
 
-    out = TEMPLATE.format(
-        lang=lang, title=title, author=author, date=date, body=html,
-        katex_css=inline_katex_css(), sidebar=sidebar,
-    )
+    # Use string replace for values that may contain curly braces
+    out = TEMPLATE.replace("{lang}", lang)\
+                  .replace("{title}", title)\
+                  .replace("{author}", author)\
+                  .replace("{date}", date)\
+                  .replace("{katex_css}", inline_katex_css())\
+                  .replace("{sidebar}", sidebar)\
+                  .replace("{body}", html)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(out, encoding="utf-8")
     print(f"wrote {OUT_HTML}  ({len(label_ids)} enunciados navegables, "
@@ -329,12 +333,13 @@ TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<script>(function(){{var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);}})();</script>
 <style>
 {katex_css}
 </style>
 <style>
   :root {{
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9; --shadow:rgba(0,0,0,.06);
   }}
   :root[data-theme="dark"] {{
@@ -458,13 +463,15 @@ TEMPLATE = """<!doctype html>
       <input type="search" id="search-box" placeholder="Buscar en el paper… (Enter = siguiente)">
       <span class="search-count" id="search-count"></span>
       <a class="tb-link" href="paper.pdf" target="_blank" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>
+      <a class="tb-link" href="portada.html" title="Punto de entrada">⌂ Portada</a>
       <a class="tb-link" href="mapa-conceptual.html">Mapa conceptual</a>
       <a class="tb-link" href="tabla-periodica.html">Tabla periódica</a>
-      <a class="tb-link" href="ac-lab.html">Laboratorio de AC</a>
       <a class="tb-link" href="campo-lab.html">Lab. de campo</a>
+      <a class="tb-link" href="sc-lab.html">Lab. de S/C</a>
       <a class="tb-link" href="meta-lab.html">Lab. de persecución</a>
       <a class="tb-link" href="continuacion-lab.html">Lab. de continuación</a>
       <a class="tb-link" href="reglas-lab.html">Lab. del juego lento</a>
+      <a class="tb-link" href="ac-lab.html">Lab. de AC</a>
       <a class="tb-link" href="ac-blando-lab.html">Lab. de AC blando</a>
       <a class="tb-link" href="coq/index.html" target="_blank" rel="noopener">Coq interactivo</a>
     </div>
@@ -480,10 +487,8 @@ TEMPLATE = """<!doctype html>
 <button id="back-to-top" title="Volver arriba">↑</button>
 <script>
 (function() {{
-  // --- Tema persistente ---
+  // --- Tema persistente (toggle only; restore happens in <head>) ---
   var root = document.documentElement;
-  var saved = localStorage.getItem('libertad-theme');
-  if (saved) root.setAttribute('data-theme', saved);
   document.getElementById('theme-toggle').addEventListener('click', function() {{
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
@@ -665,8 +670,15 @@ TEMPLATE = """<!doctype html>
     }});
   }}
 
-  window.__ready = true;
-}})();
+window.__ready = true;
+
+  // --- Service Worker for offline support (file:// compatible) ---
+  if ('serviceWorker' in navigator && location.protocol === 'http:') {
+    navigator.serviceWorker.register('sw.js').catch(function(err) {
+      console.log('Service Worker registration failed:', err);
+    });
+  }
+})();
 </script>
 </body>
 </html>

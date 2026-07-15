@@ -13,12 +13,22 @@ Require Import List.
 Require Import Strings.String.
 Import ListNotations.
 Open Scope string_scope.
-Require Import Libertad.Classification.
+(* Replicated from Classification.v for jsCoq standalone *)
+Inductive Destiny :=
+| Void | FixedPoint | Cycle | Marginal | BoundedChaos | Escape.
 
-(* Rule types F1-F8, Destiny, EpistemicStatus and ClassificationCell are
-   defined once, in Classification.v, and reused here (not redefined) to
-   avoid two incompatible copies of the same taxonomy existing side by
-   side in the same library. *)
+Inductive EpistemicStatus :=
+| Proven | Conjecture | Heuristic | Unexplored | Impossible.
+
+Inductive RuleType :=
+| F1 | F2 | F3 | F4 | F5 | F6 | F7 | F8.
+
+Record ClassificationCell := {
+  rule_type : RuleType;
+  destiny : Destiny;
+  status : EpistemicStatus;
+  ref : option string
+}.
 
 (* --- 1. Rule Structure (3 binary questions; Apendice H.2) --- *)
 

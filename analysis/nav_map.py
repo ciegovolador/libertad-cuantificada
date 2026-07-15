@@ -42,7 +42,7 @@ ROUTE: list[NavEntry] = [
         "slug": "portada",
         "title": "Portada",
         "next_phrase": "empezar la ruta guiada",
-        "paper_anchor": "resumen-accesible",
+        "paper_anchor": "resumen",
         "has_rail": False,  # portada is the hub, not a rail stop — special handling in lab_theme.NAV_HTML
     },
     {
@@ -105,7 +105,7 @@ ROUTE: list[NavEntry] = [
         "slug": "mapa-conceptual",
         "title": "Mapa conceptual",
         "next_phrase": "las pruebas: para quien quiera verlas correr",
-        "paper_anchor": "resumen-accesible",
+        "paper_anchor": "resumen",
         "has_rail": True,
     },
     {
@@ -152,6 +152,10 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "22-dos-jugadores-el-juego-acoplado": "sc-lab",
     "3-la-libertad-de-meta": "meta-lab",
     "4-la-libertad-de-continuación": "continuacion-lab",
+    "41-el-caso-ideal": "continuacion-lab",
+    "42-el-caso-lineal-bilateral-completo": "continuacion-lab",
+    "43-el-criterio-general-linealizado-con-sus-limites": "continuacion-lab",
+    "44-las-dos-libertades-no-son-simetricas": "continuacion-lab",
     "45-el-juego-lento-de-las-reglas-un-teorema-local-para-la-etapa-4": "reglas-lab",
     "apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero": "ac-lab",
     "i1-el-puente-exacto": "ac-blando-lab",
