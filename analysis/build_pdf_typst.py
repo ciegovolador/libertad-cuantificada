@@ -204,6 +204,7 @@ PREAMBLE = r"""
 KNOWN_GLUE_FIXES = (
     ("tdot.op", "t dot.op"),  # `|\lambda|^t\cdot\|p\|` (§4.1, autovector caso ideal)
     ("topdot.op", "top dot.op"),  # `^{\top}\cdot\nabla_x` (Prop. 6, gradiente miope)
+    ("topV", "top V"),  # `^\top V` in linear attention formula (§4.5.10)
     ("timesQ", "times Q"),  # `[\omega]_\times Q^\top` (Apéndice D, eje axial)
     ("iarrow.r", "i arrow.r"),  # `_i\to 0` (softmax subscript immediately before \to)
     ("ilt.eq", "i lt.eq"),  # `_i\le` (softmax weight bound)
