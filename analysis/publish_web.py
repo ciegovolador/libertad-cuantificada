@@ -18,13 +18,13 @@ The script:
 3. Commits to gh-pages branch
 4. Pushes to origin/gh-pages
 """
+
 import argparse
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS_WEB = ROOT / "artifacts" / "web"
@@ -34,8 +34,7 @@ BUILD_SCRIPT = ROOT / "analysis" / "build_all.sh"
 def run(cmd, cwd=None, check=True, capture=False):
     """Run shell command."""
     result = subprocess.run(
-        cmd, cwd=cwd or ROOT, shell=True,
-        capture_output=capture, text=True, check=check
+        cmd, cwd=cwd or ROOT, shell=False, capture_output=capture, text=True, check=check
     )
     return result
 
@@ -95,6 +94,9 @@ def main():
         run("git config user.name 'github-actions'", cwd=deploy_dir)
         run("git config user.email 'github-actions@github.com'", cwd=deploy_dir)
 
+        # .nojekyll: required for GitHub Pages to serve jsCoq's _coq* paths
+        (deploy_dir / ".nojekyll").touch()
+
         # Add all files
         run("git add -A", cwd=deploy_dir)
 
@@ -114,10 +116,7 @@ def main():
             return 0
 
         print("Pushing to gh-pages...")
-        result = run(
-            f"git push --force {remote_url} HEAD:gh-pages",
-            cwd=deploy_dir, check=False
-        )
+        result = run(f"git push --force {remote_url} HEAD:gh-pages", cwd=deploy_dir, check=False)
         if result.returncode != 0:
             print("Push failed:")
             print(result.stderr)
@@ -125,11 +124,14 @@ def main():
 
         print("Deployed successfully!")
         if not has_gh_pages:
-            print("Note: First deployment to gh-pages. Enable GitHub Pages in repo settings (source: gh-pages branch).")
+            print(
+                "Note: First deployment to gh-pages. Enable GitHub Pages in repo settings (source: gh-pages branch)."
+            )
 
     return 0
 
 
 if __name__ == "__main__":
     import argparse
+
     sys.exit(main())

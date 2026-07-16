@@ -17,6 +17,7 @@ this parser — not hand-edit the HTML again (it would just drift from the sourc
 Usage:
     python analysis/build_tabla.py            # writes artifacts/tabla-periodica.html
 """
+
 import re
 from pathlib import Path
 
@@ -29,26 +30,35 @@ OUT = ROOT / "artifacts" / "tabla-periodica.html"
 COLS = ["vacío", "atractor-fijo", "ciclo", "c-marginal", "caos-acotado", "escape"]
 MARK_CLASS = {"⊢": "proven", "~": "conj", "≈": "heur", "∅": "void", "—": "imp"}
 MARK_LABEL = {
-    "⊢": "demostrable", "~": "conjetura", "≈": "heurística / empírico",
-    "∅": "vacío", "—": "imposible por construcción",
+    "⊢": "demostrable",
+    "~": "conjetura",
+    "≈": "heurística / empírico",
+    "∅": "vacío",
+    "—": "imposible por construcción",
 }
 
 # Row ID -> lab slug for cross-linking proven (⊢) cells
 ROW_LAB_LINK = {
-    "F1": "ac-lab", "F2": "ac-lab", "F3": "meta-lab", "F4": "meta-lab",
-    "F5": "continuacion-lab", "F6": "reglas-lab", "F7": "reglas-lab", "F8": "reglas-lab",
+    "F1": "ac-lab",
+    "F2": "ac-lab",
+    "F3": "meta-lab",
+    "F4": "meta-lab",
+    "F5": "continuacion-lab",
+    "F6": "reglas-lab",
+    "F7": "reglas-lab",
+    "F8": "reglas-lab",
 }
 
 
 def esc(s: str) -> str:
-    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def parse_block(md: str, heading: str):
     m = re.search(rf"^## \d+\. {re.escape(heading)}.*?$", md, re.M)
     start = m.end()
     nxt = re.search(r"^## \d+\.", md[start:], re.M)
-    body = md[start:start + nxt.start()] if nxt else md[start:]
+    body = md[start : start + nxt.start()] if nxt else md[start:]
 
     intro_m = re.search(r"^(.*?)(?=^\| fila)", body, re.M | re.S)
     intro = intro_m.group(1).strip() if intro_m else ""
@@ -83,9 +93,7 @@ def marks_html(cell: str, row_id: str = "") -> str:
                 f'<a href="{lab}.html" class="b b-{cls}" title="{title} → probalo en el lab">{m}</a>'
             )
         else:
-            out.append(
-                f'<span class="b b-{cls}" title="{title}">{m}</span>'
-            )
+            out.append(f'<span class="b b-{cls}" title="{title}">{m}</span>')
     return "".join(out)
 
 
@@ -95,12 +103,8 @@ def table_html(title: str, tag: str, intro: str, rows: list, notes: dict) -> str
     for r in rows:
         cells = "".join(f'<td class="cell">{marks_html(m, r["id"])}</td>' for m in r["marks"])
         note = notes.get(r["id"], "")
-        note_html = (
-            f'<details><summary>nota</summary><p>{esc(note)}</p></details>' if note else ""
-        )
-        body_rows.append(
-            f'<tr><th>{r["id"]} · {esc(r["desc"])}{note_html}</th>{cells}</tr>'
-        )
+        note_html = f"<details><summary>nota</summary><p>{esc(note)}</p></details>" if note else ""
+        body_rows.append(f'<tr><th>{r["id"]} · {esc(r["desc"])}{note_html}</th>{cells}</tr>')
     return (
         f'<h2>{title} <span class="tag">{tag}</span></h2>'
         f'<p class="sub">{esc(intro)}</p>'
@@ -111,8 +115,8 @@ def table_html(title: str, tag: str, intro: str, rows: list, notes: dict) -> str
 
 def main() -> int:
     md = SRC.read_text(encoding="utf-8")
-    introA, rowsA, notesA = parse_block(md, "Bloque A")
-    introB, rowsB, notesB = parse_block(md, "Bloque B")
+    intro_a, rows_a, notes_a = parse_block(md, "Bloque A")
+    intro_b, rows_b, notes_b = parse_block(md, "Bloque B")
 
     html = TEMPLATE.format(
         font_links=lab_theme.FONT_LINKS,
@@ -121,13 +125,23 @@ def main() -> int:
         nav_head_js=lab_theme.NAV_HEAD_JS,
         nav_html=lab_theme.NAV_HTML("tabla-periodica"),
         nav_js_tail=lab_theme.NAV_JS_TAIL,
-        blockA=table_html("Bloque A — reglas discretas (autómatas)",
-                           "escape = — en todo el bloque", introA, rowsA, notesA),
-        blockB=table_html("Bloque B — reglas continuas (mapas suaves / atención)",
-                           "escape sí aplica", introB, rowsB, notesB),
+        blockA=table_html(
+            "Bloque A — reglas discretas (autómatas)",
+            "escape = — en todo el bloque",
+            intro_a,
+            rows_a,
+            notes_a,
+        ),
+        blockB=table_html(
+            "Bloque B — reglas continuas (mapas suaves / atención)",
+            "escape sí aplica",
+            intro_b,
+            rows_b,
+            notes_b,
+        ),
     )
     OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT}  ({len(rowsA)} filas bloque A, {len(rowsB)} filas bloque B)")
+    print(f"wrote {OUT}  ({len(rows_a)} filas bloque A, {len(rows_b)} filas bloque B)")
     return 0
 
 
@@ -247,26 +261,6 @@ TEMPLATE = """<!doctype html>
 </body>
 </html>
 """
-
-
-def render() -> str:
-    md = SRC.read_text(encoding="utf-8")
-    introA, rowsA, notesA = parse_block(md, "Bloque A")
-    introB, rowsB, notesB = parse_block(md, "Bloque B")
-
-    html = TEMPLATE.format(
-        font_links=lab_theme.FONT_LINKS,
-        theme=lab_theme.CSS_THEME,
-        nav_css=lab_theme.NAV_CSS,
-        nav_head_js=lab_theme.NAV_HEAD_JS,
-        nav_html=lab_theme.NAV_HTML("tabla-periodica"),
-        nav_js_tail=lab_theme.NAV_JS_TAIL,
-        blockA=table_html("Bloque A — reglas discretas (autómatas)",
-                           "escape = — en todo el bloque", introA, rowsA, notesA),
-        blockB=table_html("Bloque B — reglas continuas (mapas suaves / atención)",
-                           "escape sí aplica", introB, rowsB, notesB),
-    )
-    return html
 
 
 if __name__ == "__main__":

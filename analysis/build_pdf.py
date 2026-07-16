@@ -43,6 +43,7 @@ between it and the next `$` with no visible error. Rendering each protected span
 independently, before it's ever concatenated into page text, removes the failure
 mode entirely.
 """
+
 import base64
 import json
 import re
@@ -66,7 +67,10 @@ def render_katex_batch(items: list[dict]) -> list[str]:
         return []
     r = subprocess.run(
         ["node", str(RENDER_KATEX)],
-        input=json.dumps(items), capture_output=True, text=True, check=True,
+        input=json.dumps(items),
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return json.loads(r.stdout)
 
@@ -95,7 +99,7 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
         end = text.find("\n---", 3)
         if end != -1:
             block = text[3:end].strip()
-            body = text[end + 4:].lstrip("\n")
+            body = text[end + 4 :].lstrip("\n")
             for line in block.splitlines():
                 if ":" in line:
                     k, v = line.split(":", 1)
@@ -120,7 +124,7 @@ def figure_html(caption_html: str, src: str, width: str | None, lazy: bool = Tru
     data = base64.b64encode(path.read_bytes()).decode()
     mime = "image/png" if path.suffix == ".png" else "image/svg+xml"
     caption = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", caption_html)
-    w = f" style=\"width:{width}\"" if width else ""
+    w = f' style="width:{width}"' if width else ""
     loading_attr = ' loading="lazy"' if lazy else ""
     return (
         f'<figure><img alt="figura" src="data:{mime};base64,{data}"{w}{loading_attr}>'
@@ -157,9 +161,11 @@ def build_html(md_text: str) -> str:
             width = wm.group(1)
         # Captions are plain text (never spans a line break), so inline math in
         # them is safe to protect with the same single-line regex as the body.
-        caption = re.sub(r"\$([^$\n]+?)\$",
-                          lambda mm: inl.append(mm.group(1)) or f"zzmathinlzz{len(inl)-1}zz",
-                          alt)
+        caption = re.sub(
+            r"\$([^$\n]+?)\$",
+            lambda mm: inl.append(mm.group(1)) or f"zzmathinlzz{len(inl)-1}zz",
+            alt,
+        )
         figures.append((caption, src, width))
         return f"zzfigzz{len(figures) - 1}zz"
 
@@ -171,19 +177,20 @@ def build_html(md_text: str) -> str:
         return f"zzmathdispzz{len(disp)-1}zz"
 
     body = re.sub(r"\$\$(.+?)\$\$", stash_display, body, flags=re.DOTALL)
-    body = re.sub(r"\$([^$\n]+?)\$",
-                  lambda m: inl.append(m.group(1)) or f"zzmathinlzz{len(inl)-1}zz",
-                  body)
+    body = re.sub(
+        r"\$([^$\n]+?)\$", lambda m: inl.append(m.group(1)) or f"zzmathinlzz{len(inl)-1}zz", body
+    )
 
     html = markdown.markdown(
         body, extensions=["tables", "footnotes", "smarty", "attr_list", "sane_lists"]
     )
 
-    batch = ([{"type": "display", "tex": t} for t in disp]
-             + [{"type": "inline", "tex": t} for t in inl])
+    batch = [{"type": "display", "tex": t} for t in disp] + [
+        {"type": "inline", "tex": t} for t in inl
+    ]
     rendered = render_katex_batch(batch)
-    rendered_disp = rendered[:len(disp)]
-    rendered_inl = rendered[len(disp):]
+    rendered_disp = rendered[: len(disp)]
+    rendered_inl = rendered[len(disp) :]
 
     for i, rh in enumerate(rendered_disp):
         html = html.replace(f"<p>zzmathdispzz{i}zz</p>", rh).replace(f"zzmathdispzz{i}zz", rh)
@@ -202,7 +209,11 @@ def build_html(md_text: str) -> str:
     lang = meta.get("lang", "es")
 
     return TEMPLATE.format(
-        lang=lang, title=title, author=author, date=date, body=html,
+        lang=lang,
+        title=title,
+        author=author,
+        date=date,
+        body=html,
         katex_css=inline_katex_css(),
     )
 
@@ -311,6 +322,7 @@ def main() -> int:
     if "--html" in sys.argv:
         return 0
     import build_pdf_typst
+
     return build_pdf_typst.build()
 
 

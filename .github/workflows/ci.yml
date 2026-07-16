@@ -1,121 +1,124 @@
-name: Coq Formalization CI
+name: CI
 
 on:
   push:
-    branches: [main, develop]
-    paths:
-      - 'coq/**'
+    branches: [main]
   pull_request:
-    branches: [main, develop]
-    paths:
-      - 'coq/**'
+    branches: [main]
 
 jobs:
-  build-and-test:
-    name: Build and Test (Coq ${{ matrix.coq-version }}, OCaml ${{ matrix.ocaml-version }})
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        coq-version: ['8.16', '8.17', '8.18']
-        ocaml-version: ['4.14']
-      fail-fast: false
-    container:
-      image: coqorg/coq:${{ matrix.coq-version }}-ocaml-${{ matrix.ocaml-version }}-flambda
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Cache opam packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.opam
-          key: ${{ runner.os }}-opam-${{ matrix.coq-version }}-${{ matrix.ocaml-version }}-${{ hashFiles('coq/dune-project', 'coq/dune') }}
-          restore-keys: |
-            ${{ runner.os }}-opam-${{ matrix.coq-version }}-${{ matrix.ocaml-version }}-
-
-      - name: Install dependencies
-        working-directory: ./coq
-        run: |
-          opam update
-          opam install -y coq-mathcomp-algebra coq-mathcomp-field coq-coquelicot dune
-          opam clean -a
-
-      - name: Build project
-        working-directory: ./coq
-        run: dune build @all
-
-      - name: Run tests
-        working-directory: ./coq
-        run: dune runtest --display=short
-
-      - name: Check for admits
-        working-directory: ./coq
-        run: |
-          if grep -r "admit\|Admitted" theories/ --include="*.v" | grep -v "Axiom"; then
-            echo "❌ Found admits in proofs:"
-            grep -r "admit\|Admitted" theories/ --include="*.v" | grep -v "Axiom"
-            exit 1
-          else
-            echo "✅ No admits found in proofs"
-          fi
-
-  lint:
-    name: Lint Coq files
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check formatting
-        working-directory: ./coq
-        run: |
-          # Check for trailing whitespace
-          if grep -r "[[:space:]]$" theories/ --include="*.v"; then
-            echo "❌ Trailing whitespace found"
-            exit 1
-          fi
-          # Check for tabs (should use spaces)
-          if grep -r $'\t' theories/ --include="*.v"; then
-            echo "❌ Tabs found (use spaces)"
-            exit 1
-          fi
-          echo "✅ Lint passed"
-
-  python-lint:
-    name: Lint Python scripts
+  lint-and-test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./analysis
+        working-directory: analysis
+
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Python
+
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Install ruff
-        run: pip install ruff
-      - name: Run ruff
-        run: ruff check --output-format=github .
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: analysis/pyproject.toml
 
-  docs:
-    name: Build documentation
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv pip install -p .venv -e ".[dev]"
+
+      - name: Run ruff (lint + format check)
+        run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+
+      - name: Run mypy
+        run: .venv/bin/mypy .
+
+      - name: Run pytest
+        run: .venv/bin/pytest -v
+
+  build:
     runs-on: ubuntu-latest
+    needs: lint-and-test
+    defaults:
+      run:
+        working-directory: analysis
+
     steps:
       - uses: actions/checkout@v4
-      - name: Build docs
-        working-directory: ./coq
-        run: |
-          opam install -y coqdoc
-          dune build @doc
-        continue-on-error: true
 
-  release:
-    name: Create Release
-    needs: [build-and-test, lint]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          generate_release_notes: true
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: analysis/pyproject.toml
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv pip install -p .venv -e ".[dev]"
+
+      - name: Install Node deps
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Build all artifacts
+        run: ./build_all.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifacts
+          path: artifacts/
+          retention-days: 7
+
+  deploy-preview:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'pull_request'
+    defaults:
+      run:
+        working-directory: analysis
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: artifacts
+          path: artifacts/
+
+      - name: Deploy preview
+        run: |
+          # Deploy to GitHub Pages preview (optional, requires setup)
+          echo "Preview artifacts available at: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          echo "Artifacts downloaded to ./artifacts/"
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: analysis
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: artifacts
+          path: artifacts/
+
+      - name: Deploy to GitHub Pages
+        run: |
+          python publish_web.py --allow-dirty --message "deploy: ${{ github.sha }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

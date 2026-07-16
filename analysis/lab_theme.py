@@ -37,14 +37,11 @@ CSS_THEME = r"""  :root {
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-body: 'DM Sans', -apple-system, sans-serif;
-  }
-  :root[data-theme="dark"] {
-    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-    --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
-    --ochre:#e0bb6a; --ochre-soft:#3a3016;
-    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+    --verdict-converge:#6ec66e; --verdict-converge-soft:#e8f5e8;
+    --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
+    --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
+    --font-display: '"'"'Fraunces'"'"', Georgia, serif;
+    --font-body: '"'"'DM Sans'"'"', system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -52,6 +49,9 @@ CSS_THEME = r"""  :root {
       --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
       --ochre:#e0bb6a; --ochre-soft:#3a3016;
       --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+      --verdict-converge:#6ec66e; --verdict-converge-soft:#1a3a1a;
+      --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
+      --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
     }
   }"""
 
@@ -87,7 +87,7 @@ NAV_CSS = r"""  #site-nav { position: sticky; top: 0; z-index: 50; display: flex
   }"""
 
 
-def NAV_HTML(current_slug: str) -> str:
+def NAV_HTML(current_slug: str) -> str:  # noqa: N802
     """Render the shared nav rail for `current_slug`. See nav_map.RAIL_STOPS."""
     stops = nav_map.RAIL_STOPS
     # Special case: portada is the hub, not a rail stop. Show all 9 dots
@@ -95,7 +95,7 @@ def NAV_HTML(current_slug: str) -> str:
     # apply visited/current from localStorage after page load.
     if current_slug == "portada":
         dots = []
-        for i, e in enumerate(stops):
+        for _i, e in enumerate(stops):
             dots.append(
                 f'<a href="{e["slug"]}.html" title="{e["title"]}" '
                 f'data-visited-key="{e["slug"]}"></a>'
@@ -107,7 +107,7 @@ def NAV_HTML(current_slug: str) -> str:
             f'<span class="dots" data-progress="0/{len(stops)}">{"".join(dots)}</span>'
             '<span class="arrow disabled">→</span>'
             '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
-            '</nav>'
+            "</nav>"
         )
 
     # Special case: slugs not in RAIL_STOPS (e.g., "coq") get a minimal nav
@@ -119,12 +119,12 @@ def NAV_HTML(current_slug: str) -> str:
             f'<span class="dots" data-progress="0/{len(stops)}"></span>'
             '<span class="arrow disabled">→</span>'
             '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
-            '</nav>'
+            "</nav>"
         )
 
     idx = next(i for i, e in enumerate(stops) if e["slug"] == current_slug)
     dots = []
-    for i, e in enumerate(stops):
+    for _i, e in enumerate(stops):
         cls = "current" if e["slug"] == current_slug else ""
         dots.append(
             f'<a href="{e["slug"]}.html" class="{cls}" title="{e["title"]}" '
@@ -134,11 +134,13 @@ def NAV_HTML(current_slug: str) -> str:
     next_e = nav_map.next_slug(current_slug)
     prev_html = (
         f'<a class="arrow" href="{prev_e}.html" title="Anterior">←</a>'
-        if prev_e else '<span class="arrow disabled">←</span>'
+        if prev_e
+        else '<span class="arrow disabled">←</span>'
     )
     next_html = (
         f'<a class="arrow" href="{next_e}.html" title="Siguiente">→</a>'
-        if next_e else '<span class="arrow disabled">→</span>'
+        if next_e
+        else '<span class="arrow disabled">→</span>'
     )
     # Prefetch hints for adjacent pages (improves perceived navigation speed)
     prefetch_html = ""
@@ -149,12 +151,11 @@ def NAV_HTML(current_slug: str) -> str:
     return (
         '<nav id="site-nav">'
         '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
-        f'{prev_html}'
+        f"{prev_html}"
         f'<span class="dots" data-progress="{idx + 1}/{len(stops)}">{"".join(dots)}</span>'
-        f'{next_html}'
+        f"{next_html}"
         '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
-        '</nav>'
-        + prefetch_html
+        "</nav>" + prefetch_html
     )
 
 

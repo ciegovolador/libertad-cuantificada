@@ -24,6 +24,7 @@ build_ac_lab.py.
 Usage:
     python analysis/build_reglas_lab.py
 """
+
 from pathlib import Path
 
 import lab_theme
@@ -76,9 +77,9 @@ HTML = r"""<!doctype html>
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.05rem; }
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
-  .verdict.conv { background: var(--wichi-soft); color: var(--wichi); }
-  .verdict.ciclo { background: var(--ochre-soft); color: var(--ochre); }
-  .verdict.escape { background: var(--accent-soft); color: var(--accent); }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge); }
+  .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   a { color: var(--accent); }
 </style>
 </head>
@@ -189,8 +190,8 @@ HTML = r"""<!doctype html>
   }
 
   function regime(delta) {
-    if (delta < 1.98) return {cls: 'conv', text: 'Convergente — J positivo-estable; toda trayectoria cae en θ*.'};
-    if (delta <= 2.02) return {cls: 'ciclo', text: 'Ciclo exacto — Reina Roja de reglas: spec(J)={±iω}, órbita cerrada, nunca se estabiliza.'};
+    if (delta < 1.98) return {cls: 'converge', text: 'Convergente — J positivo-estable; toda trayectoria cae en θ*.'};
+    if (delta <= 2.02) return {cls: 'cycle', text: 'Ciclo exacto — Reina Roja de reglas: spec(J)={±iω}, órbita cerrada, nunca se estabiliza.'};
     return {cls: 'escape', text: 'Escape — Reina Roja de reglas: ambos autovalores de J con parte real negativa, toda órbita no trivial diverge.'};
   }
 
@@ -348,7 +349,8 @@ def render() -> str:
     entry = nav_map.entry_for(slug)
     next_link = (
         f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt else ""
+        if nxt
+        else ""
     )
     prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
     footer = (

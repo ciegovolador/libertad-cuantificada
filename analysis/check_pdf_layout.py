@@ -23,6 +23,7 @@ Exit code is nonzero iff any finding was reported (useful in CI/pre-commit).
 Requires only `pdftotext` (poppler-utils, already a repo dependency) — no
 Python PDF library needed.
 """
+
 import re
 import subprocess
 import sys
@@ -83,8 +84,7 @@ def parse_pages(xml_text: str):
     for i, m in enumerate(page_re.finditer(xml_text), start=1):
         _, height, body = m.groups()
         words = [
-            (float(wm.group(2)), float(wm.group(4)), wm.group(5))
-            for wm in word_re.finditer(body)
+            (float(wm.group(2)), float(wm.group(4)), wm.group(5)) for wm in word_re.finditer(body)
         ]
         if not words:
             yield i, float(height), []
@@ -92,12 +92,12 @@ def parse_pages(xml_text: str):
         # Group words into lines by yMin proximity (within ~2pt of each other).
         words.sort(key=lambda w: (round(w[0] / 2), w[0]))
         lines: list[list] = []
-        for yMin, yMax, text in words:
-            if lines and abs(lines[-1][0] - yMin) < 2.5:
-                lines[-1][1] = max(lines[-1][1], yMax)
+        for y_min, y_max, text in words:
+            if lines and abs(lines[-1][0] - y_min) < 2.5:
+                lines[-1][1] = max(lines[-1][1], y_max)
                 lines[-1][2].append(text)
             else:
-                lines.append([yMin, yMax, [text]])
+                lines.append([y_min, y_max, [text]])
         line_tuples = [(y0, y1, " ".join(toks)) for y0, y1, toks in lines]
         line_tuples.sort(key=lambda t: t[0])
         yield i, float(height), line_tuples
@@ -123,7 +123,12 @@ def find_margin_overflows(xml_text: str) -> list[str]:
     for page_no, m in enumerate(page_re.finditer(xml_text), start=1):
         _, _, body = m.groups()
         for wm in word_re.finditer(body):
-            x0, y0, x1, _text = float(wm.group(1)), float(wm.group(2)), float(wm.group(3)), wm.group(5)
+            x0, y0, x1, _text = (
+                float(wm.group(1)),
+                float(wm.group(2)),
+                float(wm.group(3)),
+                wm.group(5),
+            )
             if x0 < LEFT_MARGIN_PT - MARGIN_SLACK_PT:
                 findings.append(
                     f"page {page_no}: word starts {LEFT_MARGIN_PT - x0:.0f}pt left of the "
@@ -143,7 +148,7 @@ def audit(pdf: Path) -> int:
     findings = find_margin_overflows(xml_text)
     all_pages = list(parse_pages(xml_text))
 
-    for idx, (page_no, height, lines) in enumerate(all_pages):
+    for idx, (page_no, _height, lines) in enumerate(all_pages):
         # Drop the "N / M" page-number footer — it always sits well inside the
         # bottom margin and would otherwise masquerade as the page's last
         # content line, hiding whatever is actually stranded above it. Also
@@ -155,7 +160,7 @@ def audit(pdf: Path) -> int:
                 return True
             return not re.search(r"[^\s​  ]", t)
 
-        content_lines = [l for l in lines if not is_footer_or_invisible(l[2])]
+        content_lines = [ln for ln in lines if not is_footer_or_invisible(ln[2])]
         if not content_lines:
             continue
         last_y0, last_y1, last_text = content_lines[-1]
@@ -172,7 +177,7 @@ def audit(pdf: Path) -> int:
         )
         if looks_like_heading and gap > 40:
             findings.append(
-                f"page {page_no}: possible ORPHAN HEADING — last line \"{last_clean[:70]}\" "
+                f'page {page_no}: possible ORPHAN HEADING — last line "{last_clean[:70]}" '
                 f"with {gap:.0f}pt blank below it"
             )
         elif gap > GAP_THRESHOLD_PT:
@@ -189,7 +194,7 @@ def audit(pdf: Path) -> int:
                 next_starts_with_figure = bool(re.search(r"\bFigura\s+\d", early_text))
             if not next_starts_with_figure:
                 findings.append(
-                    f"page {page_no}: large blank gap ({gap:.0f}pt) after \"{last_clean[:70]}\""
+                    f'page {page_no}: large blank gap ({gap:.0f}pt) after "{last_clean[:70]}"'
                 )
 
     return findings
@@ -197,7 +202,7 @@ def audit(pdf: Path) -> int:
 
 def audit_one(pdf: Path) -> int:
     findings = audit(pdf)
-    total_pages = len(re.findall(r'<page width=', run_pdftotext_bbox(pdf)))
+    total_pages = len(re.findall(r"<page width=", run_pdftotext_bbox(pdf)))
     # Drop a finding on the last page: a short trailing footnote/colophon page
     # ending early is normal, not a defect.
     findings = [f for f in findings if not f.startswith(f"page {total_pages}:")]
@@ -232,9 +237,11 @@ def main() -> int:
         return 2
 
     if PDF in pdfs and WEB_COPY in pdfs and PDF.read_bytes() != WEB_COPY.read_bytes():
-        print(f"DRIFT: {PDF} and {WEB_COPY} are not byte-identical — "
-              f"rerun `python analysis/build_pdf.py` (it copies automatically now) "
-              f"rather than hand-copying either file.\n")
+        print(
+            f"DRIFT: {PDF} and {WEB_COPY} are not byte-identical — "
+            f"rerun `python analysis/build_pdf.py` (it copies automatically now) "
+            f"rather than hand-copying either file.\n"
+        )
 
     worst = 0
     for pdf in pdfs:

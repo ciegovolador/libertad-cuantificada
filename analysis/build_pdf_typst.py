@@ -37,6 +37,7 @@ Usage:
 Requires `pandoc` and `typst` on PATH (both are standalone static binaries,
 no LaTeX/TeXLive install needed — see README for where to fetch them).
 """
+
 import datetime
 import hashlib
 import re
@@ -70,7 +71,7 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
         end = text.find("\n---", 3)
         if end != -1:
             block = text[3:end].strip()
-            body = text[end + 4:].lstrip("\n")
+            body = text[end + 4 :].lstrip("\n")
             for line in block.splitlines():
                 if ":" in line:
                     k, v = line.split(":", 1)
@@ -368,7 +369,8 @@ def build() -> int:
 
     r = subprocess.run(
         ["pandoc", str(tmp_md), "-f", "markdown", "-t", "typst", "-o", "-"],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr)
@@ -384,7 +386,8 @@ def build() -> int:
 
     r = subprocess.run(
         ["typst", "compile", "--root", str(ROOT), str(OUT_TYP), str(OUT_PDF)],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0:
         print(r.stdout, file=sys.stderr)

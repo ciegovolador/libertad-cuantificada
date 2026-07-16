@@ -43,7 +43,9 @@ ROUTE: list[NavEntry] = [
         "title": "Portada",
         "next_phrase": "empezar la ruta guiada",
         "paper_anchor": "resumen",
-        "has_rail": False,  # portada is the hub, not a rail stop — special handling in lab_theme.NAV_HTML
+        "has_rail": (
+            False
+        ),  # portada is the hub, not a rail stop — special handling in lab_theme.NAV_HTML
     },
     {
         "slug": "campo-lab",
@@ -84,7 +86,9 @@ ROUTE: list[NavEntry] = [
         "slug": "ac-lab",
         "title": "Laboratorio de autómatas celulares",
         "next_phrase": "el AC blando: el puente a temperatura T",
-        "paper_anchor": "apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero",
+        "paper_anchor": (
+            "apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero"
+        ),
         "has_rail": True,
     },
     {

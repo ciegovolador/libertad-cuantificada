@@ -17,6 +17,7 @@ Pipeline (regenerable, convención del repo, hermano de build_pdf.py):
 Usage:
     python analysis/build_web.py            # escribe artifacts/web/paper.html
 """
+
 import re
 import sys
 from pathlib import Path
@@ -24,19 +25,28 @@ from pathlib import Path
 import markdown
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_pdf import (  # noqa: E402
-    SRC, figure_html, inline_katex_css, parse_front_matter, render_katex_batch,
-)
 import nav_map  # noqa: E402
 import shared_utils  # noqa: E402
+from build_pdf import (  # noqa: E402
+    SRC,
+    figure_html,
+    inline_katex_css,
+    parse_front_matter,
+    render_katex_batch,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "artifacts" / "web"
 OUT_HTML = OUT_DIR / "paper.html"
 
 LABEL_PREFIX = {
-    "Definición": "def", "Observación": "obs", "Proposición": "prop",
-    "Teorema": "teo", "Lema": "lema", "Corolario": "cor", "Hecho": "hecho",
+    "Definición": "def",
+    "Observación": "obs",
+    "Proposición": "prop",
+    "Teorema": "teo",
+    "Lema": "lema",
+    "Corolario": "cor",
+    "Hecho": "hecho",
 }
 LABEL_RE = re.compile(
     r"\b(Definición|Observación|Proposición|Teorema|Lema|Corolario|Hecho)\s+(\d+)\b"
@@ -70,7 +80,8 @@ def build_body_html(md_text: str):
     body = re.sub(
         r"\$\$(.+?)\$\$",
         lambda m: disp.append(m.group(1)) or f"zzmathdispzz{len(disp)-1}zz",
-        body, flags=re.DOTALL,
+        body,
+        flags=re.DOTALL,
     )
     body = re.sub(
         r"\$([^$\n]+?)\$",
@@ -88,11 +99,12 @@ def build_body_html(md_text: str):
     )
     html = md.convert(body)
 
-    batch = ([{"type": "display", "tex": t} for t in disp]
-             + [{"type": "inline", "tex": t} for t in inl])
+    batch = [{"type": "display", "tex": t} for t in disp] + [
+        {"type": "inline", "tex": t} for t in inl
+    ]
     rendered = render_katex_batch(batch)
-    rendered_disp = rendered[:len(disp)]
-    rendered_inl = rendered[len(disp):]
+    rendered_disp = rendered[: len(disp)]
+    rendered_inl = rendered[len(disp) :]
 
     for i, rh in enumerate(rendered_disp):
         html = html.replace(f"<p>zzmathdispzz{i}zz</p>", rh).replace(f"zzmathdispzz{i}zz", rh)
@@ -140,9 +152,7 @@ def retag_headers(html: str):
         # (only MathML tags), so a non-greedy match is safe. Left in place, its
         # glyph text (e.g. "Λ") would duplicate the visible katex-html glyph
         # right next to it, corrupting every math-bearing header name.
-        visible = re.sub(
-            r'<span class="katex-mathml">.*?</span>', "", inner, flags=re.DOTALL
-        )
+        visible = re.sub(r'<span class="katex-mathml">.*?</span>', "", inner, flags=re.DOTALL)
         text = _TAG_TEXT_RE.sub("", visible).strip()
 
         # Only Apéndice F's own entries ("F.1 Observación 1", ...) use the
@@ -166,9 +176,7 @@ def retag_headers(html: str):
         flat_toc.append((level - 2, slug, text))
         return f'<h{level} id="{slug}">{inner}</h{level}>'
 
-    html = re.sub(
-        r'<h([23])(?:\s+id="[^"]*")?>(.*?)</h\1>', repl, html, flags=re.DOTALL
-    )
+    html = re.sub(r'<h([23])(?:\s+id="[^"]*")?>(.*?)</h\1>', repl, html, flags=re.DOTALL)
     return html, flat_toc, sec_map, apx_map
 
 
@@ -178,8 +186,7 @@ def tag_theorem_blocks(html: str) -> tuple[str, dict[str, str]]:
     label_ids: dict[str, str] = {}
 
     pattern = re.compile(
-        r"(<blockquote>\s*<p>\s*<strong>)(" +
-        "|".join(LABEL_PREFIX) + r")\s+(\d+)\b"
+        r"(<blockquote>\s*<p>\s*<strong>)(" + "|".join(LABEL_PREFIX) + r")\s+(\d+)\b"
     )
 
     def repl(m: re.Match) -> str:
@@ -195,9 +202,7 @@ def tag_theorem_blocks(html: str) -> tuple[str, dict[str, str]]:
 def link_demostracion_pointers(html: str) -> str:
     """'(Demostración: Apéndice F.9.)' -> jump link, wherever it appears
     (inside or outside a blockquote — always safe, distinctive shape)."""
-    pat = re.compile(
-        r"\((Demostración|Verificación|Formalización):\s*Apéndice\s+([A-Z])\.(\d+)"
-    )
+    pat = re.compile(r"\((Demostración|Verificación|Formalización):\s*Apéndice\s+([A-Z])\.(\d+)")
 
     def repl(m: re.Match) -> str:
         kind, apx, n = m.group(1), m.group(2), m.group(3)
@@ -224,6 +229,7 @@ def autolink_xrefs(html: str, label_ids: dict[str, str], sec_map: dict, apx_map:
             if not target:
                 return m.group(0)
             return f'<a class="xref" href="#{target}">{full}</a>'
+
         return LABEL_RE.sub(repl, text)
 
     def link_sections(text: str) -> str:
@@ -233,6 +239,7 @@ def autolink_xrefs(html: str, label_ids: dict[str, str], sec_map: dict, apx_map:
             if not target:
                 return m.group(0)
             return f'<a class="xref" href="#{target}">§{num}</a>'
+
         return re.sub(r"§(\d+(?:\.\d+)*)", repl, text)
 
     def link_apx(text: str) -> str:
@@ -242,6 +249,7 @@ def autolink_xrefs(html: str, label_ids: dict[str, str], sec_map: dict, apx_map:
             if not target:
                 return m.group(0)
             return f'<a class="xref" href="#{target}">Apéndice {letter}</a>'
+
         return re.sub(r"Apéndice\s+([A-Z])\b(?!\.\d)", repl, text)
 
     for i in range(0, len(parts), 2):  # only outside-blockquote chunks
@@ -313,17 +321,21 @@ def main() -> int:
     lang = meta.get("lang", "es")
 
     # Use string replace for values that may contain curly braces
-    out = TEMPLATE.replace("{lang}", lang)\
-                  .replace("{title}", title)\
-                  .replace("{author}", author)\
-                  .replace("{date}", date)\
-                  .replace("{katex_css}", inline_katex_css())\
-                  .replace("{sidebar}", sidebar)\
-                  .replace("{body}", html)
+    out = (
+        TEMPLATE.replace("{lang}", lang)
+        .replace("{title}", title)
+        .replace("{author}", author)
+        .replace("{date}", date)
+        .replace("{katex_css}", inline_katex_css())
+        .replace("{sidebar}", sidebar)
+        .replace("{body}", html)
+    )
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(out, encoding="utf-8")
-    print(f"wrote {OUT_HTML}  ({len(label_ids)} enunciados navegables, "
-          f"{len(sec_map)} secciones, {len(apx_map)} apéndices)")
+    print(
+        f"wrote {OUT_HTML}  ({len(label_ids)} enunciados navegables, "
+        f"{len(sec_map)} secciones, {len(apx_map)} apéndices)"
+    )
     return 0
 
 
@@ -462,7 +474,7 @@ TEMPLATE = """<!doctype html>
       <button id="theme-toggle" title="Modo claro/oscuro">◐</button>
       <input type="search" id="search-box" placeholder="Buscar en el paper… (Enter = siguiente)">
       <span class="search-count" id="search-count"></span>
-      <a class="tb-link" href="paper.pdf" target="_blank" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>
+      <a class="tb-link" href="paper.pdf" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>
       <a class="tb-link" href="portada.html" title="Punto de entrada">⌂ Portada</a>
       <a class="tb-link" href="mapa-conceptual.html">Mapa conceptual</a>
       <a class="tb-link" href="tabla-periodica.html">Tabla periódica</a>
@@ -473,7 +485,7 @@ TEMPLATE = """<!doctype html>
       <a class="tb-link" href="reglas-lab.html">Lab. del juego lento</a>
       <a class="tb-link" href="ac-lab.html">Lab. de AC</a>
       <a class="tb-link" href="ac-blando-lab.html">Lab. de AC blando</a>
-      <a class="tb-link" href="coq/index.html" target="_blank" rel="noopener">Coq interactivo</a>
+      <a class="tb-link" href="coq/index.html" rel="noopener">Coq interactivo</a>
     </div>
     <header class="title">
       <h1>{title}</h1>

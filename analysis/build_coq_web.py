@@ -28,6 +28,7 @@ What this script does:
 Usage:
     python analysis/build_coq_web.py
 """
+
 import shutil
 import subprocess
 import sys
@@ -40,14 +41,40 @@ THEORIES_DIR = ROOT / "coq" / "theories"
 OUT_DIR = ROOT / "artifacts" / "web" / "coq"
 VENDOR_DIR = OUT_DIR / "vendor" / "jscoq"
 
-# Standalone theories only (no `Require Import Libertad.*` — see module docstring).
-STANDALONE = [
-    "FieldTheory.v", "Pursuit.v", "Continuation.v", "Stage4.v",
-    "Bisimulation.v", "Classification.v", "SVDJacobianLyapunov.v", "ThreeReadingTable.v",
-    "PriceAttention.v", "RedQueenIndependence.v", "VerifiableRSI.v", "RecursiveSelfImprovement.v",
-    "ZKFormalization.v", "BivectorLagrange.v", "PeriodicTable.v",
+# All pages the builder knows about.  Most are self-contained; those that
+# `Require Import Libertad.X` need the .coq-pkg bundle or a fallback embedding.
+ALL_THEORIES = [
+    "FieldTheory.v",
+    "Pursuit.v",
+    "Continuation.v",
+    "RouthHurwitzLQ.v",
+    "Stage4.v",
+    "Bisimulation.v",
+    "Classification.v",
+    "SVDJacobianLyapunov.v",
+    "ThreeReadingTable.v",
+    "PriceAttention.v",
+    "RedQueenIndependence.v",
+    "VerifiableRSI.v",
+    "RecursiveSelfImprovement.v",
+    "ZKFormalization.v",
+    "BivectorLagrange.v",
+    "PeriodicTable.v",
 ]
 FEATURED = "Stage4.v"  # richest self-contained proof (Prop. 8, LQ closed form)
+
+# Files that Require Import Libertad.X (browser pages need inline deps since
+# they don't load libertad.coq-pkg at runtime).
+HAS_DEPS = {"Stage4.v", "LinearAttention.v", "ZKFormalization.v"}
+
+# Files with qualified cross-module references that need compiled .vo to work.
+# resolve_deps.py will inline the raw source (ok for simple deps), but
+# RecursiveSelfImprovement.v references Pursuit's section variables as if the
+# section were closed (Require Import behavior), which fails with inlining.
+# BivectorLagrange.v and PeriodicTable.v are standalone despite the comment.
+
+# Re-exported for the template
+STANDALONE = ALL_THEORIES
 
 PKGS = ["init", "coq-base", "coq-arith", "coq-reals", "coq-collections"]
 
@@ -83,15 +110,15 @@ def copy_vendor() -> None:
 
 # Import shared theme + nav
 sys.path.insert(0, str(ROOT / "analysis"))
-import lab_theme
-import nav_map
+import lab_theme  # noqa: E402
+import nav_map  # noqa: E402
 
 
 def build_coq_nav(current: str) -> str:
     """Build nav rail for Coq pages (not a rail stop itself, but shows the rail)."""
     stops = nav_map.RAIL_STOPS
     dots = []
-    for i, e in enumerate(stops):
+    for _i, e in enumerate(stops):
         dots.append(
             f'<a href="../{e["slug"]}.html" title="{e["title"]}" '
             f'data-visited-key="{e["slug"]}"></a>'
@@ -103,7 +130,7 @@ def build_coq_nav(current: str) -> str:
         f'<span class="dots" data-progress="9/9">{"".join(dots)}</span>'
         '<span class="arrow disabled">→</span>'
         '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
-        '</nav>'
+        "</nav>"
     )
 
 
@@ -120,7 +147,7 @@ def build_theory_picker(current: str) -> str:
 
 
 def page_html(theory_name: str, source: str) -> str:
-    escaped = (source.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+    escaped = source.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     nav_html = build_coq_nav(theory_name + ".html")
     theory_picker = build_theory_picker(theory_name)
     return COQ_TEMPLATE.format(
@@ -136,22 +163,51 @@ def page_html(theory_name: str, source: str) -> str:
     )
 
 
+RESOLVE_SCRIPT = ROOT / "coq" / "resolve_deps.py"
+
+
+def resolve_source(f: str) -> str:
+    """Return the Coq source to embed in the HTML page.
+
+    Runs resolve_deps.py to inline Require Import Libertad.* dependencies
+    into a self-contained source that works in the browser (which doesn't
+    load libertad.coq-pkg at runtime).
+    """
+    src_path = THEORIES_DIR / f
+    if f not in HAS_DEPS:
+        return src_path.read_text(encoding="utf-8")
+    try:
+        result = subprocess.run(
+            [sys.executable, str(RESOLVE_SCRIPT), str(src_path)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return result.stdout
+    except Exception:
+        return src_path.read_text(encoding="utf-8")
+
+
 def main() -> int:
     ensure_jscoq()
     copy_vendor()
 
+    # Build the .coq-pkg (works even without coqc — includes .v files as fallback)
+    subprocess.run(
+        [sys.executable, str(ROOT / "analysis" / "build_coq_pkg.py")], capture_output=True
+    )
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for f in STANDALONE:
-        src_path = THEORIES_DIR / f
-        source = src_path.read_text(encoding="utf-8")
+
+    for f in ALL_THEORIES:
         name = f[:-2]
+        source = resolve_source(f)
         html = page_html(name, source)
         (OUT_DIR / f"{name}.html").write_text(html, encoding="utf-8")
 
-    # index.html = the featured theory, so the toolbar link lands on something useful
+    # index.html = the featured theory
     shutil.copy2(OUT_DIR / f"{FEATURED[:-2]}.html", OUT_DIR / "index.html")
 
-    print(f"wrote {OUT_DIR} ({len(STANDALONE)} teorías + index -> {FEATURED[:-2]}.html)")
+    print(f"wrote {OUT_DIR} ({len(ALL_THEORIES)} teorías + index -> {FEATURED[:-2]}.html)")
     return 0
 
 
@@ -192,10 +248,8 @@ COQ_TEMPLATE = """<!doctype html>
      size itself against a sidebar track. Single-column flow: nav on top,
      main takes the rest of the viewport height. */
   .shell {{ display: flex; flex-direction: column; height: 100vh; }}
-  .shell main {{ flex: 1; min-height: 0; }}
-  
+.shell main {{ flex: 1; min-height: 0; }}
   /* Nav rail (shared) - already injected via NAV_CSS */
-  
   main {{ padding: 1rem; overflow: auto; background: var(--bg); }}
   #banner {{
     background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
@@ -255,10 +309,9 @@ COQ_TEMPLATE = """<!doctype html>
   #query-mount {{ flex: 1; overflow: auto; font-size: .8rem; }}
   #query-mount > div {{ padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }}
   #query-mount > div:last-child {{ border-bottom: none; }}
-  #query-mount > div.Error {{ color: #b0453a; }}
+#query-mount > div.Error {{ color: #b0453a; }}
   #query-mount > div.Warning {{ color: #a3792e; }}
   #query-mount > div.Info {{ color: var(--ink); }}
-  
   /* jsCoq customizations */
   .jscoq-main {{ min-height: 100vh; }}
   #ide-wrapper {{ background: transparent !important; }}
@@ -276,15 +329,13 @@ COQ_TEMPLATE = """<!doctype html>
   .cm-variable {{ color: var(--ink) !important; }}
   .cm-number {{ color: #c9962e !important; }}
   .cm-string {{ color: #8a3b2f !important; }}
-  .cm-operator {{ color: var(--accent) !important; }}
+.cm-operator {{ color: var(--accent) !important; }}
   .cm-bracket {{ color: var(--muted) !important; }}
-  
   /* State panel styles */
-  .coq-state .goal-hyp {{ margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }}
+.coq-state .goal-hyp {{ margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }}
   .coq-state .goal-hyp:last-child {{ border-bottom: none; margin-bottom: 0; padding-bottom: 0; }}
   .coq-state .goal-tag {{ color: var(--accent); font-weight: 600; margin-right: .5rem; }}
   .coq-state .hyp-tag {{ color: var(--muted); font-weight: 500; margin-right: .5rem; }}
-  
   @media (max-width: 1000px) {{
     .coq-state {{ border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }}
   }}

@@ -16,6 +16,7 @@ hand-maintained leftover.
 Usage:
     python analysis/build_ac_lab.py
 """
+
 from pathlib import Path
 
 import lab_theme
@@ -488,7 +489,8 @@ def render() -> str:
     entry = nav_map.entry_for(slug)
     next_link = (
         f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt else ""
+        if nxt
+        else ""
     )
     prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
     footer = (

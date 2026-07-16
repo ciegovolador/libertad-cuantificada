@@ -5,6 +5,7 @@ Single self-contained HTML file (vanilla JS/CSS, no deps), opened directly
 via file:// or served. Uses the same DESIGN.md palette/fonts as the labs,
 and the same localStorage keys for theme + visited tracking.
 """
+
 from pathlib import Path
 
 import lab_theme
@@ -16,16 +17,36 @@ OUT = ROOT / "artifacts" / "web" / "portada.html"
 # ELI5 text for each slug in nav_map.ROUTE (except portada itself)
 # Sourced from each lab's .eli5 or the paper
 ELI5_MAP = {
-    "campo-lab": "Mover un punto por un campo de fuerzas y ver cómo su intención se vuelve conducta.",
-    "sc-lab": "Dos libertades: ¿puedo cambiar el mundo? ¿puedo seguir siendo yo mientras lo intento?",
-    "meta-lab": "Corrés tras una meta que se mueve: a veces la alcanzás, a veces empatás, a veces correr más te aleja.",
-    "continuacion-lab": "Editá una matriz y mirá si el sistema se calma, oscila o escapa: la identidad bajo transformación.",
-    "reglas-lab": "Cada jugador reescribe su propia regla: el umbral exacto donde la cooperación se vuelve carrera sin fin.",
-    "ac-lab": "256 reglas simples, un tablero: fractales, ciclos, caos — y el Cañón de Gliders que nunca para.",
-    "ac-blando-lab": "El mismo autómata, pero a temperatura: las reglas se deshielan y el caos ordenado se vuelve borroso.",
-    "tabla-periodica": "Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró.",
-    "mapa-conceptual": "52 ideas conectadas por 69 flechas: arrastrá, filtrá, tocá un nodo para ver su definición exacta.",
-    "coq": "Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso.",
+    "campo-lab": (
+        "Mover un punto por un campo de fuerzas y ver cómo su intención se vuelve conducta."
+    ),
+    "sc-lab": (
+        "Dos libertades: ¿puedo cambiar el mundo? ¿puedo seguir siendo yo mientras lo intento?"
+    ),
+    "meta-lab": (
+        "Corrés tras una meta que se mueve: a veces la alcanzás, a veces empatás, a veces correr más te aleja."
+    ),
+    "continuacion-lab": (
+        "Editá una matriz y mirá si el sistema se calma, oscila o escapa: la identidad bajo transformación."
+    ),
+    "reglas-lab": (
+        "Cada jugador reescribe su propia regla: el umbral exacto donde la cooperación se vuelve carrera sin fin."
+    ),
+    "ac-lab": (
+        "256 reglas simples, un tablero: fractales, ciclos, caos — y el Cañón de Gliders que nunca para."
+    ),
+    "ac-blando-lab": (
+        "El mismo autómata, pero a temperatura: las reglas se deshielan y el caos ordenado se vuelve borroso."
+    ),
+    "tabla-periodica": (
+        "Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró."
+    ),
+    "mapa-conceptual": (
+        "52 ideas conectadas por 69 flechas: arrastrá, filtrá, tocá un nodo para ver su definición exacta."
+    ),
+    "coq": (
+        "Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso."
+    ),
 }
 
 
@@ -39,9 +60,15 @@ def render() -> str:
     cards = []
     num_map = {
         "portada": "⌂",
-        "campo-lab": "①", "sc-lab": "②", "meta-lab": "③",
-        "continuacion-lab": "④", "reglas-lab": "⑤", "ac-lab": "⑥",
-        "ac-blando-lab": "⑦", "tabla-periodica": "⑧", "mapa-conceptual": "⑨",
+        "campo-lab": "①",
+        "sc-lab": "②",
+        "meta-lab": "③",
+        "continuacion-lab": "④",
+        "reglas-lab": "⑤",
+        "ac-lab": "⑥",
+        "ac-blando-lab": "⑦",
+        "tabla-periodica": "⑧",
+        "mapa-conceptual": "⑨",
         "coq": "⑩",
     }
     for entry in nav_map.ROUTE:
@@ -50,18 +77,18 @@ def render() -> str:
         advanced = slug in ("tabla-periodica", "mapa-conceptual")
         coq_warning = slug == "coq"
 
-        advanced_pill = (
-            '<span class="pill adv">avanzado</span>' if advanced else ""
-        )
-        coq_warn = (
-            '<span class="pill warn">⚠ necesita http://</span>'
-            if coq_warning else ""
-        )
+        advanced_pill = '<span class="pill adv">avanzado</span>' if advanced else ""
+        coq_warn = '<span class="pill warn">⚠ necesita http://</span>' if coq_warning else ""
         paper_section_map = {
-            "campo-lab": "§2.1–2.2", "sc-lab": "§2.2–3", "meta-lab": "§3",
-            "continuacion-lab": "§4.1–4.4", "reglas-lab": "§4.5",
-            "ac-lab": "Ap. I, H, G", "ac-blando-lab": "Ap. I",
-            "tabla-periodica": "Ap. H", "mapa-conceptual": "todo",
+            "campo-lab": "§2.1–2.2",
+            "sc-lab": "§2.2–3",
+            "meta-lab": "§3",
+            "continuacion-lab": "§4.1–4.4",
+            "reglas-lab": "§4.5",
+            "ac-lab": "Ap. I, H, G",
+            "ac-blando-lab": "Ap. I",
+            "tabla-periodica": "Ap. H",
+            "mapa-conceptual": "todo",
             "coq": "Ap. F",
         }
         href = "coq/index.html" if slug == "coq" else f"{slug}.html"

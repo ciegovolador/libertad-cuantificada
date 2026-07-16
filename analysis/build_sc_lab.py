@@ -22,6 +22,7 @@ the same claim as literal unbounded escape).
 Usage:
     python analysis/build_sc_lab.py
 """
+
 from pathlib import Path
 
 import lab_theme
@@ -83,9 +84,9 @@ HTML = r"""<!doctype html>
   .readout b { display: block; font-size: 1.05rem; }
   .ratio { font-family: var(--font-display); font-size: 2rem; text-align: center; margin: .6rem 0; }
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
-  .verdict.conv { background: var(--wichi-soft); color: var(--wichi); }
-  .verdict.ciclo { background: var(--ochre-soft); color: var(--ochre); }
-  .verdict.escape { background: var(--accent-soft); color: var(--accent); }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge); }
+  .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   .mini-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
   .mini-pair canvas { height: 140px; }
   a { color: var(--accent); }
@@ -568,7 +569,8 @@ def render() -> str:
     entry = nav_map.entry_for(slug)
     next_link = (
         f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt else ""
+        if nxt
+        else ""
     )
     prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
     footer = (

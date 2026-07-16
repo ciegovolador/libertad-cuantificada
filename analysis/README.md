@@ -78,10 +78,11 @@ a mano.
 | `build_reglas_lab.py` | Laboratorio del juego lento (`artifacts/web/reglas-lab.html`) — ver abajo. |
 | `build_ac_blando_lab.py` | Laboratorio del AC blando (`artifacts/web/ac-blando-lab.html`) — ver abajo. |
 | `build_coq_web.py` | Coq real corriendo en el navegador (`artifacts/web/coq/`) — ver abajo. |
+| `build_coq_pkg.py` | Compila `.v` → `.vo` con `coqc` y los empaqueta en `libertad.coq-pkg` para que jsCoq resuelva `Require Import Libertad.*`. Necesita Coq 8.17. |
 | `build_sc_lab.py` | Laboratorio de S/C — tricotomía + puente al autómata (`artifacts/web/sc-lab.html`). |
 | `build_portada.py` | Portada/entry point (`artifacts/web/index.html`) con hero, grilla de 9 tarjetas, banner "continuar". |
 | `shared_utils.py` | Utilidades compartidas: `slugify()`, validación de `paper_anchor` contra headings vivos del paper. |
-| `template_base.py` | Template base compartido (`render_page()`) — elimina ~300 líneas de HTML duplicado entre 8 builders. |
+| `template_base.py` | (deferred) Template base compartido (`render_page()`) — refactor planeado para eliminar ~300 líneas de HTML duplicado entre 8 builders. Pendiente de implementación. |
 | `simulation.js` | Lógica pura de simulación (AC 1D, Game of Life) extraída para testing. |
 | `publish_web.py` | Deploy de `artifacts/web/` a `gh-pages` branch (GitHub Pages). |
 | `nav_map.py` | Single source of truth para navegación cross-page (11 rutas, paper_anchors, rail). |
@@ -237,28 +238,45 @@ tiene un umbral cualitativo:
 Embebe **jsCoq** (el mismo motor Coq-a-WASM que ya usa `coq/check.sh` para verificar
 headless) con un editor real: se puede evaluar cada demostración del paper línea por
 línea y ver cambiar el estado de la prueba en vivo. Genera una página por cada teoría
-**autocontenida** (sin `Require Import Libertad.*`: `FieldTheory`, `Pursuit`,
-`Continuation`, `Stage4`, `Bisimulation`, `Classification`, `SVDJacobianLyapunov`,
-`ThreeReadingTable` — las dos que sí importan otro módulo, `BivectorLagrange` y
-`PeriodicTable`, quedan para una vuelta futura que resuelva el *module path* entre
-archivos), cada una con el `.v` real pre-cargado en el editor, más un `index.html` que
-apunta a `Stage4.html` (la demostración más rica del lote autocontenido).
+que aparece en `ALL_THEORIES` (en el codigo fuente de `build_coq_web.py`), más un
+`index.html` que apunta a `Stage4.html`.
 
-**Restricción real, no un bug:** el kernel de Coq corre en un Web Worker, y los
-navegadores no lo dejan arrancar desde una página abierta con doble-click
-(`file://` no tiene un origen válido para un Worker ni para el `import` de ES modules
-que usa jsCoq). Cada página generada lo dice arriba con un banner. Hace falta un
-servidor — `cd artifacts/web && python3 -m http.server`, después `http://localhost:8000/coq/` — y tiene que ser `artifacts/web/` la raíz servida, no `artifacts/`
-(si no, `coq/vendor/...` no resuelve).
+### Soporte para `Require Import Libertad.*`
 
-La primera corrida instala jsCoq en `wasm/node_modules/` (`npm install`, ~230 paquetes,
-gitignorado, igual que la instalación que ya usaba `coq/check.sh`) y copia sólo lo que
-hace falta —el worker WASM, el editor, y los cuatro paquetes Coq que `check.sh` carga
-(`init`, `coq-base`, `coq-arith`, `coq-reals`, `coq-collections`; no `ltac2`, no
-ejemplos/docs de jsCoq)— a `artifacts/web/coq/vendor/jscoq/` (~60MB,
-**gitignorado**, se regenera en cada build, no se versiona — igual tratamiento que
-`wasm/node_modules/`). `analysis/build_all.sh --skip-coq-web` salta este paso si no
-hace falta (evita el install la primera vez).
+Stage4.v y LinearAttention.v comparten un preámbulo de ~200 líneas extraído en
+`coq/theories/RouthHurwitzLQ.v`. El builder soporta dos modos:
+
+1. **Con `libertad.coq-pkg`** (compilado por `analysis/build_coq_pkg.py`:
+   `coqc -Q theories Libertad` → `.vo` → zip con manifiesto): las páginas HTML
+   cargan el `.coq-pkg` y usan el fuente canónico (`Require Import Libertad.RouthHurwitzLQ`).
+   `check.sh` también lo carga con `--load` si está presente.
+
+2. **Sin el paquete**: el builder concatena el contenido de la dependencia antes
+   del fuente (auto-contenido, funciona en el navegador sin `coqc`).
+
+El `.coq-pkg` se genera bajo `wasm/libertad.coq-pkg` y se copia a
+`artifacts/web/coq/coq-pkgs/` para servir desde GitHub Pages como archivo
+estático — sin backend, sin servidor, solo HTTP estático.
+
+### Restricción de `file://`
+
+El kernel de Coq corre en un Web Worker, y los navegadores no lo dejan arrancar
+desde una página abierta con doble-click (`file://` no tiene un origen válido
+para un Worker ni para el `import` de ES modules que usa jsCoq). Cada página
+generada lo dice arriba con un banner. Hace falta un servidor —
+`cd artifacts/web && python3 -m http.server`, después
+`http://localhost:8000/coq/` — y tiene que ser `artifacts/web/` la raíz servida,
+no `artifacts/` (si no, `coq/vendor/...` no resuelve).
+
+La primera corrida instala jsCoq en `wasm/node_modules/` (`npm install`, ~230
+paquetes, gitignorado, igual que la instalación que ya usaba `coq/check.sh`) y
+copia sólo lo que hace falta —el worker WASM, el editor, y los cuatro paquetes
+Coq que `check.sh` carga (`init`, `coq-base`, `coq-arith`, `coq-reals`,
+`coq-collections`; no `ltac2`, no ejemplos/docs de jsCoq)— a
+`artifacts/web/coq/vendor/jscoq/` (~60MB, **gitignorado**, se regenera en cada
+build, no se versiona — igual tratamiento que `wasm/node_modules/`).
+`analysis/build_all.sh --skip-coq-web` salta este paso si no hace falta (evita
+el install la primera vez).
 
 ## Por qué un builder propio y no `/make-pdf`
 
