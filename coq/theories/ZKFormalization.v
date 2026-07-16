@@ -16,114 +16,11 @@
  *)
 
 Require Import Reals Lra.
+Require Import Libertad.VerifiableRSI.
 Open Scope R_scope.
 
 (* ============================================================ *)
-(* 1. Tipos replicados de VerifiableRSI.v                      *)
-(* ============================================================ *)
-
-Definition Dval (a0 c0 : R) : R := 1 - a0 * c0.
-Definition trJval (a0 c0 : R) : R := (2 + a0 - c0) / Dval a0 c0.
-Definition admissible (a0 c0 : R) : Prop := Rabs (a0 * c0) < 1.
-Definition zk_claim (a0 c0 : R) : Prop :=
-  admissible a0 c0 /\ 2 + a0 - c0 > 0.
-
-Inductive CircuitOutput :=
-| Accept : CircuitOutput
-| Reject : CircuitOutput.
-
-Definition circuit_numerator (a0 c0 : R) : R := 2 + a0 - c0.
-Definition circuit_denominator (a0 c0 : R) : R := 1 - a0 * c0.
-
-Definition evaluate_circuit (a0 c0 : R) : CircuitOutput :=
-  if Rlt_dec 0 (circuit_numerator a0 c0) then
-    if Rlt_dec 0 (circuit_denominator a0 c0) then
-      if Rlt_dec 0 (1 + a0 * c0) then Accept else Reject
-    else Reject
-  else Reject.
-
-(* ============================================================ *)
-(* 2. Teoremas replicados de VerifiableRSI.v                   *)
-(* ============================================================ *)
-
-Lemma prod_lt_1 (a0 c0 : R) (H : 0 < 1 - a0 * c0) : a0 * c0 < 1.
-Proof.
-  apply (Ropp_lt_contravar) in H.
-  replace (-0) with 0 in H by ring.
-  replace (-(1 - a0 * c0)) with (a0 * c0 - 1) in H by ring.
-  apply Rminus_lt in H.
-  exact H.
-Qed.
-
-Lemma prod_gt_neg1 (a0 c0 : R) (H : 0 < 1 + a0 * c0) : -1 < a0 * c0.
-Proof.
-  apply (Rplus_lt_compat_r (-1)) in H.
-  replace (0 + -1) with (-1) in H by ring.
-  replace (1 + a0 * c0 + -1) with (a0 * c0) in H by ring.
-  exact H.
-Qed.
-
-Lemma Dpos_via_Rabs (a0 c0 : R) (H : Rabs (a0 * c0) < 1) : 0 < 1 - a0 * c0.
-Proof.
-  destruct (Rabs_def2 (a0 * c0) 1 H) as [Hlow _].
-  apply Rgt_minus.
-  exact Hlow.
-Qed.
-
-Lemma Rdiv_pos_rev (a b : R) (Hdiv : 0 < a / b) (Hb : 0 < b) : 0 < a.
-Proof.
-  apply (Rmult_lt_compat_r b 0 (a / b)) in Hdiv.
-  - rewrite Rmult_0_l in Hdiv.
-    replace (a / b * b) with a in Hdiv.
-    + exact Hdiv.
-    + field. apply Rgt_not_eq; exact Hb.
-  - exact Hb.
-Qed.
-
-Lemma circuit_soundness (a0 c0 : R) :
-  evaluate_circuit a0 c0 = Accept -> zk_claim a0 c0.
-Proof.
-  unfold evaluate_circuit, zk_claim.
-  destruct (Rlt_dec 0 (circuit_numerator a0 c0)) as [Hnum | Hnnum].
-  2: intro H; inversion H.
-  destruct (Rlt_dec 0 (circuit_denominator a0 c0)) as [Hden | Hnden].
-  2: intro H; inversion H.
-  destruct (Rlt_dec 0 (1 + a0 * c0)) as [Hlb | Hnlb].
-  2: intro H; inversion H.
-  split.
-  - apply Rabs_def1.
-    + exact (prod_lt_1 a0 c0 Hden).
-    + exact (prod_gt_neg1 a0 c0 Hlb).
-  - exact Hnum.
-Qed.
-
-Lemma circuit_completeness (a0 c0 : R) :
-  zk_claim a0 c0 -> evaluate_circuit a0 c0 = Accept.
-Proof.
-  intros [Hadm Hnum].
-  unfold evaluate_circuit.
-  destruct (Rlt_dec 0 (circuit_numerator a0 c0)).
-  2: exfalso; apply n; exact Hnum.
-  destruct (Rlt_dec 0 (circuit_denominator a0 c0)).
-  2: exfalso; apply n; exact (Dpos_via_Rabs a0 c0 Hadm).
-  destruct (Rlt_dec 0 (1 + a0 * c0)).
-  + reflexivity.
-  + exfalso; apply n.
-    destruct (Rabs_def2 (a0 * c0) 1 Hadm) as [_ Hup].
-    apply (Rplus_lt_compat_l 1) in Hup.
-    lra.
-Qed.
-
-Theorem circuit_accepts_iff_zk_claim (a0 c0 : R) :
-  evaluate_circuit a0 c0 = Accept <-> zk_claim a0 c0.
-Proof.
-  split.
-  - exact (circuit_soundness a0 c0).
-  - exact (circuit_completeness a0 c0).
-Qed.
-
-(* ============================================================ *)
-(* 3. ProofSystem: definición abstracta de un sistema de prueba *)
+(* 1. ProofSystem: definición abstracta de un sistema de prueba *)
 (* ============================================================ *)
 
 Section ProofSystem.

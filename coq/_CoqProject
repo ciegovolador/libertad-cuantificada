@@ -2,6 +2,7 @@
 -theories/FieldTheory.v
 -theories/Pursuit.v
 -theories/Continuation.v
+-theories/RouthHurwitzLQ.v
 -theories/Stage4.v
 -theories/Classification.v
 -theories/PeriodicTable.v

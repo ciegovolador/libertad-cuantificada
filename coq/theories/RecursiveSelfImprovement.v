@@ -54,6 +54,7 @@
  *)
 
 Require Import Reals Lra.
+Require Import Libertad.Pursuit.
 Open Scope R_scope.
 
 (* ============================================================ *)
@@ -267,17 +268,12 @@ End RSIFailureModes.
 
 (* ============================================================ *)
 (* 4. No-identificabilidad de la auto-mejora (Observación 2)    *)
+(*    Wrappers alrededor de Pursuit.v — los teoremas reales     *)
+(*    están en Pursuit.v:31 (non_identifiability) y              *)
+(*    Pursuit.v:55 (two_level_estimator).                        *)
 (* ============================================================ *)
 
 Section RSINonIdentifiability.
-
-(* La pendiente de reacción γ = u'(v) no es identificable a
-   esfuerzo constante: para cualquier γ_obs, existe una función
-   de reacción alternativa ũ que pasa por el mismo punto (v0, u(v0))
-   con pendiente γ_obs y es tan derivable como la original.
-   Esto implica que un sistema que se auto-mejora NO puede medir
-   su propia tasa de mejora γ sin perturbarse (sin sondear).
-   Formalizado en Pursuit.v como non_identifiability. *)
 
 Variable u : R -> R.
 Variable u' : R -> R.
@@ -289,42 +285,15 @@ Theorem rsi_self_measurement_impossible (v0 g : R) :
     (forall v, utilde v = u v0 + g * (v - v0)) /\
     derivable_pt_lim utilde v0 g.
 Proof.
-  exists (fun v => u v0 + g * (v - v0)).
-  split; [| split].
-  - lra.
-  - intro v; reflexivity.
-  - assert (H : derivable_pt_lim (fun v => u v0 + g * (v - v0)) v0
-                  (0 + g * (1 - 0))).
-    { apply derivable_pt_lim_plus.
-      - apply derivable_pt_lim_const.
-      - apply derivable_pt_lim_scal.
-        apply derivable_pt_lim_minus.
-        + apply derivable_pt_lim_id.
-        + apply derivable_pt_lim_const. }
-    apply (eq_ind_r (fun l => derivable_pt_lim (fun v => u v0 + g * (v - v0)) v0 l) H).
-    ring.
+  exact (non_identifiability u v0 g).
 Qed.
-
-(* Proposición 2 — el estimador de dos niveles: el remedio a la
-   no-identificabilidad. Con dos niveles de esfuerzo v1 < v2, existe
-   ξ ∈ (v1,v2) tal que γ(ξ) = (u(v2) - u(v1)) / (v2 - v1).
-   Es el teorema del valor medio, formalizado en Pursuit.v. *)
 
 Theorem rsi_two_level_estimator (v1 v2 : R) (Hv : v1 < v2) :
   exists xi : R,
     v1 < xi < v2 /\ u' xi = (u v2 - u v1) / (v2 - v1).
 Proof.
-  assert (Hne : v2 - v1 <> 0) by (intro Hz; lra).
-  pose (pr := fun x => exist (fun l => derivable_pt_lim u x l) (u' x) (Hderiv x)
-              : derivable_pt u x).
-  destruct (MVT_cor1 u v1 v2 pr Hv) as [xi [Heq Hxi]].
-  exists xi. split.
-  - exact Hxi.
-  - assert (Hd : derive_pt u xi (pr xi) = u' xi)
-      by (apply derive_pt_eq; apply Hderiv).
-    rewrite <- Hd, Heq.
-    field.
-    exact Hne.
+  destruct (two_level_estimator u u' Hderiv v1 v2 Hv) as [xi [Hxi Hcp]].
+  exists xi; split; [exact Hxi | exact Hcp].
 Qed.
 
 End RSINonIdentifiability.
