@@ -36,9 +36,10 @@ def test_theme_has_required_vars_light():
 
 
 def test_theme_has_dark_mode_pairs():
-    dark_block = lab_theme.CSS_THEME.split(':root[data-theme="dark"]')[1]
+    # New format uses @media (prefers-color-scheme: dark) with :root:not([data-theme="light"])
+    dark_block = lab_theme.CSS_THEME.split("@media (prefers-color-scheme: dark)")[1]
     dark_block = dark_block.split("@media")[0]
-    for var in ["--accent", "--ochre", "--wichi"]:
+    for var in ["--accent", "--ochre", "--wichi", "--verdict-converge", "--verdict-cycle", "--verdict-escape"]:
         assert var in dark_block, f"{var} missing from dark-mode :root block"
 
 
