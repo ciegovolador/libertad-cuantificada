@@ -78,9 +78,8 @@ Este trabajo define y mide la libertad en sistemas donde dos partes interactúan
 El resultado central (Teorema 1) da un criterio exacto para saber si dos partes que ajustan sus propias reglas convergen, entran en ciclos, o se escapan mutuamente. La teoría se prueba con autómatas celulares y redes de atención, y deja abiertos problemas concretos: pasos constantes en el aprendizaje, la instancia *softmax* real, dinámica global en dimensiones altas, y la métrica de bisimulación a temperatura positiva.
 
 **Qué**: Un marco matemático que define, formaliza y cuantifica la libertad para sistemas dinámicos acoplados de dos jugadores.  
-**Quién**: Proyecto "libertad", desarrollado en colaboración entre un investigador humano y dos agentes de IA (Claude Code terminal/IDE y Claude Science web) que comparten el mismo sustrato de archivos vía git.  
-**Cuándo**: Trabajo activo desde julio 2026; versión del manuscrito 9 de julio 2026; mapa conceptual actualizado 2026-07-09.  
-**Dónde**: Proyecto de investigación teórica/matemática que vive enteramente en este repositorio git (`manuscript/` para el paper, `sources/` para materiales intermedios, `analysis/` y `data/` para lo empírico, `artifacts/` para salidas exportadas).  
+**Quién**: Proyecto "libertad".  
+**Dónde**: Proyecto de investigación teórica/matemática.  
 **Por qué**: Porque el problema del acoplamiento lento entre dos jugadores que reescriben sus propias reglas estaba **abierto** (sin criterio de estabilidad exacto), y las nociones previas de "libertad" en el marco (`S/C`, atención, Lewin) carecían de una cuantificación única que las conectara.
 
 ---
@@ -126,9 +125,11 @@ El vocabulario de Lewin, en una línea cada término. El **espacio vital** es la
 entorno tal como existen para ella ahora. La **contemporaneidad** dice que la conducta
 presente depende sólo del campo presente. Una **valencia** atrae o repele; una **tensión**
 es una necesidad sin resolver; una **barrera** bloquea; la **locomoción** es el
-desplazamiento. La forma de origen del proyecto es un eslogan: la libertad instantánea de
-un agente es su subjetividad sobre sus condiciones, $S/C = (V\cdot N)/C$. Las definiciones
-siguientes le dan forma y muestran que ese eslogan, formalizado, es la conducta. En una
+desplazamiento. La forma de origen del proyecto es un **eslogan mnemotécnico**: la libertad instantánea de
+un agente es su subjetividad sobre sus condiciones, que se escribe como $S/C = (V\cdot N)/C$ —
+una identidad bajo redefinición de símbolos, no una fórmula algebraica nueva. La conducta *real*
+es la ecuación de atención (Definición 1 y Observación 1 abajo). Las definiciones
+siguientes le dan forma y muestran que ese eslogan, formalizado, *es* la conducta. En una
 lectura, $S$ es el lado **informacional** —la regla, *qué* computa el agente— y $C$ el
 **sustrato físico** que la ejecuta; en un modelo de lenguaje, $S$ es el **modelo** (los
 pesos) y $C$ el **harness** (el entorno de ejecución y su memoria), lo que conecta con la
@@ -156,23 +157,26 @@ estado-meta $p^\star$. Una barrera es una región con $w_i \to 0$. La locomoció
 efecto acumulado de $b$. La conducta $b$ no es una etiqueta: es un vector de
 transformación que se aplica al estado, como el *output* de un modelo de lenguaje.
 
-> **Definición 2 (convenciones del eslogan).** El eslogan $(V\cdot N)/C$ no introduce
-> objetos nuevos: renombra la conducta $b$ de la Definición 1. El producto $V\cdot N$
-> denota la agregación de los valores pesada por la afinidad necesidad–condición,
-> $$S := \sum_{i=1}^{R} \exp\big(\alpha_i/T\big)\,V_i, \quad \text{(numerador pesado)}$$
-> y la división $/C$ denota la normalización por la partición de esas mismas condiciones,
+> **Definición 2 (convención notacional del eslogan).** El eslogan $(V\cdot N)/C$ no introduce
+> objetos nuevos: renombra la conducta $b$ de la Definición 1 bajo dos redefiniciones de
+> símbolos: el producto $V\cdot N$ denota la **agregación de valores pesada por la afinidad
+> necesidad–condición** (el numerador sin normalizar del softmax),
+> $$S := \sum_{i=1}^{R} \exp\big(\alpha_i/T\big)\,V_i,$$
+> y la división $/C$ denota la **normalización por la partición** de esas mismas condiciones
+> (el denominador del softmax),
 > $Z(C) = \sum_{j} \exp\big(\alpha_j/T\big)$.
-
-> **Observación 1 (la conducta es atención).** Con las Definiciones 1 y 2,
-> $$\frac{V\cdot N}{C} \;=\; \frac{S}{Z} \;=\; b \;=\;
-> \operatorname{softmax}\!\big(QK^{\top}/T\big)\,V,$$
-> con $Q = W_q\,p$ y las filas de $K$, $V$ dadas por $W_k\,e_i$, $W_v\,e_i$.
-> *(Verificación: Apéndice F.1.)*
-
-Esto es un desempaque de definiciones, no un teorema; por eso lleva el rótulo de
-Observación. Su contenido está en el **modelado**: que la formalización *mínima* del campo
-lewiniano sea *exactamente* la atención de producto escalar escalado (Vaswani et al.,
-2017), y no una de muchas formas posibles. Dos precisiones. Primera: la partición ingenua
+>
+> > **Observación 1 (la conducta es atención).** Bajo esta convención,
+> > $$
+> > \frac{V\cdot N}{C} \;\equiv\; \frac{S}{Z} \;\equiv\; b
+> > \;\equiv\; \operatorname{softmax}\!\big(QK^{\top}/T\big)\,V.
+> > $$
+> > *(Verificación: Apéndice F.1.)* Es un desempaque de definiciones, no un teorema; su
+> > contenido está en el **modelado**: que la formalización *mínima* del campo lewiniano
+> > sea *exactamente* la atención de producto escalar escalado (Vaswani et al., 2017),
+> > y no una de muchas formas posibles.
+>
+> Dos precisiones sobre el eslogan. Primera: la partición ingenua
 $(V\cdot Q)/K$ es dimensionalmente incoherente; las condiciones $C$ intervienen dos veces a
 través de **un solo** *softmax* —en los pesos del numerador y, contraídas a escalar, en el
 denominador $Z(C)$—, una sola cantidad leída de dos formas. Segunda: la misma computación
@@ -509,7 +513,7 @@ escape exhibidos en forma cerrada (Proposición 8, exacta). El resultado es **lo
 por orden de aparición; por eso la Proposición 5 y el Lema 1 —numerados antes— aparecen
 más adelante en el texto, en los Apéndices I y H respectivamente.
 
-> **Aviso notacional global para §4.5 y Apéndices D–J.** Los símbolos con subíndice $J$ ($S_J$, $J_{PP}$, $J_{EE}$, etc.) viven en el **espacio de reglas** $\Theta$; los símbolos sin subíndice ($S = V\cdot N$ de la Definición 2, $A$ de Lewin, $F$ de combustible, $H$ de entropía, $B$ de bivector) viven en el **espacio de estados** o son objetos del trasfondo estático (`NUCLEO.md` §9). La tabla de Apéndice A es el diccionario completo; los avisos inline se limitan a `⚠` con puntero a Apéndice A.
+> **Aviso notacional global para §4.5 y Apéndices D–J.** Los símbolos con subíndice $J$ ($S_J$, $J_{PP}$, $J_{EE}$, etc.) viven en el **espacio de reglas** $\Theta$; los símbolos sin subíndice ($S = V\cdot N$ de la Definición 2, $A$ de Lewin, $F$ de combustible, $H$ de entropía, $B$ de bivector) viven en el **espacio de estados** o son objetos del trasfondo estático definido en el Apéndice A. La tabla de Apéndice A es el diccionario completo; los avisos inline se limitan a `⚠` con puntero a Apéndice A.
 
 > **Alcance del Teorema 1.** El teorema de esta sección aplica a **toda instancia** que satisfaga (H1)–(H4); la verificación de esas hipótesis para el mapa de atención softmax es uno de los problemas abiertos de §5. El teorema es condicional a ese estatus.
 
@@ -542,7 +546,8 @@ reaparece en la Proposición 6(iii).
 > $Z_X$ no contiene $W_v^X$; por lo tanto $\nabla_{W_v^X}\mathcal{F}_X = 0$ y el flujo
 > lento deja $W_v$ intacto. La sorpresa reescribe cómo el jugador consulta y gatea
 > ($W_q, W_k$), no lo que devuelve ($W_v$). Mover $W_v$ exige otro objetivo (p. ej. un
-> error de predicción completo); queda declarado. $\square$
+> error de predicción completo); queda declarado.
+> *(Verificación: Apéndice F.3bis.)* $\square$
 
 La hipótesis central, con nombre:
 
@@ -758,7 +763,7 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > **Proposición 8 (persecución–evasión de reglas, forma cerrada).** Estados
 > $x = (x_P, x_E) \in \mathbb{R}^2$, reglas $\theta = (\theta_P, \theta_E) \in \mathbb{R}^2$. Capa rápida, con $a_0, c_0$ (pendientes fijas del acoplamiento rápido) y $|a_0 c_0| < 1$:
 > $$x_P^{t+1} = a_0\,x_E^{t} + \theta_P, \qquad x_E^{t+1} = c_0\,x_P^{t} + \theta_E.$$
-> (Notación: $a_0, c_0$ son las **pendientes de la capa rápida**; $D := 1-a_0c_0$ es el **discriminante de la capa rápida**; $\omega = \sqrt{2/D}$ es la **frecuencia angular del ciclo**. Ninguno de estos símbolos se refiere a los coeficientes estáticos $a,c,D$ del trasfondo de consumo ni a la distancia $D$ de `NUCLEO.md` §9.)
+> (Notación: $a_0, c_0$ son las **pendientes de la capa rápida**; $D := 1-a_0c_0$ es el **discriminante de la capa rápida**; $\omega = \sqrt{2/D}$ es la **frecuencia angular del ciclo**. Ninguno de estos símbolos se refiere a los coeficientes estáticos $a,c,D$ del trasfondo de consumo ni a la distancia $D$ de aquel trasfondo.)
 > (el próximo estado propio bajo la regla propia):
 > $$\mathcal{F}_P(x;\theta_P) = \tfrac12\big(x_P^{+} - x_E\big)^2, \qquad
 > \mathcal{F}_E(x;\theta_E) = \tfrac12\big(x_E^{+} + x_P\big)^2.$$
@@ -967,7 +972,7 @@ El juego lento de reglas se reduce al caso LQ de la Proposición 8 con $a_0,c_0$
 
 **Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la arquitectura Performer/Linear Transformer. El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), pasos constantes, $S_J\succ0$) permanecen como **problemas abiertos para el régimen no lineal**.
 
-> **Verificación mecánica.** La formalización completa compila sin `Admitted` en Coq 8.17+ e incluye: criterio de Routh-Hurwitz 2$\times$2 desde cero, Proposición 8 completa, y la sección `LinearAttentionTest` con $\phi$, $\mathcal{F}$, $\nabla\mathcal{F}$, y $D>0$.
+> **Verificación mecánica (parcial).** La formalización en Coq compila sin `Admitted` para el criterio de Routh-Hurwitz 2$\times$2 (desde cero) y para el caso LQ de la Proposición 8 (incisos ii–v: traza, determinante, regímenes de convergencia/ciclo/escape, descomposición $S_J + A$). El inciso (i) (estabilidad global de capa rápida) y el (vi) (caracterización de Nash reducido) no están mecanizados: el primero necesita el teorema de punto fijo de Banach sobre intervalos compactos, y el segundo requiere el cómputo explícito de las Hessianas. La sección `LinearAttentionTest` define $\phi$, $\mathcal{F}$, $\nabla\mathcal{F}$ y verifica $D>0$, pero no demuestra la conexión entre la atención lineal y los regímenes del juego lento. Véase la tabla completa de cobertura en el §6.3.
 
 #### 4.5.11 Pasos constantes $(\eta,\eta_s)$: error de *tracking* y convergencia
 
@@ -1116,7 +1121,7 @@ avanzar hacia su resolución, no solo una declaración de incertidumbre.
 | **5. ℒ maximization** (§3.2) | Implementar bucle de sondeo de dos niveles (Proposición 2) + ajuste de esfuerzo/curriculum hasta $\hat\gamma<1$. Validar en LQ (Prop. 8) y comparar vs. *fixed-effort*. |
 | **6. Métrica J-lens vs. $J=S_J+A$** (Ap. D, §5 ítem 8) | Comparar Jacobiano de activaciones (Gurnee et al., 2026) vs. Jacobiano del juego de reglas. ¿Qué subespacios coinciden? |
 | **7. Dependencia de caminos en la frontera crítica** (§5 ítem 7) | Formalizar "dependencia de caminos" como percolación explosiva (Achlioptas et al., 2009) sobre la frontera $\gamma=1/|\lambda|=1/\Lambda=0$. Probar/negçar: el lado de la bifurcación depende del orden de acumulación de pasos, no solo de su suma. |
-| **8. Sincronización NUCLEO.md** (meta) | Mantener NUCLEO.md como única fuente de verdad para símbolos, colisiones y definiciones. Añadir regla de revisión: "si un símbolo cambia en paper.md, actualizar NUCLEO.md en el mismo commit". |
+| **8. Sincronización del índice de símbolos** (meta) | Mantener el índice de símbolos como fuente de verdad única. Añadir regla de revisión: si un símbolo cambia en el paper, actualizar el índice en el mismo commit. |
 
 ---
 
@@ -1301,6 +1306,34 @@ Los apéndices que siguen:
     estatus declarado que el Apéndice E.
 *   **K** — glosario de términos externos (Nash, Reina Roja, GAN, y similares) que el
     paper usa sin volver a explicar.
+
+### 6.4 Cobertura de verificación mecánica (Coq)
+
+La formalización en Coq (18 teorías, ~3 300 líneas, compilan sin `Admitted`) cubre los
+resultados algebraicos y el caso 2×2 del resultado central.  La tabla siguiente declara
+el estado de cada resultado del cuerpo:
+
+| Resultado | Coq | Nota |
+|---|---|---|
+| Definiciones 1–4, Obs. 1–1bis | `FieldTheory.v`, `PriceAttention.v`, `Pursuit.v` | ✅ |
+| Proposición 2 (estimador dos niveles) | `Pursuit.v` | ✅ |
+| Proposición 3(iii–iv), Corolario 1 | `Continuation.v` | ✅ (eje γ completo; 3(i): `ac≥0` ✅, `ac<0` probado sin autovalores reales) |
+| Proposición 4 (criterio lineal general `n`) | — | ❌ necesita normas de operador |
+| Proposición 5 (CA ↔ atención, `T→0`) | — | ❌ fuera del alcance de Coq.Reals |
+| Lema 1 (acotado ⇒ periódico) | `Bisimulation.v` | ✅ |
+| Lema 2 (regularidad, TFI) | — | ❌ necesita teorema función implícita |
+| Teorema 1 (estab. local, dim. gral.) | `Stage4.v` | ◐ solo 2×2 Routh-Hurwitz |
+| Proposición 6 (primer orden) | — | ❌ |
+| Proposición 7 (J = S_J + A) | `Stage4.v` | ◐ solo 2×2; cotas Rayleigh cociente ausentes |
+| Proposición 8 (LQ cerrada) | `Stage4.v` | ◐ incisos (ii–v) ✅; (i) y (vi) ❌ |
+| Proposición 9 (conflicto AC) | — | ❌ |
+| Proposición 10 (simetría κ) | `BivectorLagrange.v` | ✅ |
+| Proposición 11 (Lagrange) | `BivectorLagrange.v` | ✅ |
+| Proposiciones 12–17 (bivector, Gram) | — | ❌ |
+| Hecho 5 (Borkar, importado) | `Stage4.v` | « `True` (registro honesto) |
+| Lema 3 (bivector ↔ antisim.) | `BivectorLagrange.v` | ◐ solo `m=2` |
+
+*   ✅ = demostrado en Coq, ◐ = parcialmente demostrado, ❌ = no formalizado.
 
 ## Apéndice A. Símbolos y equivalencias
 
@@ -2393,6 +2426,10 @@ aislado. (iii) Componiendo,
 $v_{t+2} = ac\,v_t + (a\,u_0 + v_0)$. (iv) Con $a = 1$, $\gamma = c$ y
 $|\lambda_\pm| = \sqrt{|c|}$. $\blacksquare$
 
+### F.3bis Observación 3 ($W_v$ no aprende de $\mathcal{F}$)
+
+*Verificación.* $Z_X = \sum_j \exp(\alpha_j^X/T)$ no contiene $W_v^X$ (la dependencia en $W_v^X$ entra sólo por los valores $V_i$, que tras el softmax cancelan en el cociente $S/Z$). La derivada es idénticamente cero. $\blacksquare$
+
 ### F.5 Corolario 1 (el eje $\gamma$, con signo)
 
 *Demostración.* Casos de la Proposición 3 con $a=1$. $\blacksquare$
@@ -2963,111 +3000,6 @@ Libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado po
 
 ---
 
-## 6. Contribuciones, trabajo relacionado y mapa del texto
-
-### 6.1 Contribuciones, a su peso real
-
-Cada ítem lleva su estatus.
-
-**Equilibrio de Nash / Nash miope.** Un perfil de estrategias donde ningún jugador mejora
-cambiando la suya solo, dado lo que hace el otro — la noción estándar de "todos están
-haciendo lo mejor que pueden, dado el resto" en teoría de juegos. "Miope" (Definición 8)
-es la versión donde cada jugador deriva su propia energía libre tratando fija la regla del
-otro, sin anticipar cómo su cambio mueve el equilibrio rápido — el objeto formal ya está
-definido en el cuerpo; lo que se asume conocido es la noción general de equilibrio de
-Nash sobre la que se construye. Usado en §4.5.4–§4.5.6, Apéndice J.4.
-
-**Reina Roja (hipótesis de la).** En *A través del espejo* (Lewis Carroll), la Reina le
-dice a Alicia que hace falta correr todo lo posible sólo para quedarse en el mismo lugar.
-Van Valen (1973) tomó la imagen para la coevolución: una especie tiene que seguir
-adaptándose sin parar sólo para no perder terreno frente a las que compiten con ella,
-porque el "paisaje" de aptitud se mueve con ellas. El paper la usa dos veces, con firmas
-espectrales distintas que comparten sólo el nombre, no el mecanismo: como metáfora del
-régimen `γ>1` (§3.1, un único autovalor real que no alcanza) y como nombre del régimen
-rotacional del juego de reglas (Definición 9, autovalores complejos — oscilación, no
-no-alcanzabilidad monótona).
-
-**Mejor respuesta (*best-response*).** La estrategia que más le conviene a un jugador,
-dado lo que está haciendo el otro en este momento — la pieza con la que se arma la
-definición de equilibrio de Nash (arriba) y las dinámicas de aprendizaje que convergen
-persiguiéndola paso a paso. Usado en Apéndice J.1–J.2, J.6.
-
-**Oligopolio de Cournot.** Modelo económico clásico de competencia entre pocas empresas
-que eligen cuánto producir, cada una respondiendo a lo que espera que produzcan las
-demás. Theocharis (1960) mostró que ese ajuste dinámico es estable con dos empresas pero
-puede oscilar o divergir con tres o más — el precedente económico del patrón "`m=2`
-dócil, `m≥3` salvaje" que este paper rederiva para el juego de reglas (Apéndice J.6).
-
-**Teorema de la telaraña (Kaldor, 1934).** En un mercado donde el precio de hoy depende
-de la oferta decidida ayer (típico de bienes agrícolas, con retraso entre sembrar y
-cosechar), el ajuste puede converger, oscilar en un ciclo estable, o divergir —según la
-pendiente relativa de oferta y demanda—, trazando una figura en espiral que le da el
-nombre. Es la contraparte económica de la curva de reacción de la Proposición 3 (§3.1).
-
-**Sistema de Lotka–Volterra.** El modelo clásico depredador-presa: las poblaciones de
-ambas especies oscilan para siempre en ciclos cerrados, ni creciendo ni extinguiéndose,
-porque el sistema conserva una cantidad a lo largo del tiempo (es "Hamiltoniano", ver
-abajo). Usado en Apéndice J.7 como el pariente estructural del umbral de ciclo exacto de
-la Proposición 8.
-
-**Juego potencial / juego Hamiltoniano.** Dos maneras opuestas en que puede comportarse
-un juego con muchos jugadores actualizando su estrategia por gradiente: en un juego
-**potencial** (Monderer y Shapley, 1996) todos los incentivos vienen de una única función
-compartida y el ajuste converge; en uno **Hamiltoniano** el ajuste es puramente
-conservativo y cicla para siempre, como un péndulo sin fricción. Balduzzi et al. (2018)
-prueba que todo juego diferenciable se descompone en una parte de cada tipo — la misma
-descomposición que este paper llama `J=S_J+A` (Proposición 7). Usado en Apéndice J.1–J.2.
-
-**GAN / Dirac-GAN.** Una *Generative Adversarial Network* enfrenta dos redes —un
-generador y un discriminador— en un juego de suma aproximadamente cero; es notoriamente
-difícil de entrenar establemente porque el ajuste por gradiente de ese juego tiende a
-ciclar en vez de converger. El Dirac-GAN (Mescheder, Geiger y Nowozin, 2018) es el
-ejemplo mínimo —dos parámetros— donde eso se puede probar exactamente, y coincide con el
-caso lineal-cuadrático de este paper (Proposición 8, Apéndice J.5).
-
-**Opponent shaping / LOLA / *consensus optimization* / *Symplectic Gradient
-Adjustment*.** Tres familias de algoritmos, todas de los últimos años del aprendizaje
-multiagente, que estabilizan el ajuste por gradiente en juegos como el de arriba
-incluyendo deliberadamente el término que el gradiente miope (arriba) omite: cómo el
-propio cambio mueve al otro jugador. *Opponent shaping* y LOLA (Foerster et al., 2018) lo
-hacen para anticipar al oponente; *consensus optimization* (Mescheder et al., 2017) y SGA
-(Balduzzi et al., 2018) lo hacen para apagar la rotación. Candidatas de cura para la
-Reina Roja de reglas, Apéndice J.1, J.4.
-
-**Criterio de Routh–Hurwitz.** Un método clásico de teoría de control (siglo XIX) para
-decidir si todas las raíces de un polinomio —o, equivalentemente, todos los autovalores
-de una matriz— tienen parte real negativa (o positiva), mirando sólo los coeficientes,
-sin calcular las raíces. Usado para decidir positivo-estabilidad del Jacobiano del juego
-en dimensión 2 y 3 (Apéndice D, Proposiciones 13 y 16).
-
-**Teorema de Poincaré–Bendixson.** En un sistema dinámico continuo de **dos** dimensiones
-(y sólo dos), una trayectoria acotada que no converge a un punto fijo tiene que caer en
-un ciclo — nunca puede volverse caótica. Es la razón estructural por la que el caos
-acotado es imposible para el juego lento de reglas a `m=2` (Proposición 15) y por la que
-hace falta `m≥3` para que ese régimen exista (§5, Apéndice J.6).
-
-**Variedad central / bifurcación de Hopf.** Cuando la linealización de un sistema
-dinámico en un punto fijo no decide (autovalor exactamente en el filo, `|λ|=1` o
-`Re λ=0`), la teoría de la variedad central da el procedimiento estándar para que
-decidan los términos no lineales de orden superior; una bifurcación de Hopf es el caso en
-que, al cruzar ese filo, un punto fijo estable da lugar a un ciclo límite. El paper
-declara ese cálculo como abierto en vez de desarrollarlo (§4.3, §5 ítem 1(c)).
-
-**Exponente de Lyapunov / teorema ergódico multiplicativo (Oseledets, 1968).** El
-exponente de Lyapunov mide la tasa promedio, a largo plazo, a la que dos trayectorias
-vecinas de un sistema no lineal se separan o se juntan — el reemplazo de "el autovalor"
-cuando ya no hay un único operador lineal que gobierne todo el recorrido. El teorema de
-Oseledets es el resultado técnico que garantiza que ese promedio existe y no depende de
-la trayectoria particular, para casi cualquier punto de partida. Usado en Apéndice B.
-
-**Estrategia evolutivamente estable (ESS) / *branching* evolutivo.** En dinámica
-adaptativa (Geritz et al., 1998), una estrategia es evolutivamente estable si ninguna
-variante cercana puede invadirla una vez establecida —una noción de estabilidad más
-exigente que "el gradiente converge ahí"—; *branching* evolutivo es cuando, en cambio, la
-población se divide en dos subpoblaciones con estrategias distintas que coexisten. Ambos
-son candidatos, no desarrollados aquí, para refinar el criterio de estabilidad del juego
-lento de reglas — Apéndice J.3.
-
 ## Referencias
 
 1. Achlioptas, D., D'Souza, R. M. y Spencer, J. (2009). Explosive percolation in random networks. *Science*, 323(5920), 1453–1455. doi:10.1126/science.1167782
@@ -3198,8 +3130,8 @@ En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el sign
 | `N` | necesidad (lo que `P` busca) | se realiza como query `Q = W_q p` · `N ≡ Q` en Vaswani 2017 |
 | `C` | condiciones (gatean la relevancia) | se realizan como keys `K = W_k e_i`; la "división por `C`" es la partición `Z = Z(C)` (la **misma** `C` contraída a escalar), no un normalizador aparte |
 | `V` | valores (lo que vale cada región) | se realiza como `W_v e_i` · `V` (valores) $\neq$ $v$ (esfuerzo) |
-| `S` | subjetividad $= V\cdot N$ | $libertad_0 = S/C$ · ⚠ $S$ (subjetividad) $\neq$ $s$ (brecha) $\neq$ $S_J$, la parte simétrica de $J=S_J+A$ (etapa 4, fila `θ_X` abajo) · $S^P,S^E$ (`price-atencion-cultura-doble.md` §C) son la misma $S=V\cdot N$ superindexada por jugador, no un quinto sentido |
-| $\Gamma$ | covarianza cruzada `Cov_t(S^P,S^E) ∈ ℝ^{d×d}` — candidato a "cultura" (propuesta, no demostrada) | distinta de `κ=b^Pb^E` (Def. 11, instante único, Clifford): sin escalar de `Γ` igualado a `κ`, `Γ` no es antisimétrica en general; vínculo con `μ'` es propuesta, no identidad. Ver `price-atencion-cultura-doble.md` §C |
+| `S` | subjetividad $= V\cdot N$ | $libertad_0 = S/C$ · ⚠ $S$ (subjetividad) $\neq$ $s$ (brecha) $\neq$ $S_J$, la parte simétrica de $J=S_J+A$ (etapa 4, fila `θ_X` abajo) · $S^P,S^E$ son la misma $S=V\cdot N$ superindexada por jugador, no un quinto sentido |
+| $\Gamma$ | covarianza cruzada `Cov_t(S^P,S^E) ∈ ℝ^{d×d}` — candidato a "cultura" (propuesta, no demostrada) | distinta de `κ=b^Pb^E` (Def. 11, instante único, Clifford): sin escalar de `Γ` igualado a `κ`, `Γ` no es antisimétrica en general; vínculo con `μ'` es propuesta, no identidad |
 | `α` | valencia (afinidad `QKᵀ`) | ≡ *valence* de Lewin · en estadística `α` = error tipo I |
 | `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/T)` | `Z` es la "división por condiciones"; **función de partición** (`softmax`=Gibbs) |
 | `T` (temperatura) | escala del softmax: `T=√d` en el *transformer*; `T→0` = regla dura (AC, §8) | ⚠ ≠ `T` (tiempo de viaje, trasfondo estático §9) |
