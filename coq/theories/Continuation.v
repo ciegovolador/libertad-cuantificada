@@ -35,9 +35,13 @@ with ut (t : nat) (v0 u0 : R) : R :=
   | S t' => c * vt t' v0 u0 + ku
   end.
 
-(* (i) eigenvalues of M = [[0,a],[c,0]] satisfy lambda^2 = a*c; formalized
-   for the real-eigenvalue case a*c >= 0 (the a*c < 0 / imaginary case
-   needs complex numbers, not available in this toolchain). *)
+(* (i) eigenvalues of M = [[0,a],[c,0]] satisfy lambda^2 = a*c.
+
+   Two cases:
+   - a*c >= 0: eigenvalues are real ±sqrt(ac).  Formalized here.
+   - a*c < 0:  eigenvalues are purely imaginary; no real lambda satisfies
+     lambda^2 = a*c (proved below).  The squared magnitude of either
+     eigenvalue is |a*c|, and the spectral radius is sqrt(|ac|). *)
 Theorem eigenvalue_squared (Hac : a * c >= 0) :
   (sqrt (a * c)) * (sqrt (a * c)) = a * c /\
   (- sqrt (a * c)) * (- sqrt (a * c)) = a * c.
@@ -49,6 +53,16 @@ Proof.
   - replace (- sqrt (a * c) * - sqrt (a * c)) with (sqrt (a * c) * sqrt (a * c))
       by ring.
     exact H.
+Qed.
+
+Theorem no_real_eigenvalues_when_negative (Hac : a * c < 0) :
+  forall lambda : R, lambda * lambda <> a * c.
+Proof.
+  intros lambda H.
+  pose proof (Rle_0_sqr lambda) as Hsq.
+  unfold Rsqr in Hsq.
+  rewrite H in Hsq.
+  lra.
 Qed.
 
 (* (iii) la pendiente de la reaccion compuesta v_t -> v_{t+2} es a*c *)

@@ -1,6 +1,5 @@
 (*
- * Workbench: formal probing of review gaps identified in
- * sources/gaps-demostrados.md (FRESH_REVIEW_2026-07-14).
+ * Workbench: formal probing of review gaps.
  *
  * What is formalized here:
  *   1. Two Red Queens independence (Gap 3).
@@ -189,8 +188,9 @@ Qed.
    This suggests RR2 ⇒ RR1 within the LQ model — they are NOT
    independent in this restricted parameter space!
 
-   This contradicts the claim in gaps-demostrados.md §2.2(ii) that
-   there should exist RR2 ∧ ¬RR1 instances.  Let me re-examine.
+   This contradicts the claim that there should exist RR2 ∧ ¬RR1
+   instances (that RR1 and RR2 are independent in the LQ model).
+   Let me re-examine.
 
    The workbench claim relied on Observación 4 (Apéndice E.3),
    which says γ and the slow-game Jacobian are "free and independent"
@@ -206,9 +206,9 @@ Qed.
    the independence of Observación 4 does NOT hold — the layers
    are not independent because both share the same parameters.
 
-   Therefore the claim in gaps-demostrados.md §2.2(ii) — that there
-   exists an LQ instance with RR2 ∧ ¬RR1 — is FALSE.  The LQ model
-   couples the two layers.  The independence claim of Observación 4
+   Therefore the claim that there exists an LQ instance with
+   RR2 ∧ ¬RR1 is FALSE.  The LQ model couples the two layers.
+   The independence claim of Observación 4
    requires constructing separate u(·) and W matrices, which
    Proposicion 8 does not do (it uses a specific u, the linear
    reaction a0*x_E + θ_P).
@@ -282,7 +282,7 @@ Qed.
 (* 2. Softmax Jacobian bound (Gap 1): scalar instance            *)
 (* ============================================================ *)
 
-(* The general claim (gaps-demostrados.md §1.2, Lemma 1) is:
+(* The general claim (§1.2, Lemma 1) is:
 
      ‖∂b^P/∂p‖ ≤ (1/2T) ‖W_q‖ · max_i ‖W_k e_i‖ · max_i ‖W_v e_i‖
 

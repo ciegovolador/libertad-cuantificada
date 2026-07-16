@@ -127,21 +127,35 @@ cd wasm && npm install        # once; installs jscoq into wasm/node_modules (git
 kernel — genuine type-checking, not a syntax linter. Every file listed
 above as "proved" was verified this way, standalone, with exit code 0.
 
-**Known limitation of this method:** jsCoq's CLI here checks one file at a
-time and doesn't have the project's `-Q theories Libertad` logical root
-configured, so `Require Import Libertad.X` (used for the two real
-cross-file dependencies, `PeriodicTable.v` → `Classification.v` and
-`BivectorLagrange.v` → `Stage4.v`) can't be
-checked file-by-file through `check.sh` directly. Each such pair was
-verified by concatenating the two files' content (Requires stripped) and
-checking the result as one unit — a faithful test of whether the
-definitions are mutually consistent, just not of the exact `Require`
-mechanism. A full 9-file concatenation was also tried, but produces a
-false-positive scope error (each file opens `R_scope`/`string_scope`
-locally, and concatenation lets that bleed across files in a way that
-cannot happen across separately-compiled `.v` files) — that failure is a
-test-harness artifact, not evidence against the individually-verified
-files.
+### Cross-file `Require Import Libertad.X`
+
+Stage4.v and LinearAttention.v share a ~200-line preamble (Routh-Hurwitz
+2×2 criterion) via `Require Import Libertad.RouthHurwitzLQ`.  jsCoq's CLI
+cannot resolve logical-path imports without a compiled `.coq-pkg` bundle.
+
+To build the package (needs native `coqc` matching Coq 8.17 — the same
+version jsCoq uses):
+
+```bash
+python analysis/build_coq_pkg.py
+```
+
+This compiles `.v` → `.vo` with `coqc -Q theories Libertad`, zips them
+into `libertad.coq-pkg`, and copies it to `wasm/` (for `check.sh`) and
+`artifacts/web/coq/` (for the browser).  Once the package exists,
+`check.sh` auto-detects and loads it with `--load`:
+
+```bash
+# self-contained file — works either way
+../coq/check.sh theories/FieldTheory.v
+
+# file with Require Import — needs the package built first
+../coq/check.sh theories/Stage4.v
+```
+
+Without `coqc`, `analysis/build_coq_web.py` falls back to embedding the
+dependency source inline when generating the browser pages — so the web
+version works regardless of build status.
 
 If a real Coq toolchain becomes available (`apt-get install coq` + sudo,
 or `opam`), the standard route also works:

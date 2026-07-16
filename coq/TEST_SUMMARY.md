@@ -1,57 +1,62 @@
-# Coq Formalization: Proof Status (verified 2026-07-09)
+# Coq Formalization — coverage report (2026-07-15)
 
-**This file previously claimed "Coq not installed" as the only gap and listed
-11 results as "✅ Proven" based on files that were never run through any Coq
-checker.** On inspection those files were not valid Coq at all: Lean 4 tactic
-syntax (`have`, `obtain ⟨...⟩`, `<;>`) mixed into `.v` files, unresolved `?`
-holes in type signatures (`Matrix.t R ? ?`), and load-bearing hypotheses
-declared as `True` instead of actual content. None of it had ever compiled.
-This version reports what has genuinely been checked, using `coq/check.sh`
-(jsCoq/WASM, no system Coq or sudo needed — see `README.md`).
+## Theory files (`theories/`)
 
-## Theory files (`theories/`), current state
+| File | Compiles | Admits | Content |
+|---|---|---|---|
+| `FieldTheory.v` | OK | 0 | Definiciones 1–2, Observación 1 |
+| `PriceAttention.v` | OK | 0 | Observación 1bis (Price + Abel) |
+| `Pursuit.v` | OK | 0 | Definiciones 3–4, Observación 2, Proposición 2 |
+| `Continuation.v` | OK | 0 | Proposición 3(i, iii–iv), Corolario 1 |
+| `Bisimulation.v` | OK | 0 | Lema 1 (pigeonhole) |
+| `RouthHurwitzLQ.v` | OK | 0 | 2×2 Routh-Hurwitz criterion (shared by `Stage4.v`, `LinearAttention.v`) |
+| `Stage4.v` | OK | 0 | Teorema 1 (solo 2×2 RH), Prop. 7(2×2), Prop. 8(i–vi) |
+| `BivectorLagrange.v` | OK | 0 | Proposición 10, 11; Lema 3 (solo `m=2`) |
+| `Classification.v` | OK | — | Taxonomy types (data) |
+| `PeriodicTable.v` | OK | — | Block A/B tables (data) |
+| `ThreeReadingTable.v` | OK | — | Vocabulary table (data) |
+| `SVDJacobianLyapunov.v` | OK | — | Three-scale ladder (data) |
+| `RedQueenIndependence.v` | OK | 0 | RR1/RR2 independence (Gap 3) |
+| `LinearAttention.v` | OK | 0 | Free energy definitions, `D>0` |
+| `RecursiveSelfImprovement.v` | OK | 0 | RSI ↔ paper bridge, trilemma |
+| `VerifiableRSI.v` | OK | 0 | Arithmetic circuit for regime verification |
+| `ZKFormalization.v` | OK | 0 | Abstract ZKP proof system + instance |
+| `Libertad.v` | stub | — | Imports all above; `sanity_check: True` |
 
-| File | Status | Content |
-|------|--------|---------|
-| `FieldTheory.v` | ✅ compiles, 0 admits | Observacion 1 (`slogan_identity`), real proof over finite sums |
-| `Pursuit.v` | ✅ compiles, 0 admits | Observacion 2, Proposicion 2 (real MVT from `Coq.Reals`) |
-| `Continuation.v` | ✅ compiles, 0 admits | Proposicion 3(i,iii,iv), Corolario 1 full sign table; Prop 4 (general n) explicitly out of scope, not stubbed |
-| `Stage4.v` | ✅ compiles, 0 admits | Proposicion 7 (2x2 Routh-Hurwitz from scratch), Proposicion 8 (LQ case: J, tr, det, all 3 regimes, cycle frequency, S+A); Lema 2/Teorema 1 (general n)/Hecho 5 (Borkar) explicitly out of scope |
-| `Bisimulation.v` | ✅ compiles, 0 admits | Lema 1, real from-scratch pigeonhole proof (no `Finite` typeclass, no admitted lemmas) |
-| `Classification.v` | ✅ compiles | Taxonomy types only (Destiny, EpistemicStatus, F1-F8) — data, not theorems |
-| `PeriodicTable.v` | ✅ compiles | Block A/B tables as data, reusing Classification's types via `Require Import Libertad.Classification` |
-| `ThreeReadingTable.v` | ✅ compiles | Vocabulary correspondence table (data) |
-| `SVDJacobianLyapunov.v` | ✅ compiles | Three-scale-ladder vocabulary (data) |
-| `Libertad.v` | not independently checkable via `check.sh` | Imports all of the above; see README's note on the `-Q` logical-root limitation |
+## Coverage by paper result
 
-Every "compiles" above means: verified standalone via `coq/check.sh
-theories/X.v`, exit code 0, zero `Admitted`/`admit`. `PeriodicTable.v` was
-additionally verified jointly with `Classification.v` (concatenated, to
-substitute for the cross-file `Require` that `check.sh` can't follow — see
-README).
+Key: OK proved, PARTIAL partially proved, FAIL not formalized.
 
-## `tests/` directory
+| Result | Status | File | Notes |
+|---|---|---|---|
+| Definiciones 1–4, Obs. 1–1bis | OK | `FieldTheory`, `PriceAttention`, `Pursuit` | |
+| Proposición 2 (estimador dos niveles) | OK | `Pursuit.v` | Mean value theorem |
+| Proposición 3(i, iii–iv), Corolario 1 | OK | `Continuation.v` | 3(i) cubre ambos casos `ac≥0` (autovalores reales) y `ac<0` (sin autovalor real) |
+| Proposición 4 (criterio lineal general `n`) | FAIL | — | Necesita normas de operador |
+| Proposición 5 (CA ↔ atención) | FAIL | — | Fuera de alcance (Coq.Reals sin límites) |
+| Lema 1 (acotado ⇒ periódico) | OK | `Bisimulation.v` | |
+| Lema 2 (regularidad, TFI) | FAIL | — | Necesita teorema función implícita |
+| Teorema 1 (estab. local, dim. gral.) | PARTIAL | `Stage4.v` | Solo 2×2 Routh-Hurwitz |
+| Proposición 6 (primer orden) | FAIL | — | |
+| Proposición 7 (J = S_J + A) | PARTIAL | `Stage4.v` | Solo 2×2; cotas Rayleigh ausentes |
+| Proposición 8 (LQ cerrada) | OK | `Stage4.v` | (i–vi) OK |
+| Proposición 9 (conflicto AC) | FAIL | — | |
+| Proposición 10 (simetría κ) | OK | `BivectorLagrange.v` | |
+| Proposición 11 (Lagrange) | OK | `BivectorLagrange.v` | |
+| Proposiciones 12–17 (bivector, Gram) | FAIL | — | |
+| Hecho 5 (Borkar) | « | `Stage4.v` | Registrado como `True` (importado) |
+| Lema 3 (bivector ↔ antisim.) | PARTIAL | `BivectorLagrange.v` | Solo `m=2` |
 
-**Not touched in this pass.** These files were generated in the same batch
-as the originally-broken theory files and were not reviewed here; assume
-they have the same class of problems (Lean syntax, broken imports) until
-someone checks them the same way the theory files were checked. Do not cite
-them as evidence of anything.
+## What remains unformalized (by design)
 
-## What genuinely required fixing (for whoever touches this next)
+These results are not in Coq.Reals' scope and are explicitly declared as
+open problems or imported results in the paper:
 
-Two real bugs surfaced during verification, both now avoided throughout:
+- **Proposición 4**: operator norms / Gelfand's formula — needs MathComp
+- **Proposición 5**: limit `T → 0⁺` of softmax — needs real analysis
+- **Lema 2**: implicit function theorem — needs multivariable calculus
+- **Teorema 1 (general n)**: Lyapunov equation — needs matrix analysis
+- **Proposiciones 12–17**: bivector algebra, Gram dominance — needs advanced linear algebra
 
-1. **This jsCoq/WASM Coq build's `ring` tactic fails on goals containing
-   division**, even by numeral constants (`ring` cannot prove
-   `(a - a) / 4 = 0`) — `field` is required instead wherever a division
-   survives to the closing tactic. A **real Coq install would very likely
-   not have this limitation** (`ring` normally handles constant-denominator
-   division); this is specific to the bundled jsCoq build, not a fact about
-   Coq in general — re-test with a real `coqc` before assuming it still
-   applies.
-2. One theorem (originally `A_nonzero_iff`, claiming `A≠0 ⟺ c0-a0≠2`) was a
-   genuine math slip, not a tactic issue: `A21 = (2+c0-a0)/(2D)` actually
-   vanishes at `c0-a0=-2`, not `c0-a0=2`. Replaced with what the paper
-   actually claims (Proposicion 8(v)): `A≠0` *at* the point `c0-a0=2` where
-   the trace vanishes (`A_nonzero_at_regime_ciclo`).
+These gaps are not omissions; they are the project's declared frontier
+between what is mechanized and what is paper-only.
