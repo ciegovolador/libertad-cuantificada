@@ -25,9 +25,24 @@ init-bridge.sh
 wasm/node_modules/
 wasm/*.log
 
-# jsCoq runtime, copied into the web build by build_coq_web.py — regenerated on every
-# build from wasm/node_modules/jscoq, ~60MB of third-party WASM/Coq packages, not source
-artifacts/web/coq/vendor/
+# regenerable artifacts (built by ./analysis/build_all.sh; deployed to
+# gh-pages by analysis/publish_web.py — not meant to live tracked on main)
+artifacts/*.png
+artifacts/*.svg
+artifacts/*.pdf
+artifacts/*.html
+artifacts/web/*.html
+artifacts/web/*.pdf
+artifacts/web/*.js
+artifacts/web/coq/
+artifacts/web/coq-pkgs/
+build/
+wasm/libertad.coq-pkg
+coq/wasm/
+analysis/libertad_analysis.egg-info/
+find_theme.py
+fix_meta_lab.py
+update_theme.py
 
 # katex (server-side math rendering for build_pdf.py) — installed via npm, not vendored
 analysis/node_modules/
