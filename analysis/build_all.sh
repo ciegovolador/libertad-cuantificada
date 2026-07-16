@@ -44,6 +44,19 @@ log() { printf '\033[1;34m==>\033[0m %s\n' "$1"; }
 ok()  { printf '\033[1;32m✓\033[0m %s\n' "$1"; }
 warn() { printf '\033[1;33m!\033[0m %s\n' "$1"; }
 
+check_dep() {
+  if ! command -v "$1" &>/dev/null; then
+    echo "ERROR: required dependency '$1' not found." >&2
+    exit 1
+  fi
+}
+
+# Check external binaries needed by the PDF pipeline
+if [ "$HTML_ONLY" -eq 0 ]; then
+  check_dep pandoc
+  check_dep typst
+fi
+
 # --- 1. Python env (figures + PDF builder) ---------------------------------
 if [ ! -x .venv/bin/python ]; then
   log "Creating .venv (numpy, matplotlib, markdown)"
@@ -139,13 +152,20 @@ ok "artifacts/web/index.html"
 [ -f artifacts/paper.pdf ] && cp artifacts/paper.pdf artifacts/web/paper.pdf
 cp artifacts/mapa-conceptual.html artifacts/web/mapa-conceptual.html
 cp artifacts/tabla-periodica.html artifacts/web/tabla-periodica.html
-ok "artifacts/web/{paper.pdf,mapa-conceptual.html,tabla-periodica.html} (copias para la barra de navegación)"
+cp analysis/simulation.js artifacts/web/simulation.js
+ok "artifacts/web/{paper.pdf,mapa-conceptual.html,tabla-periodica.html,simulation.js} (copias para la barra de navegación)"
 
 # --- 10. Optional: Coq interactive web (heavy deps) ---------------------------
 if [ "$SKIP_COQ_WEB" -eq 0 ]; then
   log "Coq interactivo: coq/theories/*.v -> artifacts/web/coq/ (jsCoq en el navegador)"
   "$PY" analysis/build_coq_web.py
   ok "artifacts/web/coq/"
+fi
+
+# --- 10b. Build .coq-pkg if coqc available (enables cross-file Require Import) ---
+if [ "$SKIP_COQ_WEB" -eq 0 ]; then
+  log "Coq package: building libertad.coq-pkg (if coqc available)"
+  "$PY" analysis/build_coq_pkg.py
 fi
 
 # --- 11. Optional: Coq verification (not an artifact, a correctness check) ---
