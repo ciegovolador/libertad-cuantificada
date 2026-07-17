@@ -475,3 +475,50 @@ Proof.
 Qed.
 
 End Corolario2LQ.
+
+(* ================================================================= *)
+(* Part 4: Proposicion 13 (exact m=2 criterion, bivector vocabulary). *)
+(* J = S_J + A with S_J = (s1,s2;s2,s3) symmetric and                *)
+(* A = (0,-omega;omega,0) antisymmetric (omega = A_21 = -A_12,       *)
+(* so ||B_A|| = |omega|, matching Corolario2LQ's convention above).  *)
+(* Pure 2x2 algebra: det(S_J+A) = det S_J + omega^2, tr(S_J+A) =     *)
+(* tr S_J -- and the gyroscopic-stabilization corollary (b): a saddle *)
+(* S_J (det S_J < 0) with tr S_J > 0 is stabilized by the coupling   *)
+(* exactly when omega^2 > -det S_J.                                 *)
+(* ================================================================= *)
+
+Section Proposicion13.
+
+Variables s1 s2 s3 omega : R.
+
+Definition detSJ : R := s1 * s3 - s2 * s2.
+Definition trSJ : R := s1 + s3.
+
+(* J = S_J + A entrywise: (s1, s2-omega; s2+omega, s3) *)
+Definition detJ : R := s1 * s3 - (s2 - omega) * (s2 + omega).
+Definition trJ : R := s1 + s3.
+
+Theorem prop13_det : detJ = detSJ + omega * omega.
+Proof. unfold detJ, detSJ. ring. Qed.
+
+Theorem prop13_tr : trJ = trSJ.
+Proof. reflexivity. Qed.
+
+(* (a) the rotational part never destabilizes at m=2: at fixed S_J,
+   increasing |omega| only increases det J. *)
+Theorem prop13_a (Hge : omega * omega >= 0) : detJ >= detSJ.
+Proof. rewrite prop13_det. lra. Qed.
+
+(* (b) gyroscopic stabilization: a saddle (det S_J < 0) with
+   tr S_J > 0 is stabilized (positive-stable J, Routh-Hurwitz deg 2)
+   exactly when omega^2 > -det S_J. *)
+Theorem prop13_b (Hsaddle : detSJ < 0) (Htr : trSJ > 0) :
+  (trJ > 0 /\ detJ > 0) <-> omega * omega > - detSJ.
+Proof.
+  unfold trJ, detJ, detSJ, trSJ in *.
+  split.
+  - intros [_ Hd]. nra.
+  - intros Hw. split; [nra | nra].
+Qed.
+
+End Proposicion13.

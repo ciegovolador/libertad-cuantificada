@@ -21,7 +21,7 @@
 | `RecursiveSelfImprovement.v` | OK | 0 | RSI ↔ paper bridge, trilemma |
 | `VerifiableRSI.v` | OK | 0 | Arithmetic circuit for regime verification |
 | `ZKFormalization.v` | OK | 0 | Abstract ZKP proof system + instance |
-| `FluctuationDissipation.v` | OK | 0 | `∂behavior/∂N=(1/T)Cov_w(V,C)` (Kubo linear response) — draft, not yet in paper; see `sources/fluctuation-dissipation-linear-response.md` |
+| `FluctuationDissipation.v` | OK | 0 | `∂behavior/∂N=(1/T)Cov_w(V,C)` (Kubo linear response) — in paper Apéndice C, §6.4 |
 | `Libertad.v` | stub | — | Imports all above; `sanity_check: True` |
 
 ## Coverage by paper result
@@ -44,7 +44,7 @@ Key: OK proved, PARTIAL partially proved, FAIL not formalized.
 | Proposición 9 (conflicto AC) | OK | `BivectorLagrange.v` | Vía identidad de Lagrange, dimensión general |
 | Proposición 10 (simetría κ) | OK | `BivectorLagrange.v` | |
 | Proposición 11 (Lagrange) | OK | `BivectorLagrange.v` | |
-| Proposiciones 12–17 (bivector, Gram) | FAIL | — | |
+| Proposiciones 12–17 (bivector, Gram) | PARTIAL | `BivectorLagrange.v` | Prop. 13 (`m=2`, det/tr + estabilización giroscópica) OK; 12, 14–17 FAIL |
 | Hecho 5 (Borkar) | « | `Stage4.v` | Registrado como `True` (importado) |
 | Lema 3 (bivector ↔ antisim.) | PARTIAL | `BivectorLagrange.v` | Solo `m=2` |
 

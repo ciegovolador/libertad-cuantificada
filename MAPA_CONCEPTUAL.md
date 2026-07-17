@@ -55,7 +55,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | Prop.8 | Proposición 8 (LQ) | ⊢ | Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos. | §4.5.6 |
 | Hecho5 | Hecho 5 (Borkar) | ~ | Aproximación estocástica a dos escalas — importada, no re-probada aquí. | §4.5.2 |
 | Prop.12 | Proposición 12 | ⊢ | `A = ½(Σ−Σᵀ)`: el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados. | Apéndice D |
-| Prop.13 | Proposición 13 (`m=2`) | ⊢ | `det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza. | Apéndice D |
+| Prop.13 | Proposición 13 (`m=2`) | ⊢ | `det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza. | Apéndice D, `coq/theories/BivectorLagrange.v` |
 | Cor.4 | Corolario 4 (árbol de decisión) | ⊢ | A `m=2`, `(tr S, det S, ‖B_A‖)` decide el destino total: silla / atractor-fijo / Reina Roja / filo / degenerado. | Apéndice D |
 | Prop.15 | Proposición 15 (Poincaré–Bendixson) | ⊢ | A `m=2`, el caos-acotado es **imposible** para el juego lento de reglas — hace falta `m≥3`. | Apéndice D |
 | Obs.7 | Observación 7 | ⊢ | `A` (y `B_A`, y la Reina Roja) es **no identificable** a reglas quietas — análogo de la Observación 2 un piso más arriba. | Apéndice D |
