@@ -87,7 +87,7 @@ ROUTE: list[NavEntry] = [
         "title": "Laboratorio de autómatas celulares",
         "next_phrase": "el AC blando: el puente a temperatura T",
         "paper_anchor": (
-            "apéndice-i-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero"
+            "apéndice-g-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero"
         ),
         "has_rail": True,
     },
@@ -95,14 +95,14 @@ ROUTE: list[NavEntry] = [
         "slug": "ac-blando-lab",
         "title": "Laboratorio del AC blando",
         "next_phrase": "la tabla periódica: el mapa de todos los casos",
-        "paper_anchor": "i1-el-puente-exacto",
+        "paper_anchor": "g1-el-puente-exacto",
         "has_rail": True,
     },
     {
         "slug": "tabla-periodica",
         "title": "Tabla periódica de sistemas acoplados por reglas",
         "next_phrase": "el mapa conceptual: el grafo completo",
-        "paper_anchor": "apéndice-h-la-clasificación-teoría-independiente",
+        "paper_anchor": "apéndice-f-la-clasificación-teoría-independiente",
         "has_rail": True,
     },
     {
@@ -116,7 +116,7 @@ ROUTE: list[NavEntry] = [
         "slug": "coq",
         "title": "Coq interactivo",
         "next_phrase": None,  # last stop
-        "paper_anchor": "apéndice-f-demostraciones-24-y-apéndices-hi",
+        "paper_anchor": "apéndice-d-demostraciones-24-y-apéndices-fg",
         "has_rail": False,  # DESIGN.md excludes coq/ from the fun-register rail permanently
     },
 ]

@@ -54,12 +54,12 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | RR | Reina Roja de reglas | ⊢ | Régimen rotacional: `Re λ≤0` con `Im λ≠0` — exige `A≠0`. | Definición 9 |
 | Prop.8 | Proposición 8 (LQ) | ⊢ | Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos. | §4.5.6 |
 | Hecho5 | Hecho 5 (Borkar) | ~ | Aproximación estocástica a dos escalas — importada, no re-probada aquí. | §4.5.2 |
-| Prop.12 | Proposición 12 | ⊢ | `A = ½(Σ−Σᵀ)`: el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados. | Apéndice D |
-| Prop.13 | Proposición 13 (`m=2`) | ⊢ | `det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza. | Apéndice D, `coq/theories/BivectorLagrange.v` |
-| Cor.4 | Corolario 4 (árbol de decisión) | ⊢ | A `m=2`, `(tr S, det S, ‖B_A‖)` decide el destino total: silla / atractor-fijo / Reina Roja / filo / degenerado. | Apéndice D |
-| Prop.15 | Proposición 15 (Poincaré–Bendixson) | ⊢ | A `m=2`, el caos-acotado es **imposible** para el juego lento de reglas — hace falta `m≥3`. | Apéndice D |
-| Obs.7 | Observación 7 | ⊢ | `A` (y `B_A`, y la Reina Roja) es **no identificable** a reglas quietas — análogo de la Observación 2 un piso más arriba. | Apéndice D |
-| Prop.17 | Proposición 17 (test de dos niveles) | ⊢ | Sondeando eje por eje se estima `Σ̂`, `Â`, `B̂_A`: el destino del juego de reglas es un protocolo de medición, no introspección. | Apéndice D |
+| Prop.12 | Proposición 12 | ⊢ | `A = ½(Σ−Σᵀ)`: el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados. | Apéndice L |
+| Prop.13 | Proposición 13 (`m=2`) | ⊢ | `det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza. | Apéndice L, `coq/theories/BivectorLagrange.v` |
+| Cor.4 | Corolario 4 (árbol de decisión) | ⊢ | A `m=2`, `(tr S, det S, ‖B_A‖)` decide el destino total: silla / atractor-fijo / Reina Roja / filo / degenerado. | Apéndice L |
+| Prop.15 | Proposición 15 (Poincaré–Bendixson) | ⊢ | A `m=2`, el caos-acotado es **imposible** para el juego lento de reglas — hace falta `m≥3`. | Apéndice L |
+| Obs.7 | Observación 7 | ⊢ | `A` (y `B_A`, y la Reina Roja) es **no identificable** a reglas quietas — análogo de la Observación 2 un piso más arriba. | Apéndice L |
+| Prop.17 | Proposición 17 (test de dos niveles) | ⊢ | Sondeando eje por eje se estima `Σ̂`, `Â`, `B̂_A`: el destino del juego de reglas es un protocolo de medición, no introspección. | Apéndice L |
 | Cor.5 | Corolario 5 (acoplamiento de escalas) | ⊢ | `ω²(1-sgn(a₀c₀)ρ²)=2` exacto en LQ: la frecuencia del ciclo de reglas y `ρ` de la capa rápida, acoplados en forma cerrada. | §4.5.6 |
 
 ### Clifford / bivector
@@ -69,22 +69,22 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | val-mv | valencia multivector | ⊢ | `α_mv = ⟨N,C⟩ + N∧C`: grado 0 de siempre, grado 2 el conflicto que el escalar descarta. | Definición 10 |
 | `B_A` | bivector de `A` | ⊢ | `A` es, salvo isomorfismo `Λ²(ℝᵐ)≅𝔰𝔬(m)`, un bivector de Clifford — no sólo una analogía. | Lema 3, Corolario 2 |
 | `κ` | `κ(P,E) = b^P b^E` | ~ | Acoplamiento de Clifford entre las dos conductas — capa propuesta, no reemplazo de nada probado. | Definición 11 |
-| Prop.9 | Proposición 9 | ⊢ | El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual. | Apéndice D.3, `coq/theories/BivectorLagrange.v` |
-| Prop.11 | Proposición 11 (Lagrange) | ⊢ | `⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖b^P‖²‖b^E‖²`: alineamiento y desacuerdo son coseno/seno del mismo ángulo. | Apéndice E |
-| Prop.14 | Proposición 14 | ⊢ | La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial y umbral `T*` exactos. | Apéndice D.3 |
-| Obs.5 | Observación 5 | — | `b^P∧b^E` y `B_A` **no** coinciden en el caso LQ bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con `a₀=1`. | Apéndice E.3 |
-| Obs.6 | Observación 6 | ⊢ | El grado 2 agregado y `H(w)` miden la misma masa fuera de blanco `1−w_i*` — funcionales distintos, colapso conjunto. | Apéndice D.3 |
-| Obs.8 | Observación 8 | ⊢ | Si `w` se lee como política de muestreo (lectura propuesta, no consecuencia de Def. 1–4 — la lectura misma es `~`, lo que sigue de ella es `⊢`): la opcionalidad ejercida por paso es `H(w)` exactamente, y el techo `ln#{V_i distintos}` distingue "certeza sin muerte" de `</s>` (ambos `H(w)→0`, techo distinto). | Apéndice D.3 |
-| Prop.16 | Proposición 16 (dimensión general) | ⊢ | `e₂(J)=e₂(S)+‖B_A‖²` a toda dimensión; a `m=3`, `det J=det S+ωᵀSω` y criterio Routh-Hurwitz completo; refuta que `‖B_A‖` sola decida más allá de `m=2`. | Apéndice D |
+| Prop.9 | Proposición 9 | ⊢ | El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual. | Apéndice L.3, `coq/theories/BivectorLagrange.v` |
+| Prop.11 | Proposición 11 (Lagrange) | ⊢ | `⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖b^P‖²‖b^E‖²`: alineamiento y desacuerdo son coseno/seno del mismo ángulo. | Apéndice M |
+| Prop.14 | Proposición 14 | ⊢ | La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial y umbral `T*` exactos. | Apéndice L.3 |
+| Obs.5 | Observación 5 | — | `b^P∧b^E` y `B_A` **no** coinciden en el caso LQ bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con `a₀=1`. | Apéndice M.3 |
+| Obs.6 | Observación 6 | ⊢ | El grado 2 agregado y `H(w)` miden la misma masa fuera de blanco `1−w_i*` — funcionales distintos, colapso conjunto. | Apéndice L.3 |
+| Obs.8 | Observación 8 | ⊢ | Si `w` se lee como política de muestreo (lectura propuesta, no consecuencia de Def. 1–4 — la lectura misma es `~`, lo que sigue de ella es `⊢`): la opcionalidad ejercida por paso es `H(w)` exactamente, y el techo `ln#{V_i distintos}` distingue "certeza sin muerte" de `</s>` (ambos `H(w)→0`, techo distinto). | Apéndice L.3 |
+| Prop.16 | Proposición 16 (dimensión general) | ⊢ | `e₂(J)=e₂(S)+‖B_A‖²` a toda dimensión; a `m=3`, `det J=det S+ωᵀSω` y criterio Routh-Hurwitz completo; refuta que `‖B_A‖` sola decida más allá de `m=2`. | Apéndice L |
 
 ### Discreto / AC
 
 | id | objeto | estado | nota | ref |
 |---|---|---|---|---|
-| Wolfram | clases de Wolfram | ≈ | 4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia. | Apéndice I.3 |
-| Prop.5 | Proposición 5 | ⊢ | AC clásico = atención a temperatura cero, bajo autodominancia de Gram. | Apéndice I.1 |
+| Wolfram | clases de Wolfram | ≈ | 4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia. | Apéndice G.3 |
+| Prop.5 | Proposición 5 | ⊢ | AC clásico = atención a temperatura cero, bajo autodominancia de Gram. | Apéndice G.1 |
 | tab-per | tabla periódica F1–F8 | ≈ | Mapa regla×destino independiente de la teoría; los vacíos dominan la fila heterogénea — el sentido de tabla periódica. | `sources/tabla-periodica-extensiva.md` |
-| bisim | bisimulación | ⊢ | `F_CA = lím(T→0) G_att(T)∘φ`: semi-conjugación en el límite, no puntual. | Apéndice I.1 |
+| bisim | bisimulación | ⊢ | `F_CA = lím(T→0) G_att(T)∘φ`: semi-conjugación en el límite, no puntual. | Apéndice G.1 |
 | Obs.2 | Observación 2 | ⊢ | No-identificabilidad: sin excitación persistente, ningún estimador identifica el parámetro. | `Pursuit.v` |
 | Leven | distancia de Levenshtein | ≈ | `d_L(x_t,x_t+τ) ≤ 2δ` bajo traslación, independiente del tamaño del patrón — candidata a "identidad bajo locomoción". | `sources/automatas-celulares.md` §6b |
 | still | still life no aprende | ⊢ | Consecuencia directa de la Observación 2: sin variación propia, no hay nada que identificar. | `ideas_main.md` |
@@ -95,7 +95,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 |---|---|---|---|---|
 | `H(w)` | entropía | ⊢ | Entropía de la conducta: máximamente enfocada cuando `H(w)→0`. | Apéndice C |
 | resp | respuesta / susceptibilidad | ⊢ | `∂b/∂N=(1/T)Cov_w(V,C)` — fluctuación-disipación de Kubo (1957) instanciada en la Definición 1. | Apéndice C, `coq/theories/FluctuationDissipation.v` |
-| empow | empowerment / opcionalidad | ≈ | `𝔈 ≤ ln\|alfabeto\|` — cota de capacidad de canal para "seguir jugando" más allá de sobrevivir. | §2.3, desarrollo en Apéndice G |
+| empow | empowerment / opcionalidad | ≈ | `𝔈 ≤ ln\|alfabeto\|` — cota de capacidad de canal para "seguir jugando" más allá de sobrevivir. | §2.3, desarrollo en Apéndice E |
 | combi | complejidad combinatoria | ∅ | Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental. | `sources/complejidad-combinatoria.md` |
 
 ### Frontera abierta (propuestas sin desarrollar)
@@ -179,7 +179,7 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 | `κ → Prop.11` | ⊢ | identidad de Lagrange: grado 0 y grado 2 de `κ` son coseno/seno del mismo ángulo |
 | `κ → γ` | — | Observación 4: `⟨κ⟩₀` y `γ` son observables libres — probado que no hay relación genérica |
 | `κ → diso` | ∅ | Prop. 11 da un ángulo estático, no dos frecuencias propias — no alcanza para un modelo de disonancia |
-| `Prop.14 → bisim` | ⊢ | genera el candidato explícito para la métrica de bisimulación que D.3 dejaba abierta |
+| `Prop.14 → bisim` | ⊢ | genera el candidato explícito para la métrica de bisimulación que L.3 dejaba abierta |
 | `B_A → Prop.16` | ⊢ | generaliza `det J = det S + ‖B_A‖²` a toda dimensión (`e₂`) y a `m=3` en forma cerrada |
 | `Prop.13 → Prop.16` | — | el eslogan "la rotación nunca desestabiliza sola" **no** generaliza a `m≥3` — refutación explícita, contraejemplo `S=diag(1,1,-1)` |
 | `val-mv → rever` | ∅ | el producto geométrico plano no es el correcto para multivectores generales — reversión `k̃` sí |
