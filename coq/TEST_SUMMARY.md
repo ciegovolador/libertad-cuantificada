@@ -22,6 +22,7 @@
 | `VerifiableRSI.v` | OK | 0 | Arithmetic circuit for regime verification |
 | `ZKFormalization.v` | OK | 0 | Abstract ZKP proof system + instance |
 | `FluctuationDissipation.v` | OK | 0 | `∂behavior/∂N=(1/T)Cov_w(V,C)` (Kubo linear response) — in paper Apéndice C, §6.4 |
+| `DiffusionDenoiser.v` | OK | 0 | 2-point Tweedie denoiser = `behavior` (Def. 1) at `T=t` — in paper Apéndice C, §6.4 |
 | `Libertad.v` | stub | — | Imports all above; `sanity_check: True` |
 
 ## Coverage by paper result

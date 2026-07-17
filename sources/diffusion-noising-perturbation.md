@@ -4,13 +4,17 @@ o/: Claude Code (sesión 2026-07-16, revisión tras corrección de proceso)
 
 # Estatus
 
-Segunda pasada sobre este tema. La primera pasada (ver historial de este archivo si
-hace falta reconstruirla) fue promovida por error directamente a `manuscript/paper.md`
-(Apéndice J.14) sin pasar por acá, sin verificación matemática propia y con una
-identificación (RSI/"perturbar para medir") que no resiste una revisión más cercana. Se
-revirtió esa promoción. Esta versión corrige el proceso: hay una parte **exacta y
-verificada en Coq** (abajo), y una parte que sigue siendo heurística — separadas
-explícitamente, no mezcladas.
+**Promovida.** La parte exacta (2 puntos) está en `coq/theories/DiffusionDenoiser.v`
+(0 admits) y en `manuscript/paper.md` Apéndice C ("El denoiser exacto de un modelo de
+difusión es esta misma atención") + fila en la tabla de cobertura §6.4. Citas (Chen 2026,
+Efron 2011, Ramsauer et al. 2020) agregadas a la bibliografía del paper. El material
+heurístico (δ, RSI, Levenshtein — sección de abajo) **no** se promovió, tal como
+recomienda este archivo.
+
+Historial: primera pasada promovida por error directamente al paper (Apéndice J.14) sin
+verificación propia y con una identificación RSI que no resistía revisión; se revirtió.
+Segunda pasada (contenido de abajo) corrigió el proceso: exacto y heurístico separados
+explícitamente antes de promover.
 
 ## Lo exacto (verificado)
 
