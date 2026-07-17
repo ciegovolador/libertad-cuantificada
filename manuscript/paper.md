@@ -2949,6 +2949,8 @@ Donde la analogía sí es concreta es en los modos de fallo documentados de DPO.
 
 Falta para ser resultado: (i) verificar si $\beta$ mapea *exactamente* a $\gamma$, a $T$, o a ninguno de los dos — hoy es sólo un paralelismo de rol (parámetro que ancla/escala la respuesta a una diferencia de puntaje), no una identidad algebraica derivada de las Definiciones 1–4; (ii) si el mapeo (i) se estableciera, la tricotomía cerrada de la Proposición 8 predeciría un umbral exacto de $\beta$ para la aparición de sobre-optimización en una instancia de juguete de DPO — no intentado aquí; (iii) el marco de este paper no tiene, todavía, un objeto que corresponda al conjunto de datos de preferencias en sí — el sesgo de longitud y la complacencia son propiedades del *dataset*, no sólo de la dinámica de optimización, y ninguna Definición 1–4 actual modela esa entrada.
 
+**J.14 (Precedente ruliológico del Lema 1: periodicidad por acotamiento en programas deterministas acoplados, Wolfram 2026).** El Lema 1 (Apéndice F.15) prueba que un sistema determinista sobre un espacio de estados finito es eventualmente periódico, con período acotado por el tamaño de ese espacio — el mismo argumento de pigeonhole que rige la conducta $b$ acotada de este paper. Wolfram (2026) aplica exactamente ese argumento, en un dominio distinto, a dos programas deterministas (autómatas de estados finitos, autómatas celulares o máquinas de Turing) que juegan repetidamente leyendo la historia de acciones del otro: *"the sequence of moves ultimately has to become periodic — with a period equal at most to the product of the number of states in each machine"* — la versión de **dos** sistemas acoplados del mismo Lema 1 que este paper aplica a **uno**. No se afirma una identificación formal entre ambos —sólo que el argumento ya tenía nombre y aplicación documentada, en otro dominio, antes de esta instancia— el mismo estatus que Theocharis (J.6) y el número reproductivo básico epidemiológico (J.11).
+
 ---
 
 ## Apéndice K. Glosario de términos externos
@@ -3219,7 +3221,8 @@ En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el sign
 109. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
 110. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
 111. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
-112. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
-113. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
+112. Wolfram, S. (2026). Games between programs: the ruliology of competition. *writings.stephenwolfram.com*, 28 de junio de 2026. writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
+113. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
+114. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
 
 ---
