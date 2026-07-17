@@ -94,6 +94,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | id | objeto | estado | nota | ref |
 |---|---|---|---|---|
 | `H(w)` | entropía | ⊢ | Entropía de la conducta: máximamente enfocada cuando `H(w)→0`. | Apéndice C |
+| resp | respuesta / susceptibilidad | ⊢ | `∂b/∂N=(1/T)Cov_w(V,C)` — fluctuación-disipación de Kubo (1957) instanciada en la Definición 1. | Apéndice C, `coq/theories/FluctuationDissipation.v` |
 | empow | empowerment / opcionalidad | ≈ | `𝔈 ≤ ln\|alfabeto\|` — cota de capacidad de canal para "seguir jugando" más allá de sobrevivir. | §2.3, desarrollo en Apéndice G |
 | combi | complejidad combinatoria | ∅ | Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental. | `sources/complejidad-combinatoria.md` |
 
@@ -208,6 +209,8 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 | `empow → Obs.8` | ⊢ | bajo la lectura de muestreo, la cota citada se vuelve exacta y `H(w)` es la opcionalidad ejercida |
 | `Obs.8 → H(w)` | ⊢ | `I(acción;p_{t+1})=H(w)` bajo canal determinista — distingue "certeza sin muerte" de `</s>` |
 | `combi → tab-per` | ∅ | diccionario de tokens ↔ vecindarios posibles del AC — sin resultado propio |
+| `resp → no-int` | ≈ | mismo instinto que la Observación 2 (perturbar revela sensibilidad), variable distinta (`N` vs `γ`), sin identidad formal entre ambas |
+| `Coq → resp` | ⊢ | `FluctuationDissipation.v` prueba el caso escalar, `n` regiones general, 0 admits |
 
 ### Frontera abierta
 

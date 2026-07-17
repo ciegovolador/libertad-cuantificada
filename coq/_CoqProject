@@ -17,3 +17,4 @@
 -theories/ZKFormalization.v
 -theories/Libertad.v
 -theories/LinearAttention.v
+-theories/FluctuationDissipation.v
