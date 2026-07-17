@@ -509,7 +509,7 @@ escape exhibidos en forma cerrada (Proposición 8, exacta). El resultado es **lo
 por orden de aparición; por eso la Proposición 5 y el Lema 1 —numerados antes— aparecen
 más adelante en el texto, en los Apéndices G y F respectivamente.
 
-> **Aviso notacional global para §4.5 y los apéndices siguientes que usan notación de reglas.** Los símbolos con subíndice $J$ ($S_J$, $J_{PP}$, $J_{EE}$, etc.) viven en el **espacio de reglas** $\Theta$; los símbolos sin subíndice ($S = V\cdot N$ de la Definición 2, $A$ de Lewin, $F$ de combustible, $H$ de entropía, $B$ de bivector) viven en el **espacio de estados** o son objetos del trasfondo estático definido en el Apéndice A. La tabla de Apéndice A es el diccionario completo; los avisos inline se limitan a `⚠` con puntero a Apéndice A.
+> **Aviso notacional global para §4.5 y los apéndices siguientes que usan notación de reglas.** Los símbolos con subíndice $J$ ($S_J$, $J_{PP}$, $J_{EE}$, etc.) viven en el **espacio de reglas** $\Theta$; los símbolos sin subíndice ($S = V\cdot N$ de la Definición 2, $A$ de Lewin, $F$ de combustible, $H$ de entropía, $B$ de bivector) viven en el **espacio de estados** o son objetos del trasfondo estático definido en el Apéndice A. La tabla de Apéndice A es el diccionario completo; los avisos inline se limitan a una nota corta con puntero a Apéndice A.
 
 > **Alcance del Teorema 1.** El teorema de esta sección aplica a **toda instancia** que satisfaga (H1)–(H4); la verificación de esas hipótesis para el mapa de atención softmax es uno de los problemas abiertos de §5. El teorema es condicional a ese estatus.
 
@@ -673,7 +673,7 @@ preciso, el agente que no sondea.
 > estacionario y $J := J(\theta^*)$ el Jacobiano del juego (Lema 2). Para la EDO lenta
 > $\dot\theta = -\bar g(\theta)$:
 > **(i)** si $J$ es **positivo-estable** —todo autovalor con parte real positiva,
-> $\kappa_0 := \min_{\lambda\in\mathrm{spec}(J)}\mathrm{Re}\,\lambda > 0$ (la menor parte real, margen de estabilidad; ⚠ en el filo del Hopf de Proposición 8, $\kappa_0\to 0$)—, entonces
+> $\kappa_0 := \min_{\lambda\in\mathrm{spec}(J)}\mathrm{Re}\,\lambda > 0$ (la menor parte real, margen de estabilidad; Nota: en el filo del Hopf de Proposición 8, $\kappa_0\to 0$)—, entonces
 > $\theta^*$ es localmente exponencialmente estable: existen $\delta, c, \kappa > 0$
 > tales que $\|\theta(0)-\theta^*\| < \delta$ implica
 > $\|\theta(t)-\theta^*\| \le c\,e^{-\kappa t}\|\theta(0)-\theta^*\|$ para todo $t \ge 0$;
@@ -691,13 +691,8 @@ juego de gradientes no lo alcanza desde casi ninguna dirección.
 #### 4.5.5 Cooperativo y adversarial: $J = S_J + A$, y la Reina Roja de reglas
 
 > **Proposición 7 (descomposición y cotas de Bendixson).** Sea $J = S_J + A$, con
-> $S_J := \tfrac12(J + J^{\top})$ (parte cooperativa/simétrica) y $A := \tfrac12(J - J^{\top})$ (parte adversarial/antisimétrica).
-> **(Nota de notación, explícita y permanente para el resto del paper: la parte simétrica
-> del Jacobiano del juego se escribe de aquí en más $S_J$, con el subíndice $J$ explícito,
-> precisamente para no confundirla con la $S=V\cdot N$ de la Definición 2 ni con la $S$ del
-> eslogan $S/C$ de §2.1; la literatura de juegos diferenciables —Mazumdar–Ratliff–Sastry
-> 2020— la llama simplemente $S$, sin relación matemática con aquéllas.)**
-> Entonces:
+> $S_J := \tfrac12(J + J^{\top})$ (parte cooperativa/simétrica) y $A := \tfrac12(J - J^{\top})$
+> (parte adversarial/antisimétrica; ver Apéndice A para $S_J$ vs. $S=V\cdot N$). Entonces:
 > **(i)** todo $\lambda \in \mathrm{spec}(J)$ cumple $\lambda_{\min}(S_J) \le \mathrm{Re}\,\lambda \le \lambda_{\max}(S_J)$ y $|\mathrm{Im}\,\lambda| \le \|A\|_2$
 > (la cota de la parte real es Bendixson, 1902);
 > **(ii)** si $S_J \succ 0$, $J$ es positivo-estable y $\theta^*$ es estable (Teorema 1(i)):
@@ -716,9 +711,8 @@ Lectura de juego. $S_J$ es la parte **potencial/cooperativa**: si $J(\theta)$ fu
 simétrico en todo un entorno, $\bar g$ sería localmente un gradiente (lema de Poincaré) y
 el juego lento, un descenso común. $A$ es la parte **rotacional/adversarial**. La
 descomposición análoga a nivel del campo entero —juegos potenciales más hamiltonianos— es
-de Balduzzi et al. (2018). (El subíndice de $S_J$ —parte simétrica de $J$— la distingue de
-la $S = V\cdot N$ de la Definición 2; comparten letra base, no referente.) El Apéndice L muestra que esta $A$ no es sólo análoga a una rotación: salvo
-isomorfismo, **es** un bivector de Clifford (Lema 3, Corolario 2).
+de Balduzzi et al. (2018). El Apéndice L muestra que esta $A$ no es sólo análoga a una
+rotación: es un bivector de Clifford (Lema 3, Corolario 2).
 
 > **Definición 9 (Reina Roja de reglas).** Un punto estacionario $\theta^*$ está en
 > **régimen Reina Roja de reglas** si $J(\theta^*)$ es no degenerado
@@ -915,7 +909,7 @@ las reglas son ejes genuinamente distintos.
 - **La instancia de atención de la Proposición 8** —calcular $J$ en un estacionario del
   juego softmax real—: abierta.
 
-> **⚠ Aviso crítico (alcance condicional).** El Teorema 1 es **condicional** a (H1)–(H4).
+> **Aviso crítico (alcance condicional).** El Teorema 1 es **condicional** a (H1)–(H4).
 > Para la instancia de atención *softmax* que motiva todo el marco, **ninguna de
 > (H1)–(H4) está verificada**. En particular:
 > - (H1) estabilidad global de la capa rápida: no probada para *softmax*.
@@ -986,7 +980,7 @@ El Hecho 5 exige pasos decrecientes ($a_k,b_k\to0$, $\sum a_k=\sum b_k=\infty$, 
 - **Fórmula normal de Hopf no resuelta**: En el cruce $\min\Re\lambda=0$ ($\mathrm{tr}(S_J)=0$), el signo del coeficiente cúbico determina si el Hopf es **supercrítico** (ciclo atractor, estable) o **subcrítico** (ciclo repulsor + inestabilidad). **No se ha calculado** para la Proposición 8; queda como problema abierto (§5, ítem 1c). Herramienta: reducción de variedad central + coeficiente de Lyapunov (Kuznetsov, 2004).
 - **Hecho 5 → tiempo discreto**: El Hecho 5 garantiza convergencia de $\theta_k$ a conjuntos internamente encadenado-transitivos de la EDO, **no** a equilibrios puntuales. La EDO puede tener ciclos límite (Proposición 8, $c_0-a_0=2$); el iterado discreto con pasos constantes **rastreará** esos ciclos con error de *tracking* $O(\eta+\eta_s/\eta)$. No se garantiza convergencia a un punto fijo.
 
-> **⚠ Aviso**: Todo lector que aplique el Teorema 1 a la atención *softmax* real debe asumir (H1)–(H4) como **conjeturas de trabajo**, no como hechos establecidos.
+> **Aviso**: Todo lector que aplique el Teorema 1 a la atención *softmax* real debe asumir (H1)–(H4) como **conjeturas de trabajo**, no como hechos establecidos.
 
 ---
 
@@ -1265,26 +1259,41 @@ propuestas y no demostradas— vive en los apéndices, íntegro, no resumido.
     medición (§4.5.7: la Reina Roja de reglas tampoco se siente, se mide).
 *   **§5** delimitó alcance y dejó la lista de problemas abiertos.
 
-Los apéndices que siguen, en el orden en que aparecen —de referencia/demostración a
-propuesta, la parte más opcional al final—:
+Los apéndices que siguen van de referencia a propuesta: primero lo que el cuerpo
+necesita para ser leído con precisión (símbolos, demostraciones), después lo que lo
+extiende con ejemplos y taxonomía, y al final —L y M— las dos construcciones más
+largas y más especulativas, que ningún resultado del cuerpo requiere.
 
-*   **A** — los símbolos.
-*   **B** — el detalle $\Lambda$–$\rho$.
-*   **C** — las tres lecturas de la misma computación.
-*   **D** — las demostraciones del cuerpo: el cuerpo afirma, D prueba.
-*   **E** — una lectura de la vida como secuencia, con la nota de *empowerment*.
+*   **A** — los símbolos. Primero porque todo lo que sigue los usa sin volver a definirlos.
+*   **B** — el detalle $\Lambda$–$\rho$. Sigue a A porque extiende, no reemplaza, un
+    objeto que A ya nombra.
+*   **C** — las tres lecturas de la misma computación. Usa el vocabulario de A y B
+    para comparar, no para introducir símbolos nuevos.
+*   **D** — las demostraciones del cuerpo: el cuerpo afirma, D prueba. Va justo
+    después de la referencia y antes de cualquier extensión, para que "por qué es
+    cierto" quede al lado de "qué significa", no perdido entre construcciones nuevas.
+*   **E** — una lectura de la vida como secuencia, con la nota de *empowerment*. La
+    primera extensión, y la más liviana, antes de las que exigen más maquinaria.
 *   **F** — la clasificación teoría-independiente de sistemas guiados por reglas.
+    Necesita el vocabulario de destinos cualitativos que E ya usó de pasada.
 *   **G** — el ejemplo trabajado de autómatas celulares y atención a temperatura cero, con
-    el puente exacto a temperatura cero y la escalera de memoria.
-*   **H** — puentes con la literatura externa, propuesta y no desarrollada.
+    el puente exacto a temperatura cero y la escalera de memoria. Instancia la
+    clasificación de F en un caso concreto.
+*   **H** — puentes con la literatura externa, propuesta y no desarrollada. Cita
+    resultados de F y G, así que va después de ambos.
 *   **I** — glosario de términos externos (Nash, Reina Roja, GAN, y similares) que el
-    paper usa sin volver a explicar.
-*   **J** — la tabla de notación canónica.
-*   **K** — la forma normal de Hopf en el cruce $\min\Re\lambda=0$.
+    paper usa sin volver a explicar. Sigue a H porque glosa nombres que H acaba de citar.
+*   **J** — la tabla de notación canónica. Referencia de consulta, agrupada con I al
+    final del bloque de apoyo en vez de al principio junto a A, porque resume el
+    cuerpo entero, no sólo lo ya leído hasta A.
+*   **K** — la forma normal de Hopf en el cruce $\min\Re\lambda=0$. El último detalle
+    técnico puntual, antes de las dos construcciones grandes.
 *   **L** — el bivector que une la valencia con el juego de reglas y con el límite de
-    autómata celular; el más largo del paper.
+    autómata celular; el más largo del paper y el que menos hace falta para el
+    resultado central, por eso al final.
 *   **M** — una capa propuesta, no demostrada, de acoplamiento de Clifford entre las dos
-    conductas, con el mismo estatus declarado que el Apéndice L.
+    conductas, con el mismo estatus declarado que el Apéndice L. Sigue a L porque
+    reusa su vocabulario de multivectores.
 
 ### 6.4 Cobertura de verificación mecánica (Coq)
 
@@ -1347,22 +1356,22 @@ símbolos, ver el Apéndice I.)
 | $\alpha$ | valencia (afinidad $\langle N, C_i\rangle$) | *valence* (Lewin) |
 | $T$ | temperatura del *softmax* ($T=\sqrt d$ en el *transformer*; $T\to 0$: regla dura, Apéndice G) | escala $1/\sqrt{d_k}$ (Vaswani); temperatura (física estadística) |
 | $b$ | conducta = vector de transformación | *output* / conexión residual (Vaswani) |
-| $Z,\ \mathcal{F}$ | partición del *softmax* / energía libre $\mathcal{F}=-\ln Z$ | *partition function* / *free energy* (Jaynes; Friston) · ⚠ $\mathcal{F}\neq F$ (combustible) ni $\Phi$ (potencial) |
-| $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | (Shannon, 1948) · ⚠ entropía ≠ complejidad |
+| $Z,\ \mathcal{F}$ | partición del *softmax* / energía libre $\mathcal{F}=-\ln Z$ | *partition function* / *free energy* (Jaynes; Friston) · Nota: $\mathcal{F}\neq F$ (combustible) ni $\Phi$ (potencial) |
+| $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | (Shannon, 1948) · Nota: entropía ≠ complejidad |
 | $\langle s\rangle,\ \langle/s\rangle$ | nacimiento / muerte (tokens; Apéndice E) | juego finito / infinito (Carse) |
-| $\lambda',\ \mu'$ | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA (aprendizaje profundo) · ⚠ $\lambda'$ no es un hecho espectral (§4.1): comparte la intuición de rigidez con el $\lambda$ de la Definición 5, ninguna identidad entre ambos se prueba aquí |
+| $\lambda',\ \mu'$ | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA (aprendizaje profundo) · Nota: $\lambda'$ no es un hecho espectral (§4.1): comparte la intuición de rigidez con el $\lambda$ de la Definición 5, ninguna identidad entre ambos se prueba aquí |
 | $s,\ u,\ v$ | brecha / esfuerzo meta / esfuerzo propio (§3) | persecución (Isaacs) |
-| $\gamma = u'(v)$ | acoplamiento (§3) | ⚠ no la $\beta$ de Richardson (fatiga) ni la de Wald (error II); ≈ coeficientes de reacción (Richardson), pendientes oferta/demanda (Kaldor) |
+| $\gamma = u'(v)$ | acoplamiento (§3) | Nota: no la $\beta$ de Richardson (fatiga) ni la de Wald (error II); ≈ coeficientes de reacción (Richardson), pendientes oferta/demanda (Kaldor) |
 | $\mathcal{L} = 1-\gamma$ | libertad-de-meta (Definición 4) | — |
 | $\lambda$, $\rho(J)$ | autovalor de $E\,p=\lambda p$ / radio espectral del mapa linealizado (§4) | regímenes por $\lvert\lambda\rvert$; estabilidad lineal |
-| $\Lambda$ | exponente de Lyapunov máximo (régimen no lineal, Apéndices F–G) | (Oseledets, 1968) · ⚠ no confundir con $\rho$; Apéndice B |
+| $\Lambda$ | exponente de Lyapunov máximo (régimen no lineal, Apéndices F–G) | (Oseledets, 1968) · Nota: no confundir con $\rho$; Apéndice B |
 | $\theta_X$ | regla del jugador $X$ (capa lenta, §4.5): $(W_q^X, W_k^X, W_v^X)$ | parámetros / pesos (aprendizaje); *policy* (multiagente) |
-| $\bar g$, $J = S_J + A$ | pseudo-gradiente del juego lento / Jacobiano del juego, partes simétrica ($S_J$) y antisimétrica ($A$) (§4.5) | *game gradient / game Jacobian* (Mazumdar et al., 2020); potencial + hamiltoniano (Balduzzi et al., 2018) · ⚠ este $J$ (reglas) no es el $J$ de la Prop. 4 (estados); el subíndice de $S_J$ la distingue de la $S=V\cdot N$ de la Definición 2 (§4.5.5) |
+| $\bar g$, $J = S_J + A$ | pseudo-gradiente del juego lento / Jacobiano del juego, partes simétrica ($S_J$) y antisimétrica ($A$) (§4.5) | *game gradient / game Jacobian* (Mazumdar et al., 2020); potencial + hamiltoniano (Balduzzi et al., 2018) · Nota: este $J$ (reglas) no es el $J$ de la Prop. 4 (estados); el subíndice de $S_J$ la distingue de la $S=V\cdot N$ de la Definición 2 (§4.5.5) |
 | $a_0, c_0, D=1-a_0c_0$ | pendientes fijas de la capa rápida y su discriminante (Proposición 8, §4.5.6) | — |
 | $\omega=\sqrt{2/D}$, $\kappa_0$ | frecuencia del ciclo exacto / parte real mínima del espectro de $J$ (§4.5.4, §4.5.6) | período $2\pi/\omega$ (Proposición 8(iv)) |
 | $N\wedge C_i$, $\langle\cdot\rangle_k$ | conflicto (bivector, grado 2) de la valencia multivector / proyección de grado $k$ (Apéndice L) | producto cuña de Clifford; $\alpha_i=\langle NC_i\rangle_0$ es la valencia de siempre |
-| $\iota$, $B_A$ | isomorfismo bivectores↔antisimétricas / bivector de $A$ (Apéndice L, Lema 3, Corolario 2) | ⚠ $\iota$ no es una inclusión genérica ni $\rho(J)$; $B$ genérico no es la $B=f(P,E)$ de Lewin (Introducción) |
-| $\kappa(P,E)=b^Pb^E$ | acoplamiento de Clifford entre las dos conductas (Apéndice M; propuesta, no demostrada) | ⚠ $\langle\kappa\rangle_2$ vive en $\Lambda^2(\mathbb{R}^d)$ (estados), no en $\Lambda^2(\Theta)$ (reglas) — no es $B_A$; $\langle\kappa\rangle_0$ no es $\gamma$ |
+| $\iota$, $B_A$ | isomorfismo bivectores↔antisimétricas / bivector de $A$ (Apéndice L, Lema 3, Corolario 2) | Nota: $\iota$ no es una inclusión genérica ni $\rho(J)$; $B$ genérico no es la $B=f(P,E)$ de Lewin (Introducción) |
+| $\kappa(P,E)=b^Pb^E$ | acoplamiento de Clifford entre las dos conductas (Apéndice M; propuesta, no demostrada) | Nota: $\langle\kappa\rangle_2$ vive en $\Lambda^2(\mathbb{R}^d)$ (estados), no en $\Lambda^2(\Theta)$ (reglas) — no es $B_A$; $\langle\kappa\rangle_0$ no es $\gamma$ |
 
 ## Apéndice B. $\Lambda$, $\rho$ y los límites de la linealización
 
@@ -2493,28 +2502,28 @@ lento de reglas — Apéndice H.3.
 | `N` | necesidad (lo que `P` busca) | se realiza como query `Q = W_q p` · `N ≡ Q` en Vaswani 2017 |
 | `C` | condiciones (gatean la relevancia) | se realizan como keys `K = W_k e_i`; la "división por `C`" es la partición `Z = Z(C)` (la **misma** `C` contraída a escalar), no un normalizador aparte |
 | `V` | valores (lo que vale cada región) | se realiza como `W_v e_i` · `V` (valores) $\neq$ $v$ (esfuerzo) |
-| `S` | subjetividad $= V\cdot N$ | $libertad_0 = S/C$ · ⚠ $S$ (subjetividad) $\neq$ $s$ (brecha) $\neq$ $S_J$, la parte simétrica de $J=S_J+A$ (etapa 4, fila `θ_X` abajo) · $S^P,S^E$ son la misma $S=V\cdot N$ superindexada por jugador, no un quinto sentido |
+| `S` | subjetividad $= V\cdot N$ | $libertad_0 = S/C$ · Nota: $S$ (subjetividad) $\neq$ $s$ (brecha) $\neq$ $S_J$, la parte simétrica de $J=S_J+A$ (etapa 4, fila `θ_X` abajo) · $S^P,S^E$ son la misma $S=V\cdot N$ superindexada por jugador, no un quinto sentido |
 | $\Gamma$ | covarianza cruzada `Cov_t(S^P,S^E) ∈ ℝ^{d×d}` — candidato a "cultura" (propuesta, no demostrada) | distinta de `κ=b^Pb^E` (Def. 11, instante único, Clifford): sin escalar de `Γ` igualado a `κ`, `Γ` no es antisimétrica en general; vínculo con `μ'` es propuesta, no identidad |
 | `α` | valencia (afinidad `QKᵀ`) | ≡ *valence* de Lewin · en estadística `α` = error tipo I |
 | `w` / `Z` | pesos de atención / su normalizador `Σⱼ exp(αⱼ/T)` | `Z` es la "división por condiciones"; **función de partición** (`softmax`=Gibbs) |
-| `T` (temperatura) | escala del softmax: `T=√d` en el *transformer*; `T→0` = regla dura (AC, §8) | ⚠ ≠ `T` (tiempo de viaje, trasfondo estático §9) |
-| `𝓕` | energía libre `= −ln Z` | física estadística / Friston 2010 · ⚠ ≠ `F` (combustible) ni `Φ` (potencial) |
+| `T` (temperatura) | escala del softmax: `T=√d` en el *transformer*; `T→0` = regla dura (AC, §8) | Nota: ≠ `T` (tiempo de viaje, trasfondo estático §9) |
+| `𝓕` | energía libre `= −ln Z` | física estadística / Friston 2010 · Nota: ≠ `F` (combustible) ni `Φ` (potencial) |
 | `b` | conducta = **vector de transformación** (output tipo LLM) | `b = 0` = punto fijo · $\neq$ `k` (aerodinámico) |
-| `H` | entropía de Shannon de la conducta `= −Σᵢ wᵢ ln wᵢ` | Shannon 1948 · ⚠ entropía $\neq$ complejidad |
-| `⟨s⟩` / `⟨/s⟩` | nacimiento / muerte (tokens de la secuencia de vida, Apéndice E) | juego finito / infinito (Carse) · ⚠ `⟨s⟩` (token) $\neq$ `s` (brecha) $\neq$ `S` (subjetividad) |
-| `λ'` / `μ'` | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA · ⚠ `λ'` no es un hecho espectral (§4.1): comparte la intuición de rigidez con el `λ` de la Definición 5, ninguna identidad entre ambos se prueba aquí · `μ'` (norma) $\neq$ `μ` |
-| `s` / `u` / `v` | brecha / esfuerzo meta / esfuerzo propio (§3) | persecución (Isaacs) · ⚠ `v` (esfuerzo) $\neq$ `V` (valores); `s` (brecha) $\neq$ `S` (subjetividad) $\neq$ `⟨s⟩` (token) |
-| `γ = u'(v)` | acoplamiento del juego de metas (§3) — objeto central del paper | ⚠ no la `β` de Richardson (fatiga) ni la de Wald (error II); ≈ coeficientes de reacción (Richardson), pendientes oferta/demanda (Kaldor) · `γ` (acoplamiento) $\neq$ `Γ` (covarianza cruzada) |
-| `𝓛 = 1−γ` | libertad-de-meta (Definición 4) | ⚠ `𝓛` (libertad) $\neq$ `𝓕` (energía libre) ni `L` (etiqueta de este apéndice) |
-| `λ`, `ρ(J)` | autovalor de `E p = λ p` / radio espectral del mapa linealizado (§4) | regímenes por `|λ|`; estabilidad lineal · ⚠ `λ` (espectral) $\neq$ `λ'` (identidad de diseño) $\neq$ `Λ` (Lyapunov) |
-| `Λ` | exponente de Lyapunov máximo (régimen no lineal, Apéndices F–G) | Oseledets 1968 · ⚠ no confundir con `ρ`; ver Apéndice B |
-| `θ_X` | regla del jugador `X` (capa lenta, §4.5): `(W_q^X, W_k^X, W_v^X)` | parámetros / *policy* (multiagente) · ⚠ `θ` (regla) $\neq$ `Θ` (espacio de reglas) |
-| `J = S_J + A` | Jacobiano del juego lento, partes simétrica (`S_J`) y antisimétrica (`A`) (§4.5) | *game Jacobian* (Mazumdar 2020); potencial + hamiltoniano (Balduzzi 2018) · ⚠ este `J` (reglas) $\neq$ el `J` de la Prop. 4 (estados); `S_J` $\neq$ `S = V·N` |
+| `H` | entropía de Shannon de la conducta `= −Σᵢ wᵢ ln wᵢ` | Shannon 1948 · Nota: entropía $\neq$ complejidad |
+| `⟨s⟩` / `⟨/s⟩` | nacimiento / muerte (tokens de la secuencia de vida, Apéndice E) | juego finito / infinito (Carse) · Nota: `⟨s⟩` (token) $\neq$ `s` (brecha) $\neq$ `S` (subjetividad) |
+| `λ'` / `μ'` | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA · Nota: `λ'` no es un hecho espectral (§4.1): comparte la intuición de rigidez con el `λ` de la Definición 5, ninguna identidad entre ambos se prueba aquí · `μ'` (norma) $\neq$ `μ` |
+| `s` / `u` / `v` | brecha / esfuerzo meta / esfuerzo propio (§3) | persecución (Isaacs) · Nota: `v` (esfuerzo) $\neq$ `V` (valores); `s` (brecha) $\neq$ `S` (subjetividad) $\neq$ `⟨s⟩` (token) |
+| `γ = u'(v)` | acoplamiento del juego de metas (§3) — objeto central del paper | Nota: no la `β` de Richardson (fatiga) ni la de Wald (error II); ≈ coeficientes de reacción (Richardson), pendientes oferta/demanda (Kaldor) · `γ` (acoplamiento) $\neq$ `Γ` (covarianza cruzada) |
+| `𝓛 = 1−γ` | libertad-de-meta (Definición 4) | Nota: `𝓛` (libertad) $\neq$ `𝓕` (energía libre) ni `L` (etiqueta de este apéndice) |
+| `λ`, `ρ(J)` | autovalor de `E p = λ p` / radio espectral del mapa linealizado (§4) | regímenes por `|λ|`; estabilidad lineal · Nota: `λ` (espectral) $\neq$ `λ'` (identidad de diseño) $\neq$ `Λ` (Lyapunov) |
+| `Λ` | exponente de Lyapunov máximo (régimen no lineal, Apéndices F–G) | Oseledets 1968 · Nota: no confundir con `ρ`; ver Apéndice B |
+| `θ_X` | regla del jugador `X` (capa lenta, §4.5): `(W_q^X, W_k^X, W_v^X)` | parámetros / *policy* (multiagente) · Nota: `θ` (regla) $\neq$ `Θ` (espacio de reglas) |
+| `J = S_J + A` | Jacobiano del juego lento, partes simétrica (`S_J`) y antisimétrica (`A`) (§4.5) | *game Jacobian* (Mazumdar 2020); potencial + hamiltoniano (Balduzzi 2018) · Nota: este `J` (reglas) $\neq$ el `J` de la Prop. 4 (estados); `S_J` $\neq$ `S = V·N` |
 | `a_0, c_0, D=1−a_0c_0` | pendientes fijas de la capa rápida y su discriminante (Proposición 8, §4.5.6) | — |
-| `ω=√(2/D)`, `κ_0` | frecuencia del ciclo exacto / parte real mínima del espectro de `J` (§4.5.4, §4.5.6) | período `2π/ω` · ⚠ `κ_0` (parte real mínima) $\neq$ `κ(P,E)` (acoplamiento de Clifford, abajo) |
+| `ω=√(2/D)`, `κ_0` | frecuencia del ciclo exacto / parte real mínima del espectro de `J` (§4.5.4, §4.5.6) | período `2π/ω` · Nota: `κ_0` (parte real mínima) $\neq$ `κ(P,E)` (acoplamiento de Clifford, abajo) |
 | `N∧C_i`, `⟨·⟩_k` | conflicto (bivector, grado 2) de la valencia multivector / proyección de grado `k` (Apéndice L) | producto cuña de Clifford; `α_i = ⟨N C_i⟩_0` es la valencia de siempre |
-| `ι`, `B_A` | isomorfismo bivectores↔antisimétricas / bivector de `A` (Apéndice L) | ⚠ `ι` no es una inclusión genérica ni `ρ(J)`; `B` genérico $\neq$ `B = f(P,E)` de Lewin |
-| `κ(P,E) = b^P b^E` | acoplamiento de Clifford entre las dos conductas (Apéndice M; propuesta) | ⚠ `⟨κ⟩_2` vive en `Λ²(ℝ^d)` (estados), no en `Λ²(Θ)` (reglas) — no es `B_A`; `⟨κ⟩_0` no es `γ` |
+| `ι`, `B_A` | isomorfismo bivectores↔antisimétricas / bivector de `A` (Apéndice L) | Nota: `ι` no es una inclusión genérica ni `ρ(J)`; `B` genérico $\neq$ `B = f(P,E)` de Lewin |
+| `κ(P,E) = b^P b^E` | acoplamiento de Clifford entre las dos conductas (Apéndice M; propuesta) | Nota: `⟨κ⟩_2` vive en `Λ²(ℝ^d)` (estados), no en `Λ²(Θ)` (reglas) — no es `B_A`; `⟨κ⟩_0` no es `γ` |
 
 ## Apéndice K. Forma normal de Hopf en el cruce $\min\Re\lambda=0$
 

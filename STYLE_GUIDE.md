@@ -96,5 +96,27 @@ hubiera escrito de una sola vez, por alguien que ya sabía adónde iba.
 *   **Sin metadatos de sesión.** Nunca dejar fechas de revisión, nombres de modelo/agente ("revisión fable", "referee 2026-07-07", "Claude Code"), ni checkpoints de auditoría dentro del texto final — esos viven en el control de versiones (`git log`), no en el documento. Detector: `grep -niE '2026-[0-9]{2}-[0-9]{2}|revisión (fable|opus)|referee|checkpoint|claude|sonnet|opus\b'`.
 *   **Prueba de coherencia (aplicar en cada auditoría, además de la de §VII):** leer el documento como si fuera la primera y única versión que existió alguna vez. Cualquier frase que sólo tiene sentido sabiendo que hubo una versión anterior —una cita a un archivo de notas, un número de sección que ya no está, una comparación "antes/ahora" del propio texto— se reescribe o se borra. Ninguna nota de proceso sobrevive a la sesión en la que se volvió irrelevante.
 
+## IX. Una Advertencia, No Un Peldaño (Contra el Sprawl de Cautelas)
+
+<!-- Nota para el usuario: esta sección se agrega después de una auditoría de
+     manuscript/paper.md que encontró ~135 marcadores de cautela/desambiguación en
+     ~3200 líneas (~1 cada 24 líneas), incluyendo un enunciado de teorema
+     interrumpido a mitad de camino por una desambiguación de símbolos que Apéndice A
+     ya resuelve. No es una regla preventiva especulativa: es la destilación de ese
+     bug, encontrado y corregido una vez, para que no vuelva a acumularse. -->
+
+Un documento editado incrementalmente, sesión por sesión, acumula cautelas del mismo
+modo que acumula contenido: cada sesión que encuentra una posible confusión de
+símbolos o una duda legítima le agrega una nota en el sitio donde la encontró, sin
+revisar si esa nota ya existe en otro lado. El resultado, sesión tras sesión, es un
+documento que suena más inseguro de sí mismo de lo que su matemática lo es —el lector
+tropieza con la misma advertencia varias veces en vez de leerla una sola vez donde
+corresponde.
+
+*   **Un símbolo, una nota, un lugar.** Cuando dos objetos del paper comparten letra o forma (`S` vs `S_J` vs `S/C`; `F` combustible vs Apéndice F; `H` entropía vs Apéndice H; `λ'` vs `λ`), la desambiguación se escribe **una sola vez**, en la tabla de símbolos (Apéndice A en `manuscript/paper.md`), no en cada sitio de uso. El cuerpo y los demás apéndices usan el símbolo sin comentario, salvo que el *lugar mismo* introduzca la colisión por primera vez —ahí sí, una nota breve con puntero a Apéndice A, no una repetición del argumento completo. Detector: `grep -c "≠\|Nota:\|no es un\|no es una\|no confundir" <archivo>` — más de ~2 cada 100 líneas es sospechoso; localizar duplicados con `grep -n` y verificar si Apéndice A ya cubre el mismo par de símbolos.
+*   **La demostración no es el lugar del descargo.** Un enunciado (Definición, Proposición, Teorema) se interrumpe sólo con lo que hace falta para que sea verdadero y completo — nunca con una nota de por qué un símbolo no es otro símbolo. Si la colisión es real y nueva, va en una frase aparte, después del enunciado, no dentro de él. Detector: leer cada bloque `> **Proposición/Teorema/Definición...**` de punta a punta; si un paréntesis o nota interrumpe el enunciado matemático antes de que termine, es candidato a mover.
+*   **Una posición se justifica una vez, no se repite por sección.** Cuando el documento tiene un orden declarado (p. ej. el orden de los apéndices), la justificación va en el lugar que ya existe para eso (el mapa de lectura) con una cláusula breve por elemento — no se repite la razón en cada apéndice individual ("esto va acá porque..."). Detector: `grep -n "no hace falta para\|opcional\|profundidad opcional"` fuera del mapa de lectura declarado — si la misma justificación de orden aparece en más de un lugar, consolidar.
+*   **El lector no necesita saber que hubo una duda.** Frases del tipo "no es un mecanismo nuevo", "salvo isomorfismo", "nada de esto es una capa nueva" están bien **una vez**, al principio de la sección que lo declara — repetirlas en cada subsección subsiguiente de la misma sección es ruido, no rigor. Detector: dentro de un mismo `## Apéndice X` o `## N.`, contar repeticiones casi-literales de la misma frase declarativa; más de una es sospechoso.
+
 ---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*
