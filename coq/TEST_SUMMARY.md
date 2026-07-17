@@ -11,7 +11,7 @@
 | `Bisimulation.v` | OK | 0 | Lema 1 (pigeonhole) |
 | `RouthHurwitzLQ.v` | OK | 0 | 2×2 Routh-Hurwitz criterion (shared by `Stage4.v`, `LinearAttention.v`) |
 | `Stage4.v` | OK | 0 | Teorema 1 (solo 2×2 RH), Prop. 7(2×2), Prop. 8(i–vi) |
-| `BivectorLagrange.v` | OK | 0 | Proposición 10, 11; Lema 3 (solo `m=2`) |
+| `BivectorLagrange.v` | OK | 0 | Proposición 9, 10, 11; Lema 3 (solo `m=2`) |
 | `Classification.v` | OK | — | Taxonomy types (data) |
 | `PeriodicTable.v` | OK | — | Block A/B tables (data) |
 | `ThreeReadingTable.v` | OK | — | Vocabulary table (data) |
@@ -40,7 +40,7 @@ Key: OK proved, PARTIAL partially proved, FAIL not formalized.
 | Proposición 6 (primer orden) | FAIL | — | |
 | Proposición 7 (J = S_J + A) | PARTIAL | `Stage4.v` | Solo 2×2; cotas Rayleigh ausentes |
 | Proposición 8 (LQ cerrada) | OK | `Stage4.v` | (i–vi) OK |
-| Proposición 9 (conflicto AC) | FAIL | — | |
+| Proposición 9 (conflicto AC) | OK | `BivectorLagrange.v` | Vía identidad de Lagrange, dimensión general |
 | Proposición 10 (simetría κ) | OK | `BivectorLagrange.v` | |
 | Proposición 11 (Lagrange) | OK | `BivectorLagrange.v` | |
 | Proposiciones 12–17 (bivector, Gram) | FAIL | — | |

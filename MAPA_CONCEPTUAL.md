@@ -69,7 +69,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | val-mv | valencia multivector | ⊢ | `α_mv = ⟨N,C⟩ + N∧C`: grado 0 de siempre, grado 2 el conflicto que el escalar descarta. | Definición 10 |
 | `B_A` | bivector de `A` | ⊢ | `A` es, salvo isomorfismo `Λ²(ℝᵐ)≅𝔰𝔬(m)`, un bivector de Clifford — no sólo una analogía. | Lema 3, Corolario 2 |
 | `κ` | `κ(P,E) = b^P b^E` | ~ | Acoplamiento de Clifford entre las dos conductas — capa propuesta, no reemplazo de nada probado. | Definición 11 |
-| Prop.9 | Proposición 9 | ⊢ | El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual. | Apéndice D.3 |
+| Prop.9 | Proposición 9 | ⊢ | El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual. | Apéndice D.3, `coq/theories/BivectorLagrange.v` |
 | Prop.11 | Proposición 11 (Lagrange) | ⊢ | `⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖b^P‖²‖b^E‖²`: alineamiento y desacuerdo son coseno/seno del mismo ángulo. | Apéndice E |
 | Prop.14 | Proposición 14 | ⊢ | La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial y umbral `T*` exactos. | Apéndice D.3 |
 | Obs.5 | Observación 5 | — | `b^P∧b^E` y `B_A` **no** coinciden en el caso LQ bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con `a₀=1`. | Apéndice E.3 |
@@ -225,6 +225,7 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 | `Lagr → Gödel` | ~ | existencia de regla ≠ alcanzabilidad; ¿dónde cae el marco como sistema formal? |
 | `Coq → Teo1` | ⊢ | `Stage4.v` verifica la Proposición 8 con 0 admits |
 | `Coq → Obs.2` | ⊢ | `Pursuit.v` verifica la no-identificabilidad con el MVT real de `Coq.Reals` |
+| `Coq → Prop.9` | ⊢ | `BivectorLagrange.v` verifica los dos casos (acierto/error) vía la identidad de Lagrange, en dimensión general |
 | `NFL → γ` | ⊢ | sin subjetividad universalmente mejor a priori; en coevolución el ganador lo fija `γ/\|λ\|` |
 | `Witt → b` | ≈ | los pesos `w` cuantifican el uso-en-contexto — puente conceptual |
 

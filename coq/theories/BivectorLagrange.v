@@ -42,6 +42,16 @@
  *   - Proposicion 12, 16 and the general-m parts of Corolario 2 stay with
  *     the general-dimension linear algebra listed as out of scope in
  *     Stage4.v's header.
+ *   - Proposicion 9 (el conflicto en el puente AC<->atencion: nulo en el
+ *     acierto, unitario en todo error), in GENERAL dimension d: with
+ *     one-hot keys C_i = delta_i (Kronecker delta, as a function nat ->
+ *     R matching Part 1's vector representation) and query N = delta_i*,
+ *     (i) the wedge norm-squared vanishes on the hit (prop9_i, a direct
+ *     instance of wsq_self_zero) and (ii) equals exactly 1 on any miss
+ *     i <> i* (prop9_ii), independent of which pair (i*, i) is compared
+ *     -- proved directly from lagrange_identity plus <delta_i*, delta_i>
+ *     = 0, <delta_i*, delta_i*> = <delta_i, delta_i> = 1, no new
+ *     machinery beyond Part 1.
  *)
 
 Require Import Reals Lra Lia Arith.
@@ -273,6 +283,60 @@ Corollary wsq_left_zero (a b : nat -> R) (n : nat) :
 Proof.
   intros H. rewrite wsq_sym. apply (dep_wsq_zero b a n 0).
   intros k Hk. rewrite (H k Hk). ring.
+Qed.
+
+(* ============================================================ *)
+(* Part 1b. Proposicion 9: one-hot keys, general dimension.       *)
+(* Kronecker delta as a vector nat -> R, matching ip/wsq's        *)
+(* representation (indices 0..n).                                 *)
+(* ============================================================ *)
+
+Definition delta (i k : nat) : R := if Nat.eq_dec k i then 1 else 0.
+
+Lemma delta_diag (i : nat) : delta i i = 1.
+Proof. unfold delta. destruct (Nat.eq_dec i i); [reflexivity | contradiction]. Qed.
+
+Lemma delta_offdiag (i k : nat) : k <> i -> delta i k = 0.
+Proof. unfold delta. intros H. destruct (Nat.eq_dec k i); [contradiction | reflexivity]. Qed.
+
+(* <delta_i, delta_i> = 1 as soon as the dimension n reaches i *)
+Lemma ip_delta_self (i n : nat) : (i <= n)%nat -> ip (delta i) (delta i) n = 1.
+Proof.
+  unfold ip. induction n as [| n IH]; intros Hi.
+  - assert (Hi0 : i = 0%nat) by lia. subst. simpl. rewrite delta_diag. ring.
+  - simpl. destruct (Nat.eq_dec i (S n)) as [-> | Hne].
+    + assert (Hz : sum_f_R0 (fun k => delta (S n) k * delta (S n) k) n = 0).
+      { apply sum_all_zero. intros k Hk. rewrite (delta_offdiag (S n) k); [ring | lia]. }
+      rewrite Hz, delta_diag. ring.
+    + assert (Hile : (i <= n)%nat) by lia.
+      rewrite (IH Hile). rewrite (delta_offdiag i (S n)); [ring | lia].
+Qed.
+
+(* distinct one-hot vectors are orthogonal, at every dimension n *)
+Lemma ip_delta_diff (i j n : nat) : i <> j -> ip (delta i) (delta j) n = 0.
+Proof.
+  intros Hij. unfold ip. apply sum_all_zero. intros k _.
+  destruct (Nat.eq_dec k i) as [-> | Hki].
+  - rewrite delta_diag, (delta_offdiag j i); [ring | intros ->; apply Hij; reflexivity].
+  - rewrite (delta_offdiag i k); [ring | exact Hki].
+Qed.
+
+(* --- Proposicion 9(i): the bivector vanishes exactly on the hit --- *)
+Theorem prop9_i (istar n : nat) : wsq (delta istar) (delta istar) n = 0.
+Proof. apply wsq_self_zero. Qed.
+
+(* --- Proposicion 9(ii): on any miss, the bivector norm-squared is
+   exactly 1 -- independent of n, of istar, and of which miss i is
+   compared, as soon as both indices are within the dimension 0..n --- *)
+Theorem prop9_ii (istar i n : nat) (Hdiff : i <> istar)
+    (Histar : (istar <= n)%nat) (Hi : (i <= n)%nat) :
+  wsq (delta istar) (delta i) n = 1.
+Proof.
+  assert (Hlag := lagrange_identity (delta istar) (delta i) n).
+  rewrite (ip_delta_diff istar i n (not_eq_sym Hdiff)) in Hlag.
+  rewrite (ip_delta_self istar n Histar) in Hlag.
+  rewrite (ip_delta_self i n Hi) in Hlag.
+  lra.
 Qed.
 
 (* ============================================================ *)
