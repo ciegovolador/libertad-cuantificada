@@ -25,6 +25,7 @@ sys.path[0], so the bare import resolves without any path configuration.
 import nav_map
 
 FONT_LINKS = (
+    '<link rel="icon" type="image/svg+xml" href="favicon.svg">\n'
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     '<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;'
@@ -40,8 +41,8 @@ CSS_THEME = r"""  :root {
     --verdict-converge:#6ec66e; --verdict-converge-soft:#e8f5e8;
     --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
     --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
-    --font-display: '"'"'Fraunces'"'"', Georgia, serif;
-    --font-body: '"'"'DM Sans'"'"', system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -102,7 +103,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
             )
         return (
             '<nav id="site-nav">'
-            '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+            '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
             '<span class="arrow disabled">←</span>'
             f'<span class="dots" data-progress="0/{len(stops)}">{"".join(dots)}</span>'
             '<span class="arrow disabled">→</span>'
@@ -114,7 +115,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
     if current_slug not in [e["slug"] for e in stops]:
         return (
             '<nav id="site-nav">'
-            '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+            '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
             '<span class="arrow disabled">←</span>'
             f'<span class="dots" data-progress="0/{len(stops)}"></span>'
             '<span class="arrow disabled">→</span>'
@@ -150,7 +151,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
         prefetch_html += f'<link rel="prefetch" href="{next_e}.html">'
     return (
         '<nav id="site-nav">'
-        '<a class="home" href="portada.html" title="Portada">⌂ Libertad</a>'
+        '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
         f"{prev_html}"
         f'<span class="dots" data-progress="{idx + 1}/{len(stops)}">{"".join(dots)}</span>'
         f"{next_html}"

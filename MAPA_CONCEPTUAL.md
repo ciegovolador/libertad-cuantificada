@@ -42,7 +42,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | `𝓛` | `𝓛 = 1−γ` | ⊢ | Libertad-de-meta: margen neto por unidad de esfuerzo. | Definición 4 |
 | `λ'` | identidad | ⊢ | Libertad-de-continuación: rigidez de la autodestilación bajo `E p = λ p`. | Definición 5 |
 | `Λ` | Lyapunov | ⊢ | Exponente de Lyapunov del flujo no lineal; generaliza `\|λ\|` más allá del punto fijo. | Apéndice B |
-| filo | `γ=1 · \|λ\|=1 · Λ=0` | ⊢ | La misma frontera crítica, descrita a tres escalas: ni contrae ni expande. | Apéndice B |
+| filo | `γ=1 · \|λ\|=1 · Λ=0` | ⊢ | Mismo umbral abstracto a tres escalas (ni contrae ni expande); identidad **exacta** entre $\gamma$ y $\|\lambda\|$ sólo en el caso lineal bilateral, $\|\lambda_\pm\|=\sqrt{\|\gamma\|}$ (Proposición 3(iv)/Corolario 1) — es la frontera de ganancia-de-lazo unitaria (Nyquist 1932; Black 1934; generalización multivariable MacFarlane–Postlethwaite 1977). **Refutado explícitamente fuera de $\|a\|=1$**: contraejemplo $a=2,\gamma=\tfrac12$ da $\gamma<1$ pero $\rho(M)=1$ — los umbrales se separan por un factor de $a$. No generaliza a Prop. 4 ($s$ no es coordenada de su Jacobiano). Ver `sources/coherence-fixes-staged.md` Prioridad 0. | Proposición 3(iv), Corolario 1; Nyquist 1932; MacFarlane–Postlethwaite 1977 |
 | no-int | no-introspección | ⊢ | A `v` constante se mide `u(v)` pero no `γ`: el régimen no se lee del estado, hay que perturbar. | `NUCLEO.md` §6 |
 
 ### Etapa 4 (`J = S_J + A`)
@@ -108,6 +108,10 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | net-sci | preferential attachment / Schelling | ∅ | Citado en §1 — sin desarrollar. | §1 |
 | rever | operador de reversión | ∅ | `k̃` — el producto correcto para multivectores generales; identidad para vectores puros (todo lo que usa hoy el paper). | `sources/clifford.md` |
 | simpli | complejo simplicial | ∅ | Grado-k ↔ (k+1)-clique — conecta con "la red de `S`" de `NUCLEO.md` §10, sin desarrollar. | `sources/clifford.md` |
+| dr-bridge | puente atención-lineal ↔ delta rule | ~ | La capa rápida de §4.5.7 no es atómica: TTT expone una escala de token con la misma *forma* de contracción (`<1` en radio espectral) que `ρ(A)<1`, un piso más abajo. Staged, no aplicado. | `sources/delta-rule-sequence-layers.md §7.2` |
+| dr-A0 | desenrollado TTT condicional a `A=0` | ~ | El juego lento = otra capa de atención sólo si `A≡0` en un entorno del estacionario (juego potencial); se rompe en la Reina Roja de reglas. Falta mostrar que el potencial local es además cuadrático. | `sources/delta-rule-sequence-layers.md §7.4` |
+| dr-osdn | OSDN `D_t` = diagonal de fluctuación-disipación | ⊢ | `D_t≈diag(w)⊙(1−w)`, confirmado línea por línea contra `∂w/∂α` de Apéndice C — sin los términos cruzados `−w_iw_j`. | `sources/delta-rule-sequence-layers.md §3` |
+| dr-lev | pérdida delta rule = costo de edición H.9 | ⊢ | Bajo `φ=W_v`, el paso de SGD del delta rule y el costo ponderado por embedding del Addendum a H.9 son la misma fórmula, no una analogía. Coq-verificado. | `coq/theories/DeltaRuleSequence.v`, `LevenshteinHammingBound.v` |
 
 ### Meta / formal
 
@@ -220,6 +224,11 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 | `perco → filo` | ∅ | candidata para formalizar dependencia de caminos sobre la frontera crítica |
 | `interp → J` | ∅ | ⚠ homónimo fuerte: el "espacio-J" de Gurnee et al. no es `J=S_J+A` |
 | `net-sci → E` | ∅ | preferential attachment / puntos de Schelling — citado, sin desarrollar |
+| `dr-bridge → Prop.5` | ~ | mismo puente `T→0` atención↔régimen duro, un piso más abajo (nivel de token vs. capa) |
+| `dr-A0 → J` | ~ | condiciona el desenrollado TTT a la parte simétrica de `J`; se rompe donde `A≠0` |
+| `dr-A0 → Prop.13` | ~ | donde el desenrollado se rompe (`A≠0`), el criterio giroscópico es precisamente lo que puede rescatar la estabilidad |
+| `dr-osdn → resp` | ⊢ | el precondicionador de OSDN estima la misma covarianza de fluctuación-disipación que `resp`, restringida a la diagonal |
+| `dr-lev → Leven` | ⊢ | misma familia de costo de edición; ahora con fórmula exacta coincidente vía `φ=W_v`, no sólo alineación heurística |
 
 ### Meta / formal
 

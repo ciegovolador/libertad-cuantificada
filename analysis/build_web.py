@@ -345,125 +345,126 @@ TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<script>(function(){{var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);}})();</script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
 {katex_css}
 </style>
 <style>
-  :root {{
+  :root {
     --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9; --shadow:rgba(0,0,0,.06);
-  }}
-  :root[data-theme="dark"] {{
+  }
+  :root[data-theme="dark"] {
     --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
     --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a; --shadow:rgba(0,0,0,.4);
-  }}
-  @media (prefers-color-scheme: dark) {{
-    :root:not([data-theme="light"]) {{
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
       --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
       --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a; --shadow:rgba(0,0,0,.4);
-    }}
-  }}
-  * {{ box-sizing: border-box; }}
+    }
+  }
+  * { box-sizing: border-box; }
   /* Sin scroll-behavior:smooth global: pelea con el reposicionamiento
      programático del salto inicial a #hash (ver rescroll() más abajo). Los
      saltos por click sí son suaves — se hacen a mano en JS. */
-  body {{
+  body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.65;
-  }}
-  .shell {{ display: grid; grid-template-columns: 280px minmax(0,780px) 1fr; gap: 2rem;
-            max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }}
-  nav.sidebar {{
+  }
+  .shell { display: grid; grid-template-columns: 280px minmax(0,780px) 1fr; gap: 2rem;
+            max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+  nav.sidebar {
     position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
     padding: 1.5rem 0.5rem 1.5rem 0; font-family: -apple-system, sans-serif; font-size: 13.5px;
-  }}
-  nav.sidebar ul {{ list-style: none; margin: 0; padding: 0; }}
-  nav.sidebar li {{ margin: 0; }}
-  nav.sidebar li.toc-l1 {{ margin-top: .6rem; }}
-  nav.sidebar li.toc-l1 > a {{ font-weight: 700; }}
-  nav.sidebar li.toc-l2 {{ padding-left: 1rem; }}
-  nav.sidebar a {{
+  }
+  nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+  nav.sidebar li { margin: 0; }
+  nav.sidebar li.toc-l1 { margin-top: .6rem; }
+  nav.sidebar li.toc-l1 > a { font-weight: 700; }
+  nav.sidebar li.toc-l2 { padding-left: 1rem; }
+  nav.sidebar a {
     display: block; padding: .2rem .5rem; border-radius: 5px; color: var(--muted);
     text-decoration: none; line-height: 1.3;
-  }}
-  nav.sidebar a:hover {{ background: var(--accent-soft); color: var(--ink); }}
-  nav.sidebar a.active {{ background: var(--accent-soft); color: var(--accent); font-weight: 600; }}
-  main {{ padding: 2rem 0 6rem; min-width: 0; }}
-  .toolbar {{
+  }
+  nav.sidebar a:hover { background: var(--accent-soft); color: var(--ink); }
+  nav.sidebar a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  main { padding: 2rem 0 6rem; min-width: 0; }
+  .toolbar {
     position: sticky; top: 0; z-index: 10; background: var(--bg); padding: .8rem 0;
     display: flex; gap: .6rem; align-items: center; flex-wrap: wrap;
     border-bottom: 1px solid var(--rule); margin-bottom: 1.5rem; font-family: -apple-system, sans-serif;
-  }}
-  .toolbar input[type=search] {{
+  }
+  .toolbar input[type=search] {
     flex: 1; min-width: 10rem; padding: .5rem .8rem; border-radius: 8px; border: 1px solid var(--rule);
     background: var(--panel); color: var(--ink); font-size: 14px;
-  }}
-  .toolbar button, .toolbar a.tb-link {{
+  }
+  .toolbar button, .toolbar a.tb-link {
     padding: .5rem .7rem; border-radius: 8px; border: 1px solid var(--rule);
     background: var(--panel); color: var(--ink); cursor: pointer; font-size: 13px;
     text-decoration: none; white-space: nowrap;
-  }}
-  .toolbar button:hover, .toolbar a.tb-link:hover {{ background: var(--accent-soft); }}
-  .search-count {{ font-size: 12px; color: var(--muted); min-width: 3.5em; text-align: center; }}
-  mark.hit {{ background: #ffe08a; color: #111; }}
-  mark.hit.current {{ background: var(--accent); color: #fff; }}
-  header.title {{ text-align: center; margin: 0 0 2.5em; }}
-  header.title h1 {{ font-size: 1.9rem; line-height: 1.3; margin: 0 0 .6em; font-weight: 700; }}
-  header.title .byline {{ color: var(--muted); font-size: .95rem; font-family: -apple-system, sans-serif; }}
-  header.title .rule {{ width: 3.5em; border-top: 2px solid var(--accent); margin: 1em auto; }}
-  h1, h2, h3 {{ scroll-margin-top: 5.5rem; }}
-  h2 {{ font-size: 1.5rem; margin: 2.4em 0 .8em; padding-top: .6em; border-top: 1px solid var(--rule); font-weight: 700; }}
-  h2:first-of-type {{ border-top: none; padding-top: 0; }}
-  h3 {{ font-size: 1.15rem; margin: 1.8em 0 .6em; font-weight: 700; color: var(--accent); }}
-  p {{ margin: 0 0 1em; }}
-  a {{ color: var(--accent); }}
-  a.xref {{ text-decoration: underline dotted; text-underline-offset: 3px; }}
-  a.proof-jump {{ font-style: italic; }}
-  a.proof-jump::after {{ content: " ↴"; }}
-  code {{ font-family: "SF Mono", Menlo, monospace; font-size: .88em; background: var(--code-bg);
-          padding: .1em .35em; border-radius: 4px; }}
-  blockquote.thm {{
+  }
+  .toolbar button:hover, .toolbar a.tb-link:hover { background: var(--accent-soft); }
+  .search-count { font-size: 12px; color: var(--muted); min-width: 3.5em; text-align: center; }
+  mark.hit { background: #ffe08a; color: #111; }
+  mark.hit.current { background: var(--accent); color: #fff; }
+  header.title { text-align: center; margin: 0 0 2.5em; }
+  header.title h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 .6em; font-weight: 700; }
+  header.title .byline { color: var(--muted); font-size: .95rem; font-family: -apple-system, sans-serif; }
+  header.title .rule { width: 3.5em; border-top: 2px solid var(--accent); margin: 1em auto; }
+  h1, h2, h3 { scroll-margin-top: 5.5rem; }
+  h2 { font-size: 1.5rem; margin: 2.4em 0 .8em; padding-top: .6em; border-top: 1px solid var(--rule); font-weight: 700; }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  h3 { font-size: 1.15rem; margin: 1.8em 0 .6em; font-weight: 700; color: var(--accent); }
+  p { margin: 0 0 1em; }
+  a { color: var(--accent); }
+  a.xref { text-decoration: underline dotted; text-underline-offset: 3px; }
+  a.proof-jump { font-style: italic; }
+  a.proof-jump::after { content: " ↴"; }
+  code { font-family: "SF Mono", Menlo, monospace; font-size: .88em; background: var(--code-bg);
+          padding: .1em .35em; border-radius: 4px; }
+  blockquote.thm {
     margin: 1.4em 0; padding: 1em 1.3em; border-left: 3px solid var(--accent);
     background: var(--panel); border-radius: 0 10px 10px 0; box-shadow: 0 1px 3px var(--shadow);
     scroll-margin-top: 5.5rem; transition: background .6s;
-  }}
-  blockquote.thm:target {{ background: var(--accent-soft); }}
-  blockquote:not(.thm) {{
+  }
+  blockquote.thm:target { background: var(--accent-soft); }
+  blockquote:not(.thm) {
     margin: 1em 0; padding: .6em 1.1em; border-left: 2.5px solid var(--rule);
     color: var(--muted);
-  }}
-  blockquote p:last-child {{ margin-bottom: 0; }}
-  table {{ border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .92em;
-           display: block; overflow-x: auto; }}
-  th, td {{ text-align: left; padding: .5em .7em; border-bottom: 1px solid var(--rule); vertical-align: top; }}
-  thead th {{ border-bottom: 2px solid var(--muted); }}
-  figure {{ margin: 1.5em auto; text-align: center; }}
-  figure img {{ max-width: 100%; height: auto; border-radius: 8px; }}
-  figcaption {{ font-size: .85rem; color: var(--muted); text-align: left; margin-top: .6em;
-                font-family: -apple-system, sans-serif; line-height: 1.5; }}
-  hr {{ border: none; border-top: 1px solid var(--rule); margin: 2em 0; }}
-  .katex-display {{ margin: 1em 0; overflow-x: auto; overflow-y: hidden; }}
-  .footnote {{ font-size: .85rem; }}
-  .lab-chip {{
+  }
+  blockquote p:last-child { margin-bottom: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: .92em;
+           display: block; overflow-x: auto; }
+  th, td { text-align: left; padding: .5em .7em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { border-bottom: 2px solid var(--muted); }
+  figure { margin: 1.5em auto; text-align: center; }
+  figure img { max-width: 100%; height: auto; border-radius: 8px; }
+  figcaption { font-size: .85rem; color: var(--muted); text-align: left; margin-top: .6em;
+                font-family: -apple-system, sans-serif; line-height: 1.5; }
+  hr { border: none; border-top: 1px solid var(--rule); margin: 2em 0; }
+  .katex-display { margin: 1em 0; overflow-x: auto; overflow-y: hidden; }
+  .footnote { font-size: .85rem; }
+  .lab-chip {
     display: inline-block; margin-left: .75em; padding: .15em .6em;
     font-size: .8rem; font-family: var(--font-body); color: var(--accent);
     background: var(--accent-soft); border-radius: 999px; text-decoration: none;
     vertical-align: middle; opacity: .85; transition: opacity .2s, background .2s;
-  }}
-  .lab-chip:hover {{ opacity: 1; background: var(--accent); color: #fff; }}
-  #right-rail {{ position: sticky; top: 1.5rem; align-self: start; padding-top: 6.2rem; }}
-  @media (max-width: 1150px) {{ #right-rail {{ display: none; }} }}
-  @media (max-width: 880px) {{
-    .shell {{ grid-template-columns: 1fr; }}
-    nav.sidebar {{ position: static; height: auto; border-bottom: 1px solid var(--rule); margin-bottom: 1rem; }}
-  }}
-  #back-to-top {{
+  }
+  .lab-chip:hover { opacity: 1; background: var(--accent); color: #fff; }
+  #right-rail { position: sticky; top: 1.5rem; align-self: start; padding-top: 6.2rem; }
+  @media (max-width: 1150px) { #right-rail { display: none; } }
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.sidebar { position: static; height: auto; border-bottom: 1px solid var(--rule); margin-bottom: 1rem; }
+  }
+  #back-to-top {
     position: fixed; bottom: 1.5rem; right: 1.5rem; width: 42px; height: 42px; border-radius: 50%;
     background: var(--accent); color: #fff; border: none; cursor: pointer; font-size: 18px;
     box-shadow: 0 2px 8px var(--shadow); opacity: 0; pointer-events: none; transition: opacity .2s;
-  }}
-  #back-to-top.show {{ opacity: 1; pointer-events: auto; }}
+  }
+  #back-to-top.show { opacity: 1; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -475,7 +476,7 @@ TEMPLATE = """<!doctype html>
       <input type="search" id="search-box" placeholder="Buscar en el paper… (Enter = siguiente)">
       <span class="search-count" id="search-count"></span>
       <a class="tb-link" href="paper.pdf" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>
-      <a class="tb-link" href="portada.html" title="Punto de entrada">⌂ Portada</a>
+      <a class="tb-link" href="index.html" title="Punto de entrada">⌂ Portada</a>
       <a class="tb-link" href="mapa-conceptual.html">Mapa conceptual</a>
       <a class="tb-link" href="tabla-periodica.html">Tabla periódica</a>
       <a class="tb-link" href="campo-lab.html">Lab. de campo</a>
@@ -498,56 +499,56 @@ TEMPLATE = """<!doctype html>
 </div>
 <button id="back-to-top" title="Volver arriba">↑</button>
 <script>
-(function() {{
+(function() {
   // --- Tema persistente (toggle only; restore happens in <head>) ---
   var root = document.documentElement;
-  document.getElementById('theme-toggle').addEventListener('click', function() {{
+  document.getElementById('theme-toggle').addEventListener('click', function() {
     var cur = root.getAttribute('data-theme');
     var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
     root.setAttribute('data-theme', next);
     localStorage.setItem('libertad-theme', next);
-  }});
+  });
 
   // --- Scroll-spy: resalta la sección activa en el sidebar ---
   var links = Array.prototype.slice.call(document.querySelectorAll('nav.sidebar a'));
-  var headers = links.map(function(a) {{ return document.getElementById(a.getAttribute('href').slice(1)); }})
+  var headers = links.map(function(a) { return document.getElementById(a.getAttribute('href').slice(1)); })
                       .filter(Boolean);
-  function onScroll() {{
+  function onScroll() {
     var y = window.scrollY + 90;
     var activeIdx = 0;
-    for (var i = 0; i < headers.length; i++) {{
+    for (var i = 0; i < headers.length; i++) {
       if (headers[i].offsetTop <= y) activeIdx = i;
-    }}
-    links.forEach(function(a, i) {{ a.classList.toggle('active', i === activeIdx); }});
+    }
+    links.forEach(function(a, i) { a.classList.toggle('active', i === activeIdx); });
     document.getElementById('back-to-top').classList.toggle('show', window.scrollY > 600);
-  }}
-  document.addEventListener('scroll', onScroll, {{passive: true}});
+  }
+  document.addEventListener('scroll', onScroll, {passive: true});
   onScroll();
-  document.getElementById('back-to-top').addEventListener('click', function() {{
-    window.scrollTo({{top: 0, behavior: 'smooth'}});
-  }});
+  document.getElementById('back-to-top').addEventListener('click', function() {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
 
   // --- Navegación interna: siempre a mano, siempre suave, nunca la nativa ---
   // (la nativa + `scroll-behavior:smooth` en un documento tan grande, con
   // fuentes/figuras embebidas que siguen acomodando layout un momento
   // después del salto, deja el scroll a mitad de camino la primera vez).
-  function flash(id) {{
+  function flash(id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.style.transition = 'none';
     el.style.boxShadow = '0 0 0 3px var(--accent)';
-    requestAnimationFrame(function() {{
+    requestAnimationFrame(function() {
       el.style.transition = 'box-shadow 1.2s';
-      requestAnimationFrame(function() {{ el.style.boxShadow = ''; }});
-    }});
-  }}
-  function jumpTo(id, smooth) {{
+      requestAnimationFrame(function() { el.style.boxShadow = ''; });
+    });
+  }
+  function jumpTo(id, smooth) {
     var el = document.getElementById(id);
     if (!el) return;
-    el.scrollIntoView({{block: 'start', behavior: smooth ? 'smooth' : 'auto'}});
+    el.scrollIntoView({block: 'start', behavior: smooth ? 'smooth' : 'auto'});
     flash(id);
-  }}
-  document.addEventListener('click', function(e) {{
+  }
+  document.addEventListener('click', function(e) {
     var a = e.target.closest('a.xref, a.proof-jump, nav.sidebar a, a[href^="#"]');
     if (!a) return;
     var href = a.getAttribute('href');
@@ -555,29 +556,29 @@ TEMPLATE = """<!doctype html>
     e.preventDefault();
     jumpTo(href.slice(1), true);
     history.pushState(null, '', href);
-  }});
+  });
   // Salto inicial por #hash en la URL: se espera a que layout/fuentes se
   // asienten y se corrige la posición un par de veces (instantáneo, sin
   // animar) hasta que dos frames seguidos coincidan.
-  if (location.hash && location.hash.length > 1) {{
+  if (location.hash && location.hash.length > 1) {
     var id = location.hash.slice(1);
     var stable = 0, lastY = -1, tries = 0;
-    function settle() {{
+    function settle() {
       var el = document.getElementById(id);
       if (!el) return;
-      el.scrollIntoView({{block: 'start', behavior: 'auto'}});
+      el.scrollIntoView({block: 'start', behavior: 'auto'});
       var y = Math.round(window.scrollY);
       stable = (y === lastY) ? stable + 1 : 0;
       lastY = y; tries++;
       if (stable < 2 && tries < 30) requestAnimationFrame(settle);
       else flash(id);
-    }}
-    if (document.fonts && document.fonts.ready) {{
-      document.fonts.ready.then(function() {{ requestAnimationFrame(settle); }});
-    }} else {{
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function() { requestAnimationFrame(settle); });
+    } else {
       requestAnimationFrame(settle);
-    }}
-  }}
+    }
+  }
 
   // --- Búsqueda en el cliente ---
   var searchBox = document.getElementById('search-box');
@@ -585,40 +586,40 @@ TEMPLATE = """<!doctype html>
   var main = document.getElementById('main');
   var marks = [], idx = -1;
 
-  function clearMarks() {{
-    marks.forEach(function(m) {{
+  function clearMarks() {
+    marks.forEach(function(m) {
       var parent = m.parentNode;
       parent.replaceChild(document.createTextNode(m.textContent), m);
       parent.normalize();
-    }});
+    });
     marks = []; idx = -1;
-  }}
+  }
 
-  function walkTextNodes(node, term, out) {{
-    if (node.nodeType === 3) {{
+  function walkTextNodes(node, term, out) {
+    if (node.nodeType === 3) {
       var text = node.nodeValue;
       var low = text.toLowerCase();
       var pos = low.indexOf(term);
       if (pos !== -1) out.push(node);
-    }} else if (node.nodeType === 1 &&
+    } else if (node.nodeType === 1 &&
                 node.tagName !== 'SCRIPT' && node.tagName !== 'STYLE' &&
-                !node.classList.contains('katex')) {{
+                !node.classList.contains('katex')) {
       for (var i = 0; i < node.childNodes.length; i++) walkTextNodes(node.childNodes[i], term, out);
-    }}
-  }}
+    }
+  }
 
-  function doSearch(term) {{
+  function doSearch(term) {
     clearMarks();
-    if (!term) {{ countEl.textContent = ''; return; }}
+    if (!term) { countEl.textContent = ''; return; }
     term = term.toLowerCase();
     var hits = [];
     walkTextNodes(main, term, hits);
-    hits.forEach(function(node) {{
+    hits.forEach(function(node) {
       var text = node.nodeValue;
       var low = text.toLowerCase();
       var frag = document.createDocumentFragment();
       var last = 0, pos;
-      while ((pos = low.indexOf(term, last)) !== -1) {{
+      while ((pos = low.indexOf(term, last)) !== -1) {
         frag.appendChild(document.createTextNode(text.slice(last, pos)));
         var m = document.createElement('mark');
         m.className = 'hit';
@@ -626,61 +627,61 @@ TEMPLATE = """<!doctype html>
         frag.appendChild(m);
         marks.push(m);
         last = pos + term.length;
-      }}
+      }
       frag.appendChild(document.createTextNode(text.slice(last)));
       node.parentNode.replaceChild(frag, node);
-    }});
+    });
     countEl.textContent = marks.length ? ('0/' + marks.length) : 'sin resultados';
     if (marks.length) gotoMark(0);
-  }}
+  }
 
-  function gotoMark(i) {{
+  function gotoMark(i) {
     if (!marks.length) return;
     if (idx >= 0) marks[idx].classList.remove('current');
     idx = (i + marks.length) % marks.length;
     marks[idx].classList.add('current');
-    marks[idx].scrollIntoView({{block: 'center', behavior: 'smooth'}});
+    marks[idx].scrollIntoView({block: 'center', behavior: 'smooth'});
     countEl.textContent = (idx + 1) + '/' + marks.length;
-  }}
+  }
 
   var debounce;
-  searchBox.addEventListener('input', function() {{
+  searchBox.addEventListener('input', function() {
     clearTimeout(debounce);
     var v = searchBox.value;
-    debounce = setTimeout(function() {{ doSearch(v); }}, 200);
-  }});
-  searchBox.addEventListener('keydown', function(e) {{
-    if (e.key === 'Enter') {{ e.preventDefault(); gotoMark(idx + (e.shiftKey ? -1 : 1)); }}
-    if (e.key === 'Escape') {{ searchBox.value = ''; clearMarks(); countEl.textContent = ''; searchBox.blur(); }}
-  }});
-  document.addEventListener('keydown', function(e) {{
-    if ((e.key === '/' || (e.metaKey && e.key === 'k')) && document.activeElement !== searchBox) {{
+    debounce = setTimeout(function() { doSearch(v); }, 200);
+  });
+  searchBox.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); gotoMark(idx + (e.shiftKey ? -1 : 1)); }
+    if (e.key === 'Escape') { searchBox.value = ''; clearMarks(); countEl.textContent = ''; searchBox.blur(); }
+  });
+  document.addEventListener('keydown', function(e) {
+    if ((e.key === '/' || (e.metaKey && e.key === 'k')) && document.activeElement !== searchBox) {
       e.preventDefault(); searchBox.focus();
-    }}
-  }});
+    }
+  });
 
   // IntersectionObserver for lazy-loading images (fade-in on scroll)
-  if ('IntersectionObserver' in window) {{
-    var observer = new IntersectionObserver(function(entries) {{
-      entries.forEach(function(entry) {{
-        if (entry.isIntersecting) {{
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
           entry.target.classList.add('visible');
           observer.unobserve(entry.target);
-        }}
-      }});
-    }}, {{ rootMargin: '100px' }});
-    document.querySelectorAll('figure img[loading="lazy"]').forEach(function(img) {{
+        }
+      });
+    }, { rootMargin: '100px' });
+    document.querySelectorAll('figure img[loading="lazy"]').forEach(function(img) {
       img.style.opacity = '0';
       img.style.transition = 'opacity 0.6s ease';
       observer.observe(img);
-    }});
+    });
     // Also observe math-heavy sections for progressive rendering hint
-    document.querySelectorAll('.katex-display').forEach(function(el) {{
+    document.querySelectorAll('.katex-display').forEach(function(el) {
       el.style.opacity = '0';
       el.style.transition = 'opacity 0.4s ease';
       observer.observe(el);
-    }});
-  }}
+    });
+  }
 
 window.__ready = true;
 

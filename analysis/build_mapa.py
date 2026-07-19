@@ -153,11 +153,12 @@ MINIMAL_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa conceptual — la libertad como acoplamiento</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 /*THEME*/
 /*NAV_CSS*/
 <!--NAV_HEAD_JS-->
 <style>
-body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
 #canvas { display: block; width: 100%; height: 90vh; }
 </style>
 </head>

@@ -125,7 +125,7 @@ def build_coq_nav(current: str) -> str:
         )
     return (
         '<nav id="site-nav">'
-        '<a class="home" href="../portada.html" title="Portada">⌂ Libertad</a>'
+        '<a class="home" href="../index.html" title="Portada">⌂ Libertad</a>'
         '<span class="arrow disabled">←</span>'
         f'<span class="dots" data-progress="9/9">{"".join(dots)}</span>'
         '<span class="arrow disabled">→</span>'
