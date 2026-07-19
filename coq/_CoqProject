@@ -19,3 +19,13 @@
 -theories/LinearAttention.v
 -theories/FluctuationDissipation.v
 -theories/DiffusionDenoiser.v
+-theories/DeltaRuleSequence.v
+-theories/LevenshteinHammingBound.v
+-theories/SigmoidSaturationBound.v
+-theories/LayerNormBound.v
+-theories/HopfieldResidualInstability.v
+-theories/BivectorDiscreteSchurCohn.v
+-theories/AttentionNonExpansive.v
+-theories/H1ExactCriterionN2.v
+-theories/ZeroDiagonalGammaLambda.v
+-theories/RowStochasticSpectralBound.v
