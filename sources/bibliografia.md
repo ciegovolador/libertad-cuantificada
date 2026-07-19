@@ -715,6 +715,30 @@ estuviera vacío.
 
 ---
 
+## 23. Sequence layers as optimizers (delta rule, gating, linear attention recurrence)
+
+Nuevas arquitecturas (2025–2026) que formalizan la actualización recurrente de
+la memoria de atención como pasos de optimización (delta rule, SGD con weight
+decay, precondicionamiento diagonal), cerrando el puente entre optimización en
+línea y forward pass de atención lineal. Corresponden a `sources/delta-rule-sequence-layers.md`.
+
+### `[bg]` OSDN 2026 — Online Scaled DeltaNet
+- OSDN authors (2026). OSDN: Improving Delta Rule with Provable Online Preconditioning in Linear Attention.
+- id: arXiv:2605.13473 · doi:10.48550/arXiv.2605.13473
+- aporta: reemplaza el learning rate escalar $\beta_t$ de la delta rule por un precondicionador diagonal $D_t$ aprendido por hipergradiente — segunda orden (AdaGrad-like) para curvatura variable.
+
+### `[bg]` Gated DeltaNet-2 2026 — Decoupling Erase and Write
+- Gated DeltaNet-2 authors (2026). Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention.
+- id: arXiv:2605.22791 · doi:10.48550/arXiv.2605.22791
+- aporta: desacopla el borrado (erase gate $b_t$ sobre keys) de la escritura (write gate $w_t$ sobre values); generaliza KDA y Gated DeltaNet.
+
+### `[bg]` TTT with KV Binding 2026 — Test-Time Training Is Secretly Linear Attention
+- TTT authors (2026). Test-Time Training with KV Binding Is Secretly Linear Attention.
+- id: arXiv:2602.21204 · doi:10.48550/arXiv.2602.21204
+- aporta: prueba que actualizar un modelo interno por gradiente (TTT) es equivalente a atención lineal — permite chunk-parallelizar TTT como atención lineal estándar.
+
+---
+
 ## Concordancia de notación
 
 Cómo se llama cada símbolo/término **nuestro** en cada fuente, para que el lector
