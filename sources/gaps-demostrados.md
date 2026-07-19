@@ -54,7 +54,12 @@ de la Definición 1 con parámetros arbitrarios $(W_q, W_k, W_v, T)$.
 
 *Demostración.* El softmax tiene la propiedad conocida
 $\| \frac{\partial \operatorname{softmax}(\alpha)}{\partial \alpha} \|_2 \le \frac{1}{2T}$
-(véase Gao & Pavel, 2017, *IEEE TAC*, Lemma A.1). Sin embargo, $b^P$ depende de $p$ y $E$
+(véase Gao & Pavel, "On the Properties of the Softmax Function with Application in Game
+Theory and Reinforcement Learning", 2017, arXiv:1704.00805 — **corrección
+2026-07-18**: verificado independientemente que es preprint de arXiv, no *IEEE TAC* como
+decía esta cita antes; la cota $1/2$ es el resultado *tight* conocido en la literatura,
+con el factor $1/T$ extra por la regla de la cadena de $\alpha/T$ — la matemática es
+correcta, sólo el venue estaba mal). Sin embargo, $b^P$ depende de $p$ y $E$
 a través de las valencias $\alpha_i^P = (W_q^P p)^\top (W_k^P e_i)$, cuyo Jacobiano
 término a término no es una contracción en general cuando $\|W_q\|$ y $\|W_k\|$ son
 grandes. La norma del Jacobiano compuesto escala como

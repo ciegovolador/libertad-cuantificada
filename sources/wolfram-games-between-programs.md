@@ -68,7 +68,7 @@ irreducibility"*. Esto **suena** al régimen Reina Roja de este paper (Definici�
 por mutación discreta**, no el gradiente `θ̇=-ḡ(θ)` de la Definición 7. No hay
 correspondencia término a término verificada; tratarlo como identificación formal sería
 repetir exactamente el error ya corregido con Kelvin-Tait-Chetaev en
-`sources/gyroscopic-stabilization-named-theorem.md` (mismo fenómeno cualitativo,
+`sources/retracted-findings/gyroscopic-stabilization-named-theorem.md` (mismo fenómeno cualitativo,
 mecanismo matemático distinto). Si se promueve, debe ir marcado `≈` (heurística), nunca
 `⊢`.
 
