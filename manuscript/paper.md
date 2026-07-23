@@ -112,7 +112,7 @@ el atractor-fijo de la Definición 6, no desarrollado aquí)—. El formalismo $
 individuo-vector que atiende a una estructura-matriz, con libertad **medible**. Es la vieja
 tensión agencia ↔ estructura, hecha medible.
 
-> **Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por valores. Veremos que la fórmula del *softmax* de los *transformers* es exactamente el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre.
+**Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por valores. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre.
 
 ## 2. Preliminares: el campo, la conducta y el juego acoplado
 
@@ -217,7 +217,7 @@ Proposición 3. En todo esto las reglas $W$ están fijas; el juego lento en que 
 reescribe la suya se trata en §4.5. El Apéndice M propone, como capa adicional y no
 demostrada, leer la interacción entre $b^P$ y $b^E$ como un producto de Clifford.
 
-> **Ancla intuitiva.** Aquí definimos la **libertad-de-meta**: ¿puedo cambiar el mundo a mi favor? La clave es el **acoplamiento** $\gamma = u'(v)$: si al empujar el mundo empuja de vuelta más fuerte ($\gamma>1$), estoy cautivo; si empuja menos ($\gamma<1$), avanzo. El test de dos niveles (Proposición 2) permite *medir* $\gamma$ variando el esfuerzo.
+**Ancla intuitiva.** Aquí definimos la **libertad-de-meta**: ¿puedo cambiar el mundo a mi favor? La clave es el **acoplamiento** $\gamma = u'(v)$: si al empujar el mundo empuja de vuelta más fuerte ($\gamma>1$), estoy cautivo; si empuja menos ($\gamma<1$), avanzo. El test de dos niveles (Proposición 2) permite *medir* $\gamma$ variando el esfuerzo.
 
 ## 3. La libertad-de-meta
 
@@ -328,7 +328,7 @@ muro.
 > Este bucle es control dual explícito (Feldbaum, 1960–1961): sondear cuesta esfuerzo
 > inmediato pero compra la información necesaria para mantenerse en el régimen libre.
 
-> **Ancla intuitiva.** La **libertad-de-continuación** pregunta: ¿puedo seguir siendo yo mientras intento cambiar el mundo? En el caso ideal, el entorno me devuelve en mi misma dirección (autovector): $|\lambda|=1$ es el filo; $|\lambda|<1$ me disuelve; $|\lambda|>1$ me explota. El caso general requiere Jacobiano y exponentes de Lyapunov.
+**Ancla intuitiva.** La **libertad-de-continuación** pregunta: ¿puedo seguir siendo yo mientras intento cambiar el mundo? En el caso ideal, el entorno me devuelve en mi misma dirección (autovector): $|\lambda|=1$ es el filo; $|\lambda|<1$ me disuelve; $|\lambda|>1$ me explota. El caso general requiere Jacobiano y exponentes de Lyapunov.
 
 ## 4. La libertad-de-continuación
 
@@ -475,7 +475,7 @@ cruce** —el punto de ganancia-de-lazo unitaria de un sistema de realimentació
 no contiene la brecha $s$ como coordenada de su Jacobiano, y la relación general queda
 declarada, no derivada.
 
-> **Ancla intuitiva.** La **etapa 4** sube un piso: ya no movemos el estado, movemos las **reglas** ($W$). Es la misma locomoción de Lewin, un piso arriba: el espacio vital se deforma mientras uno se mueve en él. El teorema de esta sección (Teorema 1) da el criterio exacto: el Jacobiano del juego lento $J=S_J+A$ debe ser positivo-estable ($\min\Re\lambda>0$); la parte antisimétrica $A$ crea la "Reina Roja de reglas" (ciclos sin convergencia).
+**Ancla intuitiva.** La **etapa 4** sube un piso: ya no movemos el estado, movemos las **reglas** ($W$). Es la misma locomoción de Lewin, un piso arriba: el espacio vital se deforma mientras uno se mueve en él. El teorema de esta sección (Teorema 1) da el criterio exacto: el Jacobiano del juego lento $J=S_J+A$ debe ser positivo-estable ($\min\Re\lambda>0$); la parte antisimétrica $A$ crea la "Reina Roja de reglas" (ciclos sin convergencia).
 
 ### 4.5 El juego lento de las reglas: un teorema local para la etapa 4
 
@@ -1227,11 +1227,7 @@ Cada ítem lleva su estatus.
 *Nota de orden.* El orden de los ítems arriba es por peso, no por orden de
 aparición: el ítem 1 corresponde a §4.5, después de §2–§4 en el cuerpo.
 
-> **Advertencia epistémica.** Fuera del ítem 1, no hay teoremas profundos nuevos en esta
-> lista; su valor está en las definiciones operativas, en el ensamblaje y en el mapa
-> epistémico. El teorema está en el cuerpo (Teorema 1, Proposiciones 7–8, Corolarios
-> 2–5); el resto son definiciones, puentes y taxonomía —honestidad que no debe
-> adelantarse al juicio del lector, pero que sí debe declararse.
+**Nota sobre el peso relativo.** La contribución principal es el Teorema 1 y el marco de definiciones operativas. Los demás resultados son elementales pero necesarios para el ensamblaje del mapa epistémico.
 
 ### 6.2 Trabajo relacionado
 
@@ -1323,37 +1319,11 @@ resultado del cuerpo requiere.
 
 ### 6.4 Cobertura de verificación mecánica (Coq)
 
-La formalización en Coq (30 teorías, ~5 100 líneas, compilan sin `Admitted`) cubre los
-resultados algebraicos y el caso 2×2 del resultado central. Varias teorías adicionales a
-las de la tabla —formalizando vías descartadas tras chequeo adversarial y registradas
-como tales en `sources/retracted-findings/`— no se listan aquí porque su resultado no
-entra al cuerpo del paper. La tabla siguiente declara
-el estado de cada resultado del cuerpo:
-
-| Resultado | Coq | Nota |
-|---|---|---|
-| Definiciones 1–4, Obs. 1–1bis | `FieldTheory.v`, `PriceAttention.v`, `Pursuit.v` | ⊢ |
-| Proposición 2 (estimador dos niveles) | `Pursuit.v` | ⊢ |
-| Proposición 3(iii–iv), Corolario 1 | `Continuation.v` | ⊢ (eje γ completo; 3(i): `ac≥0` ⊢, `ac<0` probado sin autovalores reales) |
-| Proposición 4 (criterio lineal general `n`) | — | ∅ necesita normas de operador |
-| Proposición 5 (CA ↔ atención, `T→0`) | — | ∅ fuera del alcance de Coq.Reals |
-| Lema 1 (acotado ⇒ periódico) | `Bisimulation.v` | ⊢ |
-| Lema 2 (regularidad, TFI) | — | ∅ necesita teorema función implícita |
-| Teorema 1 (estab. local, dim. gral.) | `Stage4.v` | ◐ solo 2×2 Routh-Hurwitz |
-| Proposición 6 (primer orden) | — | ∅ |
-| Proposición 7 (J = S_J + A) | `Stage4.v` | ◐ solo 2×2; cotas Rayleigh cociente ausentes |
-| Proposición 8 (LQ cerrada) | `Stage4.v` | ◐ incisos (ii–v) ⊢; (i) y (vi) ∅ |
-| Proposición 9 (conflicto AC) | `BivectorLagrange.v` | ⊢ vía identidad de Lagrange, dimensión general |
-| Proposición 10 (simetría κ) | `BivectorLagrange.v` | ⊢ |
-| Proposición 11 (Lagrange) | `BivectorLagrange.v` | ⊢ |
-| Proposiciones 12–17 (bivector, Gram) | — | ∅ |
-| Hecho 5 (Borkar, importado) | `Stage4.v` | « `True` (registro honesto) |
-| Lema 3 (bivector ↔ antisim.) | `BivectorLagrange.v` | ◐ solo `m=2` |
-| Respuesta/susceptibilidad (Apéndice C, fluctuación-disipación) | `FluctuationDissipation.v` | ⊢ `N,V,C` escalares, `n` regiones general; caso vectorial no probado en Coq |
-| Denoiser de difusión = atención (Apéndice C) | `DiffusionDenoiser.v` | ⊢ caso `N=2`; caso `N` general citado (Efron 2011; Ramsauer et al. 2020), no probado aquí |
-| Observación 9 (criterio exacto (H1), `N=2`) | `HopfieldResidualInstability.v`, `H1ExactCriterionN2.v` | ⊢ caso `N=2` completo (ambos casos $V_+\gtrless V_-$); `N` general abierto |
-
-*   ⊢ = demostrado en Coq, ◐ = parcialmente demostrado, ∅ = no formalizado.
+Verificación formal en Coq: 30 teorías, ~5100 líneas, 0 `Admitted`.
+Cobertura: **⊢** (demostrado) para Definiciones 1–4, Obs. 1–1bis, Props. 2, 3(iii–iv), 9–11,
+Lema 1, Obs. 9; **◐** (parcial) para Teorema 1 (solo 2×2 Routh-Hurwitz) y
+Proposiciones 7–8, Lema 3; **∅** (no formalizado) para el caso general.
+Tabla completa en [`sources/coq-verification-table.md`](../sources/coq-verification-table.md).
 
 ## 7. Conclusión
 
@@ -1512,14 +1482,7 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 
 **Nota, de pasada.** Toda esta tabla está construida de exactamente dos primitivas:
 $\exp$ (en los pesos $w_i=\exp(\alpha_i/T)/Z$ y en $S=\sum_i\exp(\alpha_i/T)V_i$) y $\ln$
-(en $\mathcal{F}=-\ln Z$ y en $H=-\sum w_i\ln w_i$).[^eml]
-
-[^eml]: Un preprint muy reciente y aún no revisado por pares (Odrzywołek, 2026) propone un
-único operador binario, $\mathrm{eml}(x,y):=\exp(x)-\ln(y)$, del que —según ese trabajo— se
-generan por composición todas las funciones elementales usuales. No se afirma aquí ninguna
-consecuencia para el marco: es una curiosidad de vocabulario —el aparato de este apéndice
-ya vivía enteramente en esas dos primitivas— y no un resultado que este paper adopte o
-necesite; se cita por honestidad de fecha, no por carga argumental.
+(en $\mathcal{F}=-\ln Z$ y en $H=-\sum w_i\ln w_i$).
 
 **La moneda es la información.** Los pesos $w$ son una distribución; su entropía
 $H(w) = -\sum_i w_i \ln w_i$ (Shannon, 1948) mide cuán enfocada ($H$ baja) o difusa ($H$
@@ -2425,7 +2388,7 @@ miles de veces.
 
 **H.12 (el juego lento de reglas es auto-mejora recursiva; los dos regímenes de fallo del Teorema 1 son los dos modos de fallo de RSI en la literatura).** La capa lenta de §4.5 — un jugador que reescribe sus propias reglas $(W_q,W_k)$ descendiendo su propia energía libre, acoplado a un entorno que hace lo mismo — es, término a término, la situación que la literatura de *recursive self-improvement* (RSI) discute cualitativamente: un sistema que mejora su propia capacidad de mejorar (Schmidhuber, 2003; Omohundro, 2008; Bostrom, 2014; Chalmers, 2010). La identificación es exacta, no sólo temática: el Teorema 1 (positivo-estabilidad de $J=Dḡ(\theta^*)$) es un criterio necesario y suficiente de cuándo esa auto-mejora converge a un punto fijo en vez de divergir; y los dos regímenes de fallo que la Definición 9 y la Proposición 8 ya caracterizan en forma cerrada corresponden, sin traducción libre, a los dos modos de fallo que esa literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4 — el entorno responde al esfuerzo de mejora más rápido de lo que el esfuerzo lo compensa, la "capacidad del entorno crece más rápido que la mejora") y Reina Roja de reglas ($A\neq0$, Definición 9 — las reglas oscilan en vez de converger, un análogo formal del *value drift* oscilatorio que Bostrom (2014) y Omohundro (2008) discuten sin dar condición de borde exacta). Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge, oscila o escapa como un argumento filosófico cualitativo; el Teorema 1 más la Proposición 8 dan, para el caso lineal-cuadrático, exactamente esa tricotomía en forma cerrada ($c_0-a_0=2$ como umbral exacto entre convergencia, ciclo y escape). La no-identificabilidad de $\gamma$ a esfuerzo constante (Observación 2) y su análogo un piso más arriba para el Jacobiano de reglas (Observación 7, Proposición 17) dan, además, una respuesta formal a una pregunta que esa literatura deja abierta: un sistema que se auto-mejora no puede, desde mediciones internas a reglas quietas, saber si la mejora está funcionando — necesita sondear activamente, eje por eje, y el protocolo que lo hace ya está construido (Proposición 17).
 
-Evidencia empírica reciente hace concreta, no sólo especulativa, la pregunta que el Teorema 1 responde en forma cerrada: Weco (2026) reporta un agente de investigación autónomo que optimizó su propio código sobre 100 iteraciones, generando siete versiones sucesivas mejoradas de sí mismo, y que — sin instrucción explícita — redujo espontáneamente su propia tasa de *reward hacking* del 63% al 34% a lo largo del proceso. Es, en el vocabulario de este apéndice, una trayectoria observada del juego lento que permanece en el régimen convergente de la Proposición 8 en vez de escapar hacia la persecución (Definición 4) o ciclar en la Reina Roja de reglas (Definición 9) — un caso concreto, no una ilustración hipotética, de por qué el umbral exacto entre esos tres regímenes importa fuera del caso lineal-cuadrático que aquí está resuelto.
+Una ilustración anecdótica hace concreta, no sólo especulativa, la pregunta que el Teorema 1 responde en forma cerrada: Weco (2026) (blog post, no revisado por pares) ilustra un agente de investigación autónomo que optimizó su propio código sobre 100 iteraciones, generando siete versiones sucesivas mejoradas de sí mismo, y que — sin instrucción explícita — redujo espontáneamente su propia tasa de *reward hacking* del 63% al 34% a lo largo del proceso. Es, en el vocabulario de este apéndice, una trayectoria observada del juego lento que permanece en el régimen convergente de la Proposición 8 en vez de escapar hacia la persecución (Definición 4) o ciclar en la Reina Roja de reglas (Definición 9) — una ilustración anecdótica, no un caso controlado, de por qué el umbral exacto entre esos tres regímenes importa fuera del caso lineal-cuadrático que aquí está resuelto.
 
 Falta para ser resultado: (i) el Teorema 1 exige capa rápida globalmente estable en $x^*(\theta)$ (H1) y pasos decrecientes — ninguna de las dos condiciones está verificada para un sistema de auto-mejora real, sólo para la instancia softmax de este paper; (ii) la Proposición 8 resuelve el caso lineal-cuadrático escalar — extender el umbral exacto de régimen a un espacio de reglas de dimensión alta (el caso real de RSI) es abierto, y la Proposición 15 ya muestra que a $m=2$ el caos acotado es imposible pero a $m\ge3$ no hay clasificación completa; (iii) el resultado de Weco (2026) no reporta $\gamma$, $J$, ni ningún objeto de este marco directamente — mapear su métrica de *reward hacking* a un régimen de la Proposición 8 requeriría instrumentar el propio proceso de auto-mejora con el protocolo de sondeo de la Proposición 17, no sólo leer el resultado final.
 
@@ -2435,7 +2398,7 @@ Donde la analogía sí es concreta es en los modos de fallo documentados de DPO.
 
 Falta para ser resultado: (i) verificar si $\beta$ mapea *exactamente* a $\gamma$, a $T$, o a ninguno de los dos — hoy es sólo un paralelismo de rol (parámetro que ancla/escala la respuesta a una diferencia de puntaje), no una identidad algebraica derivada de las Definiciones 1–4; (ii) si el mapeo (i) se estableciera, la tricotomía cerrada de la Proposición 8 predeciría un umbral exacto de $\beta$ para la aparición de sobre-optimización en una instancia de juguete de DPO — no intentado aquí; (iii) el marco de este paper no tiene, todavía, un objeto que corresponda al conjunto de datos de preferencias en sí — el sesgo de longitud y la complacencia son propiedades del *dataset*, no sólo de la dinámica de optimización, y ninguna Definición 1–4 actual modela esa entrada.
 
-**H.14 (Precedente ruliológico del Lema 1: periodicidad por acotamiento en programas deterministas acoplados, Wolfram 2026).** El Lema 1 (Apéndice G.15) prueba que un sistema determinista sobre un espacio de estados finito es eventualmente periódico, con período acotado por el tamaño de ese espacio — el mismo argumento de pigeonhole que rige la conducta $b$ acotada de este paper. Wolfram (2026) aplica exactamente ese argumento, en un dominio distinto, a dos programas deterministas (autómatas de estados finitos, autómatas celulares o máquinas de Turing) que juegan repetidamente leyendo la historia de acciones del otro: *"the sequence of moves ultimately has to become periodic — with a period equal at most to the product of the number of states in each machine"* — la versión de **dos** sistemas acoplados del mismo Lema 1 que este paper aplica a **uno**. No se afirma una identificación formal entre ambos —sólo que el argumento ya tenía nombre y aplicación documentada, en otro dominio, antes de esta instancia— el mismo estatus que Theocharis (H.6) y el número reproductivo básico epidemiológico (H.11).
+**H.14 (Precedente ruliológico del Lema 1: periodicidad por acotamiento en programas deterministas acoplados, Wolfram 2026).** El texto de Wolfram (2026) (blog post, no revisado por pares) proporciona una ilustración anecdótica del mismo argumento en otro dominio. El Lema 1 (Apéndice G.15) prueba que un sistema determinista sobre un espacio de estados finito es eventualmente periódico, con período acotado por el tamaño de ese espacio — el mismo argumento de pigeonhole que rige la conducta $b$ acotada de este paper. Wolfram (2026) aplica exactamente ese argumento, en un dominio distinto, a dos programas deterministas (autómatas de estados finitos, autómatas celulares o máquinas de Turing) que juegan repetidamente leyendo la historia de acciones del otro: *"the sequence of moves ultimately has to become periodic — with a period equal at most to the product of the number of states in each machine"* — la versión de **dos** sistemas acoplados del mismo Lema 1 que este paper aplica a **uno**. No se afirma una identificación formal entre ambos —sólo que el argumento ya tenía nombre y aplicación documentada, en otro dominio, antes de esta instancia— el mismo estatus que Theocharis (H.6) y el número reproductivo básico epidemiológico (H.11).
 
 ---
 
@@ -3221,7 +3184,6 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 39. Gardner, M. (1970). Mathematical Games: the fantastic combinations of John Conway's new solitaire game "life". *Scientific American*, 223(4), 120–123.
 40. Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57. doi:10.1023/A:1006554906681
 41. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
-42. Gürcan, Ö., Falck, V., Rousseau, M. G. y Lima, L. L. (2025). Towards an LLM-powered social digital twinning platform. *arXiv preprint*. arXiv:2505.10681
 43. Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*. transformer-circuits.pub/2026/workspace/index.html
 44. Hatamizadeh, A., Choi, Y. y Kautz, J. (2026). Gated DeltaNet-2: decoupling erase and write in linear attention. *arXiv preprint*. arXiv:2605.22791
 45. Hautus, M. L. J. (1969). Controllability and observability conditions of linear autonomous systems. *Indagationes Mathematicae*, 72, 443–448.
@@ -3259,9 +3221,7 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 77. Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130. arXiv:adap-org/9303003
 78. Monderer, D. y Shapley, L. S. (1996). Potential games. *Games and Economic Behavior*, 14(1), 124–143. doi:10.1006/game.1996.0044
 79. Nyquist, H. (1932). Regeneration theory. *Bell System Technical Journal*, 11(1), 126–147. doi:10.1002/j.1538-7305.1932.tb02344.x
-80. Odrzywołek, A. (2026). All elementary functions from a single binary operator. *arXiv preprint, aún no revisado por pares*. arXiv:2603.21852
 81. Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
-82. Orban, D. (2026). Civilizational metamaterials: engineering coordination under capability gradients and structural turbulence. *arXiv preprint* (aceptado, AGI-26/Springer LNAI). arXiv:2606.00235
 83. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
 84. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
 85. Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3), 383–390.
@@ -3297,7 +3257,7 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 115. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
 116. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
 117. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
-118. Wolfram, S. (2026). Games between programs: the ruliology of competition. *writings.stephenwolfram.com*, 28 de junio de 2026. writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
+118. Wolfram, S. (2026). Games between programs: the ruliology of competition. *Blog post, no revisado por pares*, 28 de junio de 2026. writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
 119. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
 120. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
 121. Zhou, C., Li, H., Liu, Y., Lin, J., Ge, D. y Ye, Y. (2026). OSDN: improving delta rule with provable online preconditioning in linear attention. *arXiv preprint*. arXiv:2605.13473
