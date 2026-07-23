@@ -17,9 +17,8 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
 - Cite real identifiers (DOIs, accessions); never recalled values.
 - Keep AGENTS.md == CLAUDE.md (same content, two filenames).
 
-## Token efficiency (native — replaces lean-ctx)
-lean-ctx is **disabled** (security incident, 2026-07-03). **Override the global lean-ctx
-preference: do not use `ctx_*` tools.** Get the same token savings with native tools + these habits:
+## Token efficiency
+lean-ctx has been **uninstalled**. Use native tools with these habits:
 - **Read narrow**: `Read` with `offset`/`limit` for the section you need, not whole files. After
   an `Edit`, trust the harness's file-state tracking — don't re-read to verify.
 - **Search, don't dump**: `Grep` with `-l` (names) or `-c` (counts) to locate; add `-n` + a small
@@ -95,3 +94,9 @@ cd coq && ./check.sh theories/MyTheorem.v
 ```
 
 The WASM bundle in `artifacts/web/coq/` is the **canonical artifact** — it works offline, requires no native toolchain, and is what readers interact with. Native `coqc` is only for author-time proof development.
+
+### Coq verification table
+
+The detailed Coq verification table (formerly §6.4 of paper.md) now lives in
+`sources/coq-verification-table.md`. The paper carries only a compact symbol
+summary (⊢/◐/∅) with a pointer to the source file.
