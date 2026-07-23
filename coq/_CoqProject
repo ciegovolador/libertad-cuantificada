@@ -29,3 +29,6 @@
 -theories/H1ExactCriterionN2.v
 -theories/ZeroDiagonalGammaLambda.v
 -theories/RowStochasticSpectralBound.v
+-theories/GibbsVariationalKL.v
+-theories/PotentialRotationalSplit.v
+-theories/LQPotentialRotational.v
