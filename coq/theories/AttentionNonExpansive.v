@@ -34,10 +34,16 @@
 (* (Lipschitz-1) whenever |V+-V-| <= 2T, matching the general bound's  *)
 (* "T large enough" sufficient condition, T >= |V+-V-|/2 here.         *)
 (*                                                                     *)
-(* Verification status: no native coqc available in this session (no   *)
-(* opam/coqc/docker found, confirmed absent). Hand-verified term by    *)
-(* term. Run `check.sh theories/AttentionNonExpansive.v` before relying *)
-(* on any Qed here.                                                    *)
+(* Verification status: COMPILES CLEAN via jsCoq                       *)
+(* (`check.sh theories/AttentionNonExpansive.v`), 0 Admitted, 2026-07-23. *)
+(* The prior "hand-verified term by term" note was optimistic: two     *)
+(* tactics did not survive an actual run and were corrected --          *)
+(* (1) mytanh_bounded used `rewrite Ropp_mult_distr_l` where the goal   *)
+(* has shape `- r1 * r2`, needing the reverse direction `<-`;           *)
+(* (2) dbattn_bounded called `Rdiv_le_0_compat`, absent from this       *)
+(* stdlib version, replaced by an nra proof from `0 < /(2*T)`.          *)
+(* Both fixes are cosmetic (tactic-level), the stated results are       *)
+(* unchanged and now machine-checked.                                  *)
 (**********************************************************************)
 
 Require Import Reals Lra.
@@ -63,7 +69,7 @@ Proof.
                    < (exp x - exp (-x)) * / (exp x + exp (-x))).
     { apply Rmult_lt_compat_r; [exact Hinv | lra]. }
     assert (Hval : (- (exp x + exp (-x))) * / (exp x + exp (-x)) = -1).
-    { rewrite Ropp_mult_distr_l. rewrite Hrr. reflexivity. }
+    { rewrite <- Ropp_mult_distr_l. rewrite Hrr. reflexivity. }
     lra.
   - assert (Hstep : (exp x - exp (-x)) * / (exp x + exp (-x))
                    < (exp x + exp (-x)) * / (exp x + exp (-x))).
@@ -117,7 +123,8 @@ Proof.
   rewrite Hnn.
   assert (Habs_nn : 0 <= Rabs (Vplus - Vminus)) by (apply Rabs_pos).
   assert (Hpos : 0 <= Rabs (Vplus - Vminus) / (2 * T)).
-  { apply Rdiv_le_0_compat; [exact Habs_nn | lra]. }
+  { assert (Hinvp : 0 < / (2 * T)) by (apply Rinv_0_lt_compat; lra).
+    unfold Rdiv. nra. }
   nra.
 Qed.
 
