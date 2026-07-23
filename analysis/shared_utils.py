@@ -35,3 +35,24 @@ def validate_paper_anchors(route: list[dict], paper_path: str) -> list[str]:
                 f"manuscript/paper.md headings. Heading was probably reworded."
             )
     return errors
+
+
+def validate_paper_html_anchors(route: list[dict], paper_html_path: str) -> list[str]:
+    """Validate that all paper_anchor values in route match actual id attributes
+    in the generated paper.html (the file links point to).
+
+    Returns list of error strings (empty if all valid).
+    """
+    paper_html = open(paper_html_path, encoding="utf-8").read()
+    live_ids = set(re.findall(r' id="([^"]+)"', paper_html))
+
+    errors = []
+    for entry in route:
+        anchor = entry.get("paper_anchor", "")
+        if anchor and anchor not in live_ids:
+            errors.append(
+                f"{entry['slug']}: paper_anchor {anchor!r} not found in "
+                f"artifacts/web/paper.html id attributes. "
+                f"Paper heading was probably reworded or anchor doesn't match build_web.py's ID generation."
+            )
+    return errors

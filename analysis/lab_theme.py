@@ -22,9 +22,15 @@ import ...` — every build_*_lab.py is invoked as `python analysis/build_x.py`
 sys.path[0], so the bare import resolves without any path configuration.
 """
 
-import nav_map
+from typing import Final
 
-FONT_LINKS = (
+import nav_map
+from typing import Final
+
+SITE_CSS_LINK: Final = '<link rel="stylesheet" href="site.css">'
+
+
+FONT_LINKS: Final = (
     '<link rel="icon" type="image/svg+xml" href="favicon.svg">\n'
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
@@ -33,7 +39,7 @@ FONT_LINKS = (
     'rel="stylesheet">'
 )
 
-CSS_THEME = r"""  :root {
+CSS_THEME: Final = r"""  :root {
     --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
@@ -60,77 +66,108 @@ CSS_THEME = r"""  :root {
 # from localStorage BEFORE first paint. Fixes the FOUC flash (D1): the
 # per-lab body-script IIFE used to do this restore itself, always after
 # <body> had already started rendering in the light-mode default.
-NAV_HEAD_JS = (
+NAV_HEAD_JS: Final = (
     "<script>(function(){"
     "var t=localStorage.getItem('libertad-theme');"
     "if(t)document.documentElement.setAttribute('data-theme',t);"
     "})();</script>"
 )
 
-NAV_CSS = r"""  #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
+NAV_CSS: Final = r"""  #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
     gap: .6rem; height: 48px; padding: 0 1rem; background: var(--panel);
     border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
   #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
     text-decoration: none; white-space: nowrap; }
-  #site-nav .dots { display: flex; align-items: center; gap: .35em; flex: 1; justify-content: center; }
-  #site-nav .dots a { width: 9px; height: 9px; border-radius: 999px; background: var(--rule);
-    display: inline-block; text-decoration: none; }
+  /* Dots: compact for 12+ stops. 7px dots, .25em gaps. */
+  #site-nav .nav-track { display: flex; flex: 1; justify-content: center; align-items: center;
+    position: relative; }
+  #site-nav .dots { display: flex; align-items: center; gap: .25em; }
+  #site-nav .dots a { width: 7px; height: 7px; border-radius: 999px; background: var(--rule);
+    display: inline-block; text-decoration: none; transition: transform .15s, background .15s; }
+  #site-nav .dots a:hover { transform: scale(1.4); }
   #site-nav .dots a.visited { background: var(--ochre); }
-  #site-nav .dots a.current { background: var(--accent); width: 12px; height: 12px; }
-  #site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 6px; }
+  #site-nav .dots a.current { background: var(--accent); width: 10px; height: 10px;
+    transform: scale(1.2); }
+  /* Progress bar underneath dots */
+  #site-nav .progress-bar { position: absolute; bottom: -3px; left: 10%; right: 10%;
+    height: 2px; background: var(--rule); border-radius: 1px; overflow: hidden; }
+  #site-nav .progress-bar .fill { height: 100%; background: var(--accent);
+    transition: width .3s ease; border-radius: 1px; }
+  #site-nav .progress-text { display: none; }
+  #site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 6px;
+    white-space: nowrap; }
   #site-nav .arrow:hover { background: var(--code-bg); }
   #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
   #site-nav #theme-toggle { border-radius: 8px; border: 1px solid var(--rule);
     background: var(--code-bg); color: var(--ink); cursor: pointer; padding: .35em .6em; }
-  @media (max-width: 560px) {
+  @media (max-width: 600px) {
     #site-nav .dots a:not(.current) { display: none; }
-    #site-nav .dots::before { content: attr(data-progress); color: var(--muted); font-size: .8rem; }
+    #site-nav .progress-bar { display: none; }
+    #site-nav .progress-text { display: inline; color: var(--muted); font-size: .78rem;
+      white-space: nowrap; }
   }"""
+
+
+def _dot_html(stops, current_slug=None):
+    """Build dot links for all stops. `current_slug` gets 'current' class."""
+    parts = []
+    for e in stops:
+        cls = "current" if current_slug and e["slug"] == current_slug else ""
+        parts.append(
+            f'<a href="{e["slug"]}.html" class="{cls}" title="{e["title"]}" '
+            f'data-visited-key="{e["slug"]}"></a>'
+        )
+    return "".join(parts)
 
 
 def NAV_HTML(current_slug: str) -> str:  # noqa: N802
     """Render the shared nav rail for `current_slug`. See nav_map.RAIL_STOPS."""
     stops = nav_map.RAIL_STOPS
-    # Special case: portada is the hub, not a rail stop. Show all 9 dots
-    # without a "current" marker; client-side JS in NAV_JS_TAIL will
-    # apply visited/current from localStorage after page load.
+    n = len(stops)
+
+    # Progress bar width = visited fraction (computed client-side, but
+    # we embed the data attribute so JS can update it). Show only on
+    # non-portada pages where current_slug is a real stop.
     if current_slug == "portada":
-        dots = []
-        for _i, e in enumerate(stops):
-            dots.append(
-                f'<a href="{e["slug"]}.html" title="{e["title"]}" '
-                f'data-visited-key="{e["slug"]}"></a>'
-            )
+        dots = _dot_html(stops)
+        track = (
+            f'<span class="nav-track">'
+            f'<span class="progress-text">0/{n}</span>'
+            f'<span class="dots">{"".join(dots)}</span>'
+            f'<span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span>'
+            f"</span>"
+        )
         return (
             '<nav id="site-nav">'
             '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
             '<span class="arrow disabled">←</span>'
-            f'<span class="dots" data-progress="0/{len(stops)}">{"".join(dots)}</span>'
+            f"{track}"
             '<span class="arrow disabled">→</span>'
             '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
             "</nav>"
         )
 
-    # Special case: slugs not in RAIL_STOPS (e.g., "coq") get a minimal nav
     if current_slug not in [e["slug"] for e in stops]:
+        track = (
+            f'<span class="nav-track">'
+            f'<span class="progress-text">0/{n}</span>'
+            f'<span class="dots"></span>'
+            f'<span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span>'
+            f"</span>"
+        )
         return (
             '<nav id="site-nav">'
             '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
             '<span class="arrow disabled">←</span>'
-            f'<span class="dots" data-progress="0/{len(stops)}"></span>'
+            f"{track}"
             '<span class="arrow disabled">→</span>'
             '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
             "</nav>"
         )
 
     idx = next(i for i, e in enumerate(stops) if e["slug"] == current_slug)
-    dots = []
-    for _i, e in enumerate(stops):
-        cls = "current" if e["slug"] == current_slug else ""
-        dots.append(
-            f'<a href="{e["slug"]}.html" class="{cls}" title="{e["title"]}" '
-            f'data-visited-key="{e["slug"]}"></a>'
-        )
+    pct = round((idx + 1) / n * 100)
+    dots = _dot_html(stops, current_slug)
     prev_e = nav_map.prev_slug(current_slug)
     next_e = nav_map.next_slug(current_slug)
     prev_html = (
@@ -143,17 +180,27 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
         if next_e
         else '<span class="arrow disabled">→</span>'
     )
-    # Prefetch hints for adjacent pages (improves perceived navigation speed)
+
+    track = (
+        f'<span class="nav-track">'
+        f'<span class="progress-text">{idx + 1}/{n}</span>'
+        f'<span class="dots">{dots}</span>'
+        f'<span class="progress-bar" data-pct="{pct}">'
+        f'<span class="fill" style="width:{pct}%"></span></span>'
+        f"</span>"
+    )
+
     prefetch_html = ""
     if prev_e:
         prefetch_html += f'<link rel="prefetch" href="{prev_e}.html">'
     if next_e:
         prefetch_html += f'<link rel="prefetch" href="{next_e}.html">'
+
     return (
         '<nav id="site-nav">'
         '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
         f"{prev_html}"
-        f'<span class="dots" data-progress="{idx + 1}/{len(stops)}">{"".join(dots)}</span>'
+        f"{track}"
         f"{next_html}"
         '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
         "</nav>" + prefetch_html
@@ -164,21 +211,41 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
 # page visited in localStorage and paints the rail's visited/current dots.
 # Also registers a service worker for offline support (when served over HTTP/HTTPS;
 # file:// protocol doesn't support service workers due to browser security).
-NAV_JS_TAIL = r"""
+NAV_JS_TAIL: Final = r"""
   (function () {
     try {
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
       seen[document.body.dataset.navSlug] = true;
       localStorage.setItem('libertad-visitado', JSON.stringify(seen));
       localStorage.setItem('libertad-ruta', document.body.dataset.navSlug);
+      var totalDots = 0, visitedCount = 0;
       document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
         if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
           a.classList.add('visited');
         }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
       });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
     } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
     // Service worker for offline support (only works over HTTP/HTTPS, not file://)
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
     }
+  })();
+  // First-visit tour auto-start (only when no labs visited yet)
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      delete seen.portada;
+      if (Object.keys(seen).length > 0) return;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        m.TourEngine.maybeAutoStart();
+      }).catch(function () {});
+    } catch (e) {}
   })();"""

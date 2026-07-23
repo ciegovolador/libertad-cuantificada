@@ -39,18 +39,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio de S/C — las dos libertades y el puente al autómata</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --alive:#8a3b2f; --dead:#f1efe9; }
-  :root[data-theme="dark"] { --alive:#e0a08a; --dead:#211f1a; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --alive:#e0a08a; --dead:#211f1a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 760px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
   h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 2.4rem 0 .4em; scroll-margin-top: 64px; }
@@ -77,7 +68,7 @@ HTML = r"""<!doctype html>
   .preset:hover { background: var(--accent-soft); }
   .preset.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; image-rendering: pixelated;
-    background: var(--code-bg); display: block; }
+    background: var(--code-bg); display: block; touch-action: none; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
@@ -98,6 +89,8 @@ HTML = r"""<!doctype html>
   @media (max-width: 640px) {
     #scene-rail { flex-direction: row; top: 52px; right: auto; left: 50%; transform: translateX(-50%); }
   }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="sc-lab">
@@ -356,10 +349,10 @@ HTML = r"""<!doctype html>
       var row = new Uint8Array(w);
       row[Math.floor(w / 2)] = 1;
       var table = ruleTable(rule);
-      ctx.fillStyle = cssVar('--dead'); ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, canvas.width, canvas.height);
       var y = 0;
       function drawRow() {
-        ctx.fillStyle = cssVar('--alive');
+        ctx.fillStyle = cssVar('--accent');
         for (var i = 0; i < w; i++) if (row[i]) ctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
       }
       drawRow();
@@ -420,7 +413,7 @@ HTML = r"""<!doctype html>
       row[Math.floor(width / 2)] = 1;
       y = 0;
       history = [];
-      ctx.fillStyle = cssVar('--dead'); ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRow();
       verdictOut.innerHTML = '';
       updateTargetReadout();
@@ -441,7 +434,7 @@ HTML = r"""<!doctype html>
     }
 
     function drawRow() {
-      ctx.fillStyle = cssVar('--alive');
+      ctx.fillStyle = cssVar('--accent');
       for (var i = 0; i < row.length; i++) if (row[i]) ctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
     }
 

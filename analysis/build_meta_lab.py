@@ -32,18 +32,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio de persecución — libertad-de-meta</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --persona:#8a3b2f; --meta:#3b6e8a; --gap:#c99a3a; }
-  :root[data-theme="dark"] { --persona:#e0a08a; --meta:#8ab8e0; --gap:#e0c27a; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --persona:#e0a08a; --meta:#8ab8e0; --gap:#e0c27a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 980px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
@@ -65,7 +56,7 @@ HTML = r"""<!doctype html>
     color: var(--ink); cursor: pointer; font-size: .82rem; }
   .preset:hover { background: var(--accent-soft); }
   .preset.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; touch-action: none; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
@@ -75,6 +66,8 @@ HTML = r"""<!doctype html>
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
   .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   a { color: var(--accent); }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="meta-lab">
@@ -116,8 +109,8 @@ HTML = r"""<!doctype html>
         <div>t <b id="ro-t">—</b></div>
       </div>
       <p class="note">La curva superior del gráfico es la brecha s(t) en el tiempo; la
-      franja inferior anima al perseguidor (persona, <span style="color:var(--persona)">●</span>)
-      contra la meta (<span style="color:var(--meta)">●</span>) sobre una recta.</p>
+      franja inferior anima al perseguidor (persona, <span style="color:var(--accent)">●</span>)
+      contra la meta (<span style="color:var(--wichi)">●</span>) sobre una recta.</p>
     </div>
 
     <div class="card">
@@ -211,7 +204,7 @@ HTML = r"""<!doctype html>
     ctx.strokeStyle = cssVar('--rule');
     ctx.strokeRect(10, plotTop, w - 20, plotH);
     var maxS = Math.max(4, Math.max.apply(null, history));
-    ctx.strokeStyle = cssVar('--gap');
+    ctx.strokeStyle = cssVar('--ochre');
     ctx.lineWidth = 2;
     ctx.beginPath();
     history.forEach(function (val, i) {
@@ -230,9 +223,9 @@ HTML = r"""<!doctype html>
     var originX = 30;
     var px = Math.min(w - 40, originX + persona * scale);
     var mx = Math.min(w - 20, originX + meta * scale);
-    ctx.fillStyle = cssVar('--persona');
+    ctx.fillStyle = cssVar('--accent');
     ctx.beginPath(); ctx.arc(px, laneY, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = cssVar('--meta');
+    ctx.fillStyle = cssVar('--wichi');
     ctx.beginPath(); ctx.arc(mx, laneY, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = cssVar('--muted');
     ctx.font = '12px sans-serif';

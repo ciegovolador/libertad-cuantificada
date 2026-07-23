@@ -33,18 +33,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio de autómatas celulares — libertad cuantificada</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --alive:#8a3b2f; --dead:#f1efe9; }
-  :root[data-theme="dark"] { --alive:#e0a08a; --dead:#211f1a; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --alive:#e0a08a; --dead:#211f1a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 980px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
@@ -72,9 +63,11 @@ HTML = r"""<!doctype html>
     color: var(--ink); cursor: pointer; font-size: .82rem; }
   .preset:hover { background: var(--accent-soft); }
   canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; image-rendering: pixelated;
-    background: var(--dead); display: block; }
+    background: var(--code-bg); display: block; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
   a { color: var(--accent); }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="ac-lab">
@@ -230,7 +223,7 @@ HTML = r"""<!doctype html>
       startRow = row.slice();
       visitedRows = {};
       genCount = 0;
-      ctx.fillStyle = cssVar('--dead');
+      ctx.fillStyle = cssVar('--code-bg');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawRow();
       info.textContent = 'Regla ' + ruleNum.value + ' — fila 0 de ' + rows + ' (ancho ' + w + ')';
@@ -238,7 +231,7 @@ HTML = r"""<!doctype html>
     }
 
     function drawRow() {
-      ctx.fillStyle = cssVar('--alive');
+      ctx.fillStyle = cssVar('--accent');
       for (var i = 0; i < row.length; i++) {
         if (row[i]) ctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
       }
@@ -380,9 +373,9 @@ HTML = r"""<!doctype html>
     }
 
     function draw() {
-      ctx.fillStyle = cssVar('--dead');
+      ctx.fillStyle = cssVar('--code-bg');
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = cssVar('--alive');
+      ctx.fillStyle = cssVar('--accent');
       for (var y = 0; y < n; y++)
         for (var x = 0; x < n; x++)
           if (grid[idx(x, y)]) ctx.fillRect(x * cellPx, y * cellPx, cellPx - 1, cellPx - 1);

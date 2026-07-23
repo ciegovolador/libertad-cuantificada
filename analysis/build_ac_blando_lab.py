@@ -36,13 +36,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio del AC blando — el puente a temperatura T</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
@@ -64,12 +60,14 @@ HTML = r"""<!doctype html>
   .cols { display: flex; gap: 1rem; flex-wrap: wrap; }
   .col { flex: 1 1 260px; }
   .col h3 { font-size: .9rem; margin: 0 0 .4em; color: var(--muted); }
-  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; touch-action: none; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.05rem; }
   a { color: var(--accent); }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="ac-blando-lab">

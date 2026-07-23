@@ -1,22 +1,20 @@
 #!/usr/bin/env bash
 # Build every regenerable deliverable in artifacts/, in dependency order.
 #
-# Dependency graph (validated by tests/test_nav.py):
-#   build_web.py       -> must run FIRST (generates paper.html with paper_anchors)
-#   build_*_lab.py     -> must run AFTER build_web.py (consume paper_anchors via nav_map)
-#   build_portada.py   -> must run LAST (consumes ELI5 texts from all labs)
-#   build_mapa.py, build_tabla.py -> can run after labs (reference pages)
-#   build_coq_web.py   -> independent, optional (heavy deps)
+# Orchestrator phases (analysis/build_orchestrator.py):
+#   Phase 1: Core web (paper.html + portada)
+#   Phase 2: Shared components (JS modules)
+#   Phase 3: Labs (10 lab HTML files)
+#   Phase 4: Sync infrastructure + embed snippets
+#   Phase 5: Reference pages (tabla periódica, mapa conceptual, Coq)
+#   Phase 6: Portada (final — reads ELI5 from all labs)
+# build_coq_web.py is independent, optional (heavy deps)
 #
 # Order:
 #   1. Figures (fig1, fig2)
 #   2. Paper (build_pdf.py -> paper.html, paper.pdf)
-#   3. build_web.py    (generates paper.html with paper_anchors for nav_map)
-#   4. Labs (7 labs)   (inject paper_anchors into paper.html, need nav_map)
-#   5. Mapa + Tabla    (reference pages, nav rail enabled)
-#   6. Portada         (reads ELI5 from all labs via build_portada.extract_eli5)
-#   7. Copy cross-linked assets to artifacts/web/
-#   8. Coq web (optional)
+#   3. Web site (orchestrator -> artifacts/web/)
+#   4. Coq web (optional, heavy jsCoq deps)
 #
 # Usage:
 #   analysis/build_all.sh              # build everything
@@ -110,50 +108,15 @@ else
   ok "artifacts/paper.pdf"
 fi
 
-# --- 5. Web paper (MUST run before labs for paper_anchors) --------------------
-log "Web version: manuscript/paper.md -> artifacts/web/paper.html (interactivo)"
-"$PY" analysis/build_web.py
-ok "artifacts/web/paper.html"
+# --- 5. Web site (orchestrator: paper, shared components, 10 labs, 
+#                   sync/embed, reference pages, portada) -----------------------
+log "Web site: build_orchestrator.py -> artifacts/web/ (paper + labs + portada + sync + embed)"
+"$PY" analysis/build_orchestrator.py
+ok "artifacts/web/ (papel + 10 laboratorios + sync + embed + portada + páginas de referencia)"
 
-# --- 6. Labs (consume paper_anchors from nav_map) -----------------------------
-log "Laboratorio de AC: artifacts/web/ac-lab.html (1D elemental + Juego de la Vida)"
-"$PY" analysis/build_ac_lab.py
-ok "artifacts/web/ac-lab.html"
-
-log "Laboratorios de conceptos: campo, S/C, meta, continuación, reglas, AC blando"
-"$PY" analysis/build_campo_lab.py
-"$PY" analysis/build_sc_lab.py
-"$PY" analysis/build_meta_lab.py
-"$PY" analysis/build_continuacion_lab.py
-"$PY" analysis/build_reglas_lab.py
-"$PY" analysis/build_ac_blando_lab.py
-ok "artifacts/web/{campo,sc,meta,continuacion,reglas,ac-blando}-lab.html"
-
-# --- 7. Reference pages (nav rail enabled) ------------------------------------
-log "Mapa conceptual: MAPA_CONCEPTUAL.md -> artifacts/mapa-conceptual.html"
-"$PY" analysis/build_mapa.py
-ok "artifacts/mapa-conceptual.html"
-
-log "Tabla periódica: sources/tabla-periodica-extensiva.md -> artifacts/tabla-periodica.html"
-"$PY" analysis/build_tabla.py
-ok "artifacts/tabla-periodica.html"
-
-# --- 8. Portada (MUST run last - reads ELI5 from all labs) --------------------
-log "Portada: artifacts/web/index.html (punto de entrada único, home page)"
-"$PY" analysis/build_portada.py
-ok "artifacts/web/index.html"
-
-# --- 9. Copy cross-linked deliverables into artifacts/web/ --------------------
-# The toolbar's links use same-directory relative paths so they work
-# both opened directly (file://) and served (python3 -m http.server), from either
-# artifacts/ or artifacts/web/ as root. A "../" link works from file:// but 404s
-# the moment someone serves artifacts/web/ as its own root — it tries to escape
-# above the served directory. Same-directory paths have no such failure mode.
+# Copy PDF into web root so the nav rail links work from both artifacts/ and artifacts/web/
 [ -f artifacts/paper.pdf ] && cp artifacts/paper.pdf artifacts/web/paper.pdf
-cp artifacts/mapa-conceptual.html artifacts/web/mapa-conceptual.html
-cp artifacts/tabla-periodica.html artifacts/web/tabla-periodica.html
-cp analysis/simulation.js artifacts/web/simulation.js
-ok "artifacts/web/{paper.pdf,mapa-conceptual.html,tabla-periodica.html,simulation.js} (copias para la barra de navegación)"
+ok "artifacts/web/paper.pdf (copiado para la barra de navegación)"
 
 # --- 10. Optional: Coq interactive web (heavy deps) ---------------------------
 if [ "$SKIP_COQ_WEB" -eq 0 ]; then

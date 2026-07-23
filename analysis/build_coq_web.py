@@ -156,8 +156,8 @@ def page_html(theory_name: str, source: str) -> str:
         nav_html=nav_html,
         theory_picker=theory_picker,
         font_links=lab_theme.FONT_LINKS,
-        theme=lab_theme.CSS_THEME,
-        nav_css=lab_theme.NAV_CSS,
+        theme="",
+        nav_css="",
         nav_head_js=lab_theme.NAV_HEAD_JS,
         nav_js_tail=lab_theme.NAV_JS_TAIL,
     )
@@ -218,29 +218,22 @@ COQ_TEMPLATE = """<!doctype html>
 <title>Coq interactivo — {theory} — libertad cuantificada</title>
 <link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
 {font_links}
+<link rel="stylesheet" href="site.css">
 <style>
 {theme}
 {nav_css}
   :root {{
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
-    --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
   }}
   :root[data-theme="dark"] {{
-    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-    --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
     --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
   }}
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) {{
-      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-      --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
       --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
     }}
   }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--font-body); line-height: 1.5; min-height: 100vh; }}
+  body {{ min-height: 100vh; }}
   /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
      across every lab page — it is NOT a sidebar. .shell used to be a
      `280px 1fr` grid that squeezed the whole page (nav + main) into a

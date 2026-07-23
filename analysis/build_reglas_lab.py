@@ -41,18 +41,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio del juego lento — Reina Roja de reglas</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --theta:#8a3b2f; --fast:#3b6e8a; --axis:#999; }
-  :root[data-theme="dark"] { --theta:#e0a08a; --fast:#8ab8e0; --axis:#665f52; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --theta:#e0a08a; --fast:#8ab8e0; --axis:#665f52; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
@@ -68,7 +59,7 @@ HTML = r"""<!doctype html>
     color: #fff; cursor: pointer; font-size: .88rem; }
   button.act.secondary { background: var(--code-bg); color: var(--ink); }
   button.act:hover { opacity: .88; }
-  canvas { border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; }
+  canvas { border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; touch-action: none; }
   #phase { width: 100%; max-width: 560px; }
   #fast { width: 100%; max-width: 300px; }
   .canvases { display: flex; gap: 1rem; flex-wrap: wrap; }
@@ -81,6 +72,8 @@ HTML = r"""<!doctype html>
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
   .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   a { color: var(--accent); }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="reglas-lab">
@@ -241,9 +234,9 @@ HTML = r"""<!doctype html>
     var w = phase.width, h = phase.height;
     pctx.fillStyle = cssVar('--code-bg'); pctx.fillRect(0, 0, w, h);
     var cx = w / 2, cy = h / 2, scale = 60;
-    pctx.strokeStyle = cssVar('--axis');
+    pctx.strokeStyle = cssVar('--muted');
     pctx.beginPath(); pctx.moveTo(0, cy); pctx.lineTo(w, cy); pctx.moveTo(cx, 0); pctx.lineTo(cx, h); pctx.stroke();
-    pctx.strokeStyle = cssVar('--theta'); pctx.lineWidth = 1.6;
+    pctx.strokeStyle = cssVar('--accent'); pctx.lineWidth = 1.6;
     pctx.beginPath();
     thetaHist.forEach(function (p, i) {
       var x = cx + p[0] * scale, y = cy - p[1] * scale;
@@ -252,7 +245,7 @@ HTML = r"""<!doctype html>
     pctx.stroke();
     pctx.lineWidth = 1;
     var last = thetaHist[thetaHist.length - 1];
-    pctx.fillStyle = cssVar('--theta');
+    pctx.fillStyle = cssVar('--accent');
     pctx.beginPath(); pctx.arc(cx + last[0] * scale, cy - last[1] * scale, 5, 0, Math.PI * 2); pctx.fill();
     pctx.fillStyle = cssVar('--muted'); pctx.font = '11px sans-serif';
     pctx.fillText('θ_P', w - 30, cy - 6); pctx.fillText('θ_E', cx + 6, 14);
@@ -261,9 +254,9 @@ HTML = r"""<!doctype html>
     var fw = fast.width, fh = fast.height;
     fctx.fillStyle = cssVar('--code-bg'); fctx.fillRect(0, 0, fw, fh);
     var fcx = fw / 2, fcy = fh / 2, fscale = 60;
-    fctx.strokeStyle = cssVar('--axis');
+    fctx.strokeStyle = cssVar('--muted');
     fctx.beginPath(); fctx.moveTo(0, fcy); fctx.lineTo(fw, fcy); fctx.moveTo(fcx, 0); fctx.lineTo(fcx, fh); fctx.stroke();
-    fctx.fillStyle = cssVar('--fast');
+    fctx.fillStyle = cssVar('--wichi');
     fctx.beginPath(); fctx.arc(fcx + fastState[0] * fscale, fcy - fastState[1] * fscale, 6, 0, Math.PI * 2); fctx.fill();
     fctx.fillStyle = cssVar('--muted'); fctx.font = '11px sans-serif';
     fctx.fillText('capa rápida x', 8, 14);

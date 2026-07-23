@@ -36,18 +36,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio de continuación — |λ|, ρ(J) y el eje γ</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --pt:#8a3b2f; --axis:#999; --eig:#3b6e8a; }
-  :root[data-theme="dark"] { --pt:#e0a08a; --axis:#665f52; --eig:#8ab8e0; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --pt:#e0a08a; --axis:#665f52; --eig:#8ab8e0; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1000px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 74ch; margin: 0 0 1.2rem; }
@@ -74,7 +65,7 @@ HTML = r"""<!doctype html>
     color: var(--ink); cursor: pointer; font-size: .82rem; }
   .preset:hover { background: var(--accent-soft); }
   canvas { width: 100%; max-width: 560px; border: 1px solid var(--rule); border-radius: 6px;
-    background: var(--code-bg); display: block; }
+    background: var(--code-bg); touch-action: none; display: block; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
@@ -83,6 +74,8 @@ HTML = r"""<!doctype html>
   table.cor1 th, table.cor1 td { border: 1px solid var(--rule); padding: .4em .6em; text-align: left; }
   table.cor1 tr.hit { background: var(--accent-soft); font-weight: 600; }
   a { color: var(--accent); }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="continuacion-lab">
@@ -225,15 +218,15 @@ HTML = r"""<!doctype html>
     function draw() {
       var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, scale = 60;
       ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = cssVar('--axis');
+      ctx.strokeStyle = cssVar('--muted');
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
       var M = E(), ei = eig(M);
       if (!ei.complex) {
-        ctx.strokeStyle = cssVar('--eig'); ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = cssVar('--wichi'); ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke(); // placeholder axis omitted; real dirs below
         ctx.setLineDash([]);
       }
-      ctx.fillStyle = cssVar('--pt');
+      ctx.fillStyle = cssVar('--accent');
       points.forEach(function (p) {
         var x = cx + p[0] * scale, y = cy - p[1] * scale;
         if (x > -20 && x < w + 20 && y > -20 && y < h + 20) {
@@ -311,9 +304,9 @@ HTML = r"""<!doctype html>
     function draw() {
       var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, scale = 70;
       ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = cssVar('--axis');
+      ctx.strokeStyle = cssVar('--muted');
       ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-      ctx.strokeStyle = cssVar('--pt'); ctx.lineWidth = 1.4;
+      ctx.strokeStyle = cssVar('--accent'); ctx.lineWidth = 1.4;
       ctx.beginPath();
       hist.forEach(function (p, i) {
         var x = cx + p[0] * scale, y = cy - p[1] * scale;
@@ -321,7 +314,7 @@ HTML = r"""<!doctype html>
       });
       ctx.stroke(); ctx.lineWidth = 1;
       var last = hist[hist.length - 1];
-      ctx.fillStyle = cssVar('--pt');
+      ctx.fillStyle = cssVar('--accent');
       ctx.beginPath(); ctx.arc(cx + last[0] * scale, cy - last[1] * scale, 5, 0, Math.PI * 2); ctx.fill();
 
       var g = gamma();

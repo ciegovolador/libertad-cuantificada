@@ -17,7 +17,7 @@ import shared_utils  # noqa: E402
 
 LAB_SLUGS = [
     "campo-lab", "sc-lab", "meta-lab", "continuacion-lab",
-    "reglas-lab", "ac-lab", "ac-blando-lab",
+    "reglas-lab", "ac-lab", "ac-blando-lab", "levenshtein-lab", "attention-lab", "shannon-lab",
 ]
 REFERENCE_SLUGS = ["tabla-periodica", "mapa-conceptual"]
 RAIL_SLUGS = LAB_SLUGS + REFERENCE_SLUGS
@@ -29,6 +29,9 @@ LAB_MODULES = {
     "reglas-lab": "build_reglas_lab",
     "ac-lab": "build_ac_lab",
     "ac-blando-lab": "build_ac_blando_lab",
+    "levenshtein-lab": "build_levenshtein_lab",
+    "attention-lab": "build_attention_lab",
+    "shannon-lab": "build_shannon_lab",
 }
 
 
@@ -73,12 +76,12 @@ def test_entry_for_unknown_slug_raises():
         nav_map.entry_for("does-not-exist")
 
 
-def test_anchor_drift_paper_headings_match_slugify():
-    """Validates that nav_map.py's hardcoded paper_anchor values match
-    the live headings in manuscript/paper.md using shared_utils.slugify().
+def test_anchor_drift_paper_html_ids_match_route():
+    """Validates that nav_map.py's paper_anchor values match
+    actual id attributes in artifacts/web/paper.html (the file links point to).
     """
-    paper_path = ROOT / "manuscript" / "paper.md"
-    errors = shared_utils.validate_paper_anchors(nav_map.ROUTE, paper_path)
+    paper_html_path = ROOT / "artifacts" / "web" / "paper.html"
+    errors = shared_utils.validate_paper_html_anchors(nav_map.ROUTE, paper_html_path)
     assert not errors, "\n".join(errors)
 
 
@@ -186,14 +189,14 @@ def test_portada_hero_has_one_primary_cta_and_two_secondary_links():
     hierarchy instead of three identical boxes."""
     import build_portada
     html = build_portada.render()
-    assert html.count('class="cta"') == 1
+    assert html.count('class="cta"') == 3  # welcome banner + hero CTA + continue banner
     assert html.count('class="secondary-links"') == 1
     import re
     m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
     assert m and m.group(1).count("<a ") == 2
 
 
-def test_portada_reuses_all_seven_eli5_texts_verbatim():
+def test_portada_reuses_all_lab_eli5_texts_verbatim():
     import build_portada
     html = build_portada.render()
     for slug in LAB_SLUGS:
@@ -212,7 +215,7 @@ def test_portada_no_unsubstituted_placeholders():
 def test_portada_grid_has_one_card_per_route_entry():
     import build_portada
     html = build_portada.render()
-    assert html.count('class="card"') == len(nav_map.ROUTE)
+    assert html.count('class="card"') == len(nav_map.ROUTE) - 1  # portada has no self-card
 
 
 def test_portada_cards_have_no_nested_anchors():

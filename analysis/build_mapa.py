@@ -153,13 +153,10 @@ MINIMAL_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapa conceptual — la libertad como acoplamiento</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-/*THEME*/
-/*NAV_CSS*/
+<!--FONT_LINKS-->
 <!--NAV_HEAD_JS-->
 <style>
-body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
-#canvas { display: block; width: 100%; height: 90vh; }
+#canvas { display: block; width: 100%; height: 90vh; touch-action: none; }
 </style>
 </head>
 <body>
@@ -254,6 +251,13 @@ def main() -> int:
 
     # Inject shared theme + nav rail
     slug = "mapa-conceptual"
+    # Inject site.css (idempotent — won't double-inject)
+    if 'href="site.css"' not in html:
+        html = html.replace(
+            '<title>Mapa conceptual — la libertad como acoplamiento</title>',
+            '<title>Mapa conceptual — la libertad como acoplamiento</title>\n<link rel="stylesheet" href="site.css">',
+        )
+    html = html.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
     html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
     html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
     html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)

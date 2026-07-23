@@ -20,6 +20,7 @@ The script:
 """
 
 import argparse
+import shlex
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,9 @@ BUILD_SCRIPT = ROOT / "analysis" / "build_all.sh"
 
 
 def run(cmd, cwd=None, check=True, capture=False):
-    """Run shell command."""
+    """Run shell command. Accepts string or list."""
+    if isinstance(cmd, str):
+        cmd = shlex.split(cmd)
     result = subprocess.run(
         cmd, cwd=cwd or ROOT, shell=False, capture_output=capture, text=True, check=check
     )

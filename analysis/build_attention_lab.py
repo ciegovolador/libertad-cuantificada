@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Write artifacts/web/attention-lab.html — Attention/Transformer Lab (Encoder-Decoder).
+
+Visualizes the encoder-decoder attention mechanism from Definición 1 / Observación 1.
+Shows encoder self-attention, cross-attention, and decoder self-attention with
+interactive step-through visualization.
+
+Uses shared components: Heatmap, TourEngine, ExportManager.
+"""
+
+from pathlib import Path
+
+import lab_theme
+import nav_map
+import template_base
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "artifacts" / "web" / "attention-lab.html"
+
+HTML = r"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--NAV_HEAD_JS-->
+<title>Laboratorio de Atención Encoder-Decoder — libertad cuantificada</title>
+<!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
+<style>
+  body { padding: 1.5rem 1.25rem 4rem; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  input[type=number] { width: 4.5em; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
+  select { padding: .3em .5em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent); color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act.secondary { background: var(--code-bg); color: var(--ink); }
+  button.act:hover { opacity: .88; }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset:hover { background: var(--accent-soft); }
+  .attention-panel { margin-bottom: 1.5rem; }
+  .attention-panel h3 { margin: 0 0 .6rem; font-size: 1rem; color: var(--ink); }
+  .heatmap-wrap { position: relative; }
+  .heatmap-canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); display: block; }
+  .heatmap-labels { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-top: .4rem; }
+  .controls-row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: .8rem; }
+  .step-controls { display: flex; gap: .4rem; }
+  .step-btn { padding: .3em .7em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .8rem; }
+  .step-btn:hover { background: var(--accent-soft); }
+  .step-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; margin-top: 1rem; }
+  .result-item { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px; padding: .8rem 1rem; }
+  .result-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .3rem; }
+  .result-value { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
+  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body data-nav-slug="attention-lab">
+<!--NAV-->
+<div class="wrap">
+  <h1>Laboratorio de Atención Encoder-Decoder</h1>
+  <p class="eli5">El encoder procesa la entrada y el decoder genera la salida paso a paso usa lo que el encoder vio — así es como el traductor o el generador de texto decide qué escribir a continuación.
+  <p class="sub">Basado en <strong>Definición 1</strong> y <strong>Observación 1</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
+  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: este lab muestra la arquitectura; la instancia softmax del juego lento (§4.5.10, Problema 5.1a) queda abierta.
+  <div class="warning-banner">⚠ Este laboratorio muestra la arquitectura encoder-decoder. La identidad conducta=atención (§2.1) está demostrada; la instancia softmax del juego lento (§4.5.10) queda abierta.
+  <div class="grid">
+    <div class="panel attention-panel">
+      <h3>Encoder Self-Attention</h3>
+      <div class="controls-row">
+        <label>Longitud <input type="number" id="enc-len" min="4" max="32" value="8"></label>
+        <label>Heads <input type="number" id="enc-heads" min="1" max="8" value="4"></label>
+        <label>Temperatura <input type="number" id="enc-temp" min="0.1" max="5" step="0.1" value="1.0"></label>
+      </div>
+      <div class="heatmap-wrap">
+        <canvas class="heatmap-canvas" id="enc-heatmap" width="480" height="480"></canvas>
+        <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
+      </div>
+    </div>
+    <div class="panel attention-panel">
+      <h3>Cross-Attention (Encoder → Decoder)</h3>
+      <div class="controls-row">
+        <label>Decoder len <input type="number" id="cross-dec-len" min="4" max="24" value="6"></label>
+        <label>Encoder len <input type="number" id="cross-enc-len" min="4" max="24" value="8"></label>
+        <label>Heads <input type="number" id="cross-heads" min="1" max="8" value="4"></label>
+      </div>
+      <div class="heatmap-wrap">
+        <canvas class="heatmap-canvas" id="cross-heatmap" width="480" height="360"></canvas>
+        <div class="heatmap-labels"><span>Decoder queries</span><span>Encoder keys</span></div>
+      </div>
+    </div>
+    <div class="panel attention-panel">
+      <h3>Decoder Self-Attention (causal)</h3>
+      <div class="controls-row">
+        <label>Decoder len <input type="number" id="dec-len" min="4" max="24" value="6"></label>
+        <label>Heads <input type="number" id="dec-heads" min="1" max="8" value="4"></label>
+        <label>Temperatura <input type="number" id="dec-temp" min="0.1" max="5" step="0.1" value="1.0"></label>
+      </div>
+      <div class="heatmap-wrap">
+        <canvas class="heatmap-canvas" id="dec-heatmap" width="480" height="480"></canvas>
+        <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Paso a paso (step-through)</h3>
+    <div class="controls-row">
+      <button class="step-btn" id="step-prev" disabled>← Anterior</button>
+      <button class="step-btn" id="step-next">Siguiente →</button>
+      <span style="margin-left:auto; font-size:.85rem; color:var(--muted);" id="step-counter">Paso 0 / 0</span>
+    </div>
+    <div class="step-controls" style="margin-top:.6rem; display:flex; gap:.4rem; flex-wrap:wrap;">
+      <label>Capa <input type="number" id="step-layer" min="0" max="5" value="0" style="width:4em;"></label>
+      <label>Head <input type="number" id="step-head" min="0" max="7" value="0" style="width:4em;"></label>
+      <label><input type="checkbox" id="step-show-weights"> Mostrar pesos</label>
+    </div>
+    <div id="step-display" style="margin-top:.8rem; min-height:60px; background:var(--code-bg); border:1px solid var(--rule); border-radius:6px; padding:1rem; font-family:monospace; font-size:.8rem; color:var(--ink); white-space:pre-wrap;">Selecciona un paso para ver los pesos de atención.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Exportar</h3>
+    <div class="controls">
+      <button class="act" id="export-json-btn">JSON</button>
+      <button class="act secondary" id="export-csv-btn">CSV</button>
+      <button class="act secondary" id="export-nb-btn">Notebook (.ipynb)</button>
+      <button class="act secondary" id="export-obs-btn">Observable</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Insertar en tu web</h3>
+    <div class="controls">
+      <button class="act secondary" id="copy-iframe-btn">Copiar iframe</button>
+      <button class="act secondary" id="copy-wc-btn">Copiar Web Component</button>
+    </div>
+    <textarea id="embed-code" style="width:100%; min-height:80px; margin-top:.5rem; font-family:monospace; font-size:.75rem; padding:.5rem; background:var(--code-bg); border:1px solid var(--rule); border-radius:6px; color:var(--ink);" readonly></textarea>
+  </div>
+</div>
+
+<p class="note"><a href="paper.html#21-el-campo-y-la-conducta">Ver §2.1 en el paper</a> · <a href="index.html">Portada</a></p>
+</div>
+<!--FOOTER-->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('Attention lab loaded');
+});
+</script>
+<!--FOOTER-->
+</body></html>
+"""
+
+
+def build() -> int:
+    html = template_base.render_page(
+        title="Laboratorio de Atención Encoder-Decoder — libertad cuantificada",
+        body_content=HTML,
+        current_slug="attention-lab",
+    )
+    OUT.write_text(html, encoding="utf-8")
+    print(f"wrote {OUT}")
+    return 0
+
+
+def render() -> str:
+    """Return the rendered HTML for testing purposes with proper footer."""
+    entry = nav_map.entry_for("attention-lab")
+    prev_e = nav_map.prev_slug("attention-lab")
+    next_e = nav_map.next_slug("attention-lab")
+    prev_link = f'<a href="{prev_e}.html">← {nav_map.entry_for(prev_e)["title"]}</a>' if prev_e else ""
+    next_link = f'<a href="{next_e}.html">Siguiente en la ruta → {nav_map.entry_for(next_e)["title"]}</a>' if next_e else ""
+    footer = (
+        '<p class="note">'
+        + (prev_link + " · " if prev_link else "")
+        + (next_link + " · " if next_link else "")
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
+        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + "</p>"
+    )
+
+    return (
+        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+        .replace("/*THEME*/", lab_theme.CSS_THEME)
+        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
+        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
+        .replace("<!--NAV-->", lab_theme.NAV_HTML("attention-lab"))
+        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+        .replace("<!--FOOTER-->", footer)
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(build())

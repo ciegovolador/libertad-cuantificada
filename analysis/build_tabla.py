@@ -120,8 +120,8 @@ def main() -> int:
 
     html = TEMPLATE.format(
         font_links=lab_theme.FONT_LINKS,
-        theme=lab_theme.CSS_THEME,
-        nav_css=lab_theme.NAV_CSS,
+        theme="",
+        nav_css="",
         nav_head_js=lab_theme.NAV_HEAD_JS,
         nav_html=lab_theme.NAV_HTML("tabla-periodica"),
         nav_js_tail=lab_theme.NAV_JS_TAIL,
@@ -153,28 +153,21 @@ TEMPLATE = """<!doctype html>
 {nav_head_js}
 <title>Tabla periódica de sistemas acoplados por reglas</title>
 {font_links}
+<link rel="stylesheet" href="site.css">
 <style>
 /*THEME*/
 /*NAV_CSS*/
   :root {{
-    --bg:#fbfbf9; --ink:#141414; --muted:#6b6255; --line:#e4e3dc; --surface:#ffffff;
-    --accent:#8a3b2f; --accent-soft:#f4e6e1;
-    --ochre:#c9962e; --ochre-soft:#f7ecd4;
-    --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
+    --line:#e4e3dc; --surface:#ffffff;
     --proven-bg:#e6f4ea; --proven-bd:#2e7d32; --proven-tx:#1b5e20;
     --heur-bg:#eceff3; --heur-bd:#5b6b7c; --heur-tx:#3d4a57;
     --conj-bg:#fdf3d7; --conj-bd:#c99a12; --conj-tx:#8a6a00;
     --void-bg:#f7ecec; --void-bd:#c26b6b; --void-tx:#9c3535;
     --imp-bg:#efeeea; --imp-bd:#b9b6ad; --imp-tx:#8a877e;
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-body: 'DM Sans', -apple-system, sans-serif;
   }}
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) {{
-      --bg:#151513; --ink:#f2f1ec; --muted:#a39c8c; --line:#333229; --surface:#1e1e1b;
-      --accent:#e0a08a; --accent-soft:#3a2620;
-      --ochre:#e0bb6a; --ochre-soft:#3a3016;
-      --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+      --line:#333229; --surface:#1e1e1b;
       --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
       --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
       --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
@@ -183,20 +176,14 @@ TEMPLATE = """<!doctype html>
     }}
   }}
   :root[data-theme="dark"] {{
-    --bg:#151513; --ink:#f2f1ec; --muted:#a39c8c; --line:#333229; --surface:#1e1e1b;
-    --accent:#e0a08a; --accent-soft:#3a2620;
-    --ochre:#e0bb6a; --ochre-soft:#3a3016;
-    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+    --line:#333229; --surface:#1e1e1b;
     --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
     --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
     --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
     --void-bg:#2b1a1a; --void-bd:#b96a6a; --void-tx:#e79b9b;
     --imp-bg:#242320; --imp-bd:#55524a; --imp-tx:#8f8c83;
   }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding:2rem 1.25rem 4rem; }}
+  body {{ padding:2rem 1.25rem 4rem; }}
   .wrap {{ max-width: 1100px; margin: 0 auto; }}
   h1 {{ font-family:var(--font-display); font-size: 1.6rem; margin: 0 0 .3em; }}
   h2 {{ font-family:var(--font-display); font-size: 1.15rem; margin: 2em 0 .2em; }}

@@ -33,18 +33,9 @@ HTML = r"""<!doctype html>
 <!--NAV_HEAD_JS-->
 <title>Laboratorio del campo — la conducta es atención</title>
 <!--FONT_LINKS-->
+<link rel="stylesheet" href="site.css">
 <style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --persona:#8a3b2f; --region:#3b6e8a; --b:#c99a3a; }
-  :root[data-theme="dark"] { --persona:#e0a08a; --region:#8ab8e0; --b:#e0c27a; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --persona:#e0a08a; --region:#8ab8e0; --b:#e0c27a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
@@ -72,6 +63,8 @@ HTML = r"""<!doctype html>
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.02rem; }
   a { color: var(--accent); }
+/*THEME*/
+/*NAV_CSS*/
 </style>
 </head>
 <body data-nav-slug="campo-lab">
@@ -80,15 +73,15 @@ HTML = r"""<!doctype html>
   <h1>Laboratorio del campo</h1>
   <p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
   fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
-  <span style="color:var(--persona)">●</span> sos vos; las bolitas
-  <span style="color:var(--region)">●</span> son las cosas que compiten por tu atención.</p>
+  <span style="color:var(--accent)">●</span> sos vos; las bolitas
+  <span style="color:var(--wichi)">●</span> son las cosas que compiten por tu atención.</</p>
   <p class="note" style="max-width:70ch">Empezá acá: arrastrá la bolita
-  <span style="color:var(--persona)">●</span> (vos) más cerca de una de las
-  <span style="color:var(--region)">●</span> (una cosa que te llama la atención) y mirá cómo
+  <span style="color:var(--accent)">●</span> (vos) más cerca de una de las
+  <span style="color:var(--wichi)">●</span> (una cosa que te llama la atención) y mirá cómo
   cambian los pesos de la derecha — después probá "Dar un paso".</p>
   <p class="sub">§2.1–2.2, Definiciones 1–2, Observación 1: la conducta <var>b = (V·N)/C</var>
   es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
-  <span style="color:var(--persona)">●</span> y las regiones <span style="color:var(--region)">●</span>
+  <span style="color:var(--accent)">●</span> y las regiones <span style="color:var(--wichi)">●</span>
   — la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide
   los pesos w<sub>i</sub> por softmax, y la conducta b (flecha dorada) es su promedio pesado
   de los valores V<sub>i</sub>.</p>
@@ -183,7 +176,7 @@ HTML = r"""<!doctype html>
     // regions, sized by weight
     regions.forEach(function (r, i) {
       var c = toCanvas(r.x, r.y);
-      ctx.fillStyle = cssVar('--region');
+      ctx.fillStyle = cssVar('--wichi');
       ctx.globalAlpha = 0.35 + 0.65 * info.w[i];
       ctx.beginPath(); ctx.arc(c[0], c[1], 8 + info.w[i] * 18, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
@@ -193,13 +186,13 @@ HTML = r"""<!doctype html>
 
     // persona
     var pc = toCanvas(persona.x, persona.y);
-    ctx.fillStyle = cssVar('--persona');
+    ctx.fillStyle = cssVar('--accent');
     ctx.beginPath(); ctx.arc(pc[0], pc[1], 9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = cssVar('--ink'); ctx.font = '12px sans-serif'; ctx.fillText('p', pc[0] + 12, pc[1] + 4);
 
     // b arrow from persona
     var bend = toCanvas(persona.x + info.b[0], persona.y + info.b[1]);
-    ctx.strokeStyle = cssVar('--b'); ctx.lineWidth = 2.4;
+    ctx.strokeStyle = cssVar('--ochre'); ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(bend[0], bend[1]); ctx.stroke();
     ctx.lineWidth = 1;
 

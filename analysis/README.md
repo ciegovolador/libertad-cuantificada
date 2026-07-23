@@ -38,9 +38,13 @@ Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
 (lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
 a mano.
 
-Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
-(lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
-a mano.
+También podés usar el orquestador directamente:
+
+```bash
+.venv/bin/python analysis/build_orchestrator.py   # construye solo artifacts/web/ (no PDF)
+```
+
+Orquesta las 6 fases (core web → shared components → labs → sync/embed → páginas de referencia → portada) con dependencias entre fases y paralelismo intra-fase.
 
 ## Regenerar una pieza a mano
 

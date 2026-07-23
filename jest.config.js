@@ -1,7 +1,11 @@
 module.exports = {
-  testMatch: ['<rootDir>/tests/simulation.test.js'],
+  testMatch: ['<rootDir>/tests/**/*.test.js'],
   testEnvironment: 'node',
   roots: ['<rootDir>'],
-  collectCoverageFrom: ['analysis/simulation.js'],
+  collectCoverageFrom: [
+    'analysis/simulation.js',
+    'analysis/shared/**/*.js',
+  ],
+  transform: {},
   verbose: true,
 };
