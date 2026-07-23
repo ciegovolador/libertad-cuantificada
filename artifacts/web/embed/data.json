@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "campo-lab",
+    "title": "Laboratorio del campo",
+    "url": "https://libertad.lat/campo-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/campo-lab.html\" width=\"700\" height=\"550\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 700,
+    "height": 550,
+    "presets": [
+      {
+        "name": "Bajo T (colapso)",
+        "params": {
+          "temperature": 0.1
+        }
+      },
+      {
+        "name": "T=1 (equilibrio)",
+        "params": {
+          "temperature": 1
+        }
+      },
+      {
+        "name": "Alto T (difuso)",
+        "params": {
+          "temperature": 4
+        }
+      }
+    ]
+  },
+  {
+    "slug": "sc-lab",
+    "title": "Laboratorio de S/C — cuánto querés, cuánto podés",
+    "url": "https://libertad.lat/sc-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/sc-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 700,
+    "height": 600,
+    "presets": []
+  },
+  {
+    "slug": "meta-lab",
+    "title": "Laboratorio de persecución",
+    "url": "https://libertad.lat/meta-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/meta-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 700,
+    "height": 600,
+    "presets": [
+      {
+        "name": "Zenón (γ<1)",
+        "params": {
+          "gamma": 0.5
+        }
+      },
+      {
+        "name": "Cinta (γ=1)",
+        "params": {
+          "gamma": 1
+        }
+      },
+      {
+        "name": "Reina Roja (γ>1)",
+        "params": {
+          "gamma": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "slug": "continuacion-lab",
+    "title": "Laboratorio de continuación",
+    "url": "https://libertad.lat/continuacion-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/continuacion-lab.html\" width=\"750\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 750,
+    "height": 600,
+    "presets": [
+      {
+        "name": "Autovector |λ|<1",
+        "params": {
+          "tab": "eig"
+        }
+      },
+      {
+        "name": "Bilateral γ=0.5",
+        "params": {
+          "tab": "bilateral",
+          "gamma": 0.5
+        }
+      }
+    ]
+  },
+  {
+    "slug": "reglas-lab",
+    "title": "Laboratorio del juego lento",
+    "url": "https://libertad.lat/reglas-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/reglas-lab.html\" width=\"750\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 750,
+    "height": 650,
+    "presets": []
+  },
+  {
+    "slug": "ac-lab",
+    "title": "Laboratorio de autómatas celulares",
+    "url": "https://libertad.lat/ac-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/ac-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 650,
+    "presets": [
+      {
+        "name": "Regla 30 (caos)",
+        "params": {
+          "rule": 30
+        }
+      },
+      {
+        "name": "Regla 90 (Sierpiński)",
+        "params": {
+          "rule": 90
+        }
+      },
+      {
+        "name": "Regla 110 (universal)",
+        "params": {
+          "rule": 110
+        }
+      },
+      {
+        "name": "Regla 150 (aditiva)",
+        "params": {
+          "rule": 150
+        }
+      }
+    ]
+  },
+  {
+    "slug": "ac-blando-lab",
+    "title": "Laboratorio del AC blando",
+    "url": "https://libertad.lat/ac-blando-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/ac-blando-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 600,
+    "presets": []
+  },
+  {
+    "slug": "levenshtein-lab",
+    "title": "Laboratorio de Levenshtein + ECI",
+    "url": "https://libertad.lat/levenshtein-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/levenshtein-lab.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 850,
+    "height": 700,
+    "presets": []
+  },
+  {
+    "slug": "attention-lab",
+    "title": "Laboratorio de Atención Encoder-Decoder",
+    "url": "https://libertad.lat/attention-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/attention-lab.html\" width=\"900\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 900,
+    "height": 700,
+    "presets": []
+  },
+  {
+    "slug": "shannon-lab",
+    "title": "Laboratorio de Shannon — capacidad de canal",
+    "url": "https://libertad.lat/shannon-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/shannon-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 650,
+    "presets": [
+      {
+        "name": "Canal binario simétrico",
+        "params": {
+          "channel": "bsc",
+          "p": 0.1
+        }
+      },
+      {
+        "name": "Canal Z",
+        "params": {
+          "channel": "z",
+          "p": 0.3
+        }
+      }
+    ]
+  },
+  {
+    "slug": "tabla-periodica",
+    "title": "Tabla periódica de sistemas acoplados por reglas",
+    "url": "https://libertad.lat/tabla-periodica.html",
+    "iframe": "<iframe src=\"https://libertad.lat/tabla-periodica.html\" width=\"900\" height=\"750\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 900,
+    "height": 750,
+    "presets": []
+  },
+  {
+    "slug": "mapa-conceptual",
+    "title": "Mapa conceptual",
+    "url": "https://libertad.lat/mapa-conceptual.html",
+    "iframe": "<iframe src=\"https://libertad.lat/mapa-conceptual.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 850,
+    "height": 700,
+    "presets": []
+  }
+]
