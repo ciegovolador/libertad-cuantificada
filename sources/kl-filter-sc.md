@@ -1,9 +1,10 @@
 # KL filter as S/C — the variational reading of the behavior
 
-**Estatus: propuesta desarrollada, no aplicada a `paper.md`. Núcleo matemático
-clásico (principio variacional de Gibbs / Donsker–Varadhan); la contribución es
-la *identificación* con la semántica S/C del proyecto, no el teorema.**
-Fecha: 2026-07-23. Origen: instrucción del usuario "double down on KL filter as S/C".
+**Estatus: propuesta desarrollada y aplicada a `paper.md` (2026-07-25). Núcleo
+matemático clásico (principio variacional de Gibbs / Donsker–Varadhan); la
+contribución es la *identificación* con la semántica S/C del proyecto, no el
+teorema.**
+Fecha inicial: 2026-07-23. Integración: 2026-07-25. Origen: instrucción del usuario "double down on KL filter as S/C".
 
 Sigue el proceso de `.claude/skills/source-integration/SKILL.md`.
 
@@ -335,5 +336,6 @@ o LQ. La síntesis **no** los cierra; los ubica en el mismo mapa.
 - Síntesis (§11): todos los leads de §8/§10 conectados bajo $\mathcal{F}$ (Lado A curvatura /
   Lado B rotación / bisagra $a_0,c_0\to A_{\text{off}}$). Ninguno huérfano; abiertos genuinos
   ubicados, no forzados.
-- **No aplicado a `paper.md`.** Propuesta para Apéndice C (§2) + candidatos para Ap. L/§4.5.12;
-  requiere autorización explícita, una pasada por hallazgo.
+- **✓ Aplicado a `paper.md` (2026-07-25):** Apéndice C, tabla (L1428) + nuevo párrafo
+  (tras L1442). Candidatos para Ap. L/§4.5.12 dejan pendientes, cada uno requiere
+  autorización explícita, una pasada por hallazgo.
