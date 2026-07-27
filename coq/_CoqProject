@@ -24,6 +24,7 @@
 -theories/SigmoidSaturationBound.v
 -theories/LayerNormBound.v
 -theories/HopfieldResidualInstability.v
+-theories/HopfieldResidualInstabilityN.v
 -theories/BivectorDiscreteSchurCohn.v
 -theories/AttentionNonExpansive.v
 -theories/H1ExactCriterionN2.v
@@ -32,3 +33,9 @@
 -theories/GibbsVariationalKL.v
 -theories/PotentialRotationalSplit.v
 -theories/LQPotentialRotational.v
+-theories/RelaxationContraction.v
+-theories/PopoviciuVarianceBound.v
+-theories/RelaxationGlobalContraction.v
+-theories/ZeroDiagonalAttentionInstance.v
+-theories/TwoPlayerZeroDiagonalInstance.v
+-theories/ZeroDiagonalFisherDegeneracy.v

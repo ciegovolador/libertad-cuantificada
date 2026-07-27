@@ -575,6 +575,28 @@ comparten los equilibrios pero no, en general, la globalidad; (H1) se enuncia pa
 porque es lo que consume el teorema importado. Tercero: en el ejemplo de la Proposición 8,
 (H1) es teorema (el mapa es afín y la Proposición 3 la da entera).
 
+**El umbral rápido-lento, con nombre.** (H1) merece ese nombre porque es, literalmente,
+el punto de tránsito entre dos objetos que de otro modo viven en registros distintos —un
+umbral en el sentido de puerta, no en el de cruce numérico: no debe confundirse con los
+tres umbrales $\gamma=1$/$|\lambda|=1$/$\Lambda=0$ de la frontera crítica (más abajo en
+este documento), que miden *cuándo* una cantidad cruza un valor; éste mide si existe
+siquiera un lado estable del que partir—. La conducta $b=(V\cdot N)/C$ (Definición 1) es
+un objeto de **un instante** —atención, filtro KL-óptimo, promedio térmico (Apéndice
+C)—; el juego lento $\dot\theta=-\bar g(\theta)$ de arriba, con las dos libertades
+($\gamma$, $|\lambda|$, §4.4), la Reina Roja de reglas (Definición 9) y los ciclos de
+Hopf (§4.5.12), es un objeto sobre **trayectorias de reglas**. (H1) es exactamente la
+condición que permite cruzar de uno al otro: sin un equilibrio $x^*(\theta)$ único y
+globalmente estable para cada $\theta$, el Jacobiano del juego $J(\theta)$ del Lema 2(ii)
+siguiente —de donde sale todo lo que sigue, Proposición 7 en adelante— no es siquiera un
+objeto bien definido. Por eso el Aviso crítico más abajo no es una nota al margen: es la
+declaración honesta de que, para la instancia que motiva todo el marco —atención
+*softmax* real—, el umbral sigue, en su forma aditiva actual, sin verificar (y, en el
+único caso resuelto en forma cerrada, rota: Observación 9, Apéndice G.17). El umbral se
+cierra, condicionalmente, por dos ejes independientes: §4.5.7 relaja el **núcleo** de
+atención (*softmax* → lineal); §4.5.7bis relaja el **cableado** en vez del núcleo, con
+*softmax* real intacto. La forma aditiva real de la Definición 1 no se toca —permanece,
+comprobadamente, inestable en el ejemplo trabajado—.
+
 > **Lema 2 (regularidad y sensibilidad del equilibrio).** Bajo (H1), con $F \in C^1$ y
 > $\mathcal{F}_X \in C^2$:
 > **(i)** $x^* \in C^1(\Theta_0)$, con
@@ -753,6 +775,12 @@ afirma como teorema.
 > $A \neq 0$. Ambas usan la metáfora de la Reina Roja de Van Valen (1973); el paper
 > no postula una identidad entre ellas.
 
+> **Proposición 18 (las dos Reina Roja son formalmente independientes).** Sea RR1 la
+> condición $\gamma=u'(v)>1$ del régimen de persecución escalar (§3.1) y RR2 la condición
+> de la Definición 9. Existen instancias del marco que satisfacen RR1 sin RR2, y
+> viceversa: ninguna implica la otra.
+> *(Demostración: Apéndice G.18.)*
+
 #### 4.5.6 El caso lineal-cuadrático, resuelto por completo
 
 El ejemplo mínimo no trivial: estados escalares, reglas escalares, y todo en forma
@@ -897,6 +925,30 @@ La capa rápida de este régimen tampoco es atómica: la equivalencia entre entr
 
 > **Verificación mecánica (parcial).** La formalización en Coq compila sin `Admitted` para el criterio de Routh-Hurwitz 2$\times$2 (desde cero) y para el caso LQ de la Proposición 8 (incisos ii–v: traza, determinante, regímenes de convergencia/ciclo/escape, descomposición $S_J + A$). El inciso (i) (estabilidad global de capa rápida) y el (vi) (caracterización de Nash reducido) no están mecanizados: el primero necesita el teorema de punto fijo de Banach sobre intervalos compactos, y el segundo requiere el cómputo explícito de las Hessianas. La sección `LinearAttentionTest` define $\phi$, $\mathcal{F}$, $\nabla\mathcal{F}$ y verifica $D>0$, pero no demuestra la conexión entre la atención lineal y los regímenes del juego lento. Véase la tabla completa de cobertura en el §6.4.
 
+#### 4.5.7bis Régimen amortiguado: mismo núcleo *softmax*, cableado tipo Krasnoselskii-Mann/PageRank
+
+El segundo eje del umbral rápido-lento (§4.5.1): relaja el **cableado** en vez del núcleo, con *softmax* real intacto.
+
+| Componente | Recursión aditiva (Definición 1, hoy) | Recursión amortiguada (este régimen) |
+|------------|----------------------------------------|----------------------------------------|
+| Núcleo de atención | *Softmax* real | **Sin cambios** |
+| Cableado de capa rápida | $p_{t+1}=p_t+\eta\,b(p_t)$ | $p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t)$ |
+| Existencia de punto fijo | No incondicional | **Teorema** (Brouwer: $b:K\to K$ siempre, $K=\mathrm{conv}\{V_i\}$) |
+| (H1) Estabilidad global | **Falsa** en el ejemplo trabajado (Observación 9) | **Teorema condicional**: $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ (Opial, 1967) |
+| $N=2$, $T$ estricto | — | **Más fuerte**: contracción de Banach, convergencia geométrica |
+| Mecanismo de prueba | — | Punto fijo clásico (Brouwer + Opial); Banach directo para $N=2$ |
+| Requiere $W_v=W_k$ | — | **No** |
+
+**Definición del régimen.** El cableado amortiguado, $\alpha\in(0,1]$:
+$$
+p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t) \;=\; p_t+\alpha\big(b(p_t)-p_t\big),
+$$
+es una combinación convexa explícita entre el estado actual y la salida de atención —estructuralmente la misma familia que la actualización de PageRank (Page, Brin, Motwani y Winograd, 1999) y una iteración de Krasnoselskii-Mann sobre $b$—. Existencia de punto fijo es incondicional (Brouwer, ya que $b$ mapea el casco convexo de los valores $\{V_i\}$ en sí mismo); convergencia global sigue de Opial (1967) cuando $b$ es no-expansiva, condición que se cumple siempre que $T$ sea suficientemente grande frente a la escala de $W_q,W_k,W_v$ —una condición sobre un escalar libre, siempre satisfacible subiendo $T$—.
+
+**Honestidad, en el mismo espíritu que el régimen anterior.** Lo que se relaja: la lectura de "paso pequeño hacia el equilibrio" (Apéndice C, codificación predictiva, fila "actualización") deja de ser una conexión residual y pasa a ser una media ponderada explícita entre el estado y la salida de atención. No es una lectura ajena al paper: es, formalmente, la misma familia que la auto-destilación que el paper ya define en §2.2 ($p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$), con el caso especial $p'_t:=b(p_t)$ y $\eta:=0$ —el ancla deja de ser una copia EMA separada y pasa a ser la propia salida de atención, y desaparece el término aditivo extra que §2.2 suma aparte—. Lo que se pierde: la lectura de "relajación paso a paso" que motiva la Definición 1 vía la conexión residual de Vaswani se reinterpreta como amortiguamiento explícito; lo que se gana: (H1) deja de ser una conjetura de trabajo para volverse un teorema condicional, sin necesitar $W_v=W_k$ (a diferencia de la vía de reemplazo puro de Hopfield/Ramsauer, Apéndice H). La recursión aditiva real de la Definición 1 no se toca (§4.5.1); este régimen es una alternativa paralela, no un reemplazo.
+
+> **Verificación mecánica (parcial).** El caso $N=2$ compila sin `Admitted`: no-expansividad de $b$ bajo $T\ge|V_+-V_-|/2$ (`AttentionNonExpansive.v`); cota de contracción uniforme de la derivada del cableado amortiguado bajo $T>|V_+-V_-|/2$ estricto (`RelaxationContraction.v`); y, más fuerte, la cota de Lipschitz global vía el teorema del valor medio, dando contracción de Banach genuina —no sólo acotada, geométrica— y convergencia de los iterados (`RelaxationGlobalContraction.v`). El caso $N$ general: los dos teoremas de punto fijo que la convergencia usa (Brouwer, Opial) están derivados y citados, no mecanizados —formalizarlos sobre espacios de dimensión arbitraria queda fuera del alcance de este proyecto por ahora—, pero la derivación de **por qué** la condición de no-expansividad $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ vale sí está mayormente mecanizada: la desigualdad de Popoviciu y la de Cauchy-Schwarz ponderada que la cadena usa compilan sin `Admitted` (`PopoviciuVarianceBound.v`), quedando sin mecanizar sólo el paso de empaquetar esa desigualdad escalar como una afirmación sobre la norma de operador misma.
+
 #### 4.5.8 La Reina Roja tampoco se siente: se mide
 
 > **Observación 7 (no-identificabilidad de $A$ a reglas quietas).** Fijado $\theta_0$,
@@ -984,7 +1036,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > (Apéndice C, $V_+=1,V_-=-1$)— el punto fijo **repele**, para todo $\eta,T>0$: (H1) no
 > es sólo una conjetura sin probar ahí, es **falsa**. *(Verificación: Apéndice G.17.)*
 
-**Conclusión**: La atención *softmax* **no verifica** las hipótesis del Hecho 5 en su forma estándar; en el único caso resuelto en forma cerrada, además, (H1) es falsa, no sólo abierta (Observación 9). El Teorema 1 se aplica **condicionalmente**; su aplicación a la atención real requiere trabajo futuro (ver §5, ítem 1b).
+**Conclusión**: La atención *softmax* **no verifica** las hipótesis del Hecho 5 en su forma estándar; en el único caso resuelto en forma cerrada, además, (H1) es falsa, no sólo abierta (Observación 9). El Teorema 1 se aplica **condicionalmente**; su aplicación a la atención real requiere trabajo futuro (ver §5, ítem 1b). **Esta inestabilidad no generaliza a $R\ge3$**: existe una instancia racional de tres regiones, centrada igual que el caso trabajado, donde el punto fijo es localmente **estable** en vez de repulsor (Coq, `HopfieldResidualInstabilityN.v`, mismo patrón de prueba que Observación 9); lo que Observación 9 establece es una propiedad del caso $N=2$ específico, no un hecho sobre la atención *softmax* en general.
 
 #### 4.5.11 Pasos constantes $(\eta,\eta_s)$: error de *tracking* y convergencia
 
@@ -1319,11 +1371,10 @@ resultado del cuerpo requiere.
 
 ### 6.4 Cobertura de verificación mecánica (Coq)
 
-Verificación formal en Coq: 30 teorías, ~5100 líneas, 0 `Admitted`.
+Verificación formal en Coq: 40 teorías, ~7300 líneas, 0 `Admitted`.
 Cobertura: **⊢** (demostrado) para Definiciones 1–4, Obs. 1–1bis, Props. 2, 3(iii–iv), 9–11,
-Lema 1, Obs. 9; **◐** (parcial) para Teorema 1 (solo 2×2 Routh-Hurwitz) y
+18, Lema 1, Obs. 9; **◐** (parcial) para Teorema 1 (solo 2×2 Routh-Hurwitz) y
 Proposiciones 7–8, Lema 3; **∅** (no formalizado) para el caso general.
-Tabla completa en [`sources/coq-verification-table.md`](../sources/coq-verification-table.md).
 
 ## 7. Conclusión
 
@@ -2064,6 +2115,20 @@ forma cerrada — es falsa ahí. Verificado en Coq (`HopfieldResidualInstability
 caso $V_\pm=\pm1$; `H1ExactCriterionN2.v`, la dicotomía completa), 0 *admits*.
 $\blacksquare$
 
+### G.18 Proposición 18 (independencia de las dos Reina Roja)
+
+*Demostración.* Formalizada en Coq (`RedQueenIndependence.v`, teorema
+`two_red_queens_independent`, 0 *admits*), con testigos explícitos dentro del caso LQ ya
+resuelto (Proposición 8). **RR1 $\wedge\neg$RR2**: $a_0=0,c_0=3/2$ da $\gamma=c_0=1.5>1$
+(RR1) pero $\mathrm{tr}\,J=0.5>0$, $J$ positivo-estable ($\neg$RR2). **RR2
+$\wedge\neg$RR1**: $a_0=-1.1,c_0=0.9$ da $\mathrm{tr}\,J=0$ con discriminante negativo
+(espectro complejo puro, RR2) pero $\gamma=c_0=0.9\le1$ ($\neg$RR1). Ambas instancias
+viven en el mismo caso cerrado (Proposición 8), sin apelar a la libertad de parámetros
+entre capas de modelado (Observación 4) que un argumento de existencia más débil
+necesitaría. RR1 y RR2 comparten sólo el nombre y la metáfora de Van Valen (1973): nunca
+colapsan a la misma condición ni una implica la otra.
+$\blacksquare$
+
 
 ## Apéndice H. Puentes con la literatura externa (propuesta, no desarrollada)
 
@@ -2390,7 +2455,7 @@ espectral de un operador de próxima generación vs. 1" ya tenía nombre, fecha 
 maquinaria propia antes de este trabajo, en un dominio donde se validó empíricamente
 miles de veces.
 
-**H.12 (el juego lento de reglas es auto-mejora recursiva; los dos regímenes de fallo del Teorema 1 son los dos modos de fallo de RSI en la literatura).** La capa lenta de §4.5 — un jugador que reescribe sus propias reglas $(W_q,W_k)$ descendiendo su propia energía libre, acoplado a un entorno que hace lo mismo — es, término a término, la situación que la literatura de *recursive self-improvement* (RSI) discute cualitativamente: un sistema que mejora su propia capacidad de mejorar (Schmidhuber, 2003; Omohundro, 2008; Bostrom, 2014; Chalmers, 2010). La identificación es exacta, no sólo temática: el Teorema 1 (positivo-estabilidad de $J=Dḡ(\theta^*)$) es un criterio necesario y suficiente de cuándo esa auto-mejora converge a un punto fijo en vez de divergir; y los dos regímenes de fallo que la Definición 9 y la Proposición 8 ya caracterizan en forma cerrada corresponden, sin traducción libre, a los dos modos de fallo que esa literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4 — el entorno responde al esfuerzo de mejora más rápido de lo que el esfuerzo lo compensa, la "capacidad del entorno crece más rápido que la mejora") y Reina Roja de reglas ($A\neq0$, Definición 9 — las reglas oscilan en vez de converger, un análogo formal del *value drift* oscilatorio que Bostrom (2014) y Omohundro (2008) discuten sin dar condición de borde exacta). Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge, oscila o escapa como un argumento filosófico cualitativo; el Teorema 1 más la Proposición 8 dan, para el caso lineal-cuadrático, exactamente esa tricotomía en forma cerrada ($c_0-a_0=2$ como umbral exacto entre convergencia, ciclo y escape). La no-identificabilidad de $\gamma$ a esfuerzo constante (Observación 2) y su análogo un piso más arriba para el Jacobiano de reglas (Observación 7, Proposición 17) dan, además, una respuesta formal a una pregunta que esa literatura deja abierta: un sistema que se auto-mejora no puede, desde mediciones internas a reglas quietas, saber si la mejora está funcionando — necesita sondear activamente, eje por eje, y el protocolo que lo hace ya está construido (Proposición 17).
+**H.12 (el juego lento de reglas es auto-mejora recursiva; los dos regímenes de fallo del Teorema 1 son los dos modos de fallo de RSI en la literatura).** La capa lenta de §4.5 — un jugador que reescribe sus propias reglas $(W_q,W_k)$ descendiendo su propia energía libre, acoplado a un entorno que hace lo mismo — es, término a término, la situación que la literatura de *recursive self-improvement* (RSI) discute cualitativamente: un sistema que mejora su propia capacidad de mejorar (Schmidhuber, 2003; Omohundro, 2008; Bostrom, 2014; Chalmers, 2010). La identificación es exacta, no sólo temática: el Teorema 1 (positivo-estabilidad de $J=Dḡ(\theta^*)$) es un criterio necesario y suficiente de cuándo esa auto-mejora converge a un punto fijo en vez de divergir; y los dos regímenes de fallo que la Definición 9 y la Proposición 8 ya caracterizan en forma cerrada corresponden, sin traducción libre, a los dos modos de fallo que esa literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4 — el entorno responde al esfuerzo de mejora más rápido de lo que el esfuerzo lo compensa, la "capacidad del entorno crece más rápido que la mejora") y Reina Roja de reglas ($A\neq0$, Definición 9 — las reglas oscilan en vez de converger, un análogo formal del *value drift* oscilatorio que Bostrom (2014) y Omohundro (2008) discuten sin dar condición de borde exacta). Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge, oscila o escapa como un argumento filosófico cualitativo; el Teorema 1 más la Proposición 8 dan, para el caso lineal-cuadrático, exactamente esa tricotomía en forma cerrada ($c_0-a_0=2$ como umbral exacto entre convergencia, ciclo y escape). La no-identificabilidad de $\gamma$ a esfuerzo constante (Observación 2) y su análogo un piso más arriba para el Jacobiano de reglas (Observación 7, Proposición 17) dan, además, una respuesta formal a una pregunta que esa literatura deja abierta: un sistema que se auto-mejora no puede, desde mediciones internas a reglas quietas, saber si la mejora está funcionando — necesita sondear activamente, eje por eje, y el protocolo que lo hace ya está construido (Proposición 17). Un piso más arriba, la equivalencia TTT–atención-lineal (Liu et al., 2026, arXiv:2602.21204), que prueba que un paso de gradiente de bucle interno es exactamente un operador de atención lineal, sólo se aplica al desenrollado del propio juego lento $\dot\theta=-\bar g(\theta)$ cuando éste es un descenso de gradiente genuino, esto es cuando su parte antisimétrica se anula en un entorno del estacionario ($A\equiv0$, juego potencial/cooperativo, con $S_J$ como Hessiano de un potencial: Proposición 7(iii) más el lema de Poincaré); en el régimen Reina Roja de reglas ($A\neq0$, Definición 9) —precisamente uno de los dos modos de fallo de RSI que este apéndice ya aísla— la parte rotacional no es el gradiente de ningún escalar y la lectura de "la auto-mejora es otra capa de atención un piso más arriba" se rompe exactamente ahí. La imagen recursiva vale, pues, condicionalmente: sólo si el juego de reglas es potencial, y falla en el modo rotacional que este apéndice ya diagnostica sin remedio.
 
 Una ilustración anecdótica hace concreta, no sólo especulativa, la pregunta que el Teorema 1 responde en forma cerrada: Weco (2026) (blog post, no revisado por pares) ilustra un agente de investigación autónomo que optimizó su propio código sobre 100 iteraciones, generando siete versiones sucesivas mejoradas de sí mismo, y que — sin instrucción explícita — redujo espontáneamente su propia tasa de *reward hacking* del 63% al 34% a lo largo del proceso. Es, en el vocabulario de este apéndice, una trayectoria observada del juego lento que permanece en el régimen convergente de la Proposición 8 en vez de escapar hacia la persecución (Definición 4) o ciclar en la Reina Roja de reglas (Definición 9) — una ilustración anecdótica, no un caso controlado, de por qué el umbral exacto entre esos tres regímenes importa fuera del caso lineal-cuadrático que aquí está resuelto.
 
@@ -2430,7 +2495,8 @@ porque el "paisaje" de aptitud se mueve con ellas. El paper la usa dos veces, co
 espectrales distintas que comparten sólo el nombre, no el mecanismo: como metáfora del
 régimen `γ>1` (§3.1, un único autovalor real que no alcanza) y como nombre del régimen
 rotacional del juego de reglas (Definición 9, autovalores complejos — oscilación, no
-no-alcanzabilidad monótona).
+no-alcanzabilidad monótona). La independencia formal entre ambas —ninguna implica la
+otra— es la Proposición 18 (§4.5.5).
 
 **Mejor respuesta (*best-response*).** La estrategia que más le conviene a un jugador,
 dado lo que está haciendo el otro en este momento — la pieza con la que se arma la
@@ -3166,33 +3232,34 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 17. Brehmer, J., de Haan, P., Behrends, S. y Cohen, T. (2023). Geometric algebra transformer. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.18415
 18. Bricken, T., Templeton, A., Batson, J., Chen, B., Jermyn, A. et al. (2023). Towards monosemanticity: decomposing language models with dictionary learning. *Transformer Circuits Thread*. transformer-circuits.pub/2023/monosemantic-features
 19. Bridle, J. S. (1990). Probabilistic interpretation of feedforward classification network outputs, with relationships to statistical pattern recognition. En *Neurocomputing: Algorithms, Architectures and Applications*, F. Fogelman Soulié y J. Hérault (eds.), NATO ASI Series F68, 227–236. Berlín: Springer. doi:10.1007/978-3-642-76153-9_28
-20. Carse, J. P. (1986). *Finite and Infinite Games*. Nueva York: The Free Press. ISBN 978-1-4767-3171-1
-21. Carter, I. (1999). *A Measure of Freedom*. Oxford: Oxford University Press. ISBN 0-19-829453-0
-22. Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
-23. Chen, Z. (2026). On the interpolation effect of score smoothing in diffusion models. *arXiv preprint*. arXiv:2502.19499
-24. Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
-25. Culik, K., II y Yu, S. (1988). Undecidability of CA classification schemes. *Complex Systems*, 2(2), 177–190.
-26. Dawkins, R. (1976). *The Selfish Gene*. Oxford: Oxford University Press. ISBN 0-19-857519-X
-27. Dawkins, R. y Krebs, J. R. (1979). Arms races between and within species. *Proceedings of the Royal Society B*, 205(1161), 489–511. doi:10.1098/rspb.1979.0081
-28. Dieckmann, U. y Law, R. (1996). The dynamical theory of coevolution: a derivation from stochastic ecological processes. *Journal of Mathematical Biology*, 34(5-6), 579–612. doi:10.1007/BF02409751
-29. Diekmann, O., Heesterbeek, J. A. P. y Metz, J. A. J. (1990). On the definition and the computation of the basic reproduction ratio $R_0$ in models for infectious diseases in heterogeneous populations. *Journal of Mathematical Biology*, 28, 365–382. doi:10.1007/BF00178324
-30. Diekmann, O., Heesterbeek, J. A. P. y Roberts, M. G. (2010). The construction of next-generation matrices for compartmental epidemic models. *Journal of the Royal Society Interface*, 7(47), 873–885. doi:10.1098/rsif.2009.0386
-31. Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press. ISBN 0-521-48022-1
-32. Efron, B. (2011). Tweedie's formula and selection bias. *Journal of the American Statistical Association*, 106(496), 1602–1613.
-33. Elhage, N., Nanda, N., Olsson, C., Joseph, N., Mann, B., Askell, A. et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*. transformer-circuits.pub/2021/framework/index.html
-34. Feigenbaum, M. J. (1978). Quantitative universality for a class of nonlinear transformations. *Journal of Statistical Physics*, 19(1), 25–52. doi:10.1007/BF01020332
-35. Feldbaum, A. A. (1960–1961). Theory of dual control, I–IV. *Automation and Remote Control*, 21–22.
-36. Ferns, N., Panangaden, P. y Precup, D. (2004). Metrics for finite Markov decision processes. *Proceedings of UAI 2004*, 162–169.
-37. Foerster, J., Chen, R. Y., Al-Shedivat, M., Whiteson, S., Abbeel, P. y Mordatch, I. (2018). Learning with opponent-learning awareness. *Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS)*, 122–130. arXiv:1709.04326
-38. Friston, K. (2010). The free-energy principle: a unified brain theory? *Nature Reviews Neuroscience*, 11(2), 127–138. doi:10.1038/nrn2787
-39. Gardner, M. (1970). Mathematical Games: the fantastic combinations of John Conway's new solitaire game "life". *Scientific American*, 223(4), 120–123.
-40. Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57. doi:10.1023/A:1006554906681
-41. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
-43. Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*. transformer-circuits.pub/2026/workspace/index.html
+20. Brouwer, L. E. J. (1911). Über Abbildung von Mannigfaltigkeiten. *Mathematische Annalen*, 71(1), 97–115. doi:10.1007/BF01456931
+21. Carse, J. P. (1986). *Finite and Infinite Games*. Nueva York: The Free Press. ISBN 978-1-4767-3171-1
+22. Carter, I. (1999). *A Measure of Freedom*. Oxford: Oxford University Press. ISBN 0-19-829453-0
+23. Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
+24. Chen, Z. (2026). On the interpolation effect of score smoothing in diffusion models. *arXiv preprint*. arXiv:2502.19499
+25. Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
+26. Culik, K., II y Yu, S. (1988). Undecidability of CA classification schemes. *Complex Systems*, 2(2), 177–190.
+27. Dawkins, R. (1976). *The Selfish Gene*. Oxford: Oxford University Press. ISBN 0-19-857519-X
+28. Dawkins, R. y Krebs, J. R. (1979). Arms races between and within species. *Proceedings of the Royal Society B*, 205(1161), 489–511. doi:10.1098/rspb.1979.0081
+29. Dieckmann, U. y Law, R. (1996). The dynamical theory of coevolution: a derivation from stochastic ecological processes. *Journal of Mathematical Biology*, 34(5-6), 579–612. doi:10.1007/BF02409751
+30. Diekmann, O., Heesterbeek, J. A. P. y Metz, J. A. J. (1990). On the definition and the computation of the basic reproduction ratio $R_0$ in models for infectious diseases in heterogeneous populations. *Journal of Mathematical Biology*, 28, 365–382. doi:10.1007/BF00178324
+31. Diekmann, O., Heesterbeek, J. A. P. y Roberts, M. G. (2010). The construction of next-generation matrices for compartmental epidemic models. *Journal of the Royal Society Interface*, 7(47), 873–885. doi:10.1098/rsif.2009.0386
+32. Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press. ISBN 0-521-48022-1
+33. Efron, B. (2011). Tweedie's formula and selection bias. *Journal of the American Statistical Association*, 106(496), 1602–1613.
+34. Elhage, N., Nanda, N., Olsson, C., Joseph, N., Mann, B., Askell, A. et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*. transformer-circuits.pub/2021/framework/index.html
+35. Feigenbaum, M. J. (1978). Quantitative universality for a class of nonlinear transformations. *Journal of Statistical Physics*, 19(1), 25–52. doi:10.1007/BF01020332
+36. Feldbaum, A. A. (1960–1961). Theory of dual control, I–IV. *Automation and Remote Control*, 21–22.
+37. Ferns, N., Panangaden, P. y Precup, D. (2004). Metrics for finite Markov decision processes. *Proceedings of UAI 2004*, 162–169.
+38. Foerster, J., Chen, R. Y., Al-Shedivat, M., Whiteson, S., Abbeel, P. y Mordatch, I. (2018). Learning with opponent-learning awareness. *Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS)*, 122–130. arXiv:1709.04326
+39. Friston, K. (2010). The free-energy principle: a unified brain theory? *Nature Reviews Neuroscience*, 11(2), 127–138. doi:10.1038/nrn2787
+40. Gardner, M. (1970). Mathematical Games: the fantastic combinations of John Conway's new solitaire game "life". *Scientific American*, 223(4), 120–123.
+41. Geritz, S. A. H., Kisdi, É., Meszéna, G. y Metz, J. A. J. (1998). Evolutionarily singular strategies and the adaptive growth and branching of the evolutionary tree. *Evolutionary Ecology*, 12(1), 35–57. doi:10.1023/A:1006554906681
+42. Gurnee, W., Sofroniew, N., Pearce, A., Piotrowski, M., Kauvar, I. et al. (2026). Verbalizable representations form a global workspace in language models. *Transformer Circuits Thread*. transformer-circuits.pub/2026/workspace/index.html
+43. Gödel, K. (1931). Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I. *Monatshefte für Mathematik und Physik*, 38, 173–198. doi:10.1007/BF01700692
 44. Hatamizadeh, A., Choi, Y. y Kautz, J. (2026). Gated DeltaNet-2: decoupling erase and write in linear attention. *arXiv preprint*. arXiv:2605.22791
 45. Hautus, M. L. J. (1969). Controllability and observability conditions of linear autonomous systems. *Indagationes Mathematicae*, 72, 443–448.
-46. Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487. doi:10.1126/science.1144581
-47. Hidalgo, C. A. y Hausmann, R. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
+46. Hidalgo, C. A. y Hausmann, R. (2009). The building blocks of economic complexity. *Proceedings of the National Academy of Sciences*, 106(26), 10570–10575. doi:10.1073/pnas.0900943106
+47. Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487. doi:10.1126/science.1144581
 48. Isaacs, R. (1965). *Differential Games*. Nueva York: Wiley. ISBN 0-471-42860-4
 49. Jakobson, M. V. (1981). Absolutely continuous invariant measures for one-parameter families of one-dimensional maps. *Communications in Mathematical Physics*, 81(1), 39–88. doi:10.1007/BF01941800
 50. Jaynes, E. T. (1957). Information theory and statistical mechanics. *Physical Review*, 106(4), 620–630. doi:10.1103/PhysRev.106.620
@@ -3219,19 +3286,21 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 71. Mazumdar, E., Ratliff, L. J. y Sastry, S. S. (2020). On gradient-based learning in continuous games. *SIAM Journal on Mathematics of Data Science*, 2(1), 103–131. doi:10.1137/18M1231298
 72. Meng, K., Bau, D., Andonian, A. y Belinkov, Y. (2022). Locating and editing factual associations in GPT. *Advances in Neural Information Processing Systems* 35 (NeurIPS 2022). arXiv:2202.05262
 73. Merrill, W. y Sabharwal, A. (2023). The parallelism tradeoff: limitations of log-precision transformers. *Transactions of the ACL*, 11, 531–545. doi:10.1162/tacl_a_00562
-74. Mescheder, L., Nowozin, S. y Geiger, A. (2017). The numerics of GANs. *Advances in Neural Information Processing Systems (NeurIPS)*, 30. arXiv:1705.10461
-75. Mescheder, L., Geiger, A. y Nowozin, S. (2018). Which training methods for GANs do actually converge? *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 3481–3490.
+74. Mescheder, L., Geiger, A. y Nowozin, S. (2018). Which training methods for GANs do actually converge? *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 3481–3490.
+75. Mescheder, L., Nowozin, S. y Geiger, A. (2017). The numerics of GANs. *Advances in Neural Information Processing Systems (NeurIPS)*, 30. arXiv:1705.10461
 76. Milner, R. (1989). *Communication and Concurrency*. Hemel Hempstead: Prentice Hall. ISBN 978-0-13-114984-7
 77. Mitchell, M., Hraber, P. T. y Crutchfield, J. P. (1993). Revisiting the edge of chaos: evolving cellular automata to perform computations. *Complex Systems*, 7(2), 89–130. arXiv:adap-org/9303003
 78. Monderer, D. y Shapley, L. S. (1996). Potential games. *Games and Economic Behavior*, 14(1), 124–143. doi:10.1006/game.1996.0044
 79. Nyquist, H. (1932). Regeneration theory. *Bell System Technical Journal*, 11(1), 126–147. doi:10.1002/j.1538-7305.1932.tb02344.x
-81. Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
-83. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
+80. Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
+81. Opial, Z. (1967). Weak convergence of the sequence of successive approximations for nonexpansive mappings. *Bulletin of the American Mathematical Society*, 73(4), 591–597. doi:10.1090/S0002-9904-1967-11761-0
+82. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
+83. Page, L., Brin, S., Motwani, R. y Winograd, T. (1999). *The PageRank Citation Ranking: Bringing Order to the Web*. Stanford InfoLab Technical Report 1999-66.
 84. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
 85. Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3), 383–390.
-86. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
-87. Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560. doi:10.1121/1.1909741
-88. Price, G. R. (1970). Selection and covariance. *Nature*, 227, 520–521. doi:10.1038/227520a0
+86. Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560. doi:10.1121/1.1909741
+87. Price, G. R. (1970). Selection and covariance. *Nature*, 227, 520–521. doi:10.1038/227520a0
+88. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
 89. Qanazi, S., Leclerc, E. y Bosredon, P. (2025). Integrating social dimensions into urban digital twins: a review and proposed framework for social digital twins. *Smart Cities*, 8(1), 23. doi:10.3390/smartcities8010023
 90. Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S. y Finn, C. (2023). Direct preference optimization: your language model is secretly a reward model. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.18290
 91. Ramsauer, H., Schäfl, B., Lehner, J., Seidl, P., Widrich, M., Gruber, L. et al. (2020). Hopfield networks is all you need. *arXiv preprint*. arXiv:2008.02217

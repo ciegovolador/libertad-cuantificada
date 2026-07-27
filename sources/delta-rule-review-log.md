@@ -402,8 +402,17 @@ cites only arXiv:2602.21204, not the discredited "KDA = Gated DeltaNet-2" claim.
 **Verdict: stronger than the withdrawn candidate**, and for a structural reason, not just
 better wording — it's anchored entirely in the paper's own Prop 7 decomposition rather
 than an external architecture-class claim, so it doesn't need the KDA/production-deployment
-argument at all. Status: staged here, matches the disciplined bar, **not yet applied** to
-`paper.md` — same standing rule as the §4.5.7 candidate.
+argument at all.
+
+**Applied (2026-07-27), authorized explicitly.** The candidate sentence, unchanged, is now
+the closing sentence of Apéndice H.12 in `paper.md`. Re-verified before applying: the
+neighborhood-vs-pointwise distinction (§13's key finding) against the actual "Lectura de
+juego" text (`paper.md`, right after Proposición 7's statement) — confirmed the paper
+already says "si $J(\theta)$ fuese simétrico **en todo un entorno**, $\bar g$ sería
+localmente un gradiente (lema de Poincaré)," matching the candidate's $A\equiv0$-in-a-
+neighborhood framing exactly, not the weaker pointwise reading. Citation
+(`arXiv:2602.21204`) confirmed already in the bibliography (added for §4.5.7's own
+citation of the same paper).
 
 ## 14. Cross-check: do OSDN=FDR or the Levenshtein rescue change any rejected verdict?
 

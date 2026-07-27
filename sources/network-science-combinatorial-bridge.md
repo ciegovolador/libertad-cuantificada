@@ -274,6 +274,10 @@ auto-destilación que el paper **ya define** en §2.2
 ($p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$), con la diferencia de que aquí el
 "ancla" no es una copia EMA separada $p'_t$ sino la propia salida de atención $b(p_t)$ —
 una reinterpretación natural de un mecanismo que el paper ya tiene, no una importación.
+**Precisión agregada al aplicar esto a `paper.md` (2026-07-27)**: la fórmula de §2.2 tiene
+un tercer término aditivo $\eta b_t$ que la lectura amortiguada de arriba no tiene — el
+caso especial exacto necesita $p'_t:=b(p_t)$ **y** $\eta:=0$, no sólo la primera
+sustitución.
 La brecha (H1)/(H4) para la recursión **aditiva real** (lo que la Definición 1 escribe
 hoy) permanece exactamente como el archivo `hopfield-energy-bridge-h1-h4.md` la dejó:
 **refutada** en el ejemplo trabajado, no cerrada en general.

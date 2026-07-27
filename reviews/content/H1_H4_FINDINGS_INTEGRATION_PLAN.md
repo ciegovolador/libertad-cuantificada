@@ -1,12 +1,53 @@
-**Estado (2026-07-19): Prioridad 1 aplicada a `paper.md`**, autorizado explícitamente por
-el usuario ("incorporate on the paper only whats needed"). Nueva Observación 9 en §4.5.10
+**Estado (2026-07-27): Prioridades 1 y 2 aplicadas a `paper.md`**, ambas autorizadas
+explícitamente por el usuario. Prioridad 1 (2026-07-19): Nueva Observación 9 en §4.5.10
 (criterio exacto de (H1) para $N=2$, generalizando el contraejemplo original a
 $V_+,V_-$ libres), demostración en Apéndice G.17, fila nueva en la tabla de cobertura Coq
-(§6.4). Prioridades 2, 3, 4 **sin aplicar** — siguen requiriendo autorización explícita,
-por separado, per el orden de abajo. `sources/` reorganizado: los seis archivos cuya
-afirmación central no sobrevivió chequeo adversarial ahora viven en
-`sources/retracted-findings/` (ver su propio `README.md`), separados de los hallazgos
-que sí sobreviven.
+(§6.4). Prioridad 2 (2026-07-27): nueva subsección §4.5.7bis (régimen amortiguado) — ver
+detalle en la actualización más abajo. Prioridades 3, 4 **sin aplicar** — siguen
+requiriendo autorización explícita, por separado, per el orden de abajo. `sources/`
+reorganizado: los seis archivos cuya afirmación central no sobrevivió chequeo adversarial
+ahora viven en `sources/retracted-findings/` (ver su propio `README.md`), separados de
+los hallazgos que sí sobreviven.
+
+**Actualización (2026-07-26): (H1) recibió nombre descriptivo, aplicado a `paper.md`.**
+Autorizado explícitamente ("give H1 a name... try to include the paragraph somewhere in
+the paper"). Párrafo nuevo "La bisagra rápida-lenta, con nombre" insertado en §4.5.1
+(entre "Tres avisos sobre (H1)" y el Lema 2, L578-594), explicando por qué (H1) es el
+punto de tránsito entre la conducta de un instante ($b=(V\cdot N)/C$, Apéndice C) y el
+juego lento de trayectorias de reglas (las dos libertades, Reina Roja, Hopf). Puramente
+expositivo — clasificación **add** (§6 del proceso), no toca ningún resultado existente.
+Menciona, sin aplicar, que un segundo eje de relajación (Prioridad 2 de este mismo plan,
+"cableado" en vez de "núcleo") sigue disponible en `sources/`, sin comprometer al texto a
+nada nuevo. Prioridad 2 (la subsección §4.5.7bis completa, con tabla y párrafo de
+honestidad ya redactados en `network-science-combinatorial-bridge.md`) sigue **sin
+aplicar** — este párrafo sólo la menciona como pista, no la incorpora. Ese día también se
+formalizó en Coq un tercer candidato adicional a Prioridad 2 (relajación/Option C,
+`coq/theories/RelaxationContraction.v` + `RelaxationGlobalContraction.v`, Banach global
+cerrado) y se generalizó Prioridad 1 a N≥3 (`HopfieldResidualInstabilityN.v`,
+**resultado negativo**: la inestabilidad NO generaliza, un ejemplo N=3 es localmente
+estable) — ver `sources/hopfield-energy-bridge-h1-h4.md` para el detalle completo de
+ambos.
+
+**Actualización (2026-07-27): Prioridad 2 APLICADA a `paper.md`.** Autorizado
+explícitamente (elegida como Tier 1 recomendado entre varias opciones de "path forward").
+Nueva subsección **§4.5.7bis** ("Régimen amortiguado: mismo núcleo *softmax*, cableado
+tipo Krasnoselskii-Mann/PageRank"), insertada inmediatamente después del box de
+verificación mecánica de §4.5.7 y antes de §4.5.8 — mismo formato que §4.5.7 (tabla
+componente a componente, bloque de definición, párrafo de honestidad, box de verificación
+mecánica). Contenido: la tabla y el párrafo de honestidad ya redactados en
+`network-science-combinatorial-bridge.md` ("Reencuadre final"), **más** el resultado
+Banach/N=2 de esta sesión (`RelaxationContraction.v` + `RelaxationGlobalContraction.v`)
+citado como fortalecimiento del caso $N=2$ específico —siguiendo el veredicto de la
+auditoría de reescritura de Definición 1 (2026-07-26): no reemplazar Definición 1 (el
+resultado Banach es más angosto, sólo $N=2$), sino usar la subsección paralela ya
+recomendada, con el resultado $N=2$ como caso reforzado dentro de ella, no como ancla del
+cuerpo—. También corregido: el párrafo "El umbral rápido-lento" (§4.5.1) actualizado — ya
+no dice que el segundo eje "sigue abierto (§5, ítem 1b)", ahora apunta a §4.5.7bis
+correctamente. Bibliografía: agregadas dos citas nuevas (Brouwer 1911, Opial 1967) más
+Page–Brin–Motwani–Winograd 1999 (PageRank), insertadas alfabéticamente con renumeración
+completa de la lista (121 entradas; corrigió además un salto de numeración preexistente
+sin relación, #82 faltante). Tabla de cobertura Coq (§6.4, `sources/coq-verification-
+table.md`) actualizada con la fila nueva. Prioridades 3 y 4 siguen **sin aplicar**.
 
 **Balance honesto (usuario preguntó "¿esto cierra las brechas de 'por lo tanto' entre
 teorías?", 2026-07-18): no, no los que más importan.** El puente γ⟺|λ| (Prioridad 0 de

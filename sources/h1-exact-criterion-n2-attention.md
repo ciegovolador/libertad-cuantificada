@@ -124,12 +124,25 @@ para la próxima sesión—.
    existencia, analogía con $\gamma$) — sobrevivió, con dos correcciones reales
    incorporadas arriba (caso degenerado $V_+=V_-=0$; precisión de categoría en la
    analogía con $\gamma$).
-2. **Hecho.** Coq del Caso B: `coq/theories/H1ExactCriterionN2.v`, reusando
-   `battn`/`dbattn` de `AttentionNonExpansive.v` (no redefinidos). Junto con el Caso A ya
-   en `HopfieldResidualInstability.v`, la dicotomía completa para $N=2$ está formalizada
-   —modulo `coqc` real, no disponible en esta sesión, verificado a mano en dos pasadas,
-   con dos usos de lemas inciertos (`Rabs_def1`/`Rabs_def2`) reemplazados por
-   `destruct (Rcase_abs ...)`, más seguro—.
+2. **Hecho — dos bugs reales encontrados (2026-07-26) y ambos corregidos (2026-07-27).**
+   Coq del Caso B: `coq/theories/H1ExactCriterionN2.v`, reusando `battn`/`dbattn` de
+   `AttentionNonExpansive.v` (no redefinidos). El paper (Apéndice G.17) cita este archivo
+   como "0 admits"; al correr `./coq/check.sh` por primera vez esta sesión falló con
+   `mytanh already exists` (import duplicado — corregido quitando el `Require Import`
+   redundante de `HopfieldResidualInstability`, mismo patrón que
+   `RelaxationGlobalContraction.v`). Tras ese fix apareció un segundo bug, real y distinto:
+   (a) `nra` fallaba con "Cannot find witness" en `dbattn_neg_in_caseB` — producto triple
+   (negativo × positivo × positivo) que `nra` no cierra en un solo paso; corregido
+   partiéndolo en dos asserts intermedios, mismo patrón que el resto de la sesión. (b) Tras
+   arreglar eso, un segundo error distinto (no de la clase `nra`): `case_B_stability_iff`
+   estaba enunciado sobre la variable de sección fija `eta`, así que
+   `exists_stabilizing_eta_range` fallaba al intentar aplicarlo a una `e` local distinta
+   ("Unable to unify ... eta ... with ... e ...") — un bug estructural genuino, no de
+   `nra`: las variables de sección no están universalmente cuantificadas dentro de la
+   propia sección. Corregido re-enunciando `case_B_stability_iff` con un `e : R` explícito
+   en vez de depender de `eta`. **El archivo compila limpio ahora** (`./check.sh`, exit 0,
+   0 errores, confirmado en corridas independientes) — la cita "0 admits" de Apéndice G.17
+   es ahora verificable de nuevo.
 3. **Pendiente, no hecho.** La conjetura de $N\ge3$ (multiplicidad por alternancia de
    signo) — sigue siendo el paso más valioso pendiente, y el más cercano a "cerrar la
    pregunta general" en vez de sólo el caso $N=2$. No perseguido en esta sesión.

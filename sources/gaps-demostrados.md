@@ -10,6 +10,17 @@ FRESH_REVIEW_2026-07-14, con el rigor que el paper usa para sus propios resultad
 Notación: idéntica a `paper.md` §2–§5 y Apéndices, salvo que aquí no hay restricción
 de "cuerpo sin demostraciones".
 
+**Actualización (2026-07-27): §2 (Proposición A) aplicada a `paper.md`**, autorizado
+explícitamente. Nueva Proposición 18 en §4.5.5 (justo después de la Nota "dos 'Reina
+Roja', un nombre"), demostración en Apéndice G.18, citando directamente los testigos
+Coq (`RedQueenIndependence.v`, teorema `two_red_queens_independent` — re-verificado
+compilando limpio, 0 admits, antes de aplicar). Fila nueva en la tabla de cobertura Coq
+(§6.4) y en `sources/coq-verification-table.md`. Apéndice I (glosario, entrada "Reina
+Roja") actualizado para apuntar a la Proposición 18 en vez de sólo afirmar la no-identidad
+sin prueba formal. §1 (cota de softmax) y §3 (marcas epistémicas) siguen sin aplicar —
+el propio archivo los marca "no formalizables en Coq" (§1.2 necesita normas de operador;
+§3 es meta-matemático).
+
 ---
 
 ## 1. (H1)–(H4) no verificadas para la instancia softmax

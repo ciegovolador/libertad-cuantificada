@@ -31,7 +31,6 @@
 (**********************************************************************)
 
 Require Import Reals Lra.
-Require Import Libertad.HopfieldResidualInstability.
 Require Import Libertad.AttentionNonExpansive.
 Open Scope R_scope.
 
@@ -67,21 +66,32 @@ Proof.
   unfold Rdiv.
   (* (Vplus-Vminus) * /(2T) * Hfactor_pos, with (Vplus-Vminus)<0 and    *)
   (* /(2T)>0 and Hfactor_pos>0: product of one negative and two         *)
-  (* positive factors is negative. *)
+  (* positive factors is negative. Split into two pairwise steps --     *)
+  (* `nra` fails on the full triple product in one shot ("Cannot find   *)
+  (* witness", same bug class documented in RelaxationContraction.v's   *)
+  (* header: isolated via comment-out+admit bisection). *)
+  assert (Hneg1 : (Vplus - Vminus) * / (2 * T) < 0).
+  { nra. }
   nra.
 Qed.
 
-(* The headline: Case B is stable exactly for eta in (0, 2/s),          *)
+(* The headline: Case B is stable exactly for e in (0, 2/s),            *)
 (* s := -dbattn(p0) > 0. Stated as an iff to match the source file's    *)
 (* exact-criterion framing, not just a one-directional sufficient       *)
-(* condition. *)
-Theorem case_B_stability_iff :
-  Rabs (1 + eta * dbattn Vplus Vminus T p0) < 1
-  <-> 0 < eta * (- dbattn Vplus Vminus T p0) < 2.
+(* condition. Quantified over an explicit e : R (not the fixed section  *)
+(* variable eta) so exists_stabilizing_eta_range below can instantiate  *)
+(* it at an arbitrary e -- using the fixed eta directly here made       *)
+(* `apply case_B_stability_iff` fail to unify against a different local *)
+(* e (real bug, not the nra class -- "Unable to unify ... eta ... with  *)
+(* ... e ..."), since section variables are NOT implicitly universally  *)
+(* quantified inside the section itself. *)
+Theorem case_B_stability_iff (e : R) :
+  Rabs (1 + e * dbattn Vplus Vminus T p0) < 1
+  <-> 0 < e * (- dbattn Vplus Vminus T p0) < 2.
 Proof.
   pose proof dbattn_neg_in_caseB as Hneg.
   unfold Rabs.
-  destruct (Rcase_abs (1 + eta * dbattn Vplus Vminus T p0)) as [Hcase | Hcase].
+  destruct (Rcase_abs (1 + e * dbattn Vplus Vminus T p0)) as [Hcase | Hcase].
   - split.
     + intro H. split; nra.
     + intro H. destruct H as [H1 H2]. nra.
