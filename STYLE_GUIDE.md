@@ -119,4 +119,58 @@ corresponde.
 *   **El lector no necesita saber que hubo una duda.** Frases del tipo "no es un mecanismo nuevo", "salvo isomorfismo", "nada de esto es una capa nueva" están bien **una vez**, al principio de la sección que lo declara — repetirlas en cada subsección subsiguiente de la misma sección es ruido, no rigor. Detector: dentro de un mismo `## Apéndice X` o `## N.`, contar repeticiones casi-literales de la misma frase declarativa; más de una es sospechoso.
 
 ---
+
+## X. Nombre en Español Llano, No Sólo Símbolo (Contra las Siglas Huérfanas)
+
+<!-- Nota para el usuario: esta sección se agrega después de una revisión de
+     manuscript/paper.md que encontró tres instancias reales: (H2), (H3), (H4)
+     usadas 47 veces combinadas sin que ninguna recibiera nunca un nombre en
+     español llano (a diferencia de (H1), que sí lo tiene: "el umbral
+     rápido-lento"); RR1/RR2 (Proposición 18, agregada esa misma sesión)
+     introducidas sin decir nunca qué abrevian las letras; TTT (Apéndice
+     H.12, también de esa sesión) usada sin desplegar "test-time training"
+     en ningún lugar del documento. No es una regla preventiva especulativa:
+     es la destilación de esos tres casos, encontrados y corregidos una vez,
+     para que no vuelvan a acumularse — dos de los tres eran del propio autor
+     de esta nota, en la sesión anterior. -->
+
+Un documento con muchas hipótesis, regímenes o abreviaturas numeradas (H1–H4, RR1/RR2,
+siglas del inglés técnico) acumula, sesión tras sesión, códigos que quien escribió el
+párrafo entiende perfectamente —los usó ayer— pero que un lector nuevo no puede
+reconstruir sin volver atrás. El síntoma no es "el símbolo existe" (símbolos matemáticos
+como $S_J$, $J_{PP}$, $\gamma$ ya tienen su lugar en el Apéndice A) — es "el símbolo se
+usa muchas veces sin que, en **ningún** punto del documento, aparezca junto a una glosa
+breve en español llano que un lector pueda memorizar".
+
+*   **Toda hipótesis, régimen o sigla que se repita más de una vez recibe, en su primera
+    aparición, un nombre corto en español llano** —no una definición matemática completa
+    (eso ya lo exige la Capa 0/§VII), sino algo memorable que sobreviva sin que el lector
+    vuelva atrás—. Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
+    `**(H2) Lipschitz global de $h,g$**` en su primera aparición (Hecho 5); igual para
+    (H3)/(H4); `RR1`/`RR2` pasaron a decir explícitamente "abreviatura de la Reina Roja
+    escalar / de reglas"; `TTT` pasó a desplegar "*test-time training* (TTT: reentrenar
+    el modelo con cada entrada, en el momento de usarlo)".
+*   **Reusar el nombre ya acuñado en otro lugar del documento, no inventar uno nuevo.** Si
+    una tabla o sección posterior ya tiene una descripción corta de la hipótesis (p. ej.
+    la tabla de §4.5.10 ya decía "Pasos decrecientes" para (H3)), esa es la que va en la
+    primera aparición — no una paráfrasis nueva que obligue al lector a notar que son la
+    misma cosa.
+*   **Una sigla del inglés técnico (TTT, GAN, SGA, RSI...) siempre se despliega en su
+    primera aparición en el cuerpo**, aun si también vive en el glosario de términos
+    externos (Apéndice I) — el glosario es de consulta, no lectura lineal (nota del propio
+    Apéndice A), así que no sustituye al despliegue local.
+*   **No hace falta nombrar símbolos matemáticos puros** ($\gamma$, $J$, $S_J$,
+    $\Lambda$...) que ya tienen su entrada en el Apéndice A — esta regla es sobre códigos
+    **conceptuales** (hipótesis, regímenes, abreviaturas), no sobre notación.
+*   **Una fila de tabla que ya trae un nombre corto en su propia columna no es un caso
+    huérfano** (p. ej. F1–F8 en la tabla de §6.2, cada una con su nombre en la misma
+    celda) — el detector de abajo produce falsos positivos ahí; verificar a mano antes de
+    "arreglar" algo que ya está bien.
+
+Detector: `grep -oE '\([A-Z]{1,3}[0-9]\)|\b[A-Z]{2,5}[0-9]?\b' <documento> | sort | uniq
+-c | sort -rn` — cualquier código usado 3 o más veces es candidato; leer su primera
+aparición y verificar si trae una glosa en español llano o sólo la definición
+matemática/import formal sin nombre.
+
+---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*

@@ -620,11 +620,12 @@ comprobadamente, inestable en el ejemplo trabajado—.
 > Considérese el esquema
 > $$x_{k+1} = x_k + a_k\big[h(x_k,\theta_k) + M^{(1)}_{k+1}\big], \qquad
 > \theta_{k+1} = \theta_k + b_k\big[-g(x_k,\theta_k) + M^{(2)}_{k+1}\big],$$
-> bajo: **(H1)**, con $x^*(\cdot)$ Lipschitz en compactos (lo da el Lema 2); **(H2)** $h$
-> y $g$ Lipschitz; **(H3)** pasos con $\sum_k a_k = \sum_k b_k = \infty$,
-> $\sum_k (a_k^2 + b_k^2) < \infty$ y $b_k/a_k \to 0$, y ruidos $M^{(i)}$ diferencias de
-> martingala con segundo momento condicional acotado sobre trayectorias acotadas;
-> **(H4)** $\sup_k \big(\|x_k\| + \|\theta_k\|\big) < \infty$ casi seguramente. Entonces,
+> bajo: **(H1)** —el umbral rápido-lento, arriba—, con $x^*(\cdot)$ Lipschitz en compactos
+> (lo da el Lema 2); **(H2) Lipschitz global de $h,g$**; **(H3) pasos decrecientes**, con
+> $\sum_k a_k = \sum_k b_k = \infty$, $\sum_k (a_k^2 + b_k^2) < \infty$ y $b_k/a_k \to 0$, y
+> ruidos $M^{(i)}$ diferencias de martingala con segundo momento condicional acotado sobre
+> trayectorias acotadas; **(H4) acotación casi segura**: $\sup_k \big(\|x_k\| +
+> \|\theta_k\|\big) < \infty$ casi seguramente. Entonces,
 > casi seguramente, $\|x_k - x^*(\theta_k)\| \to 0$ y $\theta_k$ converge a un conjunto
 > invariante internamente encadenado-transitivo de la **EDO lenta**
 > $$\dot\theta = -\bar g(\theta), \qquad \bar g(\theta) = g\big(x^*(\theta),\theta\big).$$
@@ -775,11 +776,20 @@ afirma como teorema.
 > $A \neq 0$. Ambas usan la metáfora de la Reina Roja de Van Valen (1973); el paper
 > no postula una identidad entre ellas.
 
-> **Proposición 18 (las dos Reina Roja son formalmente independientes).** Sea RR1 la
-> condición $\gamma=u'(v)>1$ del régimen de persecución escalar (§3.1) y RR2 la condición
-> de la Definición 9. Existen instancias del marco que satisfacen RR1 sin RR2, y
-> viceversa: ninguna implica la otra.
+> **Proposición 18 (las dos Reina Roja son formalmente independientes).** Sea **RR1**
+> —abreviatura de la Reina Roja escalar— la condición $\gamma=u'(v)>1$ del régimen de
+> persecución (§3.1), y **RR2** —abreviatura de la Reina Roja de reglas— la condición de
+> la Definición 9. Existen instancias del marco que satisfacen RR1 sin RR2, y viceversa:
+> ninguna implica la otra.
 > *(Demostración: Apéndice G.18.)*
+
+Las tres subsecciones que siguen (§4.5.6–§4.5.7bis) son rutas **independientes** hacia
+(H1), no una secuencia donde cada una reemplaza a la anterior: el caso LQ (§4.5.6) lo
+cierra dando las reglas como término independiente de un juego afín ya resuelto; el
+régimen linealizado (§4.5.7) lo cierra relajando el **núcleo** de atención; el régimen
+amortiguado (§4.5.7bis) lo cierra relajando el **cableado** en su lugar, con *softmax*
+real intacto. Ninguna resuelve (H1) para la recursión aditiva real con *softmax* —eso
+sigue abierto, §4.5.10—; cada una es una instancia distinta donde sí se cumple.
 
 #### 4.5.6 El caso lineal-cuadrático, resuelto por completo
 
@@ -1004,14 +1014,11 @@ es una combinación convexa explícita entre el estado actual y la salida de ate
 - **La instancia de atención de la Proposición 8** —calcular $J$ en un estacionario del
   juego softmax real—: abierta.
 
-> **Aviso crítico (alcance condicional).** El Teorema 1 es **condicional** a (H1)–(H4).
-> Para la instancia de atención *softmax* que motiva todo el marco, **ninguna de
-> (H1)–(H4) está verificada**. En particular:
-> - (H1) estabilidad global de la capa rápida: no probada para *softmax*.
-> - (H2) Lipschitz global: $C^\infty$ en compactos, pero no global en $\mathbb{R}^n$.
-> - (H4) acotación casi segura: no probada; la acumulación residual puede derivar.
-> El Teorema 1 **no es un teorema sobre la atención *softmax* real**, sino un teorema
-> sobre *toda instancia* que satisfaga (H1)–(H4). El caso LQ (Proposición 8) es
+> **Aviso crítico (alcance condicional).** El Teorema 1 es **condicional** a (H1)–(H4);
+> para la instancia de atención *softmax* que motiva todo el marco, el estado exacto de
+> cada hipótesis está en la tabla de §4.5.10 que sigue —ninguna se da por verificada
+> aquí—. El Teorema 1 **no es un teorema sobre la atención *softmax* real**, sino un
+> teorema sobre *toda instancia* que satisfaga (H1)–(H4): el caso LQ (Proposición 8) es
 > una instancia verificada; la atención *softmax* es una *aplicación objetivo* cuyo
 > estatus queda abierto (§5, ítem 1b). El lector no debe inferir que la atención
 > *softmax* real hereda el Teorema 1 sin verificación adicional.
@@ -2455,7 +2462,7 @@ espectral de un operador de próxima generación vs. 1" ya tenía nombre, fecha 
 maquinaria propia antes de este trabajo, en un dominio donde se validó empíricamente
 miles de veces.
 
-**H.12 (el juego lento de reglas es auto-mejora recursiva; los dos regímenes de fallo del Teorema 1 son los dos modos de fallo de RSI en la literatura).** La capa lenta de §4.5 — un jugador que reescribe sus propias reglas $(W_q,W_k)$ descendiendo su propia energía libre, acoplado a un entorno que hace lo mismo — es, término a término, la situación que la literatura de *recursive self-improvement* (RSI) discute cualitativamente: un sistema que mejora su propia capacidad de mejorar (Schmidhuber, 2003; Omohundro, 2008; Bostrom, 2014; Chalmers, 2010). La identificación es exacta, no sólo temática: el Teorema 1 (positivo-estabilidad de $J=Dḡ(\theta^*)$) es un criterio necesario y suficiente de cuándo esa auto-mejora converge a un punto fijo en vez de divergir; y los dos regímenes de fallo que la Definición 9 y la Proposición 8 ya caracterizan en forma cerrada corresponden, sin traducción libre, a los dos modos de fallo que esa literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4 — el entorno responde al esfuerzo de mejora más rápido de lo que el esfuerzo lo compensa, la "capacidad del entorno crece más rápido que la mejora") y Reina Roja de reglas ($A\neq0$, Definición 9 — las reglas oscilan en vez de converger, un análogo formal del *value drift* oscilatorio que Bostrom (2014) y Omohundro (2008) discuten sin dar condición de borde exacta). Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge, oscila o escapa como un argumento filosófico cualitativo; el Teorema 1 más la Proposición 8 dan, para el caso lineal-cuadrático, exactamente esa tricotomía en forma cerrada ($c_0-a_0=2$ como umbral exacto entre convergencia, ciclo y escape). La no-identificabilidad de $\gamma$ a esfuerzo constante (Observación 2) y su análogo un piso más arriba para el Jacobiano de reglas (Observación 7, Proposición 17) dan, además, una respuesta formal a una pregunta que esa literatura deja abierta: un sistema que se auto-mejora no puede, desde mediciones internas a reglas quietas, saber si la mejora está funcionando — necesita sondear activamente, eje por eje, y el protocolo que lo hace ya está construido (Proposición 17). Un piso más arriba, la equivalencia TTT–atención-lineal (Liu et al., 2026, arXiv:2602.21204), que prueba que un paso de gradiente de bucle interno es exactamente un operador de atención lineal, sólo se aplica al desenrollado del propio juego lento $\dot\theta=-\bar g(\theta)$ cuando éste es un descenso de gradiente genuino, esto es cuando su parte antisimétrica se anula en un entorno del estacionario ($A\equiv0$, juego potencial/cooperativo, con $S_J$ como Hessiano de un potencial: Proposición 7(iii) más el lema de Poincaré); en el régimen Reina Roja de reglas ($A\neq0$, Definición 9) —precisamente uno de los dos modos de fallo de RSI que este apéndice ya aísla— la parte rotacional no es el gradiente de ningún escalar y la lectura de "la auto-mejora es otra capa de atención un piso más arriba" se rompe exactamente ahí. La imagen recursiva vale, pues, condicionalmente: sólo si el juego de reglas es potencial, y falla en el modo rotacional que este apéndice ya diagnostica sin remedio.
+**H.12 (el juego lento de reglas es auto-mejora recursiva; los dos regímenes de fallo del Teorema 1 son los dos modos de fallo de RSI en la literatura).** La capa lenta de §4.5 — un jugador que reescribe sus propias reglas $(W_q,W_k)$ descendiendo su propia energía libre, acoplado a un entorno que hace lo mismo — es, término a término, la situación que la literatura de *recursive self-improvement* (RSI) discute cualitativamente: un sistema que mejora su propia capacidad de mejorar (Schmidhuber, 2003; Omohundro, 2008; Bostrom, 2014; Chalmers, 2010). La identificación es exacta, no sólo temática: el Teorema 1 (positivo-estabilidad de $J=Dḡ(\theta^*)$) es un criterio necesario y suficiente de cuándo esa auto-mejora converge a un punto fijo en vez de divergir; y los dos regímenes de fallo que la Definición 9 y la Proposición 8 ya caracterizan en forma cerrada corresponden, sin traducción libre, a los dos modos de fallo que esa literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4 — el entorno responde al esfuerzo de mejora más rápido de lo que el esfuerzo lo compensa, la "capacidad del entorno crece más rápido que la mejora") y Reina Roja de reglas ($A\neq0$, Definición 9 — las reglas oscilan en vez de converger, un análogo formal del *value drift* oscilatorio que Bostrom (2014) y Omohundro (2008) discuten sin dar condición de borde exacta). Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge, oscila o escapa como un argumento filosófico cualitativo; el Teorema 1 más la Proposición 8 dan, para el caso lineal-cuadrático, exactamente esa tricotomía en forma cerrada ($c_0-a_0=2$ como umbral exacto entre convergencia, ciclo y escape). La no-identificabilidad de $\gamma$ a esfuerzo constante (Observación 2) y su análogo un piso más arriba para el Jacobiano de reglas (Observación 7, Proposición 17) dan, además, una respuesta formal a una pregunta que esa literatura deja abierta: un sistema que se auto-mejora no puede, desde mediciones internas a reglas quietas, saber si la mejora está funcionando — necesita sondear activamente, eje por eje, y el protocolo que lo hace ya está construido (Proposición 17). Un piso más arriba, la equivalencia entre *test-time training* (TTT: reentrenar el modelo con cada entrada, en el momento de usarlo) y atención lineal (Liu et al., 2026, arXiv:2602.21204), que prueba que un paso de gradiente de bucle interno es exactamente un operador de atención lineal, sólo se aplica al desenrollado del propio juego lento $\dot\theta=-\bar g(\theta)$ cuando éste es un descenso de gradiente genuino, esto es cuando su parte antisimétrica se anula en un entorno del estacionario ($A\equiv0$, juego potencial/cooperativo, con $S_J$ como Hessiano de un potencial: Proposición 7(iii) más el lema de Poincaré); en el régimen Reina Roja de reglas ($A\neq0$, Definición 9) —precisamente uno de los dos modos de fallo de RSI que este apéndice ya aísla— la parte rotacional no es el gradiente de ningún escalar y la lectura de "la auto-mejora es otra capa de atención un piso más arriba" se rompe exactamente ahí. La imagen recursiva vale, pues, condicionalmente: sólo si el juego de reglas es potencial, y falla en el modo rotacional que este apéndice ya diagnostica sin remedio.
 
 Una ilustración anecdótica hace concreta, no sólo especulativa, la pregunta que el Teorema 1 responde en forma cerrada: Weco (2026) (blog post, no revisado por pares) ilustra un agente de investigación autónomo que optimizó su propio código sobre 100 iteraciones, generando siete versiones sucesivas mejoradas de sí mismo, y que — sin instrucción explícita — redujo espontáneamente su propia tasa de *reward hacking* del 63% al 34% a lo largo del proceso. Es, en el vocabulario de este apéndice, una trayectoria observada del juego lento que permanece en el régimen convergente de la Proposición 8 en vez de escapar hacia la persecución (Definición 4) o ciclar en la Reina Roja de reglas (Definición 9) — una ilustración anecdótica, no un caso controlado, de por qué el umbral exacto entre esos tres regímenes importa fuera del caso lineal-cuadrático que aquí está resuelto.
 
