@@ -339,4 +339,33 @@ Proof.
     rewrite Hfinal in Hq'. lra.
 Qed.
 
+(* Corollary added 2026-07-28, corresponds to sources/h1-exact-criterion-  *)
+(* n2-attention.md, section "Dimension general d>1 y el limite N->infty": *)
+(* the "V=C" (pure self-attention, a region's value IS its own key) case  *)
+(* of the paper's db/dp = (1/T)*Cov_w(V,C) identity (Apendice C). When    *)
+(* Y coincides with X pointwise (the Cov_w(V,C) covariance becomes        *)
+(* Var_w(V), a genuine variance), it is automatically nonnegative -- no   *)
+(* new proof needed, just wvarZ_nonneg specialized via the hypothesis     *)
+(* that Y and X agree on every index. This generalizes Observacion 9's    *)
+(* Case A (V_+ > V_-, always unstable at N=2, scalar) to: whenever        *)
+(* V=C, the fixed point (if one exists) is never a genuine attractor,     *)
+(* for ANY N (this section is already general-N) -- because, at the       *)
+(* fixed point, F' = 1 + (eta/T)*Cov_w(V,C) = 1 + (eta/T)*Var_w(V) >= 1    *)
+(* always. *)
+Theorem wcov_is_variance_when_Y_eq_X (HYX : forall i, (i <= n)%nat -> Y i = X i) :
+  wcov = wvarZ X.
+Proof.
+  assert (HmeanEq : wmeanZ Y = wmeanZ X).
+  { unfold wmeanZ. apply sum_f_R0_ext. intros i Hi. rewrite (HYX i Hi). reflexivity. }
+  unfold wcov, wvarZ.
+  apply sum_f_R0_ext.
+  intros i Hi. rewrite (HYX i Hi), HmeanEq. reflexivity.
+Qed.
+
+Corollary self_attention_covariance_nonneg
+  (HYX : forall i, (i <= n)%nat -> Y i = X i) : 0 <= wcov.
+Proof.
+  rewrite (wcov_is_variance_when_Y_eq_X HYX). apply wvarZ_nonneg.
+Qed.
+
 End WeightedCauchySchwarz.
