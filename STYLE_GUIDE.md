@@ -120,7 +120,45 @@ corresponde.
 
 ---
 
-## X. Nombre en Español Llano, No Sólo Símbolo (Contra las Siglas Huérfanas)
+## X. Cerrar la Causa, No Sólo Nombrarla (Contra el Aviso como Sustituto del Arreglo)
+
+<!-- Nota para el usuario: esta sección se agrega después de la revisión de coherencia
+     de 2026-07-28, que marcó (H1) —la estabilidad global de la capa rápida, no
+     verificada para la atención softmax real— como el riesgo estructural más grave del
+     paper. El arreglo rápido disponible era un aviso de alcance al inicio de §4.5
+     ("el Teorema 1 no cubre todavía este caso"); el usuario frenó esa edición
+     específicamente para trabajar en cerrar (H1) en su lugar. No es una regla
+     preventiva especulativa: es la distinción que ese momento dejó clara entre
+     *nombrar* un hueco y *cerrarlo*. -->
+
+Cuando una auditoría, una revisión externa o el propio proceso de integración de
+fuentes encuentra un hueco real —una hipótesis no verificada, una prueba que falta, una
+condición como (H1) sin cerrar—, hay dos movimientos posibles: escribir un aviso que lo
+declara, o trabajar la causa hasta cerrarlo. El primero es más rápido y a veces es lo
+correcto (cuando cerrarlo de verdad está fuera del alcance de la sesión), pero no es el
+movimiento por defecto — es la salida de emergencia, no la primera opción.
+
+*   **Proponer el arreglo de la causa antes que el aviso.** Ante un hueco real, la
+    primera propuesta es cómo cerrarlo (una demostración, una instancia que sí lo
+    satisface, una generalización) — el aviso de alcance ("esto no cubre todavía el
+    caso X") se ofrece como *fallback*, explícitamente marcado como tal, no como la
+    solución. Si cerrar la causa excede la sesión actual, decirlo y preguntar, no
+    aplicar el aviso en silencio.
+*   **Un aviso que reemplaza un arreglo posible es deuda, no rigor.** La honestidad
+    epistémica de este proyecto (`⊢/~/≈/∅`) es una virtud cuando documenta un límite
+    genuino — no cuando documenta pereza. Antes de escribir "queda abierto" o "no se
+    prueba aquí", verificar que de verdad no hay un camino razonable para cerrarlo en
+    esta pasada; si lo hay, tomarlo.
+*   **Esto aplica más allá de la prosa del paper.** Un `Admitted` en Coq, un hallazgo de
+    review sin resolver, una hipótesis (H1)–(H4) sin verificar: la misma disciplina —
+    intentar la causa antes que la nota— rige para matemática, no sólo para texto.
+
+Detector: no es un patrón de grep limpio (esto es una decisión de proceso, no una
+frase repetida) — pero `grep -n "queda abierto\|no se prueba aquí\|sigue sin resolver\|conjetura de trabajo\|Aviso crítico"` da los candidatos a revisar a mano: para cada uno, preguntar si alguien intentó cerrarlo antes de escribir el aviso, o si el aviso fue la primera y única jugada.
+
+---
+
+## XI. Nombre en Español Llano, No Sólo Símbolo (Contra las Siglas Huérfanas)
 
 <!-- Nota para el usuario: esta sección se agrega después de una revisión de
      manuscript/paper.md que encontró tres instancias reales: (H2), (H3), (H4)

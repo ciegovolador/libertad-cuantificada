@@ -44,6 +44,10 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    note that already settled framing on the section you're about to touch — a fresh
    connection does not override a recorded decision. Default to proposing the edit and
    asking, rather than applying it, unless the user has already said to proceed.
+   If a connection exposes a real gap (an unclosed hypothesis, a missing proof, an
+   (H1)-style condition), default to proposing a fix for the root cause, not a caveat
+   that states the gap more clearly — a scope disclaimer is the fallback when the real
+   fix is out of scope for this pass, not the first move.
 7. **Document.** Append a numbered section to the source file itself (not a separate file)
    recording: what was checked, what was found, what was corrected, what Coq verification
    showed, and the final add/replace/integrate recommendation with exact paper location.

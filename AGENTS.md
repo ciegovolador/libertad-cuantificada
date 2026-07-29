@@ -16,6 +16,14 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
 - Every figure/table is regenerable from analysis/ + data/.
 - Cite real identifiers (DOIs, accessions); never recalled values.
 - Keep AGENTS.md == CLAUDE.md (same content, two filenames).
+- **When a review/audit finds a gap — a missing proof, an unverified hypothesis, an
+  unclosed (H1)-style condition — default to fixing the root cause, not to stating the
+  gap more clearly.** A scope caveat ("this doesn't cover case X yet") is a fallback for
+  when the real fix is out of scope for the current pass, not the first move. Example
+  that set this rule: the 2026-07-28 coherence review flagged (H1) as unclosed for real
+  softmax attention; the fast fix was a disclaimer sentence at the top of §4.5, and the
+  user held that edit specifically to work on closing (H1) itself instead. Ask before
+  falling back to a disclaimer if closing the root cause looks reachable.
 
 ## Token efficiency
 lean-ctx has been **uninstalled**. Use native tools with these habits:
