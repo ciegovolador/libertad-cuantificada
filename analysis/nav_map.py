@@ -37,7 +37,7 @@ class NavEntry(TypedDict):
     has_rail: bool
 
 
-ROUTE: list[NavEntry] = [  # type: ignore[assignment]
+ROUTE: list[NavEntry] = [
     {
         "slug": "portada",
         "title": "Portada",
@@ -142,7 +142,7 @@ ROUTE: list[NavEntry] = [  # type: ignore[assignment]
     },
 ]
 
-RAIL_STOPS: list[NavEntry] = [entry for entry in ROUTE if entry["has_rail"]]  # type: ignore[assignment]
+RAIL_STOPS: list[NavEntry] = [entry for entry in ROUTE if entry["has_rail"]]
 
 
 def next_slug(current_slug: str) -> str | None:

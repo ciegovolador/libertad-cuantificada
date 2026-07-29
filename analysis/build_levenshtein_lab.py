@@ -182,7 +182,7 @@ HTML = r"""<!doctype html>
         <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Secuencias adicionales (para ECI multi-secuencia)</h3>
         <div id="extra-seqs"></div>
         <button class="act secondary" id="add-seq-btn">+ Añadir secuencia</button>
-        <p class="note">El ECI (Economic Complexity Index) calcula Diversidad × Ubicuidad estilo Hidalgo-Hausmann sobre todas las secuencias. Mínimo 2 secuencias.</      </div>
+        <p class="note">El ECI (Economic Complexity Index) calcula Diversidad × Ubicuidad estilo Hidalgo-Hausmann sobre todas las secuencias. Mínimo 2 secuencias.</p></div>
 
       <div class="card presets">
         <label>Presets: <select id="preset-select"><option value="">— Seleccionar —</option></select></label>
@@ -607,19 +607,8 @@ document.addEventListener('DOMContentLoaded', init);
 </body></html>
 """
 
-def build() -> int:
-    html = template_base.render_page(
-        title="Laboratorio de Levenshtein + Complejidad Económica — libertad cuantificada",
-        body_content=HTML,
-        current_slug="levenshtein-lab",
-    )
-    OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT}")
-    return 0
-
-
 def render() -> str:
-    # Build footer similar to other labs
+    """Return rendered HTML (for tests)."""
     entry = nav_map.entry_for("levenshtein-lab")
     prev_e = nav_map.prev_slug("levenshtein-lab")
     next_e = nav_map.next_slug("levenshtein-lab")
@@ -646,11 +635,7 @@ def render() -> str:
 
 
 def build() -> int:
-    html = template_base.render_page(
-        title="Laboratorio de Levenshtein + Complejidad Económica — libertad cuantificada",
-        body_content=HTML,
-        current_slug="levenshtein-lab",
-    )
+    html = render()
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT}")
     return 0

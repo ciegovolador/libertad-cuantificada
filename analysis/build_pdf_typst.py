@@ -93,6 +93,10 @@ def preprocess(body: str) -> str:
     # general spacing-command substitution below, which would otherwise
     # consume the \, this pattern matches on.
     body = body.replace(r"|\lambda|^t\,\|p\|", r"|\lambda|^t\cdot\|p\|")
+    # Same glue bug, third occurrence: `\parallel E^t p \parallel` -> Typst
+    # emits `parallel E^t p parallel`; the `t` from `E^t` glues to `parallel`.
+    # Insert \cdot (mathematically apt: scalar × vector) to force spacing.
+    body = body.replace(r"\parallel E^t p \parallel", r"\parallel E^t \cdot p \parallel")
     # Same glue bug, second (and per a full-document grep, last) occurrence:
     # `^{\top}\nabla_x` -> Typst's writer emits `top` immediately glued to
     # `nabla_x` with no separator ("topnabla_x"). \cdot is mathematically

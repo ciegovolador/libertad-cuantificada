@@ -8,8 +8,7 @@ and the same localStorage keys for theme + visited tracking.
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "index.html"
@@ -51,7 +50,7 @@ ELI5_MAP = {
         "Distancia de Levenshtein entre sistemas: dos cadenas y el costo mínimo de transformar una en otra."
     ),
     "attention-lab": (
-        "Un canal saturado de información obliga a un agente a elegir qué ignorar: la atención como瓶颈 de la libertad."
+        "Un canal saturado de información obliga a un agente a elegir qué ignorar: la atención como cuello de botella de la libertad."
     ),
     "shannon-lab": (
         "Entropía de Shannon y redundancia: medí cuánta información pasa realmente por un canal y cuánta se pierde."
@@ -82,7 +81,7 @@ def render() -> str:
         "mapa-conceptual": "⑫",
         "coq": "⑬",
     }
-    for entry in nav_map.ROUTE:
+    for entry in template_base.nav_map.ROUTE:
         slug = entry["slug"]
         if slug == "portada":
             continue
@@ -143,74 +142,9 @@ def render() -> str:
       </div>
     </div>"""
 
-    html = f"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Libertad cuantificada — portada</title>
-<!--FONT_LINKS-->
-<style>
-/*THEME*/
-/*NAV_CSS*/
-  * {{ box-sizing: border-box; }}
-  body {{ margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body); line-height:1.5; padding-bottom:4rem; }}
-  .hero {{ max-width: 1040px; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }}
-  .hero h1 {{ font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.6rem);
-    line-height: 1.15; margin: 0 0 .5em; max-width: 16ch; }}
-  .hero .tagline {{ color: var(--muted); font-size: 1.05rem; max-width: 52ch; margin: 0 0 1.6rem; line-height: 1.6; }}
-  .hero-actions {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem; }}
-  .cta {{ display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
-    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
-    padding: .7em 1.3em; border-radius: 8px; }}
-  .cta:hover {{ opacity: .9; }}
-  .secondary-links {{ display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }}
-  .secondary-links a {{ color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
-    padding-bottom: .1em; }}
-  .secondary-links a:hover {{ border-color: var(--accent); color: var(--accent); }}
-  .grid-title {{ max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-family: var(--font-display);
-    font-size: 1.1rem; color: var(--muted); }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px;
-    max-width: 1040px; margin: 1rem auto 0; padding: 0 1.25rem;
-    background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }}
-  .card {{ padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); display: flex;
-    flex-direction: column; gap: .25rem; background: var(--bg); }}
-  .card:hover {{ background: var(--panel); }}
-  .card-num {{ font-family: var(--font-display); color: var(--accent); font-size: .82rem;
-    font-weight: 600; letter-spacing: .03em; }}
-  .card h3 {{ font-family: var(--font-display); font-size: 1rem; font-weight: 500; margin: 0; }}
-  .card .eli5 {{ color: var(--muted); font-size: .85rem; margin: .15em 0 0; line-height: 1.5; }}
-  .card .badge {{ font-size: .7rem; color: var(--ochre); font-weight: 600;
-    text-transform: uppercase; letter-spacing: .04em; }}
-  .card.visited {{ background: var(--accent-soft); }}
-  .card.visited .card-num::after {{ content: " · visto"; color: var(--ochre); font-weight: 400; }}
-
-  .continue-banner {{ display: flex; align-items: center; justify-content: center; gap: 1rem;
-    padding: .75rem 1.25rem; background: var(--accent-soft); border: 1px solid var(--accent);
-    border-radius: 8px; margin-bottom: 2rem; font-family: var(--font-display); font-size: .9rem;
-    max-width: 1040px; margin-left: auto; margin-right: auto; }}
-  .continue-banner #continue-text {{ color: var(--ink); }}
-  .continue-banner .cta {{ font-size: .9rem; padding: .45em 1em; }}
-
-  .welcome-banner {{ display: none; position: relative; max-width: 1040px; margin: 0 auto 1.5rem;
-    padding: 1.25rem 1.5rem; background: var(--accent-soft); border: 1px solid var(--accent);
-    border-radius: 8px; }}
-  .welcome-banner h2 {{ font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 .35rem;
-    font-weight: 500; }}
-  .welcome-banner p {{ font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5; }}
-  .welcome-banner .close-welcome {{ position: absolute; top: .5rem; right: .6rem; background: none;
-    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .2rem; line-height: 1; }}
-  .welcome-banner .close-welcome:hover {{ color: var(--ink); }}
-  .welcome-banner .cta {{ font-size: .9rem; padding: .45em 1em; }}
-
-  .foot {{ max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-size: .82rem; color: var(--muted); }}
-  .foot a {{ color: var(--accent); }}
-</style>
-</head>
-<body data-nav-slug="portada">
-<!--NAV-->
+    return template_base.render_portada_page(
+        title="Libertad cuantificada — portada",
+        body_html=f"""
 <div class="welcome-banner" id="welcome-banner">
   <button class="close-welcome" id="close-welcome" aria-label="Cerrar">&times;</button>
   <h2>Bienvenido</h2>
@@ -230,72 +164,117 @@ def render() -> str:
 <p class="foot">
   <a href="coq/index.html">Coq interactivo</a> · necesitás http://
 </p>
-<script>
-(function() {{
+""",
+        head_css=r"""
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); line-height:1.5; padding-bottom:4rem; }
+  .hero { max-width: 1040px; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
+  .hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.6rem);
+    line-height: 1.15; margin: 0 0 .5em; max-width: 16ch; }
+  .hero .tagline { color: var(--muted); font-size: 1.05rem; max-width: 52ch; margin: 0 0 1.6rem; line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem; }
+  .cta { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    padding: .7em 1.3em; border-radius: 8px; }
+  .cta:hover { opacity: .9; }
+  .secondary-links { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }
+  .secondary-links a { color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
+    padding-bottom: .1em; }
+  .secondary-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .grid-title { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-family: var(--font-display);
+    font-size: 1.1rem; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px;
+    max-width: 1040px; margin: 1rem auto 0; padding: 0 1.25rem;
+    background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+  .card { padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); display: flex;
+    flex-direction: column; gap: .25rem; background: var(--bg); }
+  .card:hover { background: var(--panel); }
+  .card-num { font-family: var(--font-display); color: var(--accent); font-size: .82rem;
+    font-weight: 600; letter-spacing: .03em; }
+  .card h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 500; margin: 0; }
+  .card .eli5 { color: var(--muted); font-size: .85rem; margin: .15em 0 0; line-height: 1.5; }
+  .card .badge { font-size: .7rem; color: var(--ochre); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .04em; }
+  .card.visited { background: var(--accent-soft); }
+  .card.visited .card-num::after { content: " · visto"; color: var(--ochre); font-weight: 400; }
+
+  .continue-banner { display: flex; align-items: center; justify-content: center; gap: 1rem;
+    padding: .75rem 1.25rem; background: var(--accent-soft); border: 1px solid var(--accent);
+    border-radius: 8px; margin-bottom: 2rem; font-family: var(--font-display); font-size: .9rem;
+    max-width: 1040px; margin-left: auto; margin-right: auto; }
+  .continue-banner #continue-text { color: var(--ink); }
+  .continue-banner .cta { font-size: .9rem; padding: .45em 1em; }
+
+  .welcome-banner { display: none; position: relative; max-width: 1040px; margin: 0 auto 1.5rem;
+    padding: 1.25rem 1.5rem; background: var(--accent-soft); border: 1px solid var(--accent);
+    border-radius: 8px; }
+  .welcome-banner h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 .35rem;
+    font-weight: 500; }
+  .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5; }
+  .welcome-banner .close-welcome { position: absolute; top: .5rem; right: .6rem; background: none;
+    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .2rem; line-height: 1; }
+  .welcome-banner .close-welcome:hover { color: var(--ink); }
+  .welcome-banner .cta { font-size: .9rem; padding: .45em 1em; }
+
+  .foot { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-size: .82rem; color: var(--muted); }
+  .foot a { color: var(--accent); }
+""",
+        body_js=r"""
+(function() {
   // Theme restore (must run before paint)
   var t = localStorage.getItem('libertad-theme');
   if (t) document.documentElement.setAttribute('data-theme', t);
 
   // Theme toggle (delegated to nav rail's button)
   var themeBtn = document.getElementById('theme-toggle');
-  if (themeBtn) {{
-    themeBtn.addEventListener('click', function() {{
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
       var cur = document.documentElement.getAttribute('data-theme');
       var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('libertad-theme', next);
-    }});
-  }}
+    });
+  }
 
   // Visited cards from localStorage
-  var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{{}}');
-  document.querySelectorAll('.card[data-slug]').forEach(function(card) {{
+  var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+  document.querySelectorAll('.card[data-slug]').forEach(function(card) {
     if (seen[card.dataset.slug]) card.classList.add('visited');
-  }});
+  });
 
   // Continue banner
   var ruta = localStorage.getItem('libertad-ruta');
-  if (ruta) {{
-    var entry = STOPS.find(function(s) {{ return s.slug === ruta; }});
-    if (entry) {{
+  if (ruta) {
+    var entry = STOPS.find(function(s) { return s.slug === ruta; });
+    if (entry) {
       var banner = document.getElementById('continue-banner');
       var text = document.getElementById('continue-text');
       var link = document.getElementById('continue-link');
       text.textContent = 'Continuar donde quedaste: ' + entry.num + ' ' + entry.title;
       link.href = entry.slug + '.html';
       banner.style.display = 'flex';
-    }}
-  }}
+    }
+  }
 
   // Welcome banner (first visit only)
   var hasVisited = Object.keys(seen).length > 0;
-  if (!hasVisited) {{
+  if (!hasVisited) {
     document.getElementById('welcome-banner').style.display = 'block';
-  }}
-  document.getElementById('close-welcome').addEventListener('click', function() {{
+  }
+  document.getElementById('close-welcome').addEventListener('click', function() {
     document.getElementById('welcome-banner').style.display = 'none';
     seen['portada'] = true;
     localStorage.setItem('libertad-visitado', JSON.stringify(seen));
-  }});
+  });
 
   // STOPS data for continue banner
   var STOPS = [
-    {stops_str}
+    """ + stops_str + """
   ];
-}})();
-</script>
-</body>
-</html>"""
-
-    # Replace placeholders
-    html = html.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
-    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML("portada"))
-    # Note: NAV_JS_TAIL not needed on portada (no slug to mark visited;
-    # first-visit welcome banner handled by inline script instead)
-    return html
+})();
+""",
+    )
 
 
 def main() -> int:

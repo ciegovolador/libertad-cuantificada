@@ -365,7 +365,7 @@ Richardson, 1960; Van Valen, 1973; Dawkins y Krebs, 1979); con $|\lambda|=1$ la
 **preserva**: el cuasi-equilibrio estacionario de Lewin.
 
 > **Definición 5 (libertad-de-continuación, caso ideal).** En el límite ideal
-> $E\,p = \lambda\,p$, la iteración escala la norma como $\|E^t p\| = |\lambda|^t\,\|p\|$.
+> $E\,p = \lambda\,p$, la iteración escala la norma como $\|E^t p\,\| = |\lambda|^t\,\|p\|$.
 > La persona **continúa** si y sólo si $|\lambda| = 1$: con $|\lambda|<1$ se disuelve y con
 > $|\lambda|>1$ explota. La **libertad-de-continuación** es la capacidad de sostenerse en
 > ese filo; es máxima en $|\lambda| = 1$.
@@ -380,8 +380,8 @@ hecho espectral. El autovalor nombra el límite; el caso general se trata en la 
 protocolo de dos niveles de la Proposición 2 mide $\gamma$ porque $\gamma$ es una
 derivada: hace falta comparar dos esfuerzos para leer una pendiente. $|\lambda|$ no es
 una derivada, es el destino de una órbita: la propia Definición 5 da su fórmula de
-medición, $\|E^tp\|=|\lambda|^t\|p\|$ — perturbar $p$ una vez y observar la razón de
-normas $\|E^{t+1}p\|/\|E^tp\|$ sobre $t$ suficientemente grande estima $|\lambda|$
+medición, $\|E^t p\,\|=|\lambda|^t\,\|p\|$ — perturbar $p$ una vez y observar la razón de
+normas $\|E^{t+1}p\,\|/\|E^t p\,\|$ sobre $t$ suficientemente grande estima $|\lambda|$
 directamente (converge al autovalor dominante por *power iteration*, el mismo mecanismo
 del método de la potencia en álgebra lineal numérica; para el flujo no lineal general, el
 mismo rol lo cumple $\Lambda$ vía el teorema ergódico multiplicativo, Apéndice B). No es

@@ -41,6 +41,7 @@ done
 log() { printf '\033[1;34m==>\033[0m %s\n' "$1"; }
 ok()  { printf '\033[1;32m✓\033[0m %s\n' "$1"; }
 warn() { printf '\033[1;33m!\033[0m %s\n' "$1"; }
+err() { printf '\033[1;31m✗\033[0m %s\n' "$1" >&2; }
 
 check_dep() {
   if ! command -v "$1" &>/dev/null; then
@@ -93,7 +94,7 @@ log "Figure 1: tricotomía del acoplamiento"
 "$PY" analysis/fig_tricotomia.py
 ok "artifacts/fig1_tricotomia.{png,svg}"
 
-log "Figure 2: regímenes de Wolfram (\u00a78)"
+log "Figure 2: regímenes de Wolfram (§8)"
 "$PY" analysis/fig_ca_regimes.py
 ok "artifacts/fig2_ca_regimes.{png,svg}"
 
@@ -110,28 +111,34 @@ fi
 
 # --- 5. Web site (orchestrator: paper, shared components, 10 labs, 
 #                   sync/embed, reference pages, portada) -----------------------
+# Dependency order enforced inside build_orchestrator.py:
+#   web (paper.html, paper_anchors) -> labs -> portada -> reference pages
 log "Web site: build_orchestrator.py -> artifacts/web/ (paper + labs + portada + sync + embed)"
 "$PY" analysis/build_orchestrator.py
 ok "artifacts/web/ (papel + 10 laboratorios + sync + embed + portada + páginas de referencia)"
 
 # Copy PDF into web root so the nav rail links work from both artifacts/ and artifacts/web/
-[ -f artifacts/paper.pdf ] && cp artifacts/paper.pdf artifacts/web/paper.pdf
-ok "artifacts/web/paper.pdf (copiado para la barra de navegación)"
+if [ -f artifacts/paper.pdf ]; then
+  cp artifacts/paper.pdf artifacts/web/paper.pdf
+  ok "artifacts/web/paper.pdf (copiado para la barra de navegación)"
+else
+  warn "artifacts/paper.pdf not found (skipping copy to web/)"
+fi
 
-# --- 10. Optional: Coq interactive web (heavy deps) ---------------------------
+# --- 6. Optional: Coq interactive web (heavy deps) ---------------------------
 if [ "$SKIP_COQ_WEB" -eq 0 ]; then
   log "Coq interactivo: coq/theories/*.v -> artifacts/web/coq/ (jsCoq en el navegador)"
   "$PY" analysis/build_coq_web.py
   ok "artifacts/web/coq/"
 fi
 
-# --- 10b. Build .coq-pkg if coqc available (enables cross-file Require Import) ---
+# --- 6b. Build .coq-pkg if coqc available (enables cross-file Require Import) ---
 if [ "$SKIP_COQ_WEB" -eq 0 ]; then
   log "Coq package: building libertad.coq-pkg (if coqc available)"
   "$PY" analysis/build_coq_pkg.py
 fi
 
-# --- 11. Optional: Coq verification (not an artifact, a correctness check) ---
+# --- 7. Optional: Coq verification (not an artifact, a correctness check) ---
 if [ "$VERIFY_COQ" -eq 1 ]; then
   log "Coq: checking every coq/theories/*.v with coq/check.sh"
   fail=0

@@ -55,8 +55,10 @@ $q_{ij}\cdot(\text{no cero})=0$, forzando $q_{ij}=0$.
 **Verificado en Coq**, `coq/theories/CongruenceForcesSingular.v`
 (`congruence_zero_forces_Q_zero`, y su contrapositiva
 `Q_nonzero_forces_D_singular` — la forma que se usa acá): compila limpio, 0
-`Admitted`, 8 `Qed` (3 identidades + teorema principal con 3 sub-casos + corolario).
-Código de salida 0.
+`Admitted`, 5 `Qed` (3 identidades + teorema principal + corolario — el teorema
+principal tiene 3 sub-casos internos, `repeat split`, pero es un único bloque
+`Proof...Qed`, no tres; corregido 2026-07-29, el conteo original dobló los
+sub-casos como si fueran `Qed` independientes). Código de salida 0.
 
 **Corolario inmediato:** si $Q_P\neq0$ (el caso no trivial — $Q_P=0$ haría $\mathcal
 F_P\equiv0$, objetivo vacío, ver §3) y $J_{PP}=0$, entonces $\det(D_P)=0$, es decir

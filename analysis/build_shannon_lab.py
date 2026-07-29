@@ -46,9 +46,11 @@ CSS = """<style>
   .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
 </style>"""
 
-HTML = r"""<div class="wrap">
+BODY = r"""<div class="wrap">
   <h1>Laboratorio de Shannon — capacidad de canal y entropía</h1>
-  <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</  <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1.</  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: la identificación de la atención como canal de comunicación es una analogía propuesta, no un resultado probado del paper.
+  <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
+  <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1.</p>
+  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: la identificación de la atención como canal de comunicación es una analogía propuesta, no un resultado probado del paper.
   <div class="warning-banner">⚠ Este laboratorio explora analogías con la teoría de Shannon. La identificación H(w) = entropía de la atención (§2.1) está fundamentada; la capacidad de canal de la atención es una analogía propuesta.
   <div class="grid">
     <div class="panel">
@@ -110,9 +112,9 @@ HTML = r"""<div class="wrap">
     </div>
   </div>
   <p class="note"><a href="paper.html#21-el-campo-y-la-conducta">Ver §2.1 en el paper</a> · <a href="index.html">Portada</a></p>
-</div>
-<!--FOOTER-->
-<script>
+</div>"""
+
+JS = r"""<script>
 var mainSeq = [];
 var refSeq = [];
 var extraSeqs = [];
@@ -462,7 +464,7 @@ function init() {
     const T = parseFloat(document.getElementById('attn-temp').value);
     const len = parseInt(document.getElementById('attn-len').value);
     const qNorm = parseFloat(document.getElementById('q-norm').value);
-    const kNorm = parseFloat(document.getElementById('k-norm').value);
+    const kNorm = parseFloat(document.getElement_by_id('k-norm').value);
     // Generate random Q, K
     const Q = Array.from({length: h}, () => Array.from({length: len}, () => Math.random() * qNorm));
     const K = Array.from({length: h}, () => Array.from({length: len}, () => Math.random() * kNorm));
@@ -501,32 +503,17 @@ function init() {
   });
 
   document.addEventListener('DOMContentLoaded', init);
-</script>
-<!--FOOTER-->
-"""
+</script>"""
 
 
 def _render_page() -> str:
     """Render the full page using shared template."""
-    entry = nav_map.entry_for("shannon-lab")
-    prev_e = nav_map.prev_slug("shannon-lab")
-    next_e = nav_map.next_slug("shannon-lab")
-    prev_link = f'<a href="{prev_e}.html">← {nav_map.entry_for(prev_e)["title"]}</a>' if prev_e else ""
-    next_link = f'<a href="{next_e}.html">Siguiente en la ruta → {nav_map.entry_for(next_e)["title"]}</a>' if next_e else ""
-    footer = (
-        '<p class="note">'
-        + (prev_link + " · " if prev_link else "")
-        + (next_link + " · " if next_link else "")
-        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
-    )
-    body = HTML.replace("<!--FOOTER-->", footer)
-    return template_base.render_page(
+    return template_base.render_lab_page(
         title="Laboratorio de Shannon — capacidad de canal y entropía — libertad cuantificada",
-        body_content=body,
-        current_slug="shannon-lab",
-        extra_head=CSS,
+        body_html=BODY,
+        slug="shannon-lab",
+        head_css=CSS,
+        body_js=JS,
     )
 
 

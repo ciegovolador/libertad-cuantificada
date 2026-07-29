@@ -25,22 +25,12 @@ Usage:
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "sc-lab.html"
 
-HTML = r"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Laboratorio de S/C — las dos libertades y el puente al autómata</title>
-<!--FONT_LINKS-->
-<link rel="stylesheet" href="site.css">
-<style>
+LAB_CSS = r"""
   body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 760px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
@@ -89,162 +79,9 @@ HTML = r"""<!doctype html>
   @media (max-width: 640px) {
     #scene-rail { flex-direction: row; top: 52px; right: auto; left: 50%; transform: translateX(-50%); }
   }
-/*THEME*/
-/*NAV_CSS*/
-</style>
-</head>
-<body data-nav-slug="sc-lab">
-<!--NAV-->
-<nav id="scene-rail" aria-hidden="true">
-  <a href="#scene-0" data-scene="0" title="Introducción"></a>
-  <a href="#scene-1" data-scene="1" title="S y C"></a>
-  <a href="#scene-2" data-scene="2" title="Los tres destinos"></a>
-  <a href="#scene-3" data-scene="3" title="El puente"></a>
-  <a href="#scene-4" data-scene="4" title="El sandbox"></a>
-  <a href="#scene-5" data-scene="5" title="Cierre"></a>
-</nav>
-<div class="wrap">
-  <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
-  <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§3, Apéndice H,
-  Apéndice I). Bajá con scroll: cada escena agrega una pieza.</p>
+"""
 
-  <section id="scene-0">
-    <p class="eli5">Dos tipos de libertad deciden si alguien alcanza lo que quiere, queda
-    atrapado en un ciclo, o se le escapa para siempre — y las podés ver actuar en una fila
-    de casillas prendidas y apagadas.</p>
-  </section>
-
-  <section id="scene-1">
-    <h2>Escena 1 · ¿Qué es S? ¿Qué es C?</h2>
-    <p class="sub">S = V·N: cuántas cosas te importan y cuán enfocada está esa necesidad
-    ("subjetividad"). C: cuánta capacidad material tenés para actuar ("sustrato"). El
-    eslogan del paper (§1): la libertad instantánea es S/C. Todavía no dice qué destino
-    te espera — eso viene en la Escena 2.</p>
-    <div class="grid2">
-      <div class="card">
-        <div class="controls">
-          <label>S — cuánto querés <input type="range" id="s-slider" min="0" max="100" value="50"></label>
-          <input type="number" id="s-num" min="0" max="100" value="50">
-        </div>
-        <div class="note">V·N: cuánto te importa y cuán enfocado está lo que querés.</div>
-      </div>
-      <div class="card">
-        <div class="controls">
-          <label>C — cuánto podés <input type="range" id="c-slider" min="1" max="100" value="50"></label>
-          <input type="number" id="c-num" min="1" max="100" value="50">
-        </div>
-        <div class="note">Capacidad material: cuánto podés efectivamente mover.</div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:1rem">
-      <div class="ratio">S/C = <span id="sc-ratio">1.00</span></div>
-      <p class="note" style="text-align:center">Esta razón sola no determina el destino —
-      hace falta ver cómo reacciona el otro jugador (Escena 2).</p>
-    </div>
-  </section>
-
-  <section id="scene-2">
-    <h2>Escena 2 · Los tres destinos</h2>
-    <p class="sub">Libertad-de-meta (§3, Definición 4, Figura 1). La persona invierte esfuerzo
-    <var>v</var>; el entorno reacciona con <var>u(v) = c + γv</var>. Si γ&lt;1, la brecha se
-    cierra (Zenón). Si γ=1, queda constante (cinta). Si γ&gt;1, crece sin cota (Reina Roja).
-    γ mide cuánto reacciona el otro cuando vos empujás un poco más — no es S ni C directamente,
-    es lo que S y C, junto con la forma del tablero, terminan induciendo (Escena 3).</p>
-    <div class="card">
-      <div class="controls">
-        <label>γ — cuánto reacciona el mundo <input type="range" id="gamma-slider" min="-0.5" max="2" step="0.02" value="0.5"></label>
-        <span id="gamma-val" class="note" style="margin:0"></span>
-      </div>
-      <div class="controls">
-        <span class="note" style="margin:0">Presets:</span>
-        <button class="preset" data-gamma="0.5">Zenón (γ&lt;1)</button>
-        <button class="preset" data-gamma="1">Cinta (γ=1)</button>
-        <button class="preset" data-gamma="1.5">Reina Roja (γ&gt;1)</button>
-      </div>
-      <canvas id="gamma-canvas" width="700" height="260"></canvas>
-      <div id="gamma-verdict"></div>
-    </div>
-  </section>
-
-  <section id="scene-3">
-    <h2>Escena 3 · El puente: un autómata celular es S=regla, C=forma</h2>
-    <p class="sub">Apéndice I: "la regla [de un autómata celular] es su subjetividad S = V·N
-    ... y su forma es C." Misma forma, distinta regla, distinto destino — mirá dos reglas
-    corriendo lado a lado sobre el mismo tablero.</p>
-    <div class="mini-pair">
-      <div>
-        <canvas id="mini-90" width="360" height="140"></canvas>
-        <p class="note" style="text-align:center">Regla 90 · fractal</p>
-      </div>
-      <div>
-        <canvas id="mini-30" width="360" height="140"></canvas>
-        <p class="note" style="text-align:center">Regla 30 · caos-acotado</p>
-      </div>
-    </div>
-    <div class="controls" style="margin-top:.8rem">
-      <button class="act secondary" id="mini-run">Correr las dos</button>
-    </div>
-  </section>
-
-  <section id="scene-4">
-    <h2>Escena 4 · El sandbox: elegí regla y forma</h2>
-    <p class="sub">Ahora vos elegís S (la regla) y C (la forma del tablero) y ves qué
-    destino emerge. Importante (Lema 1): un tablero <em>acotado</em> siempre termina siendo
-    periódico — nunca "escapa" en sentido literal. Por eso la lectura de más abajo dice "sin
-    período visible en las filas renderizadas", no "escapó para siempre". Más abajo podés
-    fijar una fila objetivo y medir la distancia (Apéndice J.9) — y el
-    <a href="ac-lab.html">laboratorio de autómatas celulares</a> tiene la misma idea en 2D,
-    con un cañón de gliders incluido.</p>
-    <div class="card">
-      <div class="controls">
-        <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
-        <input type="range" id="rule-slider" min="0" max="255" value="110">
-        <label>Forma
-          <select id="shape-select">
-            <option value="ring">anillo acotado</option>
-            <option value="open">cinta abierta</option>
-            <option value="wide">ancho grande (~cuasi-ilimitado)</option>
-          </select>
-        </label>
-        <button class="act" id="sandbox-run">Correr</button>
-        <button class="act secondary" id="sandbox-reset">Reiniciar</button>
-      </div>
-      <div class="controls">
-        <span class="note" style="margin:0">Presets:</span>
-        <button class="preset" data-rule="128">128 · vacío</button>
-        <button class="preset" data-rule="90">90 · fractal</button>
-        <button class="preset" data-rule="108">108 · ciclo</button>
-        <button class="preset" data-rule="150">150 · aditiva</button>
-        <button class="preset" data-rule="110">110 · Clase 4</button>
-        <button class="preset" data-rule="30">30 · caos-acotado</button>
-      </div>
-      <div class="controls">
-        <span class="note" style="margin:0">Forma objetivo — vos elegís una fila para medir
-        contra ella, el tablero no "sabe" que existe ni la busca (Apéndice J.9):</span>
-        <button class="act secondary" id="sandbox-target-set">Fijar fila actual como objetivo</button>
-        <button class="act secondary" id="sandbox-target-clear">Borrar objetivo</button>
-      </div>
-      <canvas id="sandbox-canvas" width="800" height="420"></canvas>
-      <div id="sandbox-verdict"></div>
-      <p class="note" id="sandbox-target-readout"></p>
-    </div>
-  </section>
-
-  <section id="scene-5">
-    <h2>Escena 5 · Cierre</h2>
-    <p class="sub">La regla y la forma inducen un γ — cuánto responde el mundo cuando empujás
-    un poco más — y ese γ decide el destino. En un autómata celular, la regla es S y la
-    forma es C; la Reina Roja de reglas del laboratorio anterior y el AC del laboratorio
-    siguiente son las dos mitades de esta misma idea.</p>
-    <p class="sub">Esto es lo que sentís cuando no sabés si vas a lograr lo que querés: no
-    alcanza con mirar cuánto querés (S) ni cuánto podés (C) por separado — importa cómo
-    reacciona el mundo cuando empujás, y esa reacción es lo que este laboratorio te dejó ver
-    en vivo.</p>
-  </section>
-
-  <!--FOOTER-->
-</div>
-<script>
+LAB_JS = r"""
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -282,8 +119,8 @@ HTML = r"""<!doctype html>
     var presetButtons = document.querySelectorAll('#scene-2 .preset');
 
     function verdictFor(g) {
-      if (g < 0.98) return { cls: 'conv', text: 'Zenón — la brecha se cierra, la persona alcanza la meta.' };
-      if (g <= 1.02) return { cls: 'ciclo', text: 'Cinta — brecha constante: cautivo, nunca alcanza ni pierde terreno.' };
+      if (g < 0.98) return { cls: 'converge', text: 'Zenón — la brecha se cierra, la persona alcanza la meta.' };
+      if (g <= 1.02) return { cls: 'cycle', text: 'Cinta — brecha constante: cautivo, nunca alcanza ni pierde terreno.' };
       return { cls: 'escape', text: 'Reina Roja — la brecha crece sin cota pese al esfuerzo pleno.' };
     }
 
@@ -459,13 +296,13 @@ HTML = r"""<!doctype html>
     function classify() {
       var allZero = true;
       for (var i = 0; i < row.length; i++) if (row[i]) { allZero = false; break; }
-      if (allZero) return { cls: 'conv', text: 'Convergente — el tablero llegó a vacío.' };
+      if (allZero) return { cls: 'converge', text: 'Convergente — el tablero llegó a vacío.' };
       var h = hashRow(row);
       var period = -1;
       for (var k = 0; k < history.length; k++) {
         if (history[k] === h) { period = history.length - k; break; }
       }
-      if (period > 0) return { cls: 'ciclo', text: 'Ciclo — período detectado: ' + period + ' filas.' };
+      if (period > 0) return { cls: 'cycle', text: 'Ciclo — período detectado: ' + period + ' filas.' };
       return { cls: 'escape', text: 'Sin período detectado en las ' + (y + 1) + ' filas visibles (no es escape literal — Lema 1: un tablero acotado siempre termina siendo periódico).' };
     }
 
@@ -490,7 +327,6 @@ HTML = r"""<!doctype html>
 
     function loop() {
       if (!running) return;
-      // Pause when tab is hidden
       if (document.visibilityState === 'hidden') return;
       step();
       if (running) timer = requestAnimationFrame(function() { setTimeout(loop, 30); });
@@ -547,41 +383,169 @@ HTML = r"""<!doctype html>
     }, { rootMargin: '-40% 0px -40% 0px' });
     sections.forEach(function (s) { obs.observe(s); });
   })();
-<!--NAV_JS_TAIL-->
 })();
-</script>
-</body>
-</html>
+"""
+
+LAB_BODY = r"""
+<nav id="scene-rail" aria-hidden="true">
+  <a href="#scene-0" data-scene="0" title="Introducción"></a>
+  <a href="#scene-1" data-scene="1" title="S y C"></a>
+  <a href="#scene-2" data-scene="2" title="Los tres destinos"></a>
+  <a href="#scene-3" data-scene="3" title="El puente"></a>
+  <a href="#scene-4" data-scene="4" title="El sandbox"></a>
+  <a href="#scene-5" data-scene="5" title="Cierre"></a>
+</nav>
+
+<div class="wrap">
+  <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
+  <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§3, Apéndice H,
+  Apéndice I). Bajá con scroll: cada escena agrega una pieza.</p>
+
+  <section id="scene-0">
+    <p class="eli5">Dos tipos de libertad deciden si alguien alcanza lo que quiere, queda
+    atrapado en un ciclo, o se le escapa para siempre — y las podés ver actuar en una fila
+    de casillas prendidas y apagadas.</p>
+  </section>
+
+  <section id="scene-1">
+    <h2>Escena 1 · ¿Qué es S? ¿Qué es C?</h2>
+    <p class="sub">S = V·N: cuántas cosas te importan y cuán enfocada está esa necesidad
+    ("subjetividad"). C: cuánta capacidad material tenés para actuar ("sustrato"). El
+    eslogan del paper (§1): la libertad instantánea es S/C. Todavía no dice qué destino
+    te espera — eso viene en la Escena 2.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="controls">
+          <label>S — cuánto querés <input type="range" id="s-slider" min="0" max="100" value="50"></label>
+          <input type="number" id="s-num" min="0" max="100" value="50">
+        </div>
+        <div class="note">V·N: cuánto te importa y cuán enfocado está lo que querés.</div>
+      </div>
+      <div class="card">
+        <div class="controls">
+          <label>C — cuánto podés <input type="range" id="c-slider" min="1" max="100" value="50"></label>
+          <input type="number" id="c-num" min="1" max="100" value="50">
+        </div>
+        <div class="note">Capacidad material: cuánto podés efectivamente mover.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="ratio">S/C = <span id="sc-ratio">1.00</span></div>
+      <p class="note" style="text-align:center">Esta razón sola no determina el destino —
+      hace falta ver cómo reacciona el otro jugador (Escena 2).</p>
+    </div>
+  </section>
+
+  <section id="scene-2">
+    <h2>Escena 2 · Los tres destinos</h2>
+    <p class="sub">Libertad-de-meta (§3, Definición 4, Figura 1). La persona invierte esfuerzo
+    <var>v</var>; el entorno reacciona con <var>u(v) = c + γv</var>. Si γ<1, la brecha se
+    cierra (Zenón). Si γ=1, queda constante (cinta). Si γ>1, crece sin cota (Reina Roja).
+    γ mide cuánto reacciona el otro cuando vos empujás un poco más — no es S ni C directamente,
+    es lo que S y C, junto con la forma del tablero, terminan induciendo (Escena 3).</p>
+    <div class="card">
+      <div class="controls">
+        <label>γ — cuánto reacciona el mundo <input type="range" id="gamma-slider" min="-0.5" max="2" step="0.02" value="0.5"></label>
+        <span id="gamma-val" class="note" style="margin:0"></span>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Presets:</span>
+        <button class="preset" data-gamma="0.5">Zenón (γ<1)</button>
+        <button class="preset" data-gamma="1">Cinta (γ=1)</button>
+        <button class="preset" data-gamma="1.5">Reina Roja (γ>1)</button>
+      </div>
+      <canvas id="gamma-canvas" width="700" height="260"></canvas>
+      <div id="gamma-verdict"></div>
+    </div>
+  </section>
+
+  <section id="scene-3">
+    <h2>Escena 3 · El puente: un autómata celular es S=regla, C=forma</h2>
+    <p class="sub">Apéndice I: "la regla [de un autómata celular] es su subjetividad S = V·N
+    ... y su forma es C." Misma forma, distinta regla, distinto destino — mirá dos reglas
+    corriendo lado a lado sobre el mismo tablero.</p>
+    <div class="mini-pair">
+      <div>
+        <canvas id="mini-90" width="360" height="140"></canvas>
+        <p class="note" style="text-align:center">Regla 90 · fractal</p>
+      </div>
+      <div>
+        <canvas id="mini-30" width="360" height="140"></canvas>
+        <p class="note" style="text-align:center">Regla 30 · caos-acotado</p>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:.8rem">
+      <button class="act secondary" id="mini-run">Correr las dos</button>
+    </div>
+  </section>
+
+  <section id="scene-4">
+    <h2>Escena 4 · El sandbox: elegí regla y forma</h2>
+    <p class="sub">Ahora vos elegís S (la regla) y C (la forma del tablero) y ves qué
+    destino emerge. Importante (Lema 1): un tablero <em>acotado</em> siempre termina siendo
+    periódico — nunca "escapa" en sentido literal. Por eso la lectura de más abajo dice "sin
+    período visible en las filas renderizadas", no "escapó para siempre". Más abajo podés
+    fijar una fila objetivo y medir la distancia (Apéndice J.9) — y el
+    <a href="ac-lab.html">laboratorio de autómatas celulares</a> tiene la misma idea en 2D,
+    con un cañón de gliders incluido.</p>
+    <div class="card">
+      <div class="controls">
+        <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
+        <input type="range" id="rule-slider" min="0" max="255" value="110">
+        <label>Forma
+          <select id="shape-select">
+            <option value="ring">anillo acotado</option>
+            <option value="open">cinta abierta</option>
+            <option value="wide">ancho grande (~cuasi-ilimitado)</option>
+          </select>
+        </label>
+        <button class="act" id="sandbox-run">Correr</button>
+        <button class="act secondary" id="sandbox-reset">Reiniciar</button>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Presets:</span>
+        <button class="preset" data-rule="128">128 · vacío</button>
+        <button class="preset" data-rule="90">90 · fractal</button>
+        <button class="preset" data-rule="108">108 · ciclo</button>
+        <button class="preset" data-rule="150">150 · aditiva</button>
+        <button class="preset" data-rule="110">110 · Clase 4</button>
+        <button class="preset" data-rule="30">30 · caos-acotado</button>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Forma objetivo — vos elegís una fila para medir
+        contra ella, el tablero no "sabe" que existe ni la busca (Apéndice J.9):</span>
+        <button class="act secondary" id="sandbox-target-set">Fijar fila actual como objetivo</button>
+        <button class="act secondary" id="sandbox-target-clear">Borrar objetivo</button>
+      </div>
+      <canvas id="sandbox-canvas" width="800" height="420"></canvas>
+      <div id="sandbox-verdict"></div>
+      <p class="note" id="sandbox-target-readout"></p>
+    </div>
+  </section>
+
+  <section id="scene-5">
+    <h2>Escena 5 · Cierre</h2>
+    <p class="sub">La regla y la forma inducen un γ — cuánto responde el mundo cuando empujás
+    un poco más — y ese γ decide el destino. En un autómata celular, la regla es S y la
+    forma es C; la Reina Roja de reglas del laboratorio anterior y el AC del laboratorio
+    siguiente son las dos mitades de esta misma idea.</p>
+    <p class="sub">Esto es lo que sentís cuando no sabés si vas a lograr lo que querés: no
+    alcanza con mirar cuánto querés (S) ni cuánto podés (C) por separado — importa cómo
+    reacciona el mundo cuando empujás, y esa reacción es lo que este laboratorio te dejó ver
+    en vivo.</p>
+  </section>
+</div>
 """
 
 
 def render() -> str:
     slug = "sc-lab"
-    nxt = nav_map.next_slug(slug)
-    prv = nav_map.prev_slug(slug)
-    entry = nav_map.entry_for(slug)
-    next_link = (
-        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt
-        else ""
-    )
-    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
-    footer = (
-        '<p class="note">'
-        + (prev_link + " · " if prev_link else "")
-        + (next_link + " · " if next_link else "")
-        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
-    )
-    return (
-        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-        .replace("/*THEME*/", lab_theme.CSS_THEME)
-        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
-        .replace("<!--FOOTER-->", footer)
+    return template_base.render_lab_page(
+        title="Laboratorio de S/C — las dos libertades y el puente al autómata",
+        body_html=LAB_BODY,
+        slug=slug,
+        head_css=LAB_CSS,
+        body_js=f"<script>{LAB_JS}</script>",
     )
 
 

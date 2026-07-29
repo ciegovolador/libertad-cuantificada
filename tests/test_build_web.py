@@ -211,5 +211,79 @@ class TestNavMapIntegration:
         assert not errors, f"Anchor drift detected:\n" + "\n".join(errors)
 
 
+class TestBuildWebPipeline:
+    """Integration test for the full build_web.py pipeline."""
+
+    def test_build_web_pipeline_integration(self):
+        """Test the complete build_web.py pipeline from markdown to HTML."""
+        import markdown
+        
+        # Sample markdown with various features
+        md = """---
+title: "Test Paper"
+author: "Test"
+date: "2026-01-01"
+lang: es
+---
+
+## Resumen
+Test abstract.
+
+## 2.1 El campo y la conducta
+Content with Proposición 1 reference.
+
+> **Proposición 1** This is a test proposition.
+
+## 2.2 Dos jugadores
+See §2.1 for details. See Apéndice A for more.
+
+(Demostración: Apéndice F.1.)
+
+## Apéndice A
+Appendix content.
+"""
+        # Run the full pipeline
+        meta, body_html = build_web.build_body_html(md)
+        body_html, flat_toc, sec_map, apx_map = build_web.retag_headers(body_html)
+        body_html, label_ids = build_web.tag_theorem_blocks(body_html)
+        body_html = build_web.link_demostracion_pointers(body_html)
+        body_html = build_web.autolink_xrefs(body_html, label_ids, sec_map, apx_map)
+        body_html = build_web.inject_paper_lab_chips(body_html)
+        sidebar = build_web.build_sidebar(flat_toc)
+        
+        # Verify key outputs
+        assert 'id="21-el-campo-y-la-conducta"' in body_html
+        assert 'id="22-dos-jugadores"' in body_html
+        assert 'id="prop-1"' in body_html
+        assert '<a class="xref" href="#prop-1">Proposición 1</a>' in body_html
+        assert '<a class="xref" href="#21-el-campo-y-la-conducta">§2.1</a>' in body_html
+        assert 'href="#apéndice-a"' in body_html  # Note: accented á
+        assert 'href="#f-f-1"' in body_html
+        assert '▶ probalo en el lab' in body_html
+        assert 'href="campo-lab.html"' in body_html
+        assert 'toc-l1' in sidebar
+        assert '21-el-campo-y-la-conducta' in sidebar
+        
+    def test_build_web_output_structure(self):
+        """Verify the pipeline produces expected HTML structure."""
+        md = """---
+title: "Test"
+author: "Test"
+date: "2026-01-01"
+lang: es
+---
+
+## 2.1 Sección 1
+Content.
+"""
+        meta, body_html = build_web.build_body_html(md)
+        body_html, flat_toc, sec_map, apx_map = build_web.retag_headers(body_html)
+        
+        # Should have proper heading IDs
+        assert 'id="21-sección-1"' in body_html
+        assert len(flat_toc) >= 1
+        assert sec_map  # Should have section mappings
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

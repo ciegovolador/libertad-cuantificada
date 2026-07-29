@@ -18,22 +18,12 @@ Usage:
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "meta-lab.html"
 
-HTML = r"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Laboratorio de persecución — libertad-de-meta</title>
-<!--FONT_LINKS-->
-<link rel="stylesheet" href="site.css">
-<style>
+LAB_CSS = r"""
   body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 980px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
@@ -66,69 +56,9 @@ HTML = r"""<!doctype html>
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
   .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   a { color: var(--accent); }
-/*THEME*/
-/*NAV_CSS*/
-</style>
-</head>
-<body data-nav-slug="meta-lab">
-<!--NAV-->
-<div class="wrap">
-  <h1>Laboratorio de persecución</h1>
-  <p class="eli5">Perseguís algo que se aleja: a veces lo alcanzás, a veces empatan para
-  siempre, y a veces —por más que corras— se aleja cada vez más rápido. Este laboratorio
-  te deja sentir la diferencia entre las tres.</p>
-  <p class="sub">Libertad-de-meta (§3, Definiciones 3–4, Observación 2, Proposición 2, Figura 1).
-  La persona invierte esfuerzo <var>v</var>; el entorno reacciona con una curva
-  <var>u(v) = c + γv</var>. A un único nivel de esfuerzo, Zenón, cinta y Reina Roja
-  <em>se sienten idénticos</em> — sólo variar el esfuerzo y medir la respuesta
-  (el sondeo de la Proposición 2) revela γ.</p>
+"""
 
-  <div class="grid">
-    <div class="card">
-      <div class="controls">
-        <label>Esfuerzo propio v <input type="range" id="v-slider" min="0" max="2" step="0.02" value="1"></label>
-        <span id="v-val" class="note" style="margin:0"></span>
-        <label>γ — cuánto reacciona el mundo <input type="range" id="gamma-slider" min="-1.5" max="2.5" step="0.05" value="0.5"></label>
-        <span id="gamma-val" class="note" style="margin:0"></span>
-        <label>ruido <input type="checkbox" id="noise-box"></label>
-        <button class="act" id="run-btn">Correr</button>
-        <button class="act secondary" id="reset-btn">Reiniciar</button>
-      </div>
-      <div class="controls">
-        <span class="note" style="margin:0">Presets:</span>
-        <button class="preset" data-gamma="0.5">Zenón (γ&lt;1) · cierra</button>
-        <button class="preset" data-gamma="1">Cinta (γ=1) · cautivo</button>
-        <button class="preset" data-gamma="1.5">Reina Roja (γ&gt;1) · escapa</button>
-        <button class="preset" data-gamma="-0.5">Ayuda (γ&lt;0) · el entorno cede</button>
-      </div>
-      <canvas id="canvas" width="900" height="360"></canvas>
-      <div class="readout">
-        <div>brecha s(t) <b id="ro-s">—</b></div>
-        <div>ds/dt actual <b id="ro-dsdt">—</b></div>
-        <div>u(v) <b id="ro-uv">—</b></div>
-        <div>t <b id="ro-t">—</b></div>
-      </div>
-      <p class="note">La curva superior del gráfico es la brecha s(t) en el tiempo; la
-      franja inferior anima al perseguidor (persona, <span style="color:var(--accent)">●</span>)
-      contra la meta (<span style="color:var(--wichi)">●</span>) sobre una recta.</p>
-    </div>
-
-    <div class="card">
-      <div class="controls">
-        <button class="act" id="sondear-btn">Probar empujando distinto</button>
-        <span class="note" style="margin:0">corre a v y a v+Δv, mide Δ(ds/dt)/Δv (Proposición 2)</span>
-      </div>
-      <div id="sondeo-out"></div>
-    </div>
-  </div>
-
-  <p class="sub">Esto es lo que sentís cuando perseguís algo que se mueve: a un solo ritmo de
-  esfuerzo, alcanzar, empatar y perder terreno para siempre se sienten exactamente igual — hace
-  falta empujar distinto para notar la diferencia, en la vida como en este laboratorio.</p>
-
-  <!--FOOTER-->
-</div>
-<script>
+LAB_JS = r"""
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -159,9 +89,9 @@ HTML = r"""<!doctype html>
   function uOf(vv) { return C0 + gamma() * vv; }
 
   function verdictFor(g) {
-    if (g < 0.98) return {cls: 'zenon', text: 'Zenón — la brecha se cierra, la persona alcanza la meta.'};
-    if (g <= 1.02) return {cls: 'cinta', text: 'Cinta — brecha constante: cautivo, nunca alcanza ni pierde terreno.'};
-    return {cls: 'reina', text: 'Reina Roja — la brecha crece sin cota pese al esfuerzo pleno.'};
+    if (g < 0.98) return {cls: 'converge', text: 'Zenón — la brecha se cierra, la persona alcanza la meta.'};
+    if (g <= 1.02) return {cls: 'cycle', text: 'Cinta — brecha constante: cautivo, nunca alcanza ni pierde terreno.'};
+    return {cls: 'escape', text: 'Reina Roja — la brecha crece sin cota pese al esfuerzo pleno.'};
   }
 
   function reset() {
@@ -235,21 +165,25 @@ HTML = r"""<!doctype html>
     // verdict banner drawn as DOM below, not canvas
   }
 
-  function loop() {
+  var lastFrame = 0;
+  function loop(now) {
     if (!running) return;
-    // Pause when tab is hidden (visibility API)
-    if (document.visibilityState === 'hidden') return;
+    if (document.visibilityState === 'hidden') { timer = requestAnimationFrame(loop); return; }
+    if (now - lastFrame < 40) { timer = requestAnimationFrame(loop); return; }
+    lastFrame = now;
     step();
-    timer = requestAnimationFrame(function() { setTimeout(loop, 40); });
+    timer = requestAnimationFrame(loop);
   }
 
   runBtn.addEventListener('click', function () {
     running = !running;
     runBtn.textContent = running ? 'Pausar' : 'Correr';
-    if (running) loop(); else clearTimeout(timer);
+    if (running) { lastFrame = 0; loop(); } else if (timer) { cancelAnimationFrame(timer); timer = null; }
   });
   document.getElementById('reset-btn').addEventListener('click', function () {
-    running = false; runBtn.textContent = 'Correr'; clearTimeout(timer); reset();
+    running = false; runBtn.textContent = 'Correr';
+    if (timer) { cancelAnimationFrame(timer); timer = null; }
+    reset();
   });
   vSlider.addEventListener('input', updateReadout);
   gSlider.addEventListener('input', function () {
@@ -284,41 +218,73 @@ HTML = r"""<!doctype html>
   });
 
   reset();
-<!--NAV_JS_TAIL-->
 })();
-</script>
-</body>
-</html>
+"""
+
+LAB_BODY = r"""
+  <h1>Laboratorio de persecución</h1>
+  <p class="eli5">Perseguís algo que se aleja: a veces lo alcanzás, a veces empatan para
+  siempre, y a veces —por más que corras— se aleja cada vez más rápido. Este laboratorio
+  te deja sentir la diferencia entre las tres.</p>
+  <p class="sub">Libertad-de-meta (§3, Definiciones 3–4, Observación 2, Proposición 2, Figura 1).
+  La persona invierte esfuerzo <var>v</var>; el entorno reacciona con una curva
+  <var>u(v) = c + γv</var>. A un único nivel de esfuerzo, Zenón, cinta y Reina Roja
+  <em>se sienten idénticos</em> — sólo variar el esfuerzo y medir la respuesta
+  (el sondeo de la Proposición 2) revela γ.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="controls">
+        <label>Esfuerzo propio v <input type="range" id="v-slider" min="0" max="2" step="0.02" value="1"></label>
+        <span id="v-val" class="note" style="margin:0"></span>
+        <label>γ — cuánto reacciona el mundo <input type="range" id="gamma-slider" min="-1.5" max="2.5" step="0.05" value="0.5"></label>
+        <span id="gamma-val" class="note" style="margin:0"></span>
+        <label>ruido <input type="checkbox" id="noise-box"></label>
+        <button class="act" id="run-btn">Correr</button>
+        <button class="act secondary" id="reset-btn">Reiniciar</button>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Presets:</span>
+        <button class="preset" data-gamma="0.5">Zenón (γ<1) · cierra</button>
+        <button class="preset" data-gamma="1">Cinta (γ=1) · cautivo</button>
+        <button class="preset" data-gamma="1.5">Reina Roja (γ>1) · escapa</button>
+        <button class="preset" data-gamma="-0.5">Ayuda (γ<0) · el entorno cede</button>
+      </div>
+      <canvas id="canvas" width="900" height="360"></canvas>
+      <div class="readout">
+        <div>brecha s(t) <b id="ro-s">—</b></div>
+        <div>ds/dt actual <b id="ro-dsdt">—</b></div>
+        <div>u(v) <b id="ro-uv">—</b></div>
+        <div>t <b id="ro-t">—</b></div>
+      </div>
+      <p class="note">La curva superior del gráfico es la brecha s(t) en el tiempo; la
+      franja inferior anima al perseguidor (persona, <span style="color:var(--accent)">●</span>)
+      contra la meta (<span style="color:var(--wichi)">●</span>) sobre una recta.</p>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button class="act" id="sondear-btn">Probar empujando distinto</button>
+        <span class="note" style="margin:0">corre a v y a v+Δv, mide Δ(ds/dt)/Δv (Proposición 2)</span>
+      </div>
+      <div id="sondeo-out"></div>
+    </div>
+  </div>
+
+  <p class="sub">Esto es lo que sentís cuando perseguís algo que se mueve: a un solo ritmo de
+  esfuerzo, alcanzar, empatar y perder terreno para siempre se sienten exactamente igual — hace
+  falta empujar distinto para notar la diferencia, en la vida como en este laboratorio.</p>
 """
 
 
 def render() -> str:
     slug = "meta-lab"
-    nxt = nav_map.next_slug(slug)
-    prv = nav_map.prev_slug(slug)
-    entry = nav_map.entry_for(slug)
-    next_link = (
-        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt
-        else ""
-    )
-    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
-    footer = (
-        '<p class="note">'
-        + (prev_link + " · " if prev_link else "")
-        + (next_link + " · " if next_link else "")
-        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
-    )
-    return (
-        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-        .replace("/*THEME*/", lab_theme.CSS_THEME)
-        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
-        .replace("<!--FOOTER-->", footer)
+    return template_base.render_lab_page(
+        title="Laboratorio de persecución — libertad-de-meta",
+        body_html=LAB_BODY,
+        slug=slug,
+        head_css=LAB_CSS,
+        body_js=f"<script>{LAB_JS}</script>",
     )
 
 

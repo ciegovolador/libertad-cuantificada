@@ -441,6 +441,8 @@ TEMPLATE = """<!doctype html>
   thead th { border-bottom: 2px solid var(--muted); }
   figure { margin: 1.5em auto; text-align: center; }
   figure img { max-width: 100%; height: auto; border-radius: 8px; }
+  figure img[loading="lazy"].visible { opacity: 1; }
+  .katex-display.visible { opacity: 1; }
   figcaption { font-size: .85rem; color: var(--muted); text-align: left; margin-top: .6em;
                 font-family: -apple-system, sans-serif; line-height: 1.5; }
   hr { border: none; border-top: 1px solid var(--rule); margin: 2em 0; }

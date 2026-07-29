@@ -108,9 +108,9 @@ NAV_CSS: Final = r"""  #site-nav { position: sticky; top: 0; z-index: 50; displa
   }"""
 
 
-def _dot_html(stops, current_slug=None):
+def _dot_html(stops: list[nav_map.NavEntry], current_slug: str | None = None) -> str:
     """Build dot links for all stops. `current_slug` gets 'current' class."""
-    parts = []
+    parts: list[str] = []
     for e in stops:
         cls = "current" if current_slug and e["slug"] == current_slug else ""
         parts.append(

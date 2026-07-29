@@ -160,19 +160,8 @@ document.addEventListener('DOMContentLoaded', function() {
 """
 
 
-def build() -> int:
-    html = template_base.render_page(
-        title="Laboratorio de Atención Encoder-Decoder — libertad cuantificada",
-        body_content=HTML,
-        current_slug="attention-lab",
-    )
-    OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT}")
-    return 0
-
-
 def render() -> str:
-    """Return the rendered HTML for testing purposes with proper footer."""
+    """Return rendered HTML (for tests)."""
     entry = nav_map.entry_for("attention-lab")
     prev_e = nav_map.prev_slug("attention-lab")
     next_e = nav_map.next_slug("attention-lab")
@@ -196,6 +185,13 @@ def render() -> str:
         .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
         .replace("<!--FOOTER-->", footer)
     )
+
+
+def build() -> int:
+    html = render()
+    OUT.write_text(html, encoding="utf-8")
+    print(f"wrote {OUT}")
+    return 0
 
 
 if __name__ == "__main__":

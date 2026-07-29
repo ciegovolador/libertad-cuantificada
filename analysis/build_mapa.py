@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-import lab_theme
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "MAPA_CONCEPTUAL.md"
@@ -138,40 +138,30 @@ def parse_edges(md_text: str):
 
 
 def substitute_array(html: str, var_name: str, data) -> str:
-    pattern = re.compile(rf"(  var {var_name} = )\[.*?\n  \];", re.DOTALL)
-    if not pattern.search(html):
+    # Match the entire array including nested structures
+    # Use a more sophisticated pattern that can handle nested brackets
+    pattern = re.compile(rf"(?:  var {var_name} = |var {var_name} = |    var {var_name} = )(\[.*?\n\s*\]\s*;)", re.DOTALL)
+    match = pattern.search(html)
+    if not match:
         raise ValueError(f"could not locate `var {var_name} = [...]` block in template")
     replacement = f"  var {var_name} = " + json.dumps(data, ensure_ascii=False, indent=4) + ";"
     # re-indent json.dumps' 4-space output to match the file's 2-space nodes/edges style
     replacement = "\n".join(("  " + ln if ln.strip() else ln) for ln in replacement.splitlines())
-    return pattern.sub(lambda m: replacement, html, count=1)
+    # Replace just the array part (group 1)
+    return html[:match.start(1)] + replacement + html[match.end(1):]
 
 
-MINIMAL_TEMPLATE = """<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapa conceptual — la libertad como acoplamiento</title>
-<!--FONT_LINKS-->
-<!--NAV_HEAD_JS-->
-<style>
-#canvas { display: block; width: 100%; height: 90vh; touch-action: none; }
-</style>
-</head>
-<body>
-<!--NAV-->
-<p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
-<canvas id="canvas"></canvas>
-<script>
-  var nodes = [];
-  var edges = [];
-  // minimal fallback: force-directed render will init from empty arrays
-</script>
-<!--NAV_JS_TAIL-->
-</body>
-</html>
-"""
+BODY = r"""<div class="wrap">
+  <p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
+  <canvas id="canvas"></canvas>
+  <script>
+    var nodes = [
+    ];
+    var edges = [
+    ];
+    // minimal fallback: force-directed render will init from empty arrays
+  </script>
+</div>"""
 
 
 def main() -> int:
@@ -246,23 +236,26 @@ def main() -> int:
             file=sys.stderr,
         )
 
+    # Substitute the nodes/edges arrays in the template
     html = substitute_array(html, "nodes", nodes)
     html = substitute_array(html, "edges", edges)
 
-    # Inject shared theme + nav rail
-    slug = "mapa-conceptual"
-    # Inject site.css (idempotent — won't double-inject)
-    if 'href="site.css"' not in html:
-        html = html.replace(
-            '<title>Mapa conceptual — la libertad como acoplamiento</title>',
-            '<title>Mapa conceptual — la libertad como acoplamiento</title>\n<link rel="stylesheet" href="site.css">',
-        )
-    html = html.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
-    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-    html = html.replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+    # Extract the body content from the substituted html
+    body_match = re.search(r'<body[^>]*>(.*?)</body>', html, re.DOTALL)
+    if body_match:
+        body_content = body_match.group(1)
+    else:
+        body_content = BODY
+
+    # Use template_base for the outer shell (theme, nav, fonts)
+    html = template_base.render_reference_page(
+        title="Mapa conceptual — la libertad como acoplamiento",
+        body_html=body_content,
+        slug="mapa-conceptual",
+        head_css="""<style>
+  #canvas { display: block; width: 100%; height: 90vh; touch-action: none; }
+</style>""",
+    )
 
     OUT.write_text(html, encoding="utf-8")
     print(
@@ -270,6 +263,35 @@ def main() -> int:
         f"{len(dangling)} aristas colgantes)"
     )
     return 0
+
+
+MINIMAL_TEMPLATE = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa conceptual — la libertad como acoplamiento</title>
+<!--FONT_LINKS-->
+<!--NAV_HEAD_JS-->
+<style>
+#canvas { display: block; width: 100%; height: 90vh; touch-action: none; }
+</style>
+</head>
+<body>
+<!--NAV-->
+<p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
+<canvas id="canvas"></canvas>
+<script>
+  var nodes = [
+  ];
+  var edges = [
+  ];
+  // minimal fallback: force-directed render will init from empty arrays
+</script>
+<!--NAV_JS_TAIL-->
+</body>
+</html>
+"""
 
 
 if __name__ == "__main__":

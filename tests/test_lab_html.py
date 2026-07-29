@@ -192,7 +192,7 @@ def test_lab_title(slug, expected_title):
     ("campo-lab.html", "campo"),
     ("sc-lab.html", "gamma-canvas"),
     ("meta-lab.html", "canvas"),
-    ("continuacion-lab.html", "av-canvas"),
+        ("continuacion-lab.html", "ev-canvas"),
     ("reglas-lab.html", "phase"),
     ("ac-lab.html", "ac1d-canvas"),
     ("ac-blando-lab.html", "hard-canvas"),

@@ -157,7 +157,7 @@ class TestReglasDeltaTricotomy(BaseLabTest):
 
 
 class TestMetaGammaTricotomy(BaseLabTest):
-    """γ < 1 → gap closes (ds/dt < 0), γ > 1 → gap grows (ds/dt > 0)."""
+    """γ < 0.98 → gap closes (ds/dt < 0), γ > 1.02 → gap grows (ds/dt > 0)."""
     BASE = "/meta-lab.html"
 
     @pytest.fixture
@@ -212,7 +212,7 @@ class TestContinuacionBilateral(BaseLabTest):
         set_slider(lab_bilateral, "gamma-slider", -1.5)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
-        assert "escape" in regime.lower() or "oscilación creciente" in regime.lower(), \
+        assert "escapa" in regime.lower() or "oscilación creciente" in regime.lower(), \
             f"Expected 'escape' or oscillation, got '{regime}'"
 
 

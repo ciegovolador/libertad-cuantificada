@@ -1,171 +1,225 @@
-"""Shared base template for all interactive lab pages.
+"""Shared base HTML template for all build scripts.
 
-Single source of truth for the common HTML chrome (DOCTYPE, <head>, fonts,
-theme CSS, nav rail, footer) so a future design tweak is a one-file change
-instead of editing the same ~150-line template in all 8+ build_*_lab.py scripts.
+Single source of truth for the common HTML shell (DOCTYPE, <head>, fonts,
+theme CSS, nav rail, footer scaffolding). Each builder becomes a content
+provider only — no more duplicated 300-line templates.
 
-Each builder calls `render_page()` with its lab-specific content.
+Usage:
+    from template_base import render_page
+    html = render_page(
+        title="My Page",
+        body_html="<main>...</main>",
+        current_slug="my-slug",
+        head_css="<style>...</style>",
+        body_js="<script>...</script>",
+    )
 """
-
-from __future__ import annotations
-
-import nav_map
-import lab_theme
 
 from typing import Optional
 
+import lab_theme
+import nav_map
+
 
 def render_page(
-    *,
     title: str,
-    body_content: str,
-    current_slug: str,
+    body_html: str = "",
+    current_slug: str = "",
+    *,
+    head_css: str = "",
+    head_js: str = "",
+    body_js: str = "",
+    include_nav: bool = True,
+    include_site_css: bool = True,
     extra_head: str = "",
-    extra_body: str = "",
-    lang: str = "es",
-    nav_slug: Optional[str] = None,
+    # Backwards compat alias
+    body_content: str = None,
 ) -> str:
-    """Render a complete lab HTML page from shared chrome + custom content.
+    """Render a complete self-contained HTML page.
 
     Args:
         title: Page <title> content.
-        body_content: Main body HTML (between <div class="wrap"> and </div>).
-        current_slug: Current page slug for nav rail highlighting (e.g., "ac-lab").
-        extra_head: Additional <head> content (CSS, inline scripts) appended after
-            shared theme/fonts/nav_head_js.
-        extra_body: Additional body content appended after NAV_JS_TAIL (e.g.,
-            lab-specific IIFE scripts).
-        lang: HTML lang attribute (default "es").
-        nav_slug: Override for `data-nav-slug` attribute on <body> (defaults to
-            current_slug). Useful when slug differs from nav key.
-
-    Returns:
-        Complete HTML document as a string.
+        body_html: The main body content (inside <body>).
+        current_slug: Current nav slug (for nav rail highlighting).
+        head_css: Additional <style> content for <head>.
+        head_js: Additional <script> content for <head> (before body).
+        body_js: Additional <script> content for end of <body>.
+        include_nav: Whether to include the shared nav rail.
+        include_site_css: Whether to include <link rel="stylesheet" href="site.css">.
+        extra_head: Any additional raw HTML to inject in <head>.
+        body_content: Deprecated alias for body_html (for backwards compat).
     """
-    nav_slug_attr = nav_slug or current_slug
+    if body_content is not None and body_html == "":
+        body_html = body_content
+    elif body_content is not None:
+        # Both provided, body_html takes precedence
+        pass
+    # Build the nav rail (or empty string if not included)
+    nav_html = lab_theme.NAV_HTML(current_slug) if include_nav else ""
 
-    # Build <head> with all shared assets
-    head = f"""<!doctype html>
-<html lang="{lang}">
+    # Build the site.css link
+    site_css_link = lab_theme.SITE_CSS_LINK if include_site_css else ""
+
+    # Build the nav head JS (theme restore before paint)
+    nav_head_js = lab_theme.NAV_HEAD_JS
+
+    # Build the nav tail JS (visited tracking, progress bar)
+    nav_js_tail = lab_theme.NAV_JS_TAIL if include_nav else ""
+
+    html = f"""<!doctype html>
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{lab_theme.NAV_HEAD_JS}
+{nav_head_js}
+{head_js}
 <title>{title}</title>
 {lab_theme.FONT_LINKS}
-{lab_theme.SITE_CSS_LINK}
+{site_css_link}
 <style>
 {lab_theme.CSS_THEME}
 {lab_theme.NAV_CSS}
+{head_css}
 </style>
 {extra_head}
-</head>"""
-
-    # Build body with nav rail + content + tail scripts
-    nav_html = lab_theme.NAV_HTML(current_slug)
-    body = f"""<body data-nav-slug="{nav_slug_attr}">
+</head>
+<body data-nav-slug="{current_slug}">
 {nav_html}
-<div class="wrap">
-{body_content}
-</div>
-{lab_theme.NAV_JS_TAIL}
-{extra_body}
+{body_html}
+{nav_js_tail}
+{body_js}
 </body>
-</html>"""
+</html>
+"""
+    return html
 
-    return head + body
+
+def render_lab_page(
+    title: str,
+    body_html: str,
+    slug: str,
+    *,
+    head_css: str = "",
+    body_js: str = "",
+    footer_html: str = "",
+) -> str:
+    """Convenience wrapper for lab pages with standard footer.
+
+    Args:
+        title: Page title.
+        body_html: Main content (without footer).
+        slug: Current lab slug (must be in nav_map.RAIL_STOPS).
+        head_css: Additional CSS for <head>.
+        body_js: Additional JS for end of <body>.
+        footer_html: Footer content (prev/next/glossary links).
+    """
+    entry = nav_map.entry_for(slug)
+    nxt = nav_map.next_slug(slug)
+    prv = nav_map.prev_slug(slug)
+
+    next_link = (
+        f'<a href="{nxt}.html">Siguiente en la ruta \u2192 {nav_map.entry_for(nxt)["title"]}</a>'
+        if nxt
+        else ""
+    )
+    prev_link = f'<a href="{prv}.html">\u2190 {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+
+    if footer_html == "":
+        footer_html = (
+            '<p class="note">'
+            + (prev_link + " \u00b7 " if prev_link else "")
+            + (next_link + " \u00b7 " if next_link else "")
+            + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su secci\u00f3n del paper</a> \u00b7 '
+            + '<a href="paper.html#ap\u00e9ndice-k-glosario-de-t\u00e9rminos-externos">glosario</a>'
+            + "</p>"
+        )
+
+    full_body = f'<div class="wrap">{body_html}{footer_html}</div>'
+
+    return render_page(
+        title=title,
+        body_html=full_body,
+        current_slug=slug,
+        head_css=head_css,
+        body_js=body_js,
+        include_nav=True,
+        include_site_css=True,
+    )
 
 
 def render_paper_page(
-    *,
     title: str,
-    body_content: str,
-    extra_head: str = "",
-    extra_body: str = "",
+    body_html: str,
+    *,
+    head_css: str = "",
+    body_js: str = "",
+    current_slug: str = "paper",
 ) -> str:
-    """Render the paper page (paper.html) which has a different nav treatment.
-
-    Paper is NOT a rail stop — it gets a minimal nav without rail dots,
-    plus a "← volver a la portada" link in the toolbar.
-    """
-    head = f"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-{lab_theme.NAV_HEAD_JS}
-<title>{title}</title>
-{lab_theme.FONT_LINKS}
-{lab_theme.SITE_CSS_LINK}
-<style>
-{lab_theme.CSS_THEME}
-{lab_theme.NAV_CSS}
-</style>
-{extra_head}
-</head>"""
-
-    # Paper nav: minimal, no rail dots, just home + back button
-    nav_html = (
-        '<nav id="site-nav">'
-        '<a class="home" href="index.html" title="Portada">⌂ Libertad</a>'
-        '<span class="arrow disabled">←</span>'
-        '<span class="dots" data-progress="0/0"></span>'
-        '<a class="arrow" href="index.html" title="Portada">volver</a>'
-        '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
-        "</nav>"
+    """Render the paper.html page (no nav rail, but includes theme/toggle)."""
+    return render_page(
+        title=title,
+        body_html=body_html,
+        current_slug=current_slug,
+        head_css=head_css,
+        body_js=body_js,
+        include_nav=False,
+        include_site_css=False,  # paper has its own embedded styles
     )
 
-    body = f"""<body data-nav-slug="paper">
-{nav_html}
-<div class="wrap">
-{body_content}
-</div>
-{lab_theme.NAV_JS_TAIL}
-{extra_body}
-</body>
-</html>"""
 
-    return head + body
-
-
-def render_simple_page(
-    *,
+def render_portada_page(
     title: str,
-    body_content: str,
-    current_slug: str,
-    extra_head: str = "",
-    extra_body: str = "",
+    body_html: str,
+    *,
+    head_css: str = "",
+    body_js: str = "",
 ) -> str:
-    """Render a page that's not on the rail (e.g., coq/, embed/).
+    """Render the portada/index.html page (special nav without rail dots)."""
+    return render_page(
+        title=title,
+        body_html=body_html,
+        current_slug="portada",
+        head_css=head_css,
+        body_js=body_js,
+        include_nav=True,
+        include_site_css=False,
+    )
 
-    Gets a minimal nav (home button only, no rail dots).
-    """
-    head = f"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-{lab_theme.NAV_HEAD_JS}
-<title>{title}</title>
-{lab_theme.FONT_LINKS}
-{lab_theme.SITE_CSS_LINK}
-<style>
-{lab_theme.CSS_THEME}
-{lab_theme.NAV_CSS}
-</style>
-{extra_head}
-</head>"""
 
-    nav_html = lab_theme.NAV_HTML(current_slug)  # returns minimal nav for unknown slugs
+def render_coq_page(
+    title: str,
+    body_html: str,
+    *,
+    head_css: str = "",
+    body_js: str = "",
+) -> str:
+    """Render Coq page (no nav rail, no site.css)."""
+    return render_page(
+        title=title,
+        body_html=body_html,
+        current_slug="coq",
+        head_css=head_css,
+        body_js=body_js,
+        include_nav=False,
+        include_site_css=False,
+    )
 
-    body = f"""<body data-nav-slug="{current_slug}">
-{nav_html}
-<div class="wrap">
-{body_content}
-</div>
-{lab_theme.NAV_JS_TAIL}
-{extra_body}
-</body>
-</html>"""
 
-    return head + body
+def render_reference_page(
+    title: str,
+    body_html: str,
+    slug: str,
+    *,
+    head_css: str = "",
+    body_js: str = "",
+) -> str:
+    """Render reference pages (mapa-conceptual, tabla-periodica) with nav rail."""
+    return render_page(
+        title=title,
+        body_html=f'<div class="wrap">{body_html}</div>',
+        current_slug=slug,
+        head_css=head_css,
+        body_js=body_js,
+        include_nav=True,
+        include_site_css=True,
+    )
