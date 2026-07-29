@@ -413,6 +413,13 @@ $\Sigma_w x=0\iff x$ constante para cualquier $N$, pero no se formalizó para $N
 arbitrario — sólo la instancia $N=3$ concreta, suficiente para responder la pregunta de
 esta instancia). No se tocó `manuscript/paper.md`.
 
+**Nota de intuición general (2026-07-27).** El paso "$C,V$ viven en el hiperplano de
+media cero" de arriba es una instancia del mecanismo genérico "proyectar sobre un
+subespacio descarta la componente en el núcleo" — ver
+`sources/proyeccion-sentido-subespacio-gemini.md` para la explicación de fondo (por qué
+proyectar puede crear, preservar o anular relaciones de signo entre vectores). No añade
+nada a lo ya probado aquí; es sólo el puntero de vocabulario para quien lo busque.
+
 ## 2026-07-27 — usando la instancia de diagonal cero como sonda concreta para la
 métrica de bisimulación abierta (§5, ítem 2, Apéndice F.1): un piso $(R-1)/R$ para
 distancias tipo-sup, Coq no intentado esta vuelta, veredicto: progreso parcial genuino,

@@ -5,7 +5,7 @@ o/: Claude Code (sesión 2026-07-17)
 # Estatus
 
 **Promovido (hallazgo 1 solamente).** El precedente de periodicidad-por-acotamiento
-está en `manuscript/paper.md` Apéndice J.14 y como nota en `NUCLEO.md` (bullet
+está en `manuscript/paper.md` Apéndice H.14 y como nota en `NUCLEO.md` (bullet
 "escalera de memoria"). El hallazgo 2 (búsqueda ruliológica) no se promovió — es
 sugerencia metodológica, no resultado citable por sí solo. El eco heurístico de
 "evolución adaptativa de estrategias" (sección de abajo) tampoco se promovió, por la
@@ -39,14 +39,14 @@ tamaños de ambas máquinas — la versión de **dos** sistemas acoplados del mi
 argumento que el paper aplica a **uno**). No es una demostración nueva — es el mismo
 lema, redescubierto/aplicado de forma independiente en un dominio distinto
 (estrategias de juego vs. la conducta $b$ acotada de este paper), del mismo tipo que
-los precedentes ya catalogados en Apéndice J (Theocharis para el umbral `m=2`/`m≥3`,
+los precedentes ya catalogados en Apéndice H (Theocharis para el umbral `m=2`/`m≥3`,
 $R_0$ epidemiológico para `ρ(J)=1`).
 
 **2. Búsqueda ruliológica exhaustiva sobre el espacio de reglas.** El ensayo enumera
 *todas* las estrategias de una clase dada (22 FSM de 2 estados, 956 de 3 estados, 16
 reglas de AC elemental, 4096 máquinas de Turing de 2 estados) y rankea por payoff medio
 contra todas las demás — una búsqueda sistemática, no heurística, sobre un espacio de
-reglas discreto y acotado. Esto es relevante para el ítem J.1 de este paper ("Falta
+reglas discreto y acotado. Esto es relevante para el ítem H.1 de este paper ("Falta
 para ser resultado: correr SGA o *consensus optimization* sobre la Proposición 8 y
 verificar si mueven el umbral $c_0-a_0=2$") y para la pregunta más general, abierta en
 este proyecto, de cómo buscar sistemáticamente en `Θ` (el espacio de reglas de la
@@ -76,20 +76,17 @@ mecanismo matemático distinto). Si se promueve, debe ir marcado `≈` (heuríst
 correlation exists between winning and program complexity... it's detailed structure,
 rather than overall features, that determines what machines will win."* Resuena con
 `NUCLEO.md`'s "la entropía no es la complejidad" y con el No-Free-Lunch ya citado
-(J.2, Wolpert y Macready 1997/2005: en coevolución el ganador lo fija el acoplamiento,
+(H.2, Wolpert y Macready 1997/2005: en coevolución el ganador lo fija el acoplamiento,
 no una propiedad universal) — mismo principio, tercera instancia externa. Vale como
-tercer precedente si J.2 se amplía alguna vez, no como entrada nueva.
+tercer precedente si H.2 se amplía alguna vez, no como entrada nueva.
 
 # Qué falta para promover
 
-1. **El hallazgo 1 (periodicidad) es el más fuerte y el más barato de promover** —
-   candidato directo para una entrada nueva de Apéndice J (siguiente número libre,
-   J.14 en la numeración actual tras la restauración de J.1–J.13) citando Wolfram
-   (2026) junto al Lema 1 ya probado. Falta: decidir si vale la pena dado que Lema 1 ya
-   está demostrado y esto es sólo un precedente de nombre, no un resultado nuevo — el
-   mismo criterio que J.6/J.11 ya usan (patrón "el criterio ya tenía nombre y fecha en
-   otro dominio").
-2. El hallazgo 2 (búsqueda exhaustiva) es una sugerencia metodológica para J.1's "Falta
+1. **El hallazgo 1 (periodicidad) ✓ ya promovido**, como `H.14` en la numeración
+   actual del paper (confirmado 2026-07-28: `manuscript/paper.md` tiene
+   "H.14 (Precedente ruliológico del Lema 1..., Wolfram 2026)", con la misma cautela
+   de estatus —`~`, no `⊢`— que H.6/H.11 ya usan).
+2. El hallazgo 2 (búsqueda exhaustiva) es una sugerencia metodológica para H.1's "Falta
    para ser resultado", no un resultado citable por sí solo — no amerita entrada propia.
 3. Los proyectos de estudiantes individuales quedan sin verificar (contenido en
    notebooks no accesibles) — si se quiere profundizar, hace falta abrir

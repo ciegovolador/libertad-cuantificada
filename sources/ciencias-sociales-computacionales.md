@@ -34,6 +34,11 @@ distintos, no confundir. Ver `sources/bibliografia.md` §11 y `NUCLEO.md` §10.
 La conducta `(V·N)/C` es un **vector que atiende a una matriz**: el individuo leyendo la
 estructura. `B = f(P, E)` (Lewin) es exactamente eso.
 
+**Eco independiente (2026-07-27).** `sources/metrica-adaptacion-agente-entorno-gemini.md`
+(sesión Gemini, sin conocer esta nota) llega al mismo molde `p` vector / `E` matriz-entorno
+por un camino distinto — acústica/disonancia → métrica de adaptación, no psicología/
+sociología computacional. Confirma el framing, no lo extiende; sin contenido nuevo.
+
 ## 2. Las dos caras del agente: `S` información, `C` física
 
 Cada agente (sea `P` o `E`) tiene dos lados:

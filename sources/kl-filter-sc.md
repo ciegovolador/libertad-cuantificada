@@ -339,3 +339,10 @@ o LQ. La síntesis **no** los cierra; los ubica en el mismo mapa.
 - **✓ Aplicado a `paper.md` (2026-07-25):** Apéndice C, tabla (L1428) + nuevo párrafo
   (tras L1442). Candidatos para Ap. L/§4.5.12 dejan pendientes, cada uno requiere
   autorización explícita, una pasada por hallazgo.
+- **Eco independiente (2026-07-27):** `sources/metrica-adaptacion-agente-entorno-gemini.md`
+  (sesión Gemini, sin conocer este archivo) llega por su cuenta a la misma familia
+  $\mathcal{F}$ (forma ELBO de Friston 2010, ya citado en `bibliografia.md §13`) al
+  proponer una "energía libre variacional" como métrica de adaptación agente-entorno.
+  No aporta contenido nuevo — confirma, no extiende, lo ya aplicado arriba. Sin cotejo
+  línea por línea de $q,s,o$ contra $q,w,Z$ de este archivo (no lo amerita: ningún
+  resultado nuevo depende de esa equivalencia).

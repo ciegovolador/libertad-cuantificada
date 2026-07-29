@@ -131,6 +131,15 @@ vive sólo como identidad algebraica (§4.5.6 del paper).
 
 ## 8. Prop. 8 = Dirac-GAN; consensus optimization = añadir `S_J`
 
+**✓ Rama *consensus optimization* aplicada a `paper.md` (2026-07-28, H.1).** Punto (b) de
+abajo —"agregar `S_J≻0` es la misma cura que Proposición 13 describe"— se cerró:
+en el filo exacto de Proposición 8, agregar `γJᵀJ` (el gradiente de
+`½‖campo‖²`, simétrico, deja `A` intacto) hace `tr S_J'=γ‖J‖²_F>0` y mantiene
+`det S_J'+‖B_A‖²>0` por continuidad — ambas condiciones de Proposición 13, luego la
+órbita cerrada pasa a espiral convergente. La rama **SGA** de (b) sigue abierta —inyecta
+un término desde `A` mismo, no se lee igual de Proposición 13—, igual que la validación
+empírica en un GAN real. Ver `manuscript/paper.md` H.1 para el texto aplicado.
+
 El juego LQ de Proposición 8 (P persigue, E evade, bilineal) es, término a término, el
 **Dirac-GAN** de Mescheder, Geiger y Nowozin 2018, cuyo modelo mínimo tiene la misma
 no-convergencia por autovalores imaginarios / órbita cerrada. Cadena: (a) Dirac-GAN es
