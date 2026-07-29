@@ -263,6 +263,42 @@ del paper, salvo lo que el paper Apéndice H y §5 ítem 9 recogen con estatus d
   no sólo la misma familia. Verificado en Coq (`coq/theories/LevenshteinHammingBound.v`
   para la cota Hamming subyacente que H.9 cita; `DeltaRuleSequence.v` para la pérdida).
   Ver `sources/delta-rule-sequence-layers.md §7.2`.
+- **El resultado negativo de disonancia (§9.3) ES un cómputo de codimensión de
+  generación (§10/§11), y la dirección perdida es exactamente la de ruptura de
+  simetría, no una dirección cualquiera** — el Jacobiano $8\to10$ de la restricción
+  $S_J=0$ juega el papel de la $B$ de Kalman; rango 7 de 8 es $g=1$ en la notación ya
+  existente de §10; y el hallazgo más fino (no anticipado en §10/§11: la codimensión-1
+  perdida coincide con $\nabla(A_{PP}-A_{EE})$ a lo largo de toda la curva de soluciones,
+  no sólo en un punto) es una extensión honesta, no una instancia literal, de ese marco
+  — §10/§11 formalizan alcanzabilidad de subespacios, no anulación de un funcional
+  escalar específico sobre el espacio tangente alcanzable. Chequeado y descartado por
+  categoría: **no** es una instancia de la Proposición 13 ($m=2$, $\det J=\det
+  S_J+\|B_A\|^2$) pese al parecido de vocabulario — Proposición 13 fija $m=2$
+  exactamente; el sistema de disonancia es $m=4$ ($m_P=m_E=2$, dos bloques $2\times2$
+  acoplados), donde no hay una identidad escalar análoga. Ver `sources/disonancia-
+  reglas.md §9.7`, `sources/complejidad-combinatoria.md §14`.
+  **Corrección (2026-07-28, misma sesión, más tarde):** el funcional
+  $f=A_{PP}-A_{EE}$ que este bloque describe resultó ser la función **cero en todas
+  partes** (demostrado, Clairaut/Schwarz — `sources/disonancia-reglas.md §8.2`), no sólo
+  "hallado en cero a lo largo de una curva". El aparato de codimensión/Kalman de este
+  bloque sigue siendo válido como marco, pero apuntaba al funcional equivocado; el
+  funcional correcto para la ruptura de simetría es $\sigma_1(A_{PE})-\sigma_2(A_{PE})$
+  (valores singulares del bloque cruzado), no re-apuntado todavía. Ver
+  `sources/disonancia-reglas.md §8.5-§8.6` para el hallazgo correcto (rango$(A_{PE})\le1$
+  bajo $S_J=0$).
+  **Actualización (2026-07-29): demostrado, no sólo observado.**
+  `sources/disonancia-rango-ape-demostrado.md` prueba la cadena completa
+  ($J_{PP}=0\land Q_P\neq0\Rightarrow\det D_P=0\Rightarrow$rango$(J_{PE})\le1
+  \Rightarrow A_{PE}=J_{PE}$ bajo $S_J=0$ completo), con el paso más difícil
+  Coq-verificado (`coq/theories/CongruenceForcesSingular.v`). El hilo de disonancia
+  (§6-§9.8) cierra: la familia de construcciones exploradas esta sesión —capa rápida
+  $\mathbb R^4$, cualquier $\mathcal F_X$ cuadrática— **no puede** dar dos frecuencias
+  bajo $S_J=0$, por estructura, no por falta de búsqueda. También propuesto (no
+  aplicado): `sources/proposicion-12-refinamiento-bloques-propios.md` — el mismo
+  argumento (Clairaut/Schwarz) fortalece Proposición 12(i) del paper en general (no sólo
+  disonancia): los bloques **propios** de $\Sigma$ tampoco aportan a $A$, sólo los
+  cruzados — Coq-verificado (`DisonanciaBlockSymmetry.v`), listo para aplicar con
+  autorización.
 
 ## 13. Exploración: Price/atención, cultura de dos lados, medición formal de libertad
 

@@ -802,6 +802,60 @@ nota **`γ`** (renombrado desde `β`), `α` es **solo** la valencia, y **`β` qu
 para la β-reducción** del cálculo lambda (`calculo-lambda.md`). Al citar esas fuentes,
 renombrar sus símbolos para no pisar los nuestros.
 
+## 24. Wolfram 2026, tres ensayos — ninguno tenía entrada aquí pese a que uno ya está
+citado en el paper (gap cerrado 2026-07-28)
+
+Los tres son *blog posts* de `writings.stephenwolfram.com`, sin revisión por pares y sin
+DOI (no existe uno que citar — no es una omisión, es la naturaleza de la fuente). Mismo
+estándar que Odrzywołek 2026 (§9 arriba): citables como anécdota/heurística, nunca como
+resultado con carga probatoria propia.
+
+### `[P]` Wolfram 2026 — Games between Programs: The Ruliology of Competition
+- Wolfram, S. (2026). Games between programs: the ruliology of competition. *Blog post*, 28 de junio de 2026.
+- id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
+- aporta: precedente de periodicidad-por-acotamiento (mismo argumento *pigeonhole* que el Lema 1, aplicado a dos programas deterministas acoplados) y eco heurístico —marcado `~`, no identificado— de la Reina Roja de reglas vía coevolución de estrategias por mutación. Ya citado en el paper como **H.14**; ver `sources/wolfram-games-between-programs.md` para el análisis completo.
+- estado: [P] citada en el paper (H.14, ref. #118)
+
+### `[bg]` Wolfram 2026 — What Is Ruliology?
+- Wolfram, S. (2026). What is ruliology? *Blog post*, 12 de enero de 2026.
+- id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/01/what-is-ruliology/
+- aporta: define ruliología como la ciencia general de qué hacen las reglas sobre todo el espacio de reglas posibles — marco general del que la dinámica de $S$ de este paper (Definición 7, Teorema 1) es una instancia angosta (gradiente continuo, caso LQ). No citada en el paper; candidata de contexto para Apéndice H si se desarrolla `sources/wolfram-bugs-ruliology-2026.md §3`.
+- estado: [bg] trasfondo, no citada en el paper
+
+### `[bg]` Wolfram 2026 — Towards a Theory of Bugs: The Ruliology of the Unexpected
+- Wolfram, S. (2026). Towards a theory of bugs: the ruliology of the unexpected. *Blog post*, 21 de julio de 2026.
+- id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/07/towards-a-theory-of-bugs-the-ruliology-of-the-unexpected/
+- aporta: un bug se define sólo relativo a una especificación/expectativa ("lo que el programa se supone que debe hacer") — eco de la valencia $\langle N,C\rangle$ y la brecha $\dot s=u(v)-v$ de este paper; y la irreducibilidad computacional limita qué puede certificar el testeo finito — cuarta instancia externa del **principio de medición por perturbación** (§3.2), junto a Turing 1936 y Culik–Yu 1988 (Apéndice F.5). No citada en el paper; ver `sources/wolfram-bugs-ruliology-2026.md` para el análisis completo. **Nota de verificación:** citas recuperadas por `WebSearch` (indexado de Google), no por *fetch* directo del ensayo completo — `WebFetch` falló por error de certificado TLS en este entorno; estatus más débil que "verificada por fetch directo" (comparar con la nota de `wolfram-games-between-programs.md`, que sí usó fetch directo).
+- estado: [bg] trasfondo, no citada en el paper, verificación parcial (búsqueda, no fetch)
+
+---
+
+## 25. von Neumann–Wigner 1929 — no-crossing rule (gap cerrado 2026-07-28)
+
+Citada en `sources/disonancia-reglas.md §9.1` desde 2026-07-28 sin entrada acá; cerrado
+al hacer la correspondencia con `complejidad-combinatoria.md §10/§11` (§9.7). Verificado
+por búsqueda (NASA/ADS + Springer, no de memoria): la revista *Physikalische Zeitschrift*
+es anterior al sistema DOI (que arranca ~1998–2000) — no existe DOI nativo del original,
+no es una omisión. El identificador estable es el Bibcode de ADS. Existe además una
+reimpresión con DOI propio en *The Collected Works of Eugene Paul Wigner* (Springer), que
+se lista como identificador secundario porque referencia una edición distinta (traducida/
+reeditada), no el artículo original de 1929.
+
+### `[bg]` von Neumann & Wigner 1929 — Über das Verhalten von Eigenwerten bei adiabatischen Prozessen
+- von Neumann, J. y Wigner, E. (1929). Über das Verhalten von Eigenwerten bei
+  adiabatischen Prozessen. *Physikalische Zeitschrift*, 30, 467–470.
+- id: Bibcode 1929PhyZ...30..467V (ADS) — sin DOI nativo (pre-DOI); reimpresión con
+  doi:10.1007/978-3-662-02781-3_20 en *The Collected Works of Eugene Paul Wigner* (Springer)
+- aporta: la regla de no-cruce de niveles — una familia hermítica real de un parámetro
+  necesita **dos** condiciones simultáneas para degenerar (codim. 2 genérica), no una; usada
+  en `disonancia-reglas.md §9.1` para diagnosticar por qué la construcción $A_{PP},A_{EE}$
+  de un parámetro no separa frecuencias, y en §9.7 para leer ese mismo diagnóstico en el
+  vocabulario de codimensión de generación de §10/§11.
+- notación: "cruce evitado"/*avoided crossing* ↔ nuestra "variedad $S_J=0$ degenerada";
+  sin homónimos con símbolos del paper.
+- estado: [bg] trasfondo, no citada en `manuscript/paper.md` (sólo en `sources/`, per
+  STYLE_GUIDE §VIII — no se cita `sources/` directamente en prosa del paper)
+
 ---
 
 ## Cómo agregar una referencia

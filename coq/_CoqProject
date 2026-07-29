@@ -39,3 +39,6 @@
 -theories/ZeroDiagonalAttentionInstance.v
 -theories/TwoPlayerZeroDiagonalInstance.v
 -theories/ZeroDiagonalFisherDegeneracy.v
+-theories/H1MultiplicityN3.v
+-theories/DisonanciaBlockSymmetry.v
+-theories/CongruenceForcesSingular.v
