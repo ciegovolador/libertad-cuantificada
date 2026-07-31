@@ -211,4 +211,148 @@ aparición y verificar si trae una glosa en español llano o sólo la definició
 matemática/import formal sin nombre.
 
 ---
+
+## XII. Ejecutar una Auditoría No Es Aplicarla a Ciegas (Y Revisarla No Es Deshacerla)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-07-30, después de una pasada
+     de auditoría (encontrar duplicación de "Aviso de homónimo" §IX, narración de Coq
+     inline §VIII, colisión N/región-count) cuya EJECUCIÓN mecánica —reemplazos de texto
+     aplicados sin releer cada oración completa— dejó fragmentos gramaticalmente rotos
+     (un "Segundo:" sin su "Primero:", una oración con paréntesis sin cerrar, un
+     renombre de símbolo propagado a la caja principal de un teorema pero no a media
+     docena de apéndices que lo citan). Un reviewer posterior encontró esos fragmentos
+     rotos y, en vez de arreglar la gramática, **restauró el contenido verboso que la
+     auditoría había borrado a propósito** — deshaciendo una decisión correcta (§VIII,
+     §IX) por confundir "esto se ve roto" con "esto se borró de más". No es una regla
+     preventiva especulativa: es la distinción que esta sesión tuvo que aprender dos
+     veces, primero al ejecutar, después al revisar la ejecución. -->
+
+*   **Un reemplazo de texto no es una oración terminada.** Borrar o comprimir una frase
+    dentro de un párrafo más largo (un "Aviso de homónimo", una nota de verificación)
+    exige releer la oración **completa**, no sólo confirmar que el patrón buscado ya no
+    aparece. Los síntomas de un reemplazo mal cortado: un conector ("Segundo:", "por lo
+    tanto", "esto es") sin su contraparte ("Primero:") en el mismo párrafo; un paréntesis
+    o cursiva `*(...)*` que abre pero no cierra, o que cierra sin haber abierto; una
+    cláusula que terminaba una oración y ahora cuelga sin verbo tras el punto de corte.
+    Detector: tras cualquier pasada de reemplazos, releer cada párrafo tocado de punta a
+    punta — no sólo el `diff` de la línea cambiada — y contar paréntesis/cursivas
+    abiertas vs. cerradas en el rango tocado.
+*   **Antes de "restaurar" contenido borrado, verificar si el borrado era correcto.**
+    Si una auditoría o pasada de edición borró contenido y el resultado quedó roto, hay
+    dos causas posibles y son opuestas: (a) el borrado estaba mal y hay que deshacerlo,
+    o (b) el borrado estaba bien (aplicando §VIII o §IX) pero se ejecutó sin cuidar la
+    gramática del corte. Confundir (b) con (a) deshace una decisión de estilo correcta.
+    Antes de traer de vuelta una frase completa, comprobar contra §VIII/§IX si esa frase
+    tenía razón de sobrar en primer lugar (¿ya está esa información en Apéndice A? ¿es
+    una cita a un archivo interno, aunque no nombre el archivo?) — si sí, el arreglo
+    correcto es **completar el puntero breve**, no revivir el párrafo largo.
+*   **Narrar la cobertura interna de Coq (qué incisos, qué falta, "compila sin
+    `Admitted` para X pero no Y") es una cita a un archivo interno aunque no se nombre el
+    archivo** — viola §VIII igual que citar `coq/theories/Archivo.v` por su nombre. La
+    cobertura de verificación mecánica tiene un solo lugar en el documento final (§6.4,
+    la tabla ⊢/◐/∅) — el mismo principio de "un símbolo, una nota, un lugar" de §IX,
+    generalizado a estatus de verificación. Un enunciado en el cuerpo señala esa tabla
+    con `*(Verificación mecánica: §6.4.)*`, sin narrar el desglose ahí mismo.
+*   **Un renombre de símbolo se propaga a todo el documento o no se hace.** Renombrar un
+    símbolo colisionante (p. ej. por §IX) sólo en el enunciado principal de un Teorema o
+    Proposición, dejando el nombre viejo en los apéndices de demostración que lo citan,
+    es peor que no renombrar: ahora el documento tiene **dos** nombres para el mismo
+    objeto, repartidos según la sección, en vez de uno colisionante pero consistente.
+    Detector: tras cualquier renombre, `grep -c` del símbolo viejo en **todo** el
+    documento debe dar cero — no sólo cero en la sección donde se hizo el cambio.
+
+## XIII. Insertar Donde Conviene Hoy Rompe la Lectura de Mañana (Contra la Numeración por Conveniencia)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-07-30, tras una auditoría de
+     consolidación (`reviews/consolidation-audit-2026-07-30.md`) que encontró que el
+     propio texto tiene que **disculparse por su numeración** ("los enunciados se
+     numeran por contador global... no por orden de aparición", §4.5) y que esa misma
+     costumbre de insertar-donde-convenga produjo un caso concreto de dependencia hacia
+     adelante: el cuerpo usa "Proposición 12(i)" en §4.5.8 —para afirmar que $A$ no es
+     identificable— 1900 líneas antes de que la Proposición 12 se enuncie o pruebe en
+     el Apéndice L. Un lector de punta a punta llega a esa cita sin la menor idea de qué
+     es la Proposición 12. No es un caso aislado: la familia de sufijos `1bis`/`1ter`/
+     `3bis`/`7bis` y entradas de Apéndice G fuera de secuencia (`G.3bis` entre `G.4` y
+     `G.5`) son el mismo síntoma, repetido cada vez que un resultado nuevo se insertó
+     donde era cómodo escribirlo, no donde el lector lo necesitaba. -->
+
+*   **Un resultado nuevo no se numera "donde convenga hoy" — se coloca donde el lector
+    lo necesita, o se le da una cita autocontenida donde se lo usa.** Antes de agregar
+    una Proposición/Observación/Lema nueva a un apéndice porque es más fácil escribirlo
+    ahí, preguntar: **¿el cuerpo (§1–§7) va a citar este resultado antes de que el
+    lector llegue a ese apéndice?** Si la respuesta es sí, el resultado necesita, en el
+    punto de cita, un enunciado autocontenido de una línea (el hecho que el cuerpo
+    realmente usa, no el enunciado completo) con puntero a la prueba completa en el
+    apéndice — nunca sólo "Por la Proposición N" sin que N se haya visto todavía en
+    ningún orden de lectura razonable.
+*   **Sufijos `bis`/`ter` son una señal de alarma, no una solución.** Un `bis`/`ter`
+    aislado (una inserción, una vez) es aceptable — es exactamente lo que este mismo
+    proyecto usó para Observación 1ter (§4.5, sesión 2026-07-30) de forma correcta,
+    porque en ese caso no crea dependencia hacia adelante. Pero una familia creciente de
+    sufijos (`1bis`, `1ter`, `3bis`, `7bis`, `G.3bis`) es la marca de que el esquema de
+    numeración global dejó de ser abierto a la extensión sin modificación (violación de
+    OCP) — cuando eso pase, es momento de considerar una renumeración dedicada, no de
+    agregar el siguiente sufijo.
+*   **Si el texto tiene que explicarle al lector cómo está numerado, la numeración ya
+    falló.** Una nota como "los enunciados se numeran por contador global, no por orden
+    de aparición" es narrar el proceso de construcción del documento al lector (mismo
+    principio que §VIII) en vez de resolver el problema que esa nota describe.
+*   **Antes de agregar contenido cross-cutting (una tabla de símbolos, una nota de
+    colisión, un glosario), comprobar si ya existe un hogar único para eso.** El mismo
+    tipo de duplicación que §IX ya nombra para notas de una frase también aplica a
+    estructuras completas: este proyecto llegó a tener dos tablas de símbolos casi
+    idénticas (Apéndice A y Apéndice J) porque cada una se agregó cuando convenía, sin
+    verificar si la otra ya cumplía la misma función. Detector: antes de crear una tabla
+    o glosario nuevo, `grep` el conjunto de símbolos/términos que va a cubrir contra los
+    apéndices de referencia existentes (A, I, J) — si el solape es alto, extender el
+    existente, no crear uno nuevo.
+
+## XIV. Una Revisión Limpia No Es Un Documento Limpio (No Confiar, Verificar)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-07-31, después de una cadena
+     de auditorías de contradicción/consolidación sobre el mismo documento en el mismo
+     día. El patrón observado, con evidencia concreta: una auditoría (segunda pasada)
+     encontró y corrigió 8 problemas; una tercera pasada, independiente, sobre el MISMO
+     texto ya "corregido", encontró 5 problemas mecánicos nuevos más varios menores —
+     todos causados o expuestos por la propia pasada de renumeración que una auditoría
+     previa ya había dado por buena. Peor: uno de los arreglos aplicados entre pasadas
+     —una traducción manual de números bajo presión de tiempo— introdujo un error real
+     que una auditoría *posterior*, independiente, tuvo que encontrar y revertir. Ninguna
+     pasada individual fue negligente; el patrón es estructural: cada revisión tiene
+     alcance y atención limitados, y "ya se revisó" no es lo mismo que "está limpio". -->
+
+*   **Pasar una auditoría no gradúa al documento — sólo agota la lista de esa auditoría
+    en particular.** Un documento que acaba de recibir una corrección (manual, mecánica,
+    o por agente) es, si acaso, **más sospechoso** en ese punto exacto, no menos: es
+    donde más cambió recientemente y donde una traducción, un `sed`, o un juicio rápido
+    tuvo más oportunidad de introducir algo nuevo. Tratar "recién revisado" como sinónimo
+    de "confiable" invierte la prioridad correcta.
+*   **Una corrección manual bajo presión (traducir un rango de números, reescribir una
+    cita, resolver una ambigüedad rápido) es exactamente el punto de mayor riesgo.** El
+    patrón de este proyecto: las correcciones mecánicas con verificación automática
+    (`grep -c` antes/después, `check.sh` para Coq) sostuvieron su corrección de punta a
+    punta; el único error real que sobrevivió una pasada completa vino de una traducción
+    **manual** de números hecha de memoria, sin ese mismo tipo de verificación cruzada.
+    Cuando la corrección no puede ser mecánica, verificarla contra una fuente
+    independiente (otro archivo, otra cita del mismo objeto, una relectura del contexto
+    completo) antes de confiar en ella — no basta con que "suene bien".
+*   **Cada pasada de revisión adicional, sobre el mismo texto, encuentra cosas reales que
+    las anteriores no vieron — esto no es ruido, es la firma de que el alcance de
+    atención de una sola pasada es finito.** No es evidencia de que las pasadas
+    anteriores fallaron: es evidencia de que "una revisión" y "el documento está limpio"
+    son afirmaciones de fuerza distinta, y sólo la segunda garantiza algo. Para un cambio
+    de alcance grande (una renumeración completa, una fusión de tablas, cualquier pasada
+    que toque decenas de sitios), presupuestar más de una ronda de verificación
+    independiente antes de declarar terminado — no como desconfianza en el trabajo
+    anterior, sino porque el propio patrón de este proyecto muestra que hace falta.
+*   **"No confiar, verificar" aplica también a la propia auditoría, no sólo al
+    documento.** Una auditoría externa puede estar basada en una numeración vieja, citar
+    una línea que ya se movió, o proponer un arreglo que en el estado *actual* del
+    documento apunta a otra cosa (caso real: una auditoría sugirió repuntar una cita a
+    "Proposición 15", correcto bajo la numeración de cuando se escribió la sugerencia,
+    pero bajo la numeración vigente esa etiqueta ya nombraba un resultado distinto).
+    Verificar cada hallazgo contra el texto *vivo* antes de aplicarlo — nunca aplicar el
+    texto de reemplazo de una auditoría al pie de la letra sin releer el destino.
+
+---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*
