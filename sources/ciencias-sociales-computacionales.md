@@ -69,10 +69,10 @@ estructura dejan de ser un debate y pasan a ser un número.
   Borondo–Hidalgo, Sinatra.
 - **`C`** (capacidades): complejidad económica, Hidalgo–Hausmann 2009.
 - **`p`** (individuo, psicología): factor `Q`, mérito vs topocracia.
-- **Abierto — la red de `S`:** la subjetividad/información como red (una red de
-  valores↔necesidades; los embeddings de `V·N` ya tienen estructura de grafo). Ancla más
-  cercana: Hidalgo 2015 (*Why Information Grows*). Caracterizar `S` con herramientas de redes
-  es trabajo futuro.
+- **Resuelto — la red de `S`:** la subjetividad/información como red (nodos
+  `{V_a=W_ve_a}`, fijos; aristas `c(a,b)=‖V_a−V_b‖`, ya probada del Addendum a H.9). Ver
+  `red-de-s-dinamica-subjetividad.md` y `paper.md` Observación 1ter/Apéndice H.15. Ancla:
+  Hidalgo 2015 (*Why Information Grows*).
 
 ## 5. El estatus, sin adornos
 

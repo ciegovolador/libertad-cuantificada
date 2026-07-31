@@ -89,7 +89,9 @@ vectores puros (grado 1, todo lo que el paper usa hasta ahora) reversión es la 
 así que ningún resultado actual cambia, pero es el operador a usar si algún día se
 generaliza a multivectores de grado mayor; **(ii)** la lectura grado-k ↔ complejo
 simplicial (grado 2 = triángulo/3-clique, grado 3 = tetraedro) conecta con la "red de `S`"
-de `NUCLEO.md` §10 —background, no desarrollado aquí ni en el paper.
+de `NUCLEO.md` §10 —resuelta 2026-07-30 (`red-de-s-dinamica-subjetividad.md`,
+`paper.md` Apéndice H.15) como grafo métrico simple (grado 1); la lectura simplicial
+de grado mayor sigue sin desarrollar aquí ni en el paper.
 
 ## 5. El acoplamiento P↔E como producto de Clifford (propuesta; paper Apéndice E)
 
