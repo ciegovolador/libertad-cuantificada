@@ -22,6 +22,12 @@ HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Laboratorio de atención encoder-decoder: la atención como variable de libertad.">
+<meta property="og:title" content="Laboratorio de Atención Encoder-Decoder — libertad cuantificada">
+<meta property="og:description" content="Laboratorio de atención encoder-decoder: la atención como variable de libertad.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
 <!--NAV_HEAD_JS-->
 <title>Laboratorio de Atención Encoder-Decoder — libertad cuantificada</title>
 <!--FONT_LINKS-->
@@ -63,11 +69,19 @@ HTML = r"""<!doctype html>
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
   .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
   a { color: var(--accent); }
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
 </head>
 <body data-nav-slug="attention-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 <!--NAV-->
-<div class="wrap">
+<div class="wrap" id="contenido" tabindex="-1">
   <h1>Laboratorio de Atención Encoder-Decoder</h1>
   <p class="eli5">El encoder procesa la entrada y el decoder genera la salida paso a paso usa lo que el encoder vio — así es como el traductor o el generador de texto decide qué escribir a continuación.
   <p class="sub">Basado en <strong>Definición 1</strong> y <strong>Observación 1</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
@@ -151,9 +165,58 @@ HTML = r"""<!doctype html>
 </div>
 <!--FOOTER-->
 <script>
+(function () {
+  var canvases = document.querySelectorAll('canvas');
+  for (var i = 0; i < canvases.length; i++) {
+    var c = canvases[i];
+    var ok = false;
+    try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+    if (!ok) {
+      c.style.display = 'none';
+      var fb = document.createElement('div');
+      fb.className = 'canvas-fallback';
+      fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+      c.parentNode.insertBefore(fb, c.nextSibling);
+    }
+  }
+})();
+(function () {
+  var ICONS = {
+    play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+    pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+    reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+    step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>'
+  };
+  function iconFor(btn) {
+    var id = btn.id || '';
+    if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+    if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+    if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+    if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+    return '';
+  }
+  function decorate(btn) {
+    if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+    var ic = iconFor(btn);
+    if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+  }
+  var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+  for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+  var obs = new MutationObserver(function (mut) {
+    for (var j = 0; j < mut.length; j++) {
+      if (mut[j].type === 'characterData') {
+        var b = mut[j].target.parentNode;
+        while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+        if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+      }
+    }
+  });
+  var target = document.body || document.documentElement;
+  obs.observe(target, { childList: true, subtree: true, characterData: true });
+})();
 document.addEventListener('DOMContentLoaded', function() {
   console.log('Attention lab loaded');
-});
+ });
 </script>
 <!--FOOTER-->
 </body></html>

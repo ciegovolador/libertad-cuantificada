@@ -65,7 +65,7 @@ LAB_CSS = r"""
   .readout b { display: block; font-size: 1.05rem; }
   .ratio { font-family: var(--font-display); font-size: 2rem; text-align: center; margin: .6rem 0; }
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
-  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge); }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
   .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   .mini-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
@@ -115,6 +115,7 @@ LAB_JS = r"""
   (function () {
     var gSlider = document.getElementById('gamma-slider'), gVal = document.getElementById('gamma-val');
     var canvas = document.getElementById('gamma-canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
     var verdictOut = document.getElementById('gamma-verdict');
     var presetButtons = document.querySelectorAll('#scene-2 .preset');
 
@@ -181,6 +182,7 @@ LAB_JS = r"""
     function runStrip(canvasId, rule) {
       var canvas = document.getElementById(canvasId);
       var ctx = canvas.getContext('2d');
+      if (!ctx) return false;
       var w = 90, cellPx = Math.max(1, Math.floor(canvas.width / w));
       var rows = Math.floor(canvas.height / cellPx);
       var row = new Uint8Array(w);
@@ -219,6 +221,7 @@ LAB_JS = r"""
   // ---------------- Scene 4: sandbox with rule + shape (new) ----------------
   (function () {
     var canvas = document.getElementById('sandbox-canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
     var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
     var shapeSelect = document.getElementById('shape-select');
     var runBtn = document.getElementById('sandbox-run');
@@ -388,12 +391,12 @@ LAB_JS = r"""
 
 LAB_BODY = r"""
 <nav id="scene-rail" aria-hidden="true">
-  <a href="#scene-0" data-scene="0" title="Introducción"></a>
-  <a href="#scene-1" data-scene="1" title="S y C"></a>
-  <a href="#scene-2" data-scene="2" title="Los tres destinos"></a>
-  <a href="#scene-3" data-scene="3" title="El puente"></a>
-  <a href="#scene-4" data-scene="4" title="El sandbox"></a>
-  <a href="#scene-5" data-scene="5" title="Cierre"></a>
+  <a href="#scene-0" data-scene="0" title="Introducción" tabindex="-1"></a>
+  <a href="#scene-1" data-scene="1" title="S y C" tabindex="-1"></a>
+  <a href="#scene-2" data-scene="2" title="Los tres destinos" tabindex="-1"></a>
+  <a href="#scene-3" data-scene="3" title="El puente" tabindex="-1"></a>
+  <a href="#scene-4" data-scene="4" title="El sandbox" tabindex="-1"></a>
+  <a href="#scene-5" data-scene="5" title="Cierre" tabindex="-1"></a>
 </nav>
 
 <div class="wrap">
@@ -542,7 +545,8 @@ def render() -> str:
     slug = "sc-lab"
     return template_base.render_lab_page(
         title="Laboratorio de S/C — las dos libertades y el puente al autómata",
-        body_html=LAB_BODY,
+
+        description="Laboratorio interactivo de S/C: cuánto querés y cuánto podés, la fracción subjetividad/sustrato.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

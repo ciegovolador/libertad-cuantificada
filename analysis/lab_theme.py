@@ -44,7 +44,8 @@ CSS_THEME: Final = r"""  :root {
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
-    --verdict-converge:#6ec66e; --verdict-converge-soft:#e8f5e8;
+    --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32;
+    --verdict-converge-soft:#e8f5e8;
     --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
     --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
     --font-display: 'Fraunces', Georgia, serif;
@@ -56,7 +57,8 @@ CSS_THEME: Final = r"""  :root {
       --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
       --ochre:#e0bb6a; --ochre-soft:#3a3016;
       --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
-      --verdict-converge:#6ec66e; --verdict-converge-soft:#1a3a1a;
+      --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
+      --verdict-converge-soft:#1a3a1a;
       --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
       --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
     }
@@ -73,7 +75,11 @@ NAV_HEAD_JS: Final = (
     "})();</script>"
 )
 
-NAV_CSS: Final = r"""  #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
+NAV_CSS: Final = r"""  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--panel);
+    color: var(--ink); padding: .5em .9em; border-radius: 0 0 8px 0; text-decoration: none;
+    z-index: 100; }
+  .skip-link:focus { left: 0; }
+  #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
     gap: .6rem; height: 48px; padding: 0 1rem; background: var(--panel);
     border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
   #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
@@ -100,11 +106,21 @@ NAV_CSS: Final = r"""  #site-nav { position: sticky; top: 0; z-index: 50; displa
   #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
   #site-nav #theme-toggle { border-radius: 8px; border: 1px solid var(--rule);
     background: var(--code-bg); color: var(--ink); cursor: pointer; padding: .35em .6em; }
+  #site-nav #theme-toggle, #site-nav .arrow { min-height: 44px; min-width: 44px;
+    display: inline-flex; align-items: center; justify-content: center; }
   @media (max-width: 600px) {
     #site-nav .dots a:not(.current) { display: none; }
     #site-nav .progress-bar { display: none; }
     #site-nav .progress-text { display: inline; color: var(--muted); font-size: .78rem;
       white-space: nowrap; }
+  }
+  /* Coarse pointers (touch/tablet): the rail is a big-tap surface. */
+  @media (pointer: coarse) {
+    #site-nav { height: 64px; gap: .4rem; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav #theme-toggle { min-height: 56px; min-width: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
   }"""
 
 
@@ -143,7 +159,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
             '<span class="arrow disabled">←</span>'
             f"{track}"
             '<span class="arrow disabled">→</span>'
-            '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
+            '<button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button>'
             "</nav>"
         )
 
@@ -161,7 +177,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
             '<span class="arrow disabled">←</span>'
             f"{track}"
             '<span class="arrow disabled">→</span>'
-            '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
+            '<button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button>'
             "</nav>"
         )
 
@@ -202,7 +218,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
         f"{prev_html}"
         f"{track}"
         f"{next_html}"
-        '<button id="theme-toggle" title="Modo claro/oscuro">◐</button>'
+        '<button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button>'
         "</nav>" + prefetch_html
     )
 
@@ -238,14 +254,17 @@ NAV_JS_TAIL: Final = r"""
       navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
     }
   })();
-  // First-visit tour auto-start (only when no labs visited yet)
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
   (function () {
     try {
-      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
-      delete seen.portada;
-      if (Object.keys(seen).length > 0) return;
+      var slug = document.body && document.body.dataset.navSlug;
       import('./shared/components/TourEngine.js').then(function (m) {
-        m.TourEngine.maybeAutoStart();
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
       }).catch(function () {});
     } catch (e) {}
   })();"""

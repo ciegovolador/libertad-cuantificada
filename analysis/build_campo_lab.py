@@ -68,6 +68,7 @@ LAB_JS = r"""
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
   var canvas = document.getElementById('campo'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
   var tSlider = document.getElementById('t-slider'), tVal = document.getElementById('t-val');
   var etaSlider = document.getElementById('eta-slider');
   var scale = 55, ox = canvas.width / 2, oy = canvas.height / 2;
@@ -269,7 +270,8 @@ def render() -> str:
 
     return template_base.render_lab_page(
         title="Laboratorio del campo — la conducta es atención",
-        body_html=LAB_BODY,
+
+        description="Laboratorio del campo: el escenario base de la libertad cuantificada.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

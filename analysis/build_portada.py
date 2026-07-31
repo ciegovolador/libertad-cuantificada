@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate artifacts/web/portada.html — the single entry point hub.
+"""Generate artifacts/web/index.html — the single entry point hub.
 
 Single self-contained HTML file (vanilla JS/CSS, no deps), opened directly
 via file:// or served. Uses the same DESIGN.md palette/fonts as the labs,
@@ -144,7 +144,9 @@ def render() -> str:
 
     return template_base.render_portada_page(
         title="Libertad cuantificada — portada",
+        description="Libertad cuantificada: una exploración interactiva de la libertad como acoplamiento dinámico, con laboratorios, el paper completo y una tabla periódica de sistemas.",
         body_html=f"""
+<main id="contenido" tabindex="-1">
 <div class="welcome-banner" id="welcome-banner">
   <button class="close-welcome" id="close-welcome" aria-label="Cerrar">&times;</button>
   <h2>Bienvenido</h2>
@@ -164,6 +166,7 @@ def render() -> str:
 <p class="foot">
   <a href="coq/index.html">Coq interactivo</a> · necesitás http://
 </p>
+</main>
 """,
         head_css=r"""
   * { box-sizing: border-box; }

@@ -215,6 +215,12 @@ COQ_TEMPLATE = """<!doctype html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — {theory} — libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
 <title>Coq interactivo — {theory} — libertad cuantificada</title>
 <link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
 {font_links}
@@ -363,10 +369,11 @@ COQ_TEMPLATE = """<!doctype html>
 </style>
 </head>
 <body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
 {nav_head_js}
 <div class="shell">
   {nav_html}
-  <main>
+  <main id="coq-main" tabindex="-1">
     <div id="banner">
       <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
       <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>

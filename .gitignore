@@ -53,3 +53,4 @@ analysis/package-lock.json
 # multi-MB graph.json/graph.html; the skill+hooks in .claude/ are committed
 # (per graphify's own install instructions), the generated graph is not.
 graphify-out/
+cc-science-sync/

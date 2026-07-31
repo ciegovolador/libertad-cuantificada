@@ -206,9 +206,15 @@ def build_embed():
     page = f"""<!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-{lab_theme.NAV_HEAD_JS}
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#fbfaf7">
+ <meta name="description" content="Embeds: snippets iframe/web-component para incrustar los laboratorios de libertad cuantificada en otros sitios.">
+ <meta property="og:title" content="Libertad — Embeds">
+ <meta property="og:description" content="Embeds: snippets iframe/web-component para incrustar los laboratorios de libertad cuantificada en otros sitios.">
+ <meta property="og:type" content="website">
+ <meta property="og:locale" content="es_ES">
+ {lab_theme.NAV_HEAD_JS}
 <title>Libertad — Embeds</title>
 {lab_theme.FONT_LINKS}
 <link rel="stylesheet" href="../site.css">
@@ -237,8 +243,9 @@ h1 {{ font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }}
 </style>
 </head>
 <body data-nav-slug="embed">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 {lab_theme.NAV_HTML("coq")}
-<div class="wrap">
+<div class="wrap" id="contenido" tabindex="-1">
 <h1>Incrusar los laboratorios</h1>
 <p class="sub">Copi\u00e1 y peg\u00e1 estos snippets en cualquier p\u00e1gina HTML para incrustar los laboratorios interactivos de Libertad. Todos los embeds funcionan con iframe cl\u00e1sico y como Web Component con Shadow DOM.</p>
 {"".join(cards_html)}

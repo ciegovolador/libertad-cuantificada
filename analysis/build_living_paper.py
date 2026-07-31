@@ -142,10 +142,28 @@ def build() -> int:
     body_html = inject_verification_panels(body_html)
     
     # Build full page
+    loading_state = (
+        "<style>"
+        "#page-loading { position: fixed; inset: 0; z-index: 1000; display: flex;"
+        " align-items: center; justify-content: center; background: var(--bg);"
+        " font-family: var(--font-body); color: var(--muted); }"
+        "@media (prefers-reduced-motion: reduce) { #page-loading { display: none; } }"
+        "</style>"
+        '<div id="page-loading">Cargando…</div>'
+    )
     html = template_base.render_page(
         title="Libertad cuantificada: definición, formalización y medida de un acoplamiento dinámico de dos jugadores",
         body_content=body_html,
         current_slug="paper",
+        extra_head=loading_state,
+        description="El paper completo: definición, formalización y medida de la libertad como acoplamiento dinámico de dos jugadores.",
+    )
+    # Remove the loading indicator once the page has painted.
+    html = html.replace(
+        "</body>",
+        '<script>window.addEventListener("load", function(){'
+        'var el=document.getElementById("page-loading"); if (el) el.remove();});'
+        "</script></body>",
     )
     
     OUT.write_text(html, encoding="utf-8")

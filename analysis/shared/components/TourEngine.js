@@ -4,8 +4,9 @@ Features:
 - Step-by-step guided tours with highlighted targets
 - Inline tooltips anchored to elements (no modal overlays)
 - Auto-scroll with smooth animation
-- Resume from localStorage
+- Resume from localStorage (inline prompt, no native dialogs)
 - Skip/exit controls
+- Per-lab first-visit tours (course spine): each lab teaches itself once
 
 Usage:
   const tour = new TourEngine({tourId: 'paper-reader'});
@@ -119,6 +120,8 @@ export class TourEngine {
     // Tooltip
     this.tooltip = document.createElement('div');
     this.tooltip.className = 'tour-tooltip';
+    this.tooltip.setAttribute('role', 'dialog');
+    this.tooltip.setAttribute('aria-label', 'Tour guiado');
     this.tooltip.innerHTML = `
       <div class="tour-tooltip-header">
         <span class="tour-step-counter"></span>
@@ -139,9 +142,6 @@ export class TourEngine {
     this.tooltip.querySelector('.tour-skip').addEventListener('click', () => this.skip());
     this.tooltip.querySelector('.tour-prev').addEventListener('click', () => this.previous());
     this.tooltip.querySelector('.tour-next').addEventListener('click', () => this.next());
-
-    // Load saved position
-    this._restorePosition();
   }
 
   _renderStep() {
@@ -310,22 +310,44 @@ export class TourEngine {
     } catch (e) { /* ignore */ }
   }
 
+  _renderResumePrompt(savedStep) {
+    // Inline, design-system resume card — never a native confirm().
+    const body = this.tooltip.querySelector('.tour-tooltip-body');
+    body.innerHTML = `
+      <p class="tour-resume-text">¿Continuar el tour desde el paso ${savedStep + 1}?</p>
+      <div class="tour-resume-actions">
+        <button class="tour-resume-yes">Continuar</button>
+        <button class="tour-resume-no">Empezar de nuevo</button>
+      </div>
+    `;
+    body.querySelector('.tour-resume-yes').addEventListener('click', () => this.goToStep(savedStep));
+    body.querySelector('.tour-resume-no').addEventListener('click', () => {
+      try { localStorage.removeItem(`libertad-tour-${this.tourId}`); } catch (e) {}
+      this.goToStep(0);
+    });
+    this.tooltip.querySelector('.tour-step-counter').textContent = '';
+    this.tooltip.querySelector('.tour-dots').innerHTML = '';
+    this.tooltip.querySelector('.tour-prev').disabled = true;
+    this.tooltip.querySelector('.tour-next').disabled = true;
+    this.tooltip.querySelector('.tour-next').textContent = '';
+    this.tooltip.querySelector('.tour-skip').textContent = 'Saltar tour';
+    // Center the card.
+    this.currentTarget = null;
+    this.highlight.style.display = 'none';
+    this.tooltip.style.top = '50%';
+    this.tooltip.style.left = '50%';
+    this.tooltip.style.transform = 'translate(-50%, -50%)';
+    this.tooltip.style.maxWidth = '22rem';
+  }
+
   _restorePosition() {
     try {
       const saved = localStorage.getItem(`libertad-tour-${this.tourId}`);
-      if (saved) {
-        const {step} = JSON.parse(saved);
-        if (typeof step === 'number' && step >= 0 && step < this.steps.length) {
-          // Show resume prompt
-          setTimeout(() => {
-            if (confirm(`¿Continuar el tour desde el paso ${step + 1}?`)) {
-              this.goToStep(step);
-            } else {
-              localStorage.removeItem(`libertad-tour-${this.tourId}`);
-            }
-          }, 500);
-        }
-      }
+      if (!saved) return;
+      const {step} = JSON.parse(saved);
+      if (typeof step !== 'number' || step < 0 || step >= this.steps.length) return;
+      // Show the resume card inside the (already visible) tooltip.
+      this._renderResumePrompt(step);
     } catch (e) { /* ignore */ }
   }
 
@@ -336,12 +358,103 @@ export class TourEngine {
   }
 }
 
-/** Auto-start first-visit tour if no labs have been visited yet.
+/** Auto-start a first-visit tour for a lab. Fires once per lab (per course
+ *  lesson), building steps from the page structure: eli5/canvas, the primary
+ *  run control, the readout/verdict, and the "siguiente en la ruta" link.
  *  Returns the TourEngine instance or null if not started. */
+TourEngine.maybeAutoStartForLab = function(slug, extraSteps) {
+  try {
+    if (!slug) return null;
+    var done = localStorage.getItem('libertad-tour-lab-' + slug);
+    if (done) return null;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    var steps = TourEngine._labSteps(slug);
+    if (extraSteps && extraSteps.length) steps = steps.concat(extraSteps);
+    if (!steps.length) return null;
+    var tour = new TourEngine({tourId: 'lab-' + slug,
+      onComplete: function () {
+        try { localStorage.setItem('libertad-tour-lab-' + slug, '1'); } catch (e) {}
+      },
+      onSkip: function () {
+        try { localStorage.setItem('libertad-tour-lab-' + slug, '1'); } catch (e) {}
+      }
+    });
+    tour.load({steps: steps});
+    setTimeout(function() { tour.start(0); }, 900);
+    return tour;
+  } catch (e) { return null; }
+};
+
+/** Build a generic per-lab tour from the page DOM. Selectors mirror the
+ *  shared lab structure (h1, .eli5, canvas, primary run control, .readout,
+ *  footer "siguiente" link). Content stays short — the toddler reads the
+ *  shape, the reader the word. */
+TourEngine._labSteps = function(slug) {
+  var steps = [];
+  var title = document.querySelector('h1');
+  var eli5 = document.querySelector('.eli5');
+  var canvas = document.querySelector('canvas');
+  var runId = TourEngine._primaryRunId();
+  var run = runId ? document.getElementById(runId) : null;
+  var readout = document.querySelector('.readout');
+  var nextLink = document.querySelector('a[href]');
+  // Find the footer "siguiente en la ruta" link by text.
+  var footerLinks = document.querySelectorAll('.note a');
+  for (var i = 0; i < footerLinks.length; i++) {
+    if (/siguiente en la ruta/i.test(footerLinks[i].textContent)) { nextLink = footerLinks[i]; break; }
+  }
+
+  if (eli5) {
+    steps.push({
+      target: eli5, position: 'bottom', onMissing: 'skip',
+      content: '<p><strong>Bienvenido.</strong> Cada parada de la ruta es una lección: mirá, tocá, y los números te cuentan qué pasó.</p>'
+    });
+  } else if (canvas) {
+    steps.push({ target: canvas, position: 'bottom', onMissing: 'skip',
+      content: '<p><strong>Esta parada</strong> es un laboratorio. Se anima solo — mirá lo que pasa.</p>' });
+  }
+
+  if (canvas) {
+    steps.push({ target: canvas, position: 'bottom', onMissing: 'skip',
+      content: '<p><strong>El tablero</strong> se mueve solo. Tocá cualquier punto para probar vos.</p>' });
+  }
+
+  if (run) {
+    steps.push({ target: run, position: 'bottom', onMissing: 'skip',
+      content: '<p>Este botón <strong>corre y pausa</strong> la simulación. Tocalo para jugar.</p>' });
+  }
+
+  if (readout) {
+    steps.push({ target: readout, position: 'top', onMissing: 'skip',
+      content: '<p><strong>Estos números</strong> cambian solos y te dicen qué pasó en la lección.</p>' });
+  }
+
+  if (nextLink) {
+    steps.push({ target: nextLink, position: 'top', onMissing: 'skip',
+      content: '<p>¿Listo? <strong>Seguí la ruta</strong> y andá a la próxima parada.</p>' });
+  }
+
+  return steps;
+};
+
+/** Primary run control ids in the order they appear across labs. */
+TourEngine._primaryRunIds = [
+  'run-btn', 'step-btn', 'ev-run', 'bl-run', 'ac1d-run', 'life-run',
+  'mini-run', 'sandbox-run', 'capacity-btn'
+];
+
+TourEngine._primaryRunId = function() {
+  for (var i = 0; i < TourEngine._primaryRunIds.length; i++) {
+    if (document.getElementById(TourEngine._primaryRunIds[i])) return TourEngine._primaryRunIds[i];
+  }
+  return null;
+};
+
+/** Legacy global first-visit tour (portada / paper). Kept for backward
+ *  compatibility; new pages should use maybeAutoStartForLab(). */
 TourEngine.maybeAutoStart = function(extraSteps) {
   try {
     var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
-    // NAV_JS_TAIL may have already marked the current page; ignore that one entry
     var currentSlug = document.body && document.body.dataset.navSlug;
     delete seen.portada;
     if (currentSlug) delete seen[currentSlug];

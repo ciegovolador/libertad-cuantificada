@@ -255,6 +255,7 @@ function drawHeatmap(canvasId, mat, labels = {x: [], y: []}) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   const rows = mat.length, cols = mat[0].length;
   const cellW = canvas.width / cols, cellH = canvas.height / rows;
   let min = Infinity, max = -Infinity;
@@ -510,7 +511,8 @@ def _render_page() -> str:
     """Render the full page using shared template."""
     return template_base.render_lab_page(
         title="Laboratorio de Shannon — capacidad de canal y entropía — libertad cuantificada",
-        body_html=BODY,
+
+        description="Laboratorio interactivo de Shannon: entropía, información mutua y capacidad de canal, con sliders y curvas en vivo.",        body_html=BODY,
         slug="shannon-lab",
         head_css=CSS,
         body_js=JS,

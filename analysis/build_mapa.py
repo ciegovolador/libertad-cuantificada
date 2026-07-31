@@ -23,7 +23,7 @@ import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "MAPA_CONCEPTUAL.md"
-OUT = ROOT / "artifacts" / "mapa-conceptual.html"
+OUT = ROOT / "artifacts" / "web" / "mapa-conceptual.html"
 
 # Cluster display name (as it appears in "### Name") -> short id used by the
 # graph's CLUSTERS array (see the <script> in mapa-conceptual.html).
@@ -250,6 +250,7 @@ def main() -> int:
     # Use template_base for the outer shell (theme, nav, fonts)
     html = template_base.render_reference_page(
         title="Mapa conceptual — la libertad como acoplamiento",
+        description="Mapa conceptual interactivo de libertad cuantificada: cómo se conectan los conceptos del paper.",
         body_html=body_content,
         slug="mapa-conceptual",
         head_css="""<style>

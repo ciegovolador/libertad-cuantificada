@@ -77,6 +77,7 @@ LAB_JS = r"""
     localStorage.setItem('libertad-theme', next);
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Tab switching
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
@@ -93,6 +94,7 @@ LAB_JS = r"""
   var e21 = document.getElementById('e21'), e22 = document.getElementById('e22');
   var runBtn = document.getElementById('ev-run'), resetBtn = document.getElementById('ev-reset');
   var canvas = document.getElementById('ev-canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
   var evPoints, running = false, timer = null, stepCount = 0;
   var eigenReadout = document.getElementById('ev-eigen'), regimeReadout = document.getElementById('ev-regime');
 
@@ -192,6 +194,7 @@ LAB_JS = r"""
   }
 
   runBtn.addEventListener('click', function () {
+    if (reducedMotion) { stepEv(); return; }
     running = !running; runBtn.textContent = running ? 'Pausar' : 'Correr';
     if (running) { lastFrame = 0; loopEv(); } else if (timer) { cancelAnimationFrame(timer); timer = null; }
   });
@@ -203,6 +206,7 @@ LAB_JS = r"""
   var v0 = document.getElementById('bl-v0'), u0 = document.getElementById('bl-u0');
   var runBtn2 = document.getElementById('bl-run'), resetBtn2 = document.getElementById('bl-reset');
   var canvas2 = document.getElementById('bl-canvas'), ctx2 = canvas2.getContext('2d');
+  if (!ctx2) return;
   var v, u, history, running2 = false, timer2 = null;
   var modReadout = document.getElementById('bl-mod'), regimeReadout2 = document.getElementById('bl-regime');
 
@@ -223,13 +227,13 @@ LAB_JS = r"""
   }
 
   function regimeFor(g) {
-    if (g < -1) return 'oscilación creciente (escapa)';
+    if (g < -1) return 'oscilación creciente: escape';
     if (g === -1) return 'rotación neutra (período 4)';
-    if (g < 0) return 'oscilación amortiguada';
+    if (g < 0) return 'oscilación amortiguada: contrae';
     if (g === 0) return 'contrae';
-    if (g < 1) return 'contrae monótona';
-    if (g === 1) return 'filo';
-    return 'escapa';
+    if (g < 1) return 'contrae, monótona en norma';
+    if (g === 1) return 'filo (sin punto fijo único)';
+    return 'expansión: escape';
   }
 
   function drawBl() {
@@ -269,6 +273,7 @@ LAB_JS = r"""
   }
 
   runBtn2.addEventListener('click', function (evt) {
+    if (reducedMotion) { stepBl(); return; }
     running2 = !running2; evt.target.textContent = running2 ? 'Pausar' : 'Correr';
     if (running2) { lastFrame = 0; loopBl(); } else if (timer2) { cancelAnimationFrame(timer2); timer2 = null; }
   });
@@ -345,13 +350,12 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
       <tr><th>γ range</th><th>Destino (Corolario 1)</th></tr>
     </thead>
     <tbody>
-      <tr data-lo="-2" data-hi="-1.01"><td>γ < −1</td><td>oscilación creciente (escapa)</td></tr>
+      <tr data-lo="-2" data-hi="-1.01"><td>γ < −1</td><td>oscilación creciente: escape</td></tr>
       <tr data-lo="-1" data-hi="-1"><td>γ = −1</td><td>rotación neutra (período 4)</td></tr>
-      <tr data-lo="-0.99" data-hi="-0.01"><td>−1 < γ < 0</td><td>oscilación amortiguada</td></tr>
-      <tr data-lo="0" data-hi="0"><td>γ = 0</td><td>contrae (converge en dos pasos)</td></tr>
-      <tr data-lo="0.01" data-hi="0.99"><td>0 < γ < 1</td><td>contrae monótona</td></tr>
+      <tr data-lo="-0.99" data-hi="-0.01"><td>−1 < γ < 0</td><td>oscilación amortiguada: contrae</td></tr>
+      <tr data-lo="0" data-hi="0.99"><td>0 ≤ γ < 1</td><td>contrae, monótona en norma (γ=0: converge en dos pasos)</td></tr>
       <tr data-lo="1" data-hi="1"><td>γ = 1</td><td>filo (sin punto fijo único)</td></tr>
-      <tr data-lo="1.01" data-hi="2"><td>γ > 1</td><td>expansión / escapa</td></tr>
+      <tr data-lo="1.01" data-hi="2"><td>γ > 1</td><td>expansión: escape</td></tr>
     </tbody>
   </table>
 </div>
@@ -366,7 +370,8 @@ def render() -> str:
     slug = "continuacion-lab"
     return template_base.render_lab_page(
         title="Laboratorio de continuación — |λ|, ρ(J) y el eje γ",
-        body_html=LAB_BODY,
+
+        description="Laboratorio de continuación: |λ|, ρ(J) y el eje γ para medir si seguís siendo vos.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

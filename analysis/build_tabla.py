@@ -25,7 +25,7 @@ import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "sources" / "tabla-periodica-extensiva.md"
-OUT = ROOT / "artifacts" / "tabla-periodica.html"
+OUT = ROOT / "artifacts" / "web" / "tabla-periodica.html"
 
 COLS = ["vacío", "atractor-fijo", "ciclo", "c-marginal", "caos-acotado", "escape"]
 MARK_CLASS = {"⊢": "proven", "~": "conj", "≈": "heur", "∅": "void", "—": "imp"}
@@ -210,6 +210,7 @@ def main() -> int:
 
     html = template_base.render_reference_page(
         title="Tabla periódica de sistemas acoplados por reglas",
+        description="Tabla periódica de sistemas dinámicos acoplados por reglas: atractores fijos, ciclos, caos acotado y escape.",
         body_html=body_html,
         slug="tabla-periodica",
         head_css=HEAD_CSS,

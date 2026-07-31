@@ -69,6 +69,7 @@ LAB_JS = r"""
     localStorage.setItem('libertad-theme', next);
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
   var tSlider = document.getElementById('t-slider'), tVal = document.getElementById('t-val');
@@ -76,6 +77,7 @@ LAB_JS = r"""
   var runBtn = document.getElementById('run-btn');
   var hardCanvas = document.getElementById('hard-canvas'), hctx = hardCanvas.getContext('2d');
   var softCanvas = document.getElementById('soft-canvas'), sctx = softCanvas.getContext('2d');
+  if (!hctx || !sctx) return;
 
   var W = 90, cellPx, rowsMax;
   var hardRow, softRow, y, running = false, timer = null;
@@ -170,6 +172,7 @@ LAB_JS = r"""
   function loop() { if (!running) return; step(); timer = setTimeout(loop, 45); }
 
   runBtn.addEventListener('click', function () {
+    if (reducedMotion) { step(); return; }
     running = !running; runBtn.textContent = running ? 'Pausar' : 'Correr';
     if (running) loop(); else clearTimeout(timer);
   });
@@ -253,7 +256,8 @@ def render() -> str:
     slug = "ac-blando-lab"
     return template_base.render_lab_page(
         title="Laboratorio del AC blando — el puente a temperatura T",
-        body_html=LAB_BODY,
+
+        description="Laboratorio del AC blando: el puente entre reglas discretas y temperatura.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

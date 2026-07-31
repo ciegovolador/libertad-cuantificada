@@ -59,7 +59,7 @@ LAB_CSS = r"""
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.05rem; }
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
-  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge); }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
   .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
   a { color: var(--accent); }
@@ -76,12 +76,14 @@ LAB_JS = r"""
     localStorage.setItem('libertad-theme', next);
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var a0Slider = document.getElementById('a0-slider'), a0Val = document.getElementById('a0-val');
   var c0Slider = document.getElementById('c0-slider'), c0Val = document.getElementById('c0-val');
   var runBtn = document.getElementById('run-btn');
   var phase = document.getElementById('phase'), pctx = phase.getContext('2d');
   var fastCanvas = document.getElementById('fast-canvas'), fctx = fastCanvas.getContext('2d');
+  if (!pctx || !fctx) return;
 
   var theta = [0.5, -0.3], thetaHist = [], running = false, timer = null;
   var lastFrame = 0;
@@ -198,6 +200,7 @@ LAB_JS = r"""
   }
 
   runBtn.addEventListener('click', function () {
+    if (reducedMotion) { step(); return; }
     running = !running;
     runBtn.textContent = running ? 'Pausar' : 'Correr';
     if (running) { lastFrame = 0; loop(); } else if (timer) { cancelAnimationFrame(timer); timer = null; }
@@ -315,7 +318,8 @@ def render() -> str:
     slug = "reglas-lab"
     return template_base.render_lab_page(
         title="Laboratorio del juego lento — Reina Roja de reglas",
-        body_html=LAB_BODY,
+
+        description="Laboratorio del juego lento: la Reina Roja de reglas que sostiene la libertad de continuación.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

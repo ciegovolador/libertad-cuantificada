@@ -1,9 +1,15 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#fbfaf7">
+ <meta name="description" content="Embeds: snippets iframe/web-component para incrustar los laboratorios de libertad cuantificada en otros sitios.">
+ <meta property="og:title" content="Libertad — Embeds">
+ <meta property="og:description" content="Embeds: snippets iframe/web-component para incrustar los laboratorios de libertad cuantificada en otros sitios.">
+ <meta property="og:type" content="website">
+ <meta property="og:locale" content="es_ES">
+ <script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
 <title>Libertad — Embeds</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +22,8 @@
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --ochre:#c9962e; --ochre-soft:#f7ecd4;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
-    --verdict-converge:#6ec66e; --verdict-converge-soft:#e8f5e8;
+    --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32;
+    --verdict-converge-soft:#e8f5e8;
     --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
     --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
     --font-display: 'Fraunces', Georgia, serif;
@@ -28,11 +35,16 @@
       --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
       --ochre:#e0bb6a; --ochre-soft:#3a3016;
       --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
-      --verdict-converge:#6ec66e; --verdict-converge-soft:#1a3a1a;
+      --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
+      --verdict-converge-soft:#1a3a1a;
       --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
       --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
     }
   }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--panel);
+    color: var(--ink); padding: .5em .9em; border-radius: 0 0 8px 0; text-decoration: none;
+    z-index: 100; }
+  .skip-link:focus { left: 0; }
   #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
     gap: .6rem; height: 48px; padding: 0 1rem; background: var(--panel);
     border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
@@ -60,6 +72,8 @@
   #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
   #site-nav #theme-toggle { border-radius: 8px; border: 1px solid var(--rule);
     background: var(--code-bg); color: var(--ink); cursor: pointer; padding: .35em .6em; }
+  #site-nav #theme-toggle, #site-nav .arrow { min-height: 44px; min-width: 44px;
+    display: inline-flex; align-items: center; justify-content: center; }
   @media (max-width: 600px) {
     #site-nav .dots a:not(.current) { display: none; }
     #site-nav .progress-bar { display: none; }
@@ -88,8 +102,9 @@ h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
 </style>
 </head>
 <body data-nav-slug="embed">
-<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">0/12</span><span class="dots"></span><span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
-<div class="wrap">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">0/12</span><span class="dots"></span><span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav>
+<div class="wrap" id="contenido" tabindex="-1">
 <h1>Incrusar los laboratorios</h1>
 <p class="sub">Copiá y pegá estos snippets en cualquier página HTML para incrustar los laboratorios interactivos de Libertad. Todos los embeds funcionan con iframe clásico y como Web Component con Shadow DOM.</p>
 <div class="card" data-slug="campo-lab">

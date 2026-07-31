@@ -63,6 +63,7 @@ LAB_JS = r"""
     localStorage.setItem('libertad-theme', next);
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Tab switching
   document.querySelectorAll('.tab-btn').forEach(function (btn) {
@@ -77,6 +78,7 @@ LAB_JS = r"""
   // ---------------- AC 1D ----------------
   (function () {
     var canvas = document.getElementById('ac1d-canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
     var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
     var widthInput = document.getElementById('ac1d-width');
     var randomBox = document.getElementById('ac1d-random');
@@ -171,6 +173,7 @@ LAB_JS = r"""
       rafId = requestAnimationFrame(loop1d);
     }
     runBtn.addEventListener('click', function () {
+      if (reducedMotion) { step(); return; }
       running = !running;
       runBtn.textContent = running ? 'Pausar' : 'Correr';
       if (running) { lastFrame1d = 0; loop1d(); }
@@ -203,6 +206,7 @@ LAB_JS = r"""
   (function () {
     var canvas = document.getElementById('life-canvas');
     var ctx = canvas.getContext('2d');
+    if (!ctx) return;
     var sizeInput = document.getElementById('life-size');
     var speedInput = document.getElementById('life-speed');
     var runBtn = document.getElementById('life-run');
@@ -303,6 +307,7 @@ LAB_JS = r"""
       rafId = requestAnimationFrame(loopLife);
     }
     runBtn.addEventListener('click', function () {
+      if (reducedMotion) { step(); return; }
       running = !running;
       runBtn.textContent = running ? 'Pausar' : 'Correr';
       if (running) { lastFrameLife = 0; loopLife(); }
@@ -419,7 +424,8 @@ def render() -> str:
     slug = "ac-lab"
     return template_base.render_lab_page(
         title="Laboratorio de AC — autómatas celulares elementales 1D y Juego de la Vida",
-        body_html=LAB_BODY,
+
+        description="Laboratorio de autómatas celulares: reglas elementales 1D y el Juego de la Vida.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

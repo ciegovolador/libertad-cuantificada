@@ -3,7 +3,7 @@
   --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
   --ochre:#c9962e; --ochre-soft:#f7ecd4;
   --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
-  --verdict-converge:#6ec66e; --verdict-converge-soft:#e8f5e8;
+  --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32; --verdict-converge-soft:#e8f5e8;
   --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
   --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
   --font-display: 'Fraunces', Georgia, serif;
@@ -14,7 +14,7 @@
   --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
   --ochre:#e0bb6a; --ochre-soft:#3a3016;
   --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
-  --verdict-converge:#6ec66e; --verdict-converge-soft:#1a3a1a;
+  --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e; --verdict-converge-soft:#1a3a1a;
   --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
   --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
 }
@@ -24,32 +24,75 @@
     --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
     --ochre:#e0bb6a; --ochre-soft:#3a3016;
     --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
-    --verdict-converge:#6ec66e; --verdict-converge-soft:#1a3a1a;
+    --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e; --verdict-converge-soft:#1a3a1a;
     --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
     --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
   }
 }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); line-height:1.5; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--panel);
+  color: var(--ink); padding: .5em .9em; border-radius: 0 0 8px 0; text-decoration: none;
+  z-index: 100; }
+.skip-link:focus { left: 0; }
 #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
   gap: .6rem; height: 48px; padding: 0 1rem; background: var(--panel);
   border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
 #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
   text-decoration: none; white-space: nowrap; }
-#site-nav .dots { display: flex; align-items: center; gap: .35em; flex: 1; justify-content: center; }
-#site-nav .dots a { width: 9px; height: 9px; border-radius: 999px; background: var(--rule);
-  display: inline-block; text-decoration: none; }
+#site-nav .nav-track { display: flex; flex: 1; justify-content: center; align-items: center;
+  position: relative; }
+#site-nav .dots { display: flex; align-items: center; gap: .25em; }
+#site-nav .dots a { width: 7px; height: 7px; border-radius: 999px; background: var(--rule);
+  display: inline-block; text-decoration: none; transition: transform .15s, background .15s; }
+#site-nav .dots a:hover { transform: scale(1.4); }
 #site-nav .dots a.visited { background: var(--ochre); }
-#site-nav .dots a.current { background: var(--accent); width: 12px; height: 12px; }
-#site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 6px; }
+#site-nav .dots a.current { background: var(--accent); width: 10px; height: 10px;
+  transform: scale(1.2); }
+#site-nav .progress-bar { position: absolute; bottom: -3px; left: 10%; right: 10%;
+  height: 2px; background: var(--rule); border-radius: 1px; overflow: hidden; }
+#site-nav .progress-bar .fill { height: 100%; background: var(--accent);
+  transition: width .3s ease; border-radius: 1px; }
+#site-nav .progress-text { display: none; }
+#site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 6px;
+  white-space: nowrap; }
 #site-nav .arrow:hover { background: var(--code-bg); }
 #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
 #site-nav #theme-toggle { border-radius: 8px; border: 1px solid var(--rule);
   background: var(--code-bg); color: var(--ink); cursor: pointer; padding: .35em .6em; }
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   #site-nav .dots a:not(.current) { display: none; }
-  #site-nav .dots::before { content: attr(data-progress); color: var(--muted); font-size: .8rem; }
+  #site-nav .progress-bar { display: none; }
+  #site-nav .progress-text { display: inline; color: var(--muted); font-size: .78rem;
+    white-space: nowrap; }
+}
+/* Coarse pointers (touch/tablet): toddler-safe rail and shared controls. */
+@media (pointer: coarse) {
+  #site-nav { height: 64px; gap: .4rem; }
+  #site-nav .arrow { min-width: 56px; min-height: 56px; }
+  #site-nav #theme-toggle { min-height: 56px; min-width: 56px; }
+  #site-nav .dots a { width: 12px; height: 12px; }
+  #site-nav .dots a.current { width: 16px; height: 16px; }
+  button.act, .preset, .seq-btn, .step-btn { min-height: 64px; font-size: 1.02rem; }
 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 canvas { touch-action: none; }
+
+/* Touch targets ≥ 44px (WCAG 2.5.8). Labs define padding on these classes but
+   not min-height, so these rules apply without clashing with the per-lab CSS. */
+button.act, .preset, .seq-btn, .step-btn { min-height: 44px; }
+#site-nav #theme-toggle, #site-nav .arrow {
+  min-height: 44px; min-width: 44px; display: inline-flex;
+  align-items: center; justify-content: center;
+}
+
+/* Icon + text on primary controls (toddler reads the shape, reader the word). */
+button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+  align-items: center; gap: .45em; justify-content: center; }
+.btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+.btn-ic + span { line-height: 1.2; }
+
+/* Canvas 2D unavailable — the lab's silent blank box becomes a visible message. */
+.canvas-fallback { border: 1px dashed var(--rule); border-radius: 6px; padding: 2rem 1rem;
+  text-align: center; color: var(--muted); font-family: var(--font-body); font-size: .9rem; }
