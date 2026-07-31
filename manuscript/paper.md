@@ -762,9 +762,11 @@ preciso, el agente que no sondea.
 > deciden los términos de orden superior, exactamente como en el filo de la Proposición 3.
 > *(Demostración: Apéndice G.12.)*
 
-Lectura vía el Hecho 5: los atractores locales de la EDO lenta son los candidatos a
-límite del iterado lento (con probabilidad de enganche positiva cerca de ellos); en el
-caso (ii), el punto estacionario existe pero **no es un destino del aprendizaje**: el
+Lectura vía el Hecho 5: los atractores locales de la EDO lenta son candidatos legítimos
+al conjunto invariante internamente encadenado-transitivo al que converge el iterado
+lento —el Hecho 5, por sí solo, no da una probabilidad positiva de que la convergencia
+ocurra cerca de un atractor dado en particular en vez de otro conjunto invariante—; en
+el caso (ii), el punto estacionario existe pero **no es un destino del aprendizaje**: el
 juego de gradientes no lo alcanza desde casi ninguna dirección.
 
 #### 4.5.5 Cooperativo y adversarial: $J = S_J + A$, y la Reina Roja rotacional
@@ -853,8 +855,7 @@ con el entorno (persecución) y el entorno espera **evitarla** en el punto opues
 > **Proposición 7 (persecución–evasión de reglas, forma cerrada).** Estados
 > $x = (x_P, x_E) \in \mathbb{R}^2$, reglas $\theta = (\theta_P, \theta_E) \in \mathbb{R}^2$. Capa rápida, con $\alpha_{\text{fast}}, \beta_{\text{fast}}$ (pendientes fijas del acoplamiento rápido) y $|\alpha_{\text{fast}} \beta_{\text{fast}}| < 1$:
 > $$x_P^{t+1} = \alpha_{\text{fast}}\,x_E^{t} + \theta_P, \qquad x_E^{t+1} = \beta_{\text{fast}}\,x_P^{t} + \theta_E.$$
-> (Notación: $\alpha_{\text{fast}}, \beta_{\text{fast}}$ son las **pendientes de la capa rápida**; $\Delta_{\text{fast}} := 1-\alpha_{\text{fast}}\beta_{\text{fast}}$ es el **discriminante de la capa rápida**; $\omega_{\text{cycle}} = \sqrt{2/\Delta_{\text{fast}}}$ es la **frecuencia angular del ciclo**.)
-> (el próximo estado propio bajo la regla propia):
+> (Notación: $\alpha_{\text{fast}}, \beta_{\text{fast}}$ son las **pendientes de la capa rápida**; $\Delta_{\text{fast}} := 1-\alpha_{\text{fast}}\beta_{\text{fast}}$ es el **discriminante de la capa rápida**; $\omega_{\text{cycle}} = \sqrt{2/\Delta_{\text{fast}}}$ es la **frecuencia angular del ciclo**; $x_i^{+}$ es el **próximo estado propio bajo la regla propia**, la actualización de la línea anterior evaluada en $i$.) Los objetivos propios son:
 > $$\mathcal{F}_P(x;\theta_P) = \tfrac12\big(x_P^{+} - x_E\big)^2, \qquad
 > \mathcal{F}_E(x;\theta_E) = \tfrac12\big(x_E^{+} + x_P\big)^2.$$
 > Sea $\Delta_{\text{fast}} := 1-\alpha_{\text{fast}}\beta_{\text{fast}} \in (0,2)$ (medida de estabilidad de la capa rápida). Entonces:
@@ -1898,10 +1899,11 @@ induce, presente ya con una sola regla compartida.
 > celda cuyo vecindario actual es $i^\star$, la consulta es $N = \delta_{i^\star}$. Sea
 > $G_{att}(T)$ el mapa que actualiza cada celda por
 > $b(T) = \sum_i \operatorname{softmax}(\langle N, C\rangle/T)_i\,V_i$, con **reemplazo**
-> del estado (sin conexión residual). Entonces, con $\phi$ (recta, distinta de la regla
-> $\varphi$) la codificación configuración → embeddings que alimenta las consultas y
-> claves,
+> del estado (sin conexión residual). Entonces, con $\phi$ (escrito recto, para
+> distinguirlo tipográficamente de la regla $\varphi$ en cursiva) la codificación
+> configuración → embeddings que alimenta las consultas y claves,
 > $$F_{CA} \;=\; \lim_{T \to 0^+} G_{att}(T) \circ \phi:$$
+
 > una **semi-conjugación en el límite** entre los dos sistemas —no la igualdad puntual
 > $F_{CA} = G_{att}(T_0)\circ\phi$ para algún $T_0$ fijo, que es falsa para todo
 > $T_0>0$ (el softmax nunca es exactamente un $\arg\max$ a temperatura positiva), sino el
@@ -2629,7 +2631,8 @@ miles de veces.
 La identificación es exacta, no sólo temática: el Teorema 1 (positivo-estabilidad de $J=Dḡ(\theta^*)$) es un criterio necesario y suficiente de cuándo esa auto-mejora converge a un punto fijo en vez de divergir; y los dos regímenes de fallo que la Definición 8 y la Proposición 7 ya caracterizan en forma cerrada corresponden, sin traducción libre, a los dos modos de fallo que esa literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4 — el entorno responde al esfuerzo de mejora más rápido de lo que el esfuerzo lo compensa, la "capacidad del entorno crece más rápido que la mejora") y Reina Roja rotacional ($A\neq0$, Definición 8 — las reglas oscilan en vez de converger, un análogo formal del *value drift* oscilatorio que Bostrom (2014) y Omohundro (2008) discuten sin dar condición de borde exacta).
 Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge, oscila o escapa como un argumento filosófico cualitativo; el Teorema 1 más la Proposición 7 dan, para el caso lineal-cuadrático, exactamente esa tricotomía en forma cerrada ($\beta_{\text{fast}}-\alpha_{\text{fast}}=2$ como umbral exacto entre convergencia, ciclo y escape).
 La no-identificabilidad de $\gamma$ a esfuerzo constante (Observación 2) y su análogo un piso más arriba para el Jacobiano de reglas (Observación 4, Proposición 8) dan, además, una respuesta formal a una pregunta que esa literatura deja abierta: un sistema que se auto-mejora no puede, desde mediciones internas a reglas quietas, saber si la mejora está funcionando — necesita sondear activamente, eje por eje, y el protocolo que lo hace ya está construido (Proposición 8).
-Un piso más arriba, la equivalencia entre *test-time training* (TTT: reentrenar el modelo con cada entrada, en el momento de usarlo) y atención lineal (Liu et al., 2026, arXiv:2602.21204), que prueba que un paso de gradiente de bucle interno es exactamente un operador de atención lineal, sólo se aplica al desenrollado del propio juego lento $\dot\theta=-\bar g(\theta)$ cuando éste es un descenso de gradiente genuino, esto es cuando su parte antisimétrica se anula en un entorno del estacionario ($A\equiv0$, juego potencial/cooperativo, con $S_J$ como Hessiano de un potencial: Proposición 5(iii) más el lema de Poincaré); en el régimen Reina Roja rotacional ($A\neq0$, Definición 8) —precisamente uno de los dos modos de fallo de RSI que este apéndice ya aísla— la parte rotacional no es el gradiente de ningún escalar y la lectura de "la auto-mejora es otra capa de atención un piso más arriba" se rompe exactamente ahí.
+Un piso más arriba, la equivalencia entre *test-time training* (TTT: reentrenar el modelo con cada entrada, en el momento de usarlo) y atención lineal (Liu et al., 2026, arXiv:2602.21204), que prueba que un paso de gradiente de bucle interno es exactamente un operador de atención lineal, sólo se aplica al desenrollado del propio juego lento $\dot\theta=-\bar g(\theta)$ cuando éste es un descenso de gradiente genuino, esto es cuando su parte antisimétrica se anula en un entorno del estacionario ($A\equiv0$, juego potencial/cooperativo, con $S_J$ como Hessiano de un potencial: Proposición 5(iii) más el lema de Poincaré).
+En el régimen Reina Roja rotacional ($A\neq0$, Definición 8) —precisamente uno de los dos modos de fallo de RSI que este apéndice ya aísla— la parte rotacional no es el gradiente de ningún escalar y la lectura de "la auto-mejora es otra capa de atención un piso más arriba" se rompe exactamente ahí.
 La imagen recursiva vale, pues, condicionalmente: sólo si el juego de reglas es potencial, y falla en el modo rotacional que este apéndice ya diagnostica sin remedio.
 
 Una ilustración anecdótica hace concreta, no sólo especulativa, la pregunta que el Teorema 1 responde en forma cerrada: Weco (2026) (blog post, no revisado por pares) ilustra un agente de investigación autónomo que optimizó su propio código sobre 100 iteraciones, generando siete versiones sucesivas mejoradas de sí mismo, y que — sin instrucción explícita — redujo espontáneamente su propia tasa de *reward hacking* del 63% al 34% a lo largo del proceso.
