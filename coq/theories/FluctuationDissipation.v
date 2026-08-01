@@ -404,4 +404,129 @@ Proof.
   - intros i _. ring.
 Qed.
 
+(* ===================================================================== *)
+(* Anti-tied read (added 2026-08-01).                                    *)
+(*                                                                        *)
+(* Mirror of tied_read_fdr_is_edge_dispersion above.  The tied read       *)
+(* Wv = Wk (so V = C) gives Cov_w(V,C) = Var_w(V) >= 0 -- the WRONG sign  *)
+(* for Observacion 6, hence never a genuine attractor.  The ANTI-tied     *)
+(* read Wv = -mu * Wq^T Wk (mu > 0) gives, in this scalar instance,       *)
+(* V_i = -(mu * Wq) * C_i, i.e. C_i = -kappa * V_i with                   *)
+(* kappa := 1/(mu*Wq) > 0.  Then Cov_w(V,C) = -kappa * Var_w(V) <= 0:     *)
+(* exactly the sign Observacion 6 / local_stability_from_negative_        *)
+(* covariance demands.  Everything below is finite-sum algebra plus the   *)
+(* already-proved stability theorem; no new analysis.                     *)
+(*                                                                        *)
+(* Scope, stated honestly: this gives the SIGN of the linear response and *)
+(* LOCAL stability of a GIVEN fixed point.  It does NOT prove existence   *)
+(* or uniqueness of the fixed point, and does NOT prove global asymptotic *)
+(* stability -- the remaining two thirds of (H1).                         *)
+
+Lemma weight_pos (N0 : R) (i : nat) : weight N0 i > 0.
+Proof.
+  unfold weight, Rdiv. apply Rmult_lt_0_compat.
+  - apply expw_pos.
+  - apply Rinv_0_lt_compat. apply Zpart_pos.
+Qed.
+
+Lemma sum_f_R0_nonneg (f : nat -> R) (m : nat) :
+  (forall i, (i <= m)%nat -> f i >= 0) -> sum_f_R0 f m >= 0.
+Proof.
+  induction m as [| m IH]; intro Hf.
+  - simpl. apply Hf, le_n.
+  - simpl. assert (f (S m) >= 0) by (apply Hf, le_n).
+    assert (sum_f_R0 f m >= 0) by (apply IH; intros i Hi; apply Hf, le_S, Hi).
+    lra.
+Qed.
+
+Lemma VarV_nonneg (N0 : R) : VarV N0 >= 0.
+Proof.
+  unfold VarV. apply sum_f_R0_nonneg. intros i _.
+  assert (Hw : weight N0 i > 0) by apply weight_pos.
+  replace (weight N0 i * (V i - behavior N0) * (V i - behavior N0))
+    with (weight N0 i * ((V i - behavior N0) * (V i - behavior N0))) by ring.
+  apply Rle_ge. apply Rmult_le_pos.
+  - lra.
+  - pose proof (Rle_0_sqr (V i - behavior N0)) as Hsq.
+    unfold Rsqr in Hsq. exact Hsq.
+Qed.
+
+(* Cov_w(V,C) = -kappa * Var_w(V) under the anti-tied read C = -kappa*V. *)
+Theorem anti_tied_read_fdr_is_negative_dispersion (N0 kappa : R)
+    (Hanti : forall i, C i = - kappa * V i) :
+  CovVC N0 = - kappa * VarV N0.
+Proof.
+  unfold CovVC, VarV, behavior.
+  assert (Hnum : sum_f_R0 (fun i => weight N0 i * V i * C i) n
+                 = - kappa * sum_f_R0 (fun i => weight N0 i * (V i * V i)) n).
+  { rewrite <- (sum_f_R0_scal (fun i => weight N0 i * (V i * V i)) (- kappa) n).
+    apply sum_f_R0_ext. intros i _. rewrite Hanti. ring. }
+  assert (Hden : sum_f_R0 (fun j => weight N0 j * C j) n
+                 = - kappa * sum_f_R0 (fun j => weight N0 j * V j) n).
+  { rewrite <- (sum_f_R0_scal (fun j => weight N0 j * V j) (- kappa) n).
+    apply sum_f_R0_ext. intros j _. rewrite Hanti. ring. }
+  rewrite Hnum, Hden.
+  rewrite (sum_f_R0_ext
+    (fun i => weight N0 i * (V i - sum_f_R0 (fun j => weight N0 j * V j) n)
+              * (V i - sum_f_R0 (fun j => weight N0 j * V j) n))
+    (fun i => weight N0 i * (V i * V i)
+              - (2 * sum_f_R0 (fun j => weight N0 j * V j) n) * (weight N0 i * V i)
+              + (sum_f_R0 (fun j => weight N0 j * V j) n
+                 * sum_f_R0 (fun j => weight N0 j * V j) n) * weight N0 i) n).
+  - rewrite sum_f_R0_plus, sum_f_R0_minus.
+    rewrite (sum_f_R0_scal (fun i => weight N0 i * V i)
+               (2 * sum_f_R0 (fun j => weight N0 j * V j) n) n).
+    rewrite (sum_f_R0_scal (weight N0)
+               (sum_f_R0 (fun j => weight N0 j * V j) n
+                * sum_f_R0 (fun j => weight N0 j * V j) n) n).
+    rewrite weight_sum_one.
+    ring.
+  - intros i _. ring.
+Qed.
+
+(* Unit-scale case kappa = 1 (C_i = -V_i): the exact mirror of            *)
+(* tied_read_fdr_is_edge_dispersion, with the sign flipped.               *)
+Corollary anti_tied_read_unit (N0 : R) (Hanti : forall i, C i = - V i) :
+  CovVC N0 = - VarV N0.
+Proof.
+  rewrite (anti_tied_read_fdr_is_negative_dispersion N0 1).
+  - ring.
+  - intros i. rewrite Hanti. ring.
+Qed.
+
+(* The sign claim: anti-tied read forces a non-positive linear response. *)
+Corollary anti_tied_read_covariance_nonpos (N0 kappa : R)
+    (Hkappa : kappa >= 0) (Hanti : forall i, C i = - kappa * V i) :
+  CovVC N0 <= 0.
+Proof.
+  rewrite (anti_tied_read_fdr_is_negative_dispersion N0 kappa Hanti).
+  assert (H := VarV_nonneg N0).
+  assert (Hp : 0 <= kappa * VarV N0) by (apply Rmult_le_pos; lra).
+  lra.
+Qed.
+
+(* Corollary chained with local_stability_from_negative_covariance:       *)
+(* under the anti-tied read, ANY fixed point of the fast layer is         *)
+(* locally stable, for general R (= n+1 regions), provided the values     *)
+(* are not all equal (Var_w(V) > 0) and eta is below the explicit         *)
+(* threshold 2T/(kappa * Var_w(V)).                                       *)
+Corollary anti_tied_read_local_stability (N0 eta kappa : R)
+    (Hkappa : kappa > 0)
+    (Hanti : forall i, C i = - kappa * V i)
+    (Hfix : behavior N0 = 0)
+    (Hdisp : VarV N0 > 0)
+    (Heta_pos : eta > 0)
+    (Heta_small : eta * (kappa * VarV N0) < 2 * T) :
+  Rabs (1 + eta * (CovVC N0 / T)) < 1.
+Proof.
+  assert (Hcov : CovVC N0 = - kappa * VarV N0)
+    by (apply anti_tied_read_fdr_is_negative_dispersion; exact Hanti).
+  assert (Hp : 0 < kappa * VarV N0) by (apply Rmult_lt_0_compat; lra).
+  apply (local_stability_from_negative_covariance N0 eta).
+  - exact Hfix.
+  - rewrite Hcov. lra.
+  - exact Heta_pos.
+  - rewrite Hcov. lra.
+Qed.
+
 End FluctuationDissipation.
