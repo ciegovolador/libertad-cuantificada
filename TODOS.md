@@ -1,5 +1,17 @@
 # TODOs
 
+## 2026-07-31: linear-reading restructure of manuscript/paper.md — DONE, not committed
+
+**Full account: `reviews/linear-reading-restructure-2026-07-31.md`.** All 13 items from
+the Opus structural audit are complete: prose trims, relocations to `sources/` (with a
+STYLE_GUIDE §VIII violation found and fixed along the way — don't cite `sources/*.md`
+paths in the body), and the big one — folding §4.5.7/§4.5.7bis into Apéndice K.2/K.3 as a
+merge (not a renumber), retiring the last `bis` suffix with zero cascading renumbering.
+**Not committed yet** — sits in the working tree on top of the three earlier commits
+(`d32c870`, `10a3d35`, `0515e5e`). Next step is a `git add`/commit decision, not more
+editing, unless a fresh read finds something new (STYLE_GUIDE §XIV: a just-finished pass
+is not proof the document is clean).
+
 ## 2026-07-14: project-wide cleanup (ghost dir, unused imports, CI, NUCLEO, Coq register)
 
 - **Ghost directory `coq/tests/`** — removed malformed tree entry `ThreeReadingTests.v\n<parameter`,
