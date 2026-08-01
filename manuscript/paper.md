@@ -1064,6 +1064,18 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > regiones —sin resolver existencia ni estabilidad global, las dos piezas de (H1) que
 > siguen abiertas para $R$ general—. *(Demostración: Apéndice G.22.)*
 
+> **Observación 6bis (unicidad de la lectura "$V_i$ es $C_i$ transportada").** Sea
+> $A\in\mathbb{R}^{d\times d}$ y $V_i:=AC_i$ para todo $i$ —en vez de $V_i$ libre—, con
+> $\mathrm{rank}(W_q)=\mathrm{rank}(W_k)=d$. Para todo campo con esos $W_q,W_k$ dados
+> —variando el conjunto de regiones $\{e_i\}$ y su número $R$—, la capa rápida $b$ es un
+> campo gradiente en $p$ (existe $\Psi$ con $b=\nabla_p\Psi$) si y sólo si $A=cW_q^\top$
+> para un único escalar $c$; en ese caso $\Psi=cT\ln Z$. La lectura $V_i=C_i$ de §4.5.10
+> es el caso particular $c>0$ con $W_q$ conforme a la identidad; la lectura opuesta,
+> $c<0$, hace de $b$ un descenso de gradiente sobre $\Psi$ y sacia la valencia atendida
+> en vez de reforzarla. *(Cálculo directo —simetría de
+> $D_pb=\tfrac1TA\,\mathrm{Cov}_w(C,C)\,W_q$ sobre covarianzas realizables de rango 1—,
+> no verificado mecánicamente.)*
+
 **Multiplicidad a $R\ge3$: el mismo umbral de dimensión que en la dinámica lenta de
 reglas (§4.5.9).** Con $R\ge3$, $b(p)$ puede tener varios ceros simples que **alternan**
 estabilidad (hecho elemental de continuidad, no una hipótesis nueva), y una instancia

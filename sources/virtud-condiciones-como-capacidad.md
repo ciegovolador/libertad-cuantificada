@@ -488,6 +488,75 @@ de arriba), y el caso $T\to0$ como llamada literal (Apéndice F.1).
 **Verificado tras aplicar:** megaparágrafos (vacío), balance de paréntesis (línea base
 +1 sin cambio), detector de STYLE_GUIDE §VIII (vacío).
 
-**Etapa 1 (lema de unicidad como Observación): pendiente de la verificación adversarial
-que este mismo archivo pide en "Antes de escribir nada" — despachada, no incorporada
-todavía.** Se documentará en una entrada separada de esta sección cuando vuelva.
+**Etapa 1 — verificación adversarial del Lema §1.3: NECESITA CALIFICACIÓN, no rechazo.**
+Cada paso algebraico se re-derivó de forma independiente y se confirmó numéricamente
+(~$10^{-15}$); el paso que más se sospechaba (la jugada "para todo $\Sigma_C=uu^\top$" en
+§1.3 pasos 3–4) resultó **sólido y más fuerte de lo afirmado** —a $R=2$, $\Sigma_C$ es
+*exactamente* rango 1 (no un límite degenerado), y el argumento correcto ni siquiera
+necesita realizabilidad puntual: basta que los $\Sigma_C$ realizables **generen**
+$\mathrm{Sym}(d)$, cosa que $R=2$ más $W_k$ sobreyectiva ya da—. Pero el enunciado tal
+como está en §1.3 es **falso sin dos hipótesis que faltan**, una de ellas genuinamente
+necesaria y ausente:
+
+1. **Falta $\mathrm{rank}(W_k)=d$.** Si $W_k$ tiene rango $r<d$, todos los $C_j$ (y por
+   tanto $\Sigma_C$) viven en un subespacio de dimensión $r$; $A$ sólo queda fijado ahí,
+   y queda **libre** en el complemento ortogonal. Dimensión de la solución para $A$:
+   $1+d(d-r)$, confirmado numéricamente en $d=4$ para $r=1,2,3,4$: 13, 9, 5, 1 — sólo
+   $r=d$ da la unicidad reclamada. Sin esta hipótesis §1.3 no puede escribirse tal cual.
+2. **El cuantificador correcto es sobre entornos, no sobre $p$ dentro de un campo fijo.**
+   "$D_pb$ simétrica para toda configuración realizable" tiene que recorrer $(W_k,
+   \{e_i\}, R)$, no sólo $p$. A **campo fijo**, el lema colapsa: a $d=3$, $R=2$, el
+   espacio de soluciones para $A$ es **de dimensión 7**, no 1 — contraejemplo explícito
+   construido con $\|A-cW_q^\top\|/\|A\|=0.90$ y $D_pb$ simétrica en 2000 puntos $p$
+   aleatorios (asimetría relativa máxima $5.1\times10^{-15}$). Un lector que aplicara el
+   lema a **un** agente en **un** entorno sacaría una conclusión falsa.
+3. **$\mathrm{rank}(W_q)=d$ sí es necesaria** (confirmado, no relleno cauteloso):
+   contraejemplo con $W_q=\mathrm{diag}(1,0)$, $d=2$, da un espacio de soluciones de
+   dimensión 2.
+4. **$d\ge2$ es relleno, no hipótesis real.** A $d=1$ la conclusión es trivialmente
+   cierta ($A$ y $W_q$ son escalares).
+5. **Consecuencia 2 de §1.3 necesita ajuste.** "$c>0$ con $cW_q^\top=I$ es exactamente
+   §4.5.10" exige $W_q^\top=c^{-1}I$ —$W_q$ múltiplo escalar de la identidad—, condición
+   mucho más fuerte que $\mathrm{rank}(W_q)=d$. (R1) es el miembro $c>0$ de la familia
+   **sólo** cuando $W_q$ es conforme, no en general.
+
+**Enunciado corregido** (el contenido matemático, una vez con las hipótesis correctas y
+el cuantificador explícito, es correcto y mecánicamente verificable — no es una
+retractación, es un ajuste chico al enunciado):
+
+> Sea $A\in\mathbb R^{d\times d}$, $V_i:=AC_i$, y supóngase $\mathrm{rank}(W_q)=d$ y
+> $\mathrm{rank}(W_k)=d$. Son equivalentes: (i) para **todo** campo
+> $(p,\{e_i\}_{i=1}^R,W_q,W_k,W_v{=}AW_k,T)$ con los mismos $W_q,W_k$ dados —cuantificando
+> sobre el conjunto de regiones y sobre $R$—, la capa rápida $b$ es un campo gradiente en
+> $\mathbb R^{d_p}$; (ii) $A=cW_q^\top$ para un único escalar $c$, en cuyo caso
+> $b=\nabla_p(cT\ln Z)$.
+>
+> La implicación (i)⇒(ii) falla a campo fijo: ahí la simetría sólo restringe $A$ sobre el
+> generado de las diferencias $\{C_j-C_k\}$.
+
+**Decisión de etiquetado, siguiendo el proceso de este proyecto:** no se escribe como
+Observación con pointer de verificación mecánica —este proyecto no tiene librería de
+rango/SVD (confirmado en varias notas de `sources/`), así que mecanizar esto en Coq no es
+rápido—. Se incorpora igual, marcado explícitamente como **derivado en esta sesión, no
+verificado mecánicamente** (mismo estatus que otros resultados de Apéndice L/M), no como
+un enunciado con `*(Verificación mecánica: §6.4.)*`.
+
+**Aplicado a `manuscript/paper.md`: Observación 6bis**, inmediatamente después de la
+Observación 6 en §4.5.10 (mismo lugar que recomendaba la Etapa 1 de §5). Numeración: se
+usó el sufijo `bis` aislado en vez de renumerar las Observaciones 7–12 —una sola
+inserción, sin dependencia hacia adelante (nada la cita todavía), exactamente el caso que
+STYLE_GUIDE §XIII permite—. El enunciado en el paper usa las hipótesis corregidas
+($\mathrm{rank}(W_q)=\mathrm{rank}(W_k)=d$, cuantificación sobre entornos) y la
+consecuencia 2 ajustada ($V=C$ de §4.5.10 es el caso $c>0$ **con $W_q$ conforme**, no en
+general). No se cita ningún archivo de `sources/` desde el cuerpo (STYLE_GUIDE §VIII); el
+estatus "cálculo directo, no verificado mecánicamente" queda dicho en la propia oración,
+sin apuntar a este archivo. §6.4 (cobertura Coq) no la lista, correctamente.
+
+**Verificado tras aplicar:** megaparágrafos (vacío), balance de paréntesis (línea base +1
+sin cambio), detector de STYLE_GUIDE §VIII (vacío), "6bis" no aparece en la lista de
+cobertura de §6.4.
+
+**Etapas 0, 0.5 y 1 completas en esta rama.** La Etapa 2 (atar $W_v$ en la Definición 1
+misma) sigue **[ABIERTO]**, sin decidir — depende de resolver primero el pseudo-gradiente
+del juego a dos agentes y de aceptar los costos de §3.3 (repertorio deja de ser fijo,
+partición $S/C$ dejaría de ser entre objetos independientes).
