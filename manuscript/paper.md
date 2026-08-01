@@ -129,7 +129,7 @@ escalera de memoria del Apéndice F.
 > $(p, \{e_i\}_{i=1}^{R}, W_q, W_k, W_v, T)$, donde $p \in \mathbb{R}^{d_p}$ es el estado de
 > la persona, $e_1,\dots,e_R \in \mathbb{R}^{d_e}$ son las regiones del entorno ($R$ regiones en total),
 > $W_q$ (qué busca la persona), $W_k$ (claves del entorno), $W_v$ (virtudes del entorno) son matrices
-> de lectura ($W_q \in \mathbb{R}^{d\times d_p}$ y $W_k, W_v \in \mathbb{R}^{d\times d_e}$), y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; los **virtudes**
+> de lectura ($W_q \in \mathbb{R}^{d\times d_p}$ y $W_k, W_v \in \mathbb{R}^{d\times d_e}$), y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; las **virtudes**
 > son $V_i := W_v\,e_i \in \mathbb{R}^d$. La **valencia** de la región $i$ es
 > $$\alpha_i := \langle N, C_i\rangle = (W_q\,p)^{\top}(W_k\,e_i);$$
 > los **pesos** son $w_i := \exp(\alpha_i/T)/Z$ con $Z := \sum_{j=1}^{R} \exp(\alpha_j/T)$
@@ -559,10 +559,12 @@ comportamiento repetido reescribiendo la regla es, literalmente, el juego lento 
 sección, y esa reescritura sostenida es el hábito; el hábito asentado en $\theta^*$, con
 su tipo de estabilidad $(S_J,A)$, es el carácter; y el carácter cae en uno de los seis
 destinos de la Definición 9 —de ahí el nombre de esa noción en este paper—. El último
-eslabón, sin embargo, es falso acá, y demostrado: la Proposición 7 exhibe dos jugadores
-con carácter impecable —objetivo estrictamente convexo, Nash miope único, sorpresa
-nula— cuyo juego acoplado igual escapa; el destino lo decide el acoplamiento,
-$\beta_{\text{fast}}-\alpha_{\text{fast}}$, no el carácter de ninguno de los dos.
+eslabón, sin embargo, no se hereda del carácter **individual**, y eso está demostrado: la
+Proposición 7 exhibe dos jugadores impecables por separado —objetivo estrictamente
+convexo, Nash miope único, sorpresa nula— cuyo juego acoplado igual escapa; lo que decide
+el destino es el acoplamiento, $\beta_{\text{fast}}-\alpha_{\text{fast}}$, que sólo
+aparece en el carácter **conjunto** $(S_J,A)$, no en el de ninguno de los dos por
+separado.
 
 Esta sección prueba lo que hoy es demostrable, y sólo eso: la reducción del sistema de dos
 escalas a una EDO lenta (importada: Hecho 5), el criterio exacto de estabilidad local de
@@ -1069,10 +1071,12 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > $\mathrm{rank}(W_q)=\mathrm{rank}(W_k)=d$. Para todo campo con esos $W_q,W_k$ dados
 > —variando el conjunto de regiones $\{e_i\}$ y su número $R$—, la capa rápida $b$ es un
 > campo gradiente en $p$ (existe $\Psi$ con $b=\nabla_p\Psi$) si y sólo si $A=cW_q^\top$
-> para un único escalar $c$; en ese caso $\Psi=cT\ln Z$. La lectura $V_i=C_i$ de §4.5.10
-> es el caso particular $c>0$ con $W_q$ conforme a la identidad; la lectura opuesta,
-> $c<0$, hace de $b$ un descenso de gradiente sobre $\Psi$ y sacia la valencia atendida
-> en vez de reforzarla. *(Cálculo directo —simetría de
+> para un único escalar $c$; en ese caso $\Psi=cT\ln Z$ —a campo fijo la simetría sólo
+> restringe $A$ sobre el generado de $\{C_j-C_k\}$, y la unicidad se pierde—. La lectura
+> $V_i=C_i$ de §4.5.10 es el caso particular $c>0$ con $W_q$ conforme a la identidad; la
+> lectura opuesta, $c<0$, hace de la recursión un descenso de gradiente sobre $T\ln Z$
+> —el soft-máximo de las valencias— y sacia la valencia atendida en vez de reforzarla.
+> *(Cálculo directo —simetría de
 > $D_pb=\tfrac1TA\,\mathrm{Cov}_w(C,C)\,W_q$ sobre covarianzas realizables de rango 1—,
 > no verificado mecánicamente.)*
 
@@ -1336,7 +1340,7 @@ El marco toma piezas con nombre y dueño:
     negativa/positiva en Berlin (1958/2002); Pattanaik y Xu (1990); Carter (1999); Sen
     (1985, 1992); Sugden (1993, reseña crítica de Sen; 1998, sobre diversidad de
     opciones); van Hees (1998, sobre libertad negativa; 2004, sobre diversidad). Esa
-    literatura rankea o mide conjuntos de oportunidad, capacidades, o pares $(F,X)$ de
+    literatura rankea o mide conjuntos de oportunidad, capacidades o pares $(F,X)$ de
     conjunto factible/conjunto de oportunidad (van Hees, 1998) en un instante;
     $\mathcal{L}(v)=1-\gamma(v)$ (Definición 4) es la derivada local de una curva de
     reacción en un punto de operación de un sistema dinámico acoplado — género distinto,
@@ -1577,7 +1581,7 @@ de respuesta, no la escala— y queda fuera de esta identificación. Verificado 
 re-probado aquí, como el resto de las lecturas de esta tabla.
 
 > **Observación 7 (la conducta es el término de selección de Price).** En un
-> instante fijo, con $\bar V := \frac1R\sum_i V_i$ la media no ponderada de los
+> instante fijo, con $\bar V := \frac1R\sum_i V_i$ la media no ponderada de las
 > virtudes y $\mathrm{Cov}(w,V):=\frac1R\sum_i w_iV_i-\bar w\bar V$ ($\bar w=1/R$), la
 > conducta $b=\sum_iw_iV_i$ de la Definición 1 satisface
 > $$b = \bar V + R\cdot\mathrm{Cov}(w,V),$$
@@ -1631,7 +1635,7 @@ libertad-de-continuación está en el filo, no en el caos.
 **El límite opuesto recupera cardinalidad.** Cuando $T\to\infty$, $\alpha_i/T\to0$,
 $w_i\to1/R$, y $H(w)\to\ln R$: la regla de cardinalidad de Pattanaik y Xu (1990) —contar
 opciones— es exactamente el límite de temperatura infinita del conteo efectivo
-$e^{H(w)}$ de este campo; a $T$ finita, $e^{H(w)}<R$, y contar opciones sobreestima la
+$e^{H(w)}$ de este campo; a $T$ finita, $e^{H(w)}\le R$, y contar opciones sobreestima la
 libertad en la medida exacta en que la atención está concentrada — la misma simetría que
 la Proposición 9 en el otro extremo del eje ($T\to0$ da el autómata celular clásico). Y
 una opción añadida $e_{R+1}$ no vale $+1$ sino $\varepsilon\|V_{R+1}-b\|$ —su propio peso
@@ -3156,7 +3160,7 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > (no necesariamente ortonormales). Sea la brecha de autodominancia de Gram
 > $g:=\min_i\big(\langle C_i,C_i\rangle-\max_{j\neq i}\langle C_i,C_j\rangle\big)$.
 > **(i)** $F_{CA}=\lim_{T\to0^+}G_{att}(T)\circ\phi$ vale, para toda regla $\varphi$ con
-> virtudes $V_i$ distintos, **si y sólo si** $g>0$; en particular **cualquier familia de
+> virtudes $V_i$ distintas, **si y sólo si** $g>0$; en particular **cualquier familia de
 > vectores unitarios distintos** cumple $g>0$, sin necesidad de ortogonalidad, mientras que
 > familias linealmente independientes pero **no unitarias** pueden tener $g\le0$ y romper el
 > puente (contraejemplo en la demostración). Con virtudes repetidas ($V_i=V_j$ para
@@ -3234,7 +3238,7 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > *(Demostración: canal determinista $\text{acción}\to V_{\text{acción}}$ con $V_i$
 > distintos ⇒ la acción se recupera exactamente del resultado ⇒ $I(\text{acción}; p_{t+1})=H(\text{acción})=H(w)$; en general $I\le H(w)$ por la desigualdad de
 > procesamiento de datos. El techo de un canal determinista es el logaritmo del tamaño de
-> su imagen, $\ln\#\{V_i\text{ distintos}\}$, alcanzado por la política uniforme sobre esos
+> su imagen, $\ln\#\{V_i\text{ distintos}\}$, alcanzado por la política uniforme sobre esas
 > virtudes. La distinción $H(w)\to0$ vs. techo nulo es lectura directa de la Definición 9:
 > en un estado absorbente $\#\{V_i\text{ distintos}\}=1$ por definición.)*
 
@@ -3441,6 +3445,7 @@ esta lectura en una dinámica —un flujo que use $\kappa$ para actualizar $p$ o
 prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es trabajo futuro.
 
 ## Referencias
+
 1. Achlioptas, D., D'Souza, R. M. y Spencer, J. (2009). Explosive percolation in random networks. *Science*, 323(5920), 1453–1455. doi:10.1126/science.1167782
 2. Amari, S. (2016). *Information Geometry and Its Applications*. Applied Mathematical Sciences 194. Tokio: Springer. doi:10.1007/978-4-431-55978-8
 3. Balduzzi, D., Racanière, S., Martens, J., Foerster, J., Tuyls, K. y Graepel, T. (2018). The mechanics of n-player differentiable games. *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 354–363.
