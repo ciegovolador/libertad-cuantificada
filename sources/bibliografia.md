@@ -676,12 +676,12 @@ orden de bibliografía al final — ver TODOS.md.
 
 ### `[bg]` Carter 1999 — A Measure of Freedom
 - Carter, I. (1999). *A Measure of Freedom*. Oxford: Oxford University Press.
-- id: ISBN 0-19-829453-0
+- id: ISBN 0-19-829453-0 · doi:10.1093/0198294530.001.0001
 - aporta: primer tratamiento sistemático filosófico de juicios de **grado** de libertad ("no-específica" vs. "específica"); el paper del proyecto no se posiciona todavía contra esta literatura pese a reclamar "definir/formalizar/cuantificar" la libertad — gap señalado por revisor externo, 2026-07-13.
 
 ### `[bg]` Pattanaik & Xu 1990 — Ranking de conjuntos de oportunidad
-- Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3), 383–390.
-- id: (sin DOI confirmado; ver EconPapers/IDEAS RePEc ctl:louvre:1990036)
+- Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3-4), 383–390.
+- id: doi:10.1017/S0770451800043955
 - aporta: axiomatización seminal de la regla de cardinalidad (más alternativas = más libertad) para *ranking* de conjuntos de oportunidad — la contraparte **estática** de axiomas a la que la libertad-de-meta dinámica ($\mathcal{L}=1-\gamma(v)$, Definición 4) tendría que compararse explícitamente.
 
 ### `[bg]` Sen 1985 — Commodities and Capabilities
@@ -702,16 +702,31 @@ orden de bibliografía al final — ver TODOS.md.
 ### `[bg]` Van Hees 1998 — Análisis de la libertad negativa
 - Van Hees, M. (1998). On the analysis of negative freedom. *Theory and Decision*, 45(2), 175–197.
 - id: doi:10.1023/A:1004938512267
-- aporta: formalización de la libertad negativa (ausencia de restricciones) en términos de teoría de la elección social — tercera esquina de la literatura (junto a Pattanaik–Xu y Carter) contra la que el revisor pide posicionar Definición 4/Proposición 4.
+- aporta: formalización de la libertad negativa (ausencia de restricciones) en términos de teoría de la elección social — tercera esquina de la literatura (junto a Pattanaik–Xu y Carter) contra la que el revisor pide posicionar Definición 4/Proposición 4. No rankea conjuntos de oportunidad sino **situaciones** $(F,X)$ ($F$ factible, $X\subseteq F$ oportunidad) — el intento más cercano de esta literatura a incorporar dinámica.
 
-**Estado: diez candidatas verificadas (id real confirmado), ninguna incorporada al
-paper. Falta**: (i) decidir home real en `manuscript/paper.md` — §6.2 "Trabajo
-relacionado" (línea ~1077) es el candidato natural, ya identificado por lectura
-completa de esa sección; (ii) escribir el párrafo de distinción real (libertad-de-meta
-dinámica/local vs. *ranking* estático de conjuntos de oportunidad) — no es solo pegar
-citas, es un argumento nuevo que hay que redactar con cuidado; (iii) suavizar el
-título/abstract ("define, formaliza y cuantifica") para no sonar como si el campo
-estuviera vacío.
+### `[bg]` Sugden 1998 — The Metric of Opportunity
+- Sugden, R. (1998). The metric of opportunity. *Economics and Philosophy*, 14(2), 307–337.
+- id: doi:10.1017/S0266267100003874
+- ⚠ nota de metadatos: Crossref registra el apellido como "Sudgen" (errata del editor); el autor real es Robert Sugden. No propagar la errata.
+- aporta: el trabajo de Sugden sobre diversidad/valor de las opciones contra la mera regla de cardinalidad — distinto de Sugden 1993 arriba, que es una reseña de Sen, no una crítica de cardinalidad.
+
+### `[bg]` Van Hees 2004 — Freedom of choice and diversity of options
+- Van Hees, M. (2004). Freedom of choice and diversity of options: some difficulties. *Social Choice and Welfare*, 22(1), 253–266.
+- id: doi:10.1007/s00355-003-0285-z
+- aporta: el trabajo de van Hees sobre diversidad de opciones — nota el subtítulo: argumenta *dificultades* contra la facilidad de medidas sensibles a diversidad, no a favor de ellas.
+
+### `[bg]` Berlin 1958/2002 — Two Concepts of Liberty
+- Berlin, I. (1958). *Two Concepts of Liberty: An Inaugural Lecture delivered before the University of Oxford on 31 October 1958*. Oxford: Clarendon Press. (Folleto, 57 pp.; OCLC 977132.)
+- Reimpresión canónica citable: Berlin, I. (2002). *Liberty*, ed. H. Hardy. Oxford: Oxford University Press, pp. 166–217.
+- id: ISBN 9780199249893 · doi:10.1093/019924989X.001.0001
+- aporta: origen de la distinción **libertad negativa** (ausencia de interferencia ajena) vs. **positiva** (autodominio) dentro de la cual trabajan Carter y van Hees. Citar el folleto de 1958 por la fecha, la reimpresión de 2002 por la paginación.
+
+**Estado (actualizado 2026-08-01): trece candidatas verificadas (id real confirmado)** —
+las diez originales más Berlin 1958/2002, Sugden 1998 y van Hees 2004, añadidas al
+investigar la conexión con libertad negativa (`sources/negative-freedom-choice-literature.md`).
+Las diez originales ya están citadas en `manuscript/paper.md` §6.2 (línea ~1301) y en la
+lista de Referencias; los tres nuevos ids todavía no. Integración de las cuatro
+inserciones concretas (§3.2, §6.2, Apéndice C, Apéndice D) vía el mismo archivo.
 
 ---
 
