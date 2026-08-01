@@ -550,6 +550,20 @@ valen también para $\theta_t$, pero que este recorrido de reglas caiga en tal o
 destino no es algo que este paper pruebe en general; sólo el caso lineal-cuadrático de la
 Proposición 7 se resuelve por completo.
 
+Hay una cadena proverbial —de circulación popular, atribuida sin fundamento a
+Aristóteles— que ordena pensamiento → acción → comportamiento → hábito → carácter →
+destino. Vale como andamio, no como cita: el pensamiento es la valencia $\alpha_i$, que
+condiciona la acción $b$ a $T>0$ y la determina a $T\to0$ (Proposición 9); la acción
+repetida sin cambiar la regla es el comportamiento, la órbita de la capa rápida; el
+comportamiento repetido reescribiendo la regla es, literalmente, el juego lento de esta
+sección, y esa reescritura sostenida es el hábito; el hábito asentado en $\theta^*$, con
+su tipo de estabilidad $(S_J,A)$, es el carácter; y el carácter cae en uno de los seis
+destinos de la Definición 9 —de ahí el nombre de esa noción en este paper—. El último
+eslabón, sin embargo, es falso acá, y demostrado: la Proposición 7 exhibe dos jugadores
+con carácter impecable —objetivo estrictamente convexo, Nash miope único, sorpresa
+nula— cuyo juego acoplado igual escapa; el destino lo decide el acoplamiento,
+$\beta_{\text{fast}}-\alpha_{\text{fast}}$, no el carácter de ninguno de los dos.
+
 Esta sección prueba lo que hoy es demostrable, y sólo eso: la reducción del sistema de dos
 escalas a una EDO lenta (importada: Hecho 5), el criterio exacto de estabilidad local de
 esa EDO (Teorema 1, demostrado), la separación cooperativo/adversarial que convierte la
