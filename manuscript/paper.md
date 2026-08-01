@@ -105,7 +105,7 @@ Borondo, Rodríguez-Sickert y Hidalgo, 2014)—. El formalismo $(V\cdot N)/C$ la
 individuo-vector que atiende a una estructura-matriz, con libertad **medible**. Es la vieja
 tensión agencia ↔ estructura, hecha medible.
 
-**Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por valores. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre. Su imagen visual más simple: un *glider* del *Game of Life* es locomoción pura —conducta, sin más— (Apéndice F.3).
+**Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por virtudes. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre. Su imagen visual más simple: un *glider* del *Game of Life* es locomoción pura —conducta, sin más— (Apéndice F.3).
 
 ## 2. Preliminares: el campo, la conducta y el juego acoplado
 
@@ -128,8 +128,8 @@ escalera de memoria del Apéndice F.
 > **Definición 1 (campo y conducta).** Un **campo** es una tupla
 > $(p, \{e_i\}_{i=1}^{R}, W_q, W_k, W_v, T)$, donde $p \in \mathbb{R}^{d_p}$ es el estado de
 > la persona, $e_1,\dots,e_R \in \mathbb{R}^{d_e}$ son las regiones del entorno ($R$ regiones en total),
-> $W_q$ (qué busca la persona), $W_k$ (claves del entorno), $W_v$ (valores del entorno) son matrices
-> de lectura ($W_q \in \mathbb{R}^{d\times d_p}$ y $W_k, W_v \in \mathbb{R}^{d\times d_e}$), y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; los **valores**
+> $W_q$ (qué busca la persona), $W_k$ (claves del entorno), $W_v$ (virtudes del entorno) son matrices
+> de lectura ($W_q \in \mathbb{R}^{d\times d_p}$ y $W_k, W_v \in \mathbb{R}^{d\times d_e}$), y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; los **virtudes**
 > son $V_i := W_v\,e_i \in \mathbb{R}^d$. La **valencia** de la región $i$ es
 > $$\alpha_i := \langle N, C_i\rangle = (W_q\,p)^{\top}(W_k\,e_i);$$
 > los **pesos** son $w_i := \exp(\alpha_i/T)/Z$ con $Z := \sum_{j=1}^{R} \exp(\alpha_j/T)$
@@ -146,10 +146,15 @@ lo presente, normalizado por las condiciones que compiten. Una tensión es la di
 estado-meta $p^\star$. Una barrera es una región con $w_i \to 0$. La locomoción es el
 efecto acumulado de $b$. La conducta $b$ no es una etiqueta: es un vector de
 transformación que se aplica al estado, como el *output* de un modelo de lenguaje.
+$C_i$ es la **firma** de una región —lo que permite que la necesidad la encuentre, vía
+$\alpha_i$—; $V_i$ es esa región **ejercida** —lo que hace cuando la atención la
+selecciona—, en el sentido de una capacidad invocada (afín a *tool-calling*: la
+capacidad es del entorno, no del agente). A $T\to0$ esa lectura es literalmente una
+llamada, $b=V_{i^\star}$ (Apéndice F.1).
 
 > **Definición 2 (convención notacional del eslogan).** El eslogan $(V\cdot N)/C$ no introduce
 > objetos nuevos: renombra la conducta $b$ de la Definición 1 bajo dos redefiniciones de
-> símbolos: el producto $V\cdot N$ denota la **agregación de valores pesada por la afinidad
+> símbolos: el producto $V\cdot N$ denota la **agregación de virtudes pesada por la afinidad
 > necesidad–condición** (el numerador sin normalizar del softmax),
 > $$S := \sum_{i=1}^{R} \exp\big(\alpha_i/T\big)\,V_i,$$
 > y la división $/C$ denota la **normalización por la partición** de esas mismas condiciones
@@ -185,16 +190,16 @@ confundir, ver Apéndice A—**, sin volver a explicarse, en la tabla de rutas d
 dos Reina Roja (§4.5.5) y en cada paso de $b$ (también §4).
 
 **$S$ no es un número recalculado desde cero.** Cambia porque la atención se
-redistribuye sobre un repertorio de valores **fijo** —fijo a escala rápida por
+redistribuye sobre un repertorio de virtudes **fijo** —fijo a escala rápida por
 construcción (§2.2) y a escala lenta porque el flujo de reglas nunca toca $W_v$
 (Observación 3, §4.5)—: la tasa de ese cambio es la covarianza de fluctuación-disipación
 (Apéndice C, Observación 8), y en el límite de temperatura cero se vuelve un salto
-discreto entre los propios valores del repertorio (Apéndice F). El único canal que rompe
+discreto entre las propias virtudes del repertorio (Apéndice F). El único canal que rompe
 la fijeza —agregar un token nuevo al repertorio— se trata como trasfondo, Apéndice H.15.
 
 ### 2.2 Dos jugadores: el juego acoplado
 
-El entorno no es pasivo. Tiene sus propios valores, necesidades y condiciones; produce su
+El entorno no es pasivo. Tiene sus propias virtudes, necesidades y condiciones; produce su
 propia conducta $b^{E}$; reorganiza sus valencias en respuesta a cómo se mueve la persona.
 Es un segundo jugador con la misma forma de la Definición 1.
 
@@ -685,7 +690,7 @@ idealización con pasos decrecientes y ruido de martingala. Con pasos constantes
 *tracking* con error $O(\eta + \eta_s/\eta)$ —perturbación singular / convergencia débil—,
 que **no probamos aquí**: la brecha queda declarada (§5). Segunda: (H4) —iterados
 acotados— es una hipótesis, no un hecho verificado para el mapa de atención (las conductas
-$b$ son acotadas por ser promedios convexos de valores, pero la acumulación residual puede
+$b$ son acotadas por ser promedios convexos de virtudes, pero la acumulación residual puede
 derivar); también declarada.
 
 Lo que el Hecho 5 compra: el objeto de estudio correcto de la etapa 4 es la EDO lenta
@@ -1028,7 +1033,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 | **(H4)** Acotación casi segura de iterados | **Abierta** | La conducta $b$ es acotada (promedio convexo de $V$), pero la **acumulación residual** $p_{t+1}=p_t+\eta b_t$ puede derivar sin acotación si $\eta$ no decae. |
 
 > **Observación 5 (criterio exacto de (H1) para $R=2$, más fuerte que "abierta").** Para
-> $R=2$ regiones con claves fijas $C_\pm=\pm1$ y valores $V_+,V_-\in\mathbb{R}$
+> $R=2$ regiones con claves fijas $C_\pm=\pm1$ y virtudes $V_+,V_-\in\mathbb{R}$
 > generales, (H1) —existencia y estabilidad local del punto fijo— se resuelve por
 > completo: se cumple si y sólo si $|V_++V_-|<|V_+-V_-|$ (existencia), $V_+<V_-$
 > (dirección de realimentación negativa) y $\eta$ menor que un umbral explícito. Cuando
@@ -1056,7 +1061,7 @@ raíces en sí queda numérica, no mecanizada. Es el mismo umbral cualitativo
 reglas, por un mecanismo enteramente distinto (conteo de raíces acá, topología de
 flujos allá). La fórmula de fluctuación-disipación (Apéndice C) ya cubre
 $Db(p)=(1/T)\mathrm{Cov}_w(V,C)$ para $R$ general, cualquier $d$: cuando $V=C$
-(autoatención pura, el valor de una región es su propia clave), la covarianza se vuelve
+(autoatención pura, la virtud de una región es su propia clave), la covarianza se vuelve
 varianza, siempre no negativa —nunca **negativa**, que es exactamente lo
 que Observación 6 exige para un atractor local—, así que el punto fijo —si existe—
 nunca es un atractor genuino, generalizando el Caso A de Observación 5 ($V_+>V_-$,
@@ -1405,7 +1410,7 @@ símbolos, ver el Apéndice I.)
 | $p,\ E,\ e_i$ | persona / entorno / región | *life space*, $B=f(P,E)$ (Lewin) |
 | $N$ | necesidad (lo que se consulta) | *query* $Q$ (Vaswani) |
 | $C_i$ | condiciones (claves) | *keys* $K$ (Vaswani) |
-| $V_i$ | valores | *values* $V$ (Vaswani) |
+| $V_i$ | virtudes | *values* $V$ (Vaswani) |
 | $S/C$ | $S=V\cdot N$ (subjetividad), $C$ (condiciones) — Definición 2 | Nota: dos lecturas, no confundir — (a) §2.1, componentes del eslogan conducta $=(V\cdot N)/C$; (b) §4/Apéndice C, la misma notación reaparece como partición percepción/acción de la inferencia activa (Friston, 2010) — mismo símbolo, dos particiones |
 | $\alpha$ | valencia (afinidad $\langle N, C_i\rangle$) | *valence* (Lewin) |
 | $T$ | temperatura del *softmax* ($T=\sqrt d$ en el *transformer*; $T\to 0$: regla dura, Apéndice F) | escala $1/\sqrt{d_k}$ (Vaswani); temperatura (física estadística) |
@@ -1484,11 +1489,11 @@ codificación predictiva y como un promedio térmico:
 |---|---|---|---|---|
 | necesidad / consulta | $N$ | *query* $Q=W_q\,p$ | **prior** / predicción | campo aplicado (sesga las energías) |
 | condiciones / opciones | $C$ | *keys* $K=W_k\,e_i$ | hipótesis / datos sensoriales | **microestados** $i$ |
-| valores / contenido | $V$ | *values* $W_v\,e_i$ | consecuencia de cada hipótesis | **observable** $O_i$ |
+| virtudes / contenido | $V$ | *values* $W_v\,e_i$ | consecuencia de cada hipótesis | **observable** $O_i$ |
 | afinidad / valencia | $\alpha_i=\langle N,C_i\rangle$ | $Q K_i^{\top}$ | (log)verosimilitud | energía $-E_i$ (con $E_i=-\alpha_i$) |
 | escala | $T$ | escalado $1/\sqrt d$ ($T=\sqrt d$) | precisión | **temperatura** $T$ |
 | pesos | $w_i=e^{\alpha_i/T}/Z$ | *softmax* | **posterior** = minimizador de $\mathcal{F}[q]$ | distribución de **Boltzmann** |
-| numerador $S=V\cdot N$ | $\sum_i e^{\alpha_i/T}V_i$ | numerador sin normalizar | evidencia $\times$ valor | $\sum_i e^{-E_i/T}O_i$ |
+| numerador $S=V\cdot N$ | $\sum_i e^{\alpha_i/T}V_i$ | numerador sin normalizar | evidencia $\times$ virtud | $\sum_i e^{-E_i/T}O_i$ |
 | división $/C$ | $Z=\sum_j e^{\alpha_j/T}$ | normalizador *softmax* | **evidencia** $p(y)$ | **función de partición** $Z$; $\mathcal{F}=-\ln Z$ |
 | conducta $b=S/Z$ | $(V\cdot N)/C$ | $\operatorname{softmax}(QK^{\top}/T)\,V$ | **media posterior** (percepto) | **promedio térmico** $\langle O\rangle$ |
 | actualización | $p_{t+1}=p_t+\eta\,b_t$ | conexión residual | actualizar el prior / **inferencia activa** | relajación al equilibrio |
@@ -1504,13 +1509,13 @@ no se mezclan.
 
 **El filtro rápido es KL-óptimo.** Bajo la lectura de física estadística, la conducta $b=(V\cdot N)/C$ no es sólo una normalización elegida a mano, sino la solución de un problema variacional. Sea $q=(q_1,\ldots,q_R)$ una distribución sobre regiones y $E_i:=-\alpha_i$ la energía; defínase la **energía libre variacional** como $\mathcal{F}[q]:=\sum_i q_i E_i - T(-\sum_i q_i\ln q_i)$ (energía esperada menos $T$ por la entropía). Entonces: (1) el *softmax* $w_i=e^{\alpha_i/T}/Z$ es el **único minimizador** de $\mathcal{F}[q]$; (2) el mínimo vale $\mathcal{F}[w]=-T\ln Z$, la energía libre termodinámica ya en la tabla; (3) para toda $q$,
 $$\boxed{\;\mathcal{F}[q]-\mathcal{F}[w]\;=\;T\cdot \mathrm{KL}(q\,\Vert\,w)\;\ge\;0\;}$$
-con igualdad syss $q=w$ — la desigualdad de Gibbs / Donsker–Varadhan (Jaynes, 1957; ver también Amari, 2016). Esto confirma que el numerador $S=V\cdot N$ suministra el término de *evidencia*×*valor*, y la división $/C=/Z$ **es** el costo entrópico/KL de comprometerse con la distribución $w$. **Nota:** esta $\mathcal{F}$ es la *entrópica* del régimen softmax real; el régimen linealizado de Apéndice K.2 usa una $\mathcal{F}$ *cuadrática* complementaria, no conflictiva. *(Verificación mecánica: §6.4.)*
+con igualdad syss $q=w$ — la desigualdad de Gibbs / Donsker–Varadhan (Jaynes, 1957; ver también Amari, 2016). Esto confirma que el numerador $S=V\cdot N$ suministra el término de *evidencia*×*virtud*, y la división $/C=/Z$ **es** el costo entrópico/KL de comprometerse con la distribución $w$. **Nota:** esta $\mathcal{F}$ es la *entrópica* del régimen softmax real; el régimen linealizado de Apéndice K.2 usa una $\mathcal{F}$ *cuadrática* complementaria, no conflictiva. *(Verificación mecánica: §6.4.)*
 
 **La respuesta es la covarianza (fluctuación-disipación).** La conducta $b$ responde a la
 necesidad $N$ exactamente como un observable de física estadística responde a un campo
 aplicado: $\partial b/\partial N = (1/T)\,\mathrm{Cov}_w(V,C)$, con
 $\mathrm{Cov}_w(V,C):=\sum_i w_i V_iC_i^{\top} - b\,\langle C\rangle_w^{\top}$ la
-covarianza bajo la propia distribución de atención $w$ entre los valores $V$ y las
+covarianza bajo la propia distribución de atención $w$ entre las virtudes $V$ y las
 claves $C$ — el teorema de fluctuación-disipación / respuesta lineal (Kubo, 1957),
 aplicado término a término al renglón "campo aplicado" de la tabla. El bloque que la
 genera, el Jacobiano del softmax $\partial w/\partial\alpha=(1/T)(\mathrm{diag}(w)-ww^{\top})$,
@@ -1528,7 +1533,7 @@ distribución empírica de dos puntos $\{+1,-1\}$ convolucionada con ruido gauss
 varianza $t$ (proceso de difusión hacia adelante $dx_t=dw_t$), la media posterior exacta
 de Tweedie $\hat x_t(x)=\mathbb E[x_0\mid x_t=x]$ —que es también el score exacto vía
 $s_t(x)=(\hat x_t(x)-x)/t$ (Chen, 2026)— es literalmente la conducta $b$ de la Definición
-1 instanciada con dos regiones ($C_+=+1,C_-=-1$), valores $V_+=+1,V_-=-1$ y temperatura
+1 instanciada con dos regiones ($C_+=+1,C_-=-1$), virtudes $V_+=+1,V_-=-1$ y temperatura
 $T=t$: $\hat x_t(x)=\tanh(x/t)=w_+\cdot(+1)+w_-\cdot(-1)$, con $w_\pm$ el *softmax* usual.
 La identidad general —para $N$ puntos, el mismo cálculo da
 $\hat x_t(x)=\sum_iw_i(x)\mu_i$— es la fórmula de Tweedie estándar (Efron, 2011) y
@@ -1547,7 +1552,7 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 
 > **Observación 7 (la conducta es el término de selección de Price).** En un
 > instante fijo, con $\bar V := \frac1R\sum_i V_i$ la media no ponderada de los
-> valores y $\mathrm{Cov}(w,V):=\frac1R\sum_i w_iV_i-\bar w\bar V$ ($\bar w=1/R$), la
+> virtudes y $\mathrm{Cov}(w,V):=\frac1R\sum_i w_iV_i-\bar w\bar V$ ($\bar w=1/R$), la
 > conducta $b=\sum_iw_iV_i$ de la Definición 1 satisface
 > $$b = \bar V + R\cdot\mathrm{Cov}(w,V),$$
 > el término de selección de la ecuación de Price (Price, 1970) aplicado
@@ -1573,15 +1578,15 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 > $\partial b/\partial N=(1/T)\,\mathrm{Cov}_w(V,C)$. El único canal que sí activa la
 > transmisión —agregar o quitar un token del repertorio $\{V_a\}$ mismo— se trata como
 > trasfondo aquí y se desarrolla en el Apéndice H.15 (la red de $S$: qué mueve, y qué no
-> mueve, el repertorio de valores). *(Demostración: Apéndice
+> mueve, el repertorio de virtudes). *(Demostración: Apéndice
 > G.3.)*
 
-**La covarianza tiene una compañera del lado-valor.** La dispersión de los valores bajo
+**La covarianza tiene una compañera del lado-virtud.** La dispersión de las virtudes bajo
 la propia atención, $\mathrm{Var}_w(V):=\sum_iw_i\|V_i-b\|^2=\tfrac12\sum_{i,j}w_iw_j\|V_i-V_j\|^2$
 (identidad de varianza de Gini), le da a la métrica $c(a,b):=\|V_a-V_b\|$ del Apéndice
 H.15 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$), $\mathrm{Cov}_w(V,C)=\mathrm{Var}_w(V)$
 exactamente, de modo que la sensibilidad de fluctuación-disipación es la mitad de la
-longitud-de-arista cuadrática media de la red de valores,
+longitud-de-arista cuadrática media de la red de virtudes,
 $\partial b/\partial N=(1/2T)\sum_{i,j}w_iw_j\|V_i-V_j\|^2$. Verificado en Coq (0 admits).
 
 **Nota, de pasada.** Toda esta tabla está construida de exactamente dos primitivas:
@@ -1831,7 +1836,7 @@ induce, presente ya con una sola regla compartida.
 > **Proposición 9 (el AC clásico es atención a temperatura cero).** Sea
 > $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito $A \subset \mathbb{R}$ (p. ej. $A = \{0,1\}$), $m := |A|^{2r+1}$ vecindarios posibles, y sea
 > $F_{CA}$ el mapa global inducido. Codifíquese cada vecindario $i$ como
-> clave one-hot $C_i = \delta_i \in \mathbb{R}^m$, con valor $V_i := \varphi(i)$; para una
+> clave one-hot $C_i = \delta_i \in \mathbb{R}^m$, con virtud $V_i := \varphi(i)$; para una
 > celda cuyo vecindario actual es $i^\star$, la consulta es $N = \delta_{i^\star}$. Sea
 > $G_{att}(T)$ el mapa que actualiza cada celda por
 > $b(T) = \sum_i \operatorname{softmax}(\langle N, C\rangle/T)_i\,V_i$, con **reemplazo**
@@ -1849,7 +1854,7 @@ induce, presente ya con una sola regla compartida.
 > *(Demostración: Apéndice G.19.)*
 
 **Estatus, sin inflar.** La Proposición 9 es una construcción: atención dura con claves
-ortonormales más una tabla de valores **es** una búsqueda en diccionario. No es un teorema
+ortonormales más una tabla de virtudes **es** una búsqueda en diccionario. No es un teorema
 profundo. Lo sustantivo es el encuadre: $(V\cdot N)/C$ es una regla de AC *blanda*, y
 Conway–Wolfram es el rincón de temperatura cero de la misma computación —la conducta
 máximamente enfocada, $H(w) \to 0$ (Apéndice C)—. Dos salvedades hacen falta para la
@@ -1879,8 +1884,8 @@ regla única es el caso en que coinciden.
 > **Corolario (cambio de $S$ en el rincón determinista $T\to0$).** En el límite de
 > temperatura cero de la Proposición 9, los pesos colapsan a una selección dura,
 > $w_i\to\mathbb 1[i=i^\star]$ con $i^\star=\arg\max_i\langle N,C_i\rangle$, y la conducta
-> se vuelve un **valor único**, $b=V_{i^\star}$. La subjetividad deja de ser una media
-> ponderada y pasa a ocupar un **vértice** del repertorio de valores; su cambio en el
+> se vuelve una **virtud única**, $b=V_{i^\star}$. La subjetividad deja de ser una media
+> ponderada y pasa a ocupar un **vértice** del repertorio de virtudes; su cambio en el
 > tiempo es un **paseo discreto**: mientras el estado $p$ permanece en una celda
 > poliédrica del espacio de estados, $i^\star$ no cambia y $S$ es constante; al cruzar
 > una de las fronteras lineales $\langle W_qp,C_i-C_j\rangle=0$ (lineal en $p$, porque
@@ -1940,7 +1945,7 @@ cualquier medida de marginalidad dinámica.
 
 ### F.4 Existencia de regla no es alcanzabilidad
 
-Para cualquier conjunto finito de pares (condición → valor deseado) existe una regla que
+Para cualquier conjunto finito de pares (condición → virtud deseada) existe una regla que
 los ajusta: la interpolación de Lagrange da un polinomio por los puntos (forma baricéntrica
 estable: Berrut y Trefethen, 2004), y toda tabla de regla booleana es un polinomio sobre
 $\mathrm{GF}(2)$ (su forma normal algebraica; las reglas aditivas 90 y 150 son exactamente
@@ -2034,7 +2039,7 @@ $|\lambda_\pm| = \sqrt{|c|}$. $\blacksquare$
 
 ### G.7 Observación 3 ($W_v$ no aprende de $\mathcal{F}$)
 
-*Verificación.* $Z_X = \sum_j \exp(\alpha_j^X/T)$ no contiene $W_v^X$ (la dependencia en $W_v^X$ entra sólo por los valores $V_i$, que tras el softmax cancelan en el cociente $S/Z$). La derivada es idénticamente cero. $\blacksquare$
+*Verificación.* $Z_X = \sum_j \exp(\alpha_j^X/T)$ no contiene $W_v^X$ (la dependencia en $W_v^X$ entra sólo por las virtudes $V_i$, que tras el softmax cancelan en el cociente $S/Z$). La derivada es idénticamente cero. $\blacksquare$
 
 ### G.8 Corolario 1 (el eje $\gamma$, con signo)
 
@@ -2196,7 +2201,7 @@ caso no determinista: Milner, 1989). $\blacksquare$
 
 ### G.20 Observación 5 (criterio exacto de (H1) para $R=2$)
 
-*Demostración.* Con claves fijas $C_\pm=\pm1$ y valores $V_+,V_-\in\mathbb{R}$
+*Demostración.* Con claves fijas $C_\pm=\pm1$ y virtudes $V_+,V_-\in\mathbb{R}$
 (Definición 1, $R=2$ regiones), $b(p)=\frac{V_++V_-}{2}+\frac{V_+-V_-}{2}\tanh(p/T)$, así
 que $db/dp=\frac{V_+-V_-}{2T}(1-\tanh^2(p/T))$. Como $1-\tanh^2(\cdot)\ge0$ con igualdad
 sólo en $p\to\pm\infty$, $db/dp$ tiene signo constante —el de $V_+-V_-$— para todo $p$
@@ -2507,8 +2512,8 @@ $A^*$.
 > idéntica a la del Lema H.9'.)*
 
 Con $\phi=W_k$ da distancia entre formas ($C$); con $\phi=W_v$ da distancia entre
-perfiles de valores que alimentan $S=V\cdot N$. Las dos lecturas no están igualmente
-motivadas por la mecánica del paper: los valores entran a $b=\sum w_iV_i$ **linealmente**,
+perfiles de virtudes que alimentan $S=V\cdot N$. Las dos lecturas no están igualmente
+motivadas por la mecánica del paper: las virtudes entran a $b=\sum w_iV_i$ **linealmente**,
 así que $\|V_a-V_b\|$ acota genuinamente la perturbación de la conducta; las claves
 $C_i$ sólo entran a la atención vía $\langle N,C_i\rangle$ (Observación 1), así que
 $\|C_a-C_b\|$ euclídea es una elección válida pero no la geometría que la atención
@@ -2523,7 +2528,7 @@ Jacobiano en el punto fijo; el autoespacio $E_\lambda$ asociado a los autovalore
 cercanos al umbral $|\lambda|=1$ es la dirección que efectivamente decide si la
 continuación converge, cicla o escapa. Pero la conducta $b=\sum_iw_iV_i$ sólo puede
 apuntar dentro de $\mathcal V:=\text{span}\{V_a:a\in A\}$, el espacio generado por los
-tokens de valor disponibles (Definición 1). Si $E_\lambda\not\subseteq\mathcal V$, hay
+tokens de virtud disponibles (Definición 1). Si $E_\lambda\not\subseteq\mathcal V$, hay
 direcciones que deciden la propia continuación que ninguna combinación de tokens
 disponibles puede alcanzar — una instancia estática (sin dinámica iterada: un solo
 paso $b$ ya combina todos los tokens disponibles) del criterio de rango de
@@ -2586,7 +2591,7 @@ El Lema 2 (Apéndice G.18) prueba que un sistema determinista sobre un espacio d
 Wolfram (2026) aplica exactamente ese argumento, en un dominio distinto, a dos programas deterministas (autómatas de estados finitos, autómatas celulares o máquinas de Turing) que juegan repetidamente leyendo la historia de acciones del otro: *"the sequence of moves ultimately has to become periodic — with a period equal at most to the product of the number of states in each machine"* — la versión de **dos** sistemas acoplados del mismo Lema 2 que este paper aplica a **uno**.
 No se afirma una identificación formal entre ambos —sólo que el argumento ya tenía nombre y aplicación documentada, en otro dominio, antes de esta instancia— el mismo estatus que Theocharis (H.6) y el número reproductivo básico epidemiológico (H.11).
 
-**H.15 (la red de $S$: esqueleto fijo, medida que fluye; y dónde vive el cambio del repertorio).** Los tokens de valor $\{V_a=W_ve_a:a\in A\}$ forman una nube de puntos con la métrica de edición ponderada por embedding $c(a,b)=\|V_a-V_b\|$ del *Addendum a H.9* —una **red de $S$** en sentido literal: nodos los perfiles de valor, aristas su distancia euclídea (demostrada métrica, Wagner–Fischer 1974)—.
+**H.15 (la red de $S$: esqueleto fijo, medida que fluye; y dónde vive el cambio del repertorio).** Los tokens de virtud $\{V_a=W_ve_a:a\in A\}$ forman una nube de puntos con la métrica de edición ponderada por embedding $c(a,b)=\|V_a-V_b\|$ del *Addendum a H.9* —una **red de $S$** en sentido literal: nodos los perfiles de virtud, aristas su distancia euclídea (demostrada métrica, Wagner–Fischer 1974)—.
 Esta red completa la tríada que el marco ya usaba con herramientas de redes: la red de $p$ (mérito, factor $Q$), la red de $E$ (mundo pequeño, libre de escala) y la red de $C$ (complejidad económica, Hidalgo–Hausmann 2009); la de $S$ faltaba.
 Su caracterización dinámica es deliberadamente modesta: por la Observación 8 (Apéndice C) y la Observación 3 (§4.5), el conjunto de nodos $\{V_a\}$ es **fijo** a las dos escalas de tiempo del marco; lo que evoluciona es la **medida de atención** $w_t$ que fluye sobre él, con la conducta $b=\mathbb E_{w_t}[V]$ como su **baricentro móvil** (Observación 8) — y, en el límite $T\to0$, como un **vértice** que salta entre nodos (Corolario, Apéndice F.1).
 Las cantidades de red estáticas (grado, centralidad) no tienen dinámica rápida; la que sí la tiene es la **dispersión** de la medida, $\mathrm{Var}_w(V)=\tfrac12\sum_{i,j}w_iw_j\|V_i-V_j\|^2$ (Apéndice C), la longitud-de-arista cuadrática media de la red bajo la atención.
@@ -2800,7 +2805,7 @@ El segundo eje del umbral rápido-lento (§4.5.1): relaja el **cableado** en vez
 $$
 p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t) \;=\; p_t+\alpha\big(b(p_t)-p_t\big),
 $$
-es una combinación convexa explícita entre el estado actual y la salida de atención —estructuralmente la misma familia que la actualización de PageRank (Page, Brin, Motwani y Winograd, 1999) y una iteración de Krasnoselskii-Mann sobre $b$—. Existencia de punto fijo es incondicional (Brouwer, ya que $b$ mapea el casco convexo de los valores $\{V_i\}$ en sí mismo); convergencia global sigue de Opial (1967) cuando $b$ es no-expansiva, condición que se cumple siempre que $T$ sea suficientemente grande frente a la escala de $W_q,W_k,W_v$ —una condición sobre un escalar libre, siempre satisfacible subiendo $T$—; la razón de por qué basta ese umbral es la desigualdad de Popoviciu (cota de varianza) combinada con Cauchy-Schwarz ponderada, aplicadas a los valores $\{V_i\}$.
+es una combinación convexa explícita entre el estado actual y la salida de atención —estructuralmente la misma familia que la actualización de PageRank (Page, Brin, Motwani y Winograd, 1999) y una iteración de Krasnoselskii-Mann sobre $b$—. Existencia de punto fijo es incondicional (Brouwer, ya que $b$ mapea el casco convexo de las virtudes $\{V_i\}$ en sí mismo); convergencia global sigue de Opial (1967) cuando $b$ es no-expansiva, condición que se cumple siempre que $T$ sea suficientemente grande frente a la escala de $W_q,W_k,W_v$ —una condición sobre un escalar libre, siempre satisfacible subiendo $T$—; la razón de por qué basta ese umbral es la desigualdad de Popoviciu (cota de varianza) combinada con Cauchy-Schwarz ponderada, aplicadas a las virtudes $\{V_i\}$.
 
 **Honestidad, en el mismo espíritu que el régimen anterior.** Lo que se relaja: la lectura de "paso pequeño hacia el equilibrio" (Apéndice C, codificación predictiva, fila "actualización") deja de ser una conexión residual y pasa a ser una media ponderada explícita entre el estado y la salida de atención.
 No es una lectura ajena al paper: es, formalmente, la misma familia que la auto-destilación que el paper ya define en §2.2 ($p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$), con el caso especial $p'_t:=b(p_t)$ y $\eta:=0$ —el ancla deja de ser una copia EMA (Exponential Moving Average, media móvil exponencial) separada y pasa a ser la propia salida de atención, y desaparece el término aditivo extra que §2.2 suma aparte—.
@@ -3089,7 +3094,7 @@ precisan.
 > **(i)** en el acierto, se anula idénticamente: $N\wedge C_{i^\star} = \delta_{i^\star}\wedge\delta_{i^\star} = 0$;
 > **(ii)** en cualquier error, es un bivector unitario: para todo $i\neq i^\star$,
 > $N\wedge C_i = \delta_{i^\star}\wedge\delta_i$, con $\|\delta_{i^\star}\wedge\delta_i\|=1$
-> exactamente —independiente de $T$, de los valores $V_i$, y de cuál error $i$ se
+> exactamente —independiente de $T$, de las virtudes $V_i$, y de cuál error $i$ se
 > compare—; sólo cambia el plano $(i^\star,i)$ que el bivector señala, no su norma.
 >
 > Por lo tanto la Proposición 9 —el puente exacto AC↔atención a $T\to0$— vive enteramente
@@ -3125,12 +3130,12 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > (no necesariamente ortonormales). Sea la brecha de autodominancia de Gram
 > $g:=\min_i\big(\langle C_i,C_i\rangle-\max_{j\neq i}\langle C_i,C_j\rangle\big)$.
 > **(i)** $F_{CA}=\lim_{T\to0^+}G_{att}(T)\circ\phi$ vale, para toda regla $\varphi$ con
-> valores $V_i$ distintos, **si y sólo si** $g>0$; en particular **cualquier familia de
+> virtudes $V_i$ distintos, **si y sólo si** $g>0$; en particular **cualquier familia de
 > vectores unitarios distintos** cumple $g>0$, sin necesidad de ortogonalidad, mientras que
 > familias linealmente independientes pero **no unitarias** pueden tener $g\le0$ y romper el
-> puente (contraejemplo en la demostración). Con valores repetidos ($V_i=V_j$ para
+> puente (contraejemplo en la demostración). Con virtudes repetidas ($V_i=V_j$ para
 > $i\neq j$ colisionando) el "sólo si" no aplica —el puente puede sobrevivir por
-> coincidencia de valores aunque $g\le0$—; la cuantificación relevante es sobre la regla,
+> coincidencia de virtudes aunque $g\le0$—; la cuantificación relevante es sobre la regla,
 > no sólo sobre las claves.
 > **(ii)** Para $T>0$, con $V_{\max}:=\max_i|V_i|$ y $m$ vecindarios, $|b(T)-V_{i^\star}| \le 2V_{\max}(m-1)e^{-g/T}$ uniformemente; para claves unitarias,
 > $g\ge\tfrac12\min_{i\neq j}\|C_i\wedge C_j\|^2$ (la Proposición 14(ii) es el caso extremal
@@ -3189,7 +3194,7 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > reemplazo). Bajo esa lectura: la opcionalidad **ejercida** por paso es
 > $I(\text{acción};p_{t+1})=H(w)$ cuando los $V_i$ son distintos —canal determinista: la
 > acción se recupera del resultado, y $H(w)$ es exactamente la información mutua
-> ejercida—; si hay valores repetidos, $I(\text{acción};p_{t+1})<H(w)$ en general (la
+> ejercida—; si hay virtudes repetidas, $I(\text{acción};p_{t+1})<H(w)$ en general (la
 > desigualdad de procesamiento de datos da $\le$, estricta salvo que la repetición no
 > borre información); y el techo de un paso es
 > $\max_{p(\text{acción})}I=\ln\#\{V_i\text{ distintos}\}\le\ln|\mathcal{A}|$ (capacidad de
@@ -3204,14 +3209,14 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > distintos ⇒ la acción se recupera exactamente del resultado ⇒ $I(\text{acción}; p_{t+1})=H(\text{acción})=H(w)$; en general $I\le H(w)$ por la desigualdad de
 > procesamiento de datos. El techo de un canal determinista es el logaritmo del tamaño de
 > su imagen, $\ln\#\{V_i\text{ distintos}\}$, alcanzado por la política uniforme sobre esos
-> valores. La distinción $H(w)\to0$ vs. techo nulo es lectura directa de la Definición 9:
+> virtudes. La distinción $H(w)\to0$ vs. techo nulo es lectura directa de la Definición 9:
 > en un estado absorbente $\#\{V_i\text{ distintos}\}=1$ por definición.)*
 
 **El par $(H(w), d)$, con $d:=\#\{V_i\text{ distintos}\}$, es un diagnóstico completo de
 vitalidad.** Las dos distinciones ya establecidas arriba son las dos primeras filas de
 una tabla de cuatro casos; la tercera es lectura directa de la Definición 1
 ($H(w)>0 \Rightarrow w$ no está concentrado en un solo $i$ $\Rightarrow$ ese $i$
-puede o no repetir valor, sin restricción); la cuarta es imposible por la misma
+puede o no repetir virtud, sin restricción); la cuarta es imposible por la misma
 Definición 1 ($d=1$ fija $V_i$, y con un solo valor posible $w$ está indeterminado
 salvo el caso trivial $R=1$, que colapsa a $H(w)=0$):
 
@@ -3380,14 +3385,14 @@ vecindario acertado —$S=$ regla, $C=$ forma, en el diccionario ya fijado en el
 > Proposición 17. $\blacksquare$
 
 **Aviso de vacuidad, y cómo evitarla.** Hay una trampa técnica escondida en la instancia
-concreta de autómata celular usada en el resto del paper: si los valores son números
+concreta de autómata celular usada en el resto del paper: si las virtudes son números
 sueltos en vez de vectores, el "grado 2" que este apéndice construye se anula siempre,
 volviendo trivial cualquier afirmación sobre él ahí. Lo que sigue explica por qué pasa eso
-y cómo evitarlo recodificando los valores. En la codificación literal del Apéndice F ($V_i=\varphi(i) \in A\subset\mathbb{R}$, escalar), $b^P,b^E\in\mathbb{R}$ y $\Lambda^2(\mathbb{R})=0$
+y cómo evitarlo recodificando las virtudes. En la codificación literal del Apéndice F ($V_i=\varphi(i) \in A\subset\mathbb{R}$, escalar), $b^P,b^E\in\mathbb{R}$ y $\Lambda^2(\mathbb{R})=0$
 idénticamente: el Corolario 5 es cierto pero **no activable** en esa instancia —el grado 2
 es cero también en la fila heterogénea F4/F8, no sólo en F1—, exactamente el mismo
 colapso dimensional de la Observación 12(a). La salida natural, ya sugerida por la
-Proposición 9/14 (valores como vectores en vez de escalares): re-codificar cada valor
+Proposición 9/14 (virtudes como vectores en vez de escalares): re-codificar cada virtud
 one-hot, $\tilde V_i:=e_{\varphi(i)}\in\mathbb{R}^{|A|}$ (la lectura estándar de
 "salida como distribución" de un modelo de lenguaje). A $T\to0$, con ambos jugadores
 leyendo el mismo vecindario $i$, $b^X\to e_{\varphi_X(i)}$, y la Proposición 16(iii) más la
