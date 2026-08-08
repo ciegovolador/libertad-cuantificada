@@ -154,6 +154,18 @@ qué aporta.
 - id: arXiv:adap-org/9303003 · (Santa Fe Institute WP 1993-03-014)
 - aporta: **objeta** la hipótesis Langton/Packard — al evolucionar AC por algoritmo genético para computar, las reglas capaces **no** se concentran en el valor crítico. Convierte "Clase 4 = borde del caos = cómputo" de hecho establecido en **conjetura discutida**; obliga a enunciar la correspondencia como analogía.
 
+### `[bg]` Teuscher 2022 — Revisiting the edge of chaos: again?
+- Teuscher, C. (2022). Revisiting the edge of chaos: again? *BioSystems*, 218, 104693.
+- id: doi:10.1016/j.biosystems.2022.104693
+- aporta: revisión reciente del debate borde-del-caos↔cómputo (30 años después de Langton/Mitchell-Hraber-Crutchfield): documenta problemas de reproducibilidad en los estudios fundacionales y la falta de consenso sobre si la auto-organización realmente empuja a los sistemas al borde del caos. La bibliografía de este proyecto se detenía en 1993; hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún en `manuscript/paper.md` §8.
+
+### `[bg]` Zhang et al. 2024/2025 — Intelligence at the Edge of Chaos
+- Zhang, S. et al. (2024/2025). Intelligence at the edge of chaos. *ICLR 2025* (preprint 2024).
+- id: arXiv:2410.02536
+- aporta: entrena LLMs sobre reglas de autómata celular elemental de complejidad variable (clasificación de Wolfram) y encuentra un "punto dulce" de complejidad intermedia que correlaciona con capacidad de razonamiento *downstream* — la primera instancia que conecta directamente clases de Wolfram + borde del caos con *transformers* reales, algo que el debate de 1993 no podía anticipar. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún en `manuscript/paper.md` §8.
+
 ### `[bg]` Sipper 1997 — Evolution of Parallel Cellular Machines (programación celular)
 - Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. Lecture Notes in Computer Science 1194. Berlín: Springer.
 - id: ISBN 978-3-540-62613-8 (eBook 978-3-540-68340-7)
@@ -332,9 +344,15 @@ y todo se mide en bits (Shannon). Ver `procesamiento-predictivo.md`.
 - id: doi:10.1038/nrn2787
 - aporta: minimizar el **error de predicción** = minimizar la **energía libre** `𝓕` (cota de la sorpresa). Dos rutas: **percepción** (cambiar el modelo, `S`) o **acción/inferencia activa** (cambiar el mundo, `C`). Es la lectura del caso base de la atención (ver `procesamiento-predictivo.md`).
 
+### `[bg]` Parr, Pezzulo & Friston 2025 — Beyond Markov: transformers, memory, and attention
+- Parr, T., Pezzulo, G. y Friston, K. (2025). Beyond Markov: transformers, memory, and attention. *Cognitive Neuroscience*.
+- id: doi:10.1080/17588928.2025.2484485
+- aporta: el propio Friston conecta directamente su marco de codificación predictiva/inferencia activa con la atención de los *transformers* — argumenta que la atención funciona porque codifica implícitamente un modelo generativo no-markoviano. Es la referencia específica que falta junto a Friston 2010 para la lectura de "codificación predictiva" de §0/Apéndice C (hallada en la auditoría de literatura de 2026-08-07; verificado 2026-08-08).
+- estado: [bg] trasfondo, no citada aún en `manuscript/paper.md` — candidata a co-citarse junto a Friston 2010 en Apéndice C.
+
 ### `[ref]` Ruelle 1978 / Pesin 1977 — entropía ↔ exponentes de Lyapunov
 - Ruelle, D. (1978). An inequality for the entropy of differentiable maps. *Boletim da Sociedade Brasileira de Matemática*, 9, 83–87. · Pesin, Ya. B. (1977). Characteristic Lyapunov exponents and smooth ergodic theory. *Russian Mathematical Surveys*, 32(4), 55–114.
-- id: (Ruelle: Bol. Soc. Bras. Mat. 9; Pesin: Russian Math. Surveys 32(4); DOIs sin confirmar)
+- id: doi:10.1007/BF02584795 (Ruelle) · doi:10.1070/RM1977v032n04ABEH001639 (Pesin) — confirmados 2026-08-08, reemplaza "sin confirmar"
 - aporta: el **puente entropía↔dinámica**: la tasa de entropía de Kolmogorov–Sinai `h_KS ≤ Σ λ⁺` (**desigualdad de Ruelle**), con **igualdad** para medidas suaves/SRB (**fórmula de Pesin**). Conecta el `Λ` de §8 (autómatas, borde del caos) con la entropía de Shannon: el exponente de Lyapunov **es** (esencialmente) una tasa de producción de entropía.
 
 ## 14. Bisimulación y equivalencia de sistemas
@@ -436,6 +454,18 @@ argumento. (Verificadas 2026-07-05.)
 - id: ISBN 0-521-48022-1
 - aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice D (Lema 3) para identificar la parte antisimétrica `A` de `J=S_J+A` (Prop. 7, §4.5.5) con un bivector.
 
+### `[bg]` Pustejovsky 2026 — Toward a Functional Geometric Algebra for Natural Language Semantics
+- Pustejovsky, J. (2026). Toward a functional geometric algebra for natural language semantics. (Brandeis University).
+- id: arXiv:2604.25902
+- aporta: muestra explícitamente cómo operaciones de álgebra geométrica ya implícitas en las arquitecturas de *transformers* actuales pueden hacerse explícitas — la misma lectura "atención estándar = proyección de grado 0 de una interacción multivectorial completa" que usa el Apéndice L/D de este proyecto como punto de partida, no citada hasta ahora. Hallazgo de la auditoría de literatura de 2026-08-07; predata la propia verificación bibliográfica de 2026-07-05 del proyecto, así que era alcanzable.
+- estado: [bg] trasfondo, no citada aún — candidata a cita adyacente junto a GATr/Ruhe en Apéndice L.
+
+### `[bg]` Ji 2026 — CliffordNet: All You Need is Geometric Algebra
+- Ji, Z. (2026). CliffordNet: all you need is geometric algebra.
+- id: arXiv:2601.06793
+- aporta: usa `uv = u·v + u∧v` (escalar+bivector) como primitiva de interacción central para un *backbone* de visión — el mismo movimiento algebraico que el Apéndice L, en otro dominio (visión, no atención/lenguaje). No trata el grado 2 como "conflicto" ni estudia el límite de temperatura. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún.
+
 ## 18. Reglas, interpolación y significado
 
 Lagrange–Kripke y Wittgenstein (`godel-lagrange-wittgenstein.md` §1–§2). (Verificadas 2026-07-05.)
@@ -497,6 +527,18 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 - Borkar, V. S. (2025). Stochastic approximation with two time scales: the general case. *Stochastic Processes and their Applications*, 190, 104759.
 - id: doi:10.1016/j.spa.2025.104759 · arXiv:2412.19872
 - aporta: generaliza el caso clásico **relevando la unicidad/estabilidad del equilibrio rápido** $\lambda(y)$ (permite múltiples equilibrios rápidos, vía inclusiones diferenciales). **No** es la referencia que el paper necesita: (H1) del paper ya exige unicidad y estabilidad global de la capa rápida, así que el caso clásico (Borkar 1997/2008) basta y es el que se cita; verificado 2026-07-07 para no atribuir por error el Hecho 5 a este paper.
+
+### `[bg]` Kwon, Dotson, Chen & Xie 2024 — Two-timescale linear SA: constant stepsizes go a long way
+- Kwon, J., Dotson, C., Chen, Y. y Xie, Z. (2024). Two-timescale linear stochastic approximation: constant stepsizes go a long way. (U. Wisconsin–Madison).
+- id: arXiv:2410.13067
+- aporta: prueba convergencia a una distribución estacionaria conjunta con pasos **constantes** y ruido markoviano — candidata directa para relajar exactamente el supuesto de pasos decrecientes que (H3)/Hecho 5 exige y que el propio §5/Apéndice K.4 marca como el hueco "umbral rápido-lento". **No verificado todavía si sus hipótesis (no requiere el acoplamiento $\beta^2\ll\alpha$ de los análisis clásicos) encajan con la recursión real de la Definición 1** — mismo tipo de chequeo que ya se le hizo a Borkar 2025 arriba, pendiente de hacer con el mismo rigor antes de citarlo como si cerrara algo. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún — candidato a promoción sólo después de verificar sus hipótesis contra Definición 1.
+
+### `[bg]` Shen & Chen 2022 — A single-timescale analysis for SA with multiple coupled sequences
+- Shen, H. y Chen, T. (2022). A single-timescale analysis for stochastic approximation with multiple coupled sequences. *NeurIPS 2022* (oral).
+- id: arXiv:2206.10414
+- aporta: reemplaza el requisito de estabilidad global de la EDO por una condición de "suavidad de los puntos fijos" / monotonía fuerte, y obtiene tasas de tiempo finito de una sola escala — otra vía candidata, distinta de Kwon et al., para relajar la hipótesis (H1). Mismo estatus: no verificado contra la Definición 1 real. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún.
 
 ### `[P]` Ratliff, Burden & Sastry 2016 — Local Nash en juegos continuos
 - Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307.
@@ -596,6 +638,18 @@ exploración para el razonamiento completo detrás de cada una.
 - Neubert, M. G. y Caswell, H. (1997). Alternatives to resilience for measuring the responses of ecological systems to perturbations. *Ecology*, 78(3), 653–665.
 - id: doi:10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2
 - aporta: la **reactividad** `λ_max(½(J+Jᵀ))` cuantifica la amplificación transitoria máxima de un sistema aun cuando todos los `|λ|<1` (no-normalidad) — misma forma que `λ_max(S_J)` del proyecto (Proposición 5), aplicada aquí a `E` en vez de a `J`. **Integrado 2026-08-06** en `manuscript/paper.md`, Apéndice B ("Qué reemplaza a λ cuando E es lineal pero no tiene autovector real útil"), citado como referencia 80. Ver `sources/caso-autovector-y-general.md §2`.
+
+### `[bg]` Dahlquist 1958 / Lozinskii 1958–59 — abscisa numérica / norma logarítmica
+- Dahlquist, G. (1958). Stability and error bounds in the numerical integration of ordinary differential equations. Tesis doctoral, Uppsala. · Lozinskii, S. M. (1958–59). Error estimate for numerical integration of ordinary differential equations. *Izv. Vyssh. Uchebn. Zaved. Matematika*.
+- id: (pre-DOI; ver Söderlind 2006, "The logarithmic norm. History and modern theory", *BIT Numerical Mathematics* 46, 631–652, doi:10.1007/s10543-006-0069-9, para la genealogía completa)
+- aporta: el mismo objeto que Neubert–Caswell (`λ_max` de la parte simétrica de un Jacobiano) es ~40 años **anterior** bajo el nombre de **abscisa numérica** / **norma logarítmica** (medida matricial) en análisis numérico/teoría de control, usado para acotar el crecimiento transitorio de sistemas lineales no-normales. Enriquece —no reemplaza— la cita ecológica ya usada; hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún — candidata a mención junto a Neubert–Caswell en Apéndice B.
+
+### `[bg]` Asllani & Carletti 2018 — Topological resilience in non-normal networked systems
+- Asllani, M. y Carletti, T. (2018). Topological resilience in non-normal networked systems. *Physical Review E*, 97(4), 042302.
+- id: arXiv:1706.02703 · doi:10.1103/PhysRevE.97.042302
+- aporta: usa la misma cantidad (autovalor máximo de la parte simetrizada del Jacobiano) para explicar amplificación transitoria no-normal específicamente en **redes** — tercera instancia del mismo objeto, en ciencia de redes en vez de ecología o control. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún.
 
 ### `[bg]` Foerster et al. 2018 — Learning with Opponent-Learning Awareness (LOLA)
 - Foerster, J., Chen, R. Y., Al-Shedivat, M., Whiteson, S., Abbeel, P. y Mordatch, I. (2018). Learning with opponent-learning awareness. *Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS)*, 122–130.
@@ -870,6 +924,55 @@ reeditada), no el artículo original de 1929.
   sin homónimos con símbolos del paper.
 - estado: [bg] trasfondo, no citada en `manuscript/paper.md` (sólo en `sources/`, per
   STYLE_GUIDE §VIII — no se cita `sources/` directamente en prosa del paper)
+
+---
+
+## 26. Auto-mejora recursiva (RSI) y DPO — citadas en el paper, faltaban en este índice
+
+Hallazgo de la auditoría de literatura de 2026-08-07: `manuscript/paper.md` Apéndice H.12
+cita a Schmidhuber/Omohundro/Bostrom/Chalmers, y el Apéndice H.13 cita a Rafailov et al.,
+con referencias numeradas propias en el cuerpo del paper (18, 25, 83, 93, 104) — pero
+ninguna tenía entrada en este archivo, a diferencia de toda otra cita del paper. No es un
+hueco de citación real (el paper sí las cita correctamente); es un hueco de este índice
+secundario. Se agregan aquí por completitud, junto con dos hallazgos nuevos de la misma
+auditoría (Yudkowsky 2013, Azar et al. 2023) que sí son huecos reales.
+
+### `[P]` Schmidhuber 2003 — Gödel machines
+- Schmidhuber, J. (2003). Gödel machines: self-referential universal problem solvers making provably optimal self-improvements. Technical Report IDSIA-19-03.
+- id: arXiv:cs/0309048
+- aporta: discusión cualitativa temprana de auto-mejora recursiva provablemente óptima. Citado en `manuscript/paper.md` referencia 104, Apéndice H.12.
+
+### `[P]` Omohundro 2008 — The Basic AI Drives
+- Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
+- id: (sin DOI; proceedings AGI 2008)
+- aporta: discute cualitativamente el *drift* oscilatorio de valores bajo auto-mejora, sin condición de borde exacta — lo que Teorema 1/Proposición 7 del paper sí dan en el caso LQ. Citado en `manuscript/paper.md` referencia 83, Apéndice H.12.
+
+### `[P]` Bostrom 2014 — Superintelligence
+- Bostrom, N. (2014). *Superintelligence: Paths, Dangers, Strategies*. Oxford: Oxford University Press.
+- id: ISBN 978-0-19-967811-2
+- aporta: discusión de libro sobre modos de fallo de la auto-mejora recursiva, igual de cualitativa que Omohundro. Citado en `manuscript/paper.md` referencia 18, Apéndice H.12.
+
+### `[P]` Chalmers 2010 — The Singularity: A Philosophical Analysis
+- Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
+- id: (sin DOI confirmado)
+- aporta: formula la pregunta de si una explosión de inteligencia converge, cicla o escapa — exactamente la tricotomía que Teorema 1 resuelve en forma cerrada para el caso LQ. Citado en `manuscript/paper.md` referencia 25, Apéndice H.12.
+
+### `[bg]` Yudkowsky 2013 — Intelligence Explosion Microeconomics
+- Yudkowsky, E. (2013). Intelligence explosion microeconomics. Machine Intelligence Research Institute (MIRI).
+- id: https://intelligence.org/2013/04/29/intelligence-explosion-microeconomics-released/ (sin DOI; informe técnico MIRI)
+- aporta: a diferencia de Schmidhuber/Omohundro/Bostrom/Chalmers (discusión cualitativa), este sí formaliza dinámica de auto-mejora — retornos sobre reinversión cognitiva vía `ẏ=my` (explosivo) vs. `y=mt` (lineal). Es el precedente formal más cercano al Teorema 1/trilema LQ del paper, y no está citado. **No** tiene el régimen de "ciclo" (es un modelo de una sola variable, no un juego de dos jugadores acoplados) — el trilema converge/cicla/escapa del paper sigue siendo más fino. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún — candidata a cita junto a Schmidhuber/Omohundro/Bostrom/Chalmers en Apéndice H.12, con la salvedad de qué añade y qué no.
+
+### `[bg]` Rafailov et al. 2023 — Direct Preference Optimization
+- Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S. y Finn, C. (2023). Direct preference optimization: your language model is secretly a reward model. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023).
+- id: arXiv:2305.18290
+- aporta: la política óptima de DPO, `π*(y|x) ∝ π_ref(y|x)·exp(r(x,y)/β)`, es una forma de Boltzmann genuina con `β` como temperatura — pero el propio paper de DPO **no** llama "temperatura" a `β` y sólo deja el *reward over-optimization* como pregunta abierta (no analizada). Citado en `manuscript/paper.md` referencia 93, Apéndice H.13.
+
+### `[bg]` Azar et al. 2023 — A General Theoretical Paradigm to Understand Learning from Human Preferences (IPO)
+- Azar, M. G., Rowland, M., Piot, B., Guo, D., Calandriello, D., Valko, M. y Munos, R. (2023). A general theoretical paradigm to understand learning from human preferences. *AISTATS 2024* (preprint 2023).
+- id: arXiv:2310.12036
+- aporta: escribe explícitamente `π*(y) ∝ π_ref(y)·exp(τ⁻¹g(y))` y analiza **ambos** límites degenerados (`τ→∞`: colapso a `π_ref`; `τ→0⁺`: política determinista/codiciosa) — mejor calce que el propio DPO para la analogía "T juega el mismo rol que β" del Apéndice H.13, porque sí trata el límite de sobre-optimización como régimen de escape, no como pregunta abierta. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: [bg] trasfondo, no citada aún — candidata a co-citarse junto a Rafailov et al. 2023 en Apéndice H.13.
 
 ---
 
