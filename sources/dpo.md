@@ -58,3 +58,39 @@ DPO uses a "reference model" (usually the base model before DPO is applied) as a
 To mitigate this, developers have to be incredibly meticulous about the quality, diversity, and balance of the preference data they feed into the DPO process, actively ensuring they aren't accidentally rewarding bad habits.
 
 Have you run into issues with a specific model acting overly verbose or sycophantic, or are you exploring the theory behind alignment to build your own dataset?
+
+---
+
+## Vetting (Claude Code, 2026-08-06)
+
+**Qué se revisó.** Este chat de Gemini (2026-07-16) es el material crudo detrás de
+`manuscript/paper.md` §6.2's DPO bullet (antes Apéndice H.13, movido durante la poda de
+H). Re-vetted después de que una poda de Apéndice H comprimiera H.13 y le borrara su
+única conexión formal (Observación 2) sin querer — ver
+`manuscript/review-ruthless.md` no, sino la corrección de la misma sesión.
+
+**Qué ya está capturado en el paper** (verificado contra el bullet actual): (i) β↔T
+identificación estructural (Definición 1); (ii) sobre-optimización más allá de
+$\pi_{\text{ref}}$ ↔ régimen de escape (§5); (iii) los tres modos de *reward hacking*
+del chat con mecanismo claro —sesgo de longitud, complacencia, alucinación
+confiada/estilo-sobre-sustancia— son, los tres, la misma instancia del problema de
+no-identificabilidad de la Observación 2 (el optimizador sólo ve el margen de
+preferencia observado, no el objetivo verdadero).
+
+**2do/3er orden revisado, no llevado al paper:** "Over-Optimization and Degradation"
+(punto 4 del chat: $\beta$ empujado demasiado fuerte rompe la coherencia del lenguaje,
+explotando "los límites matemáticos de la función de pérdida") ya es, en sustancia, el
+mismo régimen de escape citado en (ii) — no es una conexión nueva, es la misma con otra
+redacción. Se consideró conectar "alucinación por tono confiado" con la brecha
+$C-\hat C$ (percepción vs. sustrato) del Addendum a H.9 —celda desconocido-conocido de
+la ventana de Johari, `manuscript/paper.md` ~L2600-2618— pero es un aparato distinto
+(error de estimación de $C$, no gaming de una señal de preferencia observada): forzar
+esa conexión habría sido categoría equivocada (el chequeo de rigor del proceso de
+integración de fuentes lo descarta), así que queda fuera.
+
+**Coq:** no aplica — no hay objeto matemático propio del paper que probar aquí, sólo
+identificaciones estructurales con literatura externa (mismo estatus que el resto de
+`manuscript/paper.md` §6.2).
+
+**Estado:** vetted, íntegro en el paper (§6.2). Nada más que integrar de este archivo
+por ahora.

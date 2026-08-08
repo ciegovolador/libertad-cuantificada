@@ -207,7 +207,7 @@ sistemas reales. Complementa §5 (Vaswani) y `../NUCLEO.md` §2–§5; ver tambi
 ### `[impl]` Savcisens et al. 2024 — life2vec
 - Savcisens, G., Eliassi-Rad, T., Hansen, L. K., Mortensen, L. H., Lilleholt, L., Rogers, A., Zettler, I. y Lehmann, S. (2024). Using sequences of life-events to predict human lives. *Nature Computational Science*, 4(1), 43–56.
 - id: doi:10.1038/s43588-023-00573-5 · arXiv:2306.03009
-- aporta: la **vida como secuencia de tokens** (eventos de vida) con un transformer, que predice desenlaces **hasta la mortalidad**. Es la realización empírica de §4 del núcleo (la vida entre `<s>` y `</s>`).
+- aporta: la **vida como secuencia de tokens** (eventos de vida) con un transformer — es la realización empírica de §4.4 del paper (la vida entre `<s>` y `</s>`). Precisión (paper.md, corregida 2026-08-07): life2vec es un *encoder* estilo BERT (enmascarado de tokens + predicción de orden, **no autoregresivo**); la mortalidad **no** es su objetivo generativo, es una de varias tareas de *fine-tuning downstream* sobre el encoder ya entrenado. No confundir con un modelo que genera hacia adelante hasta un token de muerte.
 
 ### `[impl]` Karpathy — nanoGPT
 - Karpathy, A. *nanoGPT*. https://github.com/karpathy/nanoGPT (repo educativo; ~300 líneas de modelo + entrenamiento; deprecado desde 2025 a favor de *nanochat*, pero sigue siendo la referencia mínima legible).
@@ -595,7 +595,7 @@ exploración para el razonamiento completo detrás de cada una.
 ### `[bg]` Neubert & Caswell 1997 — Reactividad ecológica
 - Neubert, M. G. y Caswell, H. (1997). Alternatives to resilience for measuring the responses of ecological systems to perturbations. *Ecology*, 78(3), 653–665.
 - id: doi:10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2
-- aporta: la **reactividad** `λ_max(½(J+Jᵀ))` cuantifica la amplificación transitoria máxima de un sistema aun cuando todos los `|λ|<1` (no-normalidad) — exactamente `λ_max(S_J)` del proyecto, que hoy sólo describe ese fenómeno en prosa (`caso-autovector-y-general.md` §2). Ver `sources/caso-autovector-y-general.md §2`.
+- aporta: la **reactividad** `λ_max(½(J+Jᵀ))` cuantifica la amplificación transitoria máxima de un sistema aun cuando todos los `|λ|<1` (no-normalidad) — misma forma que `λ_max(S_J)` del proyecto (Proposición 5), aplicada aquí a `E` en vez de a `J`. **Integrado 2026-08-06** en `manuscript/paper.md`, Apéndice B ("Qué reemplaza a λ cuando E es lineal pero no tiene autovector real útil"), citado como referencia 80. Ver `sources/caso-autovector-y-general.md §2`.
 
 ### `[bg]` Foerster et al. 2018 — Learning with Opponent-Learning Awareness (LOLA)
 - Foerster, J., Chen, R. Y., Al-Shedivat, M., Whiteson, S., Abbeel, P. y Mordatch, I. (2018). Learning with opponent-learning awareness. *Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS)*, 122–130.
@@ -786,7 +786,7 @@ está en `../NUCLEO.md`. Los ⚠ marcan **homónimos**: mismo signo, otro signif
 | `λ_L` (esfuerzo/control) | régimen del campo | parámetro de orden→caos, **borde del caos** (⚠ ≠ nuestra `λ`=identidad) | Langton 1990 |
 | Clase 4 ↔ cómputo | (analogía, no equivalencia) | **objeción** al borde-del-caos-como-cómputo | Mitchell–Hraber–Crutchfield 1993 |
 | tablero 2-D ↔ espacio alta dim | (lectura **retirada** del paper 2026-07-04) | **t-SNE** (inmersión de vecindad) | van der Maaten–Hinton 2008 |
-| vida = secuencia (`<s>`…`</s>`) | vida como eventos-token; predice hasta la muerte | *life2vec* | Savcisens+ 2024 |
+| vida = secuencia (`<s>`…`</s>`) | vida como eventos-token; mortalidad = *fine-tuning* downstream, no objetivo generativo | *life2vec* | Savcisens+ 2024 |
 | `p`, `eᵢ`, `V`, `N` como vectores | embeddings (significado como geometría) | *word2vec* | Mikolov+ 2013 |
 | la implementación | el transformer en código / ingeniería | *nanoGPT* · *AI Engineering* | Karpathy · Huyen 2025 |
 | `C` (condiciones) | codificación material / capacidades | complejidad económica; *world model* | Hidalgo–Hausmann 2009 |
@@ -840,8 +840,8 @@ resultado con carga probatoria propia.
 ### `[bg]` Wolfram 2026 — Towards a Theory of Bugs: The Ruliology of the Unexpected
 - Wolfram, S. (2026). Towards a theory of bugs: the ruliology of the unexpected. *Blog post*, 21 de julio de 2026.
 - id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/07/towards-a-theory-of-bugs-the-ruliology-of-the-unexpected/
-- aporta: un bug se define sólo relativo a una especificación/expectativa ("lo que el programa se supone que debe hacer") — eco de la valencia $\langle N,C\rangle$ y la brecha $\dot s=u(v)-v$ de este paper; y la irreducibilidad computacional limita qué puede certificar el testeo finito — cuarta instancia externa del **principio de medición por perturbación** (§3.2), junto a Turing 1936 y Culik–Yu 1988 (Apéndice F.5). No citada en el paper; ver `sources/wolfram-bugs-ruliology-2026.md` para el análisis completo. **Nota de verificación:** citas recuperadas por `WebSearch` (indexado de Google), no por *fetch* directo del ensayo completo — `WebFetch` falló por error de certificado TLS en este entorno; estatus más débil que "verificada por fetch directo" (comparar con la nota de `wolfram-games-between-programs.md`, que sí usó fetch directo).
-- estado: [bg] trasfondo, no citada en el paper, verificación parcial (búsqueda, no fetch)
+- aporta: un bug se define sólo relativo a una especificación/expectativa ("lo que el programa se supone que debe hacer") — eco de la valencia $\langle N,C\rangle$ y la brecha $\dot s=u(v)-v$ de este paper; y la irreducibilidad computacional limita qué puede certificar el testeo finito — cuarta instancia externa del **principio de medición por perturbación** (§3.2), junto a Turing 1936 y Culik–Yu 1988 (Apéndice F.5). Ver `sources/wolfram-bugs-ruliology-2026.md` para el análisis completo. **Nota de verificación:** citas recuperadas por `WebSearch` (indexado de Google), no por *fetch* directo del ensayo completo — `WebFetch` falló por error de certificado TLS en este entorno, dos veces (2026-07-28 y de nuevo 2026-08-06); estatus más débil que "verificada por fetch directo" (comparar con la nota de `wolfram-games-between-programs.md`, que sí usó fetch directo) — marcado así en la cita del paper.
+- estado: **[bg] citada en el paper (Apéndice F.5, cuarta ancla del principio de medición por perturbación) desde 2026-08-06**, referencia 126; verificación parcial (búsqueda, no fetch)
 
 ---
 

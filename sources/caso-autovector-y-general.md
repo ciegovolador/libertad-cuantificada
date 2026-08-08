@@ -98,3 +98,24 @@ atención, Lyapunov, conexión con los autómatas) vive en `analysis/ROADMAP.md`
 
 Referencias: `formula-sc-transformers.md` (atención + destilación), `lewin-former-session.md`
 (el juego), `NUCLEO.md` §5.
+
+## 6. Integración a paper.md (Claude Code, 2026-08-06)
+
+§2 de este archivo estuvo casi un mes (desde 2026-07-10) sin reflejarse en
+`manuscript/paper.md` — un caso de cobertura asimétrica: el Apéndice B del paper ya
+advertía "qué reemplaza al autovalor cuando la linealización deja de valer" para el
+régimen no lineal (§ρ/Λ), pero nunca decía qué lo reemplaza *dentro* del régimen lineal
+cuando `E` simplemente no tiene autovector real (complejo, defectuoso, no cuadrado/no
+normal) — la mitad constructiva de §2 de este archivo, nunca escrita en la voz del paper.
+Detectado al vetear `sources/autovaloreAlternativa.md` (un volcado de chat de Gemini que
+redescubre tres de los cuatro casos de §2, sin la conexión de reactividad).
+
+**Aplicado:** Apéndice B de `manuscript/paper.md`, párrafo nuevo tras "Tres umbrales, una
+frontera" — los tres casos de §2 (complejo → espiral, vía Corolario 1 `γ<0`; defectuoso →
+autovector generalizado/cadena de Jordan; no cuadrado/no normal → SVD y reactividad,
+Neubert–Caswell 1997 ahora citado como referencia 80) más el ítem 4 de
+`autovaloreAlternativa.md` (subespacio invariante `EP=PM`, ausente de este archivo). La
+reactividad se cita con cuidado de **no** renombrar la parte simétrica de `E` como `S_J`
+—ese símbolo queda reservado al `J=S_J+A` de la Proposición 5— sino como "la misma forma
+que `S_J`, aplicada a `E`", para no confundir los dos objetos (el `E` de la
+libertad-de-continuación de §4 y el `J` del juego lento de §4.5 son operadores distintos).

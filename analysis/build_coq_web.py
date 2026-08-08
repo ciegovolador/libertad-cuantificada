@@ -60,12 +60,21 @@ ALL_THEORIES = [
     "ZKFormalization.v",
     "BivectorLagrange.v",
     "PeriodicTable.v",
+    "RankOnePrimitives.v",
+    "GradientTiedReadUniqueness.v",
+    "DisonanciaRankChain.v",
+    "PsdRepeller.v",
+    "SatiatedConvexity.v",
 ]
 FEATURED = "Stage4.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 
 # Files that Require Import Libertad.X (browser pages need inline deps since
 # they don't load libertad.coq-pkg at runtime).
-HAS_DEPS = {"Stage4.v", "LinearAttention.v", "ZKFormalization.v"}
+HAS_DEPS = {
+    "Stage4.v", "LinearAttention.v", "ZKFormalization.v",
+    "GradientTiedReadUniqueness.v", "DisonanciaRankChain.v",
+    "PsdRepeller.v", "SatiatedConvexity.v",
+}
 
 # Files with qualified cross-module references that need compiled .vo to work.
 # resolve_deps.py will inline the raw source (ok for simple deps), but

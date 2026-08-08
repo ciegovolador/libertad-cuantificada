@@ -214,3 +214,38 @@ clasificación completa; (iii) el resultado de Weco (2026) no reporta $\gamma$, 
 ningún objeto de este marco directamente — mapear su métrica de *reward hacking* a un
 régimen de la Proposición 7 requeriría instrumentar el propio proceso de auto-mejora con
 el protocolo de sondeo de la Proposición 8, no sólo leer el resultado final.
+
+## 12. Vetting (Claude Code, 2026-08-06)
+
+**Qué se revisó.** Este archivo completo, contra `manuscript/paper.md` §6.2's RSI
+bullet (antes Apéndice H.12), disparado por una poda de Apéndice H que había
+comprimido H.12 y perdido varias de sus conexiones (corregido en la misma sesión) — el
+usuario pidió entonces "recorrer la información y seguir el proceso" en vez de confiar
+en el bullet ya condensado.
+
+**Hallazgo principal, no causado por esta sesión pero encontrado en ella:** §10 de este
+archivo documenta `coq/theories/RecursiveSelfImprovement.v` —verificado desde
+2026-07-16, 0 `Admitted`, ya en la lista de páginas de `artifacts/web/coq/`— que
+**nunca estuvo citado** en `manuscript/paper.md` ni en
+`sources/coq-verification-table.md`, en ningún momento desde su creación. Es un caso de
+cobertura asimétrica de libro de texto: la mitad "propuesta" de la conexión RSI vivía en
+el paper (H.12, ahora §6.2), la mitad "mecanizada" vivía sólo aquí, sin puntero de
+vuelta.
+
+**Qué prueba el archivo, honestamente** (según su propio encabezado, verificado): NO es
+matemática nueva — reconstruye inline el Routh-Hurwitz 2×2 de `Stage4.v`, re-deriva la
+independencia RR1/RR2 de `RedQueenIndependence.v` bajo nombres RSI, y envuelve la
+no-identificabilidad de `Pursuit.v`. El único predicado genuinamente nuevo,
+`meta_rsi_gate`/`meta_gate_trivial`, es una tautología declarada como tal por el propio
+archivo (§5) — el contenido real es la Proposición 7(ii) ya probada en otro lado.
+
+**Aplicado:** fila nueva en `sources/coq-verification-table.md`; cita añadida al bullet
+RSI de `manuscript/paper.md` §6.2, con la salvedad honesta ("son los mismos teoremas del
+cuerpo, no una prueba distinta") para no convertir un re-empaquetado en un resultado
+nuevo.
+
+**Otros tres archivos hermanos revisados en la misma pasada** (`no-free-lunch.md`,
+`wolfram-bugs-ruliology-2026.md`, `wolfram-games-between-programs.md`): sin Coq oculto
+—el primero no menciona Coq, los otros dos declaran explícitamente que reusan
+verificaciones ya citadas (`GibbsVariationalKL.v`, `Bisimulation.v`), sin afirmación
+matemática nueva que verificar.

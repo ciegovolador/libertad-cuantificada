@@ -250,3 +250,22 @@ existente.** No construida aquí.
   si se autoriza: una cláusula en Apéndice F.5 citando Wolfram (2026, bugs) como cuarta
   instancia del principio de medición por perturbación — cambio de una frase, mismo
   patrón que H.14.
+
+## 8. Aplicado (Claude Code, 2026-08-06)
+
+El candidato de §7 —único ítem de esta nota marcado "listo, sólo falta autorización"—
+se aplicó tal cual estaba propuesto: Apéndice F.5 ahora nombra **cuatro** anclas del
+principio de medición por perturbación en vez de tres, con Wolfram (2026, *Towards a
+Theory of Bugs*) como la cuarta, referencia 126 de `manuscript/paper.md`. Segundo
+intento de `WebFetch` directo contra el ensayo (2026-08-06): mismo error de certificado
+TLS que en 2026-07-28 — la cita sigue verificada sólo por `WebSearch`, marcado así
+explícitamente en la referencia del paper.
+
+**Deliberadamente no aplicado, con la misma disciplina que ya tenía esta nota:** la
+tabla forma-AC × brecha de §4/§6.4 (organizativa, no un resultado nuevo por sí sola —
+la única celda con contenido probado, `Convergencia × bug`, es Definición 8/Proposición
+6(ii), que ya vive en el paper con su propio número, sin necesitar esta tabla como
+vehículo); la comparación empírica gradiente-vs-mutación de §6.2/§6.3 (pregunta
+computacional abierta, candidato para `analysis/`, no para el paper todavía); el eco
+"evolución adaptativa de estrategias" de la sección "Lo heurístico" (explícitamente
+`≈`, no listo). Todos siguen exactamente donde §7 los dejó.
