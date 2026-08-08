@@ -45,7 +45,12 @@ Se usa la Definición 1 del paper tal cual: campo `(p,\{e_i\},W_q,W_k,W_v,T)`,
    para cualquier `w` en el símplex y cualquier familia centrada `u_j=We_j`, `\mathrm{Var}_w(u)\le\|W\|_{op}^2R_E^2`
    con `R_E:=\max_j\|e_j\|`. Se instancia aquí con `u=C` (el caso auto-covarianza,
    `v=c=C` en el archivo Coq), que ya está formalizado ahí — no es un caso nuevo, es la
-   misma prueba con las dos familias iguales.
+   misma prueba con las dos familias iguales. **La cota de suavidad completa del Lema 4
+   (el Hessiano `W_q^\top\mathrm{Cov}_w(C,C)W_q/T^2` y su acotación por
+   `L=\|W_q\|_{op}^2\|W_k\|_{op}^2R_E^2/T^2`) también está mecanizada desde 2026-08-08**:
+   sección `HessianSmoothness` del mismo archivo, teoremas `hessian_smooth` (enunciado
+   exacto del Lema 4) y `hessian_qform_le` (forma cruzada `T^2x^\top\nabla^2\varphi\,x\le
+   \|W_q\|_{op}^2\|W_k\|_{op}^2R_E^2\|x\|^2` sin divisiones).
 
 Nada de lo anterior se reprueba; lo nuevo empieza en §1.
 
@@ -161,6 +166,8 @@ Nota: la condición del Lema 3 depende sólo de `\{C_i\}=\{W_ke_i\}` y de `W_q`,
 > `coq/theories_native/OperatorNormAttention.v` mecaniza (`opnorm2_le_cov` +
 > `varv_centered_le`, instanciada con las dos familias iguales a `C`), compuesta con
 > submultiplicatividad de la norma de operador bajo la conjugación por `W_q`.
+> (Mecanizado: `hessian_smooth`/`hessian_qform_le`, sección `HessianSmoothness` del mismo
+> archivo, 2026-08-08.)
 
 Con esto, el teorema:
 
@@ -249,13 +256,17 @@ Script descartable en Python/NumPy (`R=6`, `d=3`, matrices `W_q,W_k` aleatorias,
   mismo, sí hay tasa geométrica: eso es exactamente el ítem (c) del teorema, `\rho(D_pF(p^\*))<1`,
   que sólo depende del Hessiano *en* `p^\*`, no en el resto del dominio.)
 
-*(Verificación mecánica: parcial. El bloque de norma de operador (Lema 4, `\mathrm{Cov}_w(C,C)`
-acotada por `\|W_k\|^2R_E^2`) ya está mecanizado en
-`coq/theories_native/OperatorNormAttention.v` —se reutiliza aquí con las dos familias
-iguales a `C`, el caso auto-covarianza que ese archivo ya cubre—. El resto de este documento
-—coercividad (Lema 2), convexidad estricta (Lema 3), la identidad de `\theta`-promediado y
-la invocación de Baillon–Haddad/Opial del Teorema principal, y la Proposición de la rama
-`c>0` de §6— **no** está mecanizado; es análisis nuevo de esta sesión, no verificado en Coq.)*
+*(Verificación mecánica: parcial. **La suavidad global del Lema 4 —el enunciado completo
+`W_q^\top\mathrm{Cov}_w(C,C)W_q/T^2` acotado por `L=\|W_q\|_{op}^2\|W_k\|_{op}^2R_E^2/T^2`— está
+mecanizada desde 2026-08-08** en `coq/theories_native/OperatorNormAttention.v`
+(`hessian_smooth` y `hessian_qform_le`, sección `HessianSmoothness`; incluye la forma
+cuadrática `x^\top\mathrm{Cov}_w(C,C)x=\sum_iw_i\langle C_i-\bar C,x\rangle^2` y la
+cancelación de `T^2`), que era la pieza que la fila de la tabla de verificación marcaba como
+∅ en alcance. El resto de este documento —coercividad (Lema 2), la identidad de
+`\theta`-promediado y la invocación de Baillon–Haddad/Opial del Teorema principal, y la
+Proposición de la rama `c>0` de §6— **no** está mecanizado; es análisis nuevo de esta
+sesión, no verificado en Coq. El núcleo algebraico de la convexidad estricta (Lema 3) sí,
+en `coq/theories/SatiatedConvexity.v`.)*
 
 ## 6. La rama complementaria, `c>0`: expansividad total, generalización limpia de Observación 5
 

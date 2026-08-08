@@ -94,3 +94,9 @@ identificaciones estructurales con literatura externa (mismo estatus que el rest
 
 **Estado:** vetted, íntegro en el paper (§6.2). Nada más que integrar de este archivo
 por ahora.
+
+**Addendum (2026-08-08, auditoría de literatura):** el punto (ii) de arriba
+—sobre-optimización↔régimen de escape— citaba sólo a Rafailov et al., que de hecho deja
+ese límite como pregunta abierta sin analizar. Azar et al. (2023, IPO) sí lo analiza
+explícitamente y ahora está co-citado en el mismo bullet. Ver `sources/bibliografia.md`
+§27 para el detalle completo del hallazgo.

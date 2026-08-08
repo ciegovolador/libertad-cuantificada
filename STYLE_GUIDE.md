@@ -355,4 +355,86 @@ matemática/import formal sin nombre.
     texto de reemplazo de una auditoría al pie de la letra sin releer el destino.
 
 ---
+
+## XV. Un Mecanismo Compartido Enterrado en una Nota No Es una Exposición Unificada
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-08-08. Incidente concreto:
+     Apéndice K.3 (régimen amortiguado) y Observación 9 (rama saciada) prueban (H1) con
+     la misma maquinaria exacta —Brouwer para existencia, Opial (1967) para convergencia,
+     dado un operador no-expansivo— y sólo difieren en CÓMO logran la no-expansividad
+     (K.3: temperatura suficientemente grande, vía Popoviciu+Cauchy-Schwarz; Observación
+     9: convexidad, vía cocoercividad de Baillon-Haddad). El paper ya lo sabía: la propia
+     demostración de Observación 9 dice "la misma pieza que cita Apéndice K.3... el paso
+     de gradiente ya es una iteración de Krasnoselskii-Mann" — pero esa admisión vive en
+     un paréntesis de la demostración, no en la estructura del documento, que sigue
+     presentando dos resultados numerados con dos derivaciones completas por separado. -->
+
+*   **Cuando dos resultados numerados por separado invocan el mismo teorema importado con
+    la misma hipótesis estructural, sospechar que uno es corolario del otro, no un
+    resultado paralelo.** La señal es específica, no genérica: ambos citan la misma pieza
+    externa (mismo autor, mismo año, mismo teorema) para el mismo propósito (acá,
+    "Opial 1967 da convergencia dado que el operador es no-expansivo"), y sólo cambia el
+    **argumento previo** que establece la hipótesis compartida (acá, no-expansividad).
+    Si la demostración de uno ya dice, aunque sea de pasada, que reutiliza la maquinaria
+    del otro, esa frase es una señal de refactorización pendiente, no una curiosidad a
+    dejar en el paréntesis.
+*   **La prueba de que hay algo que consolidar es sintáctica antes que semántica**: buscar
+    la misma cita externa (autor+año del teorema importado) apareciendo en dos
+    demostraciones distintas del documento es un detector barato, ejecutable con
+    `grep -n "<Autor, Año>" manuscript/paper.md`, antes de comparar el contenido
+    matemático completo.
+*   **No todo lo que comparte una cita comparte mecanismo — verificar antes de fusionar.**
+    Apéndice K.2 (núcleo lineal) también cierra (H1), pero vía análisis espectral de un
+    sistema afín, no vía Brouwer+Opial — no comparte la hipótesis de no-expansividad con
+    K.3/Observación 9 y **no** es candidato a la misma consolidación. La consolidación es
+    de 3 regímenes a 2, no a 1: fusionar los tres porque "todos cierran (H1)" sería la
+    misma categoría de error que el paso 4 del proceso de `source-integration` ya nombra
+    para conexiones externas (variable equivocada, dirección de implicación equivocada) —
+    acá aplicado a resultados internos del propio documento.
+*   **Consolidar cambia el número/nombre de un resultado ya citado — tratar esa
+    renumeración con el mismo rigor de la §XIV/§XVI, no como edición de prosa.** Un
+    resultado destinado a convertirse en corolario típicamente ya tiene entradas de
+    tabla de verificación Coq, comentarios de encabezado en archivos `.v`, y menciones en
+    `NUCLEO.md`/`sources/bibliografia.md` que lo citan por su nombre/número actual — la
+    consolidación no es sólo "escribir un lema y mover texto", es una operación de
+    renumeración con el mismo radio de explosión que insertar una referencia nueva.
+
+## XVI. Renumerar Contra el Archivo, No Contra el Mapeo Anterior
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-08-08, tras un incidente
+     concreto en la misma sesión que ya documentaba la lección abstracta en §XIV pero no
+     impidió repetirla en una forma nueva. Al insertar 12 referencias nuevas en la lista
+     de 130 de `manuscript/paper.md` (orden alfabético estricto, así que casi todo el
+     resto se renumera), el texto nuevo citó "Borkar (2025)" sin agregarle entrada —cita
+     colgante, encontrada recién al grepear después—. Arreglarla exigió una SEGUNDA
+     inserción (130→142→143), y el parche se aplicó por ARITMÉTICA INCREMENTAL ("todo
+     número ≥18 sube en 1") sobre el mapeo ya calculado de la primera pasada, en vez de
+     recalcular contra el archivo ya modificado. Esa aritmética compuesta produjo DOS
+     números equivocados más (Neubert–Caswell, Van Hees) que sólo aparecieron al
+     recalcular desde cero contra el archivo real, no contra el mapeo previo. -->
+
+*   **Un mapeo de renumeración calculado una vez deja de ser válido en cuanto el archivo
+    cambia otra vez — no lo reutilices, ni siquiera "sólo para un ajuste chico".**
+    Cada inserción adicional en una lista numerada invalida cualquier mapeo
+    viejo→nuevo calculado antes de esa inserción. Componer aritmética sobre aritmética
+    ("ya sé que 80→86, y ahora todo lo que era ≥18 sube 1, así que 86→87") es exactamente
+    el tipo de "traducción manual de números... sin verificación cruzada" que la §XIV ya
+    identificó como el único tipo de arreglo que sobrevivió una pasada completa sin ser
+    detectado — la composición de dos aritméticas es la misma clase de riesgo dos veces,
+    no una vez.
+*   **Después de CUALQUIER renumeración, recalculá el mapeo completo leyendo el archivo
+    ya modificado directamente (nombre → número actual, por búsqueda exacta), nunca por
+    aritmética sobre el mapeo anterior.** Es el mismo costo computacional y elimina la
+    clase entera de error: `grep -n "^[0-9]*\. <Apellido>" archivo` da la verdad, una
+    suma de enteros hecha de memoria no.
+*   **Antes de dar por buena una referencia nueva insertada en prosa, greppeá esa cita
+    específica para confirmar que también tiene entrada en la lista de referencias —una
+    cita colgante (mencionada en el cuerpo, ausente de la lista) es el error más barato
+    de cometer al escribir texto nuevo con citas, y el más caro de encontrar tarde.**
+*   **Antes de renumerar, greppear el repositorio completo por el patrón de cita
+    ("referencia N", "\[N\]", etc.) para inventariar cada mención externa al número —no
+    sólo dentro de `manuscript/paper.md`.** Los archivos `sources/*.md` que documentan
+    "esto se citó como referencia N" quedan huérfanos si sólo se actualiza el paper.
+
+---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*

@@ -398,3 +398,168 @@ apply: le_trans hT; apply: ler_pM => //.
 Qed.
 
 End AttentionPaperThreshold.
+
+(** ** La suavidad del Hessiano en el campo saciado (Lema 4 de la Observación 9)
+
+    Con V := C (campo saciado), el Hessiano de phi(p) = ln sum exp(<N,C_i>/T)
+    es Hess = (1/T^2) Wq^T Cov_w(C,C) Wq (identidad de fluctuación-disipación
+    con V := C, §0.1 de la fuente), y su forma cuadrática satisface
+
+        x^T Hess x <= L ||x||^2,   L := ||Wq||^2 ||Wk||^2 R_E^2 / T^2,
+
+    reutilizando la cota Var_w(C) <= ||Wk||^2 R_E^2 de [varc_bound].  Como Hess
+    es simétrica semidefinida positiva (conjugación de la autocovarianza, que
+    lo es), la cota de forma cuadrática es exactamente ||Hess||_op <= L: el
+    supremo de la forma cuadrática sobre la esfera unidad es el mayor autovalor
+    de una matriz simétrica.  Esa es la cota de suavidad del Lema 4 de
+    [sources/umbral-rapido-lento-cierre-regimen-saciado.md].
+
+    La cota se mecaniza en forma cruzada ([hessian_qform_le]: multiplicar por
+    T^2 evita raíces e inversas), y [hessian_smooth] es exactamente el
+    enunciado del Lema 4 con L := bq bk RE2 / T^2. *)
+
+Section HessianSmoothness.
+
+Variable d : nat.
+Variable J : finType.
+Local Notation cV := 'cV[R]_d.
+
+Variables (w : J -> R) (e : J -> cV).
+Hypothesis w0 : forall j, 0 <= w j.
+Hypothesis w1 : \sum_j w j = 1.
+
+Variables (Wq Wk : 'M[R]_d).
+Variables (bq bk RE2 : R).
+Hypothesis hq : opnorm2_le Wq bq.
+Hypothesis hk : opnorm2_le Wk bk.
+Hypothesis bq0 : 0 <= bq.
+Hypothesis bk0 : 0 <= bk.
+Hypothesis hRE : forall j, nsq (e j) <= RE2.
+
+Definition SCc (j : J) : cV := Wk *m e j.
+Definition SCbar : cV := \sum_k w k *: SCc k.
+
+(** La autocovarianza Cov_w(C,C): las dos familias son la misma, centrada. *)
+Definition CCov : 'M[R]_d := cov w (fun j => SCc j - SCbar) (fun j => SCc j - SCbar).
+
+(** El Hessiano de phi como matriz: (1/T^2) Wq^T Cov_w(C,C) Wq. *)
+Definition Hess (T : R) : 'M[R]_d := (T ^- 1) ^+ 2 *: (Wq^T *m CCov *m Wq).
+
+(** La forma cuadrática de la autocovarianza es la suma ponderada de cuadrados
+    de productos internos. *)
+Lemma qform_CCov (x : cV) :
+  dotp x (CCov *m x) = \sum_j w j * (dotp (SCc j - SCbar) x) ^+ 2.
+Proof.
+rewrite /CCov cov_mul dotpC dotp_sumZ.
+by apply: eq_bigr => j _; rewrite -mulrA -expr2.
+Qed.
+
+(** ... y no supera Var_w(C) ||x||^2 (Cauchy-Schwarz por término). *)
+Lemma qform_CCov_le (x : cV) :
+  dotp x (CCov *m x) <= varc w (fun j => SCc j - SCbar) * nsq x.
+Proof.
+rewrite qform_CCov /varc mulr_suml; apply: ler_sum => j _.
+rewrite -mulrA; apply: ler_wpM2l => //; exact: cauchy_schwarz.
+Qed.
+
+(** [dotp x (M^T y) = dotp (M x) y] y linealidad del escalado. *)
+Lemma dotpM (M : 'M[R]_d) (x y : cV) : dotp x (M^T *m y) = dotp (M *m x) y.
+Proof.
+rewrite /dotp.
+transitivity (\sum_(i < d) \sum_(k < d) (x i 0 * M k i) * y k 0).
+  apply: eq_bigr => i _; rewrite mxE mulr_sumr.
+  by apply: eq_bigr => k _; rewrite mxE mulrA.
+rewrite exchange_big /=; apply: eq_bigr => k _.
+rewrite mxE mulr_suml.
+by apply: eq_bigr => i _; rewrite [x i 0 * M k i]mulrC.
+Qed.
+
+Lemma dotpZ (s : R) (x y : cV) : dotp x (s *: y) = s * dotp x y.
+Proof.
+rewrite /dotp.
+transitivity (\sum_(i < d) s * (x i 0 * y i 0)).
+  by apply: eq_bigr => i _; rewrite mxE mulrA [x i 0 * s]mulrC -mulrA.
+by rewrite -mulr_sumr.
+Qed.
+
+(** La forma cuadrática del Hessiano es (1/T^2) veces la de la autocovarianza
+    evaluada en Wq x. *)
+Lemma hess_qform (T : R) (x : cV) :
+  dotp x (Hess T *m x)
+  = (T ^- 1) ^+ 2 * \sum_j w j * (dotp (SCc j - SCbar) (Wq *m x)) ^+ 2.
+Proof.
+rewrite /Hess -scalemxAl -mulmxA -mulmxA dotpZ.
+rewrite dotpM qform_CCov.
+by [].
+Qed.
+
+(** Reordenamiento de un producto de cuatro factores: (a b)(c d) = (c a) b d. *)
+Lemma rearrange4 (a b c u : R) : (a * b) * (c * u) = (c * a) * b * u.
+Proof.
+rewrite mulrA.
+rewrite [(a * b) * c]mulrC.
+rewrite mulrA.
+by [].
+Qed.
+
+(** Cadena de cotas compartida por los dos enunciados: la forma cuadrática del
+    Hessiano queda acotada por (1/T^2) (bq bk RE2) ||x||^2. *)
+Lemma hess_qform_chain (T : R) (x : cV) :
+  dotp x (Hess T *m x) <= (T ^- 1) ^+ 2 * ((bq * bk * RE2) * nsq x).
+Proof.
+have hq1 := qform_CCov_le (Wq *m x).
+have varc0 : 0 <= varc w (fun j => SCc j - SCbar).
+  by apply: sumr_ge0 => j _; rewrite mulr_ge0 // nsq_ge0.
+have hq2 : varc w (fun j => SCc j - SCbar) * nsq (Wq *m x)
+          <= varc w (fun j => SCc j - SCbar) * (bq * nsq x).
+  apply: ler_wpM2l => //; exact: varc0.
+have varc_b : varc w (fun j => SCc j - SCbar) <= bk * RE2.
+  rewrite /varc /SCbar; apply: (varv_centered_le w0 w1) => j.
+  apply: le_trans (hk (e j)) _; apply: ler_wpM2l => //; exact: hRE.
+have hq3 : varc w (fun j => SCc j - SCbar) * (bq * nsq x)
+          <= (bk * RE2) * (bq * nsq x).
+  apply: (ler_wpM2r (mulr_ge0 bq0 (nsq_ge0 x))); exact: varc_b.
+have hchain : dotp (Wq *m x) (CCov *m (Wq *m x))
+              <= (bk * RE2) * (bq * nsq x).
+  exact: le_trans hq1 (le_trans hq2 hq3).
+have hmain : dotp x (Hess T *m x) <= (T ^- 1) ^+ 2 * (bk * RE2 * (bq * nsq x)).
+  rewrite hess_qform.
+  apply: (ler_wpM2l (sqr_ge0 (T ^- 1))).
+  rewrite -qform_CCov.
+  exact: hchain.
+apply: le_trans hmain _.
+rewrite (rearrange4 bk RE2 bq (nsq x)).
+apply: (ler_wpM2l (sqr_ge0 (T ^- 1))); exact: lexx.
+Qed.
+
+(** Forma cruzada (sin divisiones): T^2 x^T Hess x <= (bq bk RE2) ||x||^2. *)
+Theorem hessian_qform_le (T : R) :
+  0 < T -> forall x : cV,
+  T ^+ 2 * dotp x (Hess T *m x) <= (bq * bk * RE2) * nsq x.
+Proof.
+move=> T0 x.
+have hmul : T ^+ 2 * ((T ^- 1) ^+ 2 * ((bq * bk * RE2) * nsq x))
+            <= (bq * bk * RE2) * nsq x.
+  rewrite mulrA -exprMn.
+  rewrite [T * T ^- 1]mulrC.
+  rewrite (mulVf (lt0r_neq0 T0)).
+  rewrite expr1n mul1r.
+  exact: lexx.
+by apply: le_trans (ler_wpM2l (sqr_ge0 T) (hess_qform_chain T x)) hmul.
+Qed.
+
+(** El enunciado del Lema 4: x^T Hess x <= L ||x||^2 con L = ||Wq||^2 ||Wk||^2
+    R_E^2 / T^2. *)
+Theorem hessian_smooth (T L : R) :
+  0 < T -> L = bq * bk * RE2 / T ^+ 2 ->
+  forall x : cV, dotp x (Hess T *m x) <= L * nsq x.
+Proof.
+move=> T0 hL x.
+apply: le_trans (hess_qform_chain T x) _.
+rewrite hL.
+rewrite mulrA exprVn.
+rewrite [(T ^+ 2) ^- 1 * (bq * bk * RE2)]mulrC.
+by [].
+Qed.
+
+End HessianSmoothness.

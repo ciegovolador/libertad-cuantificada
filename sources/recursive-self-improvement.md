@@ -244,6 +244,12 @@ RSI de `manuscript/paper.md` §6.2, con la salvedad honesta ("son los mismos teo
 cuerpo, no una prueba distinta") para no convertir un re-empaquetado en un resultado
 nuevo.
 
+**Addendum (2026-08-08, auditoría de literatura):** el bullet RSI enmarcaba toda la
+literatura previa como "discusión cualitativa" (Schmidhuber/Omohundro/Bostrom/Chalmers).
+Yudkowsky (2013) es una excepción parcial genuina —sí formaliza, aunque de una sola
+variable y sin régimen de ciclo— y ahora está co-citado con esa salvedad exacta. Ver
+`sources/bibliografia.md` §27.
+
 **Otros tres archivos hermanos revisados en la misma pasada** (`no-free-lunch.md`,
 `wolfram-bugs-ruliology-2026.md`, `wolfram-games-between-programs.md`): sin Coq oculto
 —el primero no menciona Coq, los otros dos declaran explícitamente que reusan

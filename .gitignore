@@ -25,6 +25,12 @@ init-bridge.sh
 wasm/node_modules/
 wasm/*.log
 
+# Coq build artifacts (coqc output, regenerable; e.g. coq/theories_native/*.vo)
+*.vo
+*.vos
+*.vok
+*.glob
+
 # regenerable artifacts (built by ./analysis/build_all.sh; deployed to
 # gh-pages by analysis/publish_web.py — not meant to live tracked on main)
 artifacts/*.png

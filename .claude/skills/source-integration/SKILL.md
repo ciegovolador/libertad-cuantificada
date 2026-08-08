@@ -66,6 +66,13 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    fails — an analogy that conflates categories (e.g. mapping an environment-determined
    quantity to a model-emitted one) is a bug, not a stretch, and should be corrected in
    the source file, not carried forward.
+   **Also check for hidden consolidation, not just correctness (STYLE_GUIDE §XV):** if
+   the candidate invokes the same externally-imported theorem (same author+year) as an
+   existing result, for the same structural hypothesis, it may be a corollary of that
+   result rather than a parallel one — `grep -n "<Author, Year>" manuscript/paper.md`
+   across the whole file is the cheap first check. Don't merge on citation-sharing
+   alone — verify the shared hypothesis is real (same technique, not just same source
+   cited for different reasons) before proposing a merge.
 5. **Verify with Coq if the source ships a `.v` file.** Run
    `./coq/check.sh theories/<File>.v` — do not trust a source's own "proved"/"Qed" table
    without running it. A `Qed` in the file's prose is a claim, not a result, until the
@@ -106,7 +113,18 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    showed, and the final add/replace/integrate recommendation with exact paper location.
    This is the audit trail — a future session should be able to read it and know what's
    already been vetted vs. still speculative.
-8. **Don't trust a review pass as "clean" — verify (STYLE_GUIDE §XIV).** Passing an
+8. **If this pass renumbers anything (a reference list, a Proposición/Observación),
+   recompute the full mapping from the modified file directly — never by composing
+   arithmetic on top of a previously-computed mapping (STYLE_GUIDE §XVI).** Every
+   additional insertion invalidates any old→new map computed before it; a second
+   "small" shift applied on top of the first is where silent off-by-N errors live.
+   After renumbering, grep the whole repo (not just `manuscript/paper.md`) for the old
+   citation pattern (`referencia N`, a Proposición/Observación name) — `sources/*.md`
+   files that recorded "this is now referencia N" go stale silently otherwise. Also
+   grep every newly-added inline citation to confirm it has a matching reference-list
+   entry — a citation mentioned in prose with no list entry is the cheapest mistake to
+   make while drafting and the most expensive to catch late.
+9. **Don't trust a review pass as "clean" — verify (STYLE_GUIDE §XIV).** Passing an
    audit exhausts that audit's scope; it doesn't graduate the document. A location that
    was JUST fixed is more suspect than one untouched, not less — that's where a manual
    translation, a `sed`, or a rushed judgment call had the most recent chance to

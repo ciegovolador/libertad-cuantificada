@@ -256,7 +256,7 @@ existente.** No construida aquí.
 El candidato de §7 —único ítem de esta nota marcado "listo, sólo falta autorización"—
 se aplicó tal cual estaba propuesto: Apéndice F.5 ahora nombra **cuatro** anclas del
 principio de medición por perturbación en vez de tres, con Wolfram (2026, *Towards a
-Theory of Bugs*) como la cuarta, referencia 126 de `manuscript/paper.md`. Segundo
+Theory of Bugs*) como la cuarta, referencia 137 de `manuscript/paper.md`. Segundo
 intento de `WebFetch` directo contra el ensayo (2026-08-06): mismo error de certificado
 TLS que en 2026-07-28 — la cita sigue verificada sólo por `WebSearch`, marcado así
 explícitamente en la referencia del paper.

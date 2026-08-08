@@ -113,7 +113,7 @@ redescubre tres de los cuatro casos de §2, sin la conexión de reactividad).
 **Aplicado:** Apéndice B de `manuscript/paper.md`, párrafo nuevo tras "Tres umbrales, una
 frontera" — los tres casos de §2 (complejo → espiral, vía Corolario 1 `γ<0`; defectuoso →
 autovector generalizado/cadena de Jordan; no cuadrado/no normal → SVD y reactividad,
-Neubert–Caswell 1997 ahora citado como referencia 80) más el ítem 4 de
+Neubert–Caswell 1997 ahora citado como referencia 88) más el ítem 4 de
 `autovaloreAlternativa.md` (subespacio invariante `EP=PM`, ausente de este archivo). La
 reactividad se cita con cuidado de **no** renombrar la parte simétrica de `E` como `S_J`
 —ese símbolo queda reservado al `J=S_J+A` de la Proposición 5— sino como "la misma forma

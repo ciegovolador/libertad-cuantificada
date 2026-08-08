@@ -80,7 +80,7 @@ mecánica.
 "Qué reemplaza a λ cuando E es lineal pero no tiene autovector real útil" (después de
 "Tres umbrales, una frontera"), cubriendo los cuatro casos (complejo → Corolario 1 con
 `γ<0`; Jordan; SVD/no-normal → reactividad, citando Neubert–Caswell 1997 como
-referencia 80 nueva en la bibliografía; subespacio invariante `EP=PM`). También se
+referencia 88 nueva en la bibliografía; subespacio invariante `EP=PM`). También se
 añadió una salvedad de una línea a "Tres umbrales, una frontera" (la colapsa de los tres
 umbrales vale sólo en `γ≥0`; para `γ<0` el Corolario 1 los separa — hallazgo C.2 de
 `manuscript/review-ruthless.md`, no reportado antes en ningún archivo de `sources/`).
