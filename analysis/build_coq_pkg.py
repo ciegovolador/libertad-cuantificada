@@ -35,12 +35,12 @@ PHYSICAL_DIR = THEORIES
 # the same .coq-pkg so Require Import works top-down).
 ALL_FILES = [
     "RouthHurwitzLQ.v",
-    "Stage4.v",
+    "SlowRuleGameLQ.v",
     "LinearAttention.v",
     "Pursuit.v",
     "RecursiveSelfImprovement.v",
-    "VerifiableRSI.v",
-    "ZKFormalization.v",
+    "RSIRegimeVerificationCircuit.v",
+    "ZeroKnowledgeProofSystem.v",
     "FieldTheory.v",
     "Continuation.v",
     "Bisimulation.v",
@@ -55,10 +55,10 @@ ALL_FILES = [
 
 # Known Require Import dependencies for manifest metadata.
 DEPS: dict[str, list[str]] = {
-    "Stage4.v": ["Libertad.RouthHurwitzLQ"],
+    "SlowRuleGameLQ.v": ["Libertad.RouthHurwitzLQ"],
     "LinearAttention.v": ["Libertad.RouthHurwitzLQ"],
     "RecursiveSelfImprovement.v": ["Libertad.Pursuit"],
-    "ZKFormalization.v": ["Libertad.VerifiableRSI"],
+    "ZeroKnowledgeProofSystem.v": ["Libertad.RSIRegimeVerificationCircuit"],
 }
 
 # Name of the output package (without extension).

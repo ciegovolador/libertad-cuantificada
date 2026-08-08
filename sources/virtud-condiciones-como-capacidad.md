@@ -42,7 +42,7 @@ refuta. Este es el punto más importante de esta sección: la correspondencia bu
 
 **(R2) Atadura lineal transportada: $V_i = c\,W_q^{\top}C_i$, o sea
 $W_v = c\,W_q^{\top}W_k$, con $c<0$.** Es la lectura anti-atada de
-`sources/anti-tied-read-h1-y-reina-roja.md` con $c=-\mu$. **[YA]** Es la única de las tres
+`sources/lectura-anti-atada-umbral-rapido-lento-reina-roja.md` con $c=-\mu$. **[YA]** Es la única de las tres
 que produce saciedad, y es lo que cierra (H1) para la capa rápida de un agente.
 
 **(R3) Semántica sin álgebra: $W_v$ se *lee* como "el efecto de invocar la región", sin
@@ -63,11 +63,11 @@ falta un mapa $\mathbb{R}^d\to\mathbb{R}^{d_p}$. El marco tiene **exactamente un
 entre esos dos espacios ya construido: $W_q:\mathbb{R}^{d_p}\to\mathbb{R}^d$. Su adjunto
 $W_q^{\top}$ es el único candidato que no introduce una matriz nueva. Con $d=d_p$
 (Definición 1) los tipos cierran. Esto es coherente con
-`anti-tied-read-h1-y-reina-roja.md` §1, que define $c_j:=W_q^{\top}W_ke_j$.
+`lectura-anti-atada-umbral-rapido-lento-reina-roja.md` §1, que define $c_j:=W_q^{\top}W_ke_j$.
 
 ### 1.3 Lema de unicidad: la atadura de la forma $V_i=A\,C_i$ es un flujo gradiente **si y sólo si** $A=c\,W_q^{\top}$ [DER — nuevo en esta pasada]
 
-*(No está en `anti-tied-read-h1-y-reina-roja.md`, que postula la forma $-\mu W_q^\top W_k$
+*(No está en `lectura-anti-atada-umbral-rapido-lento-reina-roja.md`, que postula la forma $-\mu W_q^\top W_k$
 y deriva sus consecuencias, pero no muestra que sea la única.)*
 
 Sea $A\in\mathbb{R}^{d_p\times d}$ y $V_i:=A\,C_i$. Como $\alpha_j=p^{\top}W_q^{\top}C_j$,
@@ -219,7 +219,7 @@ diferencias de tokens (degenera en el núcleo). El enunciado "métrica demostrad
 (Wagner–Fischer)" de L2567 requeriría hipótesis extra.
 
 Esto **no** invalida (R2), pero es un costo conceptual de primer orden que
-`anti-tied-read-h1-y-reina-roja.md` §7 no lista (sólo discute $\Sigma$, $A$, $J$, $\Theta$).
+`lectura-anti-atada-umbral-rapido-lento-reina-roja.md` §7 no lista (sólo discute $\Sigma$, $A$, $J$, $\Theta$).
 Debe entrar en cualquier decisión sobre la Etapa 2.
 
 ---
@@ -268,7 +268,7 @@ L3192–3193, L3361, L3364, L3368.
 ### 3.3 Clase (c) — sitios donde cambiaría la **matemática**, no la palabra, si $V_i$ deja de ser libre
 
 Sólo aplican bajo la Etapa 2 (§5). Fuente de los costos algebraicos ya derivados:
-`sources/anti-tied-read-h1-y-reina-roja.md` §7 (**no se re-deriva aquí**).
+`sources/lectura-anti-atada-umbral-rapido-lento-reina-roja.md` §7 (**no se re-deriva aquí**).
 
 1. **L128–141, Definición 1.** La tupla pierde un elemento libre; $\theta=(W_q,W_k)$ más
    el escalar $\mu$. Consecuencia sobre $\Sigma$, $A$, $J$: `anti-tied-read` §7.1–7.5

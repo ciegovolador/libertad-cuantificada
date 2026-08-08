@@ -18,10 +18,10 @@ coq/
 │   ├── Pursuit.v          # Observacion 2, Proposicion 2 (real MVT), real proofs
 │   ├── Continuation.v     # Proposicion 3(i,iii,iv), Corolario 1, real proofs;
 │   │                      # Proposicion 4 (general n) explicitly out of scope
-│   ├── Stage4.v           # 2x2 Routh-Hurwitz (from scratch; feeds Proposicion 13/
+│   ├── SlowRuleGameLQ.v           # 2x2 Routh-Hurwitz (from scratch; feeds Proposicion 13/
 │   │                      # the 2x2 instance of Teorema 1, NOT Proposicion 7 --
 │   │                      # Proposicion 7's own general-dimension Bendixson
-│   │                      # bounds are out of scope, see Stage4.v's header),
+│   │                      # bounds are out of scope, see SlowRuleGameLQ.v's header),
 │   │                      # Proposicion 8 (LQ case, closed form), real proofs;
 │   │                      # Lema 2 / Teorema 1 (general n) / Hecho 5 (Borkar)
 │   │                      # explicitly out of scope
@@ -59,7 +59,7 @@ destiny column (which regime each modulus range maps to) depends on
 Proposicion 3(ii), which is *not* formalized here (see "out of scope" below) —
 a 2x2 Routh-Hurwitz engine built from scratch (a minimal `Cplx := R*R` pair
 type, no external complex-number library; this feeds Proposicion 13 / the
-2x2 instance of Teorema 1, not Proposicion 7 — see the Stage4.v note above),
+2x2 instance of Teorema 1, not Proposicion 7 — see the SlowRuleGameLQ.v note above),
 Proposicion 8 (the LQ closed form in full: J, trace, det, all
 three regimes, the exact cycle frequency, the S+A decomposition — note `J`
 enters as a `Definition`, not derived from the free energies; Proposicion
@@ -75,7 +75,7 @@ Clifford structure needed), Lema 3 restricted to m=2 (the isomorphism
 Λ²(ℝ²) ≅ so(2) done concretely with a 4-field matrix record: injective,
 surjective onto antisymmetric matrices, linear, zero-preserving, plus the
 m=2 matrix-action formula), and Corolario 2 in the LQ case (the
-antisymmetric part of Stage4.v's Jacobian is `iota` of the single bivector
+antisymmetric part of SlowRuleGameLQ.v's Jacobian is `iota` of the single bivector
 coefficient B_A = −(2+c0−a0)/(2D); B_A = 0 ⟺ c0−a0 = −2 under |a0·c0|<1)
 — all in `BivectorLagrange.v`.
 
@@ -96,7 +96,7 @@ real-analysis library well beyond `Coq.Reals` — MathComp/Coquelicot would
 supply it, but are not available in the checking toolchain below (see
 "Why no MathComp/Coquelicot"). Each file states its own scope explicitly
 in a header comment; where something isn't proved, the file says so in
-prose and stops — with one narrow, harmless exception: `Stage4.v` has
+prose and stops — with one narrow, harmless exception: `SlowRuleGameLQ.v` has
 `Axiom Fact5_Borkar_two_time_scale_NOTE : True`, a marker for the imported
 Hecho 5 (Borkar's two-time-scale theorem, not re-derived by the paper
 either). Its type is `True`, so it cannot smuggle in any actual content —
@@ -129,7 +129,7 @@ above as "proved" was verified this way, standalone, with exit code 0.
 
 ### Cross-file `Require Import Libertad.X`
 
-Stage4.v and LinearAttention.v share a ~200-line preamble (Routh-Hurwitz
+SlowRuleGameLQ.v and LinearAttention.v share a ~200-line preamble (Routh-Hurwitz
 2×2 criterion) via `Require Import Libertad.RouthHurwitzLQ`.  jsCoq's CLI
 cannot resolve logical-path imports without a compiled `.coq-pkg` bundle.
 
@@ -150,7 +150,7 @@ into `libertad.coq-pkg`, and copies it to `wasm/` (for `check.sh`) and
 ../coq/check.sh theories/FieldTheory.v
 
 # file with Require Import — needs the package built first
-../coq/check.sh theories/Stage4.v
+../coq/check.sh theories/SlowRuleGameLQ.v
 ```
 
 Without `coqc`, `analysis/build_coq_web.py` falls back to embedding the

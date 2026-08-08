@@ -1,7 +1,7 @@
 (**********************************************************************)
 (* LayerNorm output bound and residual growth-without-blowup.          *)
 (*                                                                     *)
-(* Corresponds to: sources/h4-boundedness-lambda-prime.md.             *)
+(* Corresponds to: sources/acotacion-casi-segura-lambda-prime.md.       *)
 (*                                                                     *)
 (* Context, honestly stated: the source file's larger claim -- that    *)
 (* LayerNorm + spectral normalization + large T turn (H1),(H2),(H4)    *)

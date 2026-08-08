@@ -2,17 +2,17 @@
 (* N=3 attention: multiplicity of fixed points, and their stability    *)
 (* classified WITHOUT needing the (transcendental) root location.      *)
 (*                                                                     *)
-(* Corresponds to: sources/h1-exact-criterion-n2-attention.md,         *)
-(* section "N>=3: la alternancia ya no es conjetura" (2026-07-28).     *)
+(* Corresponds to: sources/umbral-rapido-lento-criterio-exacto-n2.md,   *)
+(* section "N>=3: la alternancia ya no es conjetura" (2026-07-28).      *)
 (*                                                                     *)
-(* Context: HopfieldResidualInstabilityN.v already showed N=3 CAN be   *)
-(* locally stable (centered instance, single fixed point at p=0). This *)
-(* file is a DIFFERENT N=3 instance -- not centered, not single -- that *)
-(* exhibits genuine MULTIPLICITY: C=(-1,0,1), V=(-1,10,-1), T=1. Python *)
-(* verification (this session) found exactly two roots at               *)
-(* p = +-arccosh(5) ~= +-2.2924, one stable, one unstable, alternating  *)
-(* exactly as the general "consecutive simple zeros alternate" argument  *)
-(* in the sources/ writeup predicts.                                    *)
+(* Context: HopfieldInstabilityCounterexampleN3.v already showed N=3    *)
+(* CAN be locally stable (centered instance, single fixed point at      *)
+(* p=0). This file is a DIFFERENT N=3 instance -- not centered, not     *)
+(* single -- that exhibits genuine MULTIPLICITY: C=(-1,0,1),            *)
+(* V=(-1,10,-1), T=1. Python verification (this session) found exactly  *)
+(* two roots at p = +-arccosh(5) ~= +-2.2924, one stable, one           *)
+(* unstable, alternating exactly as the general "consecutive simple     *)
+(* zeros alternate" argument in the sources/ writeup predicts.          *)
 (*                                                                     *)
 (* What THIS file proves, and what it deliberately does NOT attempt:    *)
 (*   PROVED: a general-p0 lemma -- at ANY root p0 of bN3 (i.e. any p0    *)
@@ -36,7 +36,8 @@
 (*   throughout sources/kl-filter-sc.md and elsewhere).                  *)
 (*                                                                     *)
 (* Verification status: no native coqc available in this session; run   *)
-(* `check.sh theories/H1MultiplicityN3.v` before relying on any Qed.    *)
+(* `check.sh theories/AttentionFixedPointMultiplicityN3.v` before       *)
+(* relying on any Qed.                                                  *)
 (**********************************************************************)
 
 Require Import Reals Lra.
@@ -61,8 +62,8 @@ Lemma Tt_neq : Tt <> 0.
 Proof. apply Rgt_not_eq, Tt_pos. Qed.
 
 (* Softmax denominator, three explicit terms (matches                   *)
-(* HopfieldResidualInstabilityN.v's self-contained style: no general     *)
-(* sum_f_R0 machinery, no cross-file section-variable risk). *)
+(* HopfieldInstabilityCounterexampleN3.v's self-contained style: no      *)
+(* general sum_f_R0 machinery, no cross-file section-variable risk). *)
 Definition Zn (p : R) : R :=
   exp (p * C0 / Tt) + exp (p * C1 / Tt) + exp (p * C2 / Tt).
 
@@ -100,7 +101,8 @@ Qed.
 (* --- Part 2: derivative identities, general point p0 (not just 0). --- *)
 
 (* Derivative of exp(p*Ci/T) at a GENERAL p0 (generalizes                *)
-(* HopfieldResidualInstabilityN.v's exp_term_deriv, which was only at 0). *)
+(* HopfieldInstabilityCounterexampleN3.v's exp_term_deriv, which was    *)
+(* only at 0).                                                          *)
 Lemma lin_deriv (c p0 : R) : derivable_pt_lim (fun p => p * c) p0 c.
 Proof.
   assert (H : derivable_pt_lim (fun p => p * c) p0 (1 * c + p0 * 0)).

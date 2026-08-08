@@ -9,7 +9,7 @@
  * NOT formalized anywhere in this Coq development -- see
  * Continuation.v's header, which states this explicitly and gives the
  * reason (no linear-algebra/operator-norm library in this toolchain).
- * `rrp_forward_real` in Stage4.v is unrelated: it is the 2x2
+ * `rrp_forward_real` in SlowRuleGameLQ.v is unrelated: it is the 2x2
  * Routh-Hurwitz root-sign lemma feeding Proposicion 8/13, not
  * Proposicion 4. What is NOT provable here, and why:
  *   - "Lambda = ln|lambda| at a hyperbolic fixed point" needs Oseledets'

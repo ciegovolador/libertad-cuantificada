@@ -1,10 +1,10 @@
 (*
- * ZKFormalization — formalización de un sistema de prueba ZKP
+ * ZeroKnowledgeProofSystem — formalización de un sistema de prueba ZKP
  * para la verificación de régimen RSI.
  *
  * Define abstractamente un proof system (prover, verifier, completeness,
  * soundness) y lo instancia sobre el circuito evaluate_circuit de
- * VerifiableRSI.v. Demuestra que:
+ * RSIRegimeVerificationCircuit.v. Demuestra que:
  *
  *   1. El circuito es complete y sound para zk_claim (replicado aquí).
  *   2. Bajo el axioma de no-identificabilidad, el circuito es ZK:
@@ -16,7 +16,7 @@
  *)
 
 Require Import Reals Lra.
-Require Import Libertad.VerifiableRSI.
+Require Import Libertad.RSIRegimeVerificationCircuit.
 Open Scope R_scope.
 
 (* ============================================================ *)

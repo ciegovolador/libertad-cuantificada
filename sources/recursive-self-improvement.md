@@ -174,7 +174,7 @@ Los siguientes resultados están formalizados en
 Tipos: `RSIRegime` (StableImprovement | OscillatoryDrift |
 DivergentEscape), `RSILQSystem` (record con a0, c0, Hac).
 
-Stage4.v usado como referencia textual (no Require por WASM):
+SlowRuleGameLQ.v usado como referencia textual (no Require por WASM):
 `root_real_part_pos`, `trJ_eq`, `detJ_eq`, `regime_convergente`,
 `regime_ciclo`, `regime_escape`.
 
@@ -233,7 +233,7 @@ el paper (H.12, ahora §6.2), la mitad "mecanizada" vivía sólo aquí, sin punt
 vuelta.
 
 **Qué prueba el archivo, honestamente** (según su propio encabezado, verificado): NO es
-matemática nueva — reconstruye inline el Routh-Hurwitz 2×2 de `Stage4.v`, re-deriva la
+matemática nueva — reconstruye inline el Routh-Hurwitz 2×2 de `SlowRuleGameLQ.v`, re-deriva la
 independencia RR1/RR2 de `RedQueenIndependence.v` bajo nombres RSI, y envuelve la
 no-identificabilidad de `Pursuit.v`. El único predicado genuinamente nuevo,
 `meta_rsi_gate`/`meta_gate_trivial`, es una tautología declarada como tal por el propio

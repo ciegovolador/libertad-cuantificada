@@ -48,16 +48,16 @@ ALL_THEORIES = [
     "Pursuit.v",
     "Continuation.v",
     "RouthHurwitzLQ.v",
-    "Stage4.v",
+    "SlowRuleGameLQ.v",
     "Bisimulation.v",
     "Classification.v",
     "SVDJacobianLyapunov.v",
     "ThreeReadingTable.v",
     "PriceAttention.v",
     "RedQueenIndependence.v",
-    "VerifiableRSI.v",
+    "RSIRegimeVerificationCircuit.v",
     "RecursiveSelfImprovement.v",
-    "ZKFormalization.v",
+    "ZeroKnowledgeProofSystem.v",
     "BivectorLagrange.v",
     "PeriodicTable.v",
     "RankOnePrimitives.v",
@@ -66,12 +66,12 @@ ALL_THEORIES = [
     "PsdRepeller.v",
     "SatiatedConvexity.v",
 ]
-FEATURED = "Stage4.v"  # richest self-contained proof (Prop. 8, LQ closed form)
+FEATURED = "SlowRuleGameLQ.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 
 # Files that Require Import Libertad.X (browser pages need inline deps since
 # they don't load libertad.coq-pkg at runtime).
 HAS_DEPS = {
-    "Stage4.v", "LinearAttention.v", "ZKFormalization.v",
+    "SlowRuleGameLQ.v", "LinearAttention.v", "ZeroKnowledgeProofSystem.v",
     "GradientTiedReadUniqueness.v", "DisonanciaRankChain.v",
     "PsdRepeller.v", "SatiatedConvexity.v",
 }

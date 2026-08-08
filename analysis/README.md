@@ -243,11 +243,11 @@ Embebe **jsCoq** (el mismo motor Coq-a-WASM que ya usa `coq/check.sh` para verif
 headless) con un editor real: se puede evaluar cada demostración del paper línea por
 línea y ver cambiar el estado de la prueba en vivo. Genera una página por cada teoría
 que aparece en `ALL_THEORIES` (en el codigo fuente de `build_coq_web.py`), más un
-`index.html` que apunta a `Stage4.html`.
+`index.html` que apunta a `SlowRuleGameLQ.html`.
 
 ### Soporte para `Require Import Libertad.*`
 
-Stage4.v y LinearAttention.v comparten un preámbulo de ~200 líneas extraído en
+SlowRuleGameLQ.v y LinearAttention.v comparten un preámbulo de ~200 líneas extraído en
 `coq/theories/RouthHurwitzLQ.v`. El builder soporta dos modos:
 
 1. **Con `libertad.coq-pkg`** (compilado por `analysis/build_coq_pkg.py`:

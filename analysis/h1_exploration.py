@@ -3,7 +3,7 @@
 
 Propósito: dar un mapa empírico -- NO una prueba -- que sirva de terreno común a dos
 agentes de análisis (uno atacando, uno defendiendo, la estabilidad global de
-p_{t+1} = p_t + eta*b(p_t)). Ver sources/h1-attack-numerical.md para la lectura de
+p_{t+1} = p_t + eta*b(p_t)). Ver sources/umbral-rapido-lento-barrido-numerico.md para la lectura de
 resultados; este archivo es el simulador reproducible que los genera.
 
 Uso:

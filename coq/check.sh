@@ -8,7 +8,7 @@
 # with native coqc), --load is used for faster startup.  Otherwise the script
 # falls back to inlining dependencies as raw source — same result, slower.
 #
-# Usage: ./check.sh theories/Stage4.v   (path relative to coq/, or absolute)
+# Usage: ./check.sh theories/SlowRuleGameLQ.v   (path relative to coq/, or absolute)
 set -e
 COQ_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$COQ_DIR/../wasm"

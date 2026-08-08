@@ -3,7 +3,7 @@
 -theories/Pursuit.v
 -theories/Continuation.v
 -theories/RouthHurwitzLQ.v
--theories/Stage4.v
+-theories/SlowRuleGameLQ.v
 -theories/Classification.v
 -theories/PeriodicTable.v
 -theories/Bisimulation.v
@@ -13,8 +13,8 @@
 -theories/PriceAttention.v
 -theories/RedQueenIndependence.v
 -theories/RecursiveSelfImprovement.v
--theories/VerifiableRSI.v
--theories/ZKFormalization.v
+-theories/RSIRegimeVerificationCircuit.v
+-theories/ZeroKnowledgeProofSystem.v
 -theories/Libertad.v
 -theories/LinearAttention.v
 -theories/FluctuationDissipation.v
@@ -24,10 +24,10 @@
 -theories/SigmoidSaturationBound.v
 -theories/LayerNormBound.v
 -theories/HopfieldResidualInstability.v
--theories/HopfieldResidualInstabilityN.v
+-theories/HopfieldInstabilityCounterexampleN3.v
 -theories/BivectorDiscreteSchurCohn.v
 -theories/AttentionNonExpansive.v
--theories/H1ExactCriterionN2.v
+-theories/AttentionStabilityExactCriterionN2.v
 -theories/ZeroDiagonalGammaLambda.v
 -theories/RowStochasticSpectralBound.v
 -theories/GibbsVariationalKL.v
@@ -39,6 +39,6 @@
 -theories/ZeroDiagonalAttentionInstance.v
 -theories/TwoPlayerZeroDiagonalInstance.v
 -theories/ZeroDiagonalFisherDegeneracy.v
--theories/H1MultiplicityN3.v
+-theories/AttentionFixedPointMultiplicityN3.v
 -theories/DisonanciaBlockSymmetry.v
 -theories/CongruenceForcesSingular.v

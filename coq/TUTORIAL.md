@@ -65,7 +65,7 @@ make
 File "./theories/FieldTheory.v", line 1, characters 0-1:
 File "./theories/Pursuit.v", line 1, characters 0-1:
 File "./theories/Continuation.v", line 1, characters 0-1:
-File "./theories/Stage4.v", line 1, characters 0-1:
+File "./theories/SlowRuleGameLQ.v", line 1, characters 0-1:
 File "./theories/Classification.v", line 1, characters 0-1:
 File "./theories/Libertad.v", line 1, characters 0-1:
 ```
@@ -182,7 +182,7 @@ coq/
 │   ├── FieldTheory.v    # Lewin field + Attention identity (Obs 1)
 │   ├── Pursuit.v        # Pursuit, coupling, trichotomy (Obs 2, Prop 2)
 │   ├── Continuation.v   # Continuation freedom, linear theory (Props 3, 4, Cor 1)
-│   ├── Stage4.v         # Slow rule game (Thm 1, Props 6-8)
+│   ├── SlowRuleGameLQ.v         # Slow rule game (Thm 1, Props 6-8)
 │   ├── Classification.v # Taxonomy + CA bridge (Props 5, Lemma 1)
 │   └── Libertad.v       # Main entry point (imports all)
 ├── lib/                 # Custom tactics (empty for now)
@@ -196,7 +196,7 @@ coq/
 | `FieldTheory.v` | `slogan_identity` | ✅ **Proven** |
 | `Pursuit.v` | `non_identifiability_const_v`, `two_level_estimator` | ✅ **Proven** (with `admit` on calculus) |
 | `Continuation.v` | `ba_stability`, `corollary1`, `prop4_continuation` | `admit` (linear algebra) |
-| `Stage4.v` | `LQ_regimes`, `LQ_reduced_nash`, `bendixson_bounds` | `admit` (computation/imported) |
+| `SlowRuleGameLQ.v` | `LQ_regimes`, `LQ_reduced_nash`, `bendixson_bounds` | `admit` (computation/imported) |
 | `Classification.v` | `finite_state_eventually_periodic` | `admit` (pigeonhole) |
 
 ### What `admit` Means
@@ -240,7 +240,7 @@ From mathcomp.analysis Require Import reals.
 ### 3. Formalize Theorem 1 (Lyapunov)
 
 ```coq
-(* In Stage4.v - requires Coquelicot for ODEs *)
+(* In SlowRuleGameLQ.v - requires Coquelicot for ODEs *)
 From Coquelicot Require Import Coquelicot.
 From Coquelicot Require Import Rcomplete.
 

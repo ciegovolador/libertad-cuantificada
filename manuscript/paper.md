@@ -54,7 +54,9 @@ Cuando además las reglas mismas cambian —no sólo el estado—, el acoplamien
 escala más lenta: ese "juego lento" tiene su propio criterio exacto de estabilidad
 (Teorema 1), pero es maquinaria técnica que hace medibles las dos libertades también ahí,
 no una tercera libertad ni el resultado central del marco (Apéndice K). El teorema es
-**condicional a (H1)–(H4)** sobre la EDO (**ecuación diferencial ordinaria**) límite del
+**condicional a (H1)–(H4)** —el umbral rápido-lento, Lipschitz global de los campos
+rápido y lento, pasos decrecientes, y acotación casi segura, en ese orden— sobre la EDO
+(**ecuación diferencial ordinaria**) límite del
 juego lento —no, todavía, sobre la instancia *softmax* real motivadora, cuya recursión
 aditiva original con pasos constantes sigue sin puente probado a esa EDO (Apéndice
 K.14)—; la descomposición simétrica/antisimétrica convierte la "Reina Roja a nivel de
@@ -944,7 +946,7 @@ resultado —cada una se queda en la observación, ninguna se prueba aquí—:
     de las dos Reinas Rojas y la no-identificabilidad de $\gamma$, todas bajo vocabulario
     RSI— está re-verificada mecánicamente en Coq WASM
     (`coq/theories/RecursiveSelfImprovement.v`, 0 `Admitted`); son los mismos teoremas
-    del cuerpo (`Stage4.v`, `RedQueenIndependence.v`, `Pursuit.v`), no una prueba
+    del cuerpo (`SlowRuleGameLQ.v`, `RedQueenIndependence.v`, `Pursuit.v`), no una prueba
     distinta —ver `sources/coq-verification-table.md`.
     Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge,
     oscila o escapa como argumento filosófico cualitativo; el Teorema 1 más la
@@ -2590,7 +2592,7 @@ preciso, el agente que no sondea.
 > **(iii)** si $\min \mathrm{Re}\,\mathrm{spec}(J) = 0$, la linealización es inconclusa:
 > deciden los términos de orden superior, exactamente como en el filo de la Proposición 3.
 > *(Demostración: Apéndice K.17; caso $2\times2$ verificado mecánicamente en Coq
-> (`Stage4.v`); el núcleo algebraico de (i) en dimensión general —el certificado de
+> (`SlowRuleGameLQ.v`); el núcleo algebraico de (i) en dimensión general —el certificado de
 > Lyapunov y su tasa de decaimiento, sin espectro de $J$— también, en
 > `coq/theories_native/SlowGameStability.v` (nativo mathcomp, no WASM); ver §6.4.)*
 

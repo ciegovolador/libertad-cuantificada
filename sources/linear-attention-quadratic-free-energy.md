@@ -80,7 +80,7 @@ Section LinearAttentionTest
   Theorem trJ_eq : trJ = (2+a0−c0)/D   (matches Prop 8 exactly)
 End LinearAttentionTest
 
-Algebraic lemmas (copied from Stage4.v)
+Algebraic lemmas (copied from SlowRuleGameLQ.v)
   quad_expand_plus/minus/complex/neg
   diff_prod_sq, sq_nonneg
 
@@ -123,7 +123,7 @@ cd coq && ./check.sh theories/LinearAttention.v
 - **Linear SA constant-step**: Kushner & Yin 2003; Benveniste, Métivier & Priouret 1990
 - **Borkar two-time-scale**: Borkar 1997, 2008 (imported in paper, replaced here)
 - **Routh-Hurwitz 2×2**: Standard; formalized from-scratch in Coq.Reals
-- **Prop 8 LQ case**: Paper's exact closed-form (Stage4.v verified)
+- **Prop 8 LQ case**: Paper's exact closed-form (SlowRuleGameLQ.v verified)
 
 ---
 

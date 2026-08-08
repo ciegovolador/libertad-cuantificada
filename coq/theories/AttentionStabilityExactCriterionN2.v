@@ -3,7 +3,8 @@
 (* already in HopfieldResidualInstability.v) plus Case B (V+<V-,        *)
 (* stable for eta small enough) -- completing the exact criterion.      *)
 (*                                                                     *)
-(* Corresponds to: sources/h1-exact-criterion-n2-attention.md.         *)
+(* Corresponds to:                                                     *)
+(*   sources/umbral-rapido-lento-criterio-exacto-n2.md.                 *)
 (*                                                                     *)
 (* Context: HopfieldResidualInstability.v proved instability only for  *)
 (* the symmetric worked example (V+=1, V-=-1, a "Case A" instance,     *)
@@ -26,8 +27,9 @@
 (*                                                                     *)
 (* Verification status: no native coqc available in this session (no   *)
 (* opam/coqc/docker found, confirmed absent). Hand-verified term by    *)
-(* term. Run `check.sh theories/H1ExactCriterionN2.v` before relying    *)
-(* on any Qed here.                                                    *)
+(* term. Run                                                            *)
+(* `check.sh theories/AttentionStabilityExactCriterionN2.v` before      *)
+(* relying on any Qed here.                                             *)
 (**********************************************************************)
 
 Require Import Reals Lra.

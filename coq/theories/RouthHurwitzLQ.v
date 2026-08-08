@@ -1,5 +1,6 @@
 (**********************************************************************)
-(* Routh-Hurwitz 2x2 — shared preamble for Stage4 and LinearAttention *)
+(* Routh-Hurwitz 2x2 — shared preamble for SlowRuleGameLQ and           *)
+(* LinearAttention                                                      *)
 (*                                                                     *)
 (* Extracted to its own file so both consumers share this ~200-line    *)
 (* block of algebraic lemmas + the 2x2 Routh-Hurwitz criterion.        *)

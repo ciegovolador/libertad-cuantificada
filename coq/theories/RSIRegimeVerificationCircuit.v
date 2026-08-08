@@ -1,5 +1,5 @@
 (*
- * VerifiableRSI — verificación de régimen RSI en circuito aritmético.
+ * RSIRegimeVerificationCircuit — verificación de régimen RSI en circuito aritmético.
  *
  * Formaliza qué significa "probar en cero-conocimiento que un sistema
  * está en régimen StableImprovement". El circuito es:

@@ -4,7 +4,7 @@ resuelto por completo — y una analogía estructural genuina con $\gamma$
 **Origen**: el usuario, tras revisar que ningún hallazgo previo cierra ni refuta (H1) en
 general, pide seguir afilando con el objetivo explícito de **cerrar la brecha o
 refutarla del todo** — no quedarse en "un ejemplo la refuta". Este archivo generaliza el
-contraejemplo de `hopfield-energy-bridge-h1-h4.md` (válido sólo para $V_\pm=\pm1$) a
+contraejemplo de `puente-energia-hopfield-inestabilidad-punto-fijo.md` (válido sólo para $V_\pm=\pm1$) a
 **todo** par de valores $V_+,V_-$, obteniendo un criterio necesario y suficiente completo
 para $N=2$ — no una refutación total, sino el análogo exacto de Corolario 1 (la tabla de
 $\gamma$) para la capa rápida.
@@ -16,7 +16,7 @@ caso degenerado sin cubrir ($V_+=V_-=0$, donde $b\equiv0$ y todo $p$ es punto fi
 sólo "marcos distintos", es una diferencia de categoría (dos agentes vs. sistema
 autónomo de una sola variable) que la sección correspondiente ahora nombra
 explícitamente. Coq del Caso B (estabilidad) — pendiente al escribir esto, hecho después
-(`H1ExactCriterionN2.v`, ver "Siguiente paso" ítem 2).
+(`AttentionStabilityExactCriterionN2.v`, ver "Siguiente paso" ítem 2).
 
 **Actualización (2026-07-28): el archivo ya no es sólo $N=2$.** La conjetura de
 multiplicidad para $N\ge3$ que cerraba este archivo se resolvió en dos partes — el lema
@@ -281,7 +281,7 @@ cualquier $d,N$, ahora con su propio Coq.
    incorporadas arriba (caso degenerado $V_+=V_-=0$; precisión de categoría en la
    analogía con $\gamma$).
 2. **Hecho — dos bugs reales encontrados (2026-07-26) y ambos corregidos (2026-07-27).**
-   Coq del Caso B: `coq/theories/H1ExactCriterionN2.v`, reusando `battn`/`dbattn` de
+   Coq del Caso B: `coq/theories/AttentionStabilityExactCriterionN2.v`, reusando `battn`/`dbattn` de
    `AttentionNonExpansive.v` (no redefinidos). El paper (Apéndice G.17) cita este archivo
    como "0 admits"; al correr `./coq/check.sh` por primera vez esta sesión falló con
    `mytanh already exists` (import duplicado — corregido quitando el `Require Import`
@@ -309,7 +309,7 @@ cualquier $d,N$, ahora con su propio Coq.
    fracción de configuraciones la exhibe?), que queda como pregunta más fina, no
    perseguida.
 4. **Hecho, parcialmente, con el alcance corregido (2026-07-28).**
-   `coq/theories/H1MultiplicityN3.v` — compila limpio, `./coq/check.sh`, exit 0, **0
+   `coq/theories/AttentionFixedPointMultiplicityN3.v` — compila limpio, `./coq/check.sh`, exit 0, **0
    `Admitted`**, 18 `Qed`. Lo que se formalizó, distinto de lo que este ítem proponía
    originalmente: en vez de perseguir el lema de alternancia abstracto + existencia por
    TVI (riesgo real: ningún archivo de este proyecto usa `IVT_interv`/`continuity_pt`

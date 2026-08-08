@@ -103,7 +103,7 @@ respecto a su propio estado $p$ es, en general, **no nulo**:
 $$J_{pp} = \frac{\partial b^P}{\partial p}\Big|_{p^\star} \neq 0$$
 —ya derivado esta sesión, vía $\partial b/\partial N=(1/T)\mathrm{Cov}_w(V,C)$
 (Apéndice C) y también en el caso escalar $N=2$
-(`h1-exact-criterion-n2-attention.md`: $db/dp=(V_+-V_-)/(2T)(1-\tanh^2)$, genéricamente
+(`umbral-rapido-lento-criterio-exacto-n2.md`: $db/dp=(V_+-V_-)/(2T)(1-\tanh^2)$, genéricamente
 no nulo salvo en el límite $T\to\infty$ o en puntos de saturación $|\tanh|\to1$)—. La
 atención tiene **auto-atención estructural**: el estado propio influye en la propia
 conducta a través de cómo cambia la afinidad $\alpha_i=\langle N,C_i\rangle$ cuando $p$
@@ -185,7 +185,7 @@ como tal, no como hallazgo verificado en la literatura.
 sistemas de **dos** agentes como la persecución de Proposición 3 —Slot Attention tiene
 múltiples slots atendiendo a múltiples tokens; GCN tiene un grafo de $n$ nodos—. Pasar
 de "diagonal cero en un sistema 2D" a estos casos multi-entidad necesitaría la misma
-generalización a $N\ge3$ que `h1-exact-criterion-n2-attention.md` dejó como conjetura no
+generalización a $N\ge3$ que `umbral-rapido-lento-criterio-exacto-n2.md` dejó como conjetura no
 perseguida (multiplicidad de puntos fijos, alternancia de estabilidad) — instanciar el
 puente $\gamma\leftrightarrow|\lambda|$ concretamente en Slot Attention o GCN es un paso
 más, no hecho aquí, no sólo "encontrar el nombre correcto".
@@ -215,7 +215,7 @@ una explicación —no una excusa— de por qué la atención específicamente n
    multi-entidad, necesitan la generalización $N\ge3$ pendiente, no sólo un nombre).
 4. **Pendiente**: instanciar el puente extendido concretamente en Slot Attention o GCN
    —requiere primero resolver, o al menos acotar, la generalización a $N\ge3$ que
-   `h1-exact-criterion-n2-attention.md` dejó como conjetura—. Paso más grande que
+   `umbral-rapido-lento-criterio-exacto-n2.md` dejó como conjetura—. Paso más grande que
    cualquiera de los anteriores; no iniciado.
 
 ## 2026-07-26 — pregunta más angosta primero: ¿la atención MISMA, sin cambiar de
@@ -224,7 +224,7 @@ arquitectura, alcanza alguna vez diagonal cero exactamente? Hallazgo POSITIVO, C
 **Encargo**: antes de intentar instanciar Slot Attention/GCN (ítem 4 arriba, todavía no
 iniciado y más grande), una pregunta más chica y tratable: ¿existe alguna configuración
 de atención propiamente dicha ($N\ge3$ regiones, $p$ escalar, mismo sub-caso tratable que
-`HopfieldResidualInstabilityN.v` usa: $b(p)=\sum_iw_i(p)V_i$, $w_i(p)=e^{p C_i/T}/Z(p)$)
+`HopfieldInstabilityCounterexampleN3.v` usa: $b(p)=\sum_iw_i(p)V_i$, $w_i(p)=e^{p C_i/T}/Z(p)$)
 donde $db/dp=J_{pp}=0$ **exactamente** en un punto fijo, no sólo pequeño ni de signo
 distinto? La sección de arriba ("Por qué la atención... viola esta condición") establece
 que $J_{pp}\neq0$ **genéricamente**; esto no lo contradice — pregunta si existe alguna
@@ -235,7 +235,7 @@ que genera una familia entera, no un solo punto aislado.** Usando la identidad d
 fluctuación-disipación ya establecida en el Apéndice C ($\partial b/\partial N=(1/T)\mathrm{Cov}_w(V,C)$,
 aquí $N(p)=p$ así que $db/dp=\mathrm{Cov}_w(V,C)/T$ directamente): en $p=0$, los tres
 logits $p\cdot C_i/T$ se anulan **sin importar $C_i$** (mismo colapso a pesos uniformes
-$(1/3,1/3,1/3)$ que ya usó `HopfieldResidualInstabilityN.v` para su parte 1), así que ahí
+$(1/3,1/3,1/3)$ que ya usó `HopfieldInstabilityCounterexampleN3.v` para su parte 1), así que ahí
 $\mathrm{Cov}_w(V,C)$ colapsa a la covarianza muestral SIN peso, y $b(0)$ colapsa a
 $\mathrm{mean}(V)$. Condición de punto fijo: $\mathrm{mean}(V)=0$. Condición de diagonal
 cero: $\mathrm{mean}(C\cdot V)=0$ (ya que $\mathrm{mean}(V)=0$ anula el término cruzado de
@@ -255,7 +255,7 @@ suerte.
 - $b(0)=0$ (punto fijo, sin cálculo, mismo colapso a pesos uniformes que la instancia
   N=3 anterior).
 - $db/dp(0)=0$ **exactamente** (no $-1$ como en el contraejemplo de estabilidad de la
-  sección N-general de `hopfield-energy-bridge-h1-h4.md` — aquí la covarianza ponderada
+  sección N-general de `puente-energia-hopfield-inestabilidad-punto-fijo.md` — aquí la covarianza ponderada
   $\mathrm{Cov}_w(C,V)$ en $p=0$ se anula, en vez de sólo cambiar de signo).
 - Verificado independientemente vía diferencias finitas en Python puro (no sólo la
   forma cerrada) — `db/dp` finito-diferencial es `0.0` con $h$ desde $10^{-3}$ hasta
@@ -296,7 +296,7 @@ respuesta es sí, de forma concreta y verificada, no sólo "no descartado".
 **Coq: `coq/theories/ZeroDiagonalAttentionInstance.v` — COMPILA LIMPIO**
 (`./coq/check.sh theories/ZeroDiagonalAttentionInstance.v`, exit 0, 0 `Admitted` reales —
 la única ocurrencia de la palabra en el archivo es dentro de un comentario de estado).
-Mismo estilo autocontenido que `HopfieldResidualInstabilityN.v` (sin `Require` cruzado,
+Mismo estilo autocontenido que `HopfieldInstabilityCounterexampleN3.v` (sin `Require` cruzado,
 para evitar el bug ya documentado de "mytanh already exists" al arrastrar dependencias
 duplicadas vía `check.sh`). Teoremas: `battn_fixed_point` ($b(0)=0$), `battn_deriv_at_0`
 (`derivable_pt_lim battn 0 0`, la derivada es exactamente 0, vía la misma regla del
@@ -593,7 +593,7 @@ podría evitar esta obstrucción — esa construcción alternativa no se intent�
   codificación one-hot) **no es literalmente** la construcción one-hot de la Prop. 5/14
   (que exige $N=C_{i^\star}$, claves con $g>0$ estricto para el puente exacto); es una
   instancia distinta —pero legítima— del marco general de la Definición 1, ya usada en
-  todo este archivo y en `HopfieldResidualInstabilityN.v`. La conexión de la Parte 4
+  todo este archivo y en `HopfieldInstabilityCounterexampleN3.v`. La conexión de la Parte 4
   (§4 arriba) muestra que **con esas claves concretas** $g=0$ exactamente, cerrando parte
   de la brecha, pero no generaliza a construcciones one-hot arbitrarias.
 - No se produjo una fórmula cerrada de $d(F_{CA},G_{att}(T))$ que sea (a) una métrica
@@ -792,7 +792,7 @@ versión original de esta sección afirmaba.
 
 **La ruta de arreglo real, no un callejón sin salida.** Bajo la dinámica de **reemplazo**
 (Opción B / Hopfield-Ramsauer, ya extensamente investigada en
-`hopfield-energy-bridge-h1-h4.md` — el caso $\lambda'=1$ de la auto-destilación de §2.2,
+`puente-energia-hopfield-inestabilidad-punto-fijo.md` — el caso $\lambda'=1$ de la auto-destilación de §2.2,
 $F^P:=b^P$ directamente, sin sumar $p$), sí se obtiene diagonal genuinamente nula:
 $\partial F^P/\partial p=\partial b^P/\partial p=0$ exactamente en el punto de colapso —
 **los mismos teoremas Coq ya probados** (`bP_self_deriv_at_0`, `bE_self_deriv_at_0`) son

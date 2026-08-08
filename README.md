@@ -124,7 +124,7 @@ con un checker real vía jsCoq/WASM:
 ```bash
 ./analysis/build_all.sh --verify-coq
 # o, para una sola teoría:
-cd coq && ./check.sh theories/Stage4.v
+cd coq && ./check.sh theories/SlowRuleGameLQ.v
 ```
 
 Ver `coq/README.md` para qué está mecanizado y qué queda explícitamente fuera de alcance

@@ -9,8 +9,8 @@
 | `Pursuit.v` | OK | 0 | Definiciones 3–4, Observación 2, Proposición 2 |
 | `Continuation.v` | OK | 0 | Proposición 3(i, iii–iv), Corolario 1 |
 | `Bisimulation.v` | OK | 0 | Lema 1 (pigeonhole) |
-| `RouthHurwitzLQ.v` | OK | 0 | 2×2 Routh-Hurwitz criterion (shared by `Stage4.v`, `LinearAttention.v`) |
-| `Stage4.v` | OK | 0 | Teorema 1 (solo 2×2 RH), Prop. 7(2×2), Prop. 8(i–vi) |
+| `RouthHurwitzLQ.v` | OK | 0 | 2×2 Routh-Hurwitz criterion (shared by `SlowRuleGameLQ.v`, `LinearAttention.v`) |
+| `SlowRuleGameLQ.v` | OK | 0 | Teorema 1 (solo 2×2 RH), Prop. 7(2×2), Prop. 8(i–vi) |
 | `BivectorLagrange.v` | OK | 0 | Proposición 9, 10, 11; Lema 3 (solo `m=2`) |
 | `Classification.v` | OK | — | Taxonomy types (data) |
 | `PeriodicTable.v` | OK | — | Block A/B tables (data) |
@@ -19,8 +19,8 @@
 | `RedQueenIndependence.v` | OK | 0 | RR1/RR2 independence (Gap 3) |
 | `LinearAttention.v` | OK | 0 | Free energy definitions, `D>0` |
 | `RecursiveSelfImprovement.v` | OK | 0 | RSI ↔ paper bridge, trilemma |
-| `VerifiableRSI.v` | OK | 0 | Arithmetic circuit for regime verification |
-| `ZKFormalization.v` | OK | 0 | Abstract ZKP proof system + instance |
+| `RSIRegimeVerificationCircuit.v` | OK | 0 | Arithmetic circuit for regime verification |
+| `ZeroKnowledgeProofSystem.v` | OK | 0 | Abstract ZKP proof system + instance |
 | `FluctuationDissipation.v` | OK | 0 | `∂behavior/∂N=(1/T)Cov_w(V,C)` (Kubo linear response) — in paper Apéndice C, §6.4 |
 | `DiffusionDenoiser.v` | OK | 0 | 2-point Tweedie denoiser = `behavior` (Def. 1) at `T=t` — in paper Apéndice C, §6.4 |
 | `Libertad.v` | stub | — | Imports all above; `sanity_check: True` |
@@ -38,15 +38,15 @@ Key: OK proved, PARTIAL partially proved, FAIL not formalized.
 | Proposición 5 (CA ↔ atención) | FAIL | — | Fuera de alcance (Coq.Reals sin límites) |
 | Lema 1 (acotado ⇒ periódico) | OK | `Bisimulation.v` | |
 | Lema 2 (regularidad, TFI) | FAIL | — | Necesita teorema función implícita |
-| Teorema 1 (estab. local, dim. gral.) | PARTIAL | `Stage4.v` | Solo 2×2 Routh-Hurwitz |
+| Teorema 1 (estab. local, dim. gral.) | PARTIAL | `SlowRuleGameLQ.v` | Solo 2×2 Routh-Hurwitz |
 | Proposición 6 (primer orden) | FAIL | — | |
-| Proposición 7 (J = S_J + A) | PARTIAL | `Stage4.v` | Solo 2×2; cotas Rayleigh ausentes |
-| Proposición 8 (LQ cerrada) | OK | `Stage4.v` | (i–vi) OK |
+| Proposición 7 (J = S_J + A) | PARTIAL | `SlowRuleGameLQ.v` | Solo 2×2; cotas Rayleigh ausentes |
+| Proposición 8 (LQ cerrada) | OK | `SlowRuleGameLQ.v` | (i–vi) OK |
 | Proposición 9 (conflicto AC) | OK | `BivectorLagrange.v` | Vía identidad de Lagrange, dimensión general |
 | Proposición 10 (simetría κ) | OK | `BivectorLagrange.v` | |
 | Proposición 11 (Lagrange) | OK | `BivectorLagrange.v` | |
 | Proposiciones 12–17 (bivector, Gram) | PARTIAL | `BivectorLagrange.v` | Prop. 13 (`m=2`, det/tr + estabilización giroscópica) OK; 12, 14–17 FAIL |
-| Hecho 5 (Borkar) | « | `Stage4.v` | Registrado como `True` (importado) |
+| Hecho 5 (Borkar) | « | `SlowRuleGameLQ.v` | Registrado como `True` (importado) |
 | Lema 3 (bivector ↔ antisim.) | PARTIAL | `BivectorLagrange.v` | Solo `m=2` |
 
 ## What remains unformalized (by design)

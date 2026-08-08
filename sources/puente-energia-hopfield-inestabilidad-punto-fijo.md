@@ -3,7 +3,7 @@ resuelve esto — pero para una recursión distinta a la que el paper usa
 
 **Origen**: usuario pide, explícitamente, dejar de parchar (H1)–(H4) con trucos de
 arquitectura de Transformers (LayerNorm, normalización espectral — la vía de
-`sources/retracted-findings/h4-boundedness-lambda-prime.md`, que un chequeo adversarial ya mostró
+`sources/retracted-findings/acotacion-casi-segura-lambda-prime.md`, que un chequeo adversarial ya mostró
 insuficiente) y en vez de eso volver a las dos libertades mismas, pensar como matemático,
 buscar en fuentes propias e investigación independiente, considerar efectos de segundo y
 tercer orden.
@@ -175,7 +175,7 @@ sólo qué hipótesis técnica se satisface.
 ## Segundo y tercer orden, como pide el usuario: qué hace que la energía de Hopfield
 funcione, matemáticamente, y por qué eso es genuinamente distinto de LayerNorm
 
-El chequeo adversarial de `retracted-findings/h4-boundedness-lambda-prime.md` encontró que LayerNorm no
+El chequeo adversarial de `retracted-findings/acotacion-casi-segura-lambda-prime.md` encontró que LayerNorm no
 tiene una razón matemática intrínseca para ser una contracción —su Jacobiano no se mostró
 no-expansivo, y de hecho puede tener norma arbitrariamente grande cerca de
 $\mathrm{var}\approx0$. La energía de Hopfield evita esto **por construcción de segundo
@@ -227,7 +227,7 @@ urgente de resolver para que el resto sostenga):
 ## Chequeo adversarial (2026-07-18, agente independiente) — resumen y estatus por pieza
 
 Corrido antes de cualquier aplicación a `paper.md`, mismo protocolo que en
-`retracted-findings/h4-boundedness-lambda-prime.md`. Resultado, pieza por pieza:
+`retracted-findings/acotacion-casi-segura-lambda-prime.md`. Resultado, pieza por pieza:
 
 - **Argumento central (puntos fijos distintos)**: **confirmado, y fortalecido** — la
   descomposición $b(\xi)=\xi-\nabla E(\xi)$ da una razón algebraica exacta (cancelación
@@ -345,7 +345,7 @@ Coq-verificado — **aplicado a `paper.md` (2026-07-27)**
 
 **Estatus final**: creativo + riguroso + adversarial (con correcciones aplicadas) + Coq +
 **aplicado**. Una oración nueva en la "Conclusión" de §4.5.10, justo después de la
-Observación 9, cita `HopfieldResidualInstabilityN.v` explícitamente y aclara que la
+Observación 9, cita `HopfieldInstabilityCounterexampleN3.v` explícitamente y aclara que la
 inestabilidad de Observación 9 no generaliza a `R≥3` — previene la lectura errónea de que
 Observación 9 dice algo sobre la atención *softmax* en general, no sólo sobre el caso
 $N=2$ trabajado. Autorizado explícitamente como parte de una integración en cuatro pasos.
@@ -367,12 +367,12 @@ proporcional a $(V_+)^2\ge0$ (no-negativa por construcción), cuando en realidad
 claves fijas $C_+=+1,C_-=-1$ y valores centrados $V_-=-V_+$: $\mathrm{Cov}(C,V)=
 \tfrac12[(1)(V_+)+(-1)(-V_+)]=V_+$ — **lineal** en $V_+$, de signo igual al de $V_+$, no
 un cuadrado. La supuesta contradicción entre centrado y el "Case B" de
-`H1ExactCriterionN2.v` ($V_+<V_-$, localmente estable) también era incorrecta: sustituyendo
+`AttentionStabilityExactCriterionN2.v` ($V_+<V_-$, localmente estable) también era incorrecta: sustituyendo
 $V_-=-V_+$ en $V_+<V_-$ da $V_+<-V_+$, i.e. $V_+<0$ — una condición perfectamente
 satisfactible (p. ej. $V_+=-1,V_-=1$), no "$V_+<0<V_+$" como afirmaba la versión original.
 **Consecuencia real:** centrado **ya era compatible con estabilidad local en $N=2$**,
 vía el sign-flip trivial del ejemplo del paper ($V_+=-1,V_-=1$ en vez de $V_+=1,V_-=-1$),
-usando maquinaria Coq ya existente y compilada (`H1ExactCriterionN2.v`'s Case B, con
+usando maquinaria Coq ya existente y compilada (`AttentionStabilityExactCriterionN2.v`'s Case B, con
 $p_0=0$). Lo que el contraejemplo $N=3$ de abajo aporta **no es la primera instancia**
 de centrado+estable — es una **ruta estructuralmente distinta** hacia el mismo tipo de
 resultado (vía una correspondencia clave↔valor de tres vías genuinamente nueva en $N\ge3$,
@@ -395,7 +395,7 @@ concretas con $\mathrm{Cov}(C,V)<0$ pese a $\mathrm{mean}(V)=0$ exacto, confirma
 $F'(0)=1+\eta\,\mathrm{Cov}_w(C,V)/T$ puede ser $<1$ (localmente **estable**, no inestable)
 incluso en el punto fijo centrado.
 
-**Coq-verificado (`coq/theories/HopfieldResidualInstabilityN.v`, COMPILA LIMPIO, 0
+**Coq-verificado (`coq/theories/HopfieldInstabilityCounterexampleN3.v`, COMPILA LIMPIO, 0
 `Admitted`, dos corridas independientes de `./check.sh`)**: contraejemplo concreto, N=3,
 totalmente racional — $C=(1,1,-2)$, $V=(1,-2,1)$, $T=1$. $\mathrm{mean}(V)=0$ (punto fijo
 centrado sobrevive, `bN3_fixed_point : bN3 0 = 0`, calculus-free, evaluación directa ya que
@@ -414,7 +414,7 @@ $\mathrm{Cov}(C,V)$ puede forzarse positiva igual de fácil con otra elección d
 $C=V$ da $\mathrm{Cov}=\mathrm{Var}\ge0$), así que N general es genuinamente mixto: el signo
 de $\mathrm{Cov}_w(C,V)$ es una cantidad libre, dependiente de la instancia, no una garantía
 estructural en ninguna dirección. Esto generaliza — no contradice — la dicotomía Case
-A/Case B que `H1ExactCriterionN2.v` ya encontró para N=2 con valores NO centrados; lo nuevo
+A/Case B que `AttentionStabilityExactCriterionN2.v` ya encontró para N=2 con valores NO centrados; lo nuevo
 aquí es que para $R\ge3$ la dicotomía sobrevive incluso bajo la restricción "centrado" que en
 N=2 la eliminaba por completo.
 
@@ -656,7 +656,7 @@ No se tocó `manuscript/paper.md`. Tarea explícitamente Coq-only.
 ¿qué pasajes de `paper.md` dependen específicamente de la forma aditiva
 $p_{t+1}=p_t+\eta b_t$ de Definición 1, frente a los que son agnósticos al cableado?
 Contraste explícito con la opción más segura, ya recomendada por
-`reviews/content/H1_H4_FINDINGS_INTEGRATION_PLAN.md` (Prioridad 2): una subsección
+`reviews/content/FAST_SLOW_THRESHOLD_FINDINGS_INTEGRATION_PLAN.md` (Prioridad 2): una subsección
 paralela §4.5.7bis en vez de tocar Definición 1.
 
 **Método**: grep de toda ocurrencia de la fórmula/"conexión residual"/"recursión
@@ -739,7 +739,7 @@ caso particular exige, como mínimo, dejar clarísimo en el propio enunciado que
 condición $2T>|V_+-V_-|$ (o su análogo general no probado) es una **hipótesis**, no
 una consecuencia de la nueva forma — de lo contrario el paper pasaría de "abierta" a
 "falsamente cerrada", un error peor que el que corrige; (ii) el plan de
-`H1_H4_FINDINGS_INTEGRATION_PLAN.md` ya resuelve (H1) para $N$ **general** por una vía
+`FAST_SLOW_THRESHOLD_FINDINGS_INTEGRATION_PLAN.md` ya resuelve (H1) para $N$ **general** por una vía
 distinta (Brouwer + Opial, sin requerir centrado ni Banach), y esa vía es estrictamente
 más fuerte en generalidad aunque más débil en explicitud (condicional a $T$ grande, sin
 constante de contracción exacta). Reescribir Definición 1 alrededor de la vía Banach/N=2

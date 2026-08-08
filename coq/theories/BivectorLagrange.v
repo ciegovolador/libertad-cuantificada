@@ -23,11 +23,11 @@
  *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
  *     (iota_action) as plain matrix-vector algebra.
  *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
- *     antisymmetric part A of Stage4.v's Jacobiano is iota of the single
+ *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
  *     bivector coefficient B_A = -(2+c0-a0)/(2D) (corolario2_LQ_bivector,
  *     corolario2_LQ_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
  *     standing hypothesis |a0*c0| < 1 (corolario2_A_zero_iff). This
- *     connects to Stage4.v's existing A12/A21 definitions rather than
+ *     connects to SlowRuleGameLQ.v's existing A12/A21 definitions rather than
  *     redefining them.
  *
  * What is NOT formalized here, and why:
@@ -41,7 +41,7 @@
  *     commutator" side is replaced by its concrete matrix action.
  *   - Proposicion 10, 16 and the general-m parts of Corolario 3 stay with
  *     the general-dimension linear algebra listed as out of scope in
- *     Stage4.v's header.
+ *     SlowRuleGameLQ.v's header.
  *   - Proposicion 14 (el conflicto en el puente AC<->atencion: nulo en el
  *     acierto, unitario en todo error), in GENERAL dimension d: with
  *     one-hot keys C_i = delta_i (Kronecker delta, as a function nat ->
@@ -410,7 +410,7 @@ Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
 
 (* ------------------------------------------------------------ *)
 (* Corolario 3, LQ case (m=2): the antisymmetric part A of the LQ
-   Jacobiano (Stage4.v, Proposicion 7(v)) is iota of the single
+   Jacobiano (SlowRuleGameLQ.v, Proposicion 7(v)) is iota of the single
    bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
 (* ------------------------------------------------------------ *)
 
@@ -418,7 +418,7 @@ Section LQAntisymmetricBivector.
 
 Variables a0 c0 : R.
 
-(* replicated from Stage4.v:238-241 for jsCoq standalone *)
+(* replicated from SlowRuleGameLQ.v:238-241 for jsCoq standalone *)
 Let Dlq : R := 1 - a0 * c0.
 Lemma Dlq_pos (Hac : Rabs (a0 * c0) < 1) : Dlq > 0.
 Proof.
@@ -430,7 +430,7 @@ Let A12 : R := - (2 + c0 - a0) / (2 * Dlq).
 Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
 
 (* B_A := sum_{i<j} A_ij e_i e_j has, at m=2, the single coefficient
-   A_12 -- exactly Stage4.v's A12. *)
+   A_12 -- exactly SlowRuleGameLQ.v's A12. *)
 Definition B_A : R := A12.
 
 (* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
@@ -438,7 +438,7 @@ Theorem corolario2_LQ_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
 Proof. reflexivity. Qed.
 
 (* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
-   from Stage4.v's A12/A21, is exactly the image of the bivector
+   from SlowRuleGameLQ.v's A12/A21, is exactly the image of the bivector
    coefficient under Lema 3's m=2 isomorphism. *)
 Theorem corolario2_LQ_bivector :
   mkMat2 0 A12 A21 0 = iota B_A.

@@ -224,7 +224,7 @@ def inject_verification_panels(html: str) -> str:
 <div class="verification-panel">
 <summary>📋 Estado de verificación de teoremas y proposiciones</summary>
 <div id="verification-list">
-  <div class="status proven"><span class="dot"></span> Teorema 1 (Estabilidad local): <strong>Probado en Coq</strong> (Stage4.v)</div>
+  <div class="status proven"><span class="dot"></span> Teorema 1 (Estabilidad local): <strong>Probado en Coq</strong> (SlowRuleGameLQ.v)</div>
   <div class="status open"><span class="dot"></span> Proposición 8 (Juego lento LQ): <strong>Probado en Coq</strong> (Corolario 5)</div>
   <div class="status open"><span class="dot"></span> Instancia softmax (§4.5.10): <strong>Abierto</strong> — H1-H4 no verificadas</div>
   <div class="status open"><span class="dot"></span> Métrica Levenshtein (Ap. J.9): <strong>Conjetura</strong> — Candidata para I.1/I.4</div>
@@ -280,7 +280,7 @@ def inject_verification_panels(html: str) -> str:
 <div class="verification-panel">
 <summary>📋 Estado de verificación de teoremas y proposiciones</summary>
 <div id="verification-list">
-  <div class="status proven"><span class="dot"></span> Teorema 1 (Estabilidad local): <strong>Probado en Coq</strong> (Stage4.v)</div>
+  <div class="status proven"><span class="dot"></span> Teorema 1 (Estabilidad local): <strong>Probado en Coq</strong> (SlowRuleGameLQ.v)</div>
   <div class="status open"><span class="dot"></span> Proposición 8 (Juego lento LQ): <strong>Probado en Coq</strong> (Corolario 5)</div>
   <div class="status open"><span class="dot"></span> Instancia softmax (§4.5.10): <strong>Abierto</strong> — H1-H4 no verificadas</div>
   <div class="status open"><span class="dot"></span> Métrica Levenshtein (Ap. J.9): <strong>Conjetura</strong> — Candidata para I.1/I.4</div>

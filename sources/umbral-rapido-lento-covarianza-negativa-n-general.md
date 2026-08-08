@@ -32,17 +32,17 @@ $p^*=0$ (donde $w_+=w_-=1/2$, $E_w[C]=0$) da $\mathrm{Cov}_w(V,C)=(V_+-V_-)/2$ �
 **si y sólo si** $V_+<V_-$, exactamente la condición de Observación 9. Verificado a mano,
 expansión directa, no una coincidencia de notación.
 
-## 3. Chequeo adversarial independiente: contra H1MultiplicityN3.v
+## 3. Chequeo adversarial independiente: contra AttentionFixedPointMultiplicityN3.v
 
 **El chequeo más fuerte, porque usa una demostración completamente distinta.**
-`H1MultiplicityN3.v` (instancia $R=3$, $C=(-1,0,1)$, $V=(-1,10,-1)$, $T=1$) prueba, por
+`AttentionFixedPointMultiplicityN3.v` (instancia $R=3$, $C=(-1,0,1)$, $V=(-1,10,-1)$, $T=1$) prueba, por
 la regla del cociente aplicada directamente a $\mathrm{Num}/Z_n$ (sin pasar por
 covarianza en absoluto), que en cualquier raíz $p_0$ la derivada tiene el signo de
 $-\mathrm{sign}(p_0)$ — raíz positiva estable, negativa inestable.
 
 **Con la fórmula de este archivo:** en $T=1$, $b'(p_0)=\mathrm{Cov}_{w(p_0)}(V,C)$
 directamente (sin factor $T$). Como $b'(p_0)=\mathrm{Num}'(p_0)/Z_n(p_0)$ en cualquier
-raíz (mismo argumento de cancelación de H1MultiplicityN3.v) y $Z_n>0$ siempre,
+raíz (mismo argumento de cancelación de AttentionFixedPointMultiplicityN3.v) y $Z_n>0$ siempre,
 $\mathrm{sign}(\mathrm{Cov}_{w(p_0)}(V,C))=\mathrm{sign}(\mathrm{Num}'(p_0))=
 -\mathrm{sign}(p_0)$ — **exactamente** "positivo estable, negativo inestable". Dos
 derivaciones independientes (covarianza vs. cociente directo) llegan al mismo veredicto
@@ -69,7 +69,7 @@ prematura — corregido reformulando, no hay contenido perdido).
   resultado, como Observación 9, es un criterio necesario/suficiente para la parte
   local, no una prueba de (H1) completa.
 - **Caso escalar únicamente** ($d=1$, $N,C_i,V_i\in\mathbb R$) — mismo alcance que
-  Observación 9, `H1MultiplicityN3.v`, y la fila de la tabla de verificación que ya
+  Observación 9, `AttentionFixedPointMultiplicityN3.v`, y la fila de la tabla de verificación que ya
   marca "versión matricial $d>1$ ∅". No se intentó extender a $d>1$ aquí.
 - **No resuelve existencia** del punto fijo para $R$ general — sigue siendo una pregunta
   aparte (Observación 9 la resuelve para $R=2$ vía $|V_++V_-|<|V_+-V_-|$; no hay,
@@ -79,7 +79,7 @@ prematura — corregido reformulando, no hay contenido perdido).
   exactamente como ya se sabía. Lo que este resultado agrega es el **vocabulario y la
   herramienta** para decidir, en cualquier instancia con $R$ regiones, de qué lado cae
   — antes sólo existía esa herramienta para $R=2$ y para la instancia particular de
-  `H1MultiplicityN3.v`.
+  `AttentionFixedPointMultiplicityN3.v`.
 
 ## 6. Candidato de aplicación a `paper.md` (propuesto, no aplicado en este archivo)
 
@@ -93,7 +93,7 @@ es el registro de la derivación, no el lugar de aplicación.
 ## 7. Estatus
 
 Demostrado (álgebra elemental + la identidad ya probada), verificado dos formas
-independientes (reducción a Observación 9, consistencia con `H1MultiplicityN3.v`),
+independientes (reducción a Observación 9, consistencia con `AttentionFixedPointMultiplicityN3.v`),
 Coq-verificado (0 Admitted, checker corrido). Candidato limpio y de bajo riesgo para
 `paper.md` — no depende de ninguna construcción nueva, sólo lee una consecuencia directa
 de un resultado ya publicado en el paper.

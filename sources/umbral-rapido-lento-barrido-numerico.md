@@ -298,5 +298,5 @@ menos no vía el mismo umbral — la señal empírica apunta más bien al revés
 | ¿Hay un umbral empírico limpio en $T$, y coincide con la fórmula K.3? | No se observó transición hacia unicidad en ningún punto del rango barrido (0.01×–30× el umbral, 4 instancias). En 2 de 4 instancias sí hay una transición limpia, pero en la dirección **contraria** a K.3 (más divergencia al subir T, no menos). |
 
 **Archivos**: script `analysis/h1_exploration.py` (cuatro fases, ver cabecera del
-archivo); esta nota `sources/h1-attack-numerical.md`. Ningún archivo bajo `coq/` ni
+archivo); esta nota `sources/umbral-rapido-lento-barrido-numerico.md`. Ningún archivo bajo `coq/` ni
 `manuscript/paper.md` fue tocado.

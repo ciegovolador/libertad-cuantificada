@@ -25,7 +25,7 @@
  *
  * Toolchain: Coq.Reals + Lra only (same as the rest of coq/theories/).
  * No cross-file Requires (per WASM-toolchain limitations documented
- * in coq/README.md). Inline copies of Stage4.v's discriminant formula
+ * in coq/README.md). Inline copies of SlowRuleGameLQ.v's discriminant formula
  * and Routh-Hurwitz engine are provided where needed, to keep this
  * file standalone-checkable.
  *)

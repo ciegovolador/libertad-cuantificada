@@ -3,7 +3,7 @@
  * Tests Prop 7 (Bendixson), Prop 8 (LQ regimes), Prop 8(vi) (reduced Nash)
  *)
 
-Require Import Stage4.
+Require Import SlowRuleGameLQ.
 Require Import Reals.
 Require Import Matrix.
 

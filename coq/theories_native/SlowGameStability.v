@@ -2,7 +2,7 @@
     núcleo algebraico del certificado de Lyapunov
 
     [sources/coq-verification-table.md] marca el Teorema 1 como [◐] — sólo el
-    caso 2×2 (Routh-Hurwitz, [Stage4.v]) está mecanizado; la dimensión general
+    caso 2×2 (Routh-Hurwitz, [SlowRuleGameLQ.v]) está mecanizado; la dimensión general
     es [∅]. Este archivo cierra la parte de ese hueco que es *álgebra lineal
     pura*, con el mismo alcance honesto que [OperatorNormAttention.v] ya
     estableció para el hueco gemelo de K.3: se mecaniza el certificado

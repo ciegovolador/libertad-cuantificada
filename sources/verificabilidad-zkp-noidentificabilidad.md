@@ -150,7 +150,7 @@ tiene la misma *forma de umbral* que el criterio Routh-Hurwitz 2×2:
 
 Ambos modelos predicen una transición de fase en un valor crítico (Reff = 1, trJ = 0). La diferencia es que:
 - **Orban:** el umbral es empírico/epidemiológico (Anderson & May, 1991).
-- **Libertad:** el umbral se deriva del análisis de autovalores del Jacobiano J (Stage4.v, `rsi_trilemma_convergent`), con el puente `detJ_pos_bridge` que reduce la condición a la positividad de la traza.
+- **Libertad:** el umbral se deriva del análisis de autovalores del Jacobiano J (SlowRuleGameLQ.v, `rsi_trilemma_convergent`), con el puente `detJ_pos_bridge` que reduce la condición a la positividad de la traza.
 
 ### 3.3 Verification rate τ y estimador de dos niveles
 
@@ -228,11 +228,11 @@ rsi_two_level_estimator : ∀v1<v2, ∃ξ, u'(ξ) = Δu/Δv          [RecursiveS
 ### 6.1 El circuito formal en R1CS
 
 El circuito aritmético de §2.3 se corresponde exactamente con la función
-`evaluate_circuit` en `VerifiableRSI.v:114–119`, que verifica tres condiciones:
+`evaluate_circuit` en `RSIRegimeVerificationCircuit.v:114–119`, que verifica tres condiciones:
 
 ```
-n = circuit_numerator = 2 + a0 - c0        (VerifiableRSI.v:109)
-d = circuit_denominator = 1 - a0 * c0      (VerifiableRSI.v:110)
+n = circuit_numerator = 2 + a0 - c0        (RSIRegimeVerificationCircuit.v:109)
+d = circuit_denominator = 1 - a0 * c0      (RSIRegimeVerificationCircuit.v:110)
 lb = 1 + a0 * c0                           (implícito en evaluate_circuit)
 Salida: Accept si n > 0 ∧ d > 0 ∧ lb > 0; Reject en otro caso
 ```
@@ -253,19 +253,19 @@ para un rango `[0, M)`. Con una cota conservadora `|a0|, |c0| < 2¹⁰`
 (10 bits de precisión), cada range proof añade ~11 constraints. Total estimado:
 **~25 constraints R1CS**.
 
-**Conexión formal Coq (`VerifiableRSI.v:114–119`):**
+**Conexión formal Coq (`RSIRegimeVerificationCircuit.v:114–119`):**
 El circuito `evaluate_circuit` implementa exactamente la expresión booleana que
-el ZKP debe probar. El teorema `circuit_accepts_iff_zk_claim` (`VerifiableRSI.v:159–168`)
+el ZKP debe probar. El teorema `circuit_accepts_iff_zk_claim` (`RSIRegimeVerificationCircuit.v:159–168`)
 demuestra que la aceptación del circuito equivale a `zk_claim`, definida como:
 
 ```
-zk_claim a0 c0 := admissible a0 c0 /\ 2 + a0 - c0 > 0    (VerifiableRSI.v:84–85)
-admissible a0 c0 := Rabs (a0 * c0) < 1                     (VerifiableRSI.v:40)
+zk_claim a0 c0 := admissible a0 c0 /\ 2 + a0 - c0 > 0    (RSIRegimeVerificationCircuit.v:84–85)
+admissible a0 c0 := Rabs (a0 * c0) < 1                     (RSIRegimeVerificationCircuit.v:40)
 ```
 
 Por lo tanto, el testigo ZKP para `(C_a, C_c)` con salida Accept es equivalente a
 demostrar `zk_claim a0 c0` — traducción directa del teorema a restricciones R1CS.
-La recíproca (`soundness`) está garantizada por `circuit_soundness` (`VerifiableRSI.v:125–140`):
+La recíproca (`soundness`) está garantizada por `circuit_soundness` (`RSIRegimeVerificationCircuit.v:125–140`):
 si el circuito acepta, entonces `zk_claim` se cumple; no hay falsos positivos.
 
 ### 6.2 Comparación de sistemas ZKP
@@ -283,7 +283,7 @@ Estimaciones para un circuito de 25 constraints con implementación optimizada
 
 **Conexión con Bulletproofs — `Dpos_via_Rabs` y `prod_gt_neg1`:**
 La prueba de `v4 > 0` (i.e., `1 - a0*c0 > 0`) es exactamente el lema
-`Dpos_via_Rabs` (`VerifiableRSI.v:63–68`), que deriva la positividad del
+`Dpos_via_Rabs` (`RSIRegimeVerificationCircuit.v:63–68`), que deriva la positividad del
 denominador de `|a0*c0| < 1` vía `Rabs_def2`. La prueba de `v5 > 0` requiere
 `2 + a0 - c0 > 0`, que el teorema `circuit_accepts_iff_zk_claim` garantiza como
 la segunda componente de `zk_claim`. En un sistema Bulletproofs, estos dos range
@@ -315,10 +315,10 @@ necesidad de trusted setup.
 
 **Propiedades, con teoremas Coq:**
 - **Completitud:** si `|a0*c0| < 1` y `2 + a0 - c0 > 0`, el prover honesto produce
-  `evaluate_circuit a0 c0 = Accept` (`circuit_completeness`, `VerifiableRSI.v:142–157`).
+  `evaluate_circuit a0 c0 = Accept` (`circuit_completeness`, `RSIRegimeVerificationCircuit.v:142–157`).
   El ZKP hereda esta completitud: existe testigo → existe prueba.
 - **Soundness:** si `evaluate_circuit a0 c0 = Accept`, entonces
-  `zk_claim a0 c0` (`circuit_soundness`, `VerifiableRSI.v:125–140`).
+  `zk_claim a0 c0` (`circuit_soundness`, `RSIRegimeVerificationCircuit.v:125–140`).
   El ZKP garantiza que no se puede falsificar `Accept` sin `(a0, c0)` válidos.
 - **Zero-knowledge:** el verifier aprende solo `Accept`/`Reject`, no `(a0, c0)`.
   Esto es consecuencia directa de `non_identifiability` (`Pursuit.v:31–50`):
@@ -329,18 +329,18 @@ necesidad de trusted setup.
 
 ```
 evaluate_circuit a0 c0 = Accept
-    ⊢ circuit_soundness (VerifiableRSI.v:125)
+    ⊢ circuit_soundness (RSIRegimeVerificationCircuit.v:125)
     → zk_claim a0 c0
     → admissible a0 c0 ∧ 2 + a0 - c0 > 0
-    ⊢ Dpos_via_Rabs (VerifiableRSI.v:63)
+    ⊢ Dpos_via_Rabs (RSIRegimeVerificationCircuit.v:63)
     → 0 < 1 - a0*c0
-    ⊢ zk_claim_iff_trJ_pos (VerifiableRSI.v:87)
+    ⊢ zk_claim_iff_trJ_pos (RSIRegimeVerificationCircuit.v:87)
     → trJval a0 c0 > 0
-    ⊢ detJ_pos_bridge (VerifiableRSI.v:202)
+    ⊢ detJ_pos_bridge (RSIRegimeVerificationCircuit.v:202)
     → detJval a0 c0 > 0
-    ⊢ correspondence_theorem (VerifiableRSI.v:183)
+    ⊢ correspondence_theorem (RSIRegimeVerificationCircuit.v:183)
     → trJ > 0 ↔ evaluate_circuit = Accept  (bajo admissible)
-    ⊢ circuit_implies_stable_improvement (VerifiableRSI.v:213)
+    ⊢ circuit_implies_stable_improvement (RSIRegimeVerificationCircuit.v:213)
     → trJ > 0 ∧ detJ > 0
     ≡ Routh-Hurwitz (RecursiveSelfImprovement.v:360)
     → StableImprovement (RecursiveSelfImprovement.v:64)
@@ -348,7 +348,7 @@ evaluate_circuit a0 c0 = Accept
 
 La abstracción del sistema de prueba (ProofSystem: verifier, completeness, soundness)
 y su instanciación sobre `evaluate_circuit` están formalizadas en
-`coq/theories/ZKFormalization.v`. El teorema `zk_from_nonidentifiability` en ese
+`coq/theories/ZeroKnowledgeProofSystem.v`. El teorema `zk_from_nonidentifiability` en ese
 archivo demuestra ZK: si dos configuraciones tienen el mismo signo de trJ, el
 circuito produce el mismo output. La propiedad ZK es independiente del sistema
 criptográfico concreto (Groth16, PLONK, Bulletproofs, etc.) — el file Coq la
