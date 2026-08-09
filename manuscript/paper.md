@@ -1271,6 +1271,15 @@ su propio sustituto:
   amplificación transitoria no-normal (Asllani y Carletti, 2018) — tres campos, el mismo
   autovalor.
 
+**El mismo hueco existe, sin desarrollar, al nivel del esfuerzo.** $\gamma=u'(v)$
+(Definición 4, §3) asume tácitamente lo que la Definición 5 asume para $|\lambda|$: que el
+esfuerzo propio y la reacción del entorno viven en el mismo espacio —hoy unidimensional,
+$v,u\ge0$ escalares por §3.1—. Si $v,u$ generalizaran algún día a vectores de dimensión
+distinta, $Du(v)$ sería no cuadrado por la misma razón que $E$ puede serlo, y $\gamma=1$
+necesitaría la misma sustitución por valores singulares de arriba. No desarrollado aquí:
+$v,u$ son escalares por definición, no una instancia truncada de un caso vectorial ya
+presente en el marco.
+
 Cuando la identidad no es una sola dirección sino un **subespacio** de comportamientos, el
 objeto que la preserva no es un vector propio sino una matriz $P$ cuyas columnas generan un
 subespacio invariante: $EP=PM$, con $M$ la dinámica reducida dentro de ese subespacio —el
@@ -2189,6 +2198,39 @@ natural para conectar con la Proposición 3 — no desarrollado; (iii) si cerrar
 alguna relación con el empoderamiento de Apéndice D es, por ahora, una pregunta
 abierta, no una consecuencia de este Lema.
 
+La misma función $g$ compara dos reglas entre sí, no sólo una regla contra su propio
+autoespacio de continuación —el juego acoplado de §2.2 ya exige el espacio ambiente común
+que esto necesita: la valencia $\langle N^P,C_i^E\rangle$ sólo está definida si ambos
+jugadores comparten $\mathbb R^d$—.
+
+> **Corolario (la dimensión de $\mathcal V$ obstruye la bisimulación exacta entre dos
+> reglas).** Sean $A,B$ dos instancias de la Definición 1 —dos reglas, p. ej. los dos
+> jugadores de §2.2— con espacios generados $\mathcal V_A,\mathcal V_B\subseteq\mathbb
+> R^d$, $n_A:=\dim\mathcal V_A$, $n_B:=\dim\mathcal V_B$. Si $n_A\neq n_B$, ningún mapa
+> lineal $T:\mathcal V_A\to\mathcal V_B$ es a la vez inyectivo y sobreyectivo: ninguna
+> bisimulación exacta que identifique biunívocamente, vía un isomorfismo lineal, las
+> conductas alcanzables de $A$ con las de $B$ puede existir. La dimensión certifica la
+> no-bisimulación sin examinar la dinámica.
+>
+> *Demostración.* Rango-nulidad: para todo lineal $T:\mathcal V_A\to\mathcal V_B$,
+> $\dim\ker T+\dim\mathrm{im}\,T=n_A$, luego $\dim\mathrm{im}\,T\le\min(n_A,n_B)$.
+> Inyectivo exige $\dim\mathrm{im}\,T=n_A\le n_B$; sobreyectivo exige
+> $\dim\mathrm{im}\,T=n_B\le n_A$; ambos a la vez fuerzan $n_A=n_B$. $\blacksquare$
+
+Con $E_\lambda$ reemplazado por $\mathcal V_B$ en la definición de $g$ de arriba,
+$g(\mathcal V_A,\mathcal V_B)=\dim\mathcal V_B-\dim(\mathcal V_B\cap\mathcal V_A)$ mide
+cuánto de lo que $B$ alcanza queda fuera de lo que $A$ puede generar; $g(\mathcal
+V_A,\mathcal V_B)=g(\mathcal V_B,\mathcal V_A)=0$ es necesario, no suficiente, para la
+bisimulación exacta. Nótese que las Proposiciones 16/17 (Apéndice L) no necesitan este
+corolario: comparan una transición blanda contra su propio límite duro, el mismo
+codebook a ambos lados, así que $\mathcal V_A=\mathcal V_B$ trivialmente; el corolario
+es relevante recién cuando se comparan dos reglas genuinamente distintas, un caso que
+este paper no desarrolla más allá de nombrarlo aquí. La misma pregunta de generación
+—¿alcanza mi conjunto finito de vectores la dimensión que hace falta?— la usa también
+Observación 9 (Apéndice K.13) para $\{C_i\}$ en vez de $\{V_a\}$, bajo el nombre
+"generación afín"; son instancias distintas de la misma condición de rango, sobre
+objetos distintos del marco, no el mismo resultado citado dos veces.
+
 **H.15 (la red de $S$: esqueleto fijo, medida que fluye; y dónde vive el cambio del repertorio).** Los tokens de virtud $\{V_a=W_ve_a:a\in A\}$ forman una nube de puntos con la métrica de edición ponderada por embedding $c(a,b)=\|V_a-V_b\|$ del *Addendum a H.9* —una **red de $S$** en sentido literal: nodos los perfiles de virtud, aristas su distancia euclídea (demostrada métrica, Wagner–Fischer 1974)—.
 Esta red completa la tríada que el marco ya usaba con herramientas de redes: la red de $p$ (mérito, factor $Q$), la red de $E$ (mundo pequeño, libre de escala) y la red de $C$ (complejidad económica, Hidalgo–Hausmann 2009); la de $S$ faltaba.
 Su caracterización dinámica es deliberadamente modesta: por la Observación 11 (Apéndice C) y la Observación 3 (Apéndice K), el conjunto de nodos $\{V_a\}$ es **fijo** a las dos escalas de tiempo del marco; lo que evoluciona es la **medida de atención** $w_t$ que fluye sobre él, con la conducta $b=\mathbb E_{w_t}[V]$ como su **baricentro móvil** (Observación 11) — y, en el límite $T\to0$, como un **vértice** que salta entre nodos (Corolario, Apéndice F.1).
@@ -2914,6 +2956,26 @@ las reglas son ejes genuinamente distintos.
 > ($\omega=\sqrt2(1+\rho^2)^{-1/2}<\sqrt2$).
 > *(Demostración: Apéndice K.20.)*
 
+**Extensión: (i), (ii) y (v) de Proposición 7 generalizan a reglas vectoriales, sin
+conmutatividad.** Con $x_P,x_E,\theta_P,\theta_E\in\mathbb R^n$ y $A,C\in\mathbb
+R^{n\times n}$ en el papel de $\alpha_{\text{fast}},\beta_{\text{fast}}$: la relación
+$\lambda^2=\alpha_{\text{fast}}\beta_{\text{fast}}$ de (i) generaliza a
+$\mathrm{spec}(M)^2=\mathrm{spec}(AC)$ **sin pedir que $A,C$ conmuten** —de $Aq=\mu p$,
+$Cp=\mu q$ sigue $ACp=\mu^2p$ directamente—, así que $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$
+generaliza exactamente a $\rho(AC)<1$. Con $P:=(I-AC)^{-1}$, $Q:=(I-CA)^{-1}$, el punto
+fijo y el Jacobiano lento de (ii) generalizan a
+$$x_P^*=P\theta_P+PA\theta_E,\quad x_E^*=QC\theta_P+Q\theta_E,\qquad
+J=\begin{pmatrix}P-QC&PA-Q\\P+QC&PA+Q\end{pmatrix},$$
+que reduce exactamente a la fórmula de (ii) cuando $n=1$ ($P=Q=1/\Delta_{\text{fast}}$, los
+escalares siempre conmutan). $S_J,A$ de (v) generalizan sin cambios —definidos para
+cualquier matriz cuadrada—. **Lo que no generaliza**: la clasificación de tres regímenes
+de (iv), que lee el signo de $\mathrm{tr}\,J$ —válido en $2\times2$ con $\det J>0$, pero
+no a partir de $n\ge2$ (contraejemplo explícito: $\mathrm{tr}\,J>0$ con un par de
+autovalores de parte real negativa) — mismo hueco de dimensión general que Teorema 1 ya
+declara (§6.4), no uno nuevo. *(Verificación: cálculo directo para la relación espectral;
+verificación numérica extensa —miles de casos aleatorios, incluido un contraejemplo
+dirigido para (iv)— para el punto fijo, el Jacobiano y el límite de (iv).)*
+
 ### K.10 Tres regímenes cierran (H1): uno de naturaleza distinta, dos condicionales
 
 Tres instancias del marco cierran el Teorema 1, por tres ejes independientes de la
@@ -3119,7 +3181,10 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > exacta, a $R,d$ cualesquiera, del Caso A de Observación 5 ($V_+>V_-$)—. El campo
 > **libre** ($V_i$ sin relación con $C_i$) queda fuera de este cierre: nada garantiza
 > signo constante de $\mathrm{Cov}_w(V,C)$ en todo $p$ sin la atadura $V_i=cW_q^\top C_i$
-> que hace de $b$ un gradiente. *(Demostración: con
+> que hace de $b$ un gradiente. ("Generación afín" es, para $\{C_i\}$, la misma pregunta de
+> rango que el Lema de H.10 hace para $\{V_a\}$ — la posibilidad opuesta: ahí un déficit de
+> generación bloquea alcanzabilidad, acá bloquea la unicidad del punto fijo.)
+> *(Demostración: con
 > $L:=\|W_q\|_{\mathrm{op}}^2\|W_k\|_{\mathrm{op}}^2R_E^2/T^2$ la cota de suavidad de
 > $\varphi$ (mecanizada, ver §6.4), por Baillon–Haddad (1977,
 > doi:10.1007/BF03007664, cocoercividad), $S(x):=x-\tfrac2L\nabla\varphi(x)$ es

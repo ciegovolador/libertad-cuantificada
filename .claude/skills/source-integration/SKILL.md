@@ -1,12 +1,32 @@
 ---
 name: source-integration
-description: Vet a new file in sources/ for integration into manuscript/paper.md. Use when the user adds a new source and asks whether/how it connects to the paper, or asks to "check the new sources follow the process."
+description: Vet a new file in sources/ for integration into manuscript/paper.md. Use when the user adds a new source and asks whether/how it connects to the paper, or asks to "check the new sources follow the process." Also use when a derivation originates directly in conversation (no sources/ file yet) and might touch manuscript/paper.md — step 0 creates the file first.
 ---
 
 # Source integration
 
 Order matters — earlier steps gate later ones; don't skip ahead.
 
+0. **No derivation reaches `manuscript/paper.md` without a `sources/` file first — write it
+   before or alongside the edit, never after.** This applies whenever the math originates
+   directly in conversation (an exploration, a "what if," a user-posed question worked out
+   live) rather than starting from an already-written source file — the common case this
+   step exists for. Write the file using the standard header (`src:`, `title:`, `o/:`,
+   matching any recent `sources/*.md` for the exact fields) and the sections steps 1-7
+   below produce anyway (what was checked, what was found, what's derived vs. proposed,
+   what Coq/DOI verification was or wasn't done, the integration recommendation) — this is
+   not extra work, it's writing down what steps 1-7 already require, before instead of
+   after. If the result turns out not to survive step 4's rigor filter, the file still
+   gets written — recording a well-checked null result (see step 4's own note on this) —
+   it just never reaches `paper.md`. **Found this way:** a derivation (κ₀ as a fourth scale
+   of Apéndice B's stability frontier, `sources/cuarta-escala-frontera-critica-kappa0.md`)
+   was worked out directly in chat, verified numerically, and written straight into
+   `manuscript/paper.md` and `NUCLEO.md` in the same turn — no `sources/` file existed
+   until a later pass wrote one retroactively to close the gap. The math held up on
+   recheck, but the audit trail (what was tried, what was rejected, what's still open)
+   existed only in the conversation transcript until then, one context-compaction away
+   from being lost entirely. A `NUCLEO.md` bullet is not a substitute: it records the
+   conclusion, not the reasoning a future session would need to extend or challenge it.
 1. **Missing connections, 2nd/3rd-order effects.** Read the new source in full. List what
    it claims connects to the project, then look past that list: check `NUCLEO.md` and
    sibling files in `sources/` for related objects it doesn't mention. A connection is
