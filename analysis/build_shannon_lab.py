@@ -111,7 +111,6 @@ BODY = r"""<div class="wrap">
       <div class="result-item"><span class="result-label">Eficiencia H/C</span><span class="result-value" id="analogy-eff">—</span></div>
     </div>
   </div>
-  <p class="note"><a href="paper.html#21-el-campo-y-la-conducta">Ver §2.1 en el paper</a> · <a href="index.html">Portada</a></p>
 </div>"""
 
 JS = r"""<script>

@@ -230,7 +230,7 @@ LAB_JS = r"""
     if (g < -1) return 'oscilación creciente: escape';
     if (g === -1) return 'rotación neutra (período 4)';
     if (g < 0) return 'oscilación amortiguada: contrae';
-    if (g === 0) return 'contrae';
+    if (g === 0) return 'contrae, monótona en norma (γ=0: M²=0, converge en dos pasos)';
     if (g < 1) return 'contrae, monótona en norma';
     if (g === 1) return 'filo (sin punto fijo único)';
     return 'expansión: escape';

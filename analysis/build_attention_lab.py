@@ -160,9 +160,6 @@ HTML = r"""<!doctype html>
     <textarea id="embed-code" style="width:100%; min-height:80px; margin-top:.5rem; font-family:monospace; font-size:.75rem; padding:.5rem; background:var(--code-bg); border:1px solid var(--rule); border-radius:6px; color:var(--ink);" readonly></textarea>
   </div>
 </div>
-
-<p class="note"><a href="paper.html#21-el-campo-y-la-conducta">Ver §2.1 en el paper</a> · <a href="index.html">Portada</a></p>
-</div>
 <!--FOOTER-->
 <script>
 (function () {

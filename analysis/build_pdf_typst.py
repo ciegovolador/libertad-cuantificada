@@ -218,6 +218,11 @@ KNOWN_GLUE_FIXES = (
     # the intended thin space, unlike the other fixes above which drop it.
     ("mdelta", "m delta"),  # `(ac)^m\delta_0` (Prop. 8-adjacent LQ scaling)
     ("mthin", "m thin"),  # `(ac)^m\,M\delta_0` (same LQ scaling block, odd case)
+    # Apéndice K.14: norm glue bugs from ^k\| and _k\| patterns
+    ("kparallel", "k parallel"),  # `^k\|` or `_k\|` in tracking theorem
+    ("kparallel", "k parallel"),  # duplicate entry for second occurrence (line 3167)
+    ("kd_", "k d_"),  # `^k d_` in Gronwall induction (K.14)
+    ("ke_", "k e_"),  # `^k e_` in Gronwall discrete (K.14)
     # Pandoc's Typst writer emits `#horizontalrule` for Markdown `---`
     # horizontal rules, but Typst has no such function. Replace with
     # a full-width line rule.

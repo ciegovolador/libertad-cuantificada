@@ -362,10 +362,32 @@ def render_reference_page(
     body_js: str = "",
     description: str = "",
 ) -> str:
-    """Render reference pages (mapa-conceptual, tabla-periodica) with nav rail."""
+    """Render reference pages (mapa-conceptual, tabla-periodica) with nav rail and standard footer."""
+    entry = nav_map.entry_for(slug)
+    nxt = nav_map.next_slug(slug)
+    prv = nav_map.prev_slug(slug)
+
+    next_link = (
+        f'<a href="{nxt}.html">Siguiente en la ruta \u2192 {nav_map.entry_for(nxt)["title"]}</a>'
+        if nxt
+        else ""
+    )
+    prev_link = f'<a href="{prv}.html">\u2190 {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+
+    footer_html = (
+        '<p class="note">'
+        + (prev_link + " \u00b7 " if prev_link else "")
+        + (next_link + " \u00b7 " if next_link else "")
+        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su secci\u00f3n del paper</a> \u00b7 '
+        + '<a href="paper.html#ap\u00e9ndice-k-glosario-de-t\u00e9rminos-externos">glosario</a>'
+        + "</p>"
+    )
+
+    full_body = f'<div class="wrap" id="contenido" tabindex="-1">{body_html}{footer_html}</div>'
+
     return render_page(
         title=title,
-        body_html=f'<div class="wrap" id="contenido" tabindex="-1">{body_html}</div>',
+        body_html=full_body,
         current_slug=slug,
         head_css=head_css + LAB_ICON_CSS + MOBILE_CSS,
         body_js=CANVAS_GUARD_JS + body_js,

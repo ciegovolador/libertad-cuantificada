@@ -192,4 +192,5 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero": "ac-lab",
     "f-f-1": "ac-blando-lab",
     "apéndice-e-la-clasificación-teoría-independiente": "tabla-periodica",
+    "resumen": "mapa-conceptual",
 }
