@@ -106,5 +106,6 @@ The WASM bundle in `artifacts/web/coq/` is the **canonical artifact** — it wor
 ### Coq verification table
 
 The detailed Coq verification table (formerly §6.4 of paper.md) now lives in
-`sources/coq-verification-table.md`. The paper carries only a compact symbol
-summary (⊢/◐/∅) with a pointer to the source file.
+`sources/coq-verification-table.md`. Per STYLE_GUIDE.md §VIII (no internal file
+paths in finished prose), §6.4 carries only the compact symbol summary (⊢/◐/∅)
+itself — no path to the source file in the paper's own text.

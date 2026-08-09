@@ -11,8 +11,10 @@ Teorema 1 corregido (la equivalencia con positivo-estabilidad es sólo para esta
 **exponencial**, no para estabilidad simple — ver §2); Hecho 5 (la reducción de Borkar)
 verificado en detalle contra la literatura primaria y confirmado tal como estaba enunciado
 (§2); el enlace con Mazumdar–Ratliff–Sastry 2020 acotado a lo que realmente se prueba (§4).
-Persisten como abiertos: pasos constantes, (H1)/(H4) para la instancia softmax, dinámica
-lenta global (§5).
+Persisten como abiertos: (H1)/(H4) para la instancia softmax libre, dinámica
+lenta global (§5). Pasos constantes está cerrado desde 2026-08-08 (paper Apéndice K.14;
+`sources/umbral-rapido-lento-tracking-pasos-constantes.md`): el iterado real rastrea la
+EDO lenta, condicional a (H1) local y uniforme, no a (H1) global.
 
 ## 1. El sistema (dos escalas de tiempo)
 
@@ -89,9 +91,11 @@ Regenerable: `analysis/check_stage4_lq.py`.
 - **Importado, no probado:** la reducción de dos escalas (Hecho 5). Todo es condicional a ella.
 - **Supuestos, no teoremas, para el softmax real:** (H1) global y las condiciones de regularidad
   de la aproximación estocástica. Nadie las verificó para el mapa softmax.
-- **Huecos declarados:** pasos constantes (Borkar pide decrecientes); la dinámica lenta
+- **Huecos declarados:** la dinámica lenta
   **global** (ciclos límite, caos de aprendizaje — Sato–Crutchfield 2003) sin tocar; gradiente
-  miope vs total es un compromiso de modelado.
+  miope vs total es un compromiso de modelado. Pasos constantes (Borkar pide decrecientes)
+  ya no es un hueco: paper Apéndice K.14 cierra el *tracking* discreto→EDO condicional a
+  (H1) local y uniforme, sin importar el propio Hecho 5.
 - **Alcance:** caracterización **local** sólida, no una teoría general de convergencia. El
   contenido nuevo es el encuadre y la patología en forma cerrada, no matemática nueva.
 

@@ -96,7 +96,7 @@ real-analysis library well beyond `Coq.Reals` — MathComp/Coquelicot would
 supply it, but are not available in the checking toolchain below (see
 "Why no MathComp/Coquelicot"). Each file states its own scope explicitly
 in a header comment; where something isn't proved, the file says so in
-prose and stops — with one narrow, harmless exception: `SlowRuleGameLQ.v` has
+prose and stops — with one narrow, harmless exception: `RouthHurwitzLQ.v` has
 `Axiom Fact5_Borkar_two_time_scale_NOTE : True`, a marker for the imported
 Hecho 5 (Borkar's two-time-scale theorem, not re-derived by the paper
 either). Its type is `True`, so it cannot smuggle in any actual content —

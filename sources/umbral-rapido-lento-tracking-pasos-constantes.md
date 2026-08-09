@@ -315,3 +315,49 @@ exacta que el Resumen/Observación 9 de `manuscript/paper.md` reclaman (B.3 de
 `review-ruthless-2.md`) — sólo se confirmó que el archivo compila, no que su contenido
 matemático coincide con esa afirmación específica. Pendiente de un pase de lectura line
 a línea si alguien va a citar `HessianSmoothness` como el cierre de B.3.
+
+## 7. Integración a `manuscript/paper.md` (Claude Code, 2026-08-08)
+
+**Qué se revisó.** Antes de integrar, se leyó este archivo completo (§0–§6, incluida la
+§4 "Lo que esto NO cierra") y se re-derivó desde cero —no desde una lista cacheada— cada
+lugar de `paper.md` que declaraba el puente pasos-constantes→EDO como abierto
+(`grep -n "pasos constantes|tracking|rastre"`), más los lugares que listaban esa brecha
+como parte de (H1)–(H4) o de §5 ítem 1(a).
+
+**Qué se encontró.** Nueve ubicaciones vivas (fuera de `reviews/`, que quedan como
+registro histórico sin tocar) declaraban la brecha con distinto grado de detalle: el
+Resumen (dos veces), §4.5 no la mencionaba directamente, §5 ítem 1(a) y su prescripción,
+el resumen de §6.1 (ítem 11), la tabla y la frase de cierre de Apéndice K.2, el párrafo
+de Apéndice K.10 sobre Kwon et al./Shen y Chen, la bala de Apéndice K.12, la fila (H3) de
+la tabla de Apéndice K.13, y el propio Apéndice K.14 (que era sólo un puntero a §5, sin
+contenido).
+
+**Qué se corrigió.** Las nueve ubicaciones se actualizaron para reflejar el estado real:
+el puente **está cerrado como teorema, condicional a (H1) local y uniforme** (no
+incondicional — (H1) mismo para el campo libre *softmax* sigue abierto, y eso se
+preservó explícitamente en cada ubicación reescrita, para no repetir el error de
+sobreclamar). Apéndice K.14 pasó de puntero vacío a contener el Teorema de *tracking*
+(T1 de este archivo), su Corolario de pseudo-trayectoria asintótica (C1), el Teorema
+"Hecho 5 aplicado al iterado" (T2 de este archivo) con su propia demostración, y los
+cuatro límites honestos de la §4 de este archivo, traducidos a la numeración (H1)–(H4)
+del paper en vez de a las etiquetas locales T1/T2/Lema 2.1/2.2 de este archivo —evitando
+la colisión de numeración que motivó la disciplina de renumerar-contra-el-archivo
+(STYLE_GUIDE §XVI). No se citó `analysis/h1_exploration.py` en la prosa nueva
+(STYLE_GUIDE §VIII); donde hacía falta el resultado de ese barrido, se apuntó a §5 ítem
+1(a), que ya lo cita.
+
+**Bibliografía.** Cero referencias nuevas: Benaïm (1999), Borkar (1997/2008/2025), Borkar
+y Meyn (2000), Khalil (2002) y Kwon, Dotson, Chen y Xie (2024) ya estaban en la lista
+numerada de `paper.md`. Kushner y Yin (2003), citado en la §5 de este archivo, no se usó
+en la integración (Borkar 2008 cap. 9 cubre el mismo punto y ya estaba citado), así que
+tampoco se añadió.
+
+**Verificación mecánica.** Se agregó una fila nueva a
+`sources/coq-verification-table.md` para `coq/theories_native/TwoTimescaleTracking.v`
+(ausente hasta ahora), con el mismo desglose ⊢/◐ que documenta este archivo en su §6, y
+una oración nueva en `manuscript/paper.md` §6.4 con el mismo desglose.
+
+**Recomendación final:** *integrate* — el resultado ya vive en Apéndice K.14, la
+ubicación natural que el propio `paper.md` reservaba para "pasos constantes" (§5 ítem
+1(a)) y para "los ciclos de Hopf" (cruce ya citado desde §4.4, línea con "Hopf (Apéndice
+K.14)"). No se creó una ubicación nueva.

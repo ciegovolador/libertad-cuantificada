@@ -35,7 +35,9 @@ Se usa la Definición 1 del paper tal cual: campo `(p,\{e_i\},W_q,W_k,W_v,T)`,
    su corolario trivial con `V:=C` (sustitución directa en la misma identidad, no una
    derivación nueva): `\partial\bar C/\partial N=(1/T)\mathrm{Cov}_w(C,C)`, con
    `\bar C(N):=\sum_iw_iC_i`.
-2. **Observación 6bis** (`manuscript/paper.md`, ~línea 1079): con `V_i:=AC_i` para todo `i`,
+2. **Observación 6bis** (nombre de cuando se escribió esta nota — hoy es **Observación 8**,
+   `manuscript/paper.md` ~línea 3050, tras la renumeración de 2026-08-07, STYLE_GUIDE §XVI):
+   con `V_i:=AC_i` para todo `i`,
    `\mathrm{rank}(W_q)=\mathrm{rank}(W_k)=d`, el campo rápido `b` es gradiente en `p`
    (`b=\nabla_p\Psi`) **si y sólo si** `A=cW_q^\top` para un único escalar `c`, y entonces
    `\Psi=cT\ln Z`; `c<0` "sacia la valencia atendida en vez de reforzarla". Esta nota parte

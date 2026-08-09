@@ -142,8 +142,15 @@ comportamiento de $b$ en el infinito de $p$, lo que esta nota no hace.
   una distribución estacionaria con sesgo $O(\alpha)+O(\beta)$, no a un punto. Es la
   contraparte exacta, a pasos constantes, de lo que K.2 ya prueba a pasos
   constantes por otra vía (linealizar el núcleo). No se extiende a la capa rápida
-  no lineal —softmax—; confirma que la teoría de pasos constantes hoy solo alcanza
-  al régimen que el paper ya relajó, no al literal.
+  no lineal —softmax— **por esta vía importada**. *(Corrección 2026-08-08: la
+  conclusión de que "la teoría de pasos constantes hoy solo alcanza al régimen que
+  el paper ya relajó" ya no es cierta en general — `paper.md` Apéndice K.14 prueba
+  un teorema de* tracking *a pasos constantes autónomo, sin importar Kwon et al. ni
+  ninguna otra literatura de ruido, condicional sólo a (H1) local y uniforme; ver
+  `sources/umbral-rapido-lento-tracking-pasos-constantes.md`. Lo que esta sección sí
+  sigue estableciendo, correctamente: la literatura de aproximación estocástica con
+  ruido a pasos constantes específicamente no cubre la capa rápida no lineal —eso
+  no cambió, sólo dejó de ser el único camino.)*
 - **Attention by Synchronization in Coupled Oscillator Networks**, arXiv:2606.12059
   (2026): prueba punto fijo único y globalmente atractivo, pero para un mecanismo de
   atención **alternativo** (osciladores acoplados), no softmax real — mismo tipo de
@@ -247,8 +254,10 @@ $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\
    ("sin ralentizar el aprendizaje" es la vara que la propia prescripción del paper
    se pone) — esta nota confirma que evitarlo del todo no es gratis: la única teoría
    de pasos **constantes** a dos escalas verificada aquí (Kwon et al. 2024/2025) es
-   estrictamente lineal, así que pasos constantes + capa rápida no lineal sigue sin
-   teoría de reducción, con o sin localidad.
+   estrictamente lineal, aunque desde 2026-08-08 esto ya no es la única vía: paper
+   Apéndice K.14 cierra pasos constantes + capa rápida no lineal por una vía
+   autónoma, sin importar Kwon et al. ni ninguna literatura de ruido — condicional
+   a (H1) local, no a que la capa rápida sea lineal.
 4. (H2) y (H4) locales no fueron verificadas aquí para el mapa de atención exacto;
    solo se identificó la herramienta correcta para (H4) (Lakshminarayanan y
    Bhatnagar, 2017), sin aplicarla.

@@ -38,7 +38,7 @@
  *
  * Lo que NO está formalizado aquí, y por qué:
  *   - La reducción de Borkar (Hecho 5) para RSI estocástico: el paper
- *     mismo la importa sin demostrarla; SlowRuleGameLQ.v la registra como Axioma.
+ *     mismo la importa sin demostrarla; RouthHurwitzLQ.v la registra como Axioma.
  *   - El Teorema 1 en dimensión general: necesita la ecuación de Lyapunov
  *     y teoría de autovalores para matrices generales (MathComp/Coquelicot).
  *   - La "disonancia de reglas" (reglas con frecuencias propias distintas,

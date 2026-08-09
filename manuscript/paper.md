@@ -23,7 +23,13 @@ autoregresiva de nacimiento a muerte, es el modelo que *life2vec* (Savcisens et 
 2024) entrena sobre datos reales de eventos de vida (§4.4, con la precisión exacta de
 qué entrena y qué no).
 
-El resto se construye en cuatro capas.
+**El resultado es el marco, no los teoremas.** Cada resultado formal de este trabajo es,
+tomado por separado, elemental —álgebra lineal, teoría de juegos de dos personas,
+aproximación estocástica importada, sin matemática nueva—. Lo que no existía antes es la
+definición operativa que los conecta de punta a punta, aplicada a dos casos trabajados
+sobre datos o reglas reales en vez de juguetes, con la frontera entre lo demostrado y lo
+abierto trazada sin ambigüedad en cada paso. Lo que sigue detalla esas piezas, capa por
+capa, construidas en cuatro:
 
 **Primero**, una formalización mínima de la teoría de campo de Lewin, $B = f(P,E)$,
 produce como conducta exactamente la atención de producto escalar escalado,
@@ -57,15 +63,16 @@ no una tercera libertad ni el resultado central del marco (Apéndice K). El teor
 **condicional a (H1)–(H4)** —el umbral rápido-lento, Lipschitz global de los campos
 rápido y lento, pasos decrecientes, y acotación casi segura, en ese orden— sobre la EDO
 (**ecuación diferencial ordinaria**) límite del
-juego lento —no, todavía, sobre la instancia *softmax* real motivadora, cuya recursión
-aditiva original con pasos constantes sigue sin puente probado a esa EDO (Apéndice
-K.14)—; la descomposición simétrica/antisimétrica convierte la "Reina Roja a nivel de
+juego lento —para la instancia *softmax* real motivadora, cuya recursión aditiva original
+usa pasos constantes, ese puente discreto→EDO ya está probado (Apéndice K.14) allí donde
+(H1) vale localmente; lo que sigue sin resolver ahí es (H1) mismo—; la descomposición
+simétrica/antisimétrica convierte la "Reina Roja a nivel de
 reglas" en un enunciado preciso (Proposición 5). Tres regímenes cierran (H1), de
 naturaleza distinta — dos de ellos **subconjuntos** de la instancia *softmax* real, el
-tercero un **modelo distinto** (una instancia del marco LQ, no un subconjunto de la
-atención): el núcleo linealizado, **incondicionalmente** (Apéndice K.10, Apéndice K.2),
-que se reduce exactamente al caso lineal-cuadrático **resuelto en forma cerrada** de la
-Proposición 7
+tercero un **modelo distinto** (una instancia del marco lineal-cuadrático, LQ, no un
+subconjunto de la atención): el núcleo linealizado, **incondicionalmente** (Apéndice
+K.10, Apéndice K.2), que se reduce exactamente al caso LQ **resuelto en forma cerrada**
+de la Proposición 7
 —convergencia, ciclo exacto y escape, con un Nash diferencial estricto del juego
 reducido, genuino y no sólo análogo, dinámicamente inalcanzable fuera del régimen
 convergente—; el cableado amortiguado, con el mismo núcleo *softmax* real,
@@ -97,8 +104,8 @@ Los resultados formales son
 elementales; la contribución es el marco: definiciones operativas, sus dos casos
 trabajados sobre datos reales, la separación exacta entre lo demostrado y lo abierto, y
 un mapa donde los huecos quedan a la vista. La teoría se prueba con autómatas celulares
-y redes de atención, y deja abiertos problemas concretos: pasos constantes en el
-aprendizaje, la instancia *softmax* real, dinámica global en dimensiones altas, y
+y redes de atención, y deja abiertos problemas concretos: (H1) para la instancia
+*softmax* real libre, dinámica global en dimensiones altas, y
 —cerrada en el kernel de un paso (Proposición 16) y en su extensión a trayectorias
 completas de tablero acotado (Proposición 17) —en ambos casos bajo la lectura de $w$
 como política de muestreo de la Observación 13—, abierta sólo para tablero no acotado— la
@@ -337,7 +344,9 @@ La persecución a igual velocidad —el "león y el hombre" de Besicovitch (Litt
 La tricotomía se vuelve una taxonomía de campos: libres ($\gamma<1$), de cinta
 ($\gamma=1$) y cautivos ($\gamma>1$, el esfuerzo se vuelve en contra). El caso $\gamma<0$
 —el campo ayuda— eleva el margen por encima de 1, pero no es un régimen dinámicamente
-mejor: ver el Corolario 1.
+mejor: con $\gamma<-1$ el destino es oscilación creciente y escape, igual de inestable
+que $\gamma>1$ desde el otro lado (Corolario 1, más abajo, da la tricotomía completa por
+signo de $\gamma$).
 
 ### 3.2 La libertad no se siente; se mide
 
@@ -423,8 +432,9 @@ Wolfram/Conway dan la misma idea del lado de las reglas (Apéndice F.3).
 
 Esta sección resuelve el caso ideal (§4.1), el caso lineal completo (§4.2–4.3) y sus
 límites (§4.4). Cuando además las reglas mismas cambian —no sólo el estado— ese "juego
-lento" tiene su propio criterio exacto (Teorema 1); es maquinaria de soporte, no una
-tercera libertad, y vive íntegra en el Apéndice K (§6.1, §6.3).
+lento" tiene su propio criterio exacto (Teorema 1, enunciado completo en Apéndice K.7);
+es maquinaria de soporte, no una tercera libertad, y vive íntegra en el Apéndice K
+(§6.1, §6.3).
 
 ### 4.1 El caso ideal
 
@@ -611,11 +621,12 @@ celulares reales, ordenados por el signo de $\Lambda$.
 
 Cuando cada jugador reescribe su propia regla ($\theta$, no sólo su estado $p$), el
 acoplamiento tiene una escala más lenta que la libertad-de-continuación de arriba no
-cubre. Esa escala tiene su propio criterio de estabilidad exacto (Teorema 1) y su propia
-caracterización, para la atención real, de cuándo se aplica — pero es maquinaria técnica
-que hace posible medir las dos libertades en ese régimen, no una tercera libertad ni el
-resultado central del marco (§6.1, §6.3). Vive íntegra, con sus definiciones,
-resultados y demostraciones, en el **Apéndice K**: Teorema 1, la Reina Roja rotacional
+cubre. Esa escala tiene su propio criterio de estabilidad exacto (Teorema 1, enunciado completo
+en Apéndice K.7) y su propia caracterización, para la atención real, de cuándo se aplica
+— pero es maquinaria técnica que hace posible medir las dos libertades en ese régimen, no
+una tercera libertad ni el resultado central del marco (§6.1, §6.3). Vive íntegra, con
+sus definiciones, resultados y demostraciones, en el **Apéndice K**: Teorema 1, la Reina
+Roja rotacional
 (Definición 8), el caso lineal-cuadrático resuelto en forma cerrada (Proposición 7), y
 la caracterización completa de (H1)–(H4) para la atención *softmax* real — tres
 regímenes cierran el umbral, uno de ellos condicionalmente al paso
@@ -653,9 +664,11 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
 
 1. **Lo que falta de la etapa 4.** El teorema local está en Apéndice K: reducción a la EDO
    lenta (importada), estabilidad local exacta por positivo-estabilidad de $J$, la Reina
-   Roja de reglas precisada, y el caso LQ resuelto. Queda abierto, por orden: (a) los
-   **pasos constantes** $(\eta, \eta_s)$ —el Hecho 5 exige pasos decrecientes; el
-   *tracking* con error $O(\eta + \eta_s/\eta)$ no está probado aquí—; (b) verificar
+   Roja de reglas precisada, y el caso LQ resuelto. De los tres huecos declarados aquí en
+   versiones anteriores, (a) ya está cerrado: los **pasos constantes** $(\eta, \eta_s)$
+   —el Hecho 5 exige pasos decrecientes; *tracking* con error $O(\eta_s/\eta+\eta_s)$ es
+   ahora un teorema condicional a (H1) local y uniforme (Apéndice K.14), no una brecha
+   declarada—. Queda abierto, por orden: (b) verificar
    (H1) global, (H2) y (H4) para la **instancia softmax libre** —resuelto para la rama
    **saciada** vía operadores monótonos, exactamente la vía prescrita aquí abajo
    (Observación 9, Apéndice K.13), con la contraparte de que es falsa en un entorno abierto
@@ -668,14 +681,14 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    a ser un candidato genuino, no descartado por (b). El gradiente existe sólo en el
    régimen blando (regla continua): no hay gradiente sobre las 256 reglas discretas, cuya
    co-adaptación existe por vía evolutiva (F4, Apéndice E.3). *Prescripción:* para (a),
-   probar el *tracking* con pasos fijos, o diseñar un *schedule* $(\eta_k,\eta_{s,k})$ con
-   convergencia casi segura sin ralentizar el aprendizaje —la vía de pasos decrecientes
-   sí tiene, para la capa rápida sola, literatura de aproximación estocástica a dos
+   cerrado (Apéndice K.14); lo que sigue abierto ahí es diseñar un *schedule*
+   $(\eta_k,\eta_{s,k})$ con convergencia casi segura sin ralentizar el aprendizaje —la
+   vía de pasos decrecientes sí tiene, para la capa rápida sola, literatura de aproximación estocástica a dos
    escalas con hipótesis locales en vez de globales (Borkar, 2002, *lock-in probability*;
    Sarkar y Aggarwal, 2026, arXiv:2606.14488, transferencia local a aproximación
    estocástica no lineal a dos escalas), pero relocaliza el problema —permanencia en la cuenca— en vez de cerrarlo,
    y sigue vacía exactamente donde (H1) ya lo era (Observación 5). Un barrido numérico
-   de 720 combinaciones de parámetros (`analysis/h1_exploration.py`) es
+   de 720 combinaciones de parámetros es
    consistente con este diagnóstico: pasos decrecientes rescatan la acotación (H4) en
    la gran mayoría de los casos que divergían con paso constante, pero **no** rescatan
    la unicidad del punto fijo —resuelven, en cambio, en multiplicidad confirmada—, y el
@@ -860,8 +873,9 @@ Cada ítem lleva su estatus.
     Barceló y Marinković, 2021; Cook, 2004), con la advertencia de precisión arbitraria
     (Merrill y Sabharwal, 2023), y la irreducibilidad como teorema (Turing, 1936; Culik y
     Yu, 1988).
-11. **Problemas abiertos** (§5), declarados: lo que falta de la etapa 4 (pasos constantes,
-    dinámica lenta global a $m\ge3$, la instancia softmax), la métrica de bisimulación a
+11. **Problemas abiertos** (§5), declarados: lo que falta de la etapa 4 —pasos constantes
+    ya cerrado, Apéndice K.14; queda (H1) para la instancia softmax libre y la dinámica
+    lenta global a $m\ge3$—, la métrica de bisimulación a
     temperatura positiva sobre tablero **no acotado** (el kernel de un paso y las
     trayectorias completas de tablero acotado ya cerrados, Proposición 16/17), la
     alcanzabilidad más allá de la interpolación, la aperiodicidad
@@ -965,10 +979,8 @@ resultado —cada una se queda en la observación, ninguna se prueba aquí—:
     oscilatorio que Bostrom y Omohundro discuten sin condición de borde exacta). Esta
     correspondencia —el trilema convergente/cíclico/escape del caso LQ, la independencia
     de las dos Reinas Rojas y la no-identificabilidad de $\gamma$, todas bajo vocabulario
-    RSI— está re-verificada mecánicamente en Coq WASM
-    (`coq/theories/RecursiveSelfImprovement.v`, 0 `Admitted`); son los mismos teoremas
-    del cuerpo (`SlowRuleGameLQ.v`, `RedQueenIndependence.v`, `Pursuit.v`), no una prueba
-    distinta —ver `sources/coq-verification-table.md`.
+    RSI— está re-verificada mecánicamente en Coq WASM, 0 `Admitted`; son los mismos
+    teoremas del cuerpo bajo vocabulario RSI, no una prueba distinta —ver §6.4.
     Chalmers (2010) formula la pregunta de si una explosión de inteligencia converge,
     oscila o escapa como argumento filosófico cualitativo; el Teorema 1 más la
     Proposición 7 dan esa misma tricotomía en forma cerrada para el caso
@@ -1077,14 +1089,15 @@ resultado del cuerpo requiere.
 
 ### 6.4 Cobertura de verificación mecánica (Coq)
 
-Verificación formal en Coq (WASM, `coq/theories/`): 48 teorías, ~9890 líneas, 0
-`Admitted`. (Aparte, `coq/theories_native/` añade 4 teorías más en mathcomp nativo,
-no compilables bajo el bundle jsCoq/WASM; ver `sources/coq-verification-table.md`.)
-Cobertura: **⊢** (demostrado) para Definiciones 1–4, Obs. 1, 5, 7, 8, 9, Props. 1, 2(iii–iv), 6,
+Verificación formal en Coq (WASM): 48 teorías, 9909 líneas, 0
+`Admitted`. Aparte, un segundo bloque en mathcomp nativo (5 teorías, no compilables bajo
+el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
+carga en WASM.
+Cobertura: **⊢** (demostrado) para Definiciones 1–4, Obs. 1, 5, 7, Props. 1, 2(iii–iv), 6,
 14, 16–17, Lema 2, y la desigualdad de Gibbs / filtro
 KL-óptimo de Apéndice C (caso $R=2$); **◐** (parcial) para Teorema 1 —completo a 2×2
 (Routh-Hurwitz); en dimensión general, el núcleo algebraico del certificado de Lyapunov
-está **⊢** (`coq/theories_native/SlowGameStability.v`: el sandwich de Rayleigh entre
+está **⊢** (el sandwich de Rayleigh entre
 $P,Q$ da una tasa de decaimiento $\kappa=c/b>0$ certificada, sin espectro de $J$), pero
 la existencia del certificado, la derivada a lo largo de la EDO, y el paso de Grönwall
 siguen **∅**— y Proposiciones 5 y 7, Lema 3; **∅** (no formalizado) para el caso general
@@ -1094,7 +1107,18 @@ un teorema de punto fijo de Banach sobre intervalos compactos, el segundo el có
 explícito de las Hessianas del juego reducido, ninguno de los dos formalizado aquí.
 Para la Observación 6 la marca ⊢ cubre sólo la mitad mecánica —el cálculo espectral en
 $p^*=0$ (mecanizado)—, no el entorno abierto en $(W_q,W_k,W_v)$, que es un paso analítico
-de continuidad del espectro **no formalizado**.
+de continuidad del espectro **no formalizado**. Observaciones 8 y 9 son **◐**, no ⊢, con
+la misma estructura de salvedad: el álgebra de covarianza (semidefinitud/definitud
+positiva de $\mathrm{Cov}_w(C,C)$, y la cota de suavidad $L$ para Observación 9) está
+mecanizada; lo que falta es, para la Observación 8, el argumento de realizabilidad
+combinatoria (que las covarianzas de rango 1 alcanzables abarquen $\mathrm{Sym}(d)$), y
+para la Observación 9, la convergencia global vía Baillon–Haddad/Opial —la misma brecha
+de convergencia general que deja abierta el régimen amortiguado de Apéndice K.3. El
+teorema de *tracking* a pasos constantes (Apéndice K.14) es igualmente **◐**: su núcleo
+cuantitativo —la recurrencia contractiva con término fuente que da el orden
+$O(\eta_s/\eta)$— está **⊢** (mathcomp nativo, 0 `Admitted`); el teorema completo, con la
+maquinaria de compacidad/Lipschitz de
+campos $C^1$ no lineales que conecta los tres pasos de la demostración, queda **∅**.
 
 ## 7. Conclusión
 
@@ -1154,7 +1178,7 @@ símbolos, ver el Apéndice I.)
 
 ## Apéndice B. $\Lambda$, $\rho$ y los límites de la linealización
 
-**Este apéndice explica qué reemplaza al autovalor cuando la linealización deja de valer —lejos de un punto fijo, o en un autómata celular— y por qué los tres umbrales ($\gamma=1$, $|\lambda|=1$, $\Lambda=0$) son la misma frontera a tres escalas.**
+**Este apéndice explica qué reemplaza al autovalor cuando la linealización deja de valer —lejos de un punto fijo, o en un autómata celular— y por qué los umbrales $\gamma=1$, $|\lambda|=1$ y $\Lambda=0$ del cuerpo, más $\kappa_0=0$ del juego lento de reglas (Teorema 1, Apéndice K), son la misma frontera a cuatro escalas.**
 
 El cuerpo mide la libertad-de-continuación con $|\lambda|$ (Definición 5), un objeto que
 sólo existe donde el sistema es lineal o se lo puede aproximar como tal cerca de un punto
@@ -1193,6 +1217,31 @@ frontera crítica —entre contraerse y expandirse— a tres escalas crecientes.
 intermedio; en general se usa el objeto propio de cada escala, con las salvedades de la
 tabla de arriba. Esta colapsa vale en la rama $\gamma\ge0$; para $\gamma<0$ el Corolario 1
 la separa —$\gamma=-1$ da $|\lambda|=1$ por rotación neutra, no por el mismo cruce escalar—.
+
+**Un cuarto umbral: el nivel de las reglas.** El juego lento (Definición 6, Apéndice K)
+añade una cuarta escala a la misma frontera, con su propio objeto: $\kappa_0 :=
+\min_{\lambda\in\mathrm{spec}(J)}\mathrm{Re}\,\lambda$ (Teorema 1, Apéndice K.7), con
+$J=D\bar g(\theta^*)$ el Jacobiano del juego de reglas. Considérese la discretización de
+Euler, a paso $\eta_s$, de la EDO lenta $\dot\theta=-\bar g(\theta)$ cerca de $\theta^*$
+—exactamente el objeto que el Apéndice K.14 ya muestra que el iterado real de la
+Definición 6 rastrea, con error $O(\eta_s/\eta+\eta_s)$—: linealizada, es
+$\theta_{t+1}-\theta^*\approx M(\theta_t-\theta^*)$ con $M:=I-\eta_sJ$, el mismo tipo de
+mapa discreto $E$ de la Definición 5, un piso más arriba, con $\theta$ en el papel de $p$.
+Para cada autovalor $\lambda$ de $J$, con autovalor correspondiente $\mu=1-\eta_s\lambda$
+de $M$, álgebra elemental de complejos da
+$$|\mu|^2 = 1-2\eta_s\,\mathrm{Re}\,\lambda+\eta_s^2|\lambda|^2 \quad\Longrightarrow\quad
+|\mu|<1 \iff \eta_s<\frac{2\,\mathrm{Re}\,\lambda}{|\lambda|^2}\ \ (\mathrm{Re}\,\lambda>0).$$
+Esto dice con precisión en qué sentido $\kappa_0=0$ es la misma frontera que $|\lambda|=1$,
+un nivel más arriba: $\kappa_0>0$ es **necesario pero no suficiente** para que el
+iterado discreto contraiga en todo modo —hace falta además $\eta_s$ menor que ese umbral,
+el mismo tipo de cota de paso finito que ya exige cada régimen que cierra (H1) a nivel de
+estados ($T$ en Apéndice K.3, $\eta^*$ en Observación 9): nunca gratis, ni aquí ni allá—;
+en el límite $\eta_s\to0^+$ se recupera exactamente $\kappa_0>0$. En el filo mismo,
+$\kappa_0=0$, ningún $\eta_s>0$ hace contraer a ese modo linealizado: la misma
+inconclusión de la tabla de arriba, ahora a nivel de reglas —deciden los términos no
+lineales, igual que en el filo de la Proposición 3—. No es un resultado nuevo, es la
+discretización de Euler estándar de un sistema lineal; se nombra aquí para que la
+frontera de tres escalas de arriba se lea como lo que es, cuatro.
 
 **Qué reemplaza a $\lambda$ cuando $E$ es lineal pero no tiene autovector real útil.** La
 Definición 5 asume tácitamente que $E$, cerca del punto fijo, tiene al menos un autovector
@@ -2309,7 +2358,7 @@ En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el sign
 
 ### K.2 Régimen linealizado: atención lineal + energía libre cuadrática
 
-Sustituir el *softmax* por **atención lineal** (Performer / Linear Transformer, Katharopoulos et al., 2020) con una energía libre **cuadrática** cierra las brechas de (H1)–(H4), pasos constantes y definitud positiva de $S_J$ como teoremas, sin hipótesis pendientes:
+Sustituir el *softmax* por **atención lineal** (Performer / Linear Transformer, Katharopoulos et al., 2020) con una energía libre **cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—, pero aquí sale gratis, sin siquiera esa condición:
 
 | Componente | *Softmax* (Transformer estándar) | Atención lineal (este régimen) |
 |------------|----------------------------------|--------------------------------|
@@ -2320,7 +2369,7 @@ Sustituir el *softmax* por **atención lineal** (Performer / Linear Transformer,
 | Borkar (Hecho 5) | Importado, no verificado para *softmax* | **Teorema de aproximación estocástica lineal** (estándar, sin hipótesis) |
 | (H1) Estabilidad capa rápida | Conjeturada | **Teorema**: $\rho(A)<1$ comprobable |
 | (H4) Acotación casi segura | Conjeturada | **Teorema**: sistema lineal $\Rightarrow$ acotado |
-| Pasos constantes | Brecha $O(\eta+\eta_s/\eta)$ declarada | **Teorema**: aproximación estocástica lineal estándar |
+| Pasos constantes | Cerrado en general (Teorema, Apéndice K.14), condicional a (H1) local | **Teorema**: aproximación estocástica lineal estándar, incondicional |
 | $S_J \succ 0$ | Conjetura | **Comprobable**: $\operatorname{tr}(S_J)>0 \land \det(S_J)>0$ (Routh-Hurwitz 2$\times$2) |
 | Proposición 7 | "Ejemplo trabajado" | **Exacta**: $J = \nabla^2\mathcal{F}$ en forma cerrada |
 
@@ -2333,7 +2382,7 @@ b = \phi(Q)\big(\phi(K)^\top V\big), \qquad
 $$
 El juego lento de reglas se reduce al caso LQ de la Proposición 7 con $\alpha_{\text{fast}},\beta_{\text{fast}}$ pendientes fijas de la capa rápida y $\Delta_{\text{fast}}=1-\alpha_{\text{fast}}\beta_{\text{fast}}>0$ (de $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$). Los tres regímenes —convergencia ($\beta_{\text{fast}}-\alpha_{\text{fast}}<2$), ciclo exacto $\omega_{\text{cycle}}=\sqrt{2/\Delta_{\text{fast}}}$ ($\beta_{\text{fast}}-\alpha_{\text{fast}}=2$), escape ($\beta_{\text{fast}}-\alpha_{\text{fast}}>2$)— son teoremas directos del criterio de Routh-Hurwitz 2$\times$2 demostrado desde cero (formalizado y verificado mecánicamente).
 
-**Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la arquitectura Performer/Linear Transformer. El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), pasos constantes, $S_J\succ0$) permanecen como **problemas abiertos para el régimen no lineal**.
+**Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la arquitectura Performer/Linear Transformer. El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), $S_J\succ0$) permanecen como **problemas abiertos para el régimen no lineal** —el puente pasos-constantes→EDO ya no es una de ellas: el Apéndice K.14 lo cierra ahí también, condicional a (H1) local.
 
 La capa rápida de este régimen tampoco es atómica: la equivalencia entre entrenamiento en tiempo de prueba y atención lineal (Liu et al., 2026) muestra que su desenrollado recurrente expone una escala temporal a nivel de token, gobernada por la misma forma de condición de contracción —radio espectral menor a uno— que este régimen ya prueba para el mapa de equilibrio rápido, un nivel más abajo (Zhou et al., 2026; Hatamizadeh, Choi y Kautz, 2026).
 
@@ -2456,7 +2505,7 @@ Apéndice K.11 y §5.
 > Apéndice K.13); y la rama **saciada** del campo (Observación 8, $V_i=cW_q^\top C_i$,
 > $c<0$) lo cierra **condicionalmente** al paso $0<\eta<\eta^*$ (la cota de tamaño de
 > paso estándar del descenso de gradiente, no una restricción de arquitectura) y a las
-> dos hipótesis geométricas (Lemas 2 y 3: coercividad y generación afín de
+> dos hipótesis geométricas (coercividad y generación afín de
 > $\mathbb R^d$ por $\{C_i\}$), para el núcleo y el cableado
 > **exactamente como los escribe la Definición 1** —sin relajar nada—, porque ahí la
 > recursión misma es un paso de descenso de gradiente convexo (Observación 9,
@@ -2582,9 +2631,11 @@ adicional sobre la propia dinámica lenta—.
 
 Dos honestidades sobre el Hecho 5, antes de usarlo. Primera: el sistema de la Definición 6
 tiene pasos **constantes** $(\eta, \eta_s)$ y es determinista; el Hecho 5 cubre la
-idealización con pasos decrecientes y ruido de martingala. Con pasos constantes se espera
-*tracking* con error $O(\eta + \eta_s/\eta)$ —perturbación singular / convergencia débil—,
-que **no probamos aquí**: la brecha queda declarada (§5). Segunda: (H4) —iterados
+idealización con pasos decrecientes y ruido de martingala. Con pasos constantes hay
+*tracking* con error $O(\eta_s/\eta+\eta_s)$ —perturbación singular / convergencia
+débil—, **cerrado como teorema condicional a (H1) local y uniforme** (Apéndice K.14): no
+se prueba aquí, se prueba ahí, con su propia lista de lo que ese cierre no compra.
+Segunda: (H4) —iterados
 acotados— es una hipótesis, no un hecho verificado para el mapa de atención (las conductas
 $b$ son acotadas por ser promedios convexos de virtudes, pero la acumulación residual puede
 derivar); también declarada.
@@ -2650,10 +2701,9 @@ preciso, el agente que no sondea.
 > **(ii)** si algún autovalor de $J$ tiene parte real negativa, $\theta^*$ es inestable;
 > **(iii)** si $\min \mathrm{Re}\,\mathrm{spec}(J) = 0$, la linealización es inconclusa:
 > deciden los términos de orden superior, exactamente como en el filo de la Proposición 3.
-> *(Demostración: Apéndice K.17; caso $2\times2$ verificado mecánicamente en Coq
-> (`SlowRuleGameLQ.v`); el núcleo algebraico de (i) en dimensión general —el certificado de
-> Lyapunov y su tasa de decaimiento, sin espectro de $J$— también, en
-> `coq/theories_native/SlowGameStability.v` (nativo mathcomp, no WASM); ver §6.4.)*
+> *(Demostración: Apéndice K.17; caso $2\times2$ verificado mecánicamente en Coq; el
+> núcleo algebraico de (i) en dimensión general —el certificado de Lyapunov y su tasa
+> de decaimiento, sin espectro de $J$— también, en mathcomp nativo (no WASM); ver §6.4.)*
 
 Lectura vía el Hecho 5: los atractores locales de la EDO lenta son candidatos legítimos
 al conjunto invariante internamente encadenado-transitivo al que converge el iterado
@@ -2749,11 +2799,11 @@ independiente de un juego afín ya resuelto, forma cerrada exacta; y los dos reg
 Apéndice K.10 —núcleo linealizado (Apéndice K.2), cableado amortiguado (Apéndice K.3)— lo
 cierran relajando la instancia *softmax* real por ejes distintos: el primero compra un
 teorema incondicional, el segundo uno condicional sobre $T$. Las tres rutas se verifican
-mecánicamente en los casos que §6.4 y `sources/coq-verification-table.md` documentan: LQ
-y el núcleo linealizado (K.2) completos; el cableado amortiguado (K.3) parcial —la
-desigualdad de norma de operador que da $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ está
-mecanizada (`OperatorNormAttention.v`), la derivación de esa cota desde la *softmax*
-diferenciada no—. Ninguna resuelve (H1) para la recursión aditiva real con *softmax*
+mecánicamente en los casos que §6.4 documenta: LQ y el núcleo linealizado (K.2)
+completos; el cableado amortiguado (K.3) parcial —la desigualdad de norma de operador
+que da $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ está mecanizada, la derivación de esa cota desde
+la *softmax* diferenciada no—. Ninguna resuelve (H1) para la recursión aditiva real con
+*softmax*
 —eso sigue abierto, Apéndice K.13—; cada una es una instancia distinta donde sí se cumple.
 
 ### K.9 El caso lineal-cuadrático, resuelto por completo
@@ -2864,17 +2914,21 @@ las reglas son ejes genuinamente distintos.
 > ($\omega=\sqrt2(1+\rho^2)^{-1/2}<\sqrt2$).
 > *(Demostración: Apéndice K.20.)*
 
-### K.10 Dos regímenes cierran (H1): uno incondicional, uno condicional
+### K.10 Tres regímenes cierran (H1): uno de naturaleza distinta, dos condicionales
 
-Dos instancias del marco cierran el Teorema 1 por dos ejes independientes de la instancia
-*softmax* real. Relajar el **núcleo** de atención a lineal (Performer/Linear Transformer,
-Katharopoulos et al., 2020) compra teoremas **incondicionales**: energía libre cuadrática,
-Hessiano constante en vez de dependiente del estado, y (H1)–(H4) resueltas sin hipótesis
-pendientes (Apéndice K.2). Relajar en cambio el **cableado** de la capa rápida a un
-promedio amortiguado tipo Krasnoselskii-Mann/PageRank, con el núcleo *softmax* real
-intacto, compra en su lugar un teorema **condicional** sobre $T$ (Brouwer para
-existencia, Opial 1967 para convergencia global; Apéndice K.3). Ninguna de las dos
-resuelve (H1) para la recursión aditiva real con *softmax* —eso sigue abierto,
+Tres instancias del marco cierran el Teorema 1, por tres ejes independientes de la
+instancia *softmax* real. Relajar el **núcleo** de atención a lineal (Performer/Linear
+Transformer, Katharopoulos et al., 2020) compra teoremas **incondicionales**, pero para
+un *modelo distinto* (el caso LQ, Proposición 7), no un subconjunto de la instancia
+softmax: energía libre cuadrática, Hessiano constante en vez de dependiente del estado, y
+(H1)–(H4) resueltas sin hipótesis pendientes (Apéndice K.2). Relajar en cambio el
+**cableado** de la capa rápida a un promedio amortiguado tipo Krasnoselskii-Mann/PageRank,
+con el núcleo *softmax* real intacto, compra un teorema **condicional** sobre $T$
+(Apéndice K.3). Y, sin relajar ni el núcleo ni el cableado —para la Definición 1
+exactamente como está escrita—, la rama saciada del campo ($V_i=cW_q^\top C_i$, $c<0$,
+Observación 9, Apéndice K.13) compra un teorema **condicional** sobre $\eta$, porque ahí
+la recursión **es**, literalmente, descenso de gradiente convexo. Ninguna de las tres
+resuelve (H1) para el campo **libre** con *softmax* real —eso sigue abierto,
 Apéndice K.13—; cada una es una instancia distinta donde sí se cumple. Dos resultados
 recientes de aproximación estocástica a dos escalas (Kwon, Dotson, Chen y Xie, 2024; Shen
 y Chen, 2022) relajan, cada uno por su lado, exactamente el supuesto de pasos
@@ -2882,7 +2936,9 @@ decrecientes que (H3) exige aquí —no verificado todavía si sus hipótesis (r
 markoviano y convergencia a una distribución estacionaria, no necesariamente al punto
 exacto que el iterado lento necesita rastrear) encajan con la Definición 6 real; mismo
 tipo de escrutinio que ya recibió Borkar (2025) para este mismo propósito, y que ahí no
-alcanzó.
+alcanzó. El puente pasos-constantes→EDO para la Definición 6 real, determinista, no
+espera a que esa importación funcione: el Apéndice K.14 lo cierra por una vía autónoma,
+sin pasos decrecientes ni ruido de ningún tipo.
 
 > *(Verificación mecánica: §6.4.)*
 
@@ -2938,7 +2994,10 @@ alcanzó.
   Proposición 7, Corolario 2, Observación 4, Proposición 8. **Demostrado con un paso
   importado**: Teorema 1(ii) (inestabilidad por linealización: Khalil, 2002).
 - **Importado, no probado aquí**: Hecho 5 (Borkar, 1997, 2008). Todo lo demostrado es
-  condicional a su aplicabilidad.
+  condicional a su aplicabilidad. **Excepción autocontenida**: el puente
+  pasos-constantes→EDO que la Definición 6 real necesita —Hecho 5 exige pasos
+  decrecientes— sí se demuestra aquí, sin importar nada de Hecho 5 más allá de su
+  conclusión final (Apéndice K.14).
 - **El mismo umbral de dimensión reaparece dos veces**: "$m=2$ dócil, $m\ge3$ salvaje"
   (Theocharis, 1960, §6.2) acota tanto la dinámica lenta de reglas (abajo) como, por un
   mecanismo enteramente distinto, la multiplicidad de puntos fijos de la atención
@@ -2954,9 +3013,10 @@ alcanzó.
   cualitativo, no la misma cantidad.
 
 El estado exacto de (H1)–(H4) para la instancia *softmax*, y la lista completa de lo que
-queda abierto —pasos constantes, la instancia de atención de la Proposición 7, la
-dinámica lenta global—, está en Apéndice K.13 y en §5, ítem 1; no se repite aquí (el alcance
-condicional del Teorema 1 ya está declarado arriba, en la apertura de este apéndice).
+queda abierto —(H1) para el campo libre, la dinámica lenta global—, está en Apéndice K.13
+y en §5, ítem 1; no se repite aquí (el alcance condicional del Teorema 1 ya está declarado
+arriba, en la apertura de este apéndice; el puente pasos-constantes→EDO, antes en esta
+lista, está cerrado en Apéndice K.14).
 
 ### K.13 Verificación de (H1)–(H4) para la atención *softmax*
 
@@ -2966,7 +3026,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 |---|---|---|
 | **(H1)** Estabilidad global de la capa rápida ($x^*(\theta)$ único, globalmente asintóticamente estable, $\rho(D_xF)<1$) | **Abierta en general**; resuelta y falsa para $R=2$ (Observación 5, abajo) | El mapa $F(x;\theta)$ con *softmax* es una contracción local en $\theta$ (Proposición 3), pero la **unicidad global** y la **estabilidad asintótica global** del equilibrio rápido $x^*(\theta)$ no están probadas para el mapa de atención completo. La contracción local de la Proposición 3 no implica globalidad. |
 | **(H2)** Lipschitz global de $h,g$ | **Parcial** | $F \in C^\infty$ ⇒ localmente Lipschitz en compactos. **Lipschitz global en $\mathbb{R}^n$ no probado**; la derivada crece linealmente con $\|x\|$ por la estructura residual $x_{t+1}=x_t+\eta b_t$. |
-| **(H3)** Pasos decrecientes, $b_k/a_k\to0$ | **No se cumple** | El sistema usa pasos **constantes** $(\eta,\eta_s)$. Ver Apéndice K.10. |
+| **(H3)** Pasos decrecientes, $b_k/a_k\to0$ | **No se cumple** | El sistema usa pasos **constantes** $(\eta,\eta_s)$. Ver Apéndice K.10. El *tracking* discreto→EDO no depende de (H3): el Apéndice K.14 lo prueba directo para pasos constantes. |
 | **(H4)** Acotación casi segura de iterados | **Abierta** | La conducta $b$ es acotada (promedio convexo de $V$), pero la **acumulación residual** $p_{t+1}=p_t+\eta b_t$ puede derivar sin acotación si $\eta$ no decae. |
 
 > **Observación 5 (criterio exacto de (H1) para $R=2$, más fuerte que "abierta").** Para
@@ -3027,8 +3087,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > *(Cálculo directo —simetría de
 > $D_pb=\tfrac1TA\,\mathrm{Cov}_w(C,C)\,W_q$ sobre covarianzas realizables de rango 1—,
 > verificado mecánicamente en Coq WASM (**WebAssembly**: el bytecode portable que corre
-> en el navegador sin *toolchain* nativo — ver §6.4) (`coq/theories/GradientTiedReadUniqueness.v`,
-> 0 `Admitted`; ver §6.4 y `sources/coq-verification-table.md`). Lo mecanizado es el
+> en el navegador sin *toolchain* nativo), 0 `Admitted`; ver §6.4. Lo mecanizado es el
 > álgebra —el bicondicional y la unicidad de $c$, dado que las covarianzas de rango 1
 > realizables abarcan $\mathrm{Sym}(d)$—; que variando $\{e_i\}$ y $R$ con
 > $\mathrm{rank}(W_k)=d$ se realice ese abarcado —un argumento de realizabilidad
@@ -3061,8 +3120,8 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > **libre** ($V_i$ sin relación con $C_i$) queda fuera de este cierre: nada garantiza
 > signo constante de $\mathrm{Cov}_w(V,C)$ en todo $p$ sin la atadura $V_i=cW_q^\top C_i$
 > que hace de $b$ un gradiente. *(Demostración: con
-> $L:=\|W_q\|_{\mathrm{op}}^2\|W_k\|_{\mathrm{op}}^2R_E^2/T^2$ (Lema 4, más abajo) la cota
-> de suavidad de $\varphi$, por Baillon–Haddad (1977,
+> $L:=\|W_q\|_{\mathrm{op}}^2\|W_k\|_{\mathrm{op}}^2R_E^2/T^2$ la cota de suavidad de
+> $\varphi$ (mecanizada, ver §6.4), por Baillon–Haddad (1977,
 > doi:10.1007/BF03007664, cocoercividad), $S(x):=x-\tfrac2L\nabla\varphi(x)$ es
 > no-expansivo, y el paso de descenso de gradiente
 > $p_{t+1}=p_t-\eta_{\mathrm{ef}}\nabla\varphi(p_t)$ **es**, literalmente, la iteración
@@ -3070,25 +3129,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > $\alpha:=\eta_{\mathrm{ef}}L/2\in(0,1]$ —cae en $(0,1]$ exactamente porque
 > $0<\eta_{\mathrm{ef}}<\eta^*=2/L$—; el mismo Lema da existencia y convergencia global
 > sin repetir el argumento de Brouwer+Opial, y sin cablear ningún amortiguamiento
-> artificial: la convexidad ya lo trae puesto.
-> Mecanización parcial: la convexidad (Lema 1) y la
-> convexidad estricta bajo el span afín (Lema 3) están mecanizadas en Coq WASM
-> (`coq/theories/SatiatedConvexity.v`, 0 `Admitted` — la forma cuadrática de una
-> covarianza ponderada por pesos no negativos es semidefinida positiva, y definida
-> positiva cuando además los pesos son estrictamente positivos y las desviaciones
-> generan el espacio, en dimensión y número de regiones generales). La cota de
-> suavidad $L$ está mecanizada desde 2026-08-08 en Coq nativo — sección
-> `HessianSmoothness` de `coq/theories_native/OperatorNormAttention.v`, teoremas
-> `hessian_smooth` (enunciado exacto del Lema 4, $L=\|W_q\|_{op}^2\|W_k\|_{op}^2R_E^2/T^2$)
-> y `hessian_qform_le` (forma cruzada $T^2x^\top\nabla^2\varphi\,x\le L\|x\|^2$ sin
-> divisiones); la vía es la identidad
-> $x^\top\nabla^2\varphi\,x=(1/T^2)\sum_iw_i\langle C_i-\bar C,W_qx\rangle^2$
-> (`qform_CCov`) encadenada con `qform_CCov_le` + `varv_centered_le` y la
-> submultiplicatividad bajo $W_q$ — justo el hecho distinto que la versión anterior
-> de esta nota anticipaba: acotar la forma cuadrática de $\mathrm{Cov}_w(C,C)$ evaluada
-> en $W_qx$, no su definitud. La convergencia vía Baillon–Haddad/Opial **no** está
-> mecanizada — es la misma brecha de convergencia general no mecanizada de Apéndice
-> K.3.)*
+> artificial: la convexidad ya lo trae puesto. *(Verificación mecánica: §6.4.)*
 
 **Multiplicidad a $R\ge3$: el mismo umbral de dimensión que en la dinámica lenta de
 reglas (Apéndice K.12).** Con $R\ge3$, $b(p)$ puede tener varios ceros simples que **alternan**
@@ -3125,15 +3166,129 @@ alguna con $C_i$, más allá de las ramas saciada/reforzada de Observación 8. S
 aplicación exige trabajo futuro (ver §5, ítem 1b, ya parcialmente resuelto por Observación
 9 vía la vía de operadores monótonos que ese ítem prescribía).
 
-### K.14 Fronteras del teorema: pasos constantes y el filo de Hopf
+### K.14 El puente pasos-constantes→EDO: teorema de *tracking*, y el filo de Hopf que queda
 
-Dos huecos quedan fuera del Teorema 1; ambos ya están recogidos, con su prescripción
-completa, como problemas abiertos en §5 (ítems 1(a): pasos constantes y error de
-*tracking*; 1(c): el coeficiente cúbico en el cruce de Hopf $\min\Re\lambda=0$) — no se
-repiten aquí. Una tercera salvedad, sin entrada propia en §5: la tricotomía de
-Poincaré–Bendixson (Proposición 12) exige equilibrios **aislados**; si los estacionarios
-forman un continuo, el conjunto $\omega$-límite puede ser ese mismo continuo, un caso
-lateral que la Proposición 12 declara explícitamente sin cubrir (Apéndice L).
+**Cierre de §5, ítem 1(a).** El Hecho 5 (Apéndice K.5) exige pasos decrecientes; el
+sistema real de la Definición 6 usa pasos **constantes** $(\eta,\eta_s)$. Esa brecha
+—declarada, no cerrada, en la "Primera honestidad" de K.5— se cierra aquí con un teorema
+autónomo, que no importa ninguna aproximación estocástica adicional.
+
+**Hipótesis**, localizadas a un compacto $K\subset\Theta_0$ que contiene la trayectoria de
+la EDO lenta en $[0,T]$ desde $\theta_0$:
+
+- **(A1)**, refinamiento uniforme de (H1) en $K$: el mapa de Euler de la capa rápida,
+  $T_{\theta,\eta}(x):=x+\eta\,h(x,\theta)$, contrae hacia $x^*(\theta)$ con tasa $c>0$
+  uniforme en $\theta\in K$ y $\eta\in(0,\bar\eta)$, y los iterados de la Definición 6
+  permanecen en la bola de radio $R$ donde vale esa contracción (forma local de (H4)).
+- **(A2)**, es (H2) restringido a $K$ —$x^*,g,\bar g$ Lipschitz, con constantes
+  $L_{x^*},L_g,L_{\bar g}$— más la cota $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|\le M_2$
+  a lo largo del flujo (consistencia del esquema de Euler).
+- **(A3)**, separación de escalas: $\eta_s/\eta\to0$ (basta $\eta_s=\eta^{1+\varepsilon}$).
+
+> **Teorema (*tracking* a pasos constantes).** Bajo (A1)–(A3), con $\theta_0=\theta(0)$,
+> para todo $k\le T/\eta_s$,
+> $$\|\theta_k-\theta(k\eta_s)\| \le C(T)\Big(\frac{\eta_s}{\eta}+\eta_s\Big), \qquad
+> \|x_k-x^*(\theta_k)\| \le (1-c\eta)^k\|x_0-x^*(\theta_0)\| +
+> \frac{2L_{x^*}L_g}{c}\,\frac{\eta_s}{\eta},$$
+> con $C(T)=e^{L_{\bar g}T}\max\{2L_{x^*}L_g^2/(cL_{\bar g}),\,M_2/(2L_{\bar g})\}$.
+
+*Demostración*, tres pasos. **(i) Residual rápido.** Con $\delta_k:=x_k-x^*(\theta_k)$ y
+$h(x^*(\theta),\theta)=0$, el TVM sobre $\theta_{k+1}-\theta_k=-\eta_s\,g(x_k,\theta_k)$ da
+$\|\delta_{k+1}\|\le(1-c\eta)\|\delta_k\|+\eta_sL_{x^*}\|g\|_\infty+O(\eta_s^2)$; para
+$\eta_sL_{x^*}L_g\le c\eta/2$ (que (A3) garantiza), la recurrencia escalar
+$d_{k+1}\le(1-\tfrac c2\eta)d_k+\eta_sB$ (con $B=L_{x^*}\|g\|_\infty$, acotado en $K$)
+itera —por inducción elemental: si $0\le d_{k+1}\le(1-a)d_k+b$ con $0<a<1$, entonces
+$d_k\le(1-a)^kd_0+b/a$— a $d_k\le(1-\tfrac c2\eta)^kd_0+\tfrac{2B}{c}\tfrac{\eta_s}\eta$.
+**(ii) Euler perturbado.** Descomponiendo $g(x_k,\theta_k)=\bar g(\theta_k)+\rho_k$ con
+$\|\rho_k\|\le L_g\|\delta_k\|=O(\eta_s/\eta)$ por (i), la recursión lenta es
+$\theta_{k+1}=\theta_k-\eta_s\bar g(\theta_k)+\eta_s\rho_k$; con $e_k:=\theta_k-\theta(k\eta_s)$
+y el error de truncación local de Euler $\tau_k=O(\eta_s^2)$ (consistencia, (A2)),
+$\|e_{k+1}\|\le(1+\eta_sL_{\bar g})\|e_k\|+\eta_sR+\tfrac12M_2\eta_s^2$ con
+$R=O(\eta_s/\eta)$. **(iii) Gronwall discreto.** La desigualdad escalar
+$e_{k+1}\le(1+a)e_k+b$ da, por la misma inducción elemental con el signo invertido,
+$e_k\le(1+a)^ke_0+\tfrac ba\big((1+a)^k-1\big)$; con $a=\eta_sL_{\bar g}$ y $ak\le
+L_{\bar g}T$ para $k\le T/\eta_s$, se obtiene la cota anunciada. $\blacksquare$
+
+> **Corolario (pseudo-trayectoria asintótica, pasos constantes).** El interpolado
+> escalonado $\hat\theta(t):=\theta_k$ para $t\in[k\eta_s,(k+1)\eta_s)$ satisface
+> $\sup_{t\in[0,T]}\|\hat\theta(t)-\theta(t)\|\to0$ cuando $\eta_s/\eta\to0$: es una
+> pseudo-trayectoria asintótica de $\dot\theta=-\bar g(\theta)$ (Benaïm, 1999, Def. 1.1).
+> Por el teorema de Benaïm (1999, Thm. 5.7; también Borkar y Meyn, 2000), en su versión
+> determinista, todo punto de acumulación de $\{\theta_k\}$ con pasos **constantes** yace
+> en el conjunto invariante internamente encadenado-transitivo de la EDO lenta — la misma
+> conclusión del Hecho 5, ahora también para el iterado real que la Definición 6 ejecuta,
+> no sólo para su idealización a pasos decrecientes.
+
+Qué compra esto, concretamente: la Reina Roja rotacional (Definición 8) y los ciclos de
+Hopf (frontera declarada más abajo, en esta misma sección) del iterado con pasos
+constantes no pueden escapar, en el límite $\eta_s/\eta\to0$, a un atractor que la EDO
+lenta no tenga —el límite yace donde la EDO manda, no es un artefacto de la idealización
+continua—; y en el caso LQ (Proposición 7) las constantes del teorema son **globales**
+(contracción y Lipschitz sin restringir a compactos), así que el ciclo exacto de la
+Proposición 7 es, hasta $C(T)(\eta_s/\eta+\eta_s)$, el comportamiento del iterado real, no
+sólo de su límite continuo. Y, más en general: $\gamma$ y $|\lambda|$ (§4.4) se computan
+sobre la EDO lenta, un objeto continuo; el teorema dice que el objeto discreto que el
+marco realmente ejecuta —la Definición 6, no su idealización— los realiza en el límite
+$\eta_s/\eta\to0$. El título del paper dice "libertad **cuantificada**": esta es la pieza
+que ancla esa cuantificación al iterado real que corre, no sólo a la EDO que lo describe.
+Es una vía distinta, autónoma y determinista, de la que
+exploran Kwon, Dotson, Chen y Xie (2024) y Shen y Chen (2022) para el caso lineal con
+ruido (Apéndice K.10): no depende de si sus hipótesis de ruido markoviano encajan con la
+Definición 6 real, porque no las usa.
+
+**La otra mitad de la "Primera honestidad": pasos decrecientes, ahora sobre el iterado.**
+Si el marco *adopta* pasos decrecientes $(\eta_k,\eta_{s,k})$ en vez de constantes, el
+Hecho 5 deja de ser una idealización y se aplica directo al sistema real:
+
+> **Teorema (Hecho 5 aplicado al iterado).** Con $\eta_k,\eta_{s,k}\to0$,
+> $\sum_k\eta_k=\sum_k\eta_{s,k}=\infty$, $\sum_k(\eta_k^2+\eta_{s,k}^2)<\infty$,
+> $\eta_{s,k}/\eta_k\to0$, bajo (H1) (refinado uniformemente como (A1)), (H2) y (H4), el
+> sistema $x_{k+1}=x_k+\eta_kh(x_k,\theta_k)$, $\theta_{k+1}=\theta_k-\eta_{s,k}g(x_k,\theta_k)$
+> satisface $\|x_k-x^*(\theta_k)\|\to0$, y $\theta_k$ converge al conjunto invariante
+> internamente encadenado-transitivo de la EDO lenta.
+
+*Demostración.* Es exactamente el Hecho 5 con ruido $M^{(i)}\equiv0$ —o, en su versión
+determinista, Benaïm (1999): el interpolado con escala $\tau_k=\sum_{j<k}\eta_{s,j}$ es una
+pseudo-trayectoria asintótica de la EDO lenta. No hay interpolación *ad hoc*: es el
+teorema importado, con sus hipótesis satisfechas por el propio iterado. $\blacksquare$
+
+Lo que este segundo teorema no cambia: el aprendizaje se ralentiza ($\eta_k\to0$ es la
+definición misma de "cada vez aprende menos por paso", ya declarado en §5 ítem 1(a)); y
+**(H4) sigue siendo hipótesis**, no un hecho probado por ninguno de los dos teoremas de
+esta sección —el barrido numérico ya citado en §5, ítem 1(a), muestra que los pasos
+decrecientes rescatan la acotación en la mayoría de los casos que divergían con paso
+constante, pero no rescatan la unicidad del punto fijo rápido: (H1) sigue siendo el
+umbral real, y ninguno de los dos teoremas de esta sección lo toca.
+
+**Cuatro límites honestos que ninguno de los dos teoremas cierra:**
+
+1. **Acotación (H4).** El primer teorema la localiza en (A1); el segundo la asume. El
+   escape lineal del caso canónico ($R=2$, Observación 5) es comportamiento real del
+   iterado que ningún *tracking* rescata: ahí no hay EDO lenta que rastrear, porque la
+   capa rápida ni siquiera es acotada. El *tracking* empieza donde (H1) ya funciona.
+2. **Convergencia casi segura con pasos constantes.** El primer teorema da *tracking* en
+   horizontes finitos y contención del límite, no convergencia de $\theta_k$ a un punto:
+   con pasos constantes el iterado genéricamente orbita el atractor con error residual
+   $O(\eta_s/\eta)$. Convergencia exacta exige el segundo teorema (pasos decrecientes) o
+   una función de Lyapunov de la EDO con control del error, que da
+   $\limsup_k\mathrm{dist}(\theta_k,A)\le C(\eta_s/\eta)$ —valioso en el caso LQ/rama
+   saciada, donde $\bar g$ es un gradiente—.
+3. **La bola abierta de la Observación 6 y el Teorema 1 en dimensión general** no cambian:
+   es la misma falta de maquinaria espectral (autovalores complejos / Routh-Hurwitz
+   general) que la tabla de verificación ya declara (§6.4), sin relación con el puente
+   discreto→EDO.
+4. **Mecanización.** El núcleo cuantitativo del Paso (i) —la recurrencia contractiva con
+   fuente que produce el término $O(\eta_s/\eta)$— está mecanizado en Coq (§6.4); el
+   teorema completo, con la maquinaria de compacidad/Lipschitz de campos $C^1$ no
+   lineales de los Pasos (ii)–(iii), queda a nivel de análisis, **no** mecanizado —mismo
+   estatus honesto que el resto de este apéndice.
+
+Un quinto hueco, sin cambios, ya recogido con su prescripción completa en §5 (ítem 1(c):
+el coeficiente cúbico en el cruce de Hopf $\min\Re\lambda=0$) — no se repite aquí. Una
+salvedad más, sin entrada propia en §5: la tricotomía de Poincaré–Bendixson
+(Proposición 12) exige equilibrios **aislados**; si los estacionarios forman un continuo,
+el conjunto $\omega$-límite puede ser ese mismo continuo, un caso lateral que la
+Proposición 12 declara explícitamente sin cubrir (Apéndice L).
 
 ---
 

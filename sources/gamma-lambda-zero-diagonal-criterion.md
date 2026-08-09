@@ -156,18 +156,26 @@ inventados, con acoplamiento propio genuinamente cero por diseño.**
    slot-a-slot para *binding*/seguimiento de objetos; citar Locatello 2020
    específicamente, no descendientes, si se quiere preservar la propiedad.
 2. **GCN sin auto-lazos (Kipf y Welling, 2017, "Semi-Supervised Classification with
-   Graph Convolutional Networks", ICLR 2017, arXiv:1609.02907) — con una confirmación
-   independiente valiosa.** La propagación $A$ (sin el "truco de renormalización"
-   $\tilde A=A+I$) tiene diagonal cero exacta —promedio de vecinos puro, sin término
-   propio—. **Kipf y Welling agregaron $+I$ deliberadamente porque la versión sin
-   auto-lazo es espectralmente inestable** (confirmado también por Oono y Suzuki,
-   2020, ICLR, "Graph Neural Networks Exponentially Lose Expressive Power for Node
-   Classification", arXiv:1905.10947) — **esto no contradice el criterio de este
-   archivo, lo confirma de forma independiente**: diagonal cero da la dicotomía
-   delicada de Corolario 1 (estable sólo para $|\gamma|<1$), no estabilidad
-   automática; el hallazgo empírico de Kipf y Welling —que hubo que añadir el término
-   propio para evitar inestabilidad— es exactamente el tipo de fragilidad que
-   Corolario 1 ya predice para el régimen de diagonal cero.
+   Graph Convolutional Networks", ICLR 2017, arXiv:1609.02907) — candidato, NO
+   confirmación (corregido 2026-08-08).** La propagación $A$ (sin el "truco de
+   renormalización" $\tilde A=A+I$) tiene diagonal cero exacta —promedio de vecinos
+   puro, sin término propio—; eso sigue siendo un candidato limpio de diagonal cero.
+   **La frase que seguía aquí — "Kipf y Welling agregaron $+I$ deliberadamente porque
+   la versión sin auto-lazo es espectralmente inestable, esto no contradice el
+   criterio de este archivo, lo confirma" — está retractada.**
+   `sources/retracted-findings/n-entity-zero-diagonal-gcn-instance.md` (instanciado
+   específicamente para probar esta frase) encuentra que es falsa en los tres puntos
+   que importan: (i) la diagonal cero no es la causa — **cualquier** matriz
+   fila-estocástica tiene $\rho=1$, con o sin auto-lazo, así que la historia causal de
+   Kipf-Welling "no puede ser correcta tal como está escrita"; (ii) confunde la
+   normalización real de K&amp;W (simétrica, $\tilde D^{-1/2}\tilde A\tilde
+   D^{-1/2}$) con una fila-estocástica distinta y más simple; (iii) el caso genérico
+   no es "ni converge ni escapa" (el filo que esta frase asumía implícitamente) sino
+   que **converge** a consenso vía Perron-Frobenius — lo opuesto de inestabilidad. La
+   confirmación independiente de Oono y Suzuki (2020) sigue siendo una cita real sobre
+   *over-smoothing* en GCNs profundas, pero no confirma el mecanismo de diagonal cero
+   de este archivo — es un fenómeno relacionado, no la misma causa. Ver el archivo
+   retractado para el argumento completo antes de reintentar esta vía.
 
 **Lo que NO funcionó como candidato**: Perceiver/Perceiver IO (Jaegle et al., 2021,
 ICML, arXiv:2103.03206; y arXiv:2107.14795) intercala atención cruzada con bloques de
