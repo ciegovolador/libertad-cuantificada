@@ -133,7 +133,7 @@ paso más, ahora que §6 dio un blanco preciso (`m_P,m_E\ge2`) en vez de uno vag
 ### 7.1 Conexión creativa: el paper ya tiene la maquinaria que explica *por qué* $m=2$ está
 atascado en una frecuencia
 
-El bivector `B_A` (Lema 3, Corolario 2, Apéndice D) identifica la parte antisimétrica `A`
+El bivector `B_A` (Lema 3, Corolario 2, Apéndice L) identifica la parte antisimétrica `A`
 de `J` con un elemento de `$\Lambda^2(\Theta)$`. Para la Proposición 8, `$\Theta=\mathbb
 R^2$`, y `$\Lambda^2(\mathbb R^2)$` es **1-dimensional** — un solo plano de rotación, una
 sola frecuencia. Es la razón estructural detrás del hallazgo de §6, no sólo una
@@ -203,7 +203,7 @@ $\mathbb R^4$, esencialmente una nueva Proposición 8 a mayor escala.
 ### 7.5 Estatus (2026-07-28)
 
 Progreso real, no cerrado: (a) razón estructural clara de por qué $m=2$ da una sola
-frecuencia (§7.1, reutiliza Apéndice D, ya probado); (b) blanco reducido a la rebanada
+frecuencia (§7.1, reutiliza Apéndice L, ya probado); (b) blanco reducido a la rebanada
 $S_J\equiv0$ donde el espectro es exacto, no perturbativo (§7.2); (c) la lectura "una
 frecuencia por jugador" no está descartada por ningún teorema del paper, corrigiendo un
 primer instinto equivocado (§7.3); (d) un camino barato de construcción —agregar un

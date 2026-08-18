@@ -22,6 +22,17 @@
  *     iota_inj, iota_surj, iota_add, iota_scale, iota_zero_iff), plus the
  *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
  *     (iota_action) as plain matrix-vector algebra.
+ *   - Lema 3 in GENERAL dimension m, coefficient side (Part 2.5): the
+ *     bijection Lambda^2(R^m) ~ so(m) -- strict-upper-triangle coefficient
+ *     functions B_ij (i<j) <-> antisymmetric matrices on indices 0..m,
+ *     mechanized as lift/lift_restore/lift_restrict (antisymM for the
+ *     matrix side, lift for the antisymmetric extension of strict-pair
+ *     data, so every antisymmetric matrix is lift of its own strict
+ *     triangle and the strict triangle of a lift is the original data:
+ *     m(m-1)/2 free coefficients = dim Lambda^2(R^m)), plus the pure-wedge
+ *     instance (wcoef_antisymM, wcoef_diag, wcoef_lift). This is the
+ *     linear-algebra half of Lema 3, valid at any m without any Clifford
+ *     structure.
  *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
  *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
  *     bivector coefficient B_A = -(2+c0-a0)/(2D) (corolario2_LQ_bivector,
@@ -31,14 +42,14 @@
  *     redefining them.
  *
  * What is NOT formalized here, and why:
- *   - Lema 3 in general dimension m (bivectors of Cl(m,0) isomorphic to
- *     so(m), with the commutator-product identity iota(B)v = (Bv-vB)/2 in
- *     the Clifford algebra) genuinely needs a Clifford-algebra structure
- *     (graded products, grade projections) that would have to be built
- *     from scratch on top of Coq.Reals; out of scope for this pass. Only
- *     the m=2 case -- the only case the paper's Corolario 3 instantiates
- *     (Proposicion 7, Theta iso R^2) -- is covered, and there the "Clifford
- *     commutator" side is replaced by its concrete matrix action.
+ *   - Lema 3 in general dimension m, ACTION side: the commutator-product
+ *     identity iota(B)v = (Bv-vB)/2 in the Clifford algebra Cl(m,0)
+ *     genuinely needs a Clifford-algebra structure (graded products, grade
+ *     projections) that would have to be built from scratch on top of
+ *     Coq.Reals; out of scope for this pass. At m=2 the "Clifford
+ *     commutator" side is replaced by its concrete matrix action
+ *     (iota_action). At general m, the coefficient bijection is fully
+ *     mechanized (Part 2.5 above); what remains is the action identity.
  *   - Proposicion 10, 16 and the general-m parts of Corolario 3 stay with
  *     the general-dimension linear algebra listed as out of scope in
  *     SlowRuleGameLQ.v's header.
@@ -407,6 +418,133 @@ Definition matvec (A : Mat2) (v1 v2 : R) : R * R :=
 Theorem iota_action (beta v1 v2 : R) :
   matvec (iota beta) v1 v2 = (beta * v2, - (beta * v1)).
 Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
+
+(* ============================================================ *)
+(* Part 2.5. Lema 3 in GENERAL dimension m: the coefficient      *)
+(* bijection Lambda^2(R^m) ~ so(m)                              *)
+(*                                                              *)
+(* The part of Lema 3 that needs no Clifford algebra is the      *)
+(* linear isomorphism between bivector coefficients and          *)
+(* antisymmetric matrices: a bivector is determined by its       *)
+(* strict-upper-triangle coefficient function B_ij (i<j), and    *)
+(* the matrix side is the antisymmetric extension                *)
+(*   A_ij = B_ij (i<j), A_ij = -B_ji (i>j), A_ii = 0,           *)
+(* which is exactly so(m). The two directions below:             *)
+(*   - lift extends strict-pair data to an antisymmetric         *)
+(*     matrix, pointwise for all indices;                        *)
+(*   - every antisymmetric matrix (on 0..m) is lift of its own   *)
+(*     strict triangle (antisym => lift A = A pointwise),        *)
+(*     so the strict triangle is a bijective parametrization     *)
+(*     of so(m): m(m-1)/2 free coefficients, the dimension of    *)
+(*     Lambda^2(R^m).                                            *)
+(* The pure wedge a /\ b is an instance: wcoef a b is           *)
+(* antisymmetric (wcoef_swap below) and coincides with its       *)
+(* own lift (wcoef_lift), so every pure wedge embeds into       *)
+(* so(m) by this map.                                           *)
+(* What stays m=2 ONLY is the action formula iota(B)v =          *)
+(* (Bv-vB)/2 (needs the Clifford commutator) -- see the file     *)
+(* header; at general m the matrix action of the antisymmetric  *)
+(* extension is the plain matrix-vector product, which is just  *)
+(* linear algebra and could be added on the matrix side without *)
+(* any Clifford structure.                                       *)
+(* ============================================================ *)
+
+Section GeneralMBivectorCoef.
+
+Variable m : nat.  (* dimension d = m+1, indices 0..m *)
+
+(* an antisymmetric matrix on indices 0..m *)
+Definition antisymM (A : nat -> nat -> R) : Prop :=
+  forall i j, (i <= m)%nat -> (j <= m)%nat -> A i j = - A j i.
+
+Lemma antisymM_diag (A : nat -> nat -> R) :
+  antisymM A -> forall i, (i <= m)%nat -> A i i = 0.
+Proof.
+  intros HA i Hi.
+  specialize (HA i i Hi Hi).
+  lra.
+Qed.
+
+(* strict-upper-triangle coefficient data (bivector coefficients) *)
+Definition TriCoef := nat -> nat -> R.  (* meaningful on i < j *)
+
+(* extend strict-pair data to the antisymmetric matrix on all pairs *)
+Definition lift (B : TriCoef) (i j : nat) : R :=
+  if Nat.ltb i j then B i j
+  else if Nat.ltb j i then - B j i
+  else 0.
+
+Lemma lift_antisym (B : TriCoef) : antisymM (lift B).
+Proof.
+  intros i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - simpl.
+    destruct (Nat.ltb j i) eqn:Hji.
+    + exfalso. apply (Nat.lt_asymm i j). apply Nat.ltb_lt. exact Hij. apply Nat.ltb_lt. exact Hji.
+    + simpl. ring.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + simpl. ring.
+    + simpl. ring.
+Qed.
+
+Lemma lift_diag (B : TriCoef) (i : nat) : lift B i i = 0.
+Proof.
+  unfold lift.
+  destruct (Nat.ltb i i) eqn:E.
+  - apply Nat.ltb_lt in E. lia.
+  - destruct (Nat.ltb i i) eqn:E'.
+    + apply Nat.ltb_lt in E'. lia.
+    + reflexivity.
+Qed.
+
+(* every antisymmetric matrix is the lift of its own strict triangle *)
+Theorem lift_restore (A : nat -> nat -> R) :
+  antisymM A -> forall i j, (i <= m)%nat -> (j <= m)%nat ->
+    A i j = lift A i j.
+Proof.
+  intros HA i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - reflexivity.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + rewrite (HA i j Hi Hj). reflexivity.
+    + apply Nat.ltb_ge in Hij. apply Nat.ltb_ge in Hji.
+      assert (Hi': i = j) by lia. subst j.
+      rewrite (antisymM_diag A HA i Hi). reflexivity.
+Qed.
+
+(* and the strict triangle of a lift is the original data: the strict
+   triangle is a bijective parametrization of so(m) (m(m-1)/2 free
+   coefficients = dim Lambda^2(R^m)). *)
+Theorem lift_restrict (B : TriCoef) :
+  forall i j, (i < j)%nat -> lift B i j = B i j.
+Proof.
+  intros i j Hij.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:E.
+  - reflexivity.
+  - exfalso. apply Nat.ltb_ge in E. lia.
+Qed.
+
+(* the pure wedge is an antisymmetric matrix under this map
+   (wcoef_swap is proved in Part 1) *)
+Lemma wcoef_antisymM (a b : nat -> R) : antisymM (wcoef a b).
+Proof.
+  intros i j Hi Hj. apply wcoef_swap.
+Qed.
+
+Lemma wcoef_diag (a b : nat -> R) (i : nat) : wcoef a b i i = 0.
+Proof. unfold wcoef. ring. Qed.
+
+(* and the strict triangle of the wedge is its own data *)
+Theorem wcoef_lift (a b : nat -> R) :
+  forall i j, (i < j)%nat -> wcoef a b i j = lift (wcoef a b) i j.
+Proof.
+  intros i j Hij. rewrite (lift_restrict (wcoef a b) i j Hij). reflexivity.
+Qed.
+
+End GeneralMBivectorCoef.
 
 (* ------------------------------------------------------------ *)
 (* Corolario 3, LQ case (m=2): the antisymmetric part A of the LQ

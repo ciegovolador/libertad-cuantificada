@@ -1,5 +1,19 @@
 # TODOs
 
+## 2026-08-09: SESSION HANDOFF — tracking theorem/reviews shipped, H.10/K.9/Apéndice B extensions shipped, vectorized-γ exploration open
+
+**Full account: `sources/SNAPSHOT-2026-08-09-session-handoff.md` — read that file first,
+it has everything.** Short version: commits `7de8407` and `85ee47e` (pushed to
+`origin/experiment/virtud-satiation-conditions-as-capabilities`) shipped the K.14 tracking
+theorem, responses to two independent reviews, a new H.10 bisimulation corollary, a K.9
+matrix generalization of Proposición 7, and κ₀ as a 4th scale in Apéndice B. A full
+vectorization of γ was derived, corrected twice, and connected to three pre-existing
+instances of the same principle (K.11, Apéndice C) — deliberately **not** integrated into
+the paper, kept in `sources/rango-generacion-bisimulacion-entre-reglas-y-gamma.md` pending
+a scope decision. One concrete, well-scoped open question falls out of it: whether
+$\mathrm{Cov}_w(V,C)$'s antisymmetric part is nonzero in the free field (§5 of the
+snapshot file has the exact framing).
+
 ## 2026-07-31: linear-reading restructure of manuscript/paper.md — DONE, not committed
 
 **Full account: `reviews/linear-reading-restructure-2026-07-31.md`.** All 13 items from

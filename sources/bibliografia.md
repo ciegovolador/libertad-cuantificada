@@ -451,8 +451,8 @@ argumento. (Verificadas 2026-07-05.)
 
 ### `[bg]` Doran y Lasenby 2003 — Geometric Algebra for Physicists (verificada 2026-07-09)
 - Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press.
-- id: ISBN 0-521-48022-1
-- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice D (Lema 3) para identificar la parte antisimétrica `A` de `J=S_J+A` (Prop. 7, §4.5.5) con un bivector.
+- id: ISBN 0-521-48022-1; doi:10.1017/CBO9780511807497
+- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice L (Lema 3) para identificar la parte antisimétrica `A` de `J=S_J+A` (Prop. 7, §4.5.5) con un bivector.
 
 ### `[P]` Pustejovsky 2026 — Toward a Functional Geometric Algebra for Natural Language Semantics
 - Pustejovsky, J. (2026). Toward a functional geometric algebra for natural language semantics. (Brandeis University).

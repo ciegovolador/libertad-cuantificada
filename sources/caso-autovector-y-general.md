@@ -49,7 +49,7 @@ transformada en algo que no era, no una copia escalada de sí—.
   contractivo—. El efecto **por paso** lo dan los **valores singulares** (SVD), no los
   autovalores. **Esto tiene nombre y número en ecología**: la **reactividad**
   (Neubert–Caswell 1997, *Ecology* 78) es exactamente `λ_max(½(J+Jᵀ)) = λ_max(S_J)` — la
-  misma `S_J` de la cota de Bendixson del paper (Proposición 7, Apéndice D). Cuantifica de
+  misma `S_J` de la cota de Bendixson del paper (Proposición 5, Apéndice K.8). Cuantifica de
   forma precisa lo que este párrafo describe sólo en prosa. Ver `sources/bibliografia.md §21`
   para la referencia completa.
 - **No cuadrado** (espacio-persona ≠ espacio-entorno): no hay autovalores; hay SVD —cuánto

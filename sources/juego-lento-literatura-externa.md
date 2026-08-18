@@ -23,7 +23,7 @@ Reina Roja de reglas, Definición 9) sin ofrecer remedio. La "cura" ya está pub
 **Acción concreta:** probar SGA sobre el juego LQ de Proposición 8 y ver si mueve el
 umbral `c₀−a₀=2` de órbita cerrada a convergencia; reportarlo como primer mecanismo de
 escape de la Reina Roja de reglas. Exportación recíproca: la lectura de *libertad* y la
-caracterización Clifford `B_A` (Apéndice D) le dan a la literatura SGA un vocabulario
+caracterización Clifford `B_A` (Apéndice L) le dan a la literatura SGA un vocabulario
 semántico que no tiene.
 
 ## 2. No-Free-Lunch sí restringe `S_J`: `S_J=0` ⇔ suma-cero ⇔ "nadie gana"
@@ -37,7 +37,7 @@ lunch coevolutivo. **La descomposición `S_J+A` es literalmente "parte con almue
 + parte sin almuerzo"**: NFL no restringe cualquier `S_J`, pero la presencia de free
 lunch coevolutivo es equivalente a `S_J` no nula (`tr S_J ≠ 0`, en general `S_J≠0`).
 
-**Acción:** enunciarlo como observación en Apéndice D o §5, con Monderer–Shapley 1996
+**Acción:** enunciarlo como observación en Apéndice L o §5, con Monderer–Shapley 1996
 (juegos potenciales, `sources/bibliografia.md §21`) como ancla del lado "potencial".
 Ver también `sources/no-free-lunch.md`, que hoy no menciona esta identificación.
 
@@ -53,7 +53,7 @@ La Reina Roja de reglas (rotación por `A≠0`, `B_A`) es el mismo fenómeno un 
 **la rotación aparece, en ambas escalas, cuando el acoplamiento es
 antisimétrico/de signo cruzado** —`γ<0` abajo, `A≠0` arriba—; `B_A` es el análogo
 operatorial exacto del hecho escalar "`γ<0` da autovalores imaginarios". Une §4.2 y
-Apéndice D bajo un solo patrón, sin borrar la distinción escalar/eje-imaginario que ya
+Apéndice L bajo un solo patrón, sin borrar la distinción escalar/eje-imaginario que ya
 está bien hecha.
 
 ## 4. Dos Reinas Rojas con firma espectral opuesta, nunca tabuladas juntas

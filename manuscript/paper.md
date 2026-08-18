@@ -1100,8 +1100,13 @@ KL-óptimo de Apéndice C (caso $R=2$); **◐** (parcial) para Teorema 1 —comp
 está **⊢** (el sandwich de Rayleigh entre
 $P,Q$ da una tasa de decaimiento $\kappa=c/b>0$ certificada, sin espectro de $J$), pero
 la existencia del certificado, la derivada a lo largo de la EDO, y el paso de Grönwall
-siguen **∅**— y Proposiciones 5 y 7, Lema 3; **∅** (no formalizado) para el caso general
-salvo lo ya dicho. Dentro de la
+siguen **∅**— y Proposiciones 5 y 7, Lema 3; para el caso general queda **⊢ el lado
+coeficientes del Lema 3** (la biyección $\Lambda^2(\mathbb R^m)\cong\mathfrak{so}(m)$,
+`BivectorLagrange.v`, Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, 0 `Admitted`) y
+**∅ el lado acción** (la identidad de conmutador $\iota(B)v=\tfrac12(Bv-vB)$ dentro de
+$\mathrm{Cl}(m,0)$ a dimensión general, que exige una estructura de álgebra de Clifford
+sobre `Coq.Reals`; a $m=2$ se sustituye por la acción matricial concreta `iota_action`).
+Dentro de la
 Proposición 7, los incisos (ii)–(v) están **⊢**; (i) y (vi) quedan **∅** —el primero exige
 un teorema de punto fijo de Banach sobre intervalos compactos, el segundo el cómputo
 explícito de las Hessianas del juego reducido, ninguno de los dos formalizado aquí.
@@ -4247,7 +4252,7 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 36. Dieckmann, U. y Law, R. (1996). The dynamical theory of coevolution: a derivation from stochastic ecological processes. *Journal of Mathematical Biology*, 34(5-6), 579–612. doi:10.1007/BF02409751
 37. Diekmann, O., Heesterbeek, J. A. P. y Metz, J. A. J. (1990). On the definition and the computation of the basic reproduction ratio $R_0$ in models for infectious diseases in heterogeneous populations. *Journal of Mathematical Biology*, 28, 365–382. doi:10.1007/BF00178324
 38. Diekmann, O., Heesterbeek, J. A. P. y Roberts, M. G. (2010). The construction of next-generation matrices for compartmental epidemic models. *Journal of the Royal Society Interface*, 7(47), 873–885. doi:10.1098/rsif.2009.0386
-39. Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press. ISBN 0-521-48022-1
+39. Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press. ISBN 0-521-48022-1. doi:10.1017/CBO9780511807497
 40. Efron, B. (2011). Tweedie's formula and selection bias. *Journal of the American Statistical Association*, 106(496), 1602–1613.
 41. Elhage, N., Nanda, N., Olsson, C., Joseph, N., Mann, B., Askell, A. et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*. transformer-circuits.pub/2021/framework/index.html
 42. Feigenbaum, M. J. (1978). Quantitative universality for a class of nonlinear transformations. *Journal of Statistical Physics*, 19(1), 25–52. doi:10.1007/BF01020332

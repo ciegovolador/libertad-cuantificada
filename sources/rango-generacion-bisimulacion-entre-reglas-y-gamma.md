@@ -496,11 +496,48 @@ abierta alrededor de $V=C$. Lo que Observación 6 **no** hace, en ningún punto 
 demostración: usar la mitad de $A$ (parte antisimétrica, $|\mathrm{Im}\,\lambda|\le\|A\|_2$,
 o la lectura de bivector). $\mathrm{Cov}_w(V,C)$ es simétrica sólo si $V_i=C_i$ para todo
 $i$ ($\mathrm{Cov}_w(V,C)^\top=\mathrm{Cov}_w(C,V)$); en el campo libre genérico
-$A=\tfrac12(\mathrm{Cov}_w(V,C)-\mathrm{Cov}_w(C,V))\neq0$ es plausible pero **no
-verificado aquí** — candidato real, ahora preciso: ¿qué significa la parte rotacional del
-Jacobiano de fluctuación-disipación en el campo libre, y tiene lectura de bivector vía
-Lema 3? Distinto de lo que Observación 6 ya prueba (que usa sólo $S$), no una
-duplicación.
+$A=\tfrac12(\mathrm{Cov}_w(V,C)-\mathrm{Cov}_w(C,V))\neq0$ es plausible. **Verificada una
+familia completa en Coq (2026-08-11):** `coq/theories/AntisymmetricFD_Bivector.v` da el
+campo libre de dos regiones ($V$ = identidad, $C=(1,1)\|(1,-1)$, $T=1$) cuyos pesos
+colapsan estructuralmente a $1/2$ ($\alpha_0=\alpha_1=s$), y prueba
+$\mathrm{beta\_nonzero}:\forall s,\;A_{12}(s)=1/4\neq0$ para **todo** query $N=(s,0)$,
+$s\in\mathbb R$ — toda una familia, no un punto —, con $A_{12}(s)=1/4$ constante en $s$.
+Mecaniza además el enlace Lema 3 ($\mathrm{beta\_bivector\_nonzero}$: $\iota(\mathrm{beta})\neq\mathrm{mzero}$, 0 admits, pasa `check.sh`) y completa el $S+A$ (`Cov00=0$, `Cov11=-1/2`). Es una negación existencial **sobre una familia de un parámetro** —no "para todo" campo libre—: siguen sin probarse (y no se afirman) las degeneraciones ($V=C$ los hace simétricos) y la afirmación general "genéricamente ≠0" sobre todo el espacio $V,C,N$ (medida cero, no mecanizada). Distinto de lo que Observación
+6 ya prueba (que usa sólo $S$), no una duplicación.
+
+**Estructura general-n (2026-08-11, ampliación).** El mismo archivo mecaniza ahora la
+identidad estructural para `n` regiones cualesquiera y `V,C,T,N` **sin hipótesis**
+(Parte 1.5 del `.v`): $A_{12}=\tfrac14\sum_{i,j}w_iw_j\,\mathrm{wedge}(V_i-V_j,\,C_i-C_j)$,
+teorema `beta_pair_sum`, con pasos `weight_sum_one` (Σw=1), `cov_pair_ident`
+(identidad clásica de covarianza por pares), `cov_cross_ident`
+($W=2(\mathrm{Cov}_{01}-\mathrm{Cov}_{10})$) y `beta_bivector_pair_sum`
+($\iota(\beta)\neq mzero\iff W\neq0$). Corolario inmediato que también queda
+mecanizado (`A12_zero_iff_wedge_sum_zero`): **la rotación existe si y sólo si la suma
+de wedges ponderada es no nula** — la condición "$V_i=C_i$ para todo i" de arriba es el
+caso diagonal de $W=0$, y el criterio general de degeneración es exactamente $W=0$. Con
+esto la afirmación "genéricamente ≠0" queda **reducida a su ancla exacta**: el lado de
+suficiencia se cerró mecanizando una región abierta no vacía — teorema
+`beta_pos_if_wedges_pos` (Parte 1.5 del `.v`, verificado: 0 admits, `check.sh`): si todos
+los wedges son $\ge 0$ y el par $(0,1)$ es positivo, entonces $\beta=A_{12}>0$, así que la
+rotación existe en una condición de dimensión completa (Zariski-abierta, $\beta\neq0$
+garantizado); lo único no mecanizado es el lado de medida cero (~las direcciones con
+$W=0$ dentro de ese abierto), que es exactamente la clase de degeneración. El régimen
+`n=2` con pesos no colapsados que antes vivía sólo como verificación numérica externa
+(V,C,N fijos, `Cov01=-2.944`, `Cov10=+1.568`, `A12=W/4=-2.256`, W=-9.024, coincidencia a
+1e-12) está ahora **mecanizado en la Parte 2b del `.v`** (sección
+`ConcreteNonCollapsedField`): sus logits autoconsistentes `nc_alpha_calc_0/1/2`
+($\alpha=[-3,3,4]$), la no-colapsación de los pesos `nc_weight_distinct_01/02/12`
+(pares distintos vía `exp_increasing`), y la identidad para ese campo
+`nc_concrete_field_pair_sum` (`beta=W/4`), 0 admits. Lo que queda numérico es sólo la
+expansión decimal de los `exp` (p.ej. $W=-9.023\ldots$), no demostrable sin cotas
+analíticas completas de `exp`. **Nota de auditoría:** el borrador en git HEAD de ese
+ejemplo numérico tenía $\alpha=[-1,5,4]$ que **no** se sigue de sus propios $V,C,N$ (los
+consistentes son $\alpha=[-3,3,4]$); la cifra corregida vive ahora en el `.v`. Registro
+de qué se verificó/quedó confirmado: (i) `check.sh`/jsCoq 0 errores, 0 `Admitted`; (ii)
+DOI — ninguna cita externa nueva; Kubo/Amari/Bridle ya con DOI real en la bibliografía
+del paper (`manuscript/paper.md` 4213/4236/4277); (iii) integración: propuesta de una
+línea en `manuscript/paper.md` Apéndice C (fila β del §6.4 o párrafo "La respuesta es la
+covarianza") — no aplicada aún.
 
 **Qué compra esto, concretamente.** Nada de §1-§5 cambia matemáticamente —el Principio no
 prueba nada nuevo, empaqueta lo ya probado tres veces bajo una demostración común,

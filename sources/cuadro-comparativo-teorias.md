@@ -150,7 +150,7 @@ definido para autómatas no lineales—. No es conflación: es usar el objeto pr
 Esta tabla es el resumen de un vistazo; el argumento completo —incluida ahora una
 **desigualdad real** entre la escala del Jacobiano de reglas (etapa 4) y el margen de
 contracción de la capa rápida, no sólo la analogía de nombres— vive en `paper.md` Apéndice
-B y en la Proposición 12 (Apéndice D). No se repite aquí.
+B y en la Proposición 12 (Apéndice L). No se repite aquí.
 
 ---
 

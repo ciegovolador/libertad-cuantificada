@@ -104,7 +104,36 @@ propio paper):
    `apply` directo; (iii) `ring` falla en cualquier paso con una división real de por medio
    (usar `field` con la hipótesis de no-nulidad como conjunción `A<>0 /\ B<>0` cuando hay
    dos denominadores).
-2. Decidir destino: fila "respuesta / susceptibilidad" en la tabla del Apéndice C
+2. ~~Caso matricial, parte antisimétrica en el campo libre~~ — **hecho (familia completa,
+   no un punto, verificada en Coq).** `coq/theories/AntisymmetricFD_Bivector.v` usa el
+   campo libre de dos regiones (`V` = identidad, `C` = (1,1)‖(1,−1), `T`=1) donde los
+   pesos colapsan estructuralmente a `1/2` (α₀=α₁=s para todo s) y prueba
+   `beta_nonzero : forall s, beta s = A₁₂ = / 4 <> 0` para **todo** query `N=(s,0)`,
+   `s∈ℝ` — una familia de un parámetro de campos libres, no un punto. Además
+   `Cov00=0`, `Cov11=−1/2` (la parte simétrica es una silla; la rotación corre toda por
+   `A`), y `beta_bivector_nonzero` mecaniza el enlace Lema 3: `iota(beta) <> mzero` vía
+   `iota_zero_iff`. 0 admits, pasa `check.sh`/jsCoq. Es una negación existencial sobre
+una familia de un parámetro — no una generalización a todo campo libre (median casos
+    degenerados, p. ej. `V=C`), pero cierra el "candidato real, no verificado" que dejó el
+    pase 2026-08-09: la parte rotacional del Jacobiano de fluctuación-disipación es
+    genuinamente no nula en un campo libre, y por el Lema 3 (Apéndice L) tiene lectura de
+    bivector `B = beta·e1e2` no trivial. En el mismo archivo, la **identidad estructural de
+    general-n** (Parte 1.5, `beta_pair_sum`, mecanizada para `n` regiones cualesquiera y
+    `V,C,T,N` sin hipótesis) reduce la cuestión general a su contenido exacto:
+
+    `beta = (1/4) Σ_{i,j} w_i w_j wedge(V_i−V_j, C_i−C_j)`,
+
+    con `wedge(a,b)=a₀b₁−a₁b₀` — `cov_pair_ident` (identidad clásica de covarianza de pares)
+    y `cov_cross_ident` (`W = 2(Cov01−Cov10)`) como pasos de la prueba. El ejemplo de 2
+    regiones de arriba es la instancia `n=1` de esta identidad (W=1 → beta=1/4), y
+    `beta_bivector_pair_sum` da la lectura bivector: `iota(beta) ≠ mzero ⟺ W ≠ 0`. Así,
+    "beta≠0 para casi todo campo libre" queda reducido a la no-anulación de la suma de
+    wedges ponderada — el enunciado de genericidad (Zariski-abierto) no se mecaniza aquí,
+    pero el ancla estructural completo sí. Ver
+   `sources/rango-generacion-bisimulacion-entre-reglas-y-gamma.md` §4 para la conexión con
+   el isomorfismo bivector↔antisimétrica, y la fila nueva de
+   `sources/coq-verification-table.md`.
+3. Decidir destino: fila "respuesta / susceptibilidad" en la tabla del Apéndice C
    (`∂⟨O⟩/∂campo = (1/T)Cov`) + un puntero de una línea desde la Observación 2. No es
    Apéndice J (esto está derivado, no es una identificación no desarrollada).
 

@@ -21,10 +21,10 @@ Dónde vive cada cosa:
 **Añadido 2026-07-09 (revisión fable; promovido al paper el mismo día).** Un sexto
 vínculo, que no pudo señalarse en 2026-07-03 porque el objeto con el que conecta no
 existía todavía: la entropía de la conducta `H(w)` y el bivector de conflicto agregado
-del Apéndice D del paper (Proposición 9, ampliada por la Proposición 14) son **dos
+del Apéndice L del paper (Proposición 9, ampliada por la Proposición 14) son **dos
 funcionales distintos de la misma masa fuera de blanco** `1−w_{i*}` —no la misma
 cantidad, pero colapsan juntas cuando `T→0`. Ahora está en el paper como **Observación 6**
-(Apéndice D.3, justo después de la Proposición 14), con la identidad exacta
+(Apéndice L.3, justo después de la Proposición 14), con la identidad exacta
 `‖grado-2 agregado‖² = Σ_{i≠i*} wᵢ² = ‖w‖² − w_{i*}²` y su demostración de una línea
 (Pitágoras sobre la base ortonormal de bivectores de la Proposición 9(ii)). Ver
 `manuscript/paper.md` directamente; no se repite aquí.

@@ -31,8 +31,11 @@ coq/
 │   ├── ThreeReadingTable.v   # vocabulary correspondence table: data
 │   ├── SVDJacobianLyapunov.v # three-scale-ladder vocabulary: data
 │   ├── BivectorLagrange.v # Proposicion 10, Proposicion 11 (general d),
-│   │                      # Lema 3 at m=2 only, Corolario 2 (LQ case),
-│   │                      # real proofs; general-m Lema 3 out of scope
+│   │                      # Lema 3 coefficient side, GENERAL dimension m
+│   │                      # (Parte 2.5: lift/lift_restore/lift_restrict,
+│   │                      # wcoef_*), Corolario 2 (LQ case) + action m=2
+│   │                      # (iota_*), real proofs, 0 admits; action side
+│   │                      # of Lema 3 at general m (Cl(m,0)) out of scope
 │   ├── RedQueenIndependence.v    # Two Red Queens independence (RR1 ∧ ¬RR2
 │   │                            # and RR2 ∧ ¬RR1 in LQ model, verified
 │   │                            # with explicit witnesses)
@@ -74,7 +77,14 @@ over `sum_f_R0` finite sums, the wedge norm via its component formula, no
 Clifford structure needed), Lema 3 restricted to m=2 (the isomorphism
 Λ²(ℝ²) ≅ so(2) done concretely with a 4-field matrix record: injective,
 surjective onto antisymmetric matrices, linear, zero-preserving, plus the
-m=2 matrix-action formula), and Corolario 2 in the LQ case (the
+m=2 matrix-action formula), **Lema 3's coefficient side in general
+dimension m** (Parte 2.5: the bijection Λ²(ℝᵐ) ≅ 𝔰𝔬(m) — strict-pair
+coefficient functions B_ij (i<j, m(m−1)/2 free) ↔ antisymmetric matrices
+on indices 0..m — mechanized via `lift`/`lift_restore`/`lift_restrict`
+plus the pure-wedge instance `wcoef_*`; the action side of Lema 3 at
+general m, the commutator identity inside Cl(m,0), remains out of scope
+since it needs a Clifford-algebra structure not present in Coq.Reals),
+and Corolario 2 in the LQ case (the
 antisymmetric part of SlowRuleGameLQ.v's Jacobian is `iota` of the single bivector
 coefficient B_A = −(2+c0−a0)/(2D); B_A = 0 ⟺ c0−a0 = −2 under |a0·c0|<1)
 — all in `BivectorLagrange.v`.

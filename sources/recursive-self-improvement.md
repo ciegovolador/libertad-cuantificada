@@ -101,7 +101,7 @@ entropía `H(w)` miden la "masa fuera de blanco" y colapsan juntos cuando
 `T → 0`: en el límite determinista, la incertidumbre y el conflicto
 desaparecen al mismo tiempo.
 
-## 7. Cuantización del conflicto (Apéndice D)
+## 7. Cuantización del conflicto (Apéndice L)
 
 En el límite de autómata celular (Proposición 5), el bivector `A` está
 **cuantizado**: nulo en el acierto, norma exactamente 1 en cualquier error.

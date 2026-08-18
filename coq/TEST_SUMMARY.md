@@ -11,7 +11,7 @@
 | `Bisimulation.v` | OK | 0 | Lema 1 (pigeonhole) |
 | `RouthHurwitzLQ.v` | OK | 0 | 2×2 Routh-Hurwitz criterion (shared by `SlowRuleGameLQ.v`, `LinearAttention.v`) |
 | `SlowRuleGameLQ.v` | OK | 0 | Teorema 1 (solo 2×2 RH), Prop. 7(2×2), Prop. 8(i–vi) |
-| `BivectorLagrange.v` | OK | 0 | Proposición 9, 10, 11; Lema 3 (solo `m=2`) |
+| `BivectorLagrange.v` | OK | 0 | Proposición 9, 10, 11; Lema 3 coeficientes, dimensión `m` general (Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, `wcoef_*`) + acción `m=2` (`iota_*`); lado acción general-m (`Cl(m,0)`) ∅ |
 | `Classification.v` | OK | — | Taxonomy types (data) |
 | `PeriodicTable.v` | OK | — | Block A/B tables (data) |
 | `ThreeReadingTable.v` | OK | — | Vocabulary table (data) |
@@ -41,13 +41,14 @@ Key: OK proved, PARTIAL partially proved, FAIL not formalized.
 | Teorema 1 (estab. local, dim. gral.) | PARTIAL | `SlowRuleGameLQ.v` | Solo 2×2 Routh-Hurwitz |
 | Proposición 6 (primer orden) | FAIL | — | |
 | Proposición 7 (J = S_J + A) | PARTIAL | `SlowRuleGameLQ.v` | Solo 2×2; cotas Rayleigh ausentes |
-| Proposición 8 (LQ cerrada) | OK | `SlowRuleGameLQ.v` | (i–vi) OK |
-| Proposición 9 (conflicto AC) | OK | `BivectorLagrange.v` | Vía identidad de Lagrange, dimensión general |
-| Proposición 10 (simetría κ) | OK | `BivectorLagrange.v` | |
-| Proposición 11 (Lagrange) | OK | `BivectorLagrange.v` | |
-| Proposiciones 12–17 (bivector, Gram) | PARTIAL | `BivectorLagrange.v` | Prop. 13 (`m=2`, det/tr + estabilización giroscópica) OK; 12, 14–17 FAIL |
+| Proposición 7 (LQ cerrada) | OK | `SlowRuleGameLQ.v` | (ii–v) ⊢; (i) y (vi) ∅ |
+| Proposición 14 (conflicto AC, nulo en acierto / unitario en error) | OK | `BivectorLagrange.v` | Vía identidad de Lagrange, dimensión general |
+| Proposición 18 (simetría κ) | OK | `BivectorLagrange.v` | |
+| Proposición 19 (Lagrange) | OK | `BivectorLagrange.v` | |
+| Proposición 13 (bivector, dimensión general) | PARTIAL | `BivectorLagrange.v` | `m=2` ⊢ (`det/tr` + estabilización giroscópica: `det_splits_symmetric_plus_omega_sq`, `gyroscopic_stabilization_threshold`); partes (ii)–(v) de $m\ge3$ ∅ |
+| Proposiciones 12, 15, 16, 17 (Poincaré–Bendixson, ortonormalidad, métrica de Kantorovich, trayectorias) | PARTIAL | — | 12 ∅ (Poincaré–Bendixson); 15–17 ∅ (análisis real con exponenciales/series, ver fila 28 de `sources/coq-verification-table.md`) |
 | Hecho 5 (Borkar) | « | `SlowRuleGameLQ.v` | Registrado como `True` (importado) |
-| Lema 3 (bivector ↔ antisim.) | PARTIAL | `BivectorLagrange.v` | Solo `m=2` |
+| Lema 3 (bivector ↔ antisim.) | PARTIAL | `BivectorLagrange.v` | Coeficientes dimensión general `m` ⊢ (Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, `wcoef_*`); acción general-m (`Cl(m,0)`) ∅; acción `m=2` ⊢ |
 
 ## What remains unformalized (by design)
 
