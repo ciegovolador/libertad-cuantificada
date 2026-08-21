@@ -103,8 +103,8 @@ LAB_JS = r"""
   function regime() {
     var a0v = a0(), c0v = c0();
     var diff = c0v - a0v;
-    if (diff < -2 + 1e-6) return 'escape';
     if (Math.abs(diff - 2) < 1e-6) return 'cycle';
+    if (diff < -2 + 1e-6 || diff > 2 + 1e-6) return 'escape';
     return 'converge';
   }
 
@@ -130,6 +130,7 @@ LAB_JS = r"""
     document.getElementById('ro-tr').textContent = trJ().toFixed(3);
     document.getElementById('ro-det').textContent = detJ().toFixed(3);
     document.getElementById('ro-A').textContent = AJ().toFixed(3);
+    document.getElementById('ro-omega').textContent = Math.abs(AJ()).toFixed(3);
     document.getElementById('ro-regime').textContent = regime();
     document.getElementById('ro-D').textContent = D().toFixed(3);
 
@@ -269,7 +270,7 @@ la frontera c₀−a₀=2 es exacta (no aproximada).</p>
   <div class="controls">
     <label>a₀ <input type="range" id="a0-slider" min="-0.99" max="0.99" step="0.01" value="0.2"></label>
     <span id="a0-val" class="note" style="margin:0"></span>
-    <label>c₀ <input type="range" id="c0-slider" min="-0.99" max="0.99" step="0.01" value="0.4"></label>
+    <label>c₀ <input type="range" id="c0-slider" min="-3" max="3" step="0.01" value="0.4"></label>
     <span id="c0-val" class="note" style="margin:0"></span>
     <button class="act" id="run-btn">Correr</button>
     <button class="act secondary" id="reset-btn">Reiniciar</button>
@@ -288,6 +289,7 @@ la frontera c₀−a₀=2 es exacta (no aproximada).</p>
         <div>tr J <b id="ro-tr">—</b></div>
         <div>det J <b id="ro-det">—</b></div>
         <div>antisimétrica A <b id="ro-A">—</b></div>
+        <div>ω (rotación, filo=ciclo) <b id="ro-omega">—</b></div>
         <div>D=1−a₀c₀ <b id="ro-D">—</b></div>
         <div>régimen <b id="ro-regime">—</b></div>
       </div>

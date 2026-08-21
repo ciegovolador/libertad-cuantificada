@@ -54,7 +54,7 @@ def get_verdict_class(p: Page, container_id: str) -> str:
     return p.evaluate("""(id) => {
         const c = document.getElementById(id);
         if (!c) return '';
-        const v = c.querySelector('.verdict');
+        const v = c.classList.contains('verdict') ? c : c.querySelector('.verdict');
         if (!v) return '';
         for (const cls of ['converge', 'cycle', 'escape']) {
             if (v.classList.contains(cls)) return cls;
@@ -133,13 +133,13 @@ class TestReglasDeltaTricotomy(BaseLabTest):
         set_slider(lab_page, "a0-slider", 0.2)
         set_slider(lab_page, "c0-slider", 1.5)
         lab_page.wait_for_timeout(100)
-        assert get_verdict_class(lab_page, "verdict-out") == "converge"
+        assert get_verdict_class(lab_page, "verdict") == "converge"
 
     def test_given_reglas_when_delta_eq_2_then_cycle(self, lab_page: Page):
         set_slider(lab_page, "a0-slider", 0)
         set_slider(lab_page, "c0-slider", 2.0)
         lab_page.wait_for_timeout(100)
-        cls = get_verdict_class(lab_page, "verdict-out")
+        cls = get_verdict_class(lab_page, "verdict")
         omega = get_text(lab_page, "ro-omega")
         assert cls == "cycle", f"Expected cycle, got {cls}; ω={omega}"
         assert omega and omega != "—", f"Expected nonzero ω, got {omega}"
@@ -148,7 +148,7 @@ class TestReglasDeltaTricotomy(BaseLabTest):
         set_slider(lab_page, "a0-slider", 0)
         set_slider(lab_page, "c0-slider", 2.5)
         lab_page.wait_for_timeout(100)
-        assert get_verdict_class(lab_page, "verdict-out") == "escape"
+        assert get_verdict_class(lab_page, "verdict") == "escape"
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -197,19 +197,19 @@ class TestContinuacionBilateral(BaseLabTest):
         return lab_page
 
     def test_given_continuacion_when_gamma_under_1_then_contract(self, lab_bilateral: Page):
-        set_slider(lab_bilateral, "gamma-slider", 0.5)
+        set_slider(lab_bilateral, "bl-gamma", 0.5)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
         assert "contrae" in regime.lower(), f"Expected 'contrae', got '{regime}'"
 
     def test_given_continuacion_when_gamma_eq_1_then_edge(self, lab_bilateral: Page):
-        set_slider(lab_bilateral, "gamma-slider", 1.0)
+        set_slider(lab_bilateral, "bl-gamma", 1.0)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
         assert "filo" in regime.lower(), f"Expected 'filo', got '{regime}'"
 
     def test_given_continuacion_when_gamma_under_neg1_then_oscillatory_escape(self, lab_bilateral: Page):
-        set_slider(lab_bilateral, "gamma-slider", -1.5)
+        set_slider(lab_bilateral, "bl-gamma", -1.5)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
         assert "escapa" in regime.lower() or "oscilación creciente" in regime.lower(), \

@@ -399,7 +399,7 @@ LAB_BODY = r"""
   <a href="#scene-5" data-scene="5" title="Cierre" tabindex="-1"></a>
 </nav>
 
-<div class="wrap">
+<div class="wrap" id="contenido" tabindex="-1">
   <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
   <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§3, Apéndice H,
   Apéndice I). Bajá con scroll: cada escena agrega una pieza.</p>

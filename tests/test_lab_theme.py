@@ -55,14 +55,23 @@ def _render(module_name: str) -> str:
 
 
 def test_all_labs_use_shared_theme_and_new_fonts():
+    # Theme colors/fonts now live in the shared external site.css (one file,
+    # linked by every lab) rather than inlined per page -- CSS_THEME is its
+    # single source of truth, checked directly here (same convention as
+    # test_theme_light_block_has_required_vars above).
+    assert "Fraunces" in lab_theme.CSS_THEME, "missing Fraunces in CSS_THEME"
+    assert "DM Sans" in lab_theme.CSS_THEME, "missing DM Sans in CSS_THEME"
+    assert "#c9962e" in lab_theme.CSS_THEME, "missing ochre hex in CSS_THEME"
+    assert "#2f5d8a" in lab_theme.CSS_THEME, "missing wichí hex in CSS_THEME"
     for name in LAB_MODULES:
         html = _render(name)
         assert "<!--FONT_LINKS-->" not in html, f"{name}: FONT_LINKS placeholder not substituted"
         assert "/*THEME*/" not in html, f"{name}: THEME placeholder not substituted"
-        assert "Fraunces" in html, f"{name}: missing Fraunces"
-        assert "DM Sans" in html, f"{name}: missing DM Sans"
-        assert "#c9962e" in html, f"{name}: missing ochre hex"
-        assert "#2f5d8a" in html, f"{name}: missing wichí hex"
+        assert "Fraunces" in html, f"{name}: missing Fraunces font link"
+        assert "DM+Sans" in html, f"{name}: missing DM Sans font link"
+        assert 'href="site.css"' in html, (
+            f"{name}: not linking to the shared site.css that carries the theme"
+        )
         assert "-apple-system,BlinkMacSystemFont" not in html, (
             f"{name}: old system-ui font stack still present"
         )

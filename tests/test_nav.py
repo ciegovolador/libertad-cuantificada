@@ -135,7 +135,7 @@ def test_all_labs_have_nav_before_wrap_div():
     for slug in LAB_SLUGS:
         html = _render(slug)
         nav_pos = html.find('id="site-nav"')
-        wrap_pos = html.find('<div class="wrap">')
+        wrap_pos = html.find('<div class="wrap"')
         assert nav_pos != -1 and wrap_pos != -1
         assert nav_pos < wrap_pos, f"{slug}: nav rail should render before .wrap"
 

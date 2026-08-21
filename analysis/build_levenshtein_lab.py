@@ -656,7 +656,7 @@ function generateEmbedCode() {
   if (refStr) params.set('ref', refStr);
   extraSeqs.forEach((s,i) => { if (s.length) params.set(`extra${i}`, s.join('')); });
   const url = `${baseUrl}/levenshtein-lab.html${params.toString() ? '?'+params.toString() : ''}`;
-  return {iframe: `<iframe src="${url}" width="800" height="600" frameborder="0" style="border:1px solid #e3e1da;border-radius:8px;background:#fbfaf7;" title="Levenshtein Lab" allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>`, webComponent: `<libertad-levenshtein-lab preset="${document.getElementById('preset-select').value || ''}" alphabet="${currentAlphabet}" seq="${mainStr}" ref="${refStr}"></libertad-levenshtein-lab>\n<script type="module">import {defineLibertadLab} from '${location.origin}${location.pathname.replace(/[^/]*$/,'')}shared/components/LibertadLabElement.js'; defineLibertadLab('levenshtein-lab');</script>`};
+  return {iframe: `<iframe src="${url}" width="800" height="600" frameborder="0" style="border:1px solid #e3e1da;border-radius:8px;background:#fbfaf7;" title="Levenshtein Lab" allow="clipboard-write" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>`, webComponent: `<libertad-levenshtein-lab preset="${document.getElementById('preset-select').value || ''}" alphabet="${currentAlphabet}" seq="${mainStr}" ref="${refStr}"></libertad-levenshtein-lab>\n<script type="module">import {defineLibertadLab} from '${location.origin}${location.pathname.replace(/[^/]*$/,'')}shared/components/LibertadLabElement.js'; defineLibertadLab('levenshtein-lab');<\/script>`};
 }
 
 function copyIframe() { const {iframe} = generateEmbedCode(); navigator.clipboard.writeText(iframe); alert('¡Iframe copiado!'); }

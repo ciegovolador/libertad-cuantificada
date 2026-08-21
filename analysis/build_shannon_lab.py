@@ -46,7 +46,7 @@ CSS = """<style>
   .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
 </style>"""
 
-BODY = r"""<div class="wrap">
+BODY = r"""<div class="wrap" id="contenido" tabindex="-1">
   <h1>Laboratorio de Shannon — capacidad de canal y entropía</h1>
   <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
   <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1.</p>
@@ -156,9 +156,9 @@ function channelCapacity(channel, maxIter = 200, tol = 1e-6) {
     }
     const Z = newPX.reduce((a,b) => a+b, 0);
     newPX = newPX.map(v => v/Z);
-    const pYnew = new Array(channel[0].length).fill(0);
-    for (let j = 0; j < newPX[0].length; j++) {
-      for (let i = 0; i < newPX.length; i++) pYnew[j] += newPX[i] * channel[i][j];
+    const pYnew = new Array(n).fill(0);
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < m; i++) pYnew[j] += newPX[i] * channel[i][j];
     }
     let C = 0;
     for (let i = 0; i < m; i++) {
@@ -348,8 +348,8 @@ function init() {
     const kNorm = parseFloat(document.getElementById('k-norm').value);
     const out = document.getElementById('attn-weights');
     let html = '<table style="border-collapse:collapse;font-size:.7rem;">';
-    for (let h = 0; h < h; h++) {
-      html += '<tr><td style="padding:.2em .5em;border:1px solid var(--rule);"><strong>Head ' + (h+1) + '</strong></td>';
+    for (let hi = 0; hi < h; hi++) {
+      html += '<tr><td style="padding:.2em .5em;border:1px solid var(--rule);"><strong>Head ' + (hi+1) + '</strong></td>';
       const Q = Array.from({length: len}, () => Math.random() * qNorm);
       const K = Array.from({length: len}, () => Math.random() * kNorm);
       const scores = [];
@@ -370,16 +370,9 @@ function init() {
       html += '</table><br>';
       document.getElementById('attn-weights').innerHTML = html;
     }
-    // entropy
-    let totalH = 0, count = 0;
-    for (let h = 0; h < h; h++) {
-      const weights = []; // would need to regenerate
-      // simplified: just compute from one head
-    }
-    // Just compute one head for demo
-    const len = parseInt(document.getElementById('attn-len').value);
-    const Q = Array.from({length: len}, () => Math.random() * parseFloat(document.getElementById('q-norm').value));
-    const K = Array.from({length: len}, () => Math.random() * parseFloat(document.getElementById('k-norm').value));
+    // Just compute one head for demo (reuses len/qNorm/kNorm from above)
+    const Q = Array.from({length: len}, () => Math.random() * qNorm);
+    const K = Array.from({length: len}, () => Math.random() * kNorm);
     const scores = [];
     for (let i = 0; i < len; i++) {
       const row = [];
@@ -397,7 +390,7 @@ function init() {
     document.getElementById('max-entropy').textContent = Math.log2(parseInt(document.getElementById('attn-heads').value)).toFixed(3);
     document.getElementById('entropy-ratio').textContent = (avgH / Math.log2(parseInt(document.getElementById('attn-heads').value))).toFixed(3);
     // render first head weights
-    let html = '<table style="border-collapse:collapse;font-size:.7rem;">';
+    html = '<table style="border-collapse:collapse;font-size:.7rem;">';
     for (let i = 0; i < len; i++) {
       html += '<tr>';
       for (let j = 0; j < len; j++) {
@@ -464,22 +457,23 @@ function init() {
     const T = parseFloat(document.getElementById('attn-temp').value);
     const len = parseInt(document.getElementById('attn-len').value);
     const qNorm = parseFloat(document.getElementById('q-norm').value);
-    const kNorm = parseFloat(document.getElement_by_id('k-norm').value);
+    const kNorm = parseFloat(document.getElementById('k-norm').value);
     // Generate random Q, K
     const Q = Array.from({length: h}, () => Array.from({length: len}, () => Math.random() * qNorm));
     const K = Array.from({length: h}, () => Array.from({length: len}, () => Math.random() * kNorm));
     let html = '';
-    for (let h = 0; h < h; h++) {
+    let totalH = 0;
+    for (let hi = 0; hi < h; hi++) {
       const scores = [];
       for (let i = 0; i < len; i++) {
         const row = [];
         for (let j = 0; j < len; j++) {
-          row.push(Q[h][i] * K[h][j] / Math.sqrt(len));
+          row.push(Q[hi][i] * K[hi][j] / Math.sqrt(len));
         }
         scores.push(softmax(row, T));
       }
       // Render first head weights
-      if (h === 0) {
+      if (hi === 0) {
         let html = '<table style="border-collapse:collapse;font-size:.7rem;">';
         for (let i = 0; i < len; i++) {
           html += '<tr>';
@@ -501,8 +495,9 @@ function init() {
     document.getElementById('max-entropy').textContent = Math.log2(parseInt(document.getElementById('attn-heads').value)).toFixed(3);
     document.getElementById('entropy-ratio').textContent = (avgH / Math.log2(parseInt(document.getElementById('attn-heads').value))).toFixed(3);
   });
+}
 
-  document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', init);
 </script>"""
 
 

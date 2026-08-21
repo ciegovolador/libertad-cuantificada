@@ -79,7 +79,7 @@ ROUTE: list[NavEntry] = [
         "slug": "reglas-lab",
         "title": "Laboratorio del juego lento",
         "next_phrase": "autómatas celulares: el ejemplo concreto",
-        "paper_anchor": "45-el-juego-lento-de-las-reglas-un-teorema-local-para-la-etapa-4",
+        "paper_anchor": "45-el-juego-lento-de-las-reglas-un-teorema-local-en-el-apéndice-k",
         "has_rail": True,
     },
     {
@@ -188,7 +188,7 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "42-el-caso-lineal-bilateral-completo": "continuacion-lab",
     "43-el-criterio-general-linealizado-con-sus-limites": "continuacion-lab",
     "44-las-dos-libertades-no-son-simetricas": "continuacion-lab",
-    "45-el-juego-lento-de-las-reglas-un-teorema-local-para-la-etapa-4": "reglas-lab",
+    "45-el-juego-lento-de-las-reglas-un-teorema-local-en-el-apéndice-k": "reglas-lab",
     "apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero": "ac-lab",
     "f-f-1": "ac-blando-lab",
     "apéndice-e-la-clasificación-teoría-independiente": "tabla-periodica",
