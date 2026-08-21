@@ -360,7 +360,10 @@ hay que variar el esfuerzo — el **principio de medición por perturbación**: 
 sólo revela su *pendiente* variando el insumo y mirando la respuesta; a insumo constante
 sólo se ve su *nivel*. Reaparece, siempre la misma idea a otra escala, cada vez que este
 marco necesita medir una sensibilidad —Apéndice K.11, Apéndice C (fluctuación-disipación),
-Apéndice F.5 (irreducibilidad computacional)—. La forma mínima usa dos niveles:
+ambas enunciadas una sola vez en forma general en el Apéndice B; Apéndice F.5
+(irreducibilidad computacional) comparte el nombre y la moral, no la forma —F.5 mismo
+aclara que sus cuatro anclas no se funden en un solo teorema—. La forma mínima usa dos
+niveles:
 
 > **Proposición 1 (el test de dos niveles).** Sea $u(\cdot)$ de clase $C^1$ en
 > $[v_1, v_2]$ y estacionaria durante el sondeo. Obsérvese la brecha bajo dos niveles de
@@ -728,7 +731,9 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
 6. **Disonancia entre reglas** (no desarrollado). Formalizar "disonancia de reglas" vía
    la psicoacústica de Plomp–Levelt/Sethares exigiría una instancia LQ con
    $m_P,m_E\ge2$ (dos pares conjugados genuinamente distintos); la Proposición 7, siendo
-   $2\times2$, no puede darla. Ninguna parte de esto está hecha.
+   $2\times2$, no puede darla. El caso $m_P=m_E=2$ con capa rápida cuadrática se exploró y
+   no separa frecuencias por estructura; queda abierta la vía no-cuadrática o de mayor
+   dimensión.
 7. **Dependencia de caminos en la frontera crítica.** El Apéndice B muestra que $\gamma=1$,
    $|\lambda|=1$ y $\Lambda=0$ son la misma frontera a tres escalas. Queda abierto si de
    qué lado cae una trayectoria puede depender del **orden** en que se acumulan los pasos
@@ -1098,14 +1103,37 @@ Cobertura: **⊢** (demostrado) para Definiciones 1–4, Obs. 1, 5, 7, Props. 1,
 KL-óptimo de Apéndice C (caso $R=2$); **◐** (parcial) para Teorema 1 —completo a 2×2
 (Routh-Hurwitz); en dimensión general, el núcleo algebraico del certificado de Lyapunov
 está **⊢** (el sandwich de Rayleigh entre
-$P,Q$ da una tasa de decaimiento $\kappa=c/b>0$ certificada, sin espectro de $J$), pero
-la existencia del certificado, la derivada a lo largo de la EDO, y el paso de Grönwall
-siguen **∅**— y Proposiciones 5 y 7, Lema 3; para el caso general queda **⊢ el lado
-coeficientes del Lema 3** (la biyección $\Lambda^2(\mathbb R^m)\cong\mathfrak{so}(m)$,
-`BivectorLagrange.v`, Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, 0 `Admitted`) y
-**∅ el lado acción** (la identidad de conmutador $\iota(B)v=\tfrac12(Bv-vB)$ dentro de
-$\mathrm{Cl}(m,0)$ a dimensión general, que exige una estructura de álgebra de Clifford
-sobre `Coq.Reals`; a $m=2$ se sustituye por la acción matricial concreta `iota_action`).
+$P,Q$ da una tasa de decaimiento $\kappa=c/b>0$ certificada, sin espectro de $J$), el
+paso de Grönwall en sí está **⊢** ($V'(t)\le-\kappa V(t)\Rightarrow V(t)\le V(0)e^{-\kappa t}$,
+general, `GronwallExponentialDecay.v`), y la derivada de la forma cuadrática a lo largo de
+la EDO también está **⊢** ($V(t):=\theta(t)^\top P\theta(t)$ da $V'(t)=-\theta(t)^\top Q\theta(t)$,
+`LyapunovQuadraticDerivative.v` — una curva en $\mathbb R^{n+1}$ resultó ser sólo $n+1$
+funciones coordenada reales, sin necesitar el aparato de mathcomp-analysis que se asumía
+imprescindible); los tres eslabones están además **ensamblados en una sola prueba**
+(`Teorema1LocalStabilityAssembled.v`): dado el certificado y una curva que resuelve la
+EDO lenta linealizada, $\theta(t)^\top P\theta(t)\le\theta(0)^\top P\theta(0)\,e^{-\kappa t}$
+exactamente; la reducción de linealización de Lyapunov (método indirecto de Lyapunov,
+Khalil, 2002, cap. 4 — el mismo texto ya citado para el lado de inestabilidad de
+Teorema 1(ii) arriba) está ahora **⊢** también (`Teorema1NonlinearPerturbation.v`):
+para la EDO no lineal perturbada
+$\dot\theta=-J\theta+R(\theta)$, si la contribución de $R$ a $V'$ es una fracción
+acotada $\mu<1$ de la disipación $\theta^\top Q\theta$ (la forma estándar de importar
+"$R$ es un resto suficientemente chico", sin construir diferenciabilidad de Fréchet
+desde cero), $V$ sigue decayendo exponencialmente, a tasa reducida
+$(1-\mu)\cdot\kappa$. El lado de inestabilidad, Teorema 1(ii), también está ahora **⊢**
+en Coq (`Teorema1InstabilityGrowth.v`) — no vía un subespacio invariante construido a
+mano, sino especializando el mismo `V_deriv` (que nunca asumió $P\succ0$) a una forma
+cuadrática de Lyapunov **indefinida**: $P$ acotada por Rayleigh arriba y $Q$ acotada
+arriba por un múltiplo negativo de la identidad hacen crecer $V$ al menos
+exponencialmente cuando $V(0)>0$, trayectoria no acotada, la ruta estándar tipo Chetaev
+al mismo teorema de Khalil citado arriba. Sólo la existencia del certificado sigue **∅**— y Proposiciones 5
+y 7, Lema 3; para el caso general
+el Lema 3 está **⊢ completo** (`BivectorLagrange.v`, Parte 2.5: la biyección
+$\Lambda^2(\mathbb R^m)\cong\mathfrak{so}(m)$, `lift`/`lift_restore`/`lift_restrict`; y
+`CliffordActionGeneralM.v`: la identidad de conmutador $\iota(B)v=\tfrac12(Bv-vB)$ para un
+bivector $B$ **general** de múltiples coeficientes contra un vector general, cualquier $m$,
+por inducción sobre una cota explícita — sin reindexado de suma triangular; a $m=2$ se
+recupera la acción matricial concreta `iota_action`).
 Dentro de la
 Proposición 7, los incisos (ii)–(v) están **⊢**; (i) y (vi) quedan **∅** —el primero exige
 un teorema de punto fijo de Banach sobre intervalos compactos, el segundo el cómputo
@@ -1276,14 +1304,63 @@ su propio sustituto:
   amplificación transitoria no-normal (Asllani y Carletti, 2018) — tres campos, el mismo
   autovalor.
 
-**El mismo hueco existe, sin desarrollar, al nivel del esfuerzo.** $\gamma=u'(v)$
+**El mismo hueco, ahora desarrollado, al nivel del esfuerzo.** $\gamma=u'(v)$
 (Definición 4, §3) asume tácitamente lo que la Definición 5 asume para $|\lambda|$: que el
 esfuerzo propio y la reacción del entorno viven en el mismo espacio —hoy unidimensional,
-$v,u\ge0$ escalares por §3.1—. Si $v,u$ generalizaran algún día a vectores de dimensión
-distinta, $Du(v)$ sería no cuadrado por la misma razón que $E$ puede serlo, y $\gamma=1$
-necesitaría la misma sustitución por valores singulares de arriba. No desarrollado aquí:
-$v,u$ son escalares por definición, no una instancia truncada de un caso vectorial ya
-presente en el marco.
+$v,u\ge0$ escalares por §3.1—. Si $\vec v,\vec u$ generalizan a vectores de dimensión
+distinta, $D\vec u(\vec v)$ deja de ser escalar y pasa a ser una matriz Jacobiana no
+necesariamente cuadrada, por la misma razón que $E$ puede serlo —la misma sustitución por
+valores singulares de arriba—. El caso cuadrado ($\dim\vec v=\dim\vec u=n$) sí se
+desarrolla a continuación, como cuarta instancia de un principio que ya aparece tres veces
+en el marco bajo distintos nombres —§3.2, Apéndice K.11 y Apéndice C; no la familia más
+amplia de "cuatro anclas" de Apéndice F.5, que comparte el nombre y la moral pero no esta
+forma matemática precisa (F.5 mismo las mantiene distintas)—.
+
+> **Principio (medición por perturbación, forma general).** Sea $f:\mathbb R^p\to\mathbb
+> R^q$ de clase $C^1$, $x_0$ un punto de operación, $\Phi(x):=Df(x)\in\mathbb
+> R^{q\times p}$. **(a)** *No identificable en reposo*: observar $f(x_0)$ solo no revela
+> $\Phi(x_0)$ —para cualquier $K\in\mathbb R^{q\times p}$, $\tilde
+> f(x):=f(x_0)+K(x-x_0)$ coincide con $f$ en $x_0$ y tiene $D\tilde f(x_0)=K$ arbitrario.
+> **(b)** *Medición exacta, sondeo infinitesimal eje por eje*: para $l=1,\ldots,p$,
+> $\lim_{\Delta\to0}\big(f(x_0+\Delta e_l)-f(x_0)\big)/\Delta$ da exactamente la columna
+> $l$ de $\Phi(x_0)$; ensamblando las $p$ columnas se obtiene $\Phi(x_0)$ sin promediar.
+> **(c)** *Medición por par finito, exacta sólo si $p=q=1$*: el TVM escalar da
+> $f(x_2)-f(x_1)=f'(\xi)(x_2-x_1)$ puntual; para $p$ o $q>1$ sólo sobrevive la versión
+> promediada del TFC, $f(x_2)-f(x_1)=\bar\Phi(x_2-x_1)$ con
+> $\bar\Phi:=\int_0^1\Phi\big(x_1+t(x_2-x_1)\big)\,dt$ —exacta como identidad, pero
+> $\bar\Phi$ no es, en general, $\Phi$ en ningún punto del segmento. **(d)** *Cuando
+> $p=q$*: $\Phi=S+A$, parte simétrica/antisimétrica —cita la Proposición 5, no se
+> re-prueba.
+
+Cuatro instancias del mismo principio, como sustituciones de $(p,q,f,x_0)$ —no un
+resultado nuevo cada vez, el mismo argumento a distinta escala:
+
+| Instancia | $p{=}q$ | $f$ | $x_0$ | Ruta usada |
+|---|---|---|---|---|
+| §3.2 (Definición 3/4, Proposición 1) | $1$ | $u(\cdot)$ | $v_0$ | (a) Observación 2; (c) Proposición 1, exacta por ser $p=q=1$ |
+| Apéndice K.11 (Observación 4, Proposición 8) | $m$ | $x^*(\cdot)$ | $\theta_0$ | (a) Observación 4; (b) Proposición 8, eje por eje |
+| Apéndice C (fluctuación-disipación) | $d$ | $b(\cdot)$ | $N_0$ | (a) trivial —$\mathrm{Cov}_w(V,C)$ es cerrada, no exige sondeo—; (d) $S+A$ vía Proposición 5 |
+| Proposición 20, a continuación (γ vectorial) | $n$ | $\vec u(\cdot)$ | $\vec v_0$ | (c) primero, exacta como promedio; (b) disponible sin explotar |
+
+> **Proposición 20 (el test de dos niveles, caso vectorial).** Sea $\vec u(\cdot)$ de
+> clase $C^1$ en un entorno de $[\vec v_1,\vec v_2]\subset\mathbb R^n$, con
+> $\Gamma(\vec v):=D\vec u(\vec v)\in\mathbb R^{n\times n}$ generalizando $\gamma=u'(v)$.
+> Por la parte (c) del Principio,
+> $$\vec u(\vec v_2)-\vec u(\vec v_1) = \bar\Gamma\,(\vec v_2-\vec v_1), \qquad
+> \bar\Gamma:=\int_0^1\Gamma\big(\vec v_1+t(\vec v_2-\vec v_1)\big)\,dt,$$
+> una identidad **exacta**, insesgada para el Jacobiano **promediado a lo largo del
+> segmento** $\bar\Gamma$ —se pierde la lectura puntual $\xi$ del caso escalar (Proposición
+> 1), no la insesgadez—. Reconstruir $\Gamma$ completo (no sólo $\bar\Gamma\delta$) exige
+> $n$ sondeos independientes por la parte (b) del Principio, uno por eje —el costo de
+> sondeo ya declarado para el caso escalar, ahora escalando con $n$—. Cuando $\vec v,\vec
+> u$ viven en el mismo espacio ($\Gamma$ cuadrada), $\Gamma=S+A$ por la parte (d) del
+> Principio (Proposición 5) —la misma dicotomía contracción/rotación aplicada al esfuerzo
+> en vez de al juego de reglas.
+> *(Acompaña, no reemplaza, a la Proposición 1: el caso escalar sigue siendo exacto y más
+> simple para la instancia que motiva el marco. Formalizado en Coq: partes (b),
+(c) y (d) del Principio, incluida la identidad TFC vectorial de arriba —
+sólo la parte (a) —no identificabilidad en reposo, una observación
+algebraica de una línea— queda sin mecanizar, a propósito.)*
 
 Cuando la identidad no es una sola dirección sino un **subespacio** de comportamientos, el
 objeto que la preserva no es un vector propio sino una matriz $P$ cuyas columnas generan un
@@ -1334,7 +1411,9 @@ aplicado: $\partial b/\partial N = (1/T)\,\mathrm{Cov}_w(V,C)$, con
 $\mathrm{Cov}_w(V,C):=\sum_i w_i V_iC_i^{\top} - b\,\langle C\rangle_w^{\top}$ la
 covarianza bajo la propia distribución de atención $w$ entre las virtudes $V$ y las
 claves $C$ — el teorema de fluctuación-disipación / respuesta lineal (Kubo, 1957),
-aplicado término a término al renglón "campo aplicado" de la tabla. El bloque que la
+aplicado término a término al renglón "campo aplicado" de la tabla; instancia cerrada
+—sin sondeo, $\mathrm{Cov}_w(V,C)$ se deriva del propio *softmax*— del principio general
+de medición por perturbación (Apéndice B). El bloque que la
 genera, el Jacobiano del softmax $\partial w/\partial\alpha=(1/T)(\mathrm{diag}(w)-ww^{\top})$,
 es a la vez la covarianza del indicador bajo $w$ y la información de Fisher de la
 familia exponencial con parámetro natural $\alpha/T$ (Amari, 2016) — el mismo Jacobiano
@@ -3027,7 +3106,8 @@ sin pasos decrecientes ni ruido de ningún tipo.
 > cooperativo de una espiral Reina Roja aún no alcanzada. Es el principio de medición por
 > perturbación (§3.2) un piso más arriba —allí $\tilde u(v):=u(v_0)+g(v-v_0)$ deja $u(v_0)$
 > intacto y hace $\gamma=u'(v_0)$ arbitrario; aquí el mismo argumento, con
-> $(v,u,\gamma)$ reemplazados por $(\theta,x^*,D_\theta x^*)$.
+> $(v,u,\gamma)$ reemplazados por $(\theta,x^*,D_\theta x^*)$ —instancia
+> $(p,q,f,x_0)=(m,m,x^*(\cdot),\theta_0)$ del principio general, Apéndice B.
 > *(Demostración: Apéndice K.21.)*
 
 > **Proposición 8 (test de dos niveles para la sensibilidad de reglas).** Bajo (H1) y
@@ -3625,6 +3705,12 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > (Proposición 5(iii)), y el régimen Reina Roja de la Definición 8 es **imposible** —sin
 > sensibilidad del equilibrio rápido a las reglas, Nash miope estricto (Proposición 4(ii))
 > y estabilidad dinámica coinciden exactamente.
+> *(i-bis)* Más aún, los bloques diagonales $\Sigma_{PP},\Sigma_{EE}$ son también
+> simétricos (mismo argumento que (i): $J_{XX}=H_{XX}+\Sigma_{XX}$ con $J_{XX}$ Hessiano
+> total de $\mathcal{F}_X$ —simétrico por Clairaut/Schwarz— y $H_{XX}$ simétrico por
+> construcción, para $X\in\{P,E\}$). Toda la parte antisimétrica de $J$ reside en el
+> bloque cruzado $A_{PE}=-A_{EP}^\top$: la Reina Roja de reglas exige, siempre,
+> retroalimentación entre jugadores, nunca de un jugador sobre sí mismo.
 > **(ii)** $|\mathrm{Im}\,\lambda|\le\|A\|_2\le\|\Sigma\|_2\le\|G\|_2\|D_\theta F\|_2\,/\, \sigma_{\min}(I-D_xF)$ para todo $\lambda\in\mathrm{spec}(J)$; si $D_xF$ es normal,
 > $\sigma_{\min}(I-D_xF)\ge1-\rho(D_xF)$, y la cota diverge exactamente cuando la capa
 > rápida se acerca a su propio borde $\rho\to1$ (Proposición 3): la velocidad de rotación

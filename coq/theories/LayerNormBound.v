@@ -1,7 +1,11 @@
 (**********************************************************************)
 (* LayerNorm output bound and residual growth-without-blowup.          *)
 (*                                                                     *)
-(* Corresponds to: sources/acotacion-casi-segura-lambda-prime.md.       *)
+(* Corresponds to: sources/retracted-findings/acotacion-casi-segura-lambda-prime.md *)
+(* (archived there, not at the bare sources/ path -- the file's own      *)
+(* header used the pre-archive path, a stale reference caught in the     *)
+(* 2026-08-21 project audit; the archival does not affect the two        *)
+(* sub-claims formalized here -- see below).                            *)
 (*                                                                     *)
 (* Context, honestly stated: the source file's larger claim -- that    *)
 (* LayerNorm + spectral normalization + large T turn (H1),(H2),(H4)    *)
@@ -63,16 +67,20 @@ Open Scope R_scope.
 Section ResidualGrowth.
 
 (* Part 2: boundedness-by-induction for the self-distillation residual. *)
-(* R : nat -> R is the "energy" max(||p_t||, ||p'_t||) from the source  *)
-(* file's derivation; eta, B are the step size and behavior bound.      *)
+(* Energy : nat -> R is the "energy" max(||p_t||, ||p'_t||) from the    *)
+(* source file's derivation; eta, B are the step size and behavior      *)
+(* bound. Named Energy, not R, to avoid shadowing Coq.Reals' own R      *)
+(* (a real, previously-uncaught bug: `Variable R : nat -> R.` binds R   *)
+(* to the new variable for the REST of the section, so the very next    *)
+(* line's `: R` type annotation no longer refers to the reals). *)
 
-Variable R : nat -> R.
+Variable Energy : nat -> R.
 Variable eta B : R.
 Hypothesis Heta : eta >= 0.
 Hypothesis HB : B >= 0.
-Hypothesis Hstep : forall t, R (S t) <= R t + eta * B.
+Hypothesis Hstep : forall t, Energy (S t) <= Energy t + eta * B.
 
-Theorem residual_growth_bound : forall t, R t <= R 0%nat + INR t * (eta * B).
+Theorem residual_growth_bound : forall t, Energy t <= Energy 0%nat + INR t * (eta * B).
 Proof.
   induction t as [| t IH].
   - simpl. lra.
@@ -86,12 +94,12 @@ Proof.
 Qed.
 
 (* Corollary, stated explicitly: this is linear growth, not a uniform   *)
-(* bound -- R is NOT shown bounded as t -> infinity. Any claim that     *)
+(* bound -- Energy is NOT shown bounded as t -> infinity. Any claim that *)
 (* self-distillation alone gives (H4)-style a.s. boundedness is false   *)
 (* on this evidence; the accumulation is merely non-explosive (linear,  *)
 (* not exponential), matching the source file's "no hay puente" verdict.*)
 Corollary residual_not_exponential : forall t,
-  R t <= R 0%nat + INR t * (eta * B).
+  Energy t <= Energy 0%nat + INR t * (eta * B).
 Proof. exact residual_growth_bound. Qed.
 
 End ResidualGrowth.
@@ -117,12 +125,25 @@ Definition sum_sq_dev (l : list R) : R := sum (map (fun x => sq (x - mean l)) l)
 (* (x - mean) / sqrt(var + eps) with var := S / n, eps -> 0 idealized.  *)
 (* Kept in terms of S (not var) to avoid a spurious extra division.     *)
 
+(* sum unfolds unconditionally (it's not a Fixpoint), so cbn/simpl with
+   sum in their unfold list flatten it to fold_right even on an opaque
+   tail -- breaking any syntactic match against an IH stated in terms of
+   sum. Fold/unfold sum surgically via this one-step helper instead. *)
+Lemma sum_cons (x : R) (l : list R) : sum (x :: l) = x + sum l.
+Proof. unfold sum. reflexivity. Qed.
+
 Lemma sum_map_sub_const (l : list R) (c : R) :
   sum (map (fun x => x - c) l) = sum l - INR (length l) * c.
 Proof.
   induction l as [| x xs IH].
   - simpl. lra.
-  - simpl. rewrite IH. rewrite S_INR. lra.
+  - (* plain simpl over-reduces INR (S (length xs)) into a match on
+       length xs before S_INR can rewrite it -- cbn's explicit unfold
+       list keeps INR opaque so the rewrite finds a clean match. *)
+    cbn [map length].
+    rewrite sum_cons, sum_cons, S_INR, IH.
+    replace ((INR (length xs) + 1) * c) with (INR (length xs) * c + c) by ring.
+    lra.
 Qed.
 
 (* Generic helper, proved once over a fresh list variable to avoid any  *)
@@ -150,7 +171,14 @@ Lemma sum_map_sq_sub_const_nonneg (l0 : list R) (c : R) :
 Proof.
   induction l0 as [| x xs IH].
   - simpl. lra.
-  - simpl. unfold sq in *. nra.
+  - simpl. unfold sq in *.
+    (* nra times out / fails to find a certificate on this goal under
+       jsCoq's WASM build even though the fact is elementary (a square
+       plus a nonneg sum); supplying the square-is-nonneg fact directly
+       reduces the rest to pure linear arithmetic. *)
+    pose proof (Rle_0_sqr (x - c)) as Hsq.
+    unfold Rsqr in Hsq.
+    lra.
 Qed.
 
 Lemma sum_sq_dev_nonneg (l : list R) : sum_sq_dev l >= 0.
@@ -169,7 +197,9 @@ Lemma z_score_sum_sq_eq_n (l : list R) (S : R) (HS : S > 0) (HSeq : S = sum_sq_d
   sum (map (fun x => sq ((x - mean l) * sqrt (INR (length l) / S))) l) = INR (length l).
 Proof.
   assert (Hnn : 0 <= INR (length l) / S).
-  { apply Rdiv_le_0_compat. apply pos_INR. lra. }
+  { unfold Rdiv. apply Rmult_le_pos.
+    - apply pos_INR.
+    - left. apply Rinv_0_lt_compat. lra. }
   assert (Hfactor : forall x, sq ((x - mean l) * sqrt (INR (length l) / S))
                      = sq (x - mean l) * (INR (length l) / S)).
   { intro x. unfold sq.

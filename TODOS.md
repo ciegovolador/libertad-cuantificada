@@ -1,18 +1,25 @@
 # TODOs
 
-## 2026-08-09: SESSION HANDOFF — tracking theorem/reviews shipped, H.10/K.9/Apéndice B extensions shipped, vectorized-γ exploration open
+## 2026-08-09: SESSION HANDOFF — tracking theorem/reviews shipped, H.10/K.9/Apéndice B extensions shipped — CLOSED 2026-08-19
 
 **Full account: `sources/SNAPSHOT-2026-08-09-session-handoff.md` — read that file first,
 it has everything.** Short version: commits `7de8407` and `85ee47e` (pushed to
 `origin/experiment/virtud-satiation-conditions-as-capabilities`) shipped the K.14 tracking
 theorem, responses to two independent reviews, a new H.10 bisimulation corollary, a K.9
-matrix generalization of Proposición 7, and κ₀ as a 4th scale in Apéndice B. A full
-vectorization of γ was derived, corrected twice, and connected to three pre-existing
-instances of the same principle (K.11, Apéndice C) — deliberately **not** integrated into
-the paper, kept in `sources/rango-generacion-bisimulacion-entre-reglas-y-gamma.md` pending
-a scope decision. One concrete, well-scoped open question falls out of it: whether
-$\mathrm{Cov}_w(V,C)$'s antisymmetric part is nonzero in the free field (§5 of the
-snapshot file has the exact framing).
+matrix generalization of Proposición 7, and κ₀ as a 4th scale in Apéndice B. The
+antisymmetric-FD open question is closed (`AntisymmetricFD_Bivector.v`, see NUCLEO.md).
+
+**Update 2026-08-19: vectorized γ integrated, the last open item here.** The "deliberately
+not integrated, pending a scope decision" vectorization of γ is now in `manuscript/paper.md`
+as **Proposición 20** (Apéndice B), alongside a new general **Principio (medición por
+perturbación)** unifying it with the two pre-existing instances (K.11, Apéndice C) — the
+"I want to simplify by generalising" ask from this same 2026-08-09 session, finally acted
+on. **Update 2026-08-20/21: mechanized in Coq**, parts (b)/(c)/(d) of the Principio —
+`Proposicion20VectorGamma.v`, `Proposicion20PrincipioB.v`, `Proposicion20PrincipioC.v`
+(the vector TFC itself, Proposición 20's own headline claim) — tracked as ⊢ in
+`sources/coq-verification-table.md` (only part (a), a one-line algebraic triviality, stays
+unmechanized by design). This closes out the SESSION HANDOFF entry entirely — nothing from
+2026-08-09 remains open.
 
 ## 2026-07-31: linear-reading restructure of manuscript/paper.md — DONE, not committed
 
@@ -152,43 +159,16 @@ manufacturing false rigor, which the review explicitly warned against.
 Fable's referee review of J.8/J.9/§4.5 is fully resolved: must-fix items in `b149998`,
 remaining should-fix/nitpicks in `2f3628a`. Nothing outstanding from that pass.
 
-## THREE NEW LABS REQUESTED (2026-07-12, out of tokens — not built, spec only)
+## THREE NEW LABS REQUESTED — DONE (built and shipped; stale entry corrected 2026-08-18)
 
-User asked for four things in one message; only the smallest (ac-lab rework, done,
-`ad01a90`) fit in the remaining budget. The other three are new `build_*_lab.py` files
-— each is a real multi-hundred-line addition (HTML+CSS+JS, `nav_map.py` route entry,
-`build_portada.py`/`build_all.sh`/`tests/test_nav.py` updates, same pattern as
-`build_sc_lab.py`). Do NOT half-build these — scope each properly next session.
-
-**1. Levenshtein + economic complexity lab, "from a token perspective."** User's own
-words. Likely: a lab where the reader edits a sequence of "tokens" (not a 2D board)
-and sees live Levenshtein distance to a comparison sequence, plus an economic-complexity-
-style diversity×ubiquity score if multiple "capability" sequences are shown side by
-side (product-space intuition, J.8). Needs a clarifying question before building: what
-counts as a "token" here — literal AC cell states, or something more abstract (skills/
-capabilities)? Ground in Apéndice J.8/J.9.
-
-**2. Attention/transformer lab (encoder-decoder).** Paper already has the exact
-formalism needed — Definición 1 (Q/K/V, softmax attention) and Observación 1
-("la conducta es atención") are already worked out in `campo-lab.html`. This new lab
-would go further: show an actual encoder-decoder pair (two attention blocks) rather
-than campo-lab's single self-attention step, visualizing query/key/value flow between
-a "encoder" sequence and a "decoder" sequence. Natural home in the nav route: right
-after campo-lab (which already ends with a pointer to §2.1's attention identity) or
-as a deeper dive linked FROM campo-lab rather than a new rail stop — ask the user
-which.
-
-**3. Shannon information-theory lab, "similar to the cited paper."** Need to find out
-WHICH cited paper the user means — check `manuscript/paper.md`'s references for
-Shannon-adjacent citations (Jaynes 1957 "Information theory and statistical mechanics"
-is already in the reference list, #34/similar) before assuming. §2.1's entropy
-H(w) (already surfaced in campo-lab's readout, "Atención repartida (H)") is the
-existing formal hook — clarify with the user whether this new lab should visualize
-H(w) more deeply (channel capacity, source coding) or something else entirely.
-
-**Before building any of the three:** ask the user (a) what "token" means for #1,
-(b) placement/nav-rail question for #2, (c) which paper #3 refers to. Don't guess and
-build — these are meaty enough that a wrong guess wastes a full session.
+Originally logged 2026-07-12 as "not built, spec only." Verified 2026-08-18: all three
+are fully built and shipped — `analysis/build_levenshtein_lab.py`,
+`build_attention_lab.py`, `build_shannon_lab.py` all exist, are wired into
+`analysis/nav_map.py` (`has_rail: True`) and `analysis/build_portada.py`, covered by
+`tests/test_nav.py` (`LAB_MODULES`/`LAB_SLUGS`), and render real output at
+`artifacts/web/levenshtein-lab.html`, `attention-lab.html`, `shannon-lab.html`. Whoever
+built these never updated this file — leaving this note so no future session re-scopes
+already-finished work.
 
 ## SESSION HANDOFF — CLOSED (2026-07-12, all commits landed by 2026-07-13)
 
@@ -290,29 +270,14 @@ doesn't spawn a new tab and disable the back button, except for the PDF link.
 `target="_blank"` removed from lab links (kept only for PDF). Verified 12
 chips injected, only PDF link opens in new tab.
 
-## Mapa/tabla cross-links to labs + extend nav rail to 9 dots — **PENDING**
+## Mapa/tabla cross-links to labs + extend nav rail to 9 dots — DONE (stale entry corrected 2026-08-18)
 
-**What:** Cross-link each demonstrated cell in `tabla-periodica.html` and
-each node in `mapa-conceptual.html` to the lab that exhibits it, bundled
-with flipping `has_rail: True` for those 2 entries in `nav_map.py` once
-their builders get an architecture review.
-
-**Why:** `NETLOGO_MODELS_PLAN.md` §2 already flagged this cross-link gap
-before this session started. Separately, this pass's nav rail intentionally
-stops at 6/9 dots (see eng review Cross-Model Tension #2) specifically to
-avoid announcing stops that don't exist yet — this TODO is what completes it.
-
-**Pros:** Closes the route-dot mismatch cleanly; the "9-stop route" framing
-in the source plan becomes real instead of aspirational.
-
-**Cons:** Requires reviewing `build_mapa.py`/`build_tabla.py`'s architecture
-first — neither was touched by this session's `/plan-eng-review`.
-
-**Context:** `reviews/UX_ENTRYPOINT_PLAN.md` §3, §6 item 6; eng review at
-`~/.gstack/projects/ciegovolador-libertad/m-main-eng-review-20260711-231752.md`.
-
-**Depends on / blocked by:** A fresh architecture review of
-`build_mapa.py`/`build_tabla.py`.
+Verified 2026-08-18: both parts are done. `build_tabla.py` has a `ROW_LAB_LINK` dict
+driving `<a href="{lab}.html">` on proven (⊢) cells; `build_mapa.py` has an explicit
+lab-cross-link dict mapping ~25 node IDs to lab slugs. `nav_map.py` has `has_rail: True`
+for both `tabla-periodica` and `mapa-conceptual` (its own header comment at the top of
+the file, claiming they're still "TODO'd," is itself stale and worth a one-line fix next
+time that file is touched).
 
 ## Set up Graphify as a dev tool for this repo
 

@@ -42,3 +42,17 @@
 -theories/AttentionFixedPointMultiplicityN3.v
 -theories/DisonanciaBlockSymmetry.v
 -theories/CongruenceForcesSingular.v
+-theories/AntisymmetricFD_Bivector.v
+-theories/BendixsonGeneralDim.v
+-theories/CliffordActionGeneralM.v
+-theories/Proposicion13BivectorGeneralDim.v
+-theories/Corolario4TreeM2.v
+-theories/GronwallExponentialDecay.v
+-theories/LyapunovQuadraticDerivative.v
+-theories/LyapunovRayleighSandwich.v
+-theories/Teorema1LocalStabilityAssembled.v
+-theories/Teorema1NonlinearPerturbation.v
+-theories/Teorema1InstabilityGrowth.v
+-theories/Proposicion20VectorGamma.v
+-theories/Proposicion20PrincipioB.v
+-theories/Proposicion20PrincipioC.v

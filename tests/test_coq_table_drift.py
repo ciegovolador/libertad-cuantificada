@@ -1,0 +1,187 @@
+"""Drift checks for stale cross-references between manuscript/paper.md and
+the rest of the repo, both added 2026-08-19 after a deep-review pass found
+several instances of the same root cause: paper.md's numbering (renumbered
+2026-08-07) drifting out of sync with docs that cite it by number.
+
+1. test_every_paper_result_has_a_coq_table_row — every numbered result
+   (Definición N, Proposición N, Teorema N, Lema N, Corolario N) must appear
+   in at least one row of sources/coq-verification-table.md's "Resultado"
+   column. Found 12 paper.md results with no row at all, several genuinely
+   proved but silently untracked.
+
+2. test_every_cited_apendice_subsection_exists — every "Apéndice X.N"
+   citation in NUCLEO.md or sources/*.md must be a subsection that actually
+   exists in current paper.md. Found stale "Apéndice G.20"/"G.22" pointers
+   (Apéndice G only goes up to G.19) surviving in 3 files.
+
+Neither test verifies *semantic* correctness (a row's ⊢/◐/∅ status, or
+whether a citation's number points at the right *topic*, not just an
+existing one — e.g. "Observación 10" citing the wrong Observación 10-shaped
+hole). That class isn't mechanizable and stays a periodic human/agent
+reading pass.
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+
+from build_web import LABEL_RE  # noqa: E402
+
+PAPER_MD = ROOT / "manuscript" / "paper.md"
+TABLE_MD = ROOT / "sources" / "coq-verification-table.md"
+
+# The table is hand-written prose, not machine-formatted: it groups results
+# with plurals ("Proposiciones"), abbreviations ("Obs."), comma lists, and
+# en-dash ranges ("10–13") in a way paper.md's own headings never do. LABEL_RE
+# alone (paper.md's exact "Singular N" format) undercounts table coverage.
+_CANON = {
+    "Definición": "Definición", "Definiciones": "Definición",
+    "Observación": "Observación", "Observaciones": "Observación",
+    "Obs.": "Observación", "Obs": "Observación",
+    "Proposición": "Proposición", "Proposiciones": "Proposición",
+    "Teorema": "Teorema", "Teoremas": "Teorema",
+    "Lema": "Lema", "Lemas": "Lema",
+    "Corolario": "Corolario", "Corolarios": "Corolario",
+    "Hecho": "Hecho", "Hechos": "Hecho",
+}
+GROUP_RE = re.compile(
+    r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)"
+)
+
+
+def _labels_in_text(text: str) -> set[str]:
+    return {f"{m.group(1)} {m.group(2)}" for m in LABEL_RE.finditer(text)}
+
+
+def _expand_numbers(spec: str) -> list[int]:
+    nums: list[int] = []
+    for part in spec.split(","):
+        part = part.strip()
+        m_range = re.match(r"(\d+)\s*[–-]\s*(\d+)$", part)
+        if m_range:
+            lo, hi = int(m_range.group(1)), int(m_range.group(2))
+            nums.extend(range(lo, hi + 1))
+        elif re.match(r"\d+$", part):
+            nums.append(int(part))
+    return nums
+
+
+def _table_row_subjects(table_text: str) -> set[str]:
+    """Labels mentioned in a table row's first ('Resultado') column only —
+    excludes the 'Coq' and 'Nota' columns, where a row's explanation often
+    cites *other* already-tracked results in passing (e.g. 'cita Proposición
+    5 verbatim'), which would otherwise mask a real missing-row gap."""
+    labels: set[str] = set()
+    for line in table_text.splitlines():
+        line = line.strip()
+        if not line.startswith("|") or "---" in line or "| Resultado " in line:
+            continue
+        cols = line.split("|")
+        if len(cols) < 2:
+            continue
+        first_col = cols[1]
+        for m in GROUP_RE.finditer(first_col):
+            canon = _CANON[m.group(1)]
+            for n in _expand_numbers(m.group(2)):
+                labels.add(f"{canon} {n}")
+    return labels
+
+
+# Excluded categories: "Definición" entries are notation/setup, not checkable
+# claims — nothing to formalize about a definition itself (the results that
+# *use* a definition get their own rows). "Hecho" entries are facts imported
+# from external literature (Turing, Cook, Culik & Yu, Borkar...), not the
+# paper's own claims to verify — Hecho 5 has a row only because it's cited as
+# a proof ingredient elsewhere (Apéndice K.5), not because every imported fact
+# needs one.
+_EXCLUDED_CATEGORIES = {"Definición", "Hecho"}
+
+
+def test_every_paper_result_has_a_coq_table_row():
+    paper_labels = _labels_in_text(PAPER_MD.read_text(encoding="utf-8"))
+    paper_labels = {
+        label for label in paper_labels
+        if label.split()[0] not in _EXCLUDED_CATEGORIES
+    }
+    table_labels = _table_row_subjects(TABLE_MD.read_text(encoding="utf-8"))
+
+    missing = sorted(
+        paper_labels - table_labels,
+        key=lambda s: (s.split()[0], int(s.split()[1])),
+    )
+    assert not missing, (
+        f"{len(missing)} paper.md result(s) have no row in "
+        f"sources/coq-verification-table.md: {', '.join(missing)}"
+    )
+
+
+# ---------------------------------------------------------- Apéndice X.N ---
+# Added 2026-08-19 after a manual audit found "Apéndice G.20"/"G.22" cited in
+# NUCLEO.md and two sources/*.md files, neither of which has existed since
+# the 2026-08-07 renumbering (Apéndice G jumps 9→18→19; the content moved to
+# K.23/K.13 in an earlier partial fix that the 2026-08-07 pass then silently
+# obsoleted again). This is the mechanical half of that bug class — it
+# catches "cites a subsection that doesn't exist at all," not "cites an
+# existing subsection with the wrong content" (that's the Observación 10/13
+# class found the same day — genuinely not mechanizable, needs a reading
+# pass, see NUCLEO.md's own git history for that audit).
+APX_SUBSECTION_RE = re.compile(r"Apéndice\s+([A-Z])\.(\d+)\b")
+
+# A stale number written *with* a correction annotation right next to it
+# ("Apéndice H.12 (§6.2)", "antes Apéndice H.13", "H.12, ahora §6.2") is a
+# deliberate audit-trail entry, not a live bug — this project's own
+# convention (coq-verification-table.md: "Xbis hasta la renumeración de
+# 2026-08-07") keeps old numbers on purpose. Only a BARE citation, with none
+# of these markers within a short window after it, counts as still-broken.
+_ANNOTATION_MARKERS = (
+    "corregid", "antes apéndice", "antes apendice", "§6.2", "ya no exist",
+    "relocaliz", "movid", "renumera", "fusionad", "poda de apéndice",
+    "poda de apendice", "ahora apéndice", "ahora apendice", "hoy apéndice",
+    "hoy apendice", "no longer exist", "relocated", "merged into", "note added",
+    "obsoleto tras", "obsoleta tras", "número obsoleto", "numero obsoleto",
+)
+_ANNOTATION_WINDOW = 120
+
+NUCLEO_MD = ROOT / "NUCLEO.md"
+SOURCES_DIR = ROOT / "sources"
+
+
+def _valid_apx_subsections(paper_text: str) -> set[str]:
+    # Two heading styles coexist: "### G.1 ..." (markdown headers, most
+    # appendices) and "**H.1 (...)** " (bold-prose leads, Apéndice H) — a
+    # subsection only counts nonexistent if it matches NEITHER.
+    valid = {f"{m.group(1)}.{m.group(2)}" for m in re.finditer(r"^### ([A-Z])\.(\d+)\b", paper_text, re.MULTILINE)}
+    valid |= {f"{m.group(1)}.{m.group(2)}" for m in re.finditer(r"^\*\*([A-Z])\.(\d+)[\s'(]", paper_text, re.MULTILINE)}
+    return valid
+
+
+def _cited_apx_subsections(text: str) -> set[str]:
+    """Bare citations only — a match with a correction annotation nearby
+    (either right after, or right before, e.g. "corregido 2026-08-19, decía
+    Apéndice H.12") is a deliberate audit-trail entry, not a live bug."""
+    lower = text.lower()
+    cited = set()
+    for m in APX_SUBSECTION_RE.finditer(text):
+        window = lower[max(0, m.start() - _ANNOTATION_WINDOW):m.end() + _ANNOTATION_WINDOW]
+        if any(marker in window for marker in _ANNOTATION_MARKERS):
+            continue
+        cited.add(f"{m.group(1)}.{m.group(2)}")
+    return cited
+
+
+def test_every_cited_apendice_subsection_exists():
+    valid = _valid_apx_subsections(PAPER_MD.read_text(encoding="utf-8"))
+
+    errors = []
+    files = [NUCLEO_MD, *sorted(SOURCES_DIR.glob("*.md"))]
+    for path in files:
+        cited = _cited_apx_subsections(path.read_text(encoding="utf-8"))
+        for bad in sorted(cited - valid):
+            errors.append(f"{path.relative_to(ROOT)}: cites nonexistent Apéndice {bad}")
+
+    assert not errors, (
+        f"{len(errors)} reference(s) to Apéndice subsections that don't exist in "
+        f"current manuscript/paper.md:\n" + "\n".join(errors)
+    )

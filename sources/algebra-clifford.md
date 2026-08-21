@@ -213,17 +213,25 @@ para `S`, no un mecanismo nuevo—. Identificadores: `bibliografia.md` §17.
   sólo `m=2` ⊢, Props. 12/15/16/17 ∅). DOI de Doran y Lasenby 2003 añadido a `paper.md`
   ref. 39 y a `sources/bibliografia.md` (`doi:10.1017/CBO9780511807497`, verificado contra
   Cambridge Core y Semantic Scholar; antes sólo ISBN).
-- **Lo que queda abierto (lado acción, el mismo de siempre)**: la identidad de conmutador
-  `ι(B)v = ½(Bv − vB)` dentro de `Cl(m,0)` a dimensión general sigue **sin mecanizar** —
-  requiere una estructura de álgebra de Clifford sobre `Coq.Reals` (base `e_i`, relaciones
-  `e_i²=1`, `e_ie_j=−e_je_i`, producto graduado, proyección de grado; la cancelación de la
-  parte de grado 3 es justo el contenido de la prueba). A `m=2` se sustituye por la acción
-  matricial concreta (`iota_action`). Esta nota queda como el punto de partida exacto si se
-  ataca: la demostración del paper (§L.2) reduce por linealidad al caso `B=e_ie_j` y hace
-  tres casos (`k∉{i,j}`, `k=i`, `k=j`), que es la estructura de prueba que el `.v` debería
-  replicar.
-- **Recomendación de integración**: ninguna edición adicional al cuerpo del paper. La
-  biyección mec. de coeficientes refuerza Corolario 3 y Prop. 13(i) (existen/unicidad de
-  `B_A` y `‖B_A‖²` para todo `m`) sin cambiar su enunciado; la fila del Lema 3 de
-  `sources/coq-verification-table.md` y el párrafo §6.4 del paper ya reflejan el estado
-  nuevo. El lado acción es trabajo de formalización futura, no un cambio de prosa.
+- **Lo que quedaba abierto (lado acción) — CERRADO por completo, 2026-08-20**:
+  `coq/theories/CliffordActionGeneralM.v` axiomatiza `Cl(m,0)` por sus relaciones
+  definitorias (existencia como hipótesis, no derivada desde cero — mismo espíritu que
+  Hecho 5/Borkar) y mecaniza la identidad de conmutador `ι(B)v = ½(Bv − vB)` exactamente
+  vía la reducción por linealidad al caso `B=e_ie_j` y los tres casos (`k∉{i,j}`, `k=i`,
+  `k=j`) que esta nota predecía como la estructura a replicar
+  (`comm_basis_notin`/`comm_basis_eq_i`/`comm_basis_eq_j`); extendida primero a un vector
+  general `v` contra un bivector base fijo (`comm_basis_vec`), y luego **ensamblada por
+  inducción sobre una cota explícita a un bivector `B` general de múltiples coeficientes**
+  (`bivec_gen`/`vec_gen`/`mv_gen`, `lema3_action_general`) — sin necesitar el reindexado
+  de suma doble en dominio triangular que esta nota anticipaba como el paso que faltaba:
+  crecer la cota en uno añade exactamente la fila+columna que la propia fórmula de `mv`
+  necesita, mismo estilo inductivo que `full_sq_antisym_aux` (Proposición 13(i),
+  `Proposicion13BivectorGeneralDim.v`). A `m=2` se sustituye por la acción matricial
+  concreta (`iota_action`), sin cambios. 0 `Admitted`, `check.sh`/jsCoq y `coqc` nativo
+  código 0.
+- **Recomendación de integración**: ninguna edición adicional al cuerpo del paper más allá
+  de la ya aplicada 2026-08-20 (§6.4, actualizada de nuevo para reflejar el cierre
+  completo). La biyección mec. de coeficientes refuerza Corolario 3 y Prop. 13(i)
+  (existen/unicidad de `B_A` y `‖B_A‖²` para todo `m`) sin cambiar su enunciado; las filas
+  del Lema 3 y Corolario 4/Proposición 13 de `sources/coq-verification-table.md` y el
+  párrafo §6.4 del paper ya reflejan el estado nuevo, completo.

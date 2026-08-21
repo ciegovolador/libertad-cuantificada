@@ -1,4 +1,4 @@
-# Coq Formalization — coverage report (2026-07-15)
+# Coq Formalization — coverage report (2026-07-15, per-file table; see note below on the by-result table)
 
 ## Theory files (`theories/`)
 
@@ -11,7 +11,21 @@
 | `Bisimulation.v` | OK | 0 | Lema 1 (pigeonhole) |
 | `RouthHurwitzLQ.v` | OK | 0 | 2×2 Routh-Hurwitz criterion (shared by `SlowRuleGameLQ.v`, `LinearAttention.v`) |
 | `SlowRuleGameLQ.v` | OK | 0 | Teorema 1 (solo 2×2 RH), Prop. 7(2×2), Prop. 8(i–vi) |
-| `BivectorLagrange.v` | OK | 0 | Proposición 9, 10, 11; Lema 3 coeficientes, dimensión `m` general (Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, `wcoef_*`) + acción `m=2` (`iota_*`); lado acción general-m (`Cl(m,0)`) ∅ |
+| `BivectorLagrange.v` | OK | 0 | Proposición 11, Corolario 3 (caso LQ), Lema 3 coeficientes, dimensión `m` general (Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, `wcoef_*`) + acción `m=2` (`iota_*`); lado acción general-m (`Cl(m,0)`) corregido de nuevo 2026-08-20 — ya no ∅, ver `CliffordActionGeneralM.v` abajo. Corregido 2026-08-18: la etiqueta previa "Proposición 9, 10, 11" era incorrecta — el archivo no prueba nada nombrable como Proposición 9; Proposición 10 quedaba fuera de alcance de *este archivo* (línea 53) — corregido de nuevo 2026-08-20: Proposición 10 ya no es ∅ en general, ver `BendixsonGeneralDim.v` abajo |
+| `AntisymmetricFD_Bivector.v` | OK | 0 | Observación 6 (parte antisimétrica del Jacobiano de FD en el campo libre, no nula — familia de un parámetro + instancia no colapsada). Registrado en `_CoqProject`/aquí 2026-08-20 — faltaba desde su commit original (`60b23ed`) |
+| `BendixsonGeneralDim.v` | OK | 0 | Proposición 5 (Bendixson, dimensión general — antes sólo 2×2), Proposición 10(i)/(ii)/(iii) completa (antes ∅) — ver fila de Proposición 10 en `sources/coq-verification-table.md` para el detalle de la instanciación |
+| `CliffordActionGeneralM.v` | OK | 0 | Lema 3, lado acción, dimensión general m — **CERRADO 2026-08-20** (antes ∅, ver `BivectorLagrange.v`): Cl(m,0) axiomatizado por sus relaciones definitorias (existencia como hipótesis, mismo espíritu que Hecho 5/Borkar); cómputo completo de los 3 casos del conmutador contra un vector general (`comm_basis_vec`), generalización directa de `iota_action` (antes sólo m=2); ensamblado por inducción sobre una cota explícita a un bivector `B` **general** de múltiples coeficientes contra un vector general, `m` cualquiera (`lema3_action_general`: ι(B)v coincide exactamente con `mv m (lift B) v`) |
+| `Proposicion13BivectorGeneralDim.v` | OK | 0 | Proposición 13(i) dimensión general m ($e_2(J)=e_2(S_J)+\|B_A\|^2$, álgebra pura de trazas, `e2_additive`), 13(ii) $m=3$ identidad producto-cruz concreta (`cross_product_det_identity`), 13(iii) $m=3$ criterio Routh-Hurwitz cúbico — **cerrado 2026-08-20** por reducción de grado (una raíz real $r$ hipotetizada, factorización polinómica pura, factor cuadrático reducido al motor 2×2 ya general de `RouthHurwitzLQ.v`, `cubic_positive_stable`/`cubic_all_roots_positive_real_part`; criterio genérico en $(T,E,D)$, la sustitución concreta $\mathrm{tr}\,S_J,e_2(S_J)+\|\omega\|^2,\det S_J+\omega^\top S_J\omega$ es directa, no instanciada aparte), 13(v) $m=3$ refutación numérica del eslogan de la Proposición 11(a) (`refutation_example1_decreasing`, `refutation_example2_stabilizes_at_2`). 13(iv) (todo $m$, autovalores de matriz antisimétrica en la métrica de $S_J$) sigue sin intentar |
+| `Corolario4TreeM2.v` | OK | 0 | Corolario 4 (árbol de decisión completo a $m=2$): partición exhaustiva/excluyente de 5 ramas sobre $(\mathrm{tr}\,S_J,\det S_J,\omega)$ + contenido espectral de cada rama (autovalores reales/complejos, signo de la parte real), reutilizando la Proposición 11 (`BivectorLagrange.v`) y el motor cuadrático 2×2 ya general de `RouthHurwitzLQ.v` (`root1`/`root2`/`disc`/`root_real_part_pos`) — sin maquinaria de autovalores nueva. Los nombres de retrato de fase (nodo/espiral/etc. como formas de órbita literales) son vocabulario propio del Teorema 1, no re-derivado aquí |
+| `GronwallExponentialDecay.v` | OK | 0 | Teorema 1(i), dimensión general $n$, ítem (c) de la nota de alcance de `coq/theories_native/SlowGameStability.v` (nuevo 2026-08-20): el paso de Grönwall en sí — $V'(t)\le-\kappa V(t)\ \forall t\ge0\Rightarrow V(t)\le V(0)e^{-\kappa t}$ (`gronwall_exp_decay`) — general, autocontenido, compatible con WASM (sólo `Coq.Reals`, sin mathcomp) |
+| `LyapunovQuadraticDerivative.v` | OK | 0 | Teorema 1(i), dimensión general $n$, ítem (b) — **cerrado 2026-08-20**, y resulta que mathcomp-analysis nunca hacía falta: una curva en $\mathbb R^{n+1}$ es sólo $n+1$ funciones coordenada reales ordinarias, así que $d/dt[\theta(t)^\top P\theta(t)]$ a lo largo de la EDO linealizada $\dot{\delta\theta}=-J\delta\theta$ se reduce a las reglas de producto/suma de sumas finitas, en `Coq.Reals` puro (`V_deriv`: la derivada es $-\theta(t)^\top Q\theta(t)$, dada la ecuación de Lyapunov $J^\top P+PJ=Q$) |
+| `LyapunovRayleighSandwich.v` | OK | 0 | Teorema 1(i), dimensión general $n$: el certificado de Rayleigh (`lyap_rayleigh_sandwich`) portado a `Coq.Reals` puro (nuevo 2026-08-20) — `theories_native/SlowGameStability.v` ya tenía este hecho pero en mathcomp nativo, incompatible con el resto del track WASM; sin este puerto, `GronwallExponentialDecay.v` y `LyapunovQuadraticDerivative.v` vivían en un marco distinto del certificado y no se podían componer en una sola prueba |
+| `Teorema1LocalStabilityAssembled.v` | OK | 0 | El ensamblaje completo (nuevo 2026-08-20): dado un certificado de Lyapunov y una curva que resuelve la EDO lenta linealizada, la "talla" en forma cuadrática $P$ de la curva decae exponencialmente (`theorema1_exponential_decay`) — encadena `LyapunovRayleighSandwich.v` + `LyapunovQuadraticDerivative.v` + `GronwallExponentialDecay.v`. Esto **es** el Teorema 1(i) en dimensión general, salvo (a) la existencia de $P$ y (d) la reducción de linealización de Lyapunov, ambas siguen abiertas (importada / paso clásico, no acotadas por este archivo) |
+| `Proposicion20VectorGamma.v` | OK | 0 | Proposición 20 / el "Principio (medición por perturbación, forma general)", **sólo parte (d)** (nuevo 2026-08-20): $\Gamma:=D\vec u(\vec v)$ (γ vectorializado, Definición 4 generalizada) partida como $S+A$ — identidad de margen $w^\top(I-\Gamma)w=1-w^\top Sw$ (`qform_antisym_zero`, citado), clasificación de 3 regímenes vía cotas de Rayleigh sobre $S$ (`quad_ub`/`quad_lb`, misma convención que `LyapunovRayleighSandwich.v`), y las cotas de parte real/imaginaria de autovalores — instanciación directa de `bendixson_real_part`/`bendixson_imag_part` (`BendixsonGeneralDim.v`) con el $S,A$ de $\Gamma$, no re-probadas. Partes (a)/(b)/(c) del Principio — incluida la identidad TFC vectorial que es el enunciado central de la Proposición 20 misma — **no cubiertas**: (b)/(c) necesitan diferenciabilidad de Fréchet multivariable e integral de Riemann de un camino matricial, ninguna construida en este proyecto; (a) es una observación de una línea, no vale la pena un teorema formal aparte. El texto del paper sigue diciendo "No formalizado en Coq en este pase" para las partes que no están aquí |
+| `Teorema1NonlinearPerturbation.v` | OK | 0 | Teorema 1(i), ítem (d) — **cerrado** (nuevo 2026-08-21): la última laguna honesta señalada en `GronwallExponentialDecay.v`/`LyapunovQuadraticDerivative.v`/`LyapunovRayleighSandwich.v`/`Teorema1LocalStabilityAssembled.v` — la reducción de linealización de Lyapunov. Método indirecto de Lyapunov estándar: para la EDO perturbada $\dot\theta=-J\theta+R(\theta)$, si la contribución de $R$ a $V'$ es una fracción acotada $\mu<1$ de la disipación (`Hcross`), $V$ sigue decayendo exponencialmente a tasa $(1-\mu)\cdot\mathrm{lyap\_rate}$ (`theorema1d_nonlinear_decay`). Reutilización clave: `BigA`/`BigB`/`BigA_eq_BigB`/`inner_deriv` de `LyapunovQuadraticDerivative.v` resultan ser independientes de la EDO (sólo necesitan $P$ simétrica y $\theta$ derivable); partiendo $\theta'=\theta'_{\mathrm{lin}}+R(\theta)$, `BigA_after_ODE` se aplica a $\theta'_{\mathrm{lin}}$ literal, sin re-probar |
+| `Teorema1InstabilityGrowth.v` | OK | 0 | Teorema 1(ii) — **cerrado** (nuevo 2026-08-21): `sources/coq-verification-table.md` lo marcaba "no intentado — necesitaría un argumento de subespacio expansivo". No hace falta: `V_deriv` nunca asumió $P\succ0$, sólo simetría y la relación algebraica de Lyapunov. Especializando en cambio a $P$ acotada por Rayleigh arriba y $Q$ acotada arriba por un múltiplo **negativo** de la identidad (`quad_ub n Q (-c)`, el mismo predicado de `LyapunovRayleighSandwich.v`, valor negativo, sin definición nueva), $V$ crece al menos exponencialmente si $V(0)>0$: trayectoria no acotada, es decir inestabilidad, vía una forma cuadrática de Lyapunov **indefinida** — la ruta estándar tipo Chetaev al teorema de inestabilidad por linealización (Khalil 2002 cap. 4, el mismo texto que `paper.md` ya cita para Teorema 1(ii)), no una construcción de subespacio invariante. `gronwall_exp_growth` y `lyap_rayleigh_sandwich_growth` son espejos literales (mismo signo invertido) de `gronwall_exp_decay`/`lyap_rayleigh_sandwich`; `exp_kt_deriv` se reutiliza verbatim. Compiló limpio al primer intento |
+| `Proposicion20PrincipioB.v` | OK | 0 | Principio parte (b), "sondeo eje por eje" (nuevo 2026-08-21): entradas de $\Gamma$ definidas como límites `derivable_pt_lim` por eje (`along`), reutilización directa de `Ranalysis1`/`Pursuit.v`, un eje a la vez — sin primitiva de diferenciabilidad nueva. Contenido intencionalmente delgado (casi definicional una vez que $\Gamma$ se define así), pero deja lista la representación que necesita `Proposicion20PrincipioC.v` |
+| `Proposicion20PrincipioC.v` | OK | 0 | Principio parte (c), el TFC vectorial — el enunciado central de la Proposición 20 misma (nuevo 2026-08-21): $\vec u(\vec v_2)-\vec u(\vec v_1)=\bar\Gamma(\vec v_2-\vec v_1)$, $\bar\Gamma:=\int_0^1\Gamma(\mathrm{seg}\,t)\,dt$ (`vector_TFC`). **Cerrado**, 0 admits — el riesgo de `RiemannInt` señalado al cerrar sólo la parte (d) resultó no aplicar: `Coq.Reals.RiemannInt` está completo en el bundle `coq-reals.coq-pkg` que carga `check.sh`. Primera construcción de integral en el Coq de este proyecto |
 | `Classification.v` | OK | — | Taxonomy types (data) |
 | `PeriodicTable.v` | OK | — | Block A/B tables (data) |
 | `ThreeReadingTable.v` | OK | — | Vocabulary table (data) |
@@ -23,43 +37,21 @@
 | `ZeroKnowledgeProofSystem.v` | OK | 0 | Abstract ZKP proof system + instance |
 | `FluctuationDissipation.v` | OK | 0 | `∂behavior/∂N=(1/T)Cov_w(V,C)` (Kubo linear response) — in paper Apéndice C, §6.4 |
 | `DiffusionDenoiser.v` | OK | 0 | 2-point Tweedie denoiser = `behavior` (Def. 1) at `T=t` — in paper Apéndice C, §6.4 |
+| `LayerNormBound.v` | OK | 0 | Registrado en este pase (2026-08-21) — el archivo ya existía y compilaba, pero nunca se había agregado aquí ni a `README.md` (laguna de registro huérfano detectada en la auditoría del proyecto). Formaliza los dos únicos sobrevivientes limpios de la investigación retirada `sources/retracted-findings/acotacion-casi-segura-lambda-prime.md` sobre (H1)/(H2)/(H4): `z_score_sum_sq_eq_n` (identidad z-score, "salida de LayerNorm tiene norma fija √n") y `residual_growth_bound` (la acumulación de auto-destilación es lineal, no exponencial, en t — confirma que λ' solo no cierra (H4)) — exactamente lo que el propio chequeo adversarial del archivo fuente nombra como sobreviviente; el resto de esa investigación (argumento de auto-mapa de Banach, disyunción de regímenes T, apertura de Θ₀ bajo norma espectral) tiene brechas reales confirmadas y no está mecanizado. Nunca se había ejecutado realmente antes de este pase (el propio header decía "no coqc available"); se corrigieron un bug real de shadowing (`Variable R : nat -> R.` ensombrecía el tipo `R` de los reales para el resto de la sección), una sobre-reducción `simpl`/`INR`, y un objetivo demasiado complejo para `nra` bajo este build de jsCoq (reemplazado por una prueba explícita vía `Rle_0_sqr`) |
 | `Libertad.v` | stub | — | Imports all above; `sanity_check: True` |
 
 ## Coverage by paper result
 
-Key: OK proved, PARTIAL partially proved, FAIL not formalized.
+**Moved to `sources/coq-verification-table.md`, 2026-08-19.** This section used to
+duplicate that table under its own, independently-maintained numbering — the two drifted
+apart after the 2026-08-07 paper renumbering (this file kept pre-renumbering labels like
+"Proposición 4/5/6" for months, silently wrong) and a deep-review pass found the mismatch.
+Tracking the same paper-result ↔ Coq mapping in two places is exactly what caused the
+drift; rather than re-sync two tables, `sources/coq-verification-table.md` is now the
+single source of truth for per-result ⊢/◐/∅ status, with a mechanical test
+(`tests/test_coq_table_drift.py`) checking every numbered paper.md result has a row there.
 
-| Result | Status | File | Notes |
-|---|---|---|---|
-| Definiciones 1–4, Obs. 1–1bis | OK | `FieldTheory`, `PriceAttention`, `Pursuit` | |
-| Proposición 2 (estimador dos niveles) | OK | `Pursuit.v` | Mean value theorem |
-| Proposición 3(i, iii–iv), Corolario 1 | OK | `Continuation.v` | 3(i) cubre ambos casos `ac≥0` (autovalores reales) y `ac<0` (sin autovalor real) |
-| Proposición 4 (criterio lineal general `n`) | FAIL | — | Necesita normas de operador |
-| Proposición 5 (CA ↔ atención) | FAIL | — | Fuera de alcance (Coq.Reals sin límites) |
-| Lema 1 (acotado ⇒ periódico) | OK | `Bisimulation.v` | |
-| Lema 2 (regularidad, TFI) | FAIL | — | Necesita teorema función implícita |
-| Teorema 1 (estab. local, dim. gral.) | PARTIAL | `SlowRuleGameLQ.v` | Solo 2×2 Routh-Hurwitz |
-| Proposición 6 (primer orden) | FAIL | — | |
-| Proposición 7 (J = S_J + A) | PARTIAL | `SlowRuleGameLQ.v` | Solo 2×2; cotas Rayleigh ausentes |
-| Proposición 7 (LQ cerrada) | OK | `SlowRuleGameLQ.v` | (ii–v) ⊢; (i) y (vi) ∅ |
-| Proposición 14 (conflicto AC, nulo en acierto / unitario en error) | OK | `BivectorLagrange.v` | Vía identidad de Lagrange, dimensión general |
-| Proposición 18 (simetría κ) | OK | `BivectorLagrange.v` | |
-| Proposición 19 (Lagrange) | OK | `BivectorLagrange.v` | |
-| Proposición 13 (bivector, dimensión general) | PARTIAL | `BivectorLagrange.v` | `m=2` ⊢ (`det/tr` + estabilización giroscópica: `det_splits_symmetric_plus_omega_sq`, `gyroscopic_stabilization_threshold`); partes (ii)–(v) de $m\ge3$ ∅ |
-| Proposiciones 12, 15, 16, 17 (Poincaré–Bendixson, ortonormalidad, métrica de Kantorovich, trayectorias) | PARTIAL | — | 12 ∅ (Poincaré–Bendixson); 15–17 ∅ (análisis real con exponenciales/series, ver fila 28 de `sources/coq-verification-table.md`) |
-| Hecho 5 (Borkar) | « | `SlowRuleGameLQ.v` | Registrado como `True` (importado) |
-| Lema 3 (bivector ↔ antisim.) | PARTIAL | `BivectorLagrange.v` | Coeficientes dimensión general `m` ⊢ (Parte 2.5: `lift`/`lift_restore`/`lift_restrict`, `wcoef_*`); acción general-m (`Cl(m,0)`) ∅; acción `m=2` ⊢ |
-
-## What remains unformalized (by design)
-
-These results are not in Coq.Reals' scope and are explicitly declared as
-open problems or imported results in the paper:
-
-- **Proposición 4**: operator norms / Gelfand's formula — needs MathComp
-- **Proposición 5**: limit `T → 0⁺` of softmax — needs real analysis
-- **Lema 2**: implicit function theorem — needs multivariable calculus
-- **Teorema 1 (general n)**: Lyapunov equation — needs matrix analysis
-- **Proposiciones 12–17**: bivector algebra, Gram dominance — needs advanced linear algebra
-
-These gaps are not omissions; they are the project's declared frontier
-between what is mechanized and what is paper-only.
+What remains unformalized, and why, is also tracked there per-row rather than in a
+separate summary — the reasons (operator norms needing MathComp, real-analysis gaps,
+things genuinely out of `Coq.Reals`' scope) are the same as before, just no longer
+duplicated.
