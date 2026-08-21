@@ -36,7 +36,30 @@ jobs:
         run: .venv/bin/mypy .
 
       - name: Run pytest
-        run: .venv/bin/pytest -v
+        # ../tests: analysis/pyproject.toml's testpaths=["tests"] pointed at a
+        # nonexistent analysis/tests/, so this job silently ran 0 tests since
+        # tests/ was created (see tests/test_nav.py, tests/test_coq_table_drift.py)
+        # — found and fixed 2026-08-19. Two exclusions remain, both structural
+        # (not test-logic bugs, so not removable by fixing code):
+        #  - test_lab_bdd.py: needs the Python `playwright` package, not in
+        #    analysis/pyproject.toml's [dev] deps (only Node/npm playwright is
+        #    installed, and only in the separate `build` job) — collection
+        #    error, not a test failure. Needs its own dependency decision.
+        #  - test_anchor_drift_paper_html_ids_match_route: reads
+        #    artifacts/web/paper.html, which this job never builds (the `build`
+        #    job does, later, separately) — structurally can't pass here, not a
+        #    staleness issue. Would need moving to the `build` job to be
+        #    meaningful.
+        # The other 4 tests excluded here on 2026-08-19 (test_anchor_drift_detection,
+        # test_all_labs_have_nav_before_wrap_div, test_theory_compiles[LayerNormBound.v],
+        # test_all_labs_use_shared_theme_and_new_fonts) were genuine bugs, all fixed
+        # 2026-08-21 (stale nav_map.py anchor, an over-strict markup assertion, a real
+        # Coq variable-shadowing bug, and a stale inline-theme assumption after the
+        # shared theme moved to external site.css) — un-excluded, confirmed passing
+        # locally from this same working directory before removing them.
+        run: >
+          .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
+          -k "not test_anchor_drift_paper_html_ids_match_route"
 
   build:
     runs-on: ubuntu-latest

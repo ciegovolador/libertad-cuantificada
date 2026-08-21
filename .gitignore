@@ -30,6 +30,9 @@ wasm/*.log
 *.vos
 *.vok
 *.glob
+*.lia.cache
+*.nra.cache
+*.csdp.cache
 
 # regenerable artifacts (built by ./analysis/build_all.sh; deployed to
 # gh-pages by analysis/publish_web.py — not meant to live tracked on main)
