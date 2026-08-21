@@ -9,16 +9,18 @@ o/: Claude Code (sesión 2026-08-06)
 `manuscript/paper.md` Definición 1 (~línea 132) define el campo y la capa rápida
 $p_{t+1}=p_t+\eta\,b(p_t)$, $b(p)=\sum_iw_i(p)V_i$. (H1) (~línea 631, tabla ~línea 1056)
 exige que $x^*(\theta)$ exista, sea único y globalmente asintóticamente estable, con
-$\rho(D_xF)<1$. Observación 5 (~línea 1061, prueba en Apéndice G.20) resuelve el caso
-$R=2$, $d=1$ por completo: (H1) es **falsa** cuando $V_+>V_-$, para todo $\eta,T>0$.
-Observación 6 (~línea 1070, prueba en Apéndice G.22) da el criterio local exacto para
+$\rho(D_xF)<1$. Observación 5 (~línea 1061, prueba en Apéndice K.23, corregido
+2026-08-19 — decía "G.20", número obsoleto tras la renumeración de 2026-08-07) resuelve
+el caso $R=2$, $d=1$ por completo: (H1) es **falsa** cuando $V_+>V_-$, para todo $\eta,T>0$.
+Observación 6 (~línea 1070, prueba en Apéndice K.13, corregido 2026-08-19 — decía "G.22",
+mismo motivo) da el criterio local exacto para
 $R$ general pero en la práctica sólo se evalúa en el caso escalar. El párrafo
 "Multiplicidad a $R\ge3$" (~línea 1098) ya señala, sin desarrollarlo como teorema
 independiente, que el caso $V=C$ (autoatención pura) da covarianza-varianza no negativa
 para cualquier $R,d$ — pero deja sin responder si eso es un hecho aislado en el punto
 $V=C$ (medida cero en el espacio de parámetros) o si persiste en un **entorno abierto**.
 
-Este archivo prueba dos cosas, con el mismo nivel de rigor que Apéndice G.20 (fórmula
+Este archivo prueba dos cosas, con el mismo nivel de rigor que Apéndice K.23 (fórmula
 cerrada, no simulación):
 
 - **Teorema 1** (obstrucción principal): para todo $R\ge d+1$ y toda configuración
@@ -49,8 +51,8 @@ C^\top$, $\bar C:=\sum_iw_iC_i$ — válida para $R,d$ generales, ya lo dice el 
 ("Db(p)=(1/T)Cov_w(V,C), válida para R general", línea 1071). Por la regla de la cadena
 $N=W_qp$, $D_pb(p)=(1/T)\,\mathrm{Cov}_{w(p)}(V,C)\,W_q$.
 
-**(b) Cotas de Bendixson** (Proposición 5(i), ~línea 791, prueba Apéndice G.13, ~línea
-2280): para **cualquier** matriz real $M\in\mathbb R^{d\times d}$, con $S:=\tfrac12(M+M^\top)$
+**(b) Cotas de Bendixson** (Proposición 5(i), ~línea 791, prueba Apéndice K.18, corregido
+2026-08-19, decía "G.13" — número obsoleto): para **cualquier** matriz real $M\in\mathbb R^{d\times d}$, con $S:=\tfrac12(M+M^\top)$
 y $A:=\tfrac12(M-M^\top)$, todo $\lambda\in\mathrm{spec}(M)$ cumple
 $\lambda_{\min}(S)\le\mathrm{Re}\,\lambda\le\lambda_{\max}(S)$. La prueba de G.13(i) no usa
 nada específico del Jacobiano del juego lento $J$ — es álgebra lineal pura sobre matrices
@@ -322,7 +324,8 @@ encargo.
 
 - Bendixson, I. (1902). Sur les racines d'une équation fondamentale. *Acta Mathematica*,
   25, 359–365. doi:10.1007/BF02419030 — (ya citado en `manuscript/paper.md`, Proposición
-  5/Apéndice G.13; reutilizado aquí verbatim para una matriz distinta).
+  5/Apéndice K.18, corregido 2026-08-19, decía "G.13"; reutilizado aquí verbatim para una
+  matriz distinta).
 - Popoviciu, T. (1935). Sur les équations algébriques ayant toutes leurs racines
   réelles. *Mathematica (Cluj)*, 9, 129–145. (Sin DOI — publicación pre-DOI; citación
   verificada vía búsqueda web, 2026-08-06. Ya referenciada sin cita formal en

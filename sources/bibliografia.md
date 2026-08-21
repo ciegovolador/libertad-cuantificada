@@ -929,8 +929,8 @@ reeditada), no el artículo original de 1929.
 
 ## 26. Auto-mejora recursiva (RSI) y DPO — citadas en el paper, faltaban en este índice
 
-Hallazgo de la auditoría de literatura de 2026-08-07: `manuscript/paper.md` Apéndice H.12
-cita a Schmidhuber/Omohundro/Bostrom/Chalmers, y el Apéndice H.13 cita a Rafailov et al.,
+Hallazgo de la auditoría de literatura de 2026-08-07: `manuscript/paper.md` Apéndice H.12 (§6.2)
+cita a Schmidhuber/Omohundro/Bostrom/Chalmers, y el §6.2 (antes Apéndice H.13) cita a Rafailov et al.,
 con referencias numeradas propias en el cuerpo del paper (18, 25, 83, 93, 104) — pero
 ninguna tenía entrada en este archivo, a diferencia de toda otra cita del paper. No es un
 hueco de citación real (el paper sí las cita correctamente); es un hueco de este índice
@@ -940,22 +940,22 @@ auditoría (Yudkowsky 2013, Azar et al. 2023) que sí son huecos reales.
 ### `[P]` Schmidhuber 2003 — Gödel machines
 - Schmidhuber, J. (2003). Gödel machines: self-referential universal problem solvers making provably optimal self-improvements. Technical Report IDSIA-19-03.
 - id: arXiv:cs/0309048
-- aporta: discusión cualitativa temprana de auto-mejora recursiva provablemente óptima. Citado en `manuscript/paper.md` referencia 113, Apéndice H.12.
+- aporta: discusión cualitativa temprana de auto-mejora recursiva provablemente óptima. Citado en `manuscript/paper.md` referencia 113, Apéndice H.12 (§6.2).
 
 ### `[P]` Omohundro 2008 — The Basic AI Drives
 - Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
 - id: (sin DOI; proceedings AGI 2008)
-- aporta: discute cualitativamente el *drift* oscilatorio de valores bajo auto-mejora, sin condición de borde exacta — lo que Teorema 1/Proposición 7 del paper sí dan en el caso LQ. Citado en `manuscript/paper.md` referencia 90, Apéndice H.12.
+- aporta: discute cualitativamente el *drift* oscilatorio de valores bajo auto-mejora, sin condición de borde exacta — lo que Teorema 1/Proposición 7 del paper sí dan en el caso LQ. Citado en `manuscript/paper.md` referencia 90, Apéndice H.12 (§6.2).
 
 ### `[P]` Bostrom 2014 — Superintelligence
 - Bostrom, N. (2014). *Superintelligence: Paths, Dangers, Strategies*. Oxford: Oxford University Press.
 - id: ISBN 978-0-19-967811-2
-- aporta: discusión de libro sobre modos de fallo de la auto-mejora recursiva, igual de cualitativa que Omohundro. Citado en `manuscript/paper.md` referencia 21, Apéndice H.12.
+- aporta: discusión de libro sobre modos de fallo de la auto-mejora recursiva, igual de cualitativa que Omohundro. Citado en `manuscript/paper.md` referencia 21, Apéndice H.12 (§6.2).
 
 ### `[P]` Chalmers 2010 — The Singularity: A Philosophical Analysis
 - Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
 - id: (sin DOI confirmado)
-- aporta: formula la pregunta de si una explosión de inteligencia converge, cicla o escapa — exactamente la tricotomía que Teorema 1 resuelve en forma cerrada para el caso LQ. Citado en `manuscript/paper.md` referencia 28, Apéndice H.12.
+- aporta: formula la pregunta de si una explosión de inteligencia converge, cicla o escapa — exactamente la tricotomía que Teorema 1 resuelve en forma cerrada para el caso LQ. Citado en `manuscript/paper.md` referencia 28, Apéndice H.12 (§6.2).
 
 ### `[P]` Yudkowsky 2013 — Intelligence Explosion Microeconomics
 - Yudkowsky, E. (2013). Intelligence explosion microeconomics. Machine Intelligence Research Institute (MIRI).
@@ -966,12 +966,12 @@ auditoría (Yudkowsky 2013, Azar et al. 2023) que sí son huecos reales.
 ### `[bg]` Rafailov et al. 2023 — Direct Preference Optimization
 - Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S. y Finn, C. (2023). Direct preference optimization: your language model is secretly a reward model. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023).
 - id: arXiv:2305.18290
-- aporta: la política óptima de DPO, `π*(y|x) ∝ π_ref(y|x)·exp(r(x,y)/β)`, es una forma de Boltzmann genuina con `β` como temperatura — pero el propio paper de DPO **no** llama "temperatura" a `β` y sólo deja el *reward over-optimization* como pregunta abierta (no analizada). Citado en `manuscript/paper.md` referencia 102, Apéndice H.13.
+- aporta: la política óptima de DPO, `π*(y|x) ∝ π_ref(y|x)·exp(r(x,y)/β)`, es una forma de Boltzmann genuina con `β` como temperatura — pero el propio paper de DPO **no** llama "temperatura" a `β` y sólo deja el *reward over-optimization* como pregunta abierta (no analizada). Citado en `manuscript/paper.md` referencia 102, Apéndice H.13 (§6.2).
 
 ### `[P]` Azar et al. 2023 — A General Theoretical Paradigm to Understand Learning from Human Preferences (IPO)
 - Azar, M. G., Rowland, M., Piot, B., Guo, D., Calandriello, D., Valko, M. y Munos, R. (2023). A general theoretical paradigm to understand learning from human preferences. *AISTATS 2024* (preprint 2023).
 - id: arXiv:2310.12036
-- aporta: escribe explícitamente `π*(y) ∝ π_ref(y)·exp(τ⁻¹g(y))` y analiza **ambos** límites degenerados (`τ→∞`: colapso a `π_ref`; `τ→0⁺`: política determinista/codiciosa) — mejor calce que el propio DPO para la analogía "T juega el mismo rol que β" del Apéndice H.13, porque sí trata el límite de sobre-optimización como régimen de escape, no como pregunta abierta. Hallazgo de la auditoría de literatura de 2026-08-07.
+- aporta: escribe explícitamente `π*(y) ∝ π_ref(y)·exp(τ⁻¹g(y))` y analiza **ambos** límites degenerados (`τ→∞`: colapso a `π_ref`; `τ→0⁺`: política determinista/codiciosa) — mejor calce que el propio DPO para la analogía "T juega el mismo rol que β" del Apéndice H.13 (§6.2), porque sí trata el límite de sobre-optimización como régimen de escape, no como pregunta abierta. Hallazgo de la auditoría de literatura de 2026-08-07.
 - estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice H.13 (§6.2), referencia 4), aplicado vía source-integration.
 
 ---

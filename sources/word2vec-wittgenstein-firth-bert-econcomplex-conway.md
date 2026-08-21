@@ -150,7 +150,7 @@ nuevo" — legítimo por la convención del proyecto, no un fracaso.
 | BERT (embeddings contextuales, polisemia) | El mecanismo (`b=ΣwᵢVᵢ` vía softmax = conducta dependiente del contexto, "no una etiqueta", `NUCLEO.md §1`) ya es atención contextual (Vaswani 2017). BERT/Devlin no está citado. | **redundante con Vaswani** |
 | Agentes / *grounding* / *form of life* | `NUCLEO.md §0` (`C`=tool-calling/harness = ruta de acción); Bender–Koller 2020 **es** la cita del problema de anclaje (forma ≠ significado) | **presente** |
 | Complejidad económica (Product Space) | `complejidad-combinatoria.md` (archivo entero), `NUCLEO.md §10`, Hidalgo–Hausmann 2009 | **presente, más riguroso** |
-| Levenshtein | `complejidad-combinatoria.md §8–§11`, Apéndice J.9, `LevenshteinHammingBound.v`, `automatas-celulares.md §6b` (lema de traslación `d_L≤2δ`, ⊢) | **presente, mucho más riguroso** |
+| Levenshtein | `complejidad-combinatoria.md §8–§11`, Apéndice H.9 (corregido 2026-08-19, decía "J.9" — Apéndice J ya no existe, fusionado a H), `LevenshteinHammingBound.v`, `automatas-celulares.md §6b` (lema de traslación `d_L≤2δ`, ⊢) | **presente, mucho más riguroso** |
 | Conway/Wolfram | `NUCLEO.md §8`, Apéndice F, `automatas-celulares.md`, `aprendisaje-reglas-conway.md`, `wolfram-games-between-programs.md`, `Bisimulation.v` | **presente, Coq-verificado** |
 
 ### 1.2 Paso 3 (pase creativo) y paso 4 (filtro riguroso)

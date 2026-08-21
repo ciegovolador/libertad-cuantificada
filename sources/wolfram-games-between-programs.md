@@ -32,8 +32,9 @@ máquinas de Turing) jugando repetidamente, cada uno leyendo la historia de acci
 otro para decidir su próxima jugada — acoplamiento determinista total. Cita textual:
 *"the sequence of moves ultimately has to become periodic — with a period equal at most
 to the product of the number of states in each machine."* Es, literalmente, el mismo
-argumento de pigeonhole que `coq/theories/Bisimulation.v` formaliza para el Lema 1
-(Apéndice F.15 del paper): estado finito + determinismo ⇒ eventualmente periódico, con
+argumento de pigeonhole que `coq/theories/Bisimulation.v` formaliza para el Lema 2
+(Apéndice G.18 del paper, corregido 2026-08-19 — decía "Lema 1"/"Apéndice F.15",
+números obsoletos): estado finito + determinismo ⇒ eventualmente periódico, con
 la cota de periodo dada por el tamaño del espacio de estados (acá, producto de los
 tamaños de ambas máquinas — la versión de **dos** sistemas acoplados del mismo
 argumento que el paper aplica a **uno**). No es una demostración nueva — es el mismo

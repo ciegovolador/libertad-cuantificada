@@ -1,4 +1,4 @@
-src: derivación original (Claude Code) — §1-2 y §3.3 integrados a `manuscript/paper.md`; §3.1-3.2 (γ vectorial completo, vía S+A) derivados y verificados por completo, no integrados — decisión de adopción pendiente del usuario; ver §5 para el desglose exacto
+src: derivación original (Claude Code) — §1-2 y §3.3 integrados a `manuscript/paper.md`; §3.1-3.2 (γ vectorial completo, vía S+A) **integrado 2026-08-19** como Proposición 20 y el Principio general de §6, Apéndice B — ver TODOS.md/NUCLEO.md para el estado final
 title: Codimensión de generación entre dos reglas distintas (H.10 extendido, integrado), Proposición 2/7 generalizadas a matrices (verificado, integrado en K.9), y γ vectorial completo vía S+A — no SVD — con Proposición 1 vectorial y su costo real
 o/: pedido del usuario, sesión 2026-08-09 — "check b first... a rule should generate a vectorial space..."; "both safe first, full generalización after..."; "yes do whatever it takes"; "let work on a source file go full vec witout toching paper"; "I want to simplify by generalising" (§6: un Principio general subsume §3/Proposición 1, K.11/Proposición 8, y §3.1-3.2 de este documento como tres instancias)
 
@@ -408,19 +408,15 @@ dos veces, si esto se integra al paper.
 - **Coq**: nada de esto está mecanizado todavía. §2 y §3.3 son ahora candidatas razonables
   a mecanización (demostraciones elementales, cortas, con verificación numérica ya hecha
   como guía) si se decide que esto entra al paper — no intentado en esta sesión.
-- **Qué falta para "una teoría completa y sólida" (meta declarada por el usuario)**: con
-  §1, §2, §3.1, §3.2 y §3.3 ahora todos derivados y verificados por completo (a precisión
-  numérica o por demostración elemental, sin huecos de "no intentado" restantes en este
-  documento), lo único que falta es de **alcance, no de matemática**: (a) decidir si
-  vectorizar $v,u$ en Definición 3/4 es un movimiento de modelado deseado para
-  `manuscript/paper.md` — la instrucción "go full vec" de esta sesión autorizó *derivar*
-  la teoría completa, ya hecho, no *adoptarla* como definición viva del cuerpo (instrucción
-  explícita: "witout toching paper"); (b) si sí, dónde vive en el paper (apéndice nuevo
-  junto a H.10, o una extensión de Apéndice B análoga a la ya integrada) y si la
-  Proposición 1 vectorial reemplaza o acompaña a la escalar (recomendado: acompaña —
-  Proposición 1 sigue siendo exacta y más simple en el caso que de verdad motiva al
-  proyecto). §3.3, en cambio, ya está en `manuscript/paper.md` — no depende de esta
-  decisión, extiende un resultado ya vivo (Proposición 7/K.9) sin cambiar su alcance.
+- **Qué falta para "una teoría completa y sólida" (meta declarada por el usuario)**: **CERRADO
+  2026-08-19.** §1, §2, §3.1, §3.2 y §3.3 estaban ya derivados y verificados por completo;
+  el único pendiente era de alcance, no de matemática, y ambas preguntas quedaron
+  resueltas: (a) sí se adopta — el usuario pidió explícitamente integrar "asap"; (b) vive
+  como extensión de Apéndice B (no junto a H.10), Proposición 20 **acompaña**, no
+  reemplaza, a la Proposición 1 escalar, exactamente la opción recomendada acá. El
+  Principio general de §6 también se integró, en el mismo Apéndice B, con puntero desde
+  las tres instancias preexistentes (§3.2, K.11, Apéndice C). No mecanizado en Coq en este
+  pase — fila ∅ en `sources/coq-verification-table.md`.
 
 ## 6. Simplificación por generalización (pedido del usuario, 2026-08-09): un solo principio, tres instancias
 

@@ -181,7 +181,8 @@ SlowRuleGameLQ.v usado como referencia textual (no Require por WASM):
 ## 11. Test-time training como "un piso más arriba"; ilustración anecdótica (Weco, 2026)
 
 Relocalizado desde `manuscript/paper.md` Apéndice H.12 (2026-07-31, ver reviews/ del
-audit que lo motivó); el paper conserva sólo la identificación y el gap-flag.
+audit que lo motivó; esa sección del paper es hoy §6.2, tras una poda posterior de
+Apéndice H); el paper conserva sólo la identificación y el gap-flag.
 
 **TTT como capa lenta desenrollada.** La equivalencia entre *test-time training* (TTT:
 reentrenar el modelo con cada entrada, en el momento de usarlo) y atención lineal (Liu et

@@ -282,7 +282,8 @@ cualquier $d,N$, ahora con su propio Coq.
    analogía con $\gamma$).
 2. **Hecho — dos bugs reales encontrados (2026-07-26) y ambos corregidos (2026-07-27).**
    Coq del Caso B: `coq/theories/AttentionStabilityExactCriterionN2.v`, reusando `battn`/`dbattn` de
-   `AttentionNonExpansive.v` (no redefinidos). El paper (Apéndice G.17) cita este archivo
+   `AttentionNonExpansive.v` (no redefinidos). El paper (Apéndice K.23, corregido
+   2026-08-19, decía "G.17" — número obsoleto) cita este archivo
    como "0 admits"; al correr `./coq/check.sh` por primera vez esta sesión falló con
    `mytanh already exists` (import duplicado — corregido quitando el `Require Import`
    redundante de `HopfieldResidualInstability`, mismo patrón que
@@ -297,7 +298,8 @@ cualquier $d,N$, ahora con su propio Coq.
    `nra`: las variables de sección no están universalmente cuantificadas dentro de la
    propia sección. Corregido re-enunciando `case_B_stability_iff` con un `e : R` explícito
    en vez de depender de `eta`. **El archivo compila limpio ahora** (`./check.sh`, exit 0,
-   0 errores, confirmado en corridas independientes) — la cita "0 admits" de Apéndice G.17
+   0 errores, confirmado en corridas independientes) — la cita "0 admits" de Apéndice K.23
+   (corregido 2026-08-19, decía "G.17")
    es ahora verificable de nuevo.
 3. **Hecho (2026-07-28).** La conjetura de $N\ge3$ (multiplicidad por alternancia de
    signo) se resolvió en dos partes: el lema de alternancia es, en realidad, un hecho

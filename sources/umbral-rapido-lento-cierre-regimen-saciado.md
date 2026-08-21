@@ -62,13 +62,15 @@ Antes de construir el caso positivo, vale la pena precisar —porque decide qué
 que buscar— exactamente **por qué** un umbral de `η` no puede cerrar (H1) para el campo
 libre. En un punto fijo `p^\*` (`b(p^\*)=0`), `D_xF(p^\*)=I+\eta\,D_pb(p^\*)`, y por
 fluctuación-disipación `D_pb(p^\*)=(1/T)\mathrm{Cov}_w(V,C)W_q`. Para `R=2` (Observación
-5/G.20), esto es escalar: `F'(p^\*)=1+\eta\,s`, `s\propto(V_+-V_-)`. El signo de `s` es un
+5/K.23, corregido 2026-08-19 — decía "G.20", número obsoleto tras la renumeración de
+2026-08-07), esto es escalar: `F'(p^\*)=1+\eta\,s`, `s\propto(V_+-V_-)`. El signo de `s` es un
 dato del campo (`V_+,V_-`), **no** algo que `\eta` pueda mover: si `s>0` (caso
 `V_+>V_-`, que incluye la única instancia resuelta en forma cerrada del paper, el denoiser
 `V_+=1,V_-=-1`), entonces `F'(p^\*)=1+\eta s>1` para *todo* `\eta>0` sin excepción —
 mecanizado en `coq/theories/HopfieldResidualInstability.v`
 (`repels_from_zero`: `|F_{\text{residual}}(p)|>|p|` para todo `p\neq0`, todo `\eta,T>0`). El
-umbral que sí existe (Observación 6, G.22: `0<\eta<-2T/\mathrm{Cov}_w(V,C)`) sólo aparece
+umbral que sí existe (Observación 6, K.13, corregido 2026-08-19 — decía "G.22":
+`0<\eta<-2T/\mathrm{Cov}_w(V,C)`) sólo aparece
 cuando el signo **ya** es favorable (`\mathrm{Cov}_w(V,C)<0`); `\eta` nunca genera ese signo,
 sólo explota uno que ya estaba. Esto es exactamente el obstáculo estructural: la
 estructura residual `x_{t+1}=x_t+\eta b(x_t)` hace que el Jacobiano `D_xF=I+\eta D_pb`
@@ -299,7 +301,7 @@ porque el integrando `\int_0^1(x-y)^\top\nabla^2\varphi(y+t(x-y))(x-y)\,dt>0`, H
 $\blacksquare$
 
 Esto confirma, por un mecanismo enteramente distinto (monotonía de gradientes convexos, no
-el cálculo escalar `\tanh` de G.20), que el signo de `c` —no la magnitud de `\eta` ni de
+el cálculo escalar `\tanh` de K.23), que el signo de `c` —no la magnitud de `\eta` ni de
 `T`— decide la estabilidad, en toda la familia saciada, para `R,d` arbitrarios: exactamente
 la misma dicotomía que Observación 5 encuentra en `R=2` escalar, ahora sin restricción de
 dimensión ni de número de regiones, con una prueba de tres líneas apoyada sólo en convexidad.

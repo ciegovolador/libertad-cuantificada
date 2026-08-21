@@ -61,7 +61,8 @@ mechanism for *exploration* collapsing, which is a precondition for learning, no
 ## 2. Extrapolation to DPO (user's own follow-up, checked)
 
 Direct Preference Optimization (Rafailov et al., 2023 — already cited in this project's
-`manuscript/paper.md` Apéndice H.13) hardcodes the cost-of-failure/reward-gap trade-off
+`manuscript/paper.md` §6.2, corrected 2026-08-19, was "Apéndice H.13" — relocated there
+in a later pruning pass) hardcodes the cost-of-failure/reward-gap trade-off
 into its loss directly:
 
 $$\mathcal L_{DPO}=-\mathbb E_{(x,y_w,y_l)\sim D}\left[\log\sigma\left(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{ref}(y_w\mid x)}-\beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{ref}(y_l\mid x)}\right)\right]$$
@@ -90,7 +91,7 @@ versus PPO by removing the critic network.
 
 ## 4. Connection-hunting pass against this project (Claude Code, session continued)
 
-### 4.1 DPO's $\beta$-saturation is a direct elaboration of Apéndice H.13's own structural analogy — confirmed, type-correct
+### 4.1 DPO's $\beta$-saturation is a direct elaboration of §6.2's own structural analogy (corrected 2026-08-19, was "Apéndice H.13") — confirmed, type-correct
 
 `manuscript/paper.md` H.13 (line 2387) already states: "$\beta$ juega el mismo papel que
 la temperatura $T$ de la Definición 1: controla cuán abrupta es la respuesta del sistema
@@ -174,7 +175,8 @@ judgment call for a future pass, not proposed here.
   doi:10.1177/17456916211059817
 - Rafailov, R. et al. (2023). Direct preference optimization: your language model is
   secretly a reward model. *NeurIPS 2023*. arXiv:2305.18290 — already cited in
-  `manuscript/paper.md` (Apéndice H.13, Referencias).
+  `manuscript/paper.md` (§6.2, corrected 2026-08-19, was "Apéndice H.13" — relocated
+  there in a later pruning pass; Referencias).
 - Shao, Z. et al. (2024). DeepSeekMath: pushing the limits of mathematical reasoning in
   open language models. arXiv:2402.03300 — not yet in `manuscript/paper.md`.
 - Festinger, L. (1954). A theory of social comparison processes. *Human Relations*, 7(2),

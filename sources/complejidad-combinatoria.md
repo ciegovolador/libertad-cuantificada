@@ -85,7 +85,9 @@ que se minimiza en los estacionarios de Prop. 6 y se maximiza en las órbitas ce
 Prop. 8. Es la versión cuantitativa de `sources/juego-lento-literatura-externa.md §5`
 (el ciclo puntúa alto en continuación, bajo en meta).
 
-**Diagnóstico relacionado (Observación 8 del paper, Apéndice D.3):** distingue "certeza
+**Diagnóstico relacionado (Observación 13 del paper, Apéndice D; corregido 2026-08-19,
+decía "Observación 8, Apéndice D.3" — números obsoletos, D ya no tiene subsecciones
+numeradas):** distingue "certeza
 sin muerte" (`H(w)→0`, techo `𝔈>0`) de `</s>` (`H(w)→0`, techo `𝔈=0`) — ambas colapsan en
 entropía pero difieren en el techo `ln#{V_i distintos}`. Da un criterio operacional para
 distinguir un agente enfocado-pero-vivo de uno muerto mirando no `H(w)` (que colapsa en
@@ -173,7 +175,8 @@ bibliográfico) es **transporte óptimo** (Earth Mover's Distance) sobre bolsas 
 palabras embebidas: invariante al orden, sin inserciones/borrados/sustituciones
 alineadas. Literal: WMD no distingue "AB" de "BA". Levenshtein es sensible al orden —
 y la sensibilidad al orden es presumiblemente el punto entero de usarlo sobre
-configuraciones de AC (Apéndice I.3, un *glider* no es la misma forma en cualquier
+configuraciones de AC (Apéndice H.9, corregido 2026-08-19, decía "Apéndice I.3" —
+fusionada ahí, un *glider* no es la misma forma en cualquier
 orden de celdas). Llamar a WMD "la instancia más citada de la distancia de edición
 ponderada" es una clasificación matemática falsa. Retirado.
 

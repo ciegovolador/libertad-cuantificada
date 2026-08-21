@@ -99,8 +99,12 @@ gratis, porque su propio objeto de atención (Definición 1) ya es el mismo obje
   Ec. 9) — es un parámetro de regularización de un estimador aprendido, distinto en tipo
   del score exacto de arriba. No hay identificación algebraica con ningún objeto de este
   paper; sigue siendo candidato, no resultado.
-- **RSI / "perturbar para medir" (Apéndice J.12, Observación 2/Proposición 17):
-  revisado y debilitado.** La primera pasada de esta nota afirmó que el proceso de
+- **RSI / "perturbar para medir" (Observación 2/Proposición 17):
+  revisado y debilitado.** (Nota corregida 2026-08-19: la referencia previa "Apéndice
+  J.12" ya no existe en `manuscript/paper.md` — ese material fue degradado a "análogo
+  narrativo débil, no recomendado para el paper" en la misma pasada que lo revisó, y
+  Apéndice J como tal fue fusionado a Apéndice H; no hace falta un número de reemplazo.)
+  La primera pasada de esta nota afirmó que el proceso de
   desruido (agregar ruido, seguir el score, dar un paso) es "estructuralmente el mismo
   protocolo" que el sondeo de dos niveles de la Proposición 2/17. Con más atención: **no
   se sostiene bien**. La Proposición 2/17 son argumentos de **identificabilidad de

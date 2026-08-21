@@ -126,7 +126,7 @@ limpio" discrimina. Lección aplicada de `AttentionNonExpansive.v` (que decía
 **Lead (3er orden, skill paso 1):** el filtro rápido siempre tiene potencial escalar
 (la energía libre $\mathcal{F}$, verificado vía `GibbsVariationalKL.KL2_nonneg`), así que
 la lectura recursiva "la auto-mejora es otra capa de atención un piso más arriba"
-(Apéndice H.12 / delta-rule Candidata B, hoy "retener, no aplicar") sobrevive **exactamente**
+(§6.2, antes Apéndice H.12 / delta-rule Candidata B, hoy "retener, no aplicar") sobrevive **exactamente**
 cuando el juego lento también es un gradiente: su Jacobiano $J=S_J+A$ tiene $A=0$
 (simétrico, Prop. 7(iii) + lema de Poincaré). El obstáculo es la Reina Roja rotacional
 (Definición 9, autovalores complejos).
