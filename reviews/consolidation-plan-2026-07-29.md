@@ -238,3 +238,22 @@ section's content to be understood mid-argument beyond these sanctioned appendix
 **Net:** one clean apply (A1, pending the Prop-12 ask), one clean DRY cut (B-DRY-1), and a
 small set of human-decision calls (A2, B-DRY-2/3, B-KISS-1, B-YAGNI-1). Executing A1 +
 B-DRY-1 alone already advances the "simplify, one linear flow" goal with near-zero risk.
+
+---
+
+## Response (2026-08-18)
+
+**A2 — applied.** §5 item 6's closing clause replaced per the recommended text
+("Ninguna parte de esto está hecha" → the $m_P=m_E=2$ closed-negative summary), found
+during an unrelated deep-review pass and fixed with the user's explicit go-ahead that turn.
+
+**A1 — applied 2026-08-18.** A fresh Coq-tracking audit that day independently re-found
+this exact gap (`Proposición 10`, this document's "Proposición 12," renumbered
+2026-08-07, had no Coq coverage tracked for its (i)/(i-bis) refinement). Presented to the
+user with the exact §4 text, adapted from the general $k$-player notation here to the
+paper's actual 2-player P/E notation for Proposición 10 (same math, matching surrounding
+vocabulary); user gave explicit approval and it's now inserted as *(i-bis)* in
+`manuscript/paper.md`, right after (i).
+
+**A3, B-items** — not revisited this pass; out of scope for the 2026-08-18 review, which
+focused on Coq-tracking accuracy, not the DRY/KISS/YAGNI findings here.

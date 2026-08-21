@@ -1,5 +1,5 @@
 src: derivación propia + verificación Coq
-title: Proposición 12(i), afinada — los bloques propios de Σ tampoco aportan a A (propuesta para paper.md, no aplicada)
+title: Proposición 12(i), afinada — los bloques propios de Σ tampoco aportan a A (aplicada a paper.md 2026-08-18, como Proposición 10(i-bis) tras la renumeración de 2026-08-07)
 o/: Claude Code (sesión 2026-07-29)
 
 # Propuesta: fortalecer Proposición 12(i)
@@ -93,7 +93,9 @@ Como observación tras la demostración de Proposición 12(i), o como inciso (i-
 
 ## 6. Estatus
 
-Listo para aplicar en cuanto se autorice — es la opción de más bajo riesgo de las dos
-pedidas esta sesión (ya demostrado, general, no depende de ninguna búsqueda numérica ni
-construcción específica, a diferencia de `disonancia-rango-ape-demostrado.md`, que sí
-depende de la familia cuadrática concreta de la Proposición 8 generalizada).
+**Aplicado 2026-08-18**, con aprobación explícita del usuario, como inciso *(i-bis)* de
+la Proposición 10 (renumerada desde "Proposición 12" el 2026-08-07). El texto insertado
+adapta la notación general $k$-jugador de §4 a la notación P/E de 2 jugadores que usa la
+Proposición 10 tal como está escrita hoy — mismo contenido matemático, sin la cita de
+archivo `.v` inline (STYLE_GUIDE §VIII, esa referencia vive en
+`sources/coq-verification-table.md`).
