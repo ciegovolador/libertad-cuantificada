@@ -266,10 +266,18 @@ mecanizada desde 2026-08-08** en `coq/theories_native/OperatorNormAttention.v`
 (`hessian_smooth` y `hessian_qform_le`, sección `HessianSmoothness`; incluye la forma
 cuadrática `x^\top\mathrm{Cov}_w(C,C)x=\sum_iw_i\langle C_i-\bar C,x\rangle^2` y la
 cancelación de `T^2`), que era la pieza que la fila de la tabla de verificación marcaba como
-∅ en alcance. El resto de este documento —coercividad (Lema 2), la identidad de
-`\theta`-promediado y la invocación de Baillon–Haddad/Opial del Teorema principal, y la
-Proposición de la rama `c>0` de §6— **no** está mecanizado; es análisis nuevo de esta
-sesión, no verificado en Coq. El núcleo algebraico de la convexidad estricta (Lema 3) sí,
+∅ en alcance. **La invocación de Baillon–Haddad/Opial del Teorema principal está
+mecanizada desde 2026-08-21** en `coq/theories/BaillonHaddadSatiatedConvergence.v`:
+`cocoercive_gradient_gives_nonexpansive` prueba, por primera vez en este proyecto, que la
+cocoercividad de Baillon–Haddad implica la no-expansividad de `S(x):=x-\tfrac2L\nabla\varphi(x)`
+(álgebra pura, dimensión general), y `satiated_branch_converges` la ensambla con Opial para
+la convergencia global completa — con la cocoercividad misma (el contenido real de
+Baillon–Haddad, que integra la cota del Hessiano a lo largo de un segmento, fuera del
+alcance `Coq.Reals`-only de este proyecto) y la existencia del minimizador único de
+`\varphi` importadas como hipótesis explícitas, misma convención que Brouwer/Opial en
+`coq/theories/KrasnoselskiiMannConvergence.v`. Lo que sigue sin mecanizar aquí: coercividad
+(Lema 2), la identidad de `\theta`-promediado en sí, y la Proposición de la rama `c>0` de
+§6. El núcleo algebraico de la convexidad estricta (Lema 3) sí,
 en `coq/theories/SatiatedConvexity.v`.)*
 
 ## 6. La rama complementaria, `c>0`: expansividad total, generalización limpia de Observación 5
@@ -300,6 +308,13 @@ porque el integrando `\int_0^1(x-y)^\top\nabla^2\varphi(y+t(x-y))(x-y)\,dt>0`, H
 `\succ0` en cada punto del segmento), así que la desigualdad de arriba es estricta.
 $\blacksquare$
 
+*(Verificación mecánica: desde 2026-08-22, en
+`coq/theories/BaillonHaddadSatiatedConvergence.v` (sección `ExpansiveBranch`):
+`monotone_gradient_gives_expansive`/`strict_monotone_gradient_gives_strictly_expansive`
+mecanizan exactamente esta Proposición, dimensión general, con la monotonía (estricta)
+del gradiente importada como hipótesis —mismo tipo de hueco de integración a lo largo de
+un segmento que el resto de este documento, no re-derivado.)*
+
 Esto confirma, por un mecanismo enteramente distinto (monotonía de gradientes convexos, no
 el cálculo escalar `\tanh` de K.23), que el signo de `c` —no la magnitud de `\eta` ni de
 `T`— decide la estabilidad, en toda la familia saciada, para `R,d` arbitrarios: exactamente
@@ -317,7 +332,19 @@ dimensión ni de número de regiones, con una prueba de tres líneas apoyada só
    estabilidades alternantes). Cerrar (H1) ahí necesitaría una hipótesis de monotonía
    global de `b` que no se deduce de la Definición 1 sin más estructura —el ítem que el
    agente que explora "un enunciado distinto de teorema" probablemente tenga que asumir
-   explícitamente, o acotar por regímenes.
+   explícitamente, o acotar por regímenes. **Actualización 2026-08-22**: atacado en
+   `sources/campo-libre-ataque-plan-2026-08-22.md`, exactamente por la vía de monotonía que
+   este ítem nombra. Sigue abierto para `V` genuinamente libre en general (el ejemplo de
+   `R\ge3` de arriba lo sigue refutando), pero se cerró un caso intermedio real: cerca de
+   la línea atada `V=cW_q^\top C` (no sobre ella, un **entorno abierto** genuino, tanto en
+   `V` como en una región acotada de `p`), la parte simétrica de `D_pb` sigue siendo
+   semidefinida negativa aunque `b` deje de ser gradiente apenas se perturba fuera de la
+   línea — la hipótesis de monotonía local que este ítem preveía, ahora mecanizada en Coq
+   (4 archivos, 0 `Admitted`: `FluctuationDissipationGeneralDim.v`,
+   `NearTiedLineLocalStability.v`, `TiedLineMultiRegionInstance.v`,
+   `LinearizationImpliesLocalStability.v`), incluyendo que la estabilidad sobrevive para la
+   dinámica no lineal real, no sólo la linealización (método indirecto de Lyapunov, Elaydi
+   2005, doi:10.1007/0-387-27602-5). Detalle completo en el archivo del plan.
 2. **Las dos condiciones geométricas (Lemas 2–3) pueden fallar, y fallan de forma
    verificable, no vacía.** Ejemplo de fallo del Lema 2: `R=2`, `C_+=1,C_-=2` (ambos
    positivos, `0\notin\mathrm{conv}\{C_i\}=[1,2]`) — `\varphi` no es coerciva, `\arg\min`
