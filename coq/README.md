@@ -15,25 +15,25 @@ coq/
 ├── check.sh              # headless verifier (see "How to check" below)
 ├── theories/
 │   ├── FieldTheory.v      # Observacion 1 (b = S/Z), real proof
-│   ├── Pursuit.v          # Observacion 2, Proposicion 2 (real MVT), real proofs
-│   ├── Continuation.v     # Proposicion 3(i,iii,iv), Corolario 1, real proofs;
-│   │                      # Proposicion 4 (general n) explicitly out of scope
-│   ├── SlowRuleGameLQ.v           # 2x2 Routh-Hurwitz (from scratch; feeds Proposicion 13/
-│   │                      # the 2x2 instance of Teorema 1, NOT Proposicion 7 --
-│   │                      # Proposicion 7's own general-dimension Bendixson
+│   ├── Pursuit.v          # Observacion 2, Proposicion 3 (real MVT), real proofs
+│   ├── Continuation.v     # Proposicion 4(i,iii,iv), Corolario 1, real proofs;
+│   │                      # Proposicion 6 (general n) explicitly out of scope
+│   ├── SlowRuleGameLQ.v           # 2x2 Routh-Hurwitz (from scratch; feeds Proposicion 14/
+│   │                      # the 2x2 instance of Teorema 1, NOT Proposicion 9 --
+│   │                      # Proposicion 9's own general-dimension Bendixson
 │   │                      # bounds are out of scope, see SlowRuleGameLQ.v's header),
-│   │                      # Proposicion 8 (LQ case, closed form), real proofs;
-│   │                      # Lema 2 / Teorema 1 (general n) / Hecho 5 (Borkar)
+│   │                      # Proposicion 10 (LQ case, closed form), real proofs;
+│   │                      # Lema 1 / Teorema 1 (general n) / Hecho 5 (Borkar)
 │   │                      # explicitly out of scope
-│   ├── Bisimulation.v     # Lema 1, a real from-scratch pigeonhole proof
+│   ├── Bisimulation.v     # Lema 2, a real from-scratch pigeonhole proof
 │   ├── Classification.v   # Taxonomy types (Destiny, EpistemicStatus, F1-F8):
 │   ├── PeriodicTable.v    # data, not theorems (reuses Classification's types)
 │   ├── ThreeReadingTable.v   # vocabulary correspondence table: data
 │   ├── SVDJacobianLyapunov.v # three-scale-ladder vocabulary: data
-│   ├── BivectorLagrange.v # Proposicion 18, Proposicion 19 (general d;
+│   ├── BivectorLagrange.v # Proposicion 19, Proposicion 20 (general d;
 │   │                      # corrected 2026-08-20, said "10, 11" -- stale
 │   │                      # pre-2026-08-07-renumbering labels, collided
-│   │                      # with the CURRENT Proposicion 10/11, which is
+│   │                      # with the CURRENT Proposicion 11/12, which is
 │   │                      # different content -- see BendixsonGeneralDim.v),
 │   │                      # Lema 3 coefficient side, GENERAL dimension m
 │   │                      # (Parte 2.5: lift/lift_restore/lift_restrict,
@@ -43,13 +43,13 @@ coq/
 │   ├── RedQueenIndependence.v    # Two Red Queens independence (RR1 ∧ ¬RR2
 │   │                            # and RR2 ∧ ¬RR1 in LQ model, verified
 │   │                            # with explicit witnesses)
-│   ├── AntisymmetricFD_Bivector.v # Observacion 6: antisymmetric part of
+│   ├── AntisymmetricFD_Bivector.v # Observacion 8: antisymmetric part of
 │   │                              # the fluctuation-dissipation Jacobian
 │   │                              # is nonzero in the free field (added
 │   │                              # to _CoqProject 2026-08-20, missing
 │   │                              # since its original commit 60b23ed)
-│   ├── BendixsonGeneralDim.v # Proposicion 5 (Bendixson, general dim,
-│   │                         # was 2x2-only) + Proposicion 10 complete
+│   ├── BendixsonGeneralDim.v # Proposicion 7 (Bendixson, general dim,
+│   │                         # was 2x2-only) + Proposicion 11 complete
 │   │                         # (i)/(ii)/(iii), was EMPTY -- no mathcomp,
 │   │                         # sqrt-free throughout
 │   ├── CliffordActionGeneralM.v # Lema 3 action side, general dimension m
@@ -61,7 +61,7 @@ coq/
 │   │                             # GENERAL multi-coefficient bivector
 │   │                             # against a general vector, any m
 │   │                             # (lema3_action_general)
-│   ├── Proposicion13BivectorGeneralDim.v # Proposicion 13(i) general m
+│   ├── Proposicion13BivectorGeneralDim.v # Proposicion 14(i) general m
 │   │        # (e2(J)=e2(S_J)+||B_A||^2, pure trace algebra, no
 │   │        # eigenvalues needed), 13(ii) m=3 concrete cross-product
 │   │        # identity, 13(iii) m=3 cubic Routh-Hurwitz criterion --
@@ -69,14 +69,14 @@ coq/
 │   │        # factor via a pure polynomial identity, reduce the
 │   │        # quadratic factor to RouthHurwitzLQ.v's already-general
 │   │        # 2x2 engine -- no new root machinery), 13(v) m=3 numeric
-│   │        # refutation of Proposicion 11(a)'s slogan (added
+│   │        # refutation of Proposicion 12(a)'s slogan (added
 │   │        # 2026-08-20); 13(iv) (eigenvalues of an antisymmetric
 │   │        # matrix in S_J's metric) not attempted
 │   ├── Corolario4TreeM2.v # Corolario 4 (arbol de decision, m=2), added
 │   │        # 2026-08-20: exhaustive/exclusive 5-way split on
 │   │        # (trSJ,detSJ,omega) + each branch's spectral content
 │   │        # (real/complex eigenvalues, sign of real part), reusing
-│   │        # Proposicion 11's det/trace split and RouthHurwitzLQ.v's
+│   │        # Proposicion 12's det/trace split and RouthHurwitzLQ.v's
 │   │        # already-general 2x2 quadratic root engine -- no new
 │   │        # eigenvalue machinery built; the ODE phase-portrait names
 │   │        # (nodo/espiral/etc. as literal orbit shapes) are Teorema
@@ -112,7 +112,7 @@ coq/
 │   │        # Teorema 1(i) in general dimension, modulo (a) existence of
 │   │        # P and (d) the Lyapunov linearization reduction, both still
 │   │        # open (imported / classical, not narrowed by this file)
-│   ├── Proposicion20VectorGamma.v # Proposicion 20 / the general "Principio
+│   ├── Proposicion20VectorGamma.v # Proposicion 5 / the general "Principio
 │   │        # (medicion por perturbacion)", part (d) only (added
 │   │        # 2026-08-20): Gamma:=Du(v) (vectorized libertad-de-meta,
 │   │        # Definicion 4 generalized) split as S+A -- margin identity
@@ -123,7 +123,7 @@ coq/
 │   │        # a direct instantiation of BendixsonGeneralDim.v's
 │   │        # bendixson_real_part/bendixson_imag_part with Gamma's own
 │   │        # S, A, not re-proved. Parts (a)/(b)/(c) of the Principio --
-│   │        # including Proposicion 20's own headline vector-TFC identity
+│   │        # including Proposicion 5's own headline vector-TFC identity
 │   │        # -- are NOT covered: (b)/(c) need multivariate Frechet
 │   │        # differentiability and a matrix-path Riemann integral, both
 │   │        # unbuilt in this project; (a) is a one-line remark not worth
@@ -178,7 +178,7 @@ coq/
 │   │        # defined this way) but sets up exactly the representation
 │   │        # PrincipioC.v needs for the segment restriction.
 │   ├── Proposicion20PrincipioC.v # Principio part (c), the vector TFC --
-│   │        # Proposicion 20's own headline claim (added 2026-08-21):
+│   │        # Proposicion 5's own headline claim (added 2026-08-21):
 │   │        # u(v2)-u(v1) = Gammabar(v2-v1), Gammabar := int_0^1
 │   │        # Gamma(seg t) dt (`vector_TFC`). CLOSED, 0 admits -- the
 │   │        # RiemannInt risk flagged in the part-(d)-only pass turned
@@ -220,6 +220,168 @@ coq/
 │   │        # over-reduction, and one `nra` goal too complex for this
 │   │        # jsCoq build's solver (replaced with an explicit
 │   │        # Rle_0_sqr-based proof).
+│   ├── RankOnePrimitives.v # Vec/Mat/bil/mvec/outer/vzero/vnonzero primitives
+│   │        # plus the rank-1 algebra (sym_span_rank1, rank1_sym_parallel,
+│   │        # all_vectors_eigen_scalar, rank_le_1_mmul_right/left) --
+│   │        # foundational, imported by DisonanciaRankChain.v,
+│   │        # GradientTiedReadUniqueness.v and PsdRepeller.v below.
+│   │        # Registered here 2026-08-21 -- was in `_CoqProject` under
+│   │        # neither this file nor README.md/TEST_SUMMARY.md despite
+│   │        # being a load-bearing dependency of three other files
+│   │        # already in the project, an orphaned-registration gap
+│   │        # matching the one LayerNormBound.v had (see below).
+│   ├── DisonanciaRankChain.v # WASM port of rank(A_PE)<=1 under S_J=0
+│   │        # (`rank_JPE_le1`, `APE_eq_JPE`, `rank_APE_le1`) -- registered
+│   │        # here 2026-08-21, same orphaned-registration gap as
+│   │        # RankOnePrimitives.v above.
+│   ├── GradientTiedReadUniqueness.v # WASM port of the rank-one
+│   │        # gradient-tied-read uniqueness chain (Observacion 10):
+│   │        # `gradient_forces_scalar_transport`/`scalar_transport_gives_symmetry`/
+│   │        # `obs6bis_iff`/`obs6bis_c_unique` -- registered here 2026-08-21,
+│   │        # same orphaned-registration gap.
+│   ├── SatiatedConvexity.v # `wcov_psd`/`wcov_pd_of_span` -- the satiated-branch
+│   │        # convexity algebra behind Observacion 11 -- registered here
+│   │        # 2026-08-21, same orphaned-registration gap.
+│   ├── PsdRepeller.v # `expansive_of_psd_quad`/`strict_expansive_of_psd_quad`
+│   │        # (Observacion 8's core norm-growth mechanism, general dimension)
+│   │        # plus, added 2026-08-21 ("simplify by generalising"):
+│   │        # `open_ball_repeller`, an ABSTRACT combinator -- any PSD-coercive
+│   │        # M1 plus any not-too-large perturbation M2 (bounded via
+│   │        # Cauchy-Schwarz + AM-GM, no eigenvalues, no Weyl import) stays
+│   │        # PSD and strictly expansive. `outer_perturbation_bound`/
+│   │        # `sigmaC_psd`/`bil_region_sum_eq` show how to build such an
+│   │        # M1/M2 from region data for a SINGLE region; assembling the
+│   │        # genuine multi-region average the source doc's own Sigma_C/
+│   │        # E(Delta) use was attempted and deliberately backed out after
+│   │        # finding a real bug (an unnormalized bound that doesn't scale
+│   │        # with region count), not silently shipped. Also registered
+│   │        # here 2026-08-21 -- same pre-existing orphaned-registration gap
+│   │        # (this file dates to 2026-08-06).
+│   ├── KrasnoselskiiMannConvergence.v # generic "nonexpansive b:K->K on a
+│   │        # well-posed K has a fixed point (Brouwer, 1911) and its
+│   │        # Krasnoselskii-Mann iterates converge to one (Opial, 1967)"
+│   │        # combinator (added 2026-08-21) -- the single primitive the
+│   │        # 2026-08-20 vectorization audit flagged as blocking Apendice
+│   │        # K.3's general-N convergence, Apendice K.13/Observacion 11's
+│   │        # satiated-convexity convergence, and the K.3 operator-norm-
+│   │        # packaging row: each already has nonexpansiveness proved by
+│   │        # other means but stopped short of this step. Brouwer's and
+│   │        # Opial's theorems are IMPORTED as explicit hypotheses (this
+│   │        # project has no general topology library), matching the
+│   │        # Hecho 5/Borkar and Lyapunov-certificate-existence convention
+│   │        # elsewhere; `km_existence_and_convergence` assembles them
+│   │        # into exactly the paper's own "Lema (cierre via
+│   │        # Krasnoselskii-Mann)" (Apendice K.3) -- corrected in the same
+│   │        # pass per the 2026-08-21 deep audit (M2/M3): K must be
+│   │        # BOUNDED for Brouwer (not just closed), and alpha must be
+│   │        # strictly in (0,1), not (0,1] (alpha=1 is plain Picard
+│   │        # iteration and provably fails to converge in general). NOT
+│   │        # done here: instantiating `nonexpansive`/`WellPosed` against
+│   │        # the concrete attention map b -- that fact already exists
+│   │        # (`attention_nonexpansive_paper` in
+│   │        # coq/theories_native/OperatorNormAttention.v) but in native
+│   │        # mathcomp, not this file's WASM Coq.Reals convention; bridging
+│   │        # the two remains open, same WASM/mathcomp split as the rest
+│   │        # of this project.
+│   ├── BaillonHaddadSatiatedConvergence.v # closes Observacion 11's
+│   │        # remaining gap: shows the satiated branch's gradient step
+│   │        # S(x):=x-(2/L)grad(phi(x)) satisfies KrasnoselskiiMannConvergence.v's
+│   │        # `nonexpansive` hypothesis, via Baillon-Haddad (1977)
+│   │        # cocoercivity. Baillon-Haddad's own content, and the
+│   │        # existence of phi's unique minimizer, are IMPORTED as
+│   │        # explicit hypotheses (same convention as Brouwer/Opial in
+│   │        # KrasnoselskiiMannConvergence.v) -- what's newly proved is
+│   │        # the algebraic reduction itself
+│   │        # (`cocoercive_gradient_gives_nonexpansive`), which never
+│   │        # existed in this project's Coq before 2026-08-21, plus the
+│   │        # final assembly (`satiated_branch_converges`). Added
+│   │        # 2026-08-21. Extended 2026-08-22 with the complementary
+│   │        # c>0 branch (`monotone_gradient_gives_expansive`/
+│   │        # `strict_monotone_gradient_gives_strictly_expansive`,
+│   │        # section `ExpansiveBranch`) -- same technique, elementary
+│   │        # gradient monotonicity imported instead of cocoercivity
+│   │        # (weaker hypothesis, no L needed).
+│   ├── FluctuationDissipationGeneralDim.v # Tier 0 of
+│   │        # sources/campo-libre-ataque-plan-2026-08-22.md (attacking the
+│   │        # free-field (H1) problem): generalizes
+│   │        # FluctuationDissipation.v's scalar (d=1) Jacobian identity to
+│   │        # general dimension, entry by entry
+│   │        # (`fluctuation_dissipation_general_dim`), for a genuinely FREE
+│   │        # V (no tied-gradient assumption). Reuses Proposicion20PrincipioB.v's
+│   │        # `along` coordinate-line-restriction idea; re-derives the
+│   │        # chain rule locally since the restricted exponent is AFFINE
+│   │        # in the line parameter (an extra per-region constant term
+│   │        # FluctuationDissipation.v's own linear alpha doesn't have).
+│   │        # Prerequisite for Tier 1 (not yet attempted). Added 2026-08-22.
+│   ├── MonotoneForcesGradientTied.v # "full resolution" pass on the
+│   │        # well-motivated SUB-problem: within the linear-tied family
+│   │        # V_i:=A*C_i (Observacion 10's own object), is "monotone"
+│   │        # a strictly bigger class than "gradient"? Answer: NO --
+│   │        # `monotone_forces_scalar_transport` shows monotonicity
+│   │        # required for every realizable rank-1 covariance forces
+│   │        # A=c*Wq^T, c<=0, the exact tied-satiated line
+│   │        # GradientTiedReadUniqueness.v already characterizes for the
+│   │        # STRONGER gradient hypothesis. New algebra: the equality
+│   │        # case of Cauchy-Schwarz, and "a quadratic nonpositive for
+│   │        # every real t forces both coefficients pinned" -- neither
+│   │        # needs eigenvalues, does not touch the deferred spectral
+│   │        # wall. Reuses `all_vectors_eigen_scalar`/`Hchain` from
+│   │        # GradientTiedReadUniqueness.v directly. Added 2026-08-22.
+│   ├── NearTiedLineLocalStability.v # Tier 1 of the free-field attack --
+│   │        # the piece that actually EXTENDS what's proven (not just
+│   │        # confirms a boundary): generalizes Observacion 9's
+│   │        # local-stability threshold (currently d=1 only) to general
+│   │        # dimension, near the tied line. Avoids the spectral wall
+│   │        # entirely by using an explicit Lyapunov/norm argument
+│   │        # (same style Observacion 6/9 already use -- an explicit
+│   │        # eta-threshold, never a bare eigenvalue claim) instead of
+│   │        # computing eigenvalues of a non-symmetric Jacobian.
+│   │        # `near_tied_line_local_stability`: M1 (tied-satiated part,
+│   │        # r0-coercive) plus M2 (perturbation, bounded by DC<r0) plus
+│   │        # a Lipschitz bound L on the sum gives strict contraction for
+│   │        # eta below the explicit threshold 2(r0-DC)/L^2. Reuses
+│   │        # PsdRepeller.v's `nsq_step_expand`/`bil_matadd` (built for
+│   │        # the repelling case) sign-flipped. Added 2026-08-22.
+│   ├── TiedLineMultiRegionInstance.v # Closes the "adjacent, not linked"
+│   │        # gap between Tier 1's ABSTRACT combinator and the real
+│   │        # multi-region Sigma_C/E(Delta) objects: instantiates
+│   │        # NearTiedLineLocalStability.v's M1/M2/Hcoercive/HL against
+│   │        # concrete region-indexed data. The crux fix:
+│   │        # `Hpert_instance` derives the perturbation bound DC from
+│   │        # elementary per-region Cauchy-Schwarz+AM-GM bounds, dividing
+│   │        # the region SUM by INR(Rm+1) so the two factors of (Rm+1)
+│   │        # -- one from summing Rm+1 per-region bounds, one from the
+│   │        # averaging denominator -- cancel exactly, giving a bound
+│   │        # genuinely independent of region count (the normalization
+│   │        # PsdRepeller.v's own header flags as missing/unattempted).
+│   │        # Hcoercive/HL stay explicit hypotheses on the concrete
+│   │        # M1tied/M2pert objects (same convention as
+│   │        # `open_ball_repeller`) -- turning "the C_i affinely span"
+│   │        # into a numeric margin r0, or bounding an operator norm,
+│   │        # needs eigenvalues/compactness this WASM build doesn't have.
+│   │        # Added 2026-08-22.
+│   ├── LinearizationImpliesLocalStability.v # The CORRECTED Tier 2: on
+│   │        # closer reading, the original MVT+Banach sketch for Tier 2
+│   │        # answered a harder question than what Tier 1 actually
+│   │        # proves (a uniform-in-p Jacobian bound Tier 1 never
+│   │        # established). What Tier 1 DOES give -- the linearization
+│   │        # at a fixed point strictly contracts -- is exactly what the
+│   │        # discrete-time indirect/Lyapunov method needs.
+│   │        # `linearization_implies_local_stability`: given a linear
+│   │        # part that contracts (`Hlinear_contraction`, feed it Tier
+│   │        # 1's explicit ratio) plus an explicit o(|x|) remainder bound
+│   │        # on how far the real nonlinear field deviates from its own
+│   │        # linearization (`HRem_bound`, imported as a hypothesis --
+│   │        # same convention as Baillon-Haddad/Brouwer/Opial elsewhere),
+│   │        # the ACTUAL nonlinear discrete step strictly contracts too,
+│   │        # on an explicit ball of radius rho -- genuine local
+│   │        # asymptotic stability of the fixed point for the real
+│   │        # dynamics, not just its linear approximation. Proof:
+│   │        # `nsq_step_nl_expand` (same style as `nsq_step_expand`) plus
+│   │        # a division-free Cauchy-Schwarz/AM-GM cross-term bound
+│   │        # (`dot_young`, generalizing `dot_prod_upper_bound`/
+│   │        # `outer_perturbation_bound` to unbounded vectors). Compiled
+│   │        # clean on the first attempt. Added 2026-08-22.
 │   └── Libertad.v         # imports everything
 └── tests/                 # smoke-test files per theory -- currently BROKEN,
                             # see warning below; not evidence of anything
@@ -237,23 +399,23 @@ is the actual, independently-checked formalization.
 ## What is proved, and what isn't
 
 **Proved, zero admits, verified by an actual proof checker (see below):**
-Observacion 1, Observacion 2, Proposicion 2, Proposicion 3(i,iii,iv),
+Observacion 1, Observacion 2, Proposicion 3, Proposicion 4(i,iii,iv),
 Corolario 1 — but only the modulus column (`|lambda|=sqrt|gamma|` vs. 1); the
 destiny column (which regime each modulus range maps to) depends on
-Proposicion 3(ii), which is *not* formalized here (see "out of scope" below) —
+Proposicion 4(ii), which is *not* formalized here (see "out of scope" below) —
 a 2x2 Routh-Hurwitz engine built from scratch (a minimal `Cplx := R*R` pair
-type, no external complex-number library; this feeds Proposicion 13 / the
-2x2 instance of Teorema 1, not Proposicion 7 — see the SlowRuleGameLQ.v note above),
-Proposicion 8 (the LQ closed form in full: J, trace, det, all
+type, no external complex-number library; this feeds Proposicion 14 / the
+2x2 instance of Teorema 1, not Proposicion 9 — see the SlowRuleGameLQ.v note above),
+Proposicion 10 (the LQ closed form in full: J, trace, det, all
 three regimes, the exact cycle frequency, the S+A decomposition — note `J`
 enters as a `Definition`, not derived from the free energies; Proposicion
-8(i)/(ii)/(vi) are not formalized), Lema 1
+10(i)/(ii)/(vi) are not formalized), Lema 2
 (finite + deterministic ⇒ eventually periodic, via a real pigeonhole
-argument with no admitted lemmas), Proposicion 18 (corrected 2026-08-20,
+argument with no admitted lemmas), Proposicion 19 (corrected 2026-08-20,
 said "Proposicion 10" -- stale pre-2026-08-07-renumbering label; all
 three parts, in general dimension d: inner-product symmetry,
 wedge-coefficient antisymmetry, and wedge-norm-zero ⟺ linear dependence,
-both directions), Proposicion 19 (corrected 2026-08-20, said "Proposicion
+both directions), Proposicion 20 (corrected 2026-08-20, said "Proposicion
 11"; the Lagrange identity ⟨a,b⟩² + ‖a∧b‖² = ‖a‖²‖b‖², in
 general dimension d, by induction on the dimension — vectors as `nat → R`
 over `sum_f_R0` finite sums, the wedge norm via its component formula, no
@@ -283,13 +445,13 @@ induction on an explicit bound into the full closed-form statement for a
 GENERAL multi-coefficient bivector B against a general v, any m
 (`lema3_action_general`: ι(B)v matches `mv m (lift B) v` exactly).
 
-**Explicitly out of scope, and why:** Proposicion 4 in general dimension n
-(needs operator norms / Gelfand's formula), Lema 2 (needs the implicit
+**Explicitly out of scope, and why:** Proposicion 6 in general dimension n
+(needs operator norms / Gelfand's formula), Lema 1 (needs the implicit
 function theorem for several variables), Teorema 1 in general dimension
 (needs Lyapunov-equation existence for general n), Hecho 5 / Borkar's
 two-time-scale theorem (a stochastic-approximation convergence theorem —
 the paper itself imports this without proving it; so does this
-formalization), Proposicion 5's exact T→0 limit and the T>0 bisimulation
+formalization), Proposicion 7's exact T→0 limit and the T>0 bisimulation
 metric (need real-analysis limit machinery and a probabilistic
 transition-system library). Lema 3 in general dimension m is no longer on
 this list (closed 2026-08-20, see `CliffordActionGeneralM.v` above). All of

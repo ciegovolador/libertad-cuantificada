@@ -56,3 +56,15 @@
 -theories/Proposicion20VectorGamma.v
 -theories/Proposicion20PrincipioB.v
 -theories/Proposicion20PrincipioC.v
+-theories/KrasnoselskiiMannConvergence.v
+-theories/RankOnePrimitives.v
+-theories/DisonanciaRankChain.v
+-theories/GradientTiedReadUniqueness.v
+-theories/SatiatedConvexity.v
+-theories/PsdRepeller.v
+-theories/BaillonHaddadSatiatedConvergence.v
+-theories/FluctuationDissipationGeneralDim.v
+-theories/MonotoneForcesGradientTied.v
+-theories/NearTiedLineLocalStability.v
+-theories/TiedLineMultiRegionInstance.v
+-theories/LinearizationImpliesLocalStability.v
