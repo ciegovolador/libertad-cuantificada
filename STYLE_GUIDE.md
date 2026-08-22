@@ -359,12 +359,12 @@ matemática/import formal sin nombre.
 ## XV. Un Mecanismo Compartido Enterrado en una Nota No Es una Exposición Unificada
 
 <!-- Nota para el usuario: esta sección se agrega el 2026-08-08. Incidente concreto:
-     Apéndice K.3 (régimen amortiguado) y Observación 9 (rama saciada) prueban (H1) con
+     Apéndice K.3 (régimen amortiguado) y Observación 11 (rama saciada) prueban (H1) con
      la misma maquinaria exacta —Brouwer para existencia, Opial (1967) para convergencia,
      dado un operador no-expansivo— y sólo difieren en CÓMO logran la no-expansividad
      (K.3: temperatura suficientemente grande, vía Popoviciu+Cauchy-Schwarz; Observación
-     9: convexidad, vía cocoercividad de Baillon-Haddad). El paper ya lo sabía: la propia
-     demostración de Observación 9 dice "la misma pieza que cita Apéndice K.3... el paso
+     11: convexidad, vía cocoercividad de Baillon-Haddad). El paper ya lo sabía: la propia
+     demostración de Observación 11 dice "la misma pieza que cita Apéndice K.3... el paso
      de gradiente ya es una iteración de Krasnoselskii-Mann" — pero esa admisión vive en
      un paréntesis de la demostración, no en la estructura del documento, que sigue
      presentando dos resultados numerados con dos derivaciones completas por separado. -->
@@ -386,7 +386,7 @@ matemática/import formal sin nombre.
 *   **No todo lo que comparte una cita comparte mecanismo — verificar antes de fusionar.**
     Apéndice K.2 (núcleo lineal) también cierra (H1), pero vía análisis espectral de un
     sistema afín, no vía Brouwer+Opial — no comparte la hipótesis de no-expansividad con
-    K.3/Observación 9 y **no** es candidato a la misma consolidación. La consolidación es
+    K.3/Observación 11 y **no** es candidato a la misma consolidación. La consolidación es
     de 3 regímenes a 2, no a 1: fusionar los tres porque "todos cierran (H1)" sería la
     misma categoría de error que el paso 4 del proceso de `source-integration` ya nombra
     para conexiones externas (variable equivocada, dirección de implicación equivocada) —

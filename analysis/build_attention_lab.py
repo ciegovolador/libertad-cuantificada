@@ -232,7 +232,7 @@ def render() -> str:
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
         + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
+        + '<a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a>'
         + "</p>"
     )
 

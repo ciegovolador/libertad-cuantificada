@@ -12,10 +12,10 @@ plan-eng-review, "UX entry point" review). `tests/test_nav.py` recomputes
 loudly if these drift — see that test before hand-editing an anchor here.
 
 `has_rail` gates whether the shared nav rail (lab_theme.NAV_HTML) renders a
-dot for this stop. Only the 7 labs get `has_rail=True` this pass — tabla-
-periodica and mapa-conceptual are TODO'd (their builders haven't had an
-architecture review yet) and coq/ never gets the rail at all (DESIGN.md
-excludes it — it's tool UI, not part of the "fun" narrative register).
+dot for this stop. All 9 narrative stops (the 7 labs plus tabla-periodica and
+mapa-conceptual) have `has_rail=True`; coq/ never gets the rail at all
+(DESIGN.md excludes it — it's tool UI, not part of the "fun" narrative
+register).
 
 Note on naming (design/content audit, 2026-07-12): "S" and "C" (subjetividad/
 sustrato, §2.2) are NOT the paper's "two freedoms" — those are libertad-de-

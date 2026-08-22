@@ -271,7 +271,7 @@ def render_lab_page(
             + (prev_link + " \u00b7 " if prev_link else "")
             + (next_link + " \u00b7 " if next_link else "")
             + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su secci\u00f3n del paper</a> \u00b7 '
-            + '<a href="paper.html#ap\u00e9ndice-k-glosario-de-t\u00e9rminos-externos">glosario</a>'
+            + '<a href="paper.html#ap\u00e9ndice-i-glosario-de-t\u00e9rminos-externos">glosario</a>'
             + "</p>"
         )
 
@@ -379,7 +379,7 @@ def render_reference_page(
         + (prev_link + " \u00b7 " if prev_link else "")
         + (next_link + " \u00b7 " if next_link else "")
         + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su secci\u00f3n del paper</a> \u00b7 '
-        + '<a href="paper.html#ap\u00e9ndice-k-glosario-de-t\u00e9rminos-externos">glosario</a>'
+        + '<a href="paper.html#ap\u00e9ndice-i-glosario-de-t\u00e9rminos-externos">glosario</a>'
         + "</p>"
     )
 

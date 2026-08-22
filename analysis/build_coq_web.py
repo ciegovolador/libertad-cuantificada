@@ -4,10 +4,11 @@
 Embeds jsCoq (the real Coq kernel compiled to WASM, same engine `coq/check.sh`
 already uses headlessly) so a reader can step through this project's actual
 proofs live, in the browser — evaluate one line at a time, see the goal state
-change, edit and re-check. Each of the 8 self-contained theories (the two that
-`Require Import Libertad.*` — BivectorLagrange, PeriodicTable — need the
-cross-file module path wired in and are left for a follow-up) gets its own
-static page with its real source pre-loaded in the editor.
+change, edit and re-check. Each of the theories in ALL_THEORIES below gets its
+own static page with its real source pre-loaded in the editor — currently a
+subset of the project's 63 `.v` files, not all of them (several dozen more are
+self-contained and trivially addable; ALL_THEORIES has just never been swept
+to catch up as new files landed — see `reviews/deep-audit-2026-08-21.md` I.6).
 
 Hard constraint, not a bug: jsCoq needs ES modules + a Web Worker, both of
 which browsers refuse to load from a bare `file://` page (no valid origin).
@@ -65,16 +66,20 @@ ALL_THEORIES = [
     "DisonanciaRankChain.v",
     "PsdRepeller.v",
     "SatiatedConvexity.v",
+    "GronwallExponentialDecay.v",
+    "BendixsonGeneralDim.v",
 ]
 FEATURED = "SlowRuleGameLQ.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 
 # Files that Require Import Libertad.X (browser pages need inline deps since
 # they don't load libertad.coq-pkg at runtime).
 HAS_DEPS = {
-    "SlowRuleGameLQ.v", "LinearAttention.v", "ZeroKnowledgeProofSystem.v",
+    "SlowRuleGameLQ.v", "ZeroKnowledgeProofSystem.v",
     "GradientTiedReadUniqueness.v", "DisonanciaRankChain.v",
     "PsdRepeller.v", "SatiatedConvexity.v",
 }
+# "LinearAttention.v" removed 2026-08-21 (deep audit I.6): dead entry — the
+# file is never in ALL_THEORIES, so this dependency flag was never read.
 
 # Files with qualified cross-module references that need compiled .vo to work.
 # resolve_deps.py will inline the raw source (ok for simple deps), but

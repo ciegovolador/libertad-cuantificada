@@ -46,7 +46,7 @@ artifacts/web/*.js
 artifacts/web/coq/
 artifacts/web/coq-pkgs/
 build/
-wasm/libertad.coq-pkg
+wasm/*.coq-pkg
 coq/wasm/
 analysis/libertad_analysis.egg-info/
 find_theme.py

@@ -81,7 +81,7 @@ prematura — corregido reformulando, no hay contenido perdido).
   — antes sólo existía esa herramienta para $R=2$ y para la instancia particular de
   `AttentionFixedPointMultiplicityN3.v`.
 
-## 6. Candidato de aplicación a `paper.md` (propuesto, no aplicado en este archivo)
+## 6. Candidato de aplicación a `paper.md` (aplicado — hoy Observación 9 del paper, texto casi idéntico)
 
 Como nueva Observación en §4.5.10, inmediatamente después de Observación 9, con puntero
 de demostración a un nuevo apéndice G.n citando `local_stability_from_negative_covariance`

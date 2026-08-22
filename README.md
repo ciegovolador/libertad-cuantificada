@@ -95,7 +95,7 @@ The script runs `build_all.sh --html-only`, copies `artifacts/web/` to a temp di
 
 ```bash
 ./analysis/build_all.sh --html-only     # todo menos el PDF (salta el paso de Chromium)
-./analysis/build_all.sh --verify-coq    # además, verifica las 10 teorías de coq/theories/*.v
+./analysis/build_all.sh --verify-coq    # además, verifica las 63 teorías de coq/theories/*.v
 ./analysis/build_all.sh --skip-coq-web  # salta el Coq interactivo (evita el install de jsCoq, ~140MB, la primera vez)
 ```
 
@@ -109,7 +109,7 @@ manuscript/paper.md    el paper — fuente única de verdad
 analysis/               scripts que construyen artifacts/ desde las fuentes (ver su README)
 artifacts/               salidas regenerables: PDF, web, mapa, tabla, figuras
 sources/                 notas de trabajo (una idea por archivo, material de apoyo)
-coq/                     formalización parcial en Coq (10 teorías, 0 admits — ver coq/README.md)
+coq/                     formalización parcial en Coq (63 teorías, 0 admits — ver coq/README.md)
 reviews/                 auditorías de rigor matemático y de estilo, y sus planes de acción
 NUCLEO.md                índice conceptual: cada término del marco en una línea
 MAPA_CONCEPTUAL.md       fuente del grafo interactivo (nodos/aristas en tablas markdown)
@@ -118,8 +118,9 @@ STYLE_GUIDE.md           convenciones de escritura del proyecto
 
 ## Verificación matemática (Coq)
 
-Diez teorías en `Coq.Reals` puro (sin MathComp/Coquelicot), cero `Admitted`, verificadas
-con un checker real vía jsCoq/WASM:
+63 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot), cero `Admitted`, verificadas
+con un checker real vía jsCoq/WASM (más 6 teorías adicionales en mathcomp nativo, no
+compilables bajo el bundle jsCoq/WASM):
 
 ```bash
 ./analysis/build_all.sh --verify-coq
@@ -128,13 +129,17 @@ cd coq && ./check.sh theories/SlowRuleGameLQ.v
 ```
 
 Ver `coq/README.md` para qué está mecanizado y qué queda explícitamente fuera de alcance
-(y por qué), y `reviews/COQ_COVERAGE.md` para el mapa completo paper↔Coq.
+(y por qué), y `sources/coq-verification-table.md` para el mapa completo paper↔Coq.
 
 ## Más contexto
 
 - **`NUCLEO.md`** — el vocabulario del proyecto, cada concepto en una línea.
 - **`STYLE_GUIDE.md`** — cómo se escribe en este repositorio (incluye una sección
   dedicada a no dejar que el texto final hable de su propio proceso de edición).
-- **`reviews/`** — auditorías de rigor matemático (`MATH_AUDIT.md`), de cumplimiento de
-  estilo (`STYLE_GUIDE_AUDIT.md`, `MANUSCRIPT_REVIEW.md`), y de cobertura Coq
-  (`COQ_COVERAGE.md`), cada una con fecha y con las correcciones ya aplicadas anotadas.
+- **`reviews/`** — auditorías con fecha y correcciones ya aplicadas anotadas: rigor
+  matemático (`reviews/math/MATH_AUDIT.md`), cumplimiento de estilo
+  (`reviews/content/STYLE_GUIDE_AUDIT.md`, `reviews/content/MANUSCRIPT_REVIEW.md`), y una
+  auditoría profunda periódica (la más reciente: `reviews/deep-audit-2026-08-21.md`). Para
+  cobertura Coq↔paper actual usar `sources/coq-verification-table.md`, no
+  `reviews/architecture/COQ_COVERAGE.md` (congelado en 2026-07-10, con nombres de archivo
+  y numeración ya obsoletos).

@@ -72,7 +72,9 @@ The `artifacts/web/coq/` directory contains an interactive Coq environment runni
 
 ### Dependency-free WASM path (recommended)
 
-No native `coqc` or `opam` installation required. The WASM bundle is pre-built and committed:
+No native `coqc` or `opam` installation required. The WASM bundle is regenerable
+via `./analysis/build_all.sh` (or the `build_coq_web.py` step alone) — it is
+gitignored, not committed, so it must be built once before serving locally:
 
 ```bash
 # Just serve the artifacts/web/coq/ directory

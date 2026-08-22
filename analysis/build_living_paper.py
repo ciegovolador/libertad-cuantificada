@@ -107,7 +107,7 @@ HTML = r"""<!doctype html>
   </div>
 
   <hr style="margin: 3rem 0; border-color: var(--rule);">
-  <p class="note"><a href="index.html">← Portada</a> · <a href="paper.html">Versión estática</a> · <a href="paper.html#apéndice-k-glosario-de-términos-externos">Glosario</a></p>
+  <p class="note"><a href="index.html">← Portada</a> · <a href="paper.html">Versión estática</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">Glosario</a></p>
 </div>
 <!--FOOTER-->
 <div class="tour-banner hidden" id="tour-banner">

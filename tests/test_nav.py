@@ -163,7 +163,9 @@ def test_all_labs_footer_has_route_and_paper_and_glossary_links():
         html = _render(slug)
         entry = nav_map.entry_for(slug)
         assert f'href="paper.html#{entry["paper_anchor"]}"' in html
-        assert "apéndice-k-glosario-de-términos-externos" in html  # regression vs QA session
+        # regression vs QA session; anchor corrected 2026-08-21 (deep audit I.3) —
+        # glosario moved Apéndice K -> I, the old anchor 404'd site-wide
+        assert "apéndice-i-glosario-de-términos-externos" in html
         if nav_map.next_slug(slug):
             assert "Siguiente en la ruta" in html
         if nav_map.prev_slug(slug):

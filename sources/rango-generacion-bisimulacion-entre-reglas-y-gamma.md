@@ -93,7 +93,7 @@ hace falta: por construcción, $\dim\mathcal V_A=\dim\mathcal V_B$ trivialmente,
 mismo espacio. La extensión de este documento (comparar dos reglas genuinamente distintas)
 es un caso que el paper **no cubre todavía**, no una corrección a lo que ya cubre.
 
-## 3. Punto (3): el eco en γ — nota segura integrada; generalización completa pendiente
+## 3. Punto (3): el eco en γ — nota segura integrada; generalización completa cerrada (hoy Proposición 5, Apéndice B, γ vectorial Γ=S+A, Coq partes (b)/(c)/(d) ⊢)
 
 **Decisión del usuario (2026-08-09): "both safe first, full generalización after, the goal
 is to have a full sound theory."** La nota segura (sin cambiar ninguna definición de §3) ya
