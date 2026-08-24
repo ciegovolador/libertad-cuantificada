@@ -141,9 +141,220 @@ OrthogonalComplementInvariant.v` (`orthogonal_complement_invariant`, 0 `Admitted
 `rocq-mathcomp-real-closed`) prueba exactamente ese hecho estructural: si `x` es
 ortogonal a un autovector real `u` de `S`, entonces `x·S` también lo es — `S` mapea el
 complemento ortogonal de `u` dentro de sí mismo, el paso que hace legítima la inducción.
-Falta todavía la inducción en sí (recursar en `n-1`, Gram-Schmidt, ensamblar la
-autobase — mecánico, no intentado) y luego ensamblar la identidad determinante (ver fila
-de Proposición 14 en `sources/coq-verification-table.md`).
+**Sexta pieza, mismo día — Tier A de un plan tiereado** (`sources/muro-espectral-
+numeros-complejos-nativo-2026-08-22.md` §7): `coq/theories_native/GramSchmidtStep.v`
+(`gram_schmidt_project`/`normalize_unit`, 0 `Admitted`, 7 `Qed`) cierra el paso atómico de
+Gram-Schmidt sobre $\mathbb R$ (`spectral.v` sólo lo tiene sobre $\mathbb C$). **Séptima
+pieza, mismo día — Tier B**: `coq/theories_native/GramSchmidtList.v`
+(`project_all_orthogonal`, 0 `Admitted`, 4 `Qed`, primer import cruzado entre archivos
+nativos de esta sesión — `Require Import Libertad.GramSchmidtStep`) generaliza el paso
+atómico a una lista ortonormal completa: proyectar `v` contra `project_all v es` deja el
+residuo ortogonal a **cada** elemento de `es`, no sólo al último plegado. Falta todavía el
+`Fixpoint` que construye la lista ortonormalizada en sí (este archivo prueba el invariante
+que esa construcción necesitaría, no la construcción). **Octava pieza, mismo día — Tier B
+ensamblado**: `coq/theories_native/GramSchmidtConstruct.v` (`gram_schmidt_orthonormal`,
+0 `Admitted`, 4 `Qed`) construye ese `Fixpoint` en sí: `gs_step` proyecta `v` contra todo
+lo ya construido y, si el residuo no es cero, lo normaliza y lo añade (lo descarta si es
+cero, así la construcción es total sobre cualquier lista de entrada); `gram_schmidt vs :=
+foldl gs_step [::] vs`; el teorema principal prueba que la salida es siempre una lista
+ortonormal. Necesitó una lema nueva de `GramSchmidtStep.v`, `normalize_preserves_orthogonal`
+— citada por varios docs de este proyecto como ya cerrada cuando en realidad nunca se había
+escrito (7 lemas en el archivo, ninguno con ese nombre); corregido en la misma sesión, una
+línea (`dotv_scale_l` más la hipótesis). Falta todavía la preservación de span (que la
+lista generada genere el mismo subespacio que la entrada). **Novena pieza, mismo día —
+Tier C**: `coq/theories_native/RestrictSymmetricSubmatrix.v` (`restrict_sym`,
+`restrict_intertwine`, `orthonormal_rows_reconstruct`, 0 `Admitted`, 3 `Qed`, las tres
+compiladas limpias al primer intento) da, para `B:'M[R]_(m,n)` y `S:'M[R]_n`, `restrict B
+S := B·S·Bᵀ`: es simétrica siempre que `S` lo sea (`restrict_sym`, álgebra pura de
+transposición, sin hipótesis de ortonormalidad); y si `B·S = restrict B S · B` (cada fila
+de `B·S` es exactamente la combinación de filas de `B` que `restrict B S` calcula),
+entonces `restrict B S` actúa genuinamente como `S` sobre ese subespacio
+(`restrict_intertwine`). **Alcance honesto**: la hipótesis de `restrict_intertwine` NO se
+deriva aquí — necesita `B·Bᵀ=1` (filas ortonormales) y que el espacio-fila de `B` sea
+EXACTAMENTE el complemento ortogonal completo (no sólo estar contenido en él), que es
+justo la preservación de span todavía abierta de Tier B; dejada como hipótesis explícita a
+propósito, no simulada. **Décima pieza, mismo día — mitad inferior de la preservación de
+span de Tier B**: `coq/theories_native/GramSchmidtResidualCombination.v`
+(`project_all_affine`, `project_all_zero_combination`, 0 `Admitted`, 2 `Qed`, ambas
+compiladas limpias al primer intento) prueba que el residuo `project_all v es` es
+SIEMPRE `v` menos alguna combinación lineal real explícita de `es` (inducción reflejando
+la propia recursión `foldl` de `project_all`, construyendo los coeficientes, no sólo
+mostrando existencia abstracta); el corolario directo: si ese residuo llega a ser `0`,
+`v` mismo es una combinación explícita de `es` — leído por contrapositiva, `gs_step`
+(`GramSchmidtConstruct.v`) descarta un vector exactamente cuando ya era linealmente
+dependiente de lo anterior, nunca de otro modo. **Alcance honesto**: da la herramienta
+("un residuo nulo fuerza dependencia"), no todavía el corolario terminado (que
+`gram_schmidt` sobre una lista linealmente independiente conserva el largo, y por tanto,
+vía un argumento de rango, su espacio-fila iguala el span de la entrada) — eso necesita
+una noción de independencia lineal para listas completas (esto sólo da "un vector
+dependiente de una lista fija") y un argumento de dimensión que conecte la lista con un
+subespacio real de `mxalgebra.v`, no intentado aquí. **Undécima pieza, 2026-08-23 — mitad
+superior de la preservación de span, caso descartado**: `coq/theories_native/
+GramSchmidtSpanPreservation.v` define `in_span`/`same_span` (span vía combinación
+explícita, sin `mxalgebra.v`) y prueba `gs_step_same_span_dropped`: cuando `gs_step`
+descarta `v` (residuo ya `0`), el span no cambia — vía `in_span_rcons_l` (extender una
+lista sólo agranda lo que genera) e `in_span_rcons_dep` (si `v` ya está generado por
+`base`, añadirlo no cambia el span). 0 `Admitted`, extendido el mismo día con `in_span_add`/`in_span_scale` (el span es
+cerrado bajo suma y escalado — álgebra de span general, no específica del caso
+descartado) e `in_span_rcons_r` (el vector añadido está trivialmente en el span de la
+lista extendida; corregido tras un primer intento chocar con ambigüedad de tipo en los
+literales numéricos — `nseq (size vs) 0`/`1` necesitaron anotación `:R` explícita, nada
+fijaba su tipo en la afirmación aislada). **CERRADO EN FORMA COMPLETA, mismo día**: con
+`in_span_rcons_split` (la lema de descomposición, inversa de `in_span_rcons_dep`),
+`same_span_kept_generic` (el contenido combinatorio reutilizable del caso RETENIDO,
+desacoplado de `project_all`/`normalize`), `gs_step_same_span_kept` (envoltorio
+concreto), `gs_step_same_span` (ambos casos ensamblados) y finalmente
+`gram_schmidt_foldl_same_span`/`gram_schmidt_same_span` — el teorema que el plan de Tier
+B pedía desde el principio: `gram_schmidt` NUNCA cambia lo que genera su entrada,
+incondicional, sin ninguna hipótesis de independencia. 12 `Qed` en total, 0 `Admitted`.
+**Alcance honesto, actualizado**: la preservación de span de Tier B está cerrada por
+completo. **Duodécima pieza, mismo día**: `coq/theories_native/
+GramSchmidtOrthonormalMatrix.v` (`mxof`, `orthonormal_list_dotv`, `mxof_gram`, 0
+`Admitted`, 2 `Qed`) cierra la mitad de ORTOGONALIDAD del puente que
+`restrict_intertwine` necesita: apilando una lista `vs` en una matriz `mxof vs`, si `vs`
+es `orthonormal_list` entonces `mxof vs · (mxof vs)ᵀ = 1` — exactamente la hipótesis
+`B·Bᵀ=1` que `orthonormal_rows_reconstruct` (`RestrictSymmetricSubmatrix.v`) pedía.
+Probado vía `orthonormal_list_dotv`, que reescribe la definición recursiva de
+`orthonormal_list` como un enunciado indexado (`unliftP`, el idioma estándar de
+mathcomp para partir un índice de `'I_n.+1` en cabeza/cola, calza exactamente con la
+propia recursión de `orthonormal_list`). **Decimotercera pieza, mismo día — mitad de
+LARGO, sin `mxalgebra.v`**: `coq/theories_native/GramSchmidtNoDrop.v` (`indep_list`,
+`gram_schmidt_take_step`, `gram_schmidt_size_preserved`, 0 `Admitted`, 2 `Qed`) cierra
+la mitad de SPAN de otra forma, evitando el rango de `mxalgebra.v` por completo: bajo
+`indep_list vs` (cada elemento no es combinación de los anteriores en la lista,
+exactamente el orden que `gram_schmidt` chequea), ningún `gs_step` descarta nada —
+hacerlo exhibiría, vía `project_all_zero_combination` y `gram_schmidt_same_span` (ya
+probados), justo la combinación que `indep_list` prohíbe; reutiliza todo lo ya
+construido en vez de un argumento de rango nuevo. **Alcance honesto**: cierra el LARGO
+del resultado de `gram_schmidt`, que junto con el span (ya cerrado) y la ortonormalidad
+(ya cerrada) da una base genuina — falta todavía producir una lista EXPLÍCITA que sea
+base de `kermx(uᵀ)` (el conteo de dimensión ya es gratis, per el plan, la lista no) y
+la traducción final de "mismo span + mismo largo + ortonormal" a la identidad
+matricial `B·S=restrict B S·B` en sí. **Decimocuarta pieza, mismo día — puente
+`in_span`↔`submx`**: `coq/theories_native/GramSchmidtSubmxBridge.v` (`mul_row_mxof`,
+`in_span_iff_submx`, 0 `Admitted`, 2 `Qed`) conecta `in_span`/`same_span` (basado en
+`seq`) con `(x<=mxof vs)%MS` de `mxalgebra.v` (contención de espacio-fila), vía la
+propia caracterización de `submxP`. Necesitó tres correcciones de depuración: (1) el
+mismo error de orden `first`/`last` de siempre en un `nth_map` condicional; (2) el
+argumento `n` de `nth_enum_ord` resultó ser IMPLÍCITO (a diferencia de la convención
+habitual de este proyecto donde `n` siempre es explícito), invalidando los primeros
+intentos posicionales; (3) la conclusión `:>nat` de `nth_enum_ord` y el `\val` que
+aparece en la meta no coinciden sintácticamente pese a ser iguales — resuelto con
+`nth_ord_enum` (igualdad directa a nivel de ordinal), no con `val_inj`. **Alcance
+honesto**: sólo la lema conectiva — falta todavía convertir `same_span`/
+`gram_schmidt_size_preserved` en una IGUALDAD de subespacio de `mxalgebra.v` para un
+`vs` concreto (una base de `kermx uᵀ`), y de ahí a la hipótesis de
+`restrict_intertwine` en sí. **Decimoquinta pieza, mismo día — same_span → igualdad de
+subespacio**: `coq/theories_native/GramSchmidtSubspaceEq.v` (`row_mxof`,
+`same_span_mxof_submx`, `same_span_mxof_eqmx`, 0 `Admitted`, 3 `Qed`, **las tres
+compiladas limpias al primer intento** — el pago de las lecciones de depuración
+acumuladas en los cuatro archivos anteriores de este hilo) eleva el puente de un
+vector a listas ENTERAS: `same_span vs ws` se traduce en la igualdad de subespacio
+genuina de `mxalgebra.v`, `(mxof vs == mxof ws)%MS` — exactamente la forma que
+`restrict_intertwine` necesita. Vía `row_subP` (submx se reduce a un chequeo
+fila-por-fila) y `row_sub` (una fila siempre está en el espacio-fila de su propia
+matriz, trivialmente — sin necesitar construir ningún vector de base elemental a
+mano). **Alcance honesto**: sigue siendo un puente ABSTRACTO — falta producir la
+lista CONCRETA (base de `kermx uᵀ`) y el paso final a la hipótesis de
+`restrict_intertwine` en sí (`B·S=restrict B S·B`). **Decimosexta pieza, mismo día —
+la lista explícita, mitad de ORTOGONALIDAD**: `coq/theories_native/
+OrthogonalComplementBasis.v` (`e`, `basis_expand`, `nonzero_has_nonzero_entry`,
+`dotv_e`, `vbasis`, `vbasis_orthogonal`/`vbasis_all_orthogonal`, 0 `Admitted`, 5
+`Qed`) empieza a producir la lista concreta por construcción directa (eliminación
+gaussiana contra una coordenada no nula de `u`, sin `kermx`/`row_base` de
+`mxalgebra.v`): `vbasis u k` da `n-1` vectores indexados vía `lift k` (biyección
+estándar de mathcomp sobre `'I_n\{k}`), cada uno un vector base estándar en una
+posición ≠`k` con su coordenada `k` eliminada contra la restricción de `u` — y cada
+uno es genuinamente ortogonal a `u`. **Extendido el mismo día**: `vbasis_key_coord`
+(la coordenada `k` de `x` queda determinada por las demás cuando `dotv x u=0`, vía
+`bigD1_ord` — lema de partición de suma de `fintype.v` que YA EXISTÍA, la nota
+anterior de que faltaba construirlo era incorrecta) y `vbasis_basis_split`
+(`x=(x0k)·e_k+Σ_j(x0(lift k j))·e_(lift k j)`, vía `basis_expand`+`bigD1_ord`).
+**CERRADO EN FORMA COMPLETA, mismo día**: `vbasis_spans_eq` (el pago algebraico —
+para `x` con `dotv x u=0`, `x` ES la combinación lineal de `vbasis` con
+coeficientes `x0(lift k j)`, vía `sumrB`/`scaler_suml`/`mulr_suml`, álgebra de
+bigop pura, sin comparación coordenada-a-coordenada vía `rowP`), `in_span_of_ord_sum`
+(el puente reutilizable general de una identidad de suma indexada por `'I_m` a
+`in_span`, vía el mismo idioma `nth_map`/`nth_ord_enum` de `GramSchmidtSubmxBridge.v`),
+y `vbasis_spans` (el teorema principal: `dotv x u=0 -> in_span n (vbasis u k) x` —
+`vbasis u k` genera el complemento ortogonal COMPLETO, no sólo un subespacio de él).
+10 `Qed` en total, 0 `Admitted`. **Lo que parecía un bug de entorno reproducible
+resultó NO serlo**: el intento anterior atribuía el error a un existencial sin
+resolver que sobrevivía a `Qed`; la causa real era mucho más simple — la COTA de un
+bigop (`size [seq G j|j<-enum 'I_m]`) necesita reescribirse hasta una forma literal
+(`size_map` sola no basta, hace falta también `size_enum_ord`) antes de que
+`eq_bigr`/`apply:` puedan unificar contra ella; sin eso, `eq_bigr` falla, y el
+reporte de errores de Coq en modo batch, por razones no del todo entendidas, atribuye
+el fallo al comando SIGUIENTE en vez de a la línea que realmente falla. Encontrado
+escribiendo la misma forma de lema como un lema auxiliar mínimo y aislado
+(`in_span_of_ord_sum`) en vez de dentro de una prueba más grande — todo cerró al
+primer intento posterior una vez añadido el `size_enum_ord` que faltaba. Lección:
+cuando la UBICACIÓN reportada de un error no tiene sentido (una lema autónoma que
+"corrompe" otra no relacionada más adelante), sospechar primero de la ubicación, no
+del toolchain. **Decimoséptima pieza, mismo día — LA HIPÓTESIS DE
+`restrict_intertwine` CERRADA, para una instancia genuina**:
+`coq/theories_native/RestrictSymmetricInstance.v` (`dotv_sum`, `in_span_orthogonal`,
+`mem_in_span`/`in_span_nth`, `orthogonal_complement_invariant'`,
+`eigenvector_complement_intertwine`, 0 `Admitted`, 6 `Qed`) ensambla TODO este hilo
+Tier A-C en el teorema final: para `S` simétrica, `u` un autovector real, `k` con
+`u_k\ne0`, y `B := \mathrm{mxof}\,n\,(\mathrm{gram\_schmidt}\,n\,(\mathrm{vbasis}\,n
+\,u\,k))`, genuinamente $B\cdot S=\mathrm{restrict}\,B\,S\cdot B$ — ya NO una
+hipótesis abstracta que `RestrictSymmetricSubmatrix.v` dejaba pendiente, sino un
+hecho probado para una instancia concreta. Prueba: cada fila de `B` es ortogonal a
+`u` (vía `same_span` de vuelta a `vbasis`); por `orthogonal_complement_invariant'`,
+también lo es esa fila por `S`; por `vbasis_spans` (span COMPLETO) y `same_span` de
+ida, ese producto vuelve a ser `in_span` de las propias filas de `B`; por `submxP`,
+algún `y` da `(fila i de B)·S=y·B`; y por la ortonormalidad de `B`,
+`y·B·Bᵀ·B=y·B` — cierra fila por fila, luego como matriz completa vía
+`row_matrixP`. Seis nuevas clases de lecciones de depuración registradas en el
+propio archivo (ambigüedad de tipo en literales `1`/`0`, `case: eqP` da una
+igualdad a nivel NAT no directamente reescribible en una hipótesis de tipo
+ordinal — arreglado con `val_inj`, `index`/`index_mem` chocando otra vez con la
+sobrecarga de notación de `order.v` — evitado con `nthP` en vez de `index`, la
+convención de argumentos explícitos de siempre, `let`-binders necesitando `fold`
+explícito tras una sustitución, y `mulmxA` sin argumentos agarrando la asociación
+equivocada entre varios productos anidados). Reconstrucción limpia desde cero de
+los 17 archivos nativos confirmada. **Tier D abierto, 2026-08-24 (nueva sesión)**:
+`VbasisIndependent.v` (0 `Admitted`, 4 `Qed`) cierra el hueco de longitud exacta
+que `GramSchmidtNoDrop.v` había dejado abstracto (`gram_schmidt (vbasis u k)`
+tiene EXACTAMENTE `n-1` filas, leyendo una coordenada de cada vector — sin
+argumento de rango), y `RealSpectralOneStep.v` (0 `Admitted`, 13 `Qed`) cierra el
+primer paso COMPLETO de la inducción para dimensión `n` arbitraria: para
+cualquier `S:'M[R]_n.+1` simétrica, una matriz ortogonal explícita `Bfull` con
+`Bfull·S·Bfullᵀ` igual, entrada por entrada, a `a₀` en la esquina, cero fuera de
+ella, y `restrict B S` (Tier C) en el bloque `n×n` restante — sin `castmx` de
+aritmética `1+n=n+1` (el teorema se enuncia para `'M[R]_n.+1`, no `n` genérico,
+así `(n.+1).-1` reduce a `n` por cómputo). **Tier D CERRADO EN SU TOTALIDAD,
+mismo día**: `RealSpectralInduction.v` (0 `Admitted`, 3 `Qed`) repite el paso
+por inducción ESTRUCTURAL en `n` (restringir baja la dimensión en exactamente
+uno, así la inducción estructural ordinaria de Coq basta, sin curso-de-valores)
+y da el **teorema espectral real clásico sin condición alguna**: para
+cualquier `S:'M[R]_n` simétrica, una matriz ortogonal `B` y un vector fila de
+autovalores `Dg` explícitos con `B·S·Bᵀ=diag(Dg)`. **`S_J^{-1/2}` real y
+simétrica, cerrada, mismo día**: `PositiveDefiniteInverseSqrt.v` (0
+`Admitted`, 10 `Qed`) construye, sobre `real_spectral_theorem` más definida-
+positividad, `Sinvhalf:=Bᵀ·diag(1/√Dg)·B` — simétrica y con
+`Sinvhalf·Sinvhalf·S=1` genuino (inverso de dos lados, no sólo llamado así).
+**El problema generalizado real, cerrado, mismo día**:
+`GeneralizedEigenvalueMetric.v` (0 `Admitted`, 5 `Qed`) cierra exactamente
+`w·A=a·(w·S)` ("autovalores de `A` en la métrica `S`", la frase del propio
+paper) con `a` puramente imaginario — no sólo el problema ordinario auxiliar
+`AntisymmetricPurelyImaginary.v` ya tenía, sino la afirmación real que (iv)
+usa. 22 archivos nativos, orden de dependencia reconstruido desde cero
+confirmado. **Proposición 14(iv) CERRADA EN SU TOTALIDAD, mismo día**:
+`AntisymmetricDeterminantIdentity.v` (0 `Admitted`, 13 `Qed`) prueba un
+teorema combinatorio nuevo — los autovalores (con multiplicidad) de
+CUALQUIER matriz antisimétrica real se emparejan exactamente en conjugados
+`±iμₖ` (a lo sumo un cero sin pareja), dando `det(1+A)=∏ₖ(1+μₖ²)` explícito
+— algo que `AntisymmetricPurelyImaginary.v` (sólo la parte imaginaria pura
+de cada autovalor por separado) no daba. Combinado con
+`det_S_congruent` (ya cerrado) en
+`GeneralizedEigenvalueMetric.v`'s nuevo `proposicion14iv_determinant_identity`,
+esto da el enunciado COMPLETO de Proposición 14(iv):
+`det(S+A)=det S·∏ₖ(1+μₖ²)`, sin hipótesis adicional. 23 archivos nativos,
+reconstrucción completa desde cero confirmada. Ver fila de Proposición 14 en
+`sources/coq-verification-table.md` y `coq/theories_native/README.md` para
+el detalle técnico.
 - **la Reina Roja de reglas no se siente, se mide (⊢, Apéndice L, Observación 6/Proposición 10)** — análogo exacto, un piso más arriba, de la Observación 2/Proposición 2 (γ): a reglas quietas, `A` (y por tanto `B_A` y el régimen Reina Roja) es **no identificable** — perturbación aditiva `K(θ-θ₀)` en `F` dejando la capa rápida intacta en `θ₀` pero haciendo `D_θx*(θ₀)` arbitrario (Observación 6); sondeando eje por eje y dejando reequilibrar la capa rápida (control dual, como en §3.2), un test de dos niveles vía TVM estima `Σ̂=G·D̂_θx*`, `Â=½(Σ̂-Σ̂ᵀ)` y de ahí `B̂_A` (Proposición 10) — el destino del juego de reglas es un protocolo de medición, no introspección. Además: la Observación 2 (identificabilidad) y la Proposición 6(iii) (miopía algorítmica) son fenómenos **distintos** que comparten el mismo objeto `D_θx*` — testigo: en LQ la identificación es perfecta (forma cerrada) y aun así el gradiente miope y el reducido difieren (Prop. 7(vi)).
 - **las escalas se acoplan, versión LQ exacta (⊢, Corolario 2, Apéndice K.9)** — `ω²(1-sgn(a₀c₀)ρ²)=2` exactamente, con `ρ=√|a₀c₀|` (Prop. 2(i)): la frecuencia del ciclo de reglas y el radio espectral de la capa rápida están acoplados en forma cerrada, no sólo por la cota general de Prop. 10(ii) (`|Im λ|` diverge en `ρ→1`, pero como `(1-ρ)⁻¹`, más lento que la tasa exacta `(1-ρ²)^{-1/2}` — la cota no es ajustada). El intento de escribirlo en `γ` (no `ρ`) falla: la normalización `a₀=1` del Corolario 1 nunca alcanza el umbral del ciclo, dead end reportado y verificado.
 - **diagonal cero, Prop. 2(i) generalizada más allá de la persecución afín (⊢ álgebra pura)** — para cualquier `F:ℝ²→ℝ²` de clase `C¹` con Jacobiano `J` en un punto fijo, si `J_{vv}=J_{uu}=0` (sin auto-acoplamiento) entonces `λ²=J_{vu}J_{uv}`, la misma álgebra de Prop. 2(i) — genuinamente general, sin restricción afín (la identificación con `γ` específicamente sigue necesitando coordenadas de persecución reconocibles, no cualquier `F`). La atención (Definición 1/8) viola esta condición **genéricamente**: `J_{pp}=∂b/∂p≠0` (auto-atención estructural). **Instancia real donde sí se anula** (`N=3`, claves `(1,-1,0)`, valores `(1,1,-2)`, en `p=0`, por simetría par de `b`): la **conducta** `b` tiene diagonal propia nula (Coq, `ZeroDiagonalAttentionInstance.v`); acoplando dos jugadores dentro de la Definición 8 real, ambas diagonales de `b` se anulan a la vez en un punto fijo conjunto (`TwoPlayerZeroDiagonalInstance.v`). ⚠ **corrección real, no cosmética**: eso NO es todavía diagonal cero del **mapa de estado** `F` que Prop. 2/4 usan — bajo la recursión aditiva real (`λ'=0`), `∂F/∂p=1+η·0=1≠0`; sólo bajo dinámica de **reemplazo** (`λ'=1`, Apéndice H, Hopfield/Ramsauer) da `∂F/∂p=∂b/∂p=0` genuinamente. El puente `γ↔|λ|` se extiende más allá de `a=1`, pero no (todavía) para la atención aditiva que el paper usa hoy. Ver `sources/gamma-lambda-zero-diagonal-criterion.md`.
