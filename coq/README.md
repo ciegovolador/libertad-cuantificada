@@ -275,14 +275,13 @@ coq/
 │   │        # pass per the 2026-08-21 deep audit (M2/M3): K must be
 │   │        # BOUNDED for Brouwer (not just closed), and alpha must be
 │   │        # strictly in (0,1), not (0,1] (alpha=1 is plain Picard
-│   │        # iteration and provably fails to converge in general). NOT
-│   │        # done here: instantiating `nonexpansive`/`WellPosed` against
-│   │        # the concrete attention map b -- that fact already exists
-│   │        # (`attention_nonexpansive_paper` in
-│   │        # coq/theories_native/OperatorNormAttention.v) but in native
-│   │        # mathcomp, not this file's WASM Coq.Reals convention; bridging
-│   │        # the two remains open, same WASM/mathcomp split as the rest
-│   │        # of this project.
+│   │        # iteration and provably fails to converge in general). The
+│   │        # bridge to the concrete attention map b's non-expansivity
+│   │        # (formerly native mathcomp only) is now ported and assembled
+│   │        # -- see AttentionNonExpansiveGeneralDim.v/
+│   │        # DampedWiringKMConvergence.v below (2026-08-24), for the
+│   │        # ABSTRACT threshold; the paper's literal Wq/Wk/Wv/RE threshold
+│   │        # still needs its own port.
 │   ├── BaillonHaddadSatiatedConvergence.v # closes Observacion 11's
 │   │        # remaining gap: shows the satiated branch's gradient step
 │   │        # S(x):=x-(2/L)grad(phi(x)) satisfies KrasnoselskiiMannConvergence.v's
@@ -382,6 +381,169 @@ coq/
 │   │        # (`dot_young`, generalizing `dot_prod_upper_bound`/
 │   │        # `outer_perturbation_bound` to unbounded vectors). Compiled
 │   │        # clean on the first attempt. Added 2026-08-22.
+│   ├── AttentionNonExpansiveGeneralDim.v # Ports OperatorNormAttention.v's
+│   │        # (native mathcomp) general-dimension non-expansivity chain
+│   │        # into THIS project's WASM Coq.Reals convention, re-derived
+│   │        # (not imported -- toolchains are incompatible) against
+│   │        # BendixsonGeneralDim.v's dotp/nsq/mv. New pieces the WASM side
+│   │        # didn't have: weighted_cauchy_schwarz_uncentered (the
+│   │        # UNcentered weighted Cauchy-Schwarz -- PopoviciuVarianceBound.v's
+│   │        # own weighted_cauchy_schwarz is the centered version and
+│   │        # doesn't fit here), covmat/varv/varc/cov_mul/opnorm2_le_cov
+│   │        # (the covariance operator-norm bound, dimension d and region
+│   │        # count m general), and mmul/mscale/opnorm2_le_mul/
+│   │        # opnorm2_le_scale (matrix composition/scaling algebra --
+│   │        # BendixsonGeneralDim.v only ever needed opnorm2_le for a
+│   │        # single fixed matrix). `attention_nonexpansive`: the abstract
+│   │        # threshold, given opnorm2_le d Wq bq and
+│   │        # Var_w(V)Var_w(C)*bq<=T^2. 0 Admitted, coqc native code 0,
+│   │        # ./coq/check.sh code 0. Added 2026-08-24.
+│   ├── DampedWiringKMConvergence.v # The final assembled closure: composes
+│   │        # attention_nonexpansive (above) with
+│   │        # KrasnoselskiiMannConvergence.v's combinator into ONE theorem
+│   │        # (damped_wiring_km_convergence) -- existence + KM convergence
+│   │        # for the damped-wiring regime, general dimension, given the
+│   │        # paper's K.3 threshold on T. Could not Require Import
+│   │        # KrasnoselskiiMannConvergence.v directly: check.sh inlines
+│   │        # dependencies as flat source (no module namespacing), and that
+│   │        # file's own top-level dotp/nsq collide with
+│   │        # BendixsonGeneralDim.v's ("dotp already exists") when both are
+│   │        # combined. Resolved by re-deriving KM's small iteration/
+│   │        # convergence machinery locally against the shared dotp d/
+│   │        # nsq d, matching BaillonHaddadSatiatedConvergence.v's own
+│   │        # documented choice to do the same for the same reason. Three
+│   │        # hypotheses cited, not derived (Brouwer, Opial, and the MVT
+│   │        # step "Jacobian operator-norm bound implies b itself is
+│   │        # nonexpansive" -- general multivariate calculus this project's
+│   │        # Coq.Reals-only toolchain doesn't have). 0 Admitted, coqc
+│   │        # native code 0, ./coq/check.sh code 0. Added 2026-08-24.
+│   │        # UPDATE 2026-08-24 (same day): the MVT step named above is no
+│   │        # longer a structural wall -- see JacobianSegmentIntegralBound.v
+│   │        # below, [nonexpansive_from_jacobian_bound]. Wiring THIS file's
+│   │        # own [jacobian_bound_implies_nonexpansive] hypothesis to it
+│   │        # needs a concrete Jacobian formula + differentiability proof
+│   │        # for the actual softmax-attention map, which is a separate,
+│   │        # still-open piece (same "differentiating softmax isn't
+│   │        # mechanized" gap this project already flags elsewhere) -- not
+│   │        # done in this pass.
+│   ├── JacobianSegmentIntegralBound.v # Found via a missing-connections
+│   │        # pass (sources/mvt-segmento-hueco-convergente-2026-08-24.md):
+│   │        # three separate files cite the SAME mean-value-theorem/
+│   │        # segment-integral gap almost verbatim as "out of scope, this
+│   │        # WASM Coq.Reals build doesn't have this kind of calculus" --
+│   │        # DampedWiringKMConvergence.v's own jacobian_bound_implies_
+│   │        # nonexpansive (above), and BaillonHaddadSatiatedConvergence.v's
+│   │        # cocoercive_gradient/monotone_gradient (both branches of
+│   │        # Observacion 11). This file closes that gap GENERICALLY,
+│   │        # reusing Proposicion20PrincipioC.v's vector_TFC (b(v2)-b(v1) =
+│   │        # Gammabar*(v2-v1), Gammabar := int_0^1 Jacobian(seg t) dt,
+│   │        # Coq.Reals.RiemannInt, confirmed loading under check.sh) --
+│   │        # nobody had connected it to these three structurally
+│   │        # identical hypotheses before. Core new result:
+│   │        # [gammabar_opnorm2_le]: pointwise opnorm2_le<=1 on the
+│   │        # Jacobian along a segment implies opnorm2_le<=1 for the
+│   │        # segment-AVERAGED Jacobian too -- proved via polarization
+│   │        # (int_0^1 nsq(F(t)-w)dt = int nsq(F(t))dt - nsq(w) >= 0, same
+│   │        # no-square-roots style as this project's other Cauchy-Schwarz
+│   │        # arguments), needing a from-scratch generic "pull a finite
+│   │        # sum through RiemannInt" combinator ([sum_integrable_gen]/
+│   │        # [sum_integral_eq_gen], generalizing PrincipioC.v's own
+│   │        # file-specific version). Composed with vector_TFC:
+│   │        # [nonexpansive_from_jacobian_bound] -- given a map's Jacobian
+│   │        # (Gamma) satisfies opnorm2_le<=1 at every point of a segment
+│   │        # (Hbound) and the map is C^1 via that Jacobian (Hchain, same
+│   │        # citation convention as vector_TFC's own), the map itself is
+│   │        # nonexpansive between the segment's endpoints -- proved, not
+│   │        # cited. HONEST SCOPE: this closes the segment-integral STEP
+│   │        # itself; it does NOT derive Hchain/Hbound for any concrete b
+│   │        # (differentiating softmax attention, or proving a concrete
+│   │        # Jacobian's pointwise operator-norm bound) -- that stays a
+│   │        # separate, still-open instantiation task per map, same
+│   │        # already-flagged gap as "differentiating softmax isn't
+│   │        # mechanized" elsewhere in this project. 0 Admitted, coqc
+│   │        # native code 0, ./coq/check.sh code 0. Added 2026-08-24.
+│   ├── AttentionNonExpansivePaperThreshold.v # Closes D3's last remaining
+│   │        # piece: ports OperatorNormAttention.v's [var_le_second_moment]/
+│   │        # [Vv]/[Cc]/[Vbar]/[Cbar]/[varv_bound]/[varc_bound]/
+│   │        # [attention_nonexpansive_paper] (native mathcomm) to WASM, so
+│   │        # the paper's LITERAL threshold T>=||Wq||||Wk||||Wv||R_E^2
+│   │        # (not just AttentionNonExpansiveGeneralDim.v's abstract-bq
+│   │        # form) is now Coq-verified in general dimension, both
+│   │        # toolchains. Part 1: [var_le_second_moment] -- the weighted
+│   │        # centered-variance <= second-moment bound (Var_w(u) <=
+│   │        # E_w[u^2] when weights sum to 1), proved via polarization
+│   │        # (same no-square-roots style as JacobianSegmentIntegralBound.v),
+│   │        # not previously on the WASM side. Part 2: [Vv]/[Cc] :=
+│   │        # Wv/Wk applied to basis vectors e_j; [Vbar]/[Cbar] their
+│   │        # weighted means; [vC]/[cC] the centered versions fed into
+│   │        # AttentionNonExpansiveGeneralDim.v's [covmat]/[varv]/[varc]/
+│   │        # [attention_nonexpansive] directly (that file's "v/c already
+│   │        # centered" convention is exactly what this section supplies).
+│   │        # [varv_bound]/[varc_bound]: Var_w(V)<=||Wv||^2 R_E^2 and
+│   │        # symmetrically for C, composing var_le_second_moment with the
+│   │        # opnorm2_le hypotheses on Wv/Wk and the R_E bound on e_j.
+│   │        # [attention_nonexpansive_paper]: the final assembly, exactly
+│   │        # the paper's own K.3 threshold statement. Same honest scope as
+│   │        # AttentionNonExpansiveGeneralDim.v (norm algebra given D_p b =
+│   │        # (1/T)Cov_w(V,C)Wq; differentiating softmax itself still not
+│   │        # mechanized). 0 Admitted, coqc native code 0, ./coq/check.sh
+│   │        # code 0. Added 2026-08-25.
+│   ├── SatiatedCocoercivityDischarge.v # P1 from the 2026-08-28
+│   │        # full-project audit: wires SatiatedDescentLemma.v's
+│   │        # satiated_cocoercive into BaillonHaddadSatiatedConvergence.v's
+│   │        # Section SatiatedBranch to literally discharge the
+│   │        # cocoercive_gradient Hypothesis (rather than leave it as an
+│   │        # abstract imported fact) -- mirrors SatiatedBranchExpansive.v's
+│   │        # own precedent for the complementary c>0 branch: re-derives
+│   │        # the short final assembly step locally (nsq/dist2/S/
+│   │        # S_diff_pointwise/S_diff_nsq/dist2_gradient_step_expand/
+│   │        # dotp_sym) to avoid the documented Vec/dotp/vsub collision,
+│   │        # and applies it DIRECTLY to the concrete grad/
+│   │        # satiated_cocoercive this project already has.
+│   │        # [satiated_cocoercive_gives_nonexpansive]: S(x):=x-(2/Lc)*
+│   │        # grad(x) is nonexpansive between any two points, real field,
+│   │        # general dimension and region count -- Observacion 11's c<0
+│   │        # branch nonexpansivity step, end to end, with NO Hypothesis
+│   │        # left uninstantiated in this specific chain (Opial convergence
+│   │        # and the fixed-point existence stay imported, as always --
+│   │        # a separate, different piece). 0 Admitted, coqc native code 0,
+│   │        # ./coq/check.sh code 0. Added 2026-08-28.
+│   ├── AggregateWedgeNormObservacion12.v # third blocker the 2026-08-28
+│   │        # full-project audit found: Observacion 12's row was marked
+│   │        # unattempted, but it depends only on Proposicion 15(i)/(ii)
+│   │        # (already closed in BivectorLagrange.v) -- "el ensamblaje no
+│   │        # esta hecho." Simpler assembly than the paper's own
+│   │        # "Pythagoras over the orthonormal Lambda^2 basis" proof:
+│   │        # wedge bilinearity means the aggregate bivector
+│   │        # sum_i w_i(delta_{i*}/\delta_i) IS the single wedge
+│   │        # delta_{i*}/\w (already implicit in wcoef's component
+│   │        # formula), so lagrange_identity applied to (delta i*, w)
+│   │        # plus one new "picking" lemma (ip_delta_left, mirrors the
+│   │        # file's own ip_delta_self) gives the whole identity in one
+│   │        # step. [observacion12_aggregate_wedge_norm]: ||delta_{i*}/\
+│   │        # w||^2 = ||w||^2 - w_{i*}^2, general dimension. Honest
+│   │        # scope: proves the EQUALITY half only -- the paper's
+│   │        # follow-on bound (<=1-w_{i*}) is a separate elementary
+│   │        # probability-simplex fact, not attempted. 0 Admitted,
+│   │        # ./coq/check.sh code 0. Added 2026-08-28.
+│   ├── Observacion5GradWvZero.v # 2026-08-28, 3rd audit pass: mechanizes
+│   │        # the "trivial calculus fact, never mechanized" the table
+│   │        # flagged -- Z_X's formula (alpha_j from Wq/Wk only) never
+│   │        # references Wv at all, so dF_X/dWv=0 for every entry/every
+│   │        # direction. [observacion5_dWv_zero]: for an ARBITRARY curve
+│   │        # of Wv-variation, Fcal composed with it is constant --
+│   │        # derivable_pt_lim_const, one line, since Fcal's own Coq term
+│   │        # never mentions the curve at all. 0 Admitted, check.sh code
+│   │        # 0.
+│   ├── Observacion14GenericIndependence.v # 2026-08-28, 3rd audit pass:
+│   │        # builds the witness construction RedQueenIndependence.v's
+│   │        # own comment (labelled "Observacion 4" pre-renumbering)
+│   │        # argues FROM but never itself mechanizes. u(x):=gamma*x has
+│   │        # u'(v)=gamma for every v (const_mul_deriv2-style, re-derived
+│   │        # locally); one-hot-at-0 vectors give <V1P,V1E>=s for any
+│   │        # target value s. [observacion14_independence]: for any
+│   │        # gamma,s, both halves exist as visibly independent
+│   │        # constructions sharing no data. 0 Admitted, check.sh code 0.
 │   └── Libertad.v         # imports everything
 └── tests/                 # smoke-test files per theory -- currently BROKEN,
                             # see warning below; not evidence of anything

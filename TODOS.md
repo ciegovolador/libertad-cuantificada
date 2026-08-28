@@ -1,5 +1,508 @@
 # TODOs
 
+## 2026-08-28 (3rd pass): Observaciones 5 and 14 closed — two small (a)-candidates from a third, systematically-swept full-project audit
+
+A third `/full-project-audit` invocation the same day, deliberately not re-treading
+Observación 11/12 (already closed and audited earlier that day), did a systematic sweep of
+the WHOLE `sources/coq-verification-table.md` looking for other "Observación-12-shaped" gaps
+(a row marked `∅`/`◐` whose own text names a dependency already `⊢` elsewhere). Most
+candidates turned out to need genuinely new infrastructure, not assembly — a thinner haul
+than round 2, reported honestly as such. Two SEPARATE small (a)-candidates surfaced instead
+(not dependency-assembly, just individually small/bounded):
+
+**`coq/theories/Observacion5GradWvZero.v`** — the table's own words: "hecho de cálculo
+trivial (la exponencial normalizadora no depende de $W_v$), nunca mecanizado; el propio
+puntero de prueba del paper (Apéndice G.7) también es una sola oración de prosa." Formalizes
+$\mathcal F_X=-\ln Z_X$, $Z_X=\sum_j\exp(\alpha_j/T)$, $\alpha_j=(W_qp)^\top(W_ke_j)$ — $W_v$
+never appears — and shows the derivative along an ARBITRARY curve of $W_v$-variation is 0
+(`derivable_pt_lim_const`, one line: `Fcal`'s own Coq term never mentions the curve at all).
+Compiled clean first try after fixing `dotp`/`mv`'s post-section-close argument order (same
+lesson as the Observación 11 pass: don't guess, check the flattened signature).
+
+**`coq/theories/Observacion14GenericIndependence.v`** — the table's own words:
+"`RedQueenIndependence.v:195-220` re-expone el mismo argumento en un comentario al explicar
+por qué NO aplica al modelo LQ, pero nunca mecaniza la construcción en sí." Verified: that
+comment (there labelled "Observación 4," the pre-renumbering name) genuinely only USES the
+independence claim argumentatively — never builds the witness. Built it: `u(x):=gamma*x` has
+`u'(v)=gamma` for every `v` (re-derived the `const_mul_deriv2` pattern locally rather than
+importing `SatiatedDescentLemma.v` for one small lemma); one-hot-at-0 vectors give
+`⟨V1P,V1E⟩=s` for any target value (stronger than the paper's own "sign" phrasing). Compiled
+clean first try.
+
+Both registered at the usual points (`_CoqProject`, `coq/README.md`, `coq/TEST_SUMMARY.md`,
+`sources/coq-verification-table.md`, both rows `∅` → `⊢`). `manuscript/paper.md` not touched
+— neither Observación carries a Coq-status marker there. Drift test passes.
+
+## 2026-08-28 (2nd pass): Observación 12's assembly gap closed — third blocker found by a second, broadened full-project audit
+
+After the two Observación 11 passes earlier the same day, a second `/full-project-audit`
+invocation (deliberately broadened past Observación 11, which had just been closed and
+audited) found one genuine new item: `sources/coq-verification-table.md:30`'s Observación 12
+row was `∅ no intentado`, but its own text says it depends only on Proposición 15(i)/(ii) —
+already `⊢` in `BivectorLagrange.v` — "pero el ensamblaje no está hecho." Category (a),
+bounded, known technique.
+
+`coq/theories/AggregateWedgeNormObservacion12.v` closes it, more simply than the paper's own
+demonstration: the paper proves the identity via Pythagoras over the orthonormal `Λ²` basis
+(`{δ_{i*}∧δ_i}`, Proposición 15(ii), with the `i=i*` term killed by 15(i)). This file instead
+notices that wedge BILINEARITY means the aggregate bivector `Σ_i w_i(δ_{i*}∧δ_i)` is literally
+the SINGLE wedge `δ_{i*}∧w` — already implicit in `BivectorLagrange.v`'s `wcoef` component
+formula, no extra lemma needed to move between the two representations (`w` itself, as a
+`nat -> R` function, IS `Σ_i w_i δ_i`). That collapses the whole assembly to one application
+of `lagrange_identity` (Proposición 17, already `⊢`) to the pair `(delta i*, w)`, plus one new
+three-line "picking" lemma (`ip_delta_left`, the mirror image of the file's own
+`ip_delta_self`): `⟨δ_{i*}, w⟩ = w_{i*}`. `observacion12_aggregate_wedge_norm`:
+`‖δ_{i*}∧w‖² = ‖w‖² - w_{i*}²`, general dimension. 0 `Admitted`, `check.sh` code 0, compiled
+clean first try (no debugging notes this pass — the proof mirrors `wedge_sq_unit_at_miss`'s
+own structure almost exactly).
+
+**Honest scope**: proves the EQUALITY half of Observación 12 only. The paper's follow-on bound
+(`≤ 1-w_{i*}`, the "masa fuera de blanco") is a separate, elementary probability-simplex fact
+— needs a "single term of a nonnegative sum is bounded by the sum restricted to the other
+indices" lemma this file doesn't build (checked: no such lemma already exists project-wide;
+the closest is `sum_sq_le_sq_sum`-style "sum of squares ≤ square of sum" reasoning, which gives
+a WEAKER, un-sharp bound here because it doesn't exclude the `i*` term correctly — verified by
+hand before deciding not to force it). Not attempted, not claimed closed.
+
+Registered at 3 of the usual points (`_CoqProject`, `coq/README.md`, `coq/TEST_SUMMARY.md`,
+`sources/coq-verification-table.md` row 30 updated from `∅` to `⊢`). `manuscript/paper.md`
+checked and left untouched — its own Observación 12 text never carries a `⊢`/`◐`/`∅` Coq-status
+marker (unlike Teorema 1/Observaciones 8/10/11/Apéndices K.3/K.14 in §6.4's summary), so there
+was nothing stale to fix there.
+
+## 2026-08-28: P1 from the full-project audit — `cocoercive_gradient` discharged LITERALLY, both branches of Observación 11 now ⊢ end to end
+
+`SatiatedDescentLemma.v` (2026-08-27) proved `satiated_cocoercive`, the exact mathematical
+content `BaillonHaddadSatiatedConvergence.v`'s `Hypothesis cocoercive_gradient` needs — but
+left the `Hypothesis` itself still abstract/imported, same as `SatiatedGradientMonotone.v` had
+left `monotone_gradient` for the `c>0` branch until `SatiatedBranchExpansive.v` closed it.
+Same fix applied here: `coq/theories/SatiatedCocoercivityDischarge.v` re-derives
+`BaillonHaddadSatiatedConvergence.v`'s short final assembly step locally (`nsq`/`dist2`/`S`/
+`S_diff_pointwise`/`S_diff_nsq`/`dist2_gradient_step_expand`/`dotp_sym`, ~5 lemmas, same
+proofs) to avoid the documented `Vec`/`dotp`/`vsub` name collision under `check.sh`'s
+flattening, and applies it directly to the concrete `grad`/`satiated_cocoercive` this project
+already has. `satiated_cocoercive_gives_nonexpansive`: no `Hypothesis` left uninstantiated in
+this chain. 0 `Admitted`, `coqc` native code 0, `./coq/check.sh` code 0.
+
+**Debugging notes worth keeping** (fed back into `attack-coq-gap/SKILL.md`):
+- A `Theorem`/`Lemma` inside a closed `Section` generalizes over ONLY the section
+  variables/hypotheses it actually transitively uses, in declaration order — not the full
+  declared list. Guessing the post-close argument order from the `Section` header is
+  unreliable; `Lc` turned out to need only `T bq RE2` (dropping `nR d Ccal Wq`), and
+  `satiated_cocoercive` needed `nR d Ccal Wq T HT bq RE2 hq hRE bq0` (dropping `RE2_0`).
+  Fix: append `Check <name>.` to the `resolve_deps.py`-flattened source and run it through
+  native `coqc` (`eval $(opam env --switch=libertad-coq --set-switch)`) to print the exact
+  post-flatten signature rather than guessing — much faster than iterating against
+  `check.sh`'s terse jsCoq error output, which doesn't give line numbers usefully.
+- `unfold nsq, dist2` (or any `unfold a, b` where unfolding `b` reveals a fresh occurrence
+  of `a`) runs as ONE PASS PER NAME IN ORDER, not iteratively — `a` doesn't get a second
+  pass after `b` exposes a new `a`-shaped term. Symptom: `nra`/`lra` fails with "Cannot
+  find witness" because two syntactically-different-but-propositionally-equal terms didn't
+  get unified. Fix: order the `unfold` list so names that REVEAL others come first
+  (`unfold dist2, nsq`, not `unfold nsq, dist2`, when `dist2 := nsq (vsub _ _)`).
+- `field; lra` on a goal like `2/L = 2*r` (`r := 1/L`) can fail with "Cannot find witness"
+  when `L` is behind a local `set`-bound abbreviation rather than a bare `Variable` — even
+  with the positivity hypothesis in context. `unfold r, Rdiv; ring` sidesteps it entirely:
+  division is just multiplication by an opaque `/L` atom for `ring`'s purposes, so no
+  nonzero-ness side condition is ever needed for this particular identity.
+- Native `coqc` (opam switch `libertad-coq`) is much faster to iterate against than
+  `./coq/check.sh` (WASM/jsCoq) for debugging — same `resolve_deps.py`-flattened source
+  works for both; use native for the debug loop, confirm with `check.sh` (the canonical
+  WASM-parity check) once it compiles clean.
+
+Registered at 3 of the usual 5 points (`_CoqProject`, `coq/README.md`, `coq/TEST_SUMMARY.md`,
+`sources/coq-verification-table.md`) — **note**: `analysis/build_coq_web.py`'s `ALL_THEORIES`
+and, it turns out, `coq/README.md`'s tree listing had ALREADY fallen behind for the whole
+2026-08-27 batch (`SatiatedGradientMonotone.v` through `ConstantStepTrackingLemma.v`, 7 files)
+before this pass — `coq/README.md` is now current through this file, but `ALL_THEORIES` still
+needs a sweep for those 7 files plus this one if any of them are meant to ship in the browser
+Coq bundle (none currently are — they're `Coq.Reals`-only proof-development files, not
+featured in `artifacts/web/coq/`). Flagging, not fixing — out of scope for this bounded pass.
+
+`NUCLEO.md`'s Observación 11 bullet and `sources/coq-verification-table.md`'s Observación 11
+row both updated to say both branches are ⊢ end to end (Opial/fixed-point-existence remain the
+only imported facts, for the KM-iteration convergence itself, not the nonexpansivity step).
+
+## 2026-08-27 (3rd pass): `cocoercive_gradient` CLOSED for the real field — the actual Baillon-Haddad descent lemma, not the `Susc_w` shortcut
+
+Continuation of the same day's `SatiatedCocoercivity.v` entry below: that file built a real,
+verified Lipschitz bound (`susc_w_lipschitz_pair_bound`) but, on reaching the final assembly
+step, found its own shortcut plan didn't actually give cocoercivity — `Susc_w` bounds
+`<w, Cbar(y)-Cbar(x)>`, not `<Δgrad, y-x>` against `‖Δgrad‖²`; they differ by an extra `Wq^⊤`
+adjoint step. User said "keep working until you have something meaningful" — this pass built
+the ACTUAL route instead: `coq/theories/SatiatedDescentLemma.v`, 0 `Admitted`, `check.sh` code
+0, 494 lines, 21 lemmas/theorems.
+
+**The key realization**: `phi(p) := ln(Zpartvec p)` — the field's own log-sum-exp — has
+`Susc p0 u t0` (already built, already closing `monotone_gradient`) as EXACTLY its directional
+derivative along `alongu p0 u` (`phi_along_deriv`, ordinary chain rule through
+`Zpart_along_deriv` + `ln`'s derivative — nothing new mathematically). That single fact turns
+`Susc_deriv_nonneg`/`Susc_deriv_le` (already proved months- err, hours-ago) into convexity and
+smoothness of `phi` along every line, which is exactly what the descent lemma needs.
+
+**The chain**: (1) `phi_along_deriv` as above. (2) `susc_pointwise_lower`/`susc_pointwise_upper`
+extend the ALREADY-PROVEN endpoint facts to hold at every `t∈[0,1]` pointwise (needed as the
+derivative-sign hypothesis for step 3), via `derive_increasing_interv_var` applied to the
+sub-interval `[0,t]` instead of `[0,1]`. (3) `descent_lower`/`descent_upper` — the descent
+lemma itself, `0 <= phi(y)-phi(x)-Susc(x,u,0) <= (L/2)*dotv u u` — integrated WITHOUT
+`RiemannInt`: apply `derive_increasing_interv_var` to `phi(alongu p0 u t) - Susc(0)*t ∓ (L/2)*t²`
+(the "linear-plus-shifted-quadratic" trick — sidesteps the `vector_TFC`/segment-integral route
+this same source doc flagged as necessary in earlier passes). (4) `bregman_sharp` — the
+classical "`g` minimized at `x`" trick (`g(z):=phi(z)-⟨grad(a),z⟩`, never built as a Coq object,
+only its algebraic identity used) at the auxiliary point `w:=b-(1/L)*Δgrad`, sharpens the plain
+`>=0` Bregman bound to `>=‖Δgrad‖²/(2L)`. (5) `satiated_cocoercive` — sum step 4's bound at
+`(x,y)` and `(y,x)` (standard symmetrization) to get `cocoercive_gradient`'s EXACT statement
+shape: `dotp(Δgrad)(vsub x y) >= (1/L)*dotp(Δgrad)(Δgrad)`, `L:=bq*RE2/T²` (same smoothness
+constants as `SatiatedHessianPointwiseBound.v`). New connecting piece: `susc0_eq_gradpair`
+(`Susc(p0,u,0) = dotp(grad p0)(u)`, via `dotv_adjoint`), reusing
+`SatiatedMonotoneGradientDischarge.v`'s `grad`/`Vec`/`dotp`/`vsub`/`WqT` literally.
+
+**Debugging lessons, new this pass** (in addition to the 8 already logged): (9) a `Lemma`
+defined inside a `Section` gets EVERY section variable it transitively depends on prepended
+when the section closes — but ONLY the ones it actually uses, not all of them; calling it from
+a different file needs the EXACT minimal-dependency list, not a copy-paste of the full section
+variable list (caught repeatedly: `Susc_deriv`/`Susc_deriv_nonneg` needed `nR d Ccal Wq T`
+(+`HT` for the first, not the second); `dotv_adjoint`/`dotv_comm` needed only `d`).
+(10) A `Definition` inside a Section that itself calls ANOTHER Section-local identifier (e.g.
+`grad` calling `WqT`) gets that inner call's dependency generalized too — but `WqT` itself,
+called BARE from outside, needs its own `Wq` argument applied explicitly (`WqT Wq`, not `WqT`) —
+its type shows as `(nat->nat->R)->nat->nat->R` when you get this wrong, a distinctive tell.
+(11) `intros i _` silently discards a hypothesis (`i <= k`) that a later `lia`/`apply` call
+needs — always `intros i Hi` and use `Hi` explicitly unless truly unused; this bit twice in one
+proof (`HVA0`/`HVB0`-style nonnegativity asserts) before being caught.
+(12) `lra` cannot multiply a hypothesis by a variable coefficient: if `HA` contains an atom
+`/L * X` and a separate fact relates `X` to `Y` linearly, `lra` CANNOT derive a fact about
+`/L * Y` from them — it treats `/L * X` and `/L * Y` as two unrelated opaque atoms (it never
+multiplies out). Fix: compute the SCALED relation explicitly as its own `assert` (`rewrite <-
+(the X-Y fact); field`) before calling `lra` — this was the root cause of two separate
+"Cannot find witness" failures in this file's final assembly steps.
+
+**Honest scope, matching the `c>0` branch's own status** (`SatiatedMonotoneGradientDischarge.v`):
+proves `cocoercive_gradient`'s exact mathematical content, general dimension and region count,
+for this project's own field — but does not literally replace
+`BaillonHaddadSatiatedConvergence.v`'s abstract `Hypothesis` (wiring the two `Section`
+conventions together is the same small mechanical connection already flagged, not closed, for
+the `c>0` branch). `manuscript/paper.md` §6.4's Observación 11 status paragraph updated to match
+(both branches now derived, neither branch's dynamics import a classical hypothesis; Opial
+remains cited for the Krasnoselskii-Mann iteration's own convergence, a separate piece).
+
+## 2026-08-27 (2nd pass): reused the Proposición 14(iv) spectral theorem to attack Observación 11's remaining gap — one generic piece closed, native, 0 `Admitted`
+
+Follow-up to the "full project research" audit earlier today (see the fork's findings,
+summarized in the chat, not persisted as a separate file): the audit's highest-leverage
+finding was that `BaillonHaddadSatiatedConvergence.v`'s `cocoercive_gradient`/
+`monotone_gradient` hypotheses (Observación 11, both branches) cite the exact same
+MVT/segment-integral gap that `JacobianSegmentIntegralBound.v` already closed generically
+for `DampedWiringKMConvergence.v` — but nobody had wired the satiated-branch side up, even
+though φ's Hessian is a fully concrete, closed-form object
+(`sources/umbral-rapido-lento-cierre-regimen-saciado.md` Lema 4:
+`∇²φ(p)=W_q^⊤Cov_w(C,C)W_q/T²`).
+
+**What was actually found on closer analysis, not assumed from the audit's estimate**:
+wiring this up needs more than a mechanical port. `hessian_smooth`/`hessian_qform_le`
+(`OperatorNormAttention.v`) only prove a Rayleigh (quadratic-form) bound `⟨x,Hess x⟩≤L‖x‖²`.
+Baillon–Haddad's cocoercivity needs the STRONGER cross-term bound `‖Hess x‖²≤L⟨x,Hess x⟩` —
+for a general symmetric matrix this is essentially the spectral theorem (`t²≤Lt` for
+`t∈[0,L]`, eigenvalue by eigenvalue) — the same kind of "wall" this project has spent real
+effort on before. Full derivation, worked by hand and verified before writing any Coq:
+`sources/observacion11-cocoercividad-desde-hessiano-2026-08-27.md`.
+
+**Closed 2026-08-27**: this project already built a full general-dimension real spectral
+theorem (`real_spectral_theorem`, `coq/theories_native/RealSpectralInduction.v`) for a
+totally different problem (Proposición 14(iv), antisymmetric-matrix eigenvalues, closed
+2026-08-24) — never reused anywhere else until now. New file
+`coq/theories_native/OperatorMonotoneFromSpectral.v`: `qform_sq_le_qform` — for any
+symmetric `A` with a Rayleigh bound `0≤⟨x,Ax⟩≤L‖x‖²`, proves `‖Ax‖²≤L⟨x,Ax⟩`, by
+diagonalizing `A=B^⊤·diag(Dg)·B` via `real_spectral_theorem`, reading off `0≤Dg_i≤L` at
+each eigenvector `B^⊤·δ_i`, and summing the elementary scalar fact `t²≤Lt`. 0 `Admitted`,
+native `coqc` clean (opam switch `libertad-coq`). Registered in `theories_native/README.md`.
+
+**Honest scope, not overclaimed**: this is the general operator-theoretic lemma only.
+NOT YET done: (1) specializing `A:=Hess T` (needs proving `Hess` symmetric — short, CCov is
+already symmetric by construction — and instantiating `L` from `hessian_smooth`); (2)
+porting the resulting pointwise cross-term bound to WASM `Coq.Reals` (same porting
+technique `AttentionNonExpansiveGeneralDim.v` already used twice); (3) assembling it with
+`vector_TFC` (`Proposicion20PrincipioC.v`) plus the segment-integral/polarization technique
+`JacobianSegmentIntegralBound.v` already built, to get the full cocoercivity conclusion for
+`cocoercive_gradient`, and the simpler PSD-only version for `monotone_gradient` (which
+doesn't need this file's spectral result at all — pure PSD + segment integral suffices,
+lower risk, not started either). All three are mechanical/instantiation work, not open
+research questions — the exact chain is laid out in the sources doc §2–3. Stopped here
+deliberately after several rounds of real mathcomp syntax debugging (ring-vs-GRing
+notation mismatches, explicit-vs-implicit argument order for `mulrCA`/`mulrACA`/`mulrA`,
+`have [H1 H2] :=` vs `have /andP [H1 H2] :=` for chained `<=` — all resolved, documented in
+case the next session hits the same class of issue) rather than risk an unverified rush
+through the remaining three steps.
+
+`sources/coq-verification-table.md`'s Observación 11 row updated with this status.
+
+**Continued, same day**: specialized `qform_sq_le_qform` to the concrete attention Hessian.
+New file `coq/theories_native/HessianOperatorMonotone.v`: `Hess_sym` (`Hess T` is
+symmetric — conjugation preserves symmetry, `CCov` symmetric since its two covariance
+families coincide), `Hess_psd` (pointwise PSD, directly from `hess_qform`'s sum-of-squares
+form), and `hess_cross_term_le` — the concrete payoff, `nsq(Hess x) <= L*dotp x(Hess x)`
+for the REAL attention Hessian, not just an abstract symmetric matrix. 0 `Admitted`, native
+`coqc` clean. Registered in `theories_native/README.md`.
+
+**What's left for Observación 11's `cocoercive_gradient` to close for real** (all mechanical
+instantiation, not open research — same honest-scope note as before, now one step more
+precise): (1) port `Hess`/`CCov`/`hess_cross_term_le`'s pointwise conclusion to WASM
+`Coq.Reals` (`AttentionNonExpansiveGeneralDim.v`'s porting technique, reusable); (2)
+express the Hessian as a genuine function of the segment point `p` (needs the *softmax*
+weights `w(p)` as an explicit formula, not an abstract fixed `w` — this is new WASM
+infrastructure, not previously needed since `hessian_smooth` only ever used `w` as a fixed
+section parameter); (3) wire `Gamma := Hess(·)` into `Proposicion20PrincipioC.v`'s
+`vector_TFC` plus a linearity-through-`RiemannInt` argument (simpler than
+`JacobianSegmentIntegralBound.v`'s polarization trick, since only the *quadratic form*, not
+the full operator norm, needs to pass through the integral) to get the two-point
+cocoercivity conclusion. Stopped here deliberately: step (2) is new setup work whose size
+isn't yet known (unlike steps (1)/(3), which are direct applications of existing
+techniques) — better to scope it properly next session than rush it.
+
+**Continued, same day (3rd pass)**: attacked step (2) directly, and found a cheaper route
+than feared. `FluctuationDissipationGeneralDim.v` (Tier 0 of the free-field attack plan,
+closed 2026-08-22) already computes exactly the directional derivative needed — but only
+along COORDINATE lines (`p0+t*e_l`). Nothing in its proof chain actually uses `e_l`'s
+coordinate structure (it's only ever used as "some fixed vector" via `mv Wq (e_ l)`), so
+generalizing to an arbitrary direction `u` is mechanical adaptation, not new math. New file
+`coq/theories/FluctuationDissipationGeneralDirection.v`:
+`fluctuation_dissipation_general_direction` — Tier 0's own Jacobian identity, for any fixed
+direction `u`, not just axes. 0 `Admitted`, `./coq/check.sh` exit 0. Registered in
+`_CoqProject` and `coq/TEST_SUMMARY.md`.
+
+**Precise honest scope, stated so the next session doesn't have to re-derive this**: this
+file gives the FIRST directional derivative (at t=0) — the same thing Tier 0 already gave,
+just for general direction instead of axes. What `cocoercive_gradient`/`monotone_gradient`
+actually need is the SECOND derivative along the segment (the Hessian acting in direction
+`u`, not just the gradient) — a further differentiation of THIS file's own derivative
+formula (differentiate `weight_along_deriv`/`Susc` again), comparable in size to this file
+itself, NOT attempted this session. A cheaper assembly route was identified but not
+executed: instead of building the full matrix-valued Jacobian for `vector_TFC`, define the
+SCALAR `g(t) := <grad phi (alongu p0 u t), u>` and use Coq.Reals' own 1D derivative-implies-
+monotone lemma (`derive_increasing_interv` or equivalent, `Ranalysis`) from `g'(t) >= 0` —
+avoids constructing a full matrix Jacobian object, but still needs `g'(t)` in closed form,
+i.e. the same second-derivative computation either way.
+
+**Continued, same day (4th pass) — `monotone_gradient` (Observación 11's `c>0` branch)
+CLOSED for the real field, not imported.** Turned out the "cheaper assembly route"
+sketched above needed no second derivative at all, once the actual target was worked
+through by hand: `grad phi(p) = Wq^T*Cbar(p)/T` (`Cbar := behaviorvec` with `Vcal :=
+Ccal`), and `monotone_gradient` wants `<grad phi(y)-grad phi(x), y-x> >= 0`. Setting
+`u := y-x`, `w := mv Wq u`, this is `<Cbar(y)-Cbar(x), w>/T >= 0`. The key find: `Susc`
+— a quantity `FluctuationDissipationGeneralDirection.v` *already* defines and already has
+a closed form for (`Susc_eq_weighted_avg`) — turns out to equal, once the test vector is
+identified with `w = mv Wq u` (the SAME direction the line runs along, not an independent
+vector), exactly `<w, Cbar(alongu p0 u t)>/T` — i.e. `Susc` IS the scalar function whose
+`t=0` vs `t=1` comparison is the whole target. So the only new work was showing `Susc`
+itself is non-decreasing: `Susc_deriv` (differentiates `Susc`'s own closed form via
+`weight_along_deriv`, already stated at general `t0` — a product-rule application, one
+derivative level, not two) and `Susc_deriv_nonneg` (the derivative collapses by pure
+algebra — expand a square, same "weighted variance >= 0" idiom as `SatiatedConvexity.v`'s
+`wcov_psd`/`PopoviciuVarianceBound.v`, no Cauchy-Schwarz) give `Susc' >= 0` everywhere,
+then `Coq.Reals.MVT`'s own `derive_increasing_interv_var` (standard library, not
+re-derived) gives `Susc(0) <= Susc(1)` directly — no `vector_TFC`, no
+`JacobianSegmentIntegralBound.v`, no matrix-Jacobian object at all.
+
+New file `coq/theories/SatiatedGradientMonotone.v`: `satiated_gradient_monotone`, general
+dimension and region count, 0 `Admitted`, `./coq/check.sh` exit 0. Registered in
+`_CoqProject`/`TEST_SUMMARY.md`.
+
+**Debugging note for next time** (many rounds of real Coq.Reals mechanics, all resolved,
+worth remembering): `unfold f, g, h.` unfolds all three SIMULTANEOUSLY in one pass — if
+unfolding `g` reveals a fresh occurrence of `f` that wasn't there before, that occurrence
+is NOT caught by the same `unfold` call (need a second, separate `unfold f.` afterward).
+Also hit: `ring` treats `sum_f_R0 (g p0) nR` and `sum_f_R0 (fun j => g p0 j) nR` as
+different opaque atoms (eta-difference), even though extensionally equal — keep both
+sides of a `ring`-closed equality eta-consistent. And a left-associated product `(a*b)*b`
+does not `apply Rmult_le_pos` into `(0<=a*b, 0<=b)` the way you want — `rewrite
+Rmult_assoc` first to regroup as `a*(b*b)`.
+
+**Honest scope, precise**: this does NOT literally instantiate
+`BaillonHaddadSatiatedConvergence.v`'s `Hypothesis monotone_gradient` (translating between
+that file's `Vec`/`dotp` convention and this one's `nat -> R`/`dotv` — same underlying
+objects, different Section wiring — is a small remaining connection, not attempted).
+`cocoercive_gradient` (the `c<0` branch, the one that actually matters most for
+Observación 11's headline convergence claim) is NOT closed by this — it needs the
+stronger cross-term bound from `HessianOperatorMonotone.v`, ported to WASM, which is a
+materially harder undertaking (the cross-term, unlike the PSD-only fact used here, isn't
+available as a byproduct of something already built).
+
+**Continued, same day (5th pass) — the wiring step, followed through.** Built `grad`
+explicitly as a genuine `Vec -> Vec` function (`grad p := mv Wq^T (Cbar p) / T`, `WqT k l
+:= Wq l k` — the literal gradient formula, transpose and all) and proved
+`monotone_gradient_discharged : forall x y, dotp d (vsub (grad x) (grad y)) (vsub x y) >=
+0` — the EXACT statement shape `BaillonHaddadSatiatedConvergence.v`'s `monotone_gradient`
+hypothesis needs, for genuinely arbitrary `x, y` (not just the `alongu`-parametrized
+family `SatiatedGradientMonotone.v` states its own theorem for). New piece:
+`dotv_adjoint` (`<Mu,v> = <u,M^Tv>`, double-sum swap) bridges `SatiatedGradientMonotone.v`'s
+form (built without a transpose, since it works with `Cbar`'s own directional derivative)
+to `grad`'s literal transposed formula. New file
+`coq/theories/SatiatedMonotoneGradientDischarge.v`, 0 `Admitted`, `./coq/check.sh` exit 0.
+
+**Found, and worth recording rather than glossing over**: literally substituting this
+into `BaillonHaddadSatiatedConvergence.v`'s own `Hypothesis` — so that file's
+`monotone_gradient_gives_expansive` becomes hypothesis-free for the real field — turns out
+to be blocked by exactly the kind of naming collision this project has hit before
+(`check.sh` inlines dependencies as flat, unnamespaced source): both files independently
+define `Vec`/`dotp`/`vsub`/`sum_f_R0_ext` at top level, so `Require Import`-ing both into
+one combining file collides. That's why `monotone_gradient_discharged` re-derives those
+locally (matching the shape, not literally reusing the names) instead of importing
+`BaillonHaddadSatiatedConvergence.v` outright. Resolving this for real needs either
+reorganizing that file to take `grad` as a genuine parameter (a real edit to an existing,
+already-verified file) or carefully managing the collision in a combining file — neither
+attempted. Until then, `monotone_gradient_discharged` stands as an independently verified
+fact of the identical mathematical content, not a literal substitution — cite it as such.
+
+**Continued, same day (6th pass) — the collision resolved, chain closed end to end.**
+Rather than edit `BaillonHaddadSatiatedConvergence.v` (real risk to an already-verified
+file) or fight the `Vec`/`dotp`/`vsub`/`sum_f_R0_ext` collision inside a combining
+`Require Import` of both files, re-derived that file's own SHORT final assembly step
+locally: `vadd`/`vscal`/`nsq`/`dist2`/`F`/`F_diff_nsq`/`dist2_gradient_step_expand_add`/
+`dotp_sym`/`nsq_nonneg` — 9 small lemmas, identical proofs, ~50 lines — then applied it
+DIRECTLY to this project's own `grad`/`monotone_gradient_discharged`. New file
+`coq/theories/SatiatedBranchExpansive.v`: `satiated_step_expansive` — the satiated-branch
+step `F(eta,x) := x + eta*grad(x)` is expansive between any two points, for any `eta>=0`,
+for the REAL field, general dimension and region count. 0 `Admitted`, `./coq/check.sh`
+exit 0. Registered in `_CoqProject`/`TEST_SUMMARY.md`.
+
+**This is a genuine, root-to-leaf closure**: from the softmax weight definitions through
+to the expansivity conclusion, there is no imported/classical hypothesis anywhere in this
+specific chain (Brouwer/Opial stay imported, but for the separate Krasnoselskii-Mann
+convergence claim, not this expansivity fact). `paper.md`'s §6.4 text updated to say so —
+the old wording ("con las hipótesis clásicas de cada una importadas... mismo estatus que
+Brouwer/Opial") was true for both branches of Observación 11 until today; now only the
+`c<0` branch (`cocoercive_gradient`, the more important one — global convergence, not just
+expansivity) still imports. WASM theory count also refreshed (73→77 theories,
+17231→18279 lines; native 29→31, the two files from this session's earlier passes).
+
+**Debugging notes, same class of issue seen before, worth remembering**: `nra` sometimes
+fails ("Cannot find witness") on goals built from this project's own transparent
+`Definition`s (like `dotp`) even when the underlying inequality is a trivial "product of
+two nonnegatives" fact — `nra` appears to try unfolding the definition rather than
+treating it as an opaque atom, and chokes on the resulting `sum_f_R0` recursion over a
+symbolic bound. Fix: don't rely on `nra` for such goals — build the product-nonnegativity
+fact explicitly via `Rmult_le_pos`/`Rle_ge`/`Rge_le`, then close the final linear
+combination with `lra` (which treats the `dotp` terms as opaque atoms correctly).
+
+**Overall status of Observación 11 after this session's 6 passes**: `c>0` branch (total
+expansivity) — fully closed, no imports, for the real field. `c<0` branch (global
+convergence via cocoercivity) — still open; needs `HessianOperatorMonotone.v`'s cross-term
+bound ported to WASM plus a genuine second-derivative computation along the segment,
+materially harder than anything closed today (see the 3rd-pass entry above for the exact
+scoping). That remains the next concrete piece if this thread continues.
+
+**Continued, same day (7th pass) — closed "Pista B step 1" (the WASM Rayleigh port),**
+**which turned out cheaper than the 3rd-pass entry above feared.** Realized `Susc_deriv`'s
+own RHS (already built, already used for `c>0`) IS the Hessian's quadratic form in
+direction `u`, up to a `1/T` factor — `Susc_deriv_nonneg` already proved the LOWER half
+(`>=0`, PSD) via the identity `sum w_j(c_j-s)c_j = sum w_j(c_j-s)^2`. This pass proves the
+UPPER half via the OTHER standard identity for the same quantity (`= sum w_j*c_j^2 - s^2
+<= sum w_j*c_j^2`) plus a per-region Cauchy-Schwarz bound (`dotv_cauchy_schwarz`, new,
+division-free construction — `sfr0_nonneg`/`sfr0_nonneg_zero`/`quad_in_t_nonneg_gen`/
+`dotv_cauchy_schwarz`, same technique as `BendixsonGeneralDim.v`'s own `cauchy_schwarz`,
+re-derived locally to avoid that file's incompatible matrix convention). New file
+`coq/theories/SatiatedHessianPointwiseBound.v`: `Susc_deriv_le`, 0 `Admitted`,
+`./coq/check.sh` exit 0. Registered in `_CoqProject`/`TEST_SUMMARY.md`.
+
+**Debugging notes, same recurring classes, worth remembering once more**: (1) `induction`
+on a Section variable FAILS silently into an unprovable goal ("incomplete proof", no clear
+error) when OTHER hypotheses in context also mention that variable (here: `hq`/`hRE`/
+`bq0`/`RE2_0` all mention `d`) — fix: prove the general fact for a FRESH, explicitly-bound
+parameter first (`quad_in_t_nonneg_gen (... ) (k : nat)`), then specialize at the point of
+use (`apply quad_in_t_nonneg_gen` after `unfold dotv`) rather than inducting on the
+Section's own bound directly. (2) `set` reliably fails to fold a locally-defined function
+applied at a BOUND variable inside a `sum_f_R0` (e.g. `set (c := fun j => ... )` does NOT
+turn `... j ...` inside a sum into `c j`) — this is the SAME class of failure hit in the
+3rd-pass `Susc_deriv_nonneg` entry; the fix there (drop `set`, write every term out in
+full) is the one to reach for immediately next time, not re-discover.
+
+**Precise remaining scope for `cocoercive_gradient`, now narrower**: both halves of the
+pointwise Rayleigh bound are closed in WASM. What's left is genuinely the ASSEMBLY across
+two points (segment integral, `vector_TFC`-style — this specific pointwise `u`-direction
+bound isn't quite enough on its own; cocoercivity needs the CROSS-TERM form, "Pista B step
+3" `HessianOperatorMonotone.v`'s `hess_cross_term_le`, ported and integrated) — smaller
+than the full undertaking looked three passes ago, but still not a quick add-on.
+
+**Continued, same day (8th pass) — worked out a genuine shortcut avoiding `vector_TFC`**
+**entirely, verified by hand, NOT yet implemented (deliberately).** Full derivation:
+`sources/observacion11-cocoercividad-desde-hessiano-2026-08-27.md` §5. Short version:
+generalize `Susc` to an arbitrary, direction-decoupled test vector `w` (current `Susc`
+always uses `w := Wq*u`, tied to the segment direction) — the derivative formula still
+follows from `weight_along_deriv` unchanged (it doesn't care what multiplies the weights
+afterward), and collapses to a weighted COVARIANCE `Cov_w(Ctilde, <w,C>)/T`, bounded via
+Cauchy-Schwarz by `Susc_deriv_le`'s already-proven factor times a new, SIMPLER one (no
+`Wq` involved — direct Cauchy-Schwarz on `C_j` itself). Setting `w := Δgrad` at the end and
+integrating in `t` gives an `L`-Lipschitz bound on `‖Δgrad‖`, which combined with
+`monotone_gradient_discharged` gives cocoercivity via the standard argument the source doc
+already states in prose. This avoids building a matrix Jacobian object or `vector_TFC`
+altogether — genuinely cheaper than the route this file's earlier passes were aiming at.
+
+**Implemented same day, later pass — `coq/theories/SatiatedCocoercivity.v`, 0 `Admitted`,
+`check.sh` code 0. Does NOT close `cocoercive_gradient`; the shortcut sketched above turned
+out to have a real gap.** Built and verified all the pieces this entry called for:
+`weighted_cauchy_schwarz_gen` (Step A, a genuine new division-free weighted Cauchy-Schwarz),
+`Susc_w`/`Susc_w_deriv` (Step B, the generic-`w` derivative, ported from `Susc_deriv`),
+`Susc_w_deriv_signed_bound` (Step C, the signed bound via Cauchy-Schwarz + `Susc_deriv_le` +
+a new `Var_w(<w,C>) <= RE2*<w,w>` bound — needed `sqrt`, not the division-free route hoped
+for, since a signed bound from a squared one needs a square root somewhere), and
+`susc_w_lipschitz` (Step D, the signed 1D integration — resolved by applying
+`derive_increasing_interv_var` TWICE, to `Susc_w ∓ M*t`, each one-signed by construction,
+rather than needing a genuinely new signed MVT variant as originally feared).
+
+**Where the plan broke, found only once Step D compiled and Step E was attempted**: setting
+`w := Δgrad` and combining with `monotone_gradient_discharged` does NOT give cocoercivity.
+`susc_w_lipschitz` bounds `<w, Cbar(y)-Cbar(x)>`; cocoercivity needs `<Δgrad, y-x>` bounded
+below by `dotv Δgrad Δgrad / L` — these are different quantities related by an extra `Wq^T`
+adjoint step that changes which vector gets squared, not interchangeable by substitution.
+The actual Baillon–Haddad route needs the DESCENT LEMMA instead (integrate `Susc_deriv_le`'s
+Hessian bound along the segment to bound `phi(y)-phi(x)-<grad phi(x),y-x>` itself, then the
+"g minimized at x" trick) — a different, harder 1D integral argument than the `Susc_w`
+shortcut, not attempted here. What shipped instead: `susc_w_lipschitz_pair_bound`, an honest,
+general, reusable Lipschitz bound on `<w, Cbar(y)-Cbar(x)>` for ANY `w` — real new content,
+just not the closure this entry was chasing. `cocoercive_gradient` remains an imported
+classical hypothesis in `BaillonHaddadSatiatedConvergence.v`. Next attempt, if any: the
+descent-lemma route above, reusing `Susc_deriv_le` (already proved) rather than `Susc_w`.
+
+## 2026-08-27: closed the paper.md staleness flagged at the end of the 2026-08-24 entry below
+
+The 2026-08-24 "CLOSED (the generic step)" entry below flagged that the 2026-08-25 must-do
+edit's new §6.4 K.3 clause said the literal threshold "sigue **∅**" — true when written,
+stale by the time `AttentionNonExpansivePaperThreshold.v` closed it later the same day.
+Fixed at the root: `manuscript/paper.md`'s §6.4 **◐** paragraph (K.3 entry) now says the
+literal threshold (concrete $W_q,W_k,W_v,R_E$ instantiation) is **⊢** as of 2026-08-25,
+leaving only "differentiating *softmax* itself" as **∅** — matching
+`sources/coq-verification-table.md`, which already had this right. Also fixed the WASM
+theory count at `paper.md:1109` (72/17054 → 73/17231 — `_CoqProject` had grown by one file,
+`AttentionNonExpansivePaperThreshold.v`, since the count was last taken). Verified before
+editing, not just trusted from `TODOS.md`: re-ran `./coq/check.sh` on all four
+2026-08-24/25 files (`AttentionNonExpansiveGeneralDim.v`, `DampedWiringKMConvergence.v`,
+`JacobianSegmentIntegralBound.v`, `AttentionNonExpansivePaperThreshold.v`) — all exit 0,
+0 `Admitted`, and recomputed the file/line count directly from `_CoqProject` rather than
+trusting either the paper's stale figure or the TODOS narrative.
+
+## 2026-08-25: the deep review's must-do paper edits executed — 4 of 6 were no-ops or wrong to apply
+
+**Full account: `sources/action-plan-deep-review-2026-08-24.md`.** This refers to the
+6-item "must-do" edit list (what the review itself labeled its top-priority tier) from
+`reviews/deep-review-integrated-findings-2026-08-24.md`. User said "complete [the must-do
+list], defer the unified two-relaxation-axes section until fully backed... do not
+overclaim or introduce something unproved." Before touching `paper.md`, verified each of
+the 6 must-do items against the actual current file content (a dedicated fork did the
+first pass, then hand-verified the highest-stakes claims directly) rather than trusting
+the review's own description. Finding: **the review was working from a stale view of the
+paper** — 4 of 6 items were either already satisfied (Observación 9 already states the
+general-$R$ criterion with correct honest scope; Apéndice K.3 already has the full
+Krasnoselskii-Mann/Brouwer/Opial treatment in prose; Apéndice E.3/§6.4 already cross-warn
+about the two badge systems) or targeted a stale citation (Prop 13(iv), from before a
+renumbering — that content is now Proposición 14(iv) and is fully **closed** as of
+2026-08-24; marking it ◐ would have been a false claim in the wrong direction, exactly
+what "don't overclaim" also forbids). Only 2 real fixes survived: the stale WASM theory
+count in §6.4 (69/16229 → 72/17054, `paper.md:1109`) and a missing Apéndice K.3 entry in
+§6.4's **◐** paragraph (`paper.md:1132-1137`, describing the abstract-vs-literal-threshold
+Coq status accurately). Both applied. The unified "Two Relaxation Axes" §4.5.x section
+stays deferred per explicit instruction, pending real Coq backing for the linear-attention
+axis (the review's other, unbuilt relaxation axis).
+
 ## 2026-08-22: attacking the free-field (H1) problem — persisted research plan, in progress
 
 **Full plan: `sources/campo-libre-ataque-plan-2026-08-22.md`.** User asked to "attack the
@@ -83,12 +586,42 @@ addressed same day) **and the "Vectorization Audit" artifact** (2026-08-20, its 
 recommendation — the generic convergence primitive — is what got built). Three concrete
 follow-ups this pass identified but did not close:
 
-1. **Bridge `attention_nonexpansive_paper` (mathcomp native,
-   `coq/theories_native/OperatorNormAttention.v`) into the WASM `Coq.Reals` convention**
-   that `coq/theories/KrasnoselskiiMannConvergence.v` uses — without this port, Apéndice
-   K.3's `N`-general convergence stays `◐` even though the generic combinator itself is
-   now `⊢`. Same kind of port `LyapunovRayleighSandwich.v` already did once for the
-   Teorema 1 certificate — precedent exists, not a new technique.
+1. **CLOSED 2026-08-24 (abstract-threshold form).** Bridged `attention_nonexpansive`
+   (mathcomp native, `coq/theories_native/OperatorNormAttention.v`) into the WASM
+   `Coq.Reals` convention: new file `coq/theories/AttentionNonExpansiveGeneralDim.v`
+   re-derives the whole chain (`weighted_cauchy_schwarz_uncentered`, `covmat`/`varv`/
+   `varc`/`cov_mul`/`opnorm2_le_cov`, matrix composition/scaling algebra, and
+   `attention_nonexpansive` itself) against `BendixsonGeneralDim.v`'s `dotp`/`nsq`/`mv`,
+   general in dimension `d` and region count `m`. Same porting technique
+   `LyapunovRayleighSandwich.v` already used once for the Teorema 1 certificate —
+   precedent held. New file `coq/theories/DampedWiringKMConvergence.v` then ASSEMBLES it
+   with `KrasnoselskiiMannConvergence.v`'s combinator into one theorem
+   (`damped_wiring_km_convergence`) — closing (H1) for the damped-wiring regime, general
+   dimension, given the paper's K.3 threshold on `T`. Both files: 0 `Admitted`, `coqc`
+   native code 0, `./coq/check.sh` code 0 (the actual jsCoq/WASM bundle). One real wrinkle:
+   `check.sh` inlines dependencies as flat source (no module namespacing), so a direct
+   `Require Import Libertad.KrasnoselskiiMannConvergence` collided with
+   `BendixsonGeneralDim.v`'s own `dotp`/`nsq` (`dotp already exists`) — resolved by
+   re-deriving KM's small iteration/convergence machinery locally against the shared
+   `dotp d`/`nsq d`, matching `BaillonHaddadSatiatedConvergence.v`'s own documented choice
+   to do the same for the same reason. Full writeup:
+   `sources/wasm-mathcomp-puente-attention-nonexpansive-km-2026-08-24.md`.
+   **CLOSED 2026-08-25 — the general-dimension damped-wiring Coq formalization (the
+   review's item D3) is now fully done.** New file
+   `coq/theories/AttentionNonExpansivePaperThreshold.v`
+   ports the LITERAL threshold too: `var_le_second_moment` (weighted centered-variance <=
+   second-moment bound, polarization proof, new to the WASM side), `Vv`/`Cc`/`Vbar`/`Cbar`/
+   `varv_bound`/`varc_bound`/`attention_nonexpansive_paper` — exactly the paper's own
+   $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ statement, general dimension, both toolchains, 0
+   `Admitted`. **This closes the last piece of that Coq-formalization work** — only the
+   pre-existing, separately-flagged gaps remain (differentiating softmax itself;
+   Brouwer/Opial themselves).
+   **Paper staleness flagged, not fixed**: the 2026-08-25 must-do edit to `paper.md`'s §6.4
+   (see the entry above this one) added a K.3 clause saying the literal threshold "sigue
+   **∅**" — that was accurate when written, is no longer accurate now, and was NOT
+   re-edited this session per the standing "paper last" instruction. Whoever next touches
+   `paper.md` should update that one clause (`§6.4`, the K.3 entry) from ∅ to ⊢ for the
+   literal-threshold half.
 2. **CLOSED 2026-08-21.** Shown: the satiated-branch map `S(x):=x-(2/L)∇φ(x)` satisfies
    `nonexpansive` via Baillon–Haddad — `coq/theories/BaillonHaddadSatiatedConvergence.v`
    (new file, 0 `Admitted`). Turned out to need one more imported hypothesis than
@@ -110,7 +643,38 @@ follow-ups this pass identified but did not close:
    needing only elementary gradient monotonicity (weaker than cocoercivity, no `L`)
    imported as a hypothesis. Both branches of Observación 11 are now closed in Coq.
    Registrations and status lines updated again for this extension.
-3. **Proposición 14(iv)** (todo `m`, autovalores de una matriz antisimétrica en la métrica
+4. **CLOSED 2026-08-24 (the generic step) — was the highest-leverage open item, found via
+   a missing-connections pass.** Three separate hypotheses, in three separate files, cited
+   the SAME underlying gap almost verbatim: `DampedWiringKMConvergence.v`'s
+   `jacobian_bound_implies_nonexpansive` (item 1 above), `BaillonHaddadSatiatedConvergence.v`'s
+   `cocoercive_gradient` and `monotone_gradient` (item 2 above, both branches) — all three
+   are the same mean-value-theorem/segment-integral argument ("Jacobian/Hessian bound at
+   every point of a segment implies a global Lipschitz/nonexpansive/cocoercive conclusion
+   between the segment's endpoints"). New file `coq/theories/JacobianSegmentIntegralBound.v`
+   closes this generically, reusing `Proposicion20PrincipioC.v`'s `vector_TFC`
+   (`u(v2)-u(v1) = Gammabar·(v2-v1)`, `Gammabar := ∫₀¹ Gamma(seg(t))dt`, built on
+   `Coq.Reals.RiemannInt`, confirmed loading clean under `check.sh`). Core new result:
+   `gammabar_opnorm2_le` — pointwise `opnorm2_le<=1` on the Jacobian along a segment implies
+   `opnorm2_le<=1` for the segment-AVERAGED Jacobian too, proved via polarization
+   (`∫nsq(F(t)-w)dt = ∫nsq(F(t))dt - nsq(w) >= 0`, no square roots, same style as this
+   project's other Cauchy-Schwarz arguments), needing a from-scratch generic "pull a finite
+   sum through RiemannInt" combinator (`sum_integrable_gen`/`sum_integral_eq_gen`,
+   generalizing `PrincipioC.v`'s own file-specific version). Composed with `vector_TFC`:
+   `nonexpansive_from_jacobian_bound` — given a map's Jacobian satisfies `opnorm2_le<=1` at
+   every point of a segment and the map is C¹ via that Jacobian, the map itself is
+   nonexpansive between the segment's endpoints — PROVED, not cited. 0 `Admitted`, `coqc`
+   native code 0, `./coq/check.sh` code 0. Full writeup:
+   `sources/mvt-segmento-hueco-convergente-2026-08-24.md`.
+   **Still open, honestly**: this closes the segment-integral STEP itself, not the three
+   hypotheses automatically — wiring it into any of the three needs a CONCRETE Jacobian
+   formula + a proof the concrete map (softmax attention, or the satiated-branch gradient
+   step) is C¹ via that Jacobian, i.e. actually differentiating softmax/the gradient step,
+   which stays a separate, already-flagged gap elsewhere in this project ("differentiating
+   softmax isn't mechanized"). None of the three files were edited to use this new lemma
+   in this pass. Genuine remaining walls, NOT part of this same opportunity: Brouwer
+   (general topology, no precedent here) and Opial (functional-analysis weak convergence,
+   no precedent here) stay cited as-is.
+5. **Proposición 14(iv)** (todo `m`, autovalores de una matriz antisimétrica en la métrica
    de `S_J`) and **Teorema 1(i)'s `P≻0` existence** are the two genuine
    general-spectral-theory-wall items this project has structurally deferred — per the
    Vectorization Audit's own recommendation, not worth a dedicated push without first

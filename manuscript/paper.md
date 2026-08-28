@@ -1106,8 +1106,8 @@ resultado puede ser `⊢` en el eje E (demostrado en prosa) y sólo `◐` o `∅
 alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y no coinciden
 celda a celda.
 
-Verificación formal en Coq (WASM): 64 teorías, 14997 líneas, 0
-`Admitted`. Aparte, un segundo bloque en mathcomp nativo (29 teorías, no compilables bajo
+Verificación formal en Coq (WASM): 80 teorías, 19849 líneas, 0
+`Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
 el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
 carga en WASM.
 
@@ -1127,9 +1127,19 @@ hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar); Propos
 Observaciones 10 y 11 (el álgebra **⊢** en ambas, y desde 2026-08-21/22 también ambas
 ramas dinámicas de la Observación 11 —la convergencia global de la rama $c<0$
 (Baillon–Haddad/Opial ensamblados) y la expansividad total de la rama $c>0$ (monotonía
-elemental del gradiente), con las hipótesis clásicas de cada una importadas, mismo
-estatus que Brouwer/Opial en Apéndice K.3—; sólo la realizabilidad combinatoria de la
-Observación 10 sigue **∅**); Apéndice K.14
+elemental del gradiente)—; ambas ramas quedaron cerradas de punta a punta el 2026-08-27
+—ni la monotonía elemental del gradiente (rama $c>0$) ni la cocoercividad de
+Baillon–Haddad misma (rama $c<0$, vía el lema de descenso clásico construido desde el
+propio log-sum-exp del campo) se importan ya como hipótesis clásicas; Opial sigue
+citado, pero para la *convergencia* de la iteración Krasnoselskii-Mann misma, no para la
+cocoercividad—; sólo la
+realizabilidad combinatoria de la Observación 10 sigue **∅**); Apéndice K.3 (el combinador genérico de punto fijo más
+convergencia, la no-expansividad en dimensión general —forma abstracta del umbral, con
+una cota de norma de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$
+concretos—, y desde 2026-08-25 también el umbral **literal** en dimensión general (la
+instanciación concreta con $W_q,W_k,W_v,R_E$) están **⊢**; sólo la derivación de esa cota
+diferenciando la propia *softmax* sigue **∅**; el caso $R=2$ con contracción de Banach
+explícita está **⊢** completo); Apéndice K.14
 (el núcleo cuantitativo **⊢**, el ensamblaje completo de los tres pasos **∅**).
 
 Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver
@@ -2476,6 +2486,15 @@ En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el sign
 
 ### K.2 Régimen linealizado: atención lineal + energía libre cuadrática
 
+El umbral rápido-lento (Apéndice K.4) tiene dos ejes de relajación independientes, no
+uno: el **núcleo** de la capa rápida (*softmax* real vs. atención lineal, este apéndice)
+y el **cableado** de su actualización (aditivo vs. amortiguado tipo Krasnoselskii-Mann,
+Apéndice K.3, "el segundo eje"). Cada uno, tocado por separado, cierra (H1) por un
+mecanismo distinto; el objeto que el paper realmente ejecuta —*softmax* real, cableado
+aditivo (Definición 1)— es la esquina donde ninguno de los dos se toca, y es exactamente
+la que sigue condicional o abierta (Observación 11/11bis para la rama saciada; el campo
+libre en general).
+
 Sustituir el *softmax* por **atención lineal** (Performer / Linear Transformer, Katharopoulos et al., 2020) con una energía libre **cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—, pero aquí sale gratis, sin siquiera esa condición:
 
 | Componente | *Softmax* (Transformer estándar) | Atención lineal (este régimen) |
@@ -3486,10 +3505,15 @@ umbral real, y ninguno de los dos teoremas de esta sección lo toca.
    es la misma falta de maquinaria espectral (autovalores complejos / Routh-Hurwitz
    general) que la tabla de verificación ya declara (§6.4), sin relación con el puente
    discreto→EDO.
-4. **Mecanización.** El núcleo cuantitativo del Paso (i) —la recurrencia contractiva con
-   fuente que produce el término $O(\eta_s/\eta)$— está mecanizado en Coq (§6.4); el
-   teorema completo, con la maquinaria de compacidad/Lipschitz de campos $C^1$ no
-   lineales de los Pasos (ii)–(iii), queda a nivel de análisis, **no** mecanizado —mismo
+4. **Mecanización.** El núcleo cuantitativo de los Pasos (i) y (iii) —la recurrencia
+   contractiva con fuente que produce el término $O(\eta_s/\eta)$, y su análogo de
+   Gronwall discreto, ensamblados además en la forma exponencial $e^{L\bar gT}$ que el
+   Teorema enuncia— está mecanizado en Coq, ambos toolchains (§6.4), y con él la mitad
+   Lipschitz del Paso (ii): que $\rho_k$ está acotado por $L_{g,x}\delta_k$ es la
+   definición misma de Lipschitz aplicada en dos puntos, combinada con la cota ya
+   uniforme en $k$ que el Paso (i) entrega gratis. Lo que queda a nivel de análisis,
+   **no** mecanizado, es la otra mitad del Paso (ii) —el truncamiento de Euler,
+   $\tau_k=O(\eta_s^2)$, que exige el teorema de Taylor sobre el flujo lento— mismo
    estatus honesto que el resto de este apéndice.
 
 Un quinto hueco, sin cambios, ya recogido con su prescripción completa en §5 (ítem 1(c):
@@ -3937,6 +3961,32 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > conjugados $\pm i\mu_k$); $\det(I+\tilde A)=\prod_k(1+i\mu_k)(1-i\mu_k) =\prod_k(1+\mu_k^2)$. **(v)** Sustitución directa en (ii) para ambos $\det J$; el segundo caso
 > además verifica las tres condiciones de (iii) explícitamente (texto principal arriba),
 > no sólo $\det J>0$. $\blacksquare$
+
+**Continuo vs. discreto: la doble vida del bivector.** Las Proposiciones 12–14 son, las
+tres, hechos de **tiempo continuo**: gobiernan la EDO lenta de reglas
+$\dot\theta=-\bar g(\theta)$, vía Routh-Hurwitz, donde la estabilidad sólo exige
+$\det J>0$ —sin techo—, así que sumar $\|B_A\|^2\ge0$ a $\det$ (Proposición 14(i)) nunca
+puede, por sí solo, cruzar ese umbral: de ahí el eslogan "la rotación nunca desestabiliza
+sola". La capa **rápida** —el mapa discreto $x_{t+1}=F(x;\theta)$ de (H1)— es un objeto
+distinto, gobernado por el criterio de Schur-Cohn en vez de Routh-Hurwitz: ambos
+autovalores de una matriz real $2\times2$ con traza $\tau$ y determinante $\delta$ caen en
+$|\lambda|<1$ syss $|\delta|<1$ **y** $|\tau|<1+\delta$. La misma identidad algebraica
+que separa $J=S_J+A$ en las Proposiciones 12–14 aplica aquí sin cambios
+($\det(S'+A')=\det(S')+\alpha^2$ para $A'$ antisimétrica $2\times2$ con entrada $\alpha$),
+pero el techo en $|\delta|<1$ —que Routh-Hurwitz no tiene— cambia el veredicto: la
+condición $|\tau|<1+\delta$ sigue mejorando con el acoplamiento, exactamente como en
+continuo, pero $|\delta|<1$ **puede romperse** — para cualquier acoplamiento
+$\alpha\ne0$ fijo existe un régimen con $\delta$ ya suficientemente cerca de $1$ donde
+sumar $\alpha^2$ lo empuja por encima, creando una inestabilidad espiral (autovalores
+complejos conjugados con $|\lambda|>1$) que no existía en $\alpha=0$. El mismo objeto
+algebraico —descomposición simétrica+antisimétrica de una matriz $2\times2$— da, pues,
+una conclusión cualitativamente distinta según el régimen: nunca perjudica en el juego
+lento de reglas (continuo, sin techo), pero puede desestabilizar en la capa rápida
+(discreto, con techo). Esto no reabre (H1): la cota de no-expansividad de Apéndice K.3
+acota la norma completa de $D_xF$, $\alpha$ incluido, así que $T$ suficientemente grande
+sigue protegiendo ambas condiciones a la vez —el bivector no ofrece una vía de cierre
+adicional para la capa rápida, sólo explica por qué la misma cota en $T$, una vez que se
+tiene, también cubre esta condición—. *(Verificación mecánica: §6.4.)*
 
 La Observación 6 y la Proposición 10 —no identificabilidad de $A$ a reglas quietas, y el
 protocolo de sondeo de dos niveles que la remedia— se enuncian y prueban en el cuerpo,

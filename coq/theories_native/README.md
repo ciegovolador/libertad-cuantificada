@@ -970,3 +970,65 @@ with [rocq-mathcomp-real-closed] installed. Does NOT compile under
 
 Verify: `cd coq/theories_native && eval $(opam env --switch=libertad-coq) && coqc -R . Libertad AntisymmetricDeterminantIdentity.v`
 (must be built after `AntisymmetricPurelyImaginary.v`).
+
+## OperatorMonotoneFromSpectral.v (added 2026-08-27)
+
+Reuses `RealSpectralInduction.v`'s `real_spectral_theorem` (built for
+Proposición 14(iv), an unrelated problem) for a second, independent purpose:
+`OperatorNormAttention.v`'s `hessian_smooth`/`hessian_qform_le` only give a
+Rayleigh (quadratic-form) bound on the satiated-branch Hessian, `0 <= dotp x
+(Hess x) <= L * nsq x`. Baillon-Haddad cocoercivity (the imported hypothesis
+`cocoercive_gradient` in `coq/theories/BaillonHaddadSatiatedConvergence.v`,
+Observación 11's `c<0` branch) needs the STRONGER cross-term bound `nsq(Hess
+x) <= L * dotp x (Hess x)` — for a general symmetric matrix this is
+essentially the spectral theorem (`t^2 <= L*t` for `t` in `[0,L]`, applied
+eigenvalue by eigenvalue).
+
+`qform_sq_le_qform`: the general lemma, proved by diagonalizing via
+`real_spectral_theorem` (`A = B^T *m diag_mx Dg *m B`), reading off `0 <= Dg
+0 i <= L` at each eigenvector `B^T *m delta_mx i 0`, then summing the
+elementary scalar fact `t^2 <= L*t` termwise in the eigenbasis. Pure
+instantiation of an already-proven theorem — no new spectral machinery.
+0 `Admitted`.
+
+**HONEST SCOPE, found via the 2026-08-27 "full project research" audit
+(see `sources/observacion11-cocoercividad-desde-hessiano-2026-08-27.md`)**:
+this is the general operator-theoretic fact only, NOT yet specialized to the
+concrete attention Hessian `Hess`, NOT yet ported to WASM `Coq.Reals`, and
+NOT yet assembled with `JacobianSegmentIntegralBound.v`'s segment-integral
+technique into a full proof of `cocoercive_gradient`/`monotone_gradient`.
+Those three steps are the next session's concrete, well-scoped follow-up —
+the sources doc lays out the exact chain (§2, "Pista B").
+
+REQUIRES the native Coq + mathcomp toolchain, opam switch [libertad-coq] (no
+extra dependency beyond what `OperatorNormAttention.v`/`RealSpectralInduction.v`
+already need — no `rocq-mathcomp-real-closed`, no complex numbers). Does NOT
+compile under [coq/check.sh] (jsCoq/WASM bundle).
+
+Verify: `cd coq/theories_native && eval $(opam env --switch=libertad-coq) && coqc -R . Libertad OperatorMonotoneFromSpectral.v`
+(must be built after `OperatorNormAttention.v` and `RealSpectralInduction.v`
+and their own dependency chains).
+
+## HessianOperatorMonotone.v (added 2026-08-27)
+
+Specializes `OperatorMonotoneFromSpectral.v`'s generic `qform_sq_le_qform` to
+the concrete satiated-branch Hessian `Hess` (`OperatorNormAttention.v`).
+`hessian_smooth`/`hessian_qform_le` only give the Rayleigh bound `0 <= dotp x
+(Hess x) <= L*nsq x`; this file adds `Hess_sym` (symmetry, by conjugation +
+`CCov` symmetric since its two covariance families coincide), `Hess_psd`
+(pointwise PSD, directly from `hess_qform`'s sum-of-squares form), and
+assembles `hess_cross_term_le`: the STRONGER pointwise cross-term bound
+`nsq(Hess x) <= L*dotp x(Hess x)` that Baillon-Haddad cocoercivity actually
+needs. 0 `Admitted`, native `coqc` clean.
+
+**Honest scope**: still a single-point (pointwise) bound, native mathcomp
+only. NOT yet ported to WASM `Coq.Reals`, and NOT yet assembled with the
+segment-integral step into the full two-point cocoercivity conclusion — see
+`sources/observacion11-cocoercividad-desde-hessiano-2026-08-27.md`, Pista B,
+for the exact remaining chain.
+
+REQUIRES the native Coq + mathcomp toolchain, opam switch [libertad-coq].
+Does NOT compile under [coq/check.sh] (jsCoq/WASM bundle).
+
+Verify: `cd coq/theories_native && eval $(opam env --switch=libertad-coq) && coqc -R . Libertad HessianOperatorMonotone.v`
+(must be built after `OperatorNormAttention.v` and `OperatorMonotoneFromSpectral.v`).
