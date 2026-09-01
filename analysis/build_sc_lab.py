@@ -67,7 +67,7 @@ LAB_CSS = r"""
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
   .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
-  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape-text); }
   .mini-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
   .mini-pair canvas { height: 140px; }
   a { color: var(--accent); }
@@ -399,7 +399,7 @@ LAB_BODY = r"""
   <a href="#scene-5" data-scene="5" title="Cierre" tabindex="-1"></a>
 </nav>
 
-<div class="wrap" id="contenido" tabindex="-1">
+<div class="wrap" tabindex="-1">
   <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
   <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§3, Apéndice H,
   Apéndice I). Bajá con scroll: cada escena agrega una pieza.</p>

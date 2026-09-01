@@ -41,6 +41,10 @@ ignore = [
     "T201",  # print statements allowed in build scripts
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# torch idiom: `torch.nn.functional as F`
+"lewin_former.py" = ["N812"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"

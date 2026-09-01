@@ -35,7 +35,7 @@ CSS = """<style>
   button.act.secondary { background: var(--code-bg); color: var(--ink); }
   button.act:hover { opacity: .88; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
-  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
+  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape-text); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape-text); }
   .result-item { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px; padding: .8rem 1rem; margin-bottom: .6rem; }
   .result-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .3rem; }
   .result-value { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
@@ -43,10 +43,10 @@ CSS = """<style>
   .heatmap-canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); display: block; }
   a { color: var(--accent); }
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
-  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
+  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape-text); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape-text); }
 </style>"""
 
-BODY = r"""<div class="wrap" id="contenido" tabindex="-1">
+BODY = r"""<div class="wrap" tabindex="-1">
   <h1>Laboratorio de Shannon — capacidad de canal y entropía</h1>
   <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
   <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1.</p>

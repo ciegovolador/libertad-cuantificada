@@ -113,10 +113,12 @@ Section JacobianSegmentIntegralBound.
 Variable n : nat.
 Variable Gamma : (nat -> R) -> nat -> nat -> R.
 Variable v1 v2 : nat -> R.
+Variable B : R.
+Hypothesis B0 : 0 <= B.
 Hypothesis Hcont_entry :
   forall k l t, 0 <= t <= 1 -> continuity_pt (fun s => Gamma (seg v1 v2 s) k l) t.
 Hypothesis Hbound :
-  forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) 1.
+  forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) B.
 
 Variable z : nat -> R.
 
@@ -238,26 +240,25 @@ Qed.
 
 (* ---- integrate the pointwise Hbound: int nsqFi <= nsq n z ------------ *)
 
-Lemma nsqFi_le_nsq_z (t : R) (Ht : 0 <= t <= 1) : nsqFi t <= nsq n z.
+Lemma nsqFi_le_nsq_z (t : R) (Ht : 0 <= t <= 1) : nsqFi t <= B * nsq n z.
 Proof.
 assert (Heq : nsqFi t = nsq n (mv n (Gamma (seg v1 v2 t)) z)).
 { unfold nsqFi, nsq, dotp. apply sum_f_R0_ext. intros i _.
   rewrite <- (Fi_eq_mv i t). reflexivity. }
 rewrite Heq.
-replace (nsq n z) with (1 * nsq n z) by ring.
 apply (Hbound t Ht z).
 Qed.
 
-Lemma integral_nsqFi_le_nsq_z : RiemannInt nsqFi_integrable <= nsq n z.
+Lemma integral_nsqFi_le_nsq_z : RiemannInt nsqFi_integrable <= B * nsq n z.
 Proof.
-assert (H := RiemannInt_P19 nsqFi_integrable (const_pr (nsq n z)) Rle_0_1
+assert (H := RiemannInt_P19 nsqFi_integrable (const_pr (B * nsq n z)) Rle_0_1
                (fun x Hx => nsqFi_le_nsq_z x (conj (Rlt_le _ _ (proj1 Hx)) (Rlt_le _ _ (proj2 Hx))))).
 rewrite const_integral_eq in H. exact H.
 Qed.
 
-(* ---- assembly: opnorm2_le n Gammabar 1 -------------------------------- *)
+(* ---- assembly: opnorm2_le n Gammabar B --------------------------------- *)
 
-Theorem gammabar_opnorm2_le_z : nsq n (mv n (Gammabar Gamma v1 v2 Hcont_entry) z) <= nsq n z.
+Theorem gammabar_opnorm2_le_z : nsq n (mv n (Gammabar Gamma v1 v2 Hcont_entry) z) <= B * nsq n z.
 Proof.
 assert (Heq : nsq n (mv n (Gammabar Gamma v1 v2 Hcont_entry) z) = nsq n w).
 { unfold nsq, dotp. apply sum_f_R0_ext. intros i _. rewrite <- (w_eq_mv_Gammabar i). reflexivity. }
@@ -270,13 +271,13 @@ Qed.
 End JacobianSegmentIntegralBound.
 
 Theorem gammabar_opnorm2_le (n : nat) (Gamma : (nat -> R) -> nat -> nat -> R) (v1 v2 : nat -> R)
+    (B : R) (B0 : 0 <= B)
     (Hcont_entry : forall k l t, 0 <= t <= 1 -> continuity_pt (fun s => Gamma (seg v1 v2 s) k l) t)
-    (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) 1) :
-  opnorm2_le n (Gammabar Gamma v1 v2 Hcont_entry) 1.
+    (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) B) :
+  opnorm2_le n (Gammabar Gamma v1 v2 Hcont_entry) B.
 Proof.
 intro z.
-replace (1 * nsq n z) with (nsq n z) by ring.
-exact (gammabar_opnorm2_le_z n Gamma v1 v2 Hcont_entry Hbound z).
+exact (gammabar_opnorm2_le_z n Gamma v1 v2 B Hcont_entry Hbound z).
 Qed.
 
 (* ==================================================================== *)
@@ -292,13 +293,13 @@ Qed.
 
 Definition vsub (x y : nat -> R) : nat -> R := fun i => x i - y i.
 
-Theorem nonexpansive_from_jacobian_bound
+Theorem contractive_from_jacobian_bound
     (n : nat) (u_ : nat -> (nat -> R) -> R) (Gamma : (nat -> R) -> nat -> nat -> R)
-    (v1 v2 : nat -> R)
+    (v1 v2 : nat -> R) (B : R) (B0 : 0 <= B)
     (Hchain : forall k t, 0 <= t <= 1 -> derivable_pt_lim (g u_ v1 v2 k) t (Dg n Gamma v1 v2 k t))
     (Hcont_entry : forall k l t, 0 <= t <= 1 -> continuity_pt (fun s => Gamma (seg v1 v2 s) k l) t)
-    (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) 1) :
-  nsq n (vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= nsq n (vsub v2 v1).
+    (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) B) :
+  nsq n (vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= B * nsq n (vsub v2 v1).
 Proof.
 assert (Heq : vsub (fun k => u_ k v2) (fun k => u_ k v1)
             = mv n (Gammabar Gamma v1 v2 Hcont_entry) (vsub v2 v1)).
@@ -308,6 +309,18 @@ assert (Heq : vsub (fun k => u_ k v2) (fun k => u_ k v1)
   - exact (vector_TFC n u_ Gamma v1 v2 Hchain Hcont_entry k).
   - apply sum_f_R0_ext. intros l _. unfold vsub. ring. }
 rewrite Heq.
+apply (gammabar_opnorm2_le n Gamma v1 v2 B B0 Hcont_entry Hbound).
+Qed.
+
+(* Original B=1 (nonexpansive) specialization, kept under its original name. *)
+Theorem nonexpansive_from_jacobian_bound
+    (n : nat) (u_ : nat -> (nat -> R) -> R) (Gamma : (nat -> R) -> nat -> nat -> R)
+    (v1 v2 : nat -> R)
+    (Hchain : forall k t, 0 <= t <= 1 -> derivable_pt_lim (g u_ v1 v2 k) t (Dg n Gamma v1 v2 k t))
+    (Hcont_entry : forall k l t, 0 <= t <= 1 -> continuity_pt (fun s => Gamma (seg v1 v2 s) k l) t)
+    (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) 1) :
+  nsq n (vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= nsq n (vsub v2 v1).
+Proof.
 replace (nsq n (vsub v2 v1)) with (1 * nsq n (vsub v2 v1)) by ring.
-apply (gammabar_opnorm2_le n Gamma v1 v2 Hcont_entry Hbound).
+apply (contractive_from_jacobian_bound n u_ Gamma v1 v2 1 Rle_0_1 Hchain Hcont_entry Hbound).
 Qed.

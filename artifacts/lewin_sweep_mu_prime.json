@@ -1,0 +1,58 @@
+[
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 0.0,
+    "final_lambda_mag": 1.9984,
+    "gamma_hat": 1.9984,
+    "phase": "leadership",
+    "converged": true
+  },
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 0.5,
+    "final_lambda_mag": 1.5,
+    "gamma_hat": 1.5,
+    "phase": "leadership",
+    "converged": true
+  },
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 1.0,
+    "final_lambda_mag": 1.0,
+    "gamma_hat": 1.0,
+    "phase": "equilibrium",
+    "converged": true
+  },
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 1.2,
+    "final_lambda_mag": 0.8,
+    "gamma_hat": 0.8,
+    "phase": "socialization",
+    "converged": true
+  },
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 1.4,
+    "final_lambda_mag": 0.6,
+    "gamma_hat": 0.6,
+    "phase": "socialization",
+    "converged": true
+  },
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 1.6,
+    "final_lambda_mag": 0.3999,
+    "gamma_hat": 0.3999,
+    "phase": "socialization",
+    "converged": true
+  },
+  {
+    "lambda_identity": 2.0,
+    "mu_norm": 1.8,
+    "final_lambda_mag": 0.1979,
+    "gamma_hat": 0.1979,
+    "phase": "socialization",
+    "converged": true
+  }
+]

@@ -364,4 +364,37 @@ apply Rle_trans with ((/ T) * (/ T) * (varv * varc * bq) * nsq d x).
 - apply Rmult_le_compat_r; [apply nsq_nonneg | exact Hfrac].
 Qed.
 
+(* Unconditional exact-ratio version of attention_nonexpansive above -- the
+   SAME h1/h2 steps, without the final clamp to 1. Always true for T>0;
+   whether the ratio is <1 (contraction), =1, or >1 depends on T vs the
+   threshold, decided separately below. *)
+Theorem attention_ratio_bound (T : R) (Wq : nat -> nat -> R) (bq : R) :
+  0 < T -> opnorm2_le d Wq bq ->
+  opnorm2_le d (mscale (/ T) (mmul d covmat Wq)) ((/ T) * (/ T) * (varv * varc * bq)).
+Proof.
+intros T0 Hq.
+assert (h1 : opnorm2_le d (mmul d covmat Wq) (varv * varc * bq)).
+{ apply opnorm2_le_mul.
+  - apply Rmult_le_pos; [apply varv_ge0 | apply varc_ge0].
+  - exact opnorm2_le_cov.
+  - exact Hq. }
+apply opnorm2_le_scale. exact h1.
+Qed.
+
+(* If T strictly exceeds the threshold, that same ratio is strictly < 1:
+   attention_ratio_bound then gives a genuine contraction, not just
+   nonexpansiveness. *)
+Theorem attention_ratio_lt_1 (T : R) (bq : R) :
+  0 < T -> varv * varc * bq < T * T ->
+  (/ T) * (/ T) * (varv * varc * bq) < 1.
+Proof.
+intros T0 HT.
+apply (Rmult_lt_reg_r (T * T)); [nra |].
+replace (1 * (T * T)) with (T * T) by ring.
+replace (/ T * / T * (varv * varc * bq) * (T * T))
+  with ((/ T * T) * (/ T * T) * (varv * varc * bq)) by ring.
+assert (Hne : T <> 0) by lra.
+rewrite (Rinv_l T Hne). lra.
+Qed.
+
 End CovarianceOperatorNormGeneralDim.

@@ -17,6 +17,44 @@ Dos `nn.Module`, loop adversarial alternado, dos teachers EMA.
   (diferenciación del campo), divergencia student–teacher por lado, y `γ̂` (régimen).
 - **Experimentos:** barrido `λ'/μ'` para reproducir socialización vs. liderazgo;
   multi-agente (varias personas, un entorno compartido).
+- **Ruta algorítmica concreta (2026-08-28, respondiendo "qué DSA sirve," ver
+  `sources/dsa-implementation-exploration-2026-08-28.md`)**: el certificado de
+  estabilidad `ρ(D_xF) < 1` (H1) sólo necesita el autovalor DOMINANTE, no el espectro
+  completo — con `d` en el rango de una dimensión oculta real (768–4096+), una
+  eigendescomposición completa es `O(d^3)`, cara para monitoreo continuo dentro del
+  loop de entrenamiento. **Iteración de potencia** vía productos Jacobiano-vector
+  (`torch.func.jvp`/`vmap`, sin materializar el Jacobiano completo) da la magnitud del
+  autovalor dominante en `O(d)` por iteración — la pieza más directamente accionable
+  para convertir (H1) de "certificado abstracto" a "diagnóstico barato, ejecutable en
+  vivo." Separadamente: la propia actualización Krasnoselskii-Mann,
+  `x_{t+1}=(1-α)x_t+α·b(x_t)` (mecanizada en `KrasnoselskiiMannConvergence.v`/
+  `BaillonHaddadSatiatedConvergence.v`), es YA un algoritmo en streaming (sólo el
+  estado actual, sin historia) — si el loop de inferencia de la capa rápida real se
+  parece a este paso (rama saciada), instrumentar ese loop DIRECTAMENTE como la
+  iteración KM misma da `‖Δp‖ → 0` (la métrica ya elegida arriba) sin overhead de
+  estructura adicional. Pesos de atención y trayectoria `θ_t` no necesitan estructura
+  nueva — el tensor denso `[batch,heads,seq,seq]` de PyTorch y un resumen en streaming
+  (EMA/buffer acotado, lo   que cualquier logger de entrenamiento ya hace) alcanzan.
+
+- **Estado (2026-08-31): IMPLEMENTADO** en `analysis/lewin_former.py` (+
+  `run_sweep.py`, `tests/test_lewin_former.py`). Los dos `nn.Module`, loop acoplado y
+  teachers EMA están; el instrumento mide el RÉGIMEN como la ganancia de transmisión de
+  identidad `|λ| = γ̂` (el mismo cruce de ganancia unitaria del paper), y el barrido
+  `λ'/μ'` reproduce la tricotomía socialización / equilibrio / liderazgo. Diseño clave:
+  el liderazgo NO es una explosión — la adopción de cultura en `E` es una **curva-S
+  logística acotada** (capacidad de carga finita), y la competencia identidad-vs-norma
+  da `|λ| ≈ λ' − μ'` en el punto fijo (cultura establecida iff `λ' > μ'`); el frente
+  `|λ|=1` es el de socialización↔liderazgo. Herramientas: `run_sweep.py --axis lam|mu
+  --out <json>`, y el mic-check de que `|λ|_medido ≈ λ' − μ'` confirma el instrumento.
+  **Integración (2026-08-31):** el resultado vive ya en el paper (§4.6 "La instancia
+  softmax, medida" — evidencia numérica, no teorema; nuevo ítem 10 en §6.1; problemas
+  abiertos 1(b) y 8 marcados parcialmente resueltos para esta instancia; "Material
+  suplementario") y en el documento web como un nuevo lab interactivo
+  (`build_lewin_lab.py` → `artifacts/web/lewin-lab.html`, un rail stop en `nav_map.py`,
+  registrado en `build_portada.py` y el orquestador), que reimplementa la EDO escalar en
+  JS a la vez que cruza cada punto contra la referencia real del barrido. En el lab: tres
+  regímenes (socialización/equilibrio/liderazgo) leídos de `|λ|=γ̂=λ'−μ'`, curva-S
+  acotada, y diagrama de fases `λ'×μ'` con la diagonal `u*=0` y el frente `|λ|=1`.
 
 ## 2. Identidad y espectro (caso autovector vs. general)
 
@@ -55,3 +93,18 @@ Dos `nn.Module`, loop adversarial alternado, dos teachers EMA.
   memoria (`bisimulacion.md` §2) sugiere que preguntas sobre el largo plazo del propio marco
   podrían ser indecidibles dentro de él (Gödel; `godel-lagrange-wittgenstein.md` §3). Trabajo
   futuro, no paso de carga.
+- **Modificar el acoplamiento P/E** (2026-08-28, ver
+  `sources/coupling-modification-exploration-2026-08-28.md` para el detalle completo).
+  Cinco variaciones concretas del acoplamiento por atención mutua de la Definición 7,
+  rankeadas por novedad/tractabilidad: **(d) acoplamiento no-miope** (dejar que
+  `g_P` dependa de `θ_E` a través del equilibrio rápido, no sólo del estado congelado)
+  es la más lista para atacar — la Proposición 6(iii) ya da el término que falta y el
+  Lema 2(i) ya da `D_θx*` en forma cerrada, sólo falta ensamblar el teorema de
+  comparación contra el Jacobiano miope de Teorema 1, más natural primero en el caso LQ
+  ya cerrado (Proposición 9). **(c) acoplamiento con retardo** (P lee el estado de E de
+  hace `k` pasos) es la más interesante SI funciona — ¿el retardo de observación induce
+  una bifurcación de Hopf incluso en la rama saciada, donde la Observación 11 recién
+  cerrada hoy da convergencia global incondicional para `k=0`? — pero cuesta más prueba
+  nueva (la cocoercividad habría que re-derivarla para el mapa aumentado). Las otras
+  tres ((a) lectura parcial/ponderada, (b) `T_P≠T_E`, (e) generalización a N jugadores)
+  son de menor novedad o de horizonte largo, no próximos pasos.

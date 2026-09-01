@@ -108,8 +108,15 @@ ROUTE: list[NavEntry] = [
     {
         "slug": "attention-lab",
         "title": "Laboratorio de Atención Encoder-Decoder",
-        "next_phrase": "Shannon: capacidad de canal y entropía",
+        "next_phrase": "el juego lento medido: la identidad que se transmite",
         "paper_anchor": "21-el-campo-y-la-conducta",
+        "has_rail": True,
+    },
+    {
+        "slug": "lewin-lab",
+        "title": "Laboratorio del juego lento — la identidad que se transmite",
+        "next_phrase": "Shannon: capacidad de canal y entropía",
+        "paper_anchor": "46-la-instancia-softmax-medida",
         "has_rail": True,
     },
     {
@@ -175,7 +182,7 @@ def entry_for(slug: str) -> NavEntry:
 ALL_LAB_SLUGS: list[str] = [
     "campo-lab", "sc-lab", "meta-lab", "continuacion-lab",
     "reglas-lab", "ac-lab", "ac-blando-lab",
-    "levenshtein-lab", "attention-lab", "shannon-lab",
+    "levenshtein-lab", "attention-lab", "lewin-lab", "shannon-lab",
     "tabla-periodica", "mapa-conceptual",
 ]
 
@@ -189,6 +196,7 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "43-el-criterio-general-linealizado-con-sus-limites": "continuacion-lab",
     "44-las-dos-libertades-no-son-simetricas": "continuacion-lab",
     "45-el-juego-lento-de-las-reglas-un-teorema-local-en-el-apéndice-k": "reglas-lab",
+    "46-la-instancia-softmax-medida": "lewin-lab",
     "apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero": "ac-lab",
     "f-f-1": "ac-blando-lab",
     "apéndice-e-la-clasificación-teoría-independiente": "tabla-periodica",

@@ -47,7 +47,7 @@ CSS_THEME: Final = r"""  :root {
     --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32;
     --verdict-converge-soft:#e8f5e8;
     --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
-    --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
+    --verdict-escape:#e0a08a; --verdict-escape-text:#8a3b2f; --verdict-escape-soft:#f4e6e1;
     --font-display: 'Fraunces', Georgia, serif;
     --font-body: 'DM Sans', -apple-system, sans-serif;
   }
@@ -60,7 +60,7 @@ CSS_THEME: Final = r"""  :root {
       --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
       --verdict-converge-soft:#1a3a1a;
       --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
-      --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
+      --verdict-escape:#e0a08a; --verdict-escape-text:#e0a08a; --verdict-escape-soft:#3a2620;
     }
   }"""
 

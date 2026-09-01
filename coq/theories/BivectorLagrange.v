@@ -1,10 +1,11 @@
 (*
  * Bivector algebra for the Clifford coupling kappa and the Red Queen bivector.
- * Corresponds to Apendice D (Lema 3 at m=2, Corolario 3) and Apendice E
- * (Proposicion 16, Proposicion 17) of the paper.
+ * Corresponds to Apendice L (Lema 3 at m=2, Corolario 3) and Apendice M
+ * (Proposicion 19, Proposicion 20) of the paper (numbering current as of the
+ * 2026-08-07 renumbering; this file predates it, hence the internal names below).
  *
  * What is formalized here, honestly:
- *   - Proposicion 16 (simetria de kappa), in GENERAL dimension d:
+ *   - Proposicion 19, "16" pre-renumeración (simetria de kappa), in GENERAL dimension d:
  *     (i) symmetry of the inner product (ip_sym), (ii) antisymmetry of the
  *     wedge coefficients (wcoef_antisym), (iii) the wedge norm-squared
  *     vanishes iff the two vectors are linearly dependent, both directions
@@ -13,7 +14,7 @@
  *     and the wedge norm-squared is defined directly by its component
  *     formula ||a /\ b||^2 = sum_{i<j} (a_i b_j - a_j b_i)^2 -- no
  *     Clifford-algebra structure is needed to state or prove any of this.
- *   - Proposicion 17 (identidad de Lagrange), in GENERAL dimension d:
+ *   - Proposicion 20, "17" pre-renumeración (identidad de Lagrange), in GENERAL dimension d:
  *     <a,b>^2 + ||a /\ b||^2 = ||a||^2 ||b||^2 (lagrange_identity), proved
  *     by induction on the dimension with a from-scratch cross-term lemma.
  *   - Lema 3 restricted to m=2 ONLY: the isomorphism iota between
@@ -615,7 +616,7 @@ Qed.
 End LQAntisymmetricBivector.
 
 (* ================================================================= *)
-(* Part 4: Proposicion 11 (exact m=2 criterion, bivector vocabulary). *)
+(* Part 4: Proposicion 12, "11" pre-renumeracion (exact m=2 criterion, bivector vocabulary). *)
 (* J = S_J + A with S_J = (s1,s2;s2,s3) symmetric and                *)
 (* A = (0,-omega;omega,0) antisymmetric (omega = A_21 = -A_12,       *)
 (* so ||B_A|| = |omega|, matching LQAntisymmetricBivector's convention above).  *)

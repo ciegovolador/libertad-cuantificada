@@ -437,4 +437,70 @@ matemática/import formal sin nombre.
     "esto se citó como referencia N" quedan huérfanos si sólo se actualiza el paper.
 
 ---
+
+## XVII. Citar el Mecanismo Correcto No Prueba la Propiedad Que Se le Atribuye
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-08-31, tras una revisión
+     ruthless (Opus, vía subagente) de `manuscript/paper.md` completo que encontró un
+     bloque de Apéndice K.2 afirmando que sustituir *softmax* por "atención lineal"
+     (Performer/Linear Transformer, Katharopoulos et al., 2020, mapa de rasgos real
+     $\phi(x)=\exp(x/\sqrt d)$) daba una energía libre CUADRÁTICA con Hessiano
+     CONSTANTE, cerrando (H1)–(H4) "como teoremas, sin hipótesis pendientes" — repetido,
+     textualmente casi idéntico, en el abstract, en el Alcance del Teorema 1 ("la
+     instancia protagonista, verificada de punta a punta"), y en tres lugares más. La
+     cita era la correcta (Katharopoulos et al. 2020 es de verdad el paper de atención
+     lineal) y el mapa de rasgos citado era el real de ese paper — pero la propiedad
+     afirmada (energía cuadrática, Hessiano constante) sólo es cierta para una
+     construcción DISTINTA (atención bilineal pura, sin mapa de rasgos, $b=Q(K^\top V)$),
+     nunca sustituida de vuelta en la fórmula. Verificado por cómputo directo:
+     $\mathcal F(\theta)=\tfrac12\|\phi(Q(\theta))-\text{target}\|^2$ con
+     $Q=W_q(\theta)p$ y $\phi$ no lineal es la norma al cuadrado de una EXPONENCIAL de
+     $\theta$ — nunca cuadrática, para ningún $\theta$ genérico. Una segunda pieza del
+     mismo incidente: la sección citaba verificación mecánica "completa" apoyándose en
+     `coq/theories/LinearAttention.v` — un archivo cuyo propio comentario de cabecera
+     dice que mecaniza "Proposicion 8 (persecución-evasión de reglas)", el juego LQ de
+     la Proposición 9, sin relación con el mapa de rasgos ni con ninguna propiedad de
+     K.2; el nombre del archivo coincidía con la afirmación, su contenido no. -->
+
+Un documento que cita una fuente externa real, con el mecanismo técnico real de esa
+fuente (un mapa de rasgos, una arquitectura, un teorema), puede aun así afirmar sobre
+ese mecanismo una propiedad que **no se sigue de él** — porque la propiedad en realidad
+pertenece a una construcción vecina, más simple, que nunca se sustituyó de vuelta en la
+fórmula final. La cita es correcta; el paso que falta es re-derivar la propiedad
+concreta a partir de la definición concreta, no asumir que "cité la fuente correcta"
+implica "la propiedad que quiero es cierta aquí."
+
+*   **Antes de afirmar una propiedad fuerte ("exacto", "cerrado", "sin aproximación",
+    "sin hipótesis pendientes") sobre un objeto compuesto (una energía, un Hessiano, un
+    Jacobiano), recomputar al menos un término directamente desde la definición dada dos
+    líneas antes — no desde la intuición de qué debería pasar con una construcción
+    "lineal".** Si la definición incluye una no-linealidad explícita (un mapa de rasgos
+    $\phi$ no afín, una exponencial, un logaritmo), una propiedad de linealidad/cuadraticidad
+    sobre el objeto compuesto necesita mostrarse, no heredarse del nombre de la sección.
+*   **"Lineal" en el nombre de una arquitectura (atención lineal, capa lineal, red
+    lineal) casi nunca significa "cada cantidad derivada de ella es lineal/cuadrática
+    exacta" — típicamente nombra una propiedad ESTRUCTURAL más estrecha (complejidad
+    computacional, ausencia de una normalización específica), no una propiedad
+    algebraica global.** Verificar cuál de las dos está en juego antes de heredar
+    adjetivos fuertes del nombre propio de la arquitectura citada.
+*   **Cuando un archivo Coq respalda una afirmación, leer su comentario de cabecera y
+    sus nombres de lema reales — nunca inferir el contenido del nombre del archivo.**
+    Un proyecto construido incrementalmente acumula archivos cuyo nombre quedó fijado
+    temprano y cuyo contenido real migró (aquí: `LinearAttention.v` mecaniza el juego LQ
+    de la Proposición 9, no atención lineal). El mismo detector de §XIV ("no confiar,
+    verificar") aplica a archivos `.v`, no sólo a texto.
+*   **Cuando la propiedad no se sostiene, la corrección se propaga a TODO sitio que la
+    citó, no sólo a la definición original.** Este incidente exigió corregir seis
+    lugares distintos (abstract, Alcance del Teorema 1, K.10, dos notas de sección, y la
+    nota de verificación mecánica de §6.4) porque cada uno repetía la misma afirmación
+    en sus propias palabras — mismo principio que §XV (mecanismo compartido) y §XVI
+    (renumeración), aplicado a una propiedad matemática en vez de a un número.
+
+Detector: no es un patrón de grep limpio (esto es una verificación matemática, no una
+frase repetida) — pero cualquier ocurrencia de "exacto"/"cerrado"/"sin aproximación"/"sin
+hipótesis pendientes" adyacente al nombre de una arquitectura o método importado
+(`grep -niE '"lineal"|linear|exp\(|softmax'` cerca de esas palabras) es candidata a
+recomputar a mano antes de confiar en ella.
+
+---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*

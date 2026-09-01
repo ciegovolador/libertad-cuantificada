@@ -1,5 +1,828 @@
 # TODOs
 
+## 2026-08-31 (round-3 findings, batch 3, Tier 3): five smaller fixes, one false positive ruled out
+
+Continuing after "what does this enable? keep working":
+
+- H.15 attributed "distancia euclídea (demostrada métrica, Wagner–Fischer 1974)" —
+  Wagner-Fischer (1974) is about edit-distance algorithms, not about Euclidean distance
+  (trivially a metric, no citation needed). The citation belonged one clause earlier, to
+  the weighted *edit* metric the sentence already names. Moved it there.
+- Apéndice A had no entry for $\varphi$/$\phi$, despite the symbol carrying **four**
+  unrelated meanings across the document (the CA local rule and, in the *same*
+  Proposición 1, a separate configuration→embedding encoding; a second embedding in the
+  H.9 Addendum; the convex potential in Observación 11) — the table's own opening promise
+  is "para cada símbolo raro... un símbolo, un significado." Added a disambiguation row
+  matching the existing $\Gamma$ row's style. (Caught my own undercount mid-edit — first
+  draft said "cuádruple" but only listed three; re-checked Proposición 1's own text and
+  found the second, distinct $\phi$ hiding in the same statement as the first.)
+- §5 item 1 said "de los tres huecos declarados aquí **en versiones anteriores**" — a
+  direct hit on STYLE_GUIDE §VIII's own detector regex ("versión anterior/previa del
+  documento"). Removed the process-narration, kept the substance.
+- K.13's Conclusión read "existe una instancia racional de tres regiones, **no
+  centrada**... **centrada** igual que el caso trabajado en $C$" — self-contradicting on
+  first pass. The intended meaning (confirmed against the instance's own numbers) is that
+  $V$ is not centered while $C$ is — rewrote to name which variable is which.
+- Apéndice D called $\ln|\mathcal A|$ itself "la cardinalidad nominal" — it's the
+  *logarithm* of the cardinality (a capacity, not a count). Reworded.
+
+**Checked and NOT a bug, contrary to round 3's own finding**: the em-dash spanning §5
+item 1's "para (a)" prescription (opens at "…sin ralentizar el aprendizaje —la vía de
+pasos decrecientes…", closes at "…sin amortiguar—;" right before "para (b)" begins) is
+correctly paired once traced in full — it's a **nested** aside (one dash-pair inside
+another), not an orphaned one. Round 3 likely mis-tracked the nesting. Left untouched;
+re-editing a passage that isn't actually broken risks introducing a real bug where there
+wasn't one. "Resuelven, en cambio, en multiplicidad confirmada" is unusual but
+grammatical Spanish ("resolverse en X" = "collapse into X"), not fixed either.
+
+`test_coq_table_drift.py` passes after every edit. Tier-3 items not yet reached: the
+Apéndice H numbering gaps (deferred per explicit instruction) and a handful of
+smaller citation/phrasing items from round 3's own report not individually tracked here.
+
+## 2026-08-31 (round-3 findings, batch 2): four more, all verified against live text first
+
+Continuing after batch 1 (below) — user said "continue" mid-Banach-writeup:
+
+- §6.2 called Teorema 1 "un criterio necesario y suficiente de cuándo esa auto-mejora
+  converge en vez de divergir" — but Teorema 1(iii) itself declares the boundary case
+  $\min\mathrm{Re}\,\lambda=0$ inconclusive, and (i) only gives *local* stability. Fixed
+  to "criterio exacto de estabilidad local... salvo el filo... inconcluso."
+- K.12's "qué prueba esta sección" enumeration was stale — missing Observaciones
+  7-11/11bis (now the appendix's largest results) entirely from its "demostrado,
+  autocontenido" list. Added them, with the correct citation split (Observación 11's
+  existence/uniqueness comes from convexity, not Brouwer — checked against Observación
+  11's own text before writing this, since I'd have gotten it wrong from memory: my first
+  draft claimed Obs 11 cites Brouwer/Opial together, which is false, caught and fixed
+  before it shipped).
+- Same K.12 block: "nunca complejidad marginal tipo Clase 4, nunca el borde del caos"
+  overclaimed Proposición 13, whose own text says that fate "sobrevive sólo en la lectura
+  degenerada del ciclo heteroclínico" — a real, narrow surviving case. Added the
+  qualifier.
+- §6.1 item 7 paraphrased Corolario 5 as "el grado 2... activándose sólo con reglas
+  heterogéneas" — Corolario 5's own statement requires the sharper condition ("conductas
+  **no proporcionales**", Proposición 19(iii)), and Apéndice M.4's own "Aviso de
+  vacuidad" gives a concrete instance where heterogeneous rules still leave grade 2 at
+  zero. Restored the qualifier and cross-referenced M.4.
+- Apéndice L.3 claimed the aggregated-bivector norm "acota la métrica de Kantorovich" —
+  backwards: $\sqrt{\sum w_i^2}\le\sum w_i$ means the bivector norm is bounded *by*
+  Kantorovich (up to $\rho_{\min}$), not the other way. Fixed direction, added the
+  one-line derivation inline so it's checkable in place.
+- The "sandwich constant" note after Proposición 17 claimed all three collapse-together
+  objects ($d_\rho$, the grade-2 aggregate, $H(w)$) have "su propia constante de
+  sandwich" — only $d_\rho$ genuinely has a linear two-sided sandwich; the grade-2
+  aggregate's is quadratic with a state-dependent (not fixed) lower constant, and $H(w)$
+  has no linear sandwich at all (the log term diverges) — only the qualitative collapse.
+  Rewrote to state what's actually true for each of the three, not one shared claim.
+
+`test_coq_table_drift.py` passes after every edit. Still open (Tier 3, ~10 smaller
+items): H.15's Wagner-Fischer misattribution, Apéndice A's missing $\varphi/\phi$
+disambiguation (5 unrelated uses, zero notes), a few grammar/dangling-dash spots flagged
+in round 3's own report, the Apéndice H numbering gaps (deferred, per instruction).
+
+## 2026-08-31 (round-3 findings, batch 1): three restatement-drift fixes
+
+Continuing "both" — picked off three round-3 findings while the Banach entry (below) was
+being written up, all verified against the live file before editing, not applied from
+memory of the review report:
+
+- K.13's Conclusión claimed (H1) closes on "un entorno abierto genuino" beyond the
+  satiated line, without repeating Observación 11bis's own explicit qualifier — that
+  result is **local in $p$** (a bounded region $K$), not global; extending to all of
+  $\mathbb R^d$ collapses back to the exact tied line by elementary algebra, per
+  Observación 11bis's own "Alcance, dicho sin rodeos" paragraph. Added the qualifier to
+  K.13's Conclusión. (Checked the abstract's own parallel sentence — it doesn't make the
+  unqualified claim, no fix needed there.)
+- Observación 6's own citation wrote `(p,q,f,x_0)=(m,m,x^*(\cdot),\theta_0)` — literally
+  `p=q=m`. Apéndice B's own table, two thousand lines earlier, explicitly flags this as
+  "la única fila donde $p\ne q$: $x^*:\mathbb R^m\to\mathbb R^n$... no $p=q=m$" — the
+  table pre-empted exactly this error and Observación 6 made it anyway. Fixed to
+  `(m,n,...)`.
+- §6.1 item 10 attributed "el juego lento" to Proposición 1 — but Prop 1 is the CA↔attention
+  bridge at $T\to0$, no rule dynamics at all; the slow game is Definición 7. Reworded to
+  attribute the slow game to Definición 7, with Prop 1 correctly named as what that same
+  attention mechanism reduces to at the other temperature extreme ($T\to0$).
+
+`test_coq_table_drift.py` passes after each. Still open from round 3 (not yet reached):
+§6.2's "necesario y suficiente" overclaim about Teorema 1, Apéndice L's "Continuo vs
+discreto" paragraph misstating Proposición 14, §5 item 10 dropping G.8's $\gamma\in[0,1)$
+hypothesis, the "tres vs cuatro umbrales" count-drift between §4.4/§5 item 7/Apéndice B,
+K.12's stale "qué prueba" enumeration (missing Observaciones 8-11bis), §6.1 item 7's
+Corolario 5 biconditional overclaim (contradicted by Apéndice M.4), the Proposición
+15→17 unproven-direction claim in L.3, the "sandwich constant" overclaim for $H(w)$ after
+Proposición 17, and Tier 3's ~10 smaller items (H.15 Wagner-Fischer misattribution,
+Apéndice A's missing $\varphi/\phi$ disambiguation, the Apéndice H numbering gaps —
+deferred per explicit instruction — etc). Not archived to a dedicated tracking file; the
+round-3 review's own report (this session's transcript) is the source of truth if
+resumed — a fresh sweep would likely also refind most of these mechanically via the
+"restatement site" method that report itself recommends.
+
+## 2026-08-31 (Banach attempt): built the foundation, stopped short of full existence/uniqueness
+
+User said "both" — attempt the Banach fixed-point assembly, and pick up the deferred
+round-3 review findings. This entry covers the Banach attempt only (F7-F14 in a separate
+entry). New file: `coq/theories/BanachContractionDecay.v`, 7 `Qed`, 0 `Admitted`.
+
+Built, in order, each tested via scratch-first + `check.sh`: Euclidean norm (`nrm :=
+sqrt(nsq)`) on top of this project's own no-sqrt `cauchy_schwarz`
+(`BendixsonGeneralDim.v`, already ⊢); Cauchy-Schwarz with an actual square root
+(`dotp_le_nrm_mul`); the triangle inequality (`nrm_triangle`) — neither existed in this
+project before. Then, for a `c`-contraction `b` (`0<=c<1`) and a Picard sequence
+`x_k := b^k(x_0)`: geometric decay of *consecutive* iterates, both in squared norm
+(`xseq_step_nsq`) and Euclidean norm (`nrm_xseq_step`), general dimension.
+
+**Stopped there, deliberately** — not a wall, a scope decision. What's still missing for
+full Banach (existence + uniqueness + convergence): the Cauchy bound between
+*non-consecutive* terms (triangle inequality chained through a summed geometric series,
+not just one step); completeness of `R^n` component-by-component (`Coq.Reals.Rcomplete`'s
+`R_complete` exists in the stdlib and should be available, not yet invoked/tested here);
+continuity of `b` to identify the limit as a fixed point; uniqueness (one-line, once the
+above exists). Each of these is real new content, not a mechanical port like the previous
+entry's generalization — closer to a dedicated session's worth of work than a quick
+add-on. Full 5-step plan written into
+`sources/damped-regime-banach-strict-threshold-2026-08-31.md` §6 for whoever picks it up.
+
+Debugging notes, in case they save someone the same trial-and-error: `ring` on a goal
+with a symbolic `_ ^ (S k)` on one side and `_ * _^k` on the other fails ("not a valid
+ring equation") unless the multiplication is pre-associated to match `tech_pow_Rmult`'s
+LHS shape first (`rewrite <- Rmult_assoc` before `rewrite (tech_pow_Rmult ...)`) — `ring`
+doesn't unfold `pow`'s recursive definition on its own even for a literal `S k` exponent.
+`sqrt_lem_1`'s hypothesis order caused a confusing "unable to unify ... ^ ..." error;
+`sqrt_square : 0<=x -> sqrt(x*x)=x` is the right, simpler lemma when the target is
+literally `sqrt(y*y)=y`. `Rpow_mult_distr : (x*y)^n = x^n*y^n` was the clean way to turn
+`(c*c)^k` into `c^k*c^k` before taking square roots.
+
+## 2026-08-31 (Coq follow-up): mechanized the contraction-bound half of K.3's Banach strengthening
+
+User said "coq?" after the prose-only Banach fix landed (see the entry directly below).
+Attempted the scoped follow-up named there: generalize the two files' hardcoded bound-1
+to a parameter. Went further than expected — the generalization was genuinely mechanical
+and low-risk (confirmed first: nothing else in the project calls the two theorems whose
+signatures changed), so did all three pieces:
+
+- `AttentionNonExpansiveGeneralDim.v`: added `attention_ratio_bound` (the exact ratio
+  `(1/T)²·varv·varc·bq`, unconditional — it was already an internal proof step, `h2`, in
+  the existing `attention_nonexpansive`, just never exposed before the final clamp to 1)
+  and `attention_ratio_lt_1` (that ratio is `<1` when `T²` strictly exceeds the
+  threshold). +6 `Qed`.
+- `JacobianSegmentIntegralBound.v`: generalized the section's `Hypothesis Hbound` from a
+  hardcoded bound of `1` to an arbitrary `B`, propagated through the ~5 downstream lemmas
+  (`nsqFi_le_nsq_z`, `integral_nsqFi_le_nsq_z`, `gammabar_opnorm2_le_z`,
+  `gammabar_opnorm2_le`). New theorem `contractive_from_jacobian_bound` gives the general
+  bound; `nonexpansive_from_jacobian_bound` (original name/signature) kept as the `B:=1`
+  corollary. +6 `Qed`. One Coq gotcha hit: calling `gammabar_opnorm2_le_z` with an extra
+  `B0` argument failed ("term B0 has type 0<=B, expected continuity_pt...") — the
+  post-section-close signature only includes *transitively used* section variables, and
+  `B0` (0≤B) turned out unused by that specific lemma's proof, so it silently drops from
+  the signature, shifting argument positions. Fixed by removing `B0` from the call.
+- `AttentionNonExpansivePaperThreshold.v`: added `attention_ratio_bound_paper`,
+  `attention_ratio_lt_1_paper`, `attention_contractive_paper` — same pattern, with the
+  paper's literal `‖Wq‖‖Wk‖‖Wv‖R_E²` constants instead of the abstract `varv/varc/bq`.
+  +5 `Qed`. Needed one small new helper, `opnorm2_le_weaken` (a bound stays valid if
+  loosened) — not previously in the project, proved inline, one-liner.
+
+All three: scratch-tested first (`ZZZ`-prefixed copies), each compiled clean on the
+first or second try, then ported into the real files. `check.sh` exit 0, 0 `Admitted`,
+all three, both before and after porting. Registered in `coq/TEST_SUMMARY.md` (3 rows,
+continuation notes) and `sources/coq-verification-table.md` (K.3 row). Updated
+`manuscript/paper.md`'s K.3 Lema and §6.4 to say the contraction bound `c<1` is now **⊢**
+in Coq, general dimension, literal paper constants — while being honest that Banach's
+fixed-point theorem itself (existence+uniqueness+geometric convergence from a contraction
+constant) is still **∅**: this project has no generic Banach fixed-point construction for
+$\mathbb R^n$ (only the scalar `R=2` instance in `RelaxationGlobalContraction.v`), and
+building one is genuinely new mechanization, not a mechanical port like everything above
+— a good, honest stopping point for this session. `test_coq_table_drift.py` passes.
+Also caught and fixed, mid-edit, a stray `ver ... TODOS.md` citation I'd almost left in
+`paper.md`'s finished prose — STYLE_GUIDE §VIII violation, same class as the one that
+motivated §XVII, removed before it shipped.
+
+**If resumed**: the natural next Coq step is the Banach assembly itself — Picard
+iteration is Cauchy given a contraction constant `<1` (standard), `R^n` is complete
+(standard, may need `Coq.Reals.Rcomplete` or similar), the limit is the unique fixed
+point (standard). Real, new, not large — but a different kind of task than today's
+generalization, budget it separately.
+
+## 2026-08-31: four-round ruthless review arc on manuscript/paper.md — real bugs found and fixed, one genuine strengthening derived
+
+User asked for "a full review... look for non sense, be ruthless, is publisheable?" then
+kept pushing through three more rounds ("do a deeper review", "keep reviewing"). Four
+fresh-eyes Opus subagent reviews, each followed by direct verification (spot-checks,
+hand-derivation, numeric sanity checks — never trusted a reviewer's claim blind) and
+fixes applied in-session. Summary, not a full account (see the reviews' own findings and
+`sources/damped-regime-banach-strict-threshold-2026-08-31.md` for the one substantive
+piece):
+
+- **Round 1**: found K.2 ("atención lineal cierra (H1)-(H4) como teoremas") was
+  mathematically false — φ(x)=exp nonlinear ⟹ energy not quadratic, Hessian not
+  constant. Retracted across 6 sites. Also found and fixed §4.4's unification-claim
+  overclaim and §4.6's circular `|λ|:=λ'-μ'` mic-check. This is the incident that
+  motivated **STYLE_GUIDE.md §XVII** ("citing the right mechanism doesn't prove the
+  claimed property").
+- **Round 2**: verified round 1's fixes were incomplete (found 3 more stale "tres
+  regímenes" sites), found a SECOND §XVII instance — the abstract/§6.1/Apéndice L claimed
+  the valence multivector's grade-2 part equals the rule-Jacobian's antisymmetric part
+  "salvo isomorfismo" — false, different Clifford algebras, no canonical map (Apéndice M
+  says so itself). Fixed across 5 sites. Also fixed a real math error in K.14's tracking
+  theorem (announced bound didn't match its own proof's rate/constant) and a
+  matrix-equals-scalar type error in Apéndice C.
+- **Round 3 (systematic, not free-reading)**: built the list of ~30 canonical numbered
+  results, then grepped every restatement site for each and diffed. Found the review
+  arc's biggest catch: **K.3's general-R (H1) closure was never actually complete** — its
+  own Lema only gives existence + Krasnoselskii-Mann convergence (Opial), never
+  uniqueness, which (H1) requires literally ("único equilibrio"). Only R=2 had genuine
+  Banach uniqueness. Propagated as "closed" to 8+ sites regardless.
+- **Round 4 (this session, "attempt the fix")**: derived, by hand and verified
+  numerically, that the SAME Jacobian bound K.3 already uses, made STRICT
+  ($T>$ threshold instead of $T\ge$), gives a uniform Lipschitz constant $c<1$ — reusing
+  `AttentionNonExpansivePaperThreshold.v`'s pointwise bound and
+  `JacobianSegmentIntegralBound.v`'s segment-integral bridge (both already ⊢, both
+  currently hardcoded to bound exactly 1). This gives genuine Banach contraction, hence
+  all four clauses of (H1) — unique fixed point, global exponential stability,
+  $\rho(D_xF)<1$ strict — for **general R**, not just R=2. Written into K.3 as a second
+  Lema, marked **◐** (prose-complete, Coq generalization not attempted — see the sources
+  file for the exact scoped next step: parametrize the two existing files' hardcoded `1`
+  bound by a variable `c<1`, mechanical, not investigated this session). Propagated to
+  abstract, "Alcance del Teorema 1", K.10, §6.4.
+
+**Net effect**: the paper went from claiming 3 unconditional/conditional (H1)-closing
+routes (one of which, K.2, didn't hold) to 2 genuinely solid ones (K.3 now actually
+complete for general R, not just R=2; Observación 11's satiated branch unchanged) plus
+one correctly-labeled open candidate (K.2). `test_coq_table_drift.py` passes after every
+edit round. Deliberately deferred, per explicit user instruction ("defer renumbering
+until the end"): Apéndice H's numbering gaps (H.1/H.3/H.4/H.7/H.8/H.9/H.10/H.15) and the
+missing Apéndice J letter — real, not touched. Also not yet applied: ~15 smaller findings
+from round 3 (Tier 2/3, mostly single-sentence restatement-drift fixes, listed in that
+round's own report, not archived to a sources file — re-run a similar review pass to
+recover them if resumed later).
+
+## 2026-08-28 (19th pass): the certificate's paper integration — the user's explicit call on §12's flagged candidate; paper + §6.4 + registry flip
+
+User: "1,2 log all this go for it" — the two pending paper-level calls from the
+calibration check: (1) give the Lyapunov certificate its slot in the K.13 "Retardo en la
+observación" paragraph, (2) the §6.4 count/budget touch-up; then log all registries.
+
+**paper.md, K.13 paragraph**: added one dense passage next to the general-$k$ root-location
+headline — the augmented map is not a gradient field (Jacobian symmetric only at
+$\rho=-1$), so the right analogue of cocoercivity is the discrete Lyapunov certificate:
+exact per-step decrement $V_{t+1}=V_t-4\rho(1-\rho)d_t^2$, definiteness $V\ge0$, exact
+finite budget $4\rho(1-\rho)\sum_{t\le N}d_{t+1}^2\le V(d_1,d_0)$, and uniform two-step
+contraction $V_{t+2}\le(1-2\rho^4(1-\rho))V_t$ — geometric rate by step-pairs, not per
+step. §12's deferral worry (integration would scope-narrow the freshly-general-k
+paragraph back to $k=1$, or run two certificates side by side) did not materialize: the
+headline stays general-$k$, the certificate enters as the k=1 quantitative companion,
+with "closed form is k=1, general-k open" declared in its own parenthetical. The scope
+parenthetical `(Alcance: ...)` is unchanged and still accurate.
+
+**paper.md, §6.4**: the ◐ delay clause gains the certificate (18 `Qed`, 0 `Admitted`,
+general-k closed form $\emptyset$); aggregate count refreshed 21916→22070 (k=1 closing
+pass growth, 92 theories unchanged — computed directly, not composed).
+
+**Registry flip in the same pass** (the 18th-pass overclaim was correct then — the hold
+was real; the user's call is what changed):
+- `NUCLEO.md` delay bullet: "sólo raíces integrado" → toda la línea LQ integrada
+  (raíces 13ª pasada; certificado 19ª pasada).
+- exploration §10 (iii) and §12: rewritten to "resolved"; §12's reasoning kept as history.
+- verification-table row 154 tail: "no integrado (candidato)" → "integrado (K.13 + §6.4)".
+- `coq/TEST_SUMMARY.md` row 74 tail: flipped to integrated.
+- roadmap heading de-staled; Actualización (iii) notes the 19th-pass integration + count.
+
+`test_coq_table_drift.py` passes after all doc edits. No `.v` changed this pass.
+
+## 2026-08-28 (18th pass): verified the concurrent session's new NUCLEO.md entry — real Coq growth confirmed, one overclaim caught and fixed
+
+User: "cheack review and verify the new external work first," again. `NUCLEO.md` gained one
+new bullet (not written by me) summarizing today's delay-robustness line, including my own
+17th-pass bridge (`satiated_delay_general_k_root_inside_perturbed`, correctly cited).
+Checked what else was new: `SatiatedDelayLyapunovK1.v` had grown again since the 16th-pass
+verification (13→18 `Qed`, 324→478 lines) — 5 new lemmas (`lyapunov_state_lower_excess`/
+`_nonneg`: definiteness `V>=0` for `rho>0`, hand-verified the algebraic identity
+`(1+ρ)V=((1+ρ)u-ρ(1-ρ)v)²+4ρ³v²` term-by-term, checked the `v²` coefficients match on both
+sides; `delay_map_lyapunov_theta_nonneg`: `0<=1-2ρ⁴(1-ρ)` via a clean chain
+`ρ⁴<=ρ`→`ρ⁴(1-ρ)<=ρ(1-ρ)`→`2ρ(1-ρ)<=4ρ(1-ρ)<=1` (`1-4ρ(1-ρ)=(2ρ-1)²`); `delay_map_lyapunov_
+two_step_iterate`: `V_{2n}<=θ^n·V_0` by clean induction chaining the already-verified
+two-step contraction via `tech_pow_Rmult`). Recompiled directly, exit 0, 0 `Admitted`. All
+sound.
+
+**But**: the new NUCLEO.md bullet's closing sentence ("Integrado al paper...") sat right
+after describing the FULL certificate (decrement, telescoping, contraction rate,
+definiteness, geometric bound), reading as if the certificate itself made it into
+`manuscript/paper.md`. Checked the actual delay paragraph in `paper.md` directly — it
+contains ONLY the general-$k$ root-location result and my own 17th-pass ρ-perturbation
+sentence, nothing about the Lyapunov certificate's decrement/telescoping/rate content
+(also ruled out a false match: `paper.md:2862`'s "certificado de Lyapunov y su tasa" is a
+*different* certificate, Teorema 1's own K.17 exponential-stability result, unrelated).
+This contradicts §12's own still-standing decision (hold the certificate back, pending the
+user's call) — a real overclaim, not stale content. Fixed by rewording the NUCLEO.md
+sentence to scope precisely what's integrated (root-location + ρ-margin only) vs. what
+isn't (the certificate itself, deliberately, per §12's reasoning restated inline). Did not
+touch `manuscript/paper.md` — nothing there was wrong, only the NUCLEO.md description of
+it was misleading.
+
+## 2026-08-28 (17th pass): bounded-$\rho$ bridge closes §9's general-$k$ delay result against Observación 11bis's $V$-neighborhood mechanism
+
+User asked "what's enabled" then, after a calibration-check recommendation, "use skills to
+continue" — `attack-coq-gap` on the newly-reachable combination: does
+`SatiatedDelayedGeneralK.v`'s general-$k$ no-Hopf-crossing result survive on the open
+neighborhood of $V$ that Observación 11bis already grants? Hand-derivation first: 11bis's
+own mechanism is general $R,d$ (matrix coercivity margin); the delay result lives in a
+scalar one-channel LQ reduction ($\rho$ is a single real, not a matrix) — not directly
+composable, extending 11bis's full generality to the delay recursion would need a real
+vector-form re-derivation, not attempted. But `satiated_delay_general_k_root_inside`'s
+actual signature is already `forall rho, 0<rho -> rho<1 -> ...` — arbitrary $\rho$, not
+tied to the exact tied-satiated value — so any $V$-perturbation of the *same* LQ reduction
+keeping local $\rho$ inside an explicit margin of $(0,1)$ is automatically covered, no new
+spectral argument. Mechanized as `rho_perturbed_in_open_interval` +
+`satiated_delay_general_k_root_inside_perturbed`, appended directly to
+`SatiatedDelayedGeneralK.v` (not a new file — avoids the `Cplx`/`Cplus`/... collision with
+`RouthHurwitzLQ.v` a separate importing file would hit). One bug in scratch iteration:
+`apply rho_perturbed_in_open_interval; assumption` left `margin` an unresolved
+metavariable (it doesn't appear in the lemma's conclusion) — fixed with explicit args.
+0 `Admitted`, `check.sh` exit 0, +2 `Qed` (30→32). Integrated into the paper as one
+sentence folded into the existing unnumbered delay paragraph (not a new numbered result).
+While there, found and fixed a stale, unrelated §6.4 aggregate (91→92 theory files,
+21558→21916 lines — drift from files that landed untracked earlier without the count
+being refreshed), recomputed fresh not composed. `sources/coq-verification-table.md` and
+`coq/TEST_SUMMARY.md` rows updated; `sources/coupling-modification-exploration-2026-08-28.md`
+§13 documents the full derivation and its honest scope (does not extend 11bis to the
+delay channel, does not lift the delay result to general $R,d$ — closes only the specific
+overlap). `test_coq_table_drift.py` passes.
+
+## 2026-08-28 (16th pass): verified the concurrent session's Lyapunov extension — clean this time, nothing to fix
+
+User: "cheack review and verify the new external work first," repeated — `SatiatedDelayLyapunovK1.v`
+had grown 3x (4.3KB→13.6KB, 4→13 `Qed`) since the last check. Recompiled (exit 0, 0
+`Admitted`) and hand-verified the new content rather than trusting the count: the
+finite-horizon telescoping equality (standard induction over `sum_f_R0` chaining the
+already-verified per-step decrement — sound by inspection) and, more carefully, the new
+uniform two-step contraction rate `V(d_{t+2},d_{t+1}) <= (1-2ρ⁴(1-ρ))·V(d_t,d_{t-1})` —
+re-derived the full chain by hand (`two_variable_form_excess`, `pow3_lower_combine`,
+`lyapunov_state_upper_excess` each expanded and checked term-by-term against the file's
+own claims, then combined: two decrements + the lower/upper bounds reproduce the exact
+claimed rate). Everything checked out. Registration and the exploration doc's own §10
+write-up were already complete and accurate — nothing needed fixing this round, unlike
+the numbering collision the previous extension caused. `test_coq_table_drift.py` still
+passes. The earlier §12 decision (hold off on integrating this certificate, pending the
+user's call) stands — the strengthened result (explicit rate now, not just eventual
+decay) makes it a stronger integration candidate than before, but doesn't change the
+reasoning for waiting.
+
+## 2026-08-28 (15th pass): verified the concurrent session's Lyapunov certificate, fixed a genuine numbering collision it created
+
+User: "use skills to solve it" — following the file-change notification showing
+`sources/coupling-modification-exploration-2026-08-28.md` had grown a second `## 10.`
+section (the concurrent session's own "14th pass" entry, `SatiatedDelayLyapunovK1.v`,
+below).
+
+**Verified the new file before trusting it** (`triage-landed-review`-style discipline,
+applied to Coq work rather than a review doc): recompiled directly (exit 0, 4 `Qed`, 0
+`Admitted`), then re-derived the core claim BY HAND — `V(a',a) = V(a,b) -
+4ρ(1-ρ)a²` for the rescaled quadratic `V(a,b):=(1+ρ)a²+(1+ρ)ρ²b²-2ρ(1-ρ)ab` and the map
+`a':=(1-ρ)a-ρb` — expanded both sides term-by-term (a², ab, b² coefficients each
+checked against the claimed identity) and confirmed it holds exactly, plus confirmed `V`
+is genuinely positive-definite for `ρ>0` (2×2 determinant `4ρ³>0`, diagonal entries
+positive) — a real Lyapunov certificate, not just an algebraic curiosity. Correctly
+scoped: it explains WHY cocoercivity can't transfer to the delay-augmented map (its own
+Jacobian is provably not symmetric, hence not a gradient map) rather than claiming to
+close the full nonlinear question.
+
+**Fixed the collision**: two sessions each picked "## 10." for their next section in the
+same shared doc. Diagnosed which one was load-bearing — §8's own forward-reference
+("§10 below resolves the k=1 difference-channel half") expects the Lyapunov content, so
+that section stayed put; my own "Paper integration" section (originally positioned
+first, hence numerically earlier despite being written later) moved to the true end of
+the file and was renumbered §11, keeping the whole document's numbering sequential and
+the existing citation correct rather than leaving two "§10"s or introducing an
+out-of-order "§11 before §10." Added a new §12 explicitly deciding NOT to also integrate
+the Lyapunov certificate into the paper this pass (the just-integrated general-$k$
+sentence already states the headline result; the certificate answers a different,
+narrower question and adding it now would mean re-litigating scope without the user's
+call). `test_coq_table_drift.py` still passes (no paper/table content changed, only
+reference-doc organization).
+
+## 2026-08-28 (14th pass): `SatiatedDelayLyapunovK1.v` — execute roadmap §5's named-open half of (c): the "re-derive cocoercivity for the augmented map" blocker, answered with a Lyapunov certificate
+
+User: "execute roadmap use the skills from this specific project" → roadmap's §5
+coupling block + `attack-coq-gap` process. The roadmap's own text names the open
+blocker for direction (c): "la cocoercividad habría que re-derivarla para el mapa
+aumentado". Deriving BY HAND first (skill rule 2) reframes it: the delay-augmented
+update's Jacobian `[[1-rho,-rho],[1,0]]` is symmetric only if `rho=-1`, so the
+augmented map is NOT a gradient map — cocoercivity (gradient-flavoured) does not
+transfer; the right analogue is a discrete Lyapunov certificate.
+
+**The certificate (k=1, one-region satiated channel `d_{t+1}=(1-rho)d_t-rho d_{t-1}`,**
+`0<rho<1`)`: `V(a,b) := (1+rho)a^2 + (1+rho)rho^2 b^2 - 2 rho (1-rho) a b` — the clean
+form `a^2+rho^2b^2 - [2rho(1-rho)/(1+rho)]ab` rescaled by `(1+rho)` so the identity is
+division-free. Exact decrement: `V(d_{t+1},d_t) = V(d_t,d_{t-1}) - 4rho(1-rho)d_t^2`
+(`delay_map_lyapunov_decrement`, pure `nra`), coefficient `4rho(1-rho)>0` for
+`0<rho<1` (`delay_map_lyapunov_decreasing`) → strict per-step energy decay,
+telescoping to `Sum d_t^2 < oo` and `d_t -> 0` (by-hand corollary, Observación-11
+descent-lemma style). At `rho=1` the coefficient vanishes and `V` is exactly
+CONSERVED (`delay_map_lyapunov_conserved_rho_eq_one`): the marginal 4-cycle of
+`lambda2_one_pair_on_unit_circle` as a conservation law. Plus the structural fact
+`augmented_map_not_gradient`. 0 `Admitted`, `check.sh` code 0, 13 `Qed`, nra-only.
+
+**Same-day extension — "what's missing for a fully vectorized theory" (scratch → merge):
+two computed pieces instead of by-hand corollaries.** (1) The energy budget is now an
+exact telescoping EQUALITY (`delay_map_lyapunov_energy_telescoping`, induction over
+`sum_f_R0` via `tech5`): `4 rho (1-rho) * Sum_{t=0..N} d_{t+1}^2 = V(d_1,d_0) -
+V(d_{N+2},d_{N+1})` — the monitored `Sum d^2 <= V_0/(4 rho (1-rho))` bound is a
+computed identity, needing only the by-hand definiteness bound `V>0` on the terminal
+term. (2) A uniform two-step contraction (`delay_map_lyapunov_two_step_contraction`):
+`V(z,w) <= (1 - 2 rho^4 (1-rho)) * V(a,b)` for `(z,w) = (map(map(a,b),a), map(a,b))` —
+NOT a pointwise per-step geometric rate (the one-step decrement sees only `d_t^2`, not
+`V_t`); uniform over pairs of steps. Built from exact-square identities
+`two_variable_form_pow3_lower` (`a^2+map(b)^2 - rho^3(a^2+b^2) = (1-rho)(1+rho^2)a^2 +
+(1-rho)(a-rho b)^2`) and `lyapunov_state_upper` (`2(a^2+b^2)-V = (1-rho)(a+rho b)^2 +
+2(1-rho^2)b^2`), everything squares + `Rmult_le_pos` + `nra` (still ring/field-free).
+Real debugging lesson from this second half: bare `nra` CANNOT close the raw quadratic
+claims (`u^2+map^2 >= (1-rho+rho^2)u^2 + rho^3 v^2` — "Cannot find witness"); both
+bounds needed their exact-square identities established first. Other micro-lessons:
+`pow` is a Fixpoint (`rho^4` reduces to right-nested products; proving a factor-level
+fact like `c*(rho*rho*rho) = 2*m` and rewriting cleanly beats writing `rho^4` in the
+goal); `apply Rge_le` only fires on Rle-headed goals (state hypotheses Rle-headed);
+`rewrite` won't unfold `S 0` toward `1` under `%nat` — use `change`/explicit
+`%nat`-literals; under `Open Scope R_scope` bare `0`/`1` in nat-args need `%nat`.
+Native `coqc` + `check.sh` both code 0 on the final merged file.
+
+**New debugging/design lesson (WASM constraint, worth recording)**: the jsCoq bundle
+does NOT ship `ring_plugin.cma` — `field`/`ring` abort under `check.sh` with
+`DynLinkFailed`. nra/lra are safe. The redesign was to clear denominators by RESCALING
+the object (multiply V by `1+rho`) instead of multiplying the equation through, keeping
+the claim interpretable as an equality on a clean energy. Also hit (transient) jsCoq
+state pollution after a plugin-abort ("physical path to Coq.Numbers/Coq.Init.Prelude
+missing") — re-running check.sh cleared it; not a code issue.
+
+**Honest scope**: (i) k=1 closed-form (2-dim V); general-k root-location in
+`SatiatedDelayedGeneralK.v`, closed-form general-k Lyapunov still open; (i-bis) the
+`V>0`/definiteness bound turning the telescoping equality into `d_t -> 0` —
+**closed same-day by the follow-up pass below** (only the infinite *limit* `d_t -> 0`
+itself stays imported by convention). (ii) Still the
+one-region LQ-analytic difference channel; potential-level nonlinear cocoercivity
+re-derivation still open. (iii) Not integrated into the paper — standing status
+(note: the 13th pass just integrated the satiated-delay LQ result itself; this
+certificate's prose slot, if any, would be the same vicinity — needs the user's call).
+Registered at `_CoqProject`/`coq/TEST_SUMMARY.md`/`coq/README.md` and in exploration
+§10 (+ pointers from §7's and the GeneralK scope line; §10 now records the two-step
+rate `2 rho^4 (1-rho)` and the telescoping identity). `tests/test_coq_table_drift.py`
+not affected (no paper/§6.4 table touched).
+
+**Same-day closing pass (user: "go for it" on the audit's P1; 13→18 `Qed`, recompiled
+native + WASM)**: the last hand-side step of the budget chain got mechanized —
+`lyapunov_state_lower_excess` (division-free square identity
+`(1+rho)*V = ((1+rho)a - rho*(1-rho)*b)^2 + 4*rho^3*b^2`) with
+`lyapunov_state_lower_nonneg` (`0 <= V`, `Rmult_le_reg_l`, needs only `rho > 0`), plus
+`delay_map_lyapunov_energy_budget` (finite-horizon budget in multiplied, no-division
+form `4*rho*(1-rho)*Sum_{t<=N} d_{t+1}^2 <= V(d_1,d_0)`). The two-step rate iterates
+into a geometric even-time bound: `delay_map_lyapunov_theta_nonneg`
+(`0 <= 1 - 2*rho^4*(1-rho)` via the `(2*rho-1)^2`/`4*rho*(1-rho) <= 1` chain),
+`delay_map_two_step_iter` (`Fixpoint` on the pair state, no `lia`), and
+`delay_map_lyapunov_two_step_iterate` (`V` after `2n` steps `<= theta^n * V(a,b)`).
+All `nra`/`lra` — the `ring`/`field` ban holds. Also: encountered the stdlib name
+`tech_pow_Rmult` (`x * x^n = x^(S n)`) for the pow decomposition, and the usual two
+`apply Rmult_le_compat_l`-needs-matching-shape slips. Registries updated accordingly
+(`coq/README.md` K.1 tree entry, `coq/TEST_SUMMARY.md` row 74, verification table row
+154 continuation, exploration §10 closing half, this entry).
+
+## 2026-08-28 (13th pass): three results integrated into the paper, via `source-integration`
+
+User: "follow the process, check implication, verify source and after that integrate" —
+following up on "checkeck review and verify the new external work first," which had
+confirmed `SatiatedDelayedGeneralK.v` (a concurrent session's file, "12th pass" above)
+compiles clean and is mathematically sound (traced the proof by hand: a squeeze argument
+via reverse triangle inequality forcing equality, then equality forcing the boundary).
+With general-k closed, the satiated-branch delay result stopped being k=1-only and became
+ready for the paper's own general-parameter style — changing the earlier "not ready yet"
+verdict on that specific candidate.
+
+Ran `source-integration`'s full process (steps 1-4 before touching `paper.md`, not just
+step 6) on three candidates:
+
+**`Observación 5bis`** (`PlayerAgencyTwoChannels.v`) — a genuine asymmetric-coverage find:
+Observación 5's own prose already says "cómo consulta... no lo que devuelve" without ever
+stating it as a precise claim. New numbered block right after Observación 5, before
+"(H1)" — **add**.
+
+**`unilateral_safety`** — folded into `Corolario 2bis`'s own paragraph as a closing
+sentence (the contrapositive read as a player-side rule) rather than a new numbered
+result — **integrate**, avoiding numbering debt for something that's literally the same
+fact read backwards.
+
+**Satiated-branch delay, general-k** (`SatiatedDelayedCouplingLQ.v` +
+`SatiatedDelayedGeneralK.v`) — unnumbered paragraph right after `Observación 11`'s own
+demonstración, before `Observación 11bis` (a different extension axis — perturbing $V$,
+not delaying observation — checked before placing separately) — **add**, explicit
+honest-scope clause in the sentence itself (LQ single-channel reduction, not the general
+Observación 11).
+
+All three re-verified by direct recompile before any prose was written (not trusted from
+either source's own table). `sources/coq-verification-table.md` updated (`Observación
+5bis`'s own new row; `Observación 11`'s existing row extended with a `Continuación`
+paragraph, not duplicated). §6.4's theory count recomputed fresh — `ls`/`wc -l`, not
+composed on the stale prior number — 91 teorías, 21558 líneas, `5bis` added to the **⊢**
+list, a mention added to `Observación 11`'s own **◐** entry. `test_coq_table_drift.py`
+passes. Full broader paper/coq test suite launched in background to catch anything the
+drift test alone wouldn't (still running as of this entry).
+
+Deliberately NOT integrated: §9's own finding that the LQ toy model's cubic term can't
+shortcut K.1's still-open continuous Hopf coefficient (a negative/exploratory result, no
+positive claim ready for prose) and item 3 from the player-agency doc (EMA self-smoothing,
+still speculative).
+
+## 2026-08-28 (12th pass): `SatiatedDelayedGeneralK.v` — §7's own general-k gap closed on the satiated branch, the genuinely different argument
+
+"Work in sources, use native Coq, solve the main issue" → the 10th pass had said §7's
+general-k needs "a genuinely different argument" than `GeneralPureDelayGeneration.v`'s
+sampling trick (nonzero self-term `(1-rho)d_t` breaks it); the 9th pass's honest-scope
+note (i) said general-k was "indexed history buffer" work, left un-mechanized except
+numerically. This closes exactly that gap, using the argued-for different route.
+
+**The argument, in one line per stage.** For a root `l` of the char poly
+`lambda^(k+1)-(1-rho)lambda^k+rho` (k>=1, `Cplx := (R*R)%type`, amplitude
+`t := |l|`), rewrite the equation as a modulus identity and sandwich it: the
+Cauchy-Schwarz expansion of `|l|^(k+1)` against the RHS gives
+`t^(k+1) <= (1-rho)t^k+rho` on one side (`cabs2_delayed_expand` chain +
+`Rsqr_le_abs_0`) and `t^(k+1) >= (1-rho)t^k+rho` at `t>=1` on the other
+(`tri_poly_bound`) — so the equation forces equality, and equality forces `t=1`
+(`tri_poly_eq_forces`). `t=1` is a real possibility of the sandwich, so the strict
+"inside" contradiction has to come from COMPLEX arithmetic: at `|l|=1` the unfolded
+identity forces `l^k=-1` by Cauchy-Schwarz (`fst(w)=-1`, `snd(w)^2=0` via
+`Rsqr_eq_0`), back-substitution gives `l=1`, hence `l^k=1` — contradiction
+(`root_unit_none`). Theorems: `satiated_delay_general_k_root_inside` (every root
+strictly inside the unit disk for `0<rho<1` — no Hopf crossing on the satiated
+branch, all k) and `satiated_delay_general_k_boundary_roots_unit` (`rho=1` forces
+`|l|=1` — marginal roots stay on the circle at the SAME `rho=1`, matching the k=1
+verdict). 0 `Admitted`, `check.sh` exit 0, 28 `Lemma` + 2 `Theorem` (30 `Qed`),
+`Reals+Lra` only, same dependency-free infrastructure. Compiled through a chain of
+small Coq 9.0 gotchas (bullet-nesting rules; `replace ... by ring` clobbering all
+occurrences — use `Rle_trans with` intermediates; `Rmult_le_compat_l/r` syntactic
+matching; `Rsqr 1` not definitionally `1`; `pow` Fixpoint reduces so rewrite in
+hypotheses not goal; `injection` on R-pair equalities — use `f_equal`).
+
+**K.1 verdict (recorded in exploration §9).** The LQ map's cubic term is identically
+zero — no shortcut to K.1's open "exact Hopf coefficient"; the certificate's genuine
+yield is the boundary certificate + the sharpened continuous target (log-sum-exp
+third derivative at the fixed point).
+
+Registered at `_CoqProject`/`coq/TEST_SUMMARY.md`/`coq/README.md`/`TODOS.md` and in
+`coupling-modification-exploration-2026-08-28.md` §9 (which also up-dates §8's claim
+that the gap "remains open"). **Not integrated into the paper** — same status as
+everything else in this coupling-modification line; the nonlinear cocoercivity
+re-derivation for the delayed map is unchanged-open.
+
+## 2026-08-28 (11th pass): closing the loop on the two "explore two questions" asks — one more Coq closure, one honest "nothing conceptual left" verdict
+
+User: "what about the two previous questions? use project skill to keep working" —
+returning to `sources/player-agency-coupling-modification-2026-08-28.md` and
+`sources/didactic-dsa-exploration-2026-08-28.md` after the conceptual detour.
+
+**Player-agency, item 2 closed**: `coq/theories/PlayerAgencyTwoChannels.v` — the "two
+independent coupling channels" claim (routing via `Wq/Wk/T`, value pass-through via `Wv`)
+turned out simpler than the source doc's own suggested route (differentiate `b` w.r.t.
+`e_j` via the `Susc` machinery) — a structural-independence fact (the weights' own
+formula never mentions `Wv`, same style as Observación 5) plus a limit-as-hypothesis
+argument (uniform weights standing in for the `T→∞` idealization), no differentiation
+needed at all. 3 `Qed`, 0 `Admitted`. Hit one genuine bug mid-proof — confused the
+matrix's row index `Wv k j` (the output coordinate) with the region index `Wv i j` in the
+first attempt, caught by `check.sh`, not by re-reading. Item 3 (EMA self-smoothing,
+Proposición 10 connection) stays open — genuinely speculative, no closed derivation yet.
+
+**Didactic exploration: no further conceptual work found, said plainly rather than
+padded.** Re-examined its own three ranked proposals — combined `(γ,|λ|)` panel,
+`Corolario 2bis` heatmap on `reglas-lab.html`, bivector/Clifford coverage. All three
+already have their full mathematical content closed elsewhere (the vitality table, the
+already-proved disagreement region, the already-existing `TriCoef`/`lift` convention) —
+there is no more derivation to do before any of them could be built; what's left is
+implementation (`analysis/build_*.py` + JS/canvas), which is exactly the "mechanic work"
+the user asked to defer earlier this session. Not manufacturing a conceptual task where
+there genuinely isn't one — this stays queued for whenever building the labs is wanted.
+
+## 2026-08-28 (10th pass): `GeneralPureDelayGeneration.v` — general-k closed for the pure-crossing family, via "simplify by generalizing"
+
+User redirected twice mid-session: "defer mechanic work, focus on conceptual" (after a
+web-lab heatmap build was started for the didactic roadmap item — stopped, the inert CSS
+edit reverted cleanly), then "keep exploring open question, try to simplify by
+generalizing even more." First response: `/full-project-audit` scoped as a pure synthesis
+pass over today's five coupling-related results (no new Coq/web), which surfaced a real
+connection (§7's discrete Neimark-Sacker finding vs. K.1's own long-standing, still-open
+"exact Hopf coefficient" question — different objects, but the discrete route turned out
+far more tractable than the continuous one the paper has never closed) — not yet written
+up as its own note, worth a follow-up if this thread continues. Then, following the
+"generalize to simplify" instruction specifically: revisited `DelayedCouplingLQ.v`'s own
+"general-k needs an indexed history buffer" claim and found it doesn't hold — the pure
+cross-coupling recursion doesn't need a buffer at all, just the right sampling rate.
+
+**Result**: `coq/theories/GeneralPureDelayGeneration.v` — `pure_delay_generation`, one
+theorem, one induction on generation count, covering EVERY delay length `m` at once for
+recursions of the form `x(s+1)=b*x(s-m)` (no self-term). Recovers `DelayedCouplingLQ.v`'s
+own k=1 result as a special case rather than a separately-proved instance. 0 `Admitted`,
+`check.sh` exit 0, 2 `Qed`. Three debugging notes, all quick fixes: a base-case tactic
+mismatch (treated an algebraic goal as an index-only one — `f_equal; lia` where `ring` was
+needed), a wrong lemma for `x<>0 -> Rabs x > 0` (`Rabs_pos` isn't the disjunction I
+assumed; `Rabs_pos_lt` is the direct lemma), and a stray rewrite targeting a hypothesis
+that was never in the shape I assumed.
+
+**Verified NOT to also close `SatiatedDelayedCouplingLQ.v`'s general-k gap**, checked by
+hand before claiming otherwise: that file's recursion has a nonzero self-term, breaking
+the "one scalar multiply per generation" structure this proof relies on. Two genuinely
+separate open threads now, not one — recorded as such in
+`sources/coupling-modification-exploration-2026-08-28.md` §8, not conflated.
+
+Registered at `_CoqProject`/`coq/README.md`/`coq/TEST_SUMMARY.md`. Not integrated into the
+paper — same status as everything else in this coupling-modification line today.
+
+## 2026-08-28 (9th pass): `SatiatedDelayedCouplingLQ.v` — the roadmap's satiated-branch half of (c), closed at the LQ level
+
+Continuing `attack-coq-gap` on direction (c) delayed coupling after the 7th pass
+(`DelayedCouplingLQ.v`) closed only the crossing-LQ closure and explicitly left the
+satiated branch open. The roadmap's actual question — Observación 11 gives *global
+unconditional* convergence at k=0; does a delayed read break that via Hopf? — was
+mechanizable at the linear level.
+
+**Setup**: faithful LQ reduction of Definición 1's fast layer on the satiated branch
+(`p' = p + ηb`, `b = -grad φ`): one region, `ρ := η·slope`, difference channel
+`d = p - e`. k=0: `d' = (1-2ρ)d`, stable iff 0<ρ<1 (`k0_stable_iff`). k=1 delayed read:
+`d_{t+1} = (1-ρ)d_t - ρ·d_{t-1}`, char poly `λ²-(1-ρ)λ+ρ` of companion `[[1-ρ,-ρ],[1,0]]`.
+
+**Result** (hand-+numerically verified before Coq; k=1,2,3): Schur-Cohn on the
+(tr,det)=(1-ρ,ρ) pair — real-inequality convention, no eigenvalue-existence import —
+gives the SAME admissible region `0<ρ<1` as k=0
+(`satiated_delay_preserves_admissible_region`, `satiated_delay_threshold`/`_k1`). Delay
+does not shrink the threshold. What changes: at the shared boundary ρ=1 the marginal
+mode goes from real eigenvalue −1 (k=0, period-2) to the complex-conjugate pair ±i of
+λ²+1 ON the unit circle (k=1) — the linear Neimark–Sacker/discrete-Hopf signature, at
+the same ρ, not earlier (`satiated_delay_boundary`). Neutral course mode survives the
+delay (`k0_sum_preserved`, `k1_constant_history_fixed`).
+
+**Registration**: `coq/_CoqProject`, `coq/README.md` tree, `coq/TEST_SUMMARY.md`
+(row after `DelayedCouplingLQ.v`, matching style), `sources/coupling-modification-
+exploration-2026-08-28.md` §7. 0 `Admitted`, `./coq/check.sh` exit 0, 16 `Qed`.
+
+**Honest scope / open**: general `k` mechanized only as far as k=1 (1,2,3 numeric — an
+indexed history buffer is the same barrier as the 7th pass); linear/LQ level only; the
+nonlinear cocoercivity re-derivation for the delay-augmented map (which would decide
+whether a genuine cycle exists just past ρ=1) is the still-open, harder undertaking §2(c)
+named. Not integrated into `paper.md` — exploratory research, same status as its answer
+document, needs the user's call.
+
+User: "what's the best way to continue" (calibration-check again) → this time the honest
+answer was that the "explore → prove → integrate" cycle had genuinely run twice today
+(Observación 11, then Corolario 2bis) and a third full round risked becoming the drift
+pattern rather than continuing it. One item was still small enough to be worth finishing
+rather than starting fresh: the player-agency exploration's "free corollary" — `P keeps
+a0>=-1, E keeps c0<=1 => neither triggers the saddle alone` is literally the
+contrapositive of `detJfull_neg_iff_region`, already proved. User: "go ahad."
+
+**Result**: `unilateral_safety` in `coq/theories/CouplingNonMyopicLQ.v` — genuinely one
+`destruct`/`lra` proof, compiled clean first try, no debugging notes. 10 `Qed` total in
+the file now. Registered in `coq/README.md`/`coq/TEST_SUMMARY.md`/`sources/coq-
+verification-table.md` (extending the existing `Corolario 2bis` row, not a new one — same
+file, same result family). Not integrated into `paper.md` — a player-side reading of an
+already-integrated fact is a documentation/framing choice, not something this pass
+assumed permission for.
+
+**Explicitly not started**: general-$k$ for the delay result, and any of the didactic-lab
+proposals — both genuinely new undertakings, not continuations, named in the calibration
+answer as the real fork to pick from deliberately next time, not to reach for by default.
+
+**Standing item, restated because it's been true for hours now**: nothing from today (two
+core Coq closures, one integrated into the paper, four exploration docs, a design fix, a
+roadmap) is committed yet. Flagged again in the calibration answer as no longer a minor
+housekeeping note.
+
+## 2026-08-28 (7th pass): `DelayedCouplingLQ.v` — attacking the exploration's least-grounded direction, "try it"
+
+User asked directly: "are a/b acknowledged in paper?" (referring to the two options named
+in the prior calibration-check answer — (a) delayed coupling, (b) the free-field `(H1)`
+problem). Checked live rather than from memory: `(H1)` is the paper's own named standing
+open problem, 8+ references. Delayed coupling has zero mentions anywhere in `paper.md` —
+it exists only in today's own exploration doc. User: "try it" — picked the
+less-grounded, more genuinely uncertain one.
+
+**Result**: for $k=1$ (LQ case, one extra delay step beyond the baseline synchronous
+lag), the 4-dimensional homogeneous matrix satisfies `M1^4 = alpha*beta*I` — a clean real
+matrix identity (`ring`, no complex numbers), matching the $k=0$ baseline's own `M0^2 =
+alpha*beta*I` exactly. Answers the exploration's own speculative "does delay cause a
+Hopf bifurcation" question: **no**, at least not for $k=1$ — same admissibility threshold
+`|alpha*beta|<1`, slower rate (4 steps per generation instead of 2), not broken
+stability. Verified numerically (NumPy, eigenvalues and the matrix identity both) before
+writing any Coq. 0 `Admitted`, `check.sh` exit 0, 4 `Qed`. One debugging note: `Un_cv`
+unfolds to `R_dist` (i.e. `Rabs(x-0)`), not bare `Rabs x` — `pow_lt_1_zero`'s conclusion
+needed an explicit `Rminus_0_r` rewrite to match.
+
+**Honest scope, explicit**: $k=1$ only. The general-$k$ pattern is clean and verified
+numerically ($k=0..3$, period $2(k+1)$, spectral radius $|\alpha\beta|^{1/(2(k+1))}$) but
+not mechanized — would need an indexed history-buffer type and induction on $k$, real
+additional infrastructure, named as the natural next step, not attempted.
+
+Registered at `_CoqProject`/`coq/README.md`/`coq/TEST_SUMMARY.md`. **Not** added to
+`sources/coq-verification-table.md` and **not** integrated into `manuscript/paper.md` —
+same reasoning as `CouplingNonMyopicLQ.v` before its own integration pass: pre-paper
+research, and here additionally incomplete (k=1 only, not the general-parameter result
+this paper's own style expects before a numbered claim). `sources/coupling-modification-
+exploration-2026-08-28.md` §6 records the full finding and what's still needed before it
+could go through `source-integration` the way `Corolario 2bis` did.
+
+## 2026-08-28 (6th pass): `Corolario 2bis` — today's coupling finding integrated into the paper, via `source-integration`
+
+User: "eli5 and what the best way to continue... how does this all affect the general
+theory and the core of the paper" (calibration-check) → recommended writing up the
+5th-pass finding as paper prose, since it's the one piece of today's work that's both
+fully verified and directly about the paper's own stated core (`NUCLEO.md`'s núcleo =
+the coupled-map spectrum). User: "go ahad, work in source first, follow the process" →
+invoked `source-integration` properly rather than editing `paper.md` directly.
+
+**Found via step 1's asymmetric-coverage check**: `paper.md:3027-3034` already had the
+SOFT half of this fact (myopic and reduced flows "differ pointwise") without the SHARP
+constructive claim (their stability TYPES can outright disagree) — textbook instance of
+the pattern the skill's step 1 exists to catch.
+
+**Added**: a forward-pointer sentence in that existing paragraph, plus a new numbered
+`Corolario 2bis` right after `Corolario 2` (same K.9/LQ section, no forward-dependency
+issue), stating `detJfull_neg_iff_region` in the paper's own $\alpha_{\text{fast}}/
+\beta_{\text{fast}}$ notation with an inline algebraic proof and the sharper
+mid-region instance (myopic **convergente**, definitively stable, vs. reduced **silla**,
+at the same point — stronger than the original boundary witness).
+
+**Process notes worth keeping**: caught and fixed a real STYLE_GUIDE §VIII violation in
+my own first draft (had written the literal Coq file path in the demonstration text —
+fixed to the paper's own `*(Verificación mecánica: §6.4.)*` convention, matched against
+existing usages before writing). Recomputed §6.4's theory count directly (`ls`/`wc -l`),
+not composed on the stale prior number (`80`→`86` teorías, `19849`→`20410` líneas — the
+5 files added since the count was last updated: today's Coq closures plus this one).
+Added the `sources/coq-verification-table.md` row this required (§6.4 explicitly points
+readers there). `test_coq_table_drift.py` passes — though noted for the record that its
+regex doesn't track `bis`-suffixed labels either direction, a pre-existing blind spot,
+not a reason to skip the row.
+
+## 2026-08-28 (5th pass): `CouplingNonMyopicLQ.v` extended — the full disagreement region, not just one witness
+
+User's calibration-check follow-up ("what's the best way to continue") named a genuine
+fork: finish `CouplingNonMyopicLQ.v`'s characterization (bounded, same machinery already
+built) vs. redirect to the free-field `(H1)` problem (genuinely open, no finite target).
+User said "execute" on the recommended first option.
+
+**Result**: `detJfull_neg_iff_region` (plus two supporting lemmas, `J11J22_eq` and
+`detJfull_neg_iff`) — within the admissible domain, `det(J^full) < 0` (a saddle) exactly
+when `a0 < -1` or `c0 > 1`, a full open region, not the single boundary point the first
+pass exhibited. Checked by hand before the strongest framing: at `a0=-2` (admitting
+`c0∈(-0.5,0.5)` entirely), points with `c0<0` put the MYOPIC dynamics in the
+**convergente** regime (stable, `trJ>0`) while the non-myopic dynamics is STILL a saddle
+— a stronger disagreement than the original witness (that was myopic-neutral-cycle vs.
+non-myopic-saddle; this is myopic-definitely-stable vs. non-myopic-saddle, a flat
+contradiction between the two stability verdicts, well inside the region the myopic
+classification calls safe).
+
+Compiled clean on the first attempt for the whole extension (no debugging notes this
+pass) — 9 `Qed` total in the file, 0 `Admitted`, `check.sh` exit 0, drift test passes
+(file not registered in `coq-verification-table.md`, same reasoning as the first pass:
+pre-paper research, not a paper-claim closure).
+
+Flagged, not executed: writing this up as actual paper prose near Proposición 9 would be
+a genuine strengthening of the paper's core material (this bears directly on the
+coupled-map spectrum question `NUCLEO.md` names as the núcleo) — but touches
+`manuscript/paper.md`, needs explicit sign-off first, not assumed from "execute."
+
+## 2026-08-28 (4th pass): first Coq attack on today's coupling-modification exploration — genuinely new content, not a paper-claim closure
+
+User: "execute roadmap use the skills from this specific project" — the roadmap's four
+workstreams span an ML engineering task (Lewin-former), a paper-restructuring decision,
+new Coq research, and web polish (already done); only the Coq research direction matches
+any of this project's own `.claude/skills/`, so `attack-coq-gap` was invoked on the
+top-ranked item from `sources/coupling-modification-exploration-2026-08-28.md` §2(d):
+comparing the myopic slow-game Jacobian `J` (Lema 2(ii)) against the non-myopic
+`J^full` built from Proposición 6(iii)'s correction term, LQ case first.
+
+**Before writing any Coq** (skill step 1-2): checked by hand whether this duplicates
+Proposición 9(vi) or `SlowRuleGameLQ.v`'s own flagged-not-mechanized (vi) — it doesn't.
+(vi) only certifies differential-Nash AT `theta*=0` via the diagonal Hessian entries;
+never assembles the full `J^full` or compares its stability to `J`'s. This mattered
+because `reviews/research-audit-2026-08-28.md` explicitly named "Proposition 9(i)/(vi)"
+as a diminishing-returns gap NOT worth closing — worth verifying precisely that today's
+target wasn't secretly the same thing before spending effort on it.
+
+**Result**: `coq/theories/CouplingNonMyopicLQ.v`, 5 theorems, 0 `Admitted`, `check.sh`
+exit 0. Closed form `J^full = D*J` (`D:=diag(J11,J22)`) gives `det(J^full) =
+J11*J22*det(J)`, a pure `ring` identity. Since `det(J)>0` always, `sign(det J^full) =
+sign(J11*J22)` — not always positive. Witness at `a0=0,c0=2` (Proposición 9(iv)'s own
+"ciclo exacto" boundary): myopic dynamics is a neutral center there, non-myopic dynamics
+is a genuine saddle (`det=-2`). Same fixed point, different local stability depending on
+whether the correction term is used — new content, first stated and proved today.
+
+**Debugging notes**: `rewrite Rabs_R0` failed on a goal shaped `Rabs (0*2) < 1` (needs
+`0*2` literally reduced to `0` first via a separate `assert`/`ring` before the rewrite
+can match — same "rewrite targets don't see through un-simplified arithmetic" family as
+prior sessions' lessons, not identical but adjacent). A lemma proved without ever using
+its own section's `Hac` hypothesis (its proof was pure `ring`, never touched `Hac`) does
+NOT take `Hac` as an argument post-section-close — applying it anyway gives "Illegal
+application (Non-functional construction)," not a type mismatch; same underlying lesson
+as the Observación 11 pass's argument-count debugging, different specific symptom.
+
+Registered at `_CoqProject`/`coq/README.md`/`coq/TEST_SUMMARY.md`. **Not** added to
+`sources/coq-verification-table.md` — that table tracks paper-claim-to-Coq status, and
+this result doesn't correspond to an existing paper claim yet (it's pre-paper research,
+same category as the exploration doc it came from). Drift test still passes (untouched).
+`sources/coupling-modification-exploration-2026-08-28.md` updated with a new §4 recording
+the result and what it does/doesn't show.
+
 ## 2026-08-28 (3rd pass): Observaciones 5 and 14 closed — two small (a)-candidates from a third, systematically-swept full-project audit
 
 A third `/full-project-audit` invocation the same day, deliberately not re-treading
@@ -1563,3 +2386,243 @@ work offline?) — not yet investigated.
 **Context:** github.com/Graphify-Labs/graphify, homepage graphify.com.
 
 **Depends on / blocked by:** None — independent of the UX work.
+
+## 20th-pass registry sync — Coq §6.4 aggregate + K2 (`SatiatedDelayLyapunovK2.v`) — DONE (2026-08-28)
+
+K2 mecaniza la primera instancia en forma cerrada del certificado de Lyapunov más allá de $k=1$ (canal saciado con retardo, $k=2$, 3 variables: $V_2(a,b,c)$ con decremento exacto `delay_map_lyapunov_decrement2`, definitud `lyapunov_two_lower_nonneg`, telescopado `delay_map_lyapunov_energy_telescoping2`, 7 `Lemma`, 0 `Admitted`). Registros actualizados: `manuscript/paper.md` §6.4 (92→93 teorías, 22070→22282 líneas, 0 `Admitted`); párrafo K.13 'Retardo en la observación' (menciona $k=2$); `coq/TEST_SUMMARY.md` (fila nueva K2); `sources/coq-verification-table.md` (fila Observación 11, continuación K2 + agregado 22070→22282); `NUCLEO.md` (bullet 103: 'forma cerrada general-$k$ en Coq' matizada); `sources/project-roadmap-2026-08-28.md` (nota 20ª pasada); `sources/coupling-modification-exploration-2026-08-28.md` (§14 nueva + footer 93/22282). **No integrado al paper el certificado K2 todavía** (mismo estatus exploratorio que `SatiatedDelayedGeneralK.v`); la integración narrativa queda pendiente de decisión del usuario, igual que K1 hasta la 19ª pasada.
+
+## Handoff de estado para otro agente: "libertad dinámica" ≠ tercera libertad + trabajo pendiente — OPEN (2026-08-31)
+
+Un agente nuevo que herede la sesión debe leer primero: `sources/estado-nucleo-libertad-dinamica-y-trabajo-pendiente-2026-08-31.md` (handoff autocontenido creado por pedido del usuario). Contiene (1) la aclaración conceptual — *libertad dinámica* es el nivel (b)/eje dinámico donde se MIDEN las dos libertades (meta `1−γ`, continuación `|λ|`), NO una tercera libertad; (2) la calibración de dónde está el proyecto (núcleo vs maquinaria de apéndice); (3) el trabajo pendiente tipado en (a) huecos acotados con técnica conocida vs (b) investigación genuinamente abierta; (4) las decisiones del usuario pendientes (integrar k=2 al paper o no; pase de paper para el marcador `∅` drift de §6.4; dirigir el siguiente trabajo al núcleo o a la línea de retardo). Regla de oro del handoff: la línea de retardo LQ está esencialmente terminada — NO minar sub-filas tangenciales de la tabla de verificación; apuntar a cocoerccividad no lineal al potencial completo (§3.a.2) o al núcleo (campo libre / H1 N≥3, §3.b). Handoff según dirección: full-project-audit o attack-coq-gap.
+
+## Ronda 3 de revisión, hallazgos de bajo valor — cierre del lote (2026-08-31)
+
+Último tramo de "go low value": revisados los 4 ítems restantes de la ronda 3 contra el
+texto vivo antes de tocar nada. F.1 ("domina la cota de la Proposición 16" → "domina la
+cantidad que la Proposición 16 acota, no la cota misma") ya aplicado. Los otros tres se
+verificaron y **no** eran bugs reales tras releer contra su fuente: (a) el condicionamiento
+de Gram de F.1 — el texto ya dice explícitamente "no hace falta ortogonalidad", coherente
+con Proposición 1 (claves one-hot ortonormales, caso trivial) y Proposición 16 (generaliza,
+no limita); (b) §6.4 "no exhaustiva" — el título es "Cobertura de verificación mecánica",
+no una promesa de marcar cada resultado del paper, sólo los que tienen una afirmación de
+Coq; los omitidos (definiciones, hechos importados, observaciones sin contenido
+formalizable) están fuera de alcance por diseño; (c) F.5 Hechos 3-4 "más fuerte" —el texto
+ya distingue con cuidado indecidibilidad de irreducibilidad computacional sin fundirlas
+("no se funden aquí en una sola irreducibilidad"), la comparación "más fuerte" es
+defendible tal como está. Único fix real de este lote: Apéndice A decía "Un símbolo, un
+significado" inmediatamente antes de tres filas de la misma tabla ($S/C$, $\Gamma$,
+$\varphi$/$\phi$) marcadas explícitamente "no confundir" con 2–4 usos distintos —
+contradicción textual directa, corregida a "la mayoría... las excepciones están marcadas
+explícitamente". `test_coq_table_drift.py` sigue en verde. Con esto se agota la lista de
+hallazgos de bajo valor de la ronda 3; queda sólo la renumeración de Apéndice H, diferida
+explícitamente hasta que el usuario la pida.
+
+## Ronda 4 de revisión ruthless (Opus) — hallazgo estructural en (H1) y fixes (2026-08-31)
+
+Revisión independiente pedida explícitamente ("full review and audit with opus, look for
+non sense, be ruthless, is publisheable?"). Verdict inicial: **no publicable tal cual**,
+tres hallazgos bloqueantes, todos sobre la honestidad de las propias afirmaciones del
+paper (no sobre el álgebra subyacente, que el revisor re-verificó a mano extensamente y
+encontró correcta). Todos atacados esta sesión ("fix it"):
+
+**1. (H1) se prueba/refuta sobre un mapa distinto del que exige formalmente.** Definición
+7 define (H1) sobre $F$, el mapa **acoplado de dos jugadores** ($x=(p,p',E,E')$, ambos
+jugadores más sus *teachers* EMA). Ninguna de las "clausuras" de K.3/Observación 11/K.13
+analiza ese mapa: todas analizan el subsistema de **un** jugador con el entorno
+congelado —la recursión de Definición 1, que ni siquiera es una instancia particular de
+$F$ (Definición 1 no tiene segundo jugador que congelar). Investigado a fondo antes de
+decidir el fix: confirmado que Hecho 5 (K.5) —lo que Teorema 1 realmente consume—
+necesita estabilidad global de la capa rápida **conjunta**, no del subsistema reducido;
+cerrar eso de verdad (un argumento tipo *small-gain* sobre las sensibilidades cruzadas
+$\|D_Eb^P\|,\|D_pb^E\|$) es investigación nueva, no una sesión de "fix it" entre otros
+11 hallazgos — así que el fix aplicado es el honesto, no el ambicioso: (H1) ahora lleva
+un cuarto aviso explícito tras su enunciado (K.4) declarando la equivocación con
+precisión, y las ~10 citas de "cierra (H1)"/"dos regímenes cierran (H1)" en el documento
+(abstract, §4.5, K.3, K.8, K.10 —título incluido—, K.13, Observación 7, Observación 11,
+Observación 11bis, Apéndice B) quedaron reescritas a "(H1) de un jugador", con puntero al
+cuarto aviso. El cierre del mapa acoplado de dos jugadores queda **abierto**, declarado
+como tal, con el candidato de ataque (*small-gain*) nombrado explícitamente para una
+sesión futura dedicada. Observación 7 además se corrigió por separado: su propio
+enunciado abreviaba (H1) a "existencia y estabilidad local", perdiendo la cláusula de
+estabilidad **global** que (H1) exige — arreglado, y se le dio crédito explícito a la
+mitad $V_+<V_-$ del espacio de parámetros donde sí se cumple localmente (antes sólo
+citada como testigo de falsedad, nunca de éxito).
+
+**2. §6.4 no era una partición real sobre los resultados numerados.** Faltaban de las
+tres listas ⊢/◐/∅: Proposiciones 1, 4, 5, 6, 10, 11, 19, Lema 2, Corolarios 1/2/3,
+Observaciones 2/3/4/5/14/15 — y, en la otra dirección, Proposición 7 (`BendixsonGeneralDim.v`,
+cerrada 2026-08-19, general dimensión) no estaba acreditada en ningún lado pese a estar
+⊢. Reconstruida la partición completa contra `sources/coq-verification-table.md` como
+fuente de verdad (verificado archivo por archivo, no de memoria); se añadió una fila
+propia para Proposición 7 en esa tabla, que nunca la había tenido (usaba sólo la de
+Proposición 11, que reutiliza sus mismos lemas). Contadores actualizados a los reales:
+94 teorías, 22543 líneas (antes 93/22282, quedaron atrás tras sesiones previas).
+
+**3. §4.6 asignaba $|\lambda|:=\lambda'-\mu'$ por definición y luego se citaba en otro
+lugar (§6.3) como "medido".** §4.6 en sí ya estaba correctamente cubierto de salvedades
+(dice tres veces que no es una medición independiente); el bug real era el verbo en
+§6.3 ("midió por primera vez... una instancia softmax real"), reescrito para no afirmar
+una medición de lo que es una lectura de una definición aplicada a sí misma.
+
+**Hallazgos "should-fix" también corregidos, mismo pase:** un bicondicional
+$\gamma=1\Leftrightarrow|\lambda|=1$ (falta valor absoluto; $\gamma=-1$ es contraejemplo
+del propio Corolario 1) repetido en dos sitios; "$\rho(J)=1$ es condición necesaria de
+la continuación" sin el calificador "genérica" que la propia Proposición 4 exige (su
+propio contraejemplo, $J=\mathrm{diag}(2,1)$, la refuta tal cual estaba escrito), en dos
+sitios; "cuatro umbrales, una frontera" afirmado como demostrado (§5 ítem 7, header de
+Apéndice B) contradiciendo el "conjetural, no demostrada" de §4.4 y el propio cálculo
+necesario-no-suficiente de $\kappa_0$ en Apéndice B; siete narraciones inline de
+cobertura Coq movidas a §6.4 (regla de "un solo lugar", STYLE_GUIDE, ya violada de forma
+recurrente — tres resultados sin numerar de Apéndice C que sólo vivían inline
+—identidad de fluctuación-disipación, denoiser de Tweedie, traza $\mathrm{Cov}_w$—
+ganaron entrada propia en §6.4 para no perder la información al sacarla del cuerpo); dos
+"(nuevo; ...)" y un "ahora" de narración de versión-fantasma (STYLE_GUIDE §VIII)
+eliminados en §6.1 y Apéndice E.3; cita cruzada equivocada (K.13→K.3, sobre "umbral
+suficiente, no ajustado"); tres nombres de proposición obsoletos (pre-renumeración
+2026-08-07) en comentarios de `BivectorLagrange.v` y `Corolario4TreeM2.v` corregidos
+—verificado con `check.sh` que el cambio de comentarios no rompió la compilación—;
+referencia colgante de Popoviciu (1935, "Sur les équations algébriques ayant toutes
+leurs racines réelles", *Mathematica* (Cluj) 9, 129–145 — verificada por búsqueda web,
+no recordada) añadida a la lista, en su lugar alfabético; tres referencias huérfanas sin
+ninguna cita en el cuerpo (#8 Batel y Aharon-Gutman 2023, #38 Diekmann/Heesterbeek/Roberts
+2010 —distinta de la #37 Diekmann/Heesterbeek/**Metz** 1990, que sí se cita—, #103 Qanazi
+et al. 2025, las tres sobre *social digital twins*, tema que el paper nunca discute)
+eliminadas, lista renumerada de 145 a 143 entradas (sin romper nada: las citas del paper
+son autor-año, nunca por número, así que renumerar no tocó ningún punto de cita); el
+barrido de 720 combinaciones (`analysis/h1_exploration.py`) añadido a *Material
+suplementario*, que sólo listaba el instrumento del *Lewin-former*.
+
+`test_coq_table_drift.py` en verde después de cada bloque. Nada commiteado (regla
+estándar del proyecto). Lo que NO se atacó, deliberadamente: el cierre real de (H1)
+para el mapa acoplado de dos jugadores (candidato: argumento *small-gain*), y la
+renumeración de Apéndice H (diferida por pedido explícito del usuario).
+
+## Cierre del teorema de Banach general-dimensión (K.3, régimen amortiguado) — DONE (2026-08-31)
+
+Continuación de la Ronda 4: la propia revisión ruthless (arriba) dejó documentado en
+`sources/damped-regime-banach-strict-threshold-2026-08-31.md` un plan de 5 pasos, exacto
+y acotado, para terminar `coq/theories/BanachContractionDecay.v` (que se había detenido
+deliberadamente en la mitad de decaimiento geométrico de Picard, sin el argumento de
+Cauchy, la completitud, la identificación del punto fijo, ni la unicidad). Los 5 pasos
+están hechos: cota de Cauchy entre iterados NO consecutivos (`nrm_xseq_dist_any`, vía
+`nrm_triangle3` — forma de tres puntos, nueva — telescopada con la identidad de suma
+parcial geométrica `tech3` de la stdlib); completitud componente a componente
+(`Coq.Reals.Rcomplete`'s `R_complete`, un límite `pstar` por coordenada); ensamblaje
+vectorial de esos límites (`CV_plus`/`CV_mult`); identificación del límite como punto
+fijo (`xseq_limit_is_fixed_point`, vía Lipschitz-continuidad de `b` y un argumento de
+squeeze: una cantidad fija no negativa acotada por una sucesión que converge a 0 es
+cero); unicidad directa de $c<1$ (`banach_fixed_point_unique`). 30 `Qed` (23 nuevos
+sobre los 7 del fundamento), 0 `Admitted`, `check.sh` código 0.
+
+**Dos lecciones de depuración nuevas** (no visibles en la derivación a mano): (1) este
+proyecto evita `functional_extensionality` en todas partes — para telescopar
+`vsub x z = vadd (vsub x y) (vsub y z)` sin ella, se prueba la igualdad de `nsq`
+(no de las funciones-vector) vía `sum_f_R0_ext`+`ring`, y la desigualdad triangular de
+tres puntos se deriva de ahí; (2) "de $\|p-q\|\le c\|p-q\|$ y $c<1$, concluir
+$\|p-q\|=0$" no es lineal (multiplica $c<1$ por $\|p-q\|>0$) — `lra` falló con "Cannot
+find witness"; arreglado con `destruct (Rle_or_lt ... 0)` + `Rmult_lt_compat_r`
+explícito, la misma advertencia de este proyecto sobre no pedirle a `nra`/`lra` que
+multiplique hipótesis entre sí.
+
+Integrado: `manuscript/paper.md` (§6.4 y el Lema de cierre completo de Apéndice K.3, de
+"◐, ensamblaje no mecanizado" a "⊢ completo"), `sources/coq-verification-table.md`
+(fila K.3), `coq/TEST_SUMMARY.md`, `coq/README.md`,
+`sources/damped-regime-banach-strict-threshold-2026-08-31.md` (nueva §7).
+`tests/test_coq_table_drift.py` en verde. Nada commiteado (regla estándar del
+proyecto). Sigue sin tocar: el cierre para el mapa acoplado de dos jugadores
+(Definición 7) — la brecha real de (H1), no ésta.
+
+## Auditoría de publicabilidad (subagente independiente) — 4 hallazgos, cerrados (2026-08-31)
+
+Pedido explícito del usuario ("do it" sobre "quiero hacerlo publicable"): auditoría
+fresca, en un subagente sin el contexto de esta sesión (para no compartir sus puntos
+ciegos), sobre si el paper es publicable ahora que la Ronda 4 y el cierre de Banach de
+arriba ya están hechos. Verdicto: **no todavía — un solo arreglo mecánico de distancia**.
+Todo lo sustantivo de la Ronda 4 y el cierre de Banach se verificó limpio (el subagente
+re-compiló `BanachContractionDecay.v` él mismo en vez de confiar en la prosa, y confirmó
+que ningún texto del paper implica que el cierre acoplado de dos jugadores esté hecho).
+
+**Hallazgo real (P0)**: §6.4 promete explícitamente "cada Definición... aparece en
+exactamente una de las tres listas... declarado como tal, no omitido" — pero 7
+Definiciones, **incluida la Definición 7** (el mapa acoplado $F$ que (H1) exige
+formalmente), no aparecían en ninguna lista. Residuo directo del propio fix #2 de la
+Ronda 4, que reconstruyó la partición para Proposiciones/Observaciones pero se saltó la
+categoría Definiciones enteras. Corregido: Definiciones 5–9 → **∅** con razón individual
+cada una (5: fórmula, no proposición; 6: taxonomía cualitativa; **7: el objeto central
+de (H1) — $F$ mismo no está instanciado en Coq, apunta a K.4**; 8, 9: definiciones de
+clasificación usadas como hipótesis en otros lados); Definiciones 10, 11 → **⊢** (sí
+están instanciadas estructuralmente, en `CliffordActionGeneralM.v`/`BivectorLagrange.v`
+— la base que ya usa Corolario 3/Proposición 14/15).
+
+**Hallazgos P1, mismo lote**: (a) Proposición 3(i) estaba mecanizada (`Continuation.v`,
+`eigenvalue_squared`+`no_real_eigenvalues_when_negative`) pero la lista **⊢** sólo
+citaba "3(iii–iv)" — corregido a "3(i, iii–iv)"; separado, Proposición 3(ii)
+(existencia/unicidad/convergencia del punto fijo, frontera $ac=1$) es un hueco real y
+distinto, añadido a **∅**; (b) el conteo agregado de §6.4 estaba obsoleto ("94 teorías,
+22543 líneas" vs. las 22946 reales tras el crecimiento de `BanachContractionDecay.v`) —
+corregido; (c) el título de §4.6 seguía diciendo "medida" pese a que el cuerpo (y el
+propio fix #3 de la Ronda 4) ya dice tres veces que es una lectura, no una medición —
+retitulado "La instancia softmax, leída".
+
+Aplicado a `manuscript/paper.md` (§6.4, título de §4.6) y `sources/coq-verification-table.md`
+(filas nuevas espejo). `tests/test_coq_table_drift.py` en verde. Nada commiteado (regla
+estándar del proyecto).
+
+## Incidente: `git checkout` de la sesión Claude Science borró un día de trabajo en paper.md — recuperado (2026-09-01)
+
+Pedido explícito del usuario ("do a deep full independent review, as a ruthless rigorous
+top math journal reviewer"): tres subagentes independientes en paralelo (cuerpo+Ap.A-G,
+Ap.K, §6.4+Ap.H/I/L/M+referencias). Dos de tres murieron por rate limit y se
+relanzaron horas después — al volver, **`manuscript/paper.md` coincidía exactamente con
+`HEAD` (`git diff` limpio)**: ningún trabajo no commiteado del día seguía ahí.
+
+**Causa raíz, confirmada leyendo los propios archivos de la sesión concurrente**
+(`reviews/ruthless-review-2026-08-31.md`, `manuscript/plan-fix-2026-08-31.md`,
+`reviews/paper-readability-audit-2026-08-31.md`, `manuscript/plan-readability-2026-08-31.md`,
+`sources/apendice-h-detalles-2026-08-31.md` — los cinco archivos nuevos que la propia
+Claude Science dejó): esa sesión corrió `git checkout -- manuscript/paper.md`, revirtiendo
+5057→4573 líneas y borrando de un solo golpe: la Ronda 4 de esta sesión (el aviso K.4
+sobre (H1) acoplado-vs-un-jugador + ~10 recalificaciones), el cierre de Banach de esta
+sesión (K.3 general-$R$) + las filas de Definiciones/§6.4, y las propias correcciones
+Fase-1 de la sesión concurrente (Prop.2, párrafo Ratliff-MRS/Borkar, disclaimer de
+"libertad", protocolo Fig.2, remark de Hopf K.1) — documentadas como "✅ ejecutado" en su
+propio plan momentos antes de desaparecer. La sesión concurrente lo notó ella misma
+después y dejó un plan de restauración (`plan-readability-2026-08-31.md` ítem 1.1)
+**pendiente de sign-off del usuario**, sin ejecutarlo — dato clave: no fue negligencia,
+fue una pausa correcta esperando confirmación humana, que nunca llegó antes de que esta
+sesión se topara con el problema por otra vía (el propio revisor independiente).
+
+**Recuperación**: dos forks ejecutaron el plan superset (P0 restauración + P1 hallazgos
+nuevos) con sign-off explícito del usuario en cada tramo. **P0** (8 ítems): rehecha la
+Ronda 4 (ahora "Cuatro avisos", con una precisión nueva que no estaba antes — ni la
+Proposición 9, el único caso de dos jugadores co-evolucionando de verdad, tiene los
+términos EMA $p',E'$ de $F$); reintegrado Banach K.3 + Definiciones 5–11/Proposición
+3(i,ii); reaplicadas las cinco correcciones Fase-1 de la sesión concurrente (texto
+recuperado de su propio `plan-fix-2026-08-31.md`, no reinventado); fix de referencia
+adelantada a Proposición 12; purgadas fechas de sesión y una autocita a `STYLE_GUIDE.md`
+de §6.4 (violación §VIII encontrada por el revisor independiente, no parte de la
+restauración); corregido un sobre-reclamo "LQ completo" contra la propia tabla de §6.4.
+**P1** (4 ítems, hallazgos nuevos de la revisión independiente, no del incidente):
+Apéndice G's cabecera y el inventario de §6.3 ahora listan honestamente Observaciones
+3/4/5 como excepciones (sus pruebas viven en G pero sus enunciados en C/K); dos
+referencias huérfanas sobre "social digital twins" (tema que el paper nunca discute)
+eliminadas, lista renumerada 1–143; `sources/coq-verification-table.md` gana fila propia
+para Proposición 2/Observación 2 y corrige la autocontradicción de la fila de
+Observación 8 (⊢ en el encabezado, ◐ en el cuerpo); K.14 verificado como **no-op** — su
+circularidad pasos-constantes-vs-EDO ya estaba declarada en cinco lugares distintos, no
+hacía falta agregar nada.
+
+`manuscript/paper.md`: 4573→4702 líneas. `tests/test_coq_table_drift.py` en verde tras
+cada tramo. Nada commiteado (regla estándar). **Lección para la próxima sesión** (propia
+o de Claude Science): este proyecto no tiene aislamiento de rama entre las dos sesiones
+que comparten este working directory — un `git checkout`/`reset` de cualquiera de las
+dos borra el trabajo no commiteado de ambas sin distinción. Committear con más frecuencia
+durante sesiones largas de edición de `paper.md` reduciría el radio de la próxima vez.
+
+**Pendiente, diferido explícitamente (P2 de la revisión, no ejecutado)**: Resumen
+113→40 líneas, condensar Apéndice H (marcado "ya ejecutado una vez y revertido por 'do
+not touch'" por la sesión concurrente — no tocar sin confirmación explícita), mover §4.6
+a un Apéndice J nuevo, extraer el lema común Brouwer+Opial de K.3/Observación 11, y la
+Fase 2 estructural (traducción al inglés —ya diferida por pedido explícito del usuario a
+la otra sesión—, podar H/M/L, teorema de *tracking* incondicional a pasos constantes —
+investigación genuina, no una tarea acotada).

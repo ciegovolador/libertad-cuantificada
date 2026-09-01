@@ -2,7 +2,7 @@
  * Corolario 4 (arbol de decision completo a m=2): the exhaustive,
  * mutually exclusive 5-way case split on (trSJ, detSJ, omega), plus the
  * spectral content of each branch (real vs. complex eigenvalues, sign of
- * real part) -- reusing Proposicion 11's determinant/trace split
+ * real part) -- reusing Proposicion 12's ("11" pre-renumeracion) determinant/trace split
  * (BivectorLagrange.v, det_splits_symmetric_plus_omega_sq /
  * trace_equals_symmetric_trace) and RouthHurwitzLQ.v's already-proven,
  * fully general 2x2 quadratic root engine (root1/root2/disc/
@@ -24,7 +24,7 @@
  *     are purely imaginary (centro lineal, branch iv).
  *   - corolario4_nodo_espiral: within detJ>0, trSJ>0 (branch ii), the
  *     nodo/espiral split is exactly the sign of omega vs
- *     (1/2)(lambda1(S_J)-lambda2(S_J)), matching Proposicion 11(c)'s own
+ *     (1/2)(lambda1(S_J)-lambda2(S_J)), matching Proposicion 12(c)'s ("11" pre-renumeracion) own
  *     threshold, via the disc>=0 / disc<0 case split.
  *   - corolario4_branch_v_degenerate: detJ=0 -- 0 is an eigenvalue.
  *
@@ -138,7 +138,7 @@ Proof.
 Qed.
 
 (* ---- branch (ii) refinement: nodo (real, disc>=0) vs. espiral
-   (complex, disc<0) -- exactly Proposicion 11(c)'s own threshold,
+   (complex, disc<0) -- exactly Proposicion 12(c)'s ("11" pre-renumeracion) own threshold,
    omega vs. (1/2)(lambda1(S_J)-lambda2(S_J)), rephrased in disc
    vocabulary: (trSJ)^2-4detSJ = (lambda1-lambda2)^2 for symmetric S_J. ---- *)
 

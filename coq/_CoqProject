@@ -72,6 +72,7 @@
 -theories/DampedWiringKMConvergence.v
 -theories/JacobianSegmentIntegralBound.v
 -theories/AttentionNonExpansivePaperThreshold.v
+-theories/BanachContractionDecay.v
 -theories/FluctuationDissipationGeneralDirection.v
 -theories/SatiatedGradientMonotone.v
 -theories/SatiatedMonotoneGradientDischarge.v
@@ -84,3 +85,10 @@
 -theories/AggregateWedgeNormObservacion12.v
 -theories/Observacion5GradWvZero.v
 -theories/Observacion14GenericIndependence.v
+-theories/CouplingNonMyopicLQ.v
+-theories/DelayedCouplingLQ.v
+-theories/GeneralPureDelayGeneration.v
+-theories/PlayerAgencyTwoChannels.v
+-theories/SatiatedDelayedCouplingLQ.v
+-theories/SatiatedDelayedGeneralK.v
+-theories/SatiatedDelayLyapunovK1.v

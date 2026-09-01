@@ -17,7 +17,8 @@ import shared_utils  # noqa: E402
 
 LAB_SLUGS = [
     "campo-lab", "sc-lab", "meta-lab", "continuacion-lab",
-    "reglas-lab", "ac-lab", "ac-blando-lab", "levenshtein-lab", "attention-lab", "shannon-lab",
+    "reglas-lab", "ac-lab", "ac-blando-lab", "levenshtein-lab", "attention-lab",
+    "lewin-lab", "shannon-lab",
 ]
 REFERENCE_SLUGS = ["tabla-periodica", "mapa-conceptual"]
 RAIL_SLUGS = LAB_SLUGS + REFERENCE_SLUGS
@@ -31,6 +32,7 @@ LAB_MODULES = {
     "ac-blando-lab": "build_ac_blando_lab",
     "levenshtein-lab": "build_levenshtein_lab",
     "attention-lab": "build_attention_lab",
+    "lewin-lab": "build_lewin_lab",
     "shannon-lab": "build_shannon_lab",
 }
 

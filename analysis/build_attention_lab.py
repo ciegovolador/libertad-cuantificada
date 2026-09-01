@@ -67,7 +67,7 @@ HTML = r"""<!doctype html>
   .result-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .3rem; }
   .result-value { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
-  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape); }
+  .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape-text); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape-text); }
   a { color: var(--accent); }
   @media (max-width: 640px) {
     body { padding: 1.25rem .75rem 3.5rem; }

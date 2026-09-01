@@ -48,10 +48,11 @@ PHASES: Final = [
             "build_ac_lab.py",
             "build_ac_blando_lab.py",
             "build_levenshtein_lab.py",   # NEW
-            "build_attention_lab.py",     # NEW
-            "build_shannon_lab.py",       # NEW
+             "build_attention_lab.py",     # NEW
+             "build_lewin_lab.py",         # NEW
+             "build_shannon_lab.py",       # NEW
         ],
-        "description": "All 10 lab HTML files. Can run in parallel (no inter-deps).",
+        "description": "All 11 lab HTML files. Can run in parallel (no inter-deps).",
     },
     {
         "name": "Phase 4: Sync + Embed",

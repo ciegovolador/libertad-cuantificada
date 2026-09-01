@@ -63,6 +63,7 @@ def test_nav_map_all_lab_slugs_have_builders():
         "ac-blando-lab": "build_ac_blando_lab",
         "levenshtein-lab": "build_levenshtein_lab",
         "attention-lab": "build_attention_lab",
+        "lewin-lab": "build_lewin_lab",
         "shannon-lab": "build_shannon_lab",
         "tabla-periodica": "build_tabla",
         "mapa-conceptual": "build_mapa",

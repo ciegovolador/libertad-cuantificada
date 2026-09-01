@@ -54,7 +54,7 @@ LAB_CSS = r"""
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
   .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
-  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape-text); }
   a { color: var(--accent); }
 """
 

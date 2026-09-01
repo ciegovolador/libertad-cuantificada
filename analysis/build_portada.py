@@ -52,6 +52,9 @@ ELI5_MAP = {
     "attention-lab": (
         "Un canal saturado de información obliga a un agente a elegir qué ignorar: la atención como cuello de botella de la libertad."
     ),
+    "lewin-lab": (
+        "Tu identidad (λ′) se transmite al entorno y se satura en una curva-S frente a la norma (μ′): socialización, equilibrio o liderazgo, medidos en |λ| = γ̂ = λ′ − μ′."
+    ),
     "shannon-lab": (
         "Entropía de Shannon y redundancia: medí cuánta información pasa realmente por un canal y cuánta se pierde."
     ),
@@ -76,10 +79,11 @@ def render() -> str:
         "ac-blando-lab": "⑦",
         "levenshtein-lab": "⑧",
         "attention-lab": "⑨",
-        "shannon-lab": "⑩",
-        "tabla-periodica": "⑪",
-        "mapa-conceptual": "⑫",
-        "coq": "⑬",
+        "lewin-lab": "⑩",
+        "shannon-lab": "⑪",
+        "tabla-periodica": "⑫",
+        "mapa-conceptual": "⑬",
+        "coq": "⑭",
     }
     for entry in template_base.nav_map.ROUTE:
         slug = entry["slug"]
@@ -101,6 +105,7 @@ def render() -> str:
             "ac-blando-lab": "Ap. I",
             "levenshtein-lab": "Ap. J",
             "attention-lab": "§5.1–5.3",
+            "lewin-lab": "§4.6",
             "shannon-lab": "§5.4",
             "tabla-periodica": "Ap. H",
             "mapa-conceptual": "todo",
@@ -127,7 +132,11 @@ def render() -> str:
     </div>"""
 
     stops_items = []
-    for k, v in ELI5_MAP.items():
+    for entry in template_base.nav_map.ROUTE:
+        k = entry["slug"]
+        if k == "portada":
+            continue
+        v = ELI5_MAP.get(k, entry.get("title", ""))
         n = num_map.get(k, "•")
         stops_items.append(f"    {{slug: '{k}', title: '{v}', num: '{n}'}}")
     stops_str = ",\n".join(stops_items)

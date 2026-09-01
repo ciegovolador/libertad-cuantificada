@@ -488,6 +488,22 @@ coq/
 │   │        # (1/T)Cov_w(V,C)Wq; differentiating softmax itself still not
 │   │        # mechanized). 0 Admitted, coqc native code 0, ./coq/check.sh
 │   │        # code 0. Added 2026-08-25.
+│   ├── BanachContractionDecay.v # a general-dimension Banach
+│   │        # fixed-point theorem, closed in full (2026-08-31): given a
+│   │        # c-contraction b (0<=c<1) and x0, the Picard sequence
+│   │        # xseq k := b^k x0 -- Cauchy bound between ANY two iterates
+│   │        # (nrm_xseq_dist_any, via nrm_triangle3 telescoping + the
+│   │        # geometric partial-sum identity tech3), a limit pstar per
+│   │        # coordinate (Coq.Reals' own R_complete), assembled into
+│   │        # vector convergence (CV_plus/CV_mult over the finite sum of
+│   │        # squared coordinates), b's Lipschitz property plus a squeeze
+│   │        # argument giving pstar IS a fixed point
+│   │        # (xseq_limit_is_fixed_point), and uniqueness direct from
+│   │        # c<1 (banach_fixed_point_unique). Closes K.3's general-R
+│   │        # row for real: existence+uniqueness, not just
+│   │        # existence+convergence-to-SOME-fixed-point (Krasnoselskii-
+│   │        # Mann/Opial, which never gave uniqueness). 0 Admitted,
+│   │        # coqc native code 0, ./coq/check.sh code 0, 30 Qed.
 │   ├── SatiatedCocoercivityDischarge.v # P1 from the 2026-08-28
 │   │        # full-project audit: wires SatiatedDescentLemma.v's
 │   │        # satiated_cocoercive into BaillonHaddadSatiatedConvergence.v's
@@ -544,6 +560,258 @@ coq/
 │   │        # target value s. [observacion14_independence]: for any
 │   │        # gamma,s, both halves exist as visibly independent
 │   │        # constructions sharing no data. 0 Admitted, check.sh code 0.
+│   ├── CouplingNonMyopicLQ.v # 2026-08-28: attacks the top-ranked
+│   │        # direction from sources/coupling-modification-exploration-
+│   │        # 2026-08-28.md -- the myopic slow-game Jacobian J (Lema
+│   │        # 2(ii)) freezes x; the non-myopic alternative differentiates
+│   │        # each player's REDUCED objective through the fast
+│   │        # equilibrium (Proposicion 6(iii)'s correction term). NOT
+│   │        # Proposicion 9(vi) (checked first): (vi) only certifies
+│   │        # differential-Nash AT theta*=0 via the diagonal Hessian
+│   │        # entries; this file assembles the FULL non-myopic Jacobian
+│   │        # J^full and compares its STABILITY to J's, which (vi) never
+│   │        # does. Closed form: J^full = D*J, D:=diag(J11,J22), so
+│   │        # det(J^full) = J11*J22*det(J) (pure ring identity). Since
+│   │        # det(J) > 0 always (detJ_pos, already proved), sign(det
+│   │        # J^full) = sign(J11*J22) -- NOT always positive.
+│   │        # [nonmyopic_saddle_at_myopic_cycle_boundary]: at a0=0,c0=2
+│   │        # (admissible, exactly Proposicion 9(iv)'s own "ciclo exacto"
+│   │        # boundary, where the MYOPIC dynamics is a neutral center),
+│   │        # the NON-MYOPIC dynamics is a genuine SADDLE (det=-2<0) --
+│   │        # same fixed point, qualitatively different local stability
+│   │        # depending on whether the correction term is used.
+│   │        # EXTENDED same day: [detJfull_neg_iff_region] -- the FULL
+│   │        # region, not just one witness: det(J^full) < 0 (a saddle)
+│   │        # exactly when a0 < -1 or c0 > 1, within the admissible
+│   │        # domain. An open region of parameter space, not a single
+│   │        # point -- e.g. a0=-2 admits c0 in (-0.5,0.5), all of it in
+│   │        # the disagreement region, most nowhere near the "ciclo
+│   │        # exacto" boundary. Forward direction of the region
+│   │        # characterization needs no admissibility hypothesis at all
+│   │        # (a negative product forces one factor negative); backward
+│   │        # needs it, to rule out the OTHER factor also flipping sign.
+│   │        # 0 Admitted, check.sh code 0. Honest scope: LQ case
+│   │        # only, general dimension not attempted (needs the
+│   │        # linear-algebra library SlowRuleGameLQ.v's own header
+│   │        # already flags as unavailable in this WASM toolchain).
+│   │        # EXTENDED again same day: [unilateral_safety] -- the
+│   │        # contrapositive read as a player-side rule (sources/
+│   │        # player-agency-coupling-modification-2026-08-28.md): if P
+│   │        # keeps a0>=-1 and E keeps c0<=1, NEITHER ONE ALONE can
+│   │        # trigger the saddle -- no coordination, no knowledge of the
+│   │        # other's parameter needed. A one-line consequence of
+│   │        # detJfull_neg_iff_region, not new math -- a different,
+│   │        # actionable reading of the same fact. 10 Qed total.
+│   ├── DelayedCouplingLQ.v # 2026-08-28: attacks direction (c) from
+│   │        # sources/coupling-modification-exploration-2026-08-28.md
+│   │        # §2(c), the exploration's own highest-novelty/lowest-
+│   │        # pedigree candidate -- no existing paper text names this
+│   │        # direction at all (unlike the free-field (H1) problem,
+│   │        # checked first and confirmed the paper's own standing open
+│   │        # question, referenced 8+ times). Answers the exploration's
+│   │        # speculative question for k=1 (LQ case): does observing the
+│   │        # other player with a delay induce a Hopf bifurcation, even
+│   │        # where the undelayed system is stable? NO, for k=1: the
+│   │        # 4-dimensional homogeneous matrix M1 (one extra delay step,
+│   │        # a length-2 history buffer per channel) satisfies the clean
+│   │        # REAL matrix identity M1^4 = alpha*beta*Id
+│   │        # [Mstep1_fourth_eq] -- no complex numbers, no eigenvalue
+│   │        # theory, pure `ring`, verified numerically before writing
+│   │        # any Coq (matches Proposicion 9(i)'s own undelayed M0^2 =
+│   │        # alpha*beta*Id exactly, k=0 case of the same pattern).
+│   │        # Consequence [delayed_k1_generation_factor_to_zero]: the
+│   │        # SAME admissibility threshold |alpha*beta|<1 as the
+│   │        # undelayed case gives convergence -- delay slows the rate
+│   │        # (the same alpha*beta factor now needs 4 steps instead of 2
+│   │        # to apply once) but does not break stability. 0 Admitted,
+│   │        # check.sh code 0, 4 Qed. Honest scope: k=1 only -- the
+│   │        # pattern generalizes (verified numerically for k=0..3) but
+│   │        # general-k is not mechanized (would need an indexed
+│   │        # length-(k+1) history buffer and induction on k, real
+│   │        # additional infrastructure, named as the natural next step
+│   │        # not attempted here). Not yet integrated into the paper --
+│   │        # exploratory research, same status as the exploration doc
+│   │        # it answers a question from.
+│   ├── GeneralPureDelayGeneration.v # 2026-08-28: "simplify by
+│   │        # generalizing" (this project's own named pattern) applied to
+│   │        # DelayedCouplingLQ.v's own honest-scope gap -- general-k was
+│   │        # flagged as needing "an indexed history buffer type and
+│   │        # induction on k, real additional infrastructure," not
+│   │        # attempted. Turns out no such buffer is needed: for x : nat
+│   │        # -> R satisfying a pure length-m delay recursion x(s+1) =
+│   │        # b*x(s-m) (no self-term, exactly the crossing-channel shape
+│   │        # DelayedCouplingLQ.v's Mstep0/Mstep1 already instantiate at
+│   │        # m=0,1), sampling every (m+1) steps collapses it to a plain
+│   │        # scalar geometric sequence: [pure_delay_generation] --
+│   │        # x(n*(m+1)+r) = b^n * x(r), proved by induction on the
+│   │        # GENERATION count n alone, not on m -- one clean argument
+│   │        # covers every delay length at once, recovering
+│   │        # DelayedCouplingLQ.v's k=1 case as a special instance instead
+│   │        # of a separate proof. [pure_delay_generation_to_zero]: the
+│   │        # admissibility threshold |b|<1 gives decay for EVERY m, proved
+│   │        # once. 0 Admitted, check.sh code 0, 2 Qed. Honest scope:
+│   │        # closes general-k for the PURE cross-coupling family only --
+│   │        # checked by hand that `SatiatedDelayedCouplingLQ.v`'s own
+│   │        # recursion (nonzero self-term) is NOT an instance of this
+│   │        # abstract fact; its own general-k gap needs a different
+│   │        # argument and stays open.
+│   ├── SatiatedDelayedCouplingLQ.v # 2026-08-28: closes the SATIATED-branch
+│   │        # half of direction (c) that DelayedCouplingLQ.v explicitly
+│   │        # leaves open (its own scope line says it covers the crossing
+│   │        # closure only). Faithful LQ reduction of Definicion 1's
+│   │        # fast layer on the satiated branch (p' = p + eta*b,
+│   │        # b = -grad phi): one region, rho := eta*slope, difference
+│   │        # channel d = p - e. k=0: d' = (1-2rho)*d, stable iff
+│   │        # 0<rho<1 [k0_stable_iff]. k=1 delayed read:
+│   │        # d_{t+1} = (1-rho)d_t - rho*d_{t-1}, char poly
+│   │        # lambda^2 - (1-rho)lambda + rho of the companion
+│   │        # [[1-rho,-rho],[1,0]]; Schur-Cohn on the (tr,det) pair
+# (1-rho,rho)
+│   │        # -- real-inequality convention, BivectorDiscreteSchurCohn.v,
+│   │        # no eigenvalue-existence import -- stable iff 0<rho<1
+│   │        # [k1_stable_iff]. ANSWER: delay preserves the admissible
+│   │        # region EXACTLY [satiated_delay_preserves_admissible_region,
+│   │        # satiated_delay_threshold/_k1]; no delay-induced instability
+│   │        # inside the admissible region. What changes is the TYPE of
+│   │        # the marginal mode at the shared boundary rho=1: k=0 has the
+│   │        # real eigenvalue -1 (period-2) [k0_marginal_at_one], k=1 has
+│   │        # the complex-conjugate pair +-i of lambda^2+1 ON the unit
+│   │        # circle [lambda2_one_pair_on_unit_circle] -- the linear
+│   │        # Neimark-Sacker/discrete-Hopf signature, at the SAME rho=1,
+│   │        # not earlier [satiated_delay_boundary]. Neutral "course" mode
+# survives:
+│   │        # p+e exactly invariant at k=0 [k0_sum_preserved], constant
+# history fixed at k=1
+│   │        # [k1_constant_history_fixed]. 0 Admitted, check.sh code 0,
+# 16 Qed.
+│   │        # Honest scope: k=1 mechanized + numeric k=1,2,3 (general
+# k:
+│   │        # indexed history buffer); linear/LQ level (Schur as working
+│   │        # definition of stability, whole WASM track's convention);
+# nonlinear
+│   │        # cocoercivity re-derivation for the augmented delayed map
+│   │        # still open (the exploration's own flag). Not integrated
+# into
+│   │        # the paper -- exploratory research, same status as its
+│   │        # answer document.
+│   ├── SatiatedDelayedGeneralK.v # 2026-08-28: closes the honest-scope
+│   │        # gap (i) of the row above -- the satiated branch's OWN
+│   │        # general-k, the genuinely different argument that
+│   │        # `GeneralPureDelayGeneration.v`'s inter-generation sampling
+│   │        # trick was verified (by hand, in that file's own note) NOT
+│   │        # to cover: nonzero self-term (1-rho)d_t. Char poly
+│   │        # lambda^(k+1)-(1-rho)lambda^k+rho; modulus chain gives the
+│   │        # real sandwich (1-rho)t^k+rho <= t^(S k) <= (1-rho)t^k+rho
+│   │        # at t:=|l|, t>=1 [tri_poly_bound; cabs2_delayed_satiated_
+│   │        # bound + Rsqr_le_abs_0]; the equation forces equality, i.e.
+│   │        # t=1 [tri_poly_eq_forces] -- a real possibility the chain
+# admits.
+│   │        # KEY structural decision: strict contradiction for the
+# interior
+│   │        # comes from COMPLEX arithmetic [root_unit_none]: at |l|=1
+│   │        # the equation unfolds (Cauchy-Schwarz via cabs2_delayed_
+│   │        # expand) to force l^k=-1, then l=1, then l^k=1,
+# contradiction.
+│   │        # Theorem satiated_delay_general_k_root_inside: every root
+│   │        # lies STRICTLY inside the unit disk for 0<rho<1 -- NO Hopf
+│   │        # crossing on the satiated branch at any k (generalizes the
+│   │        # k=1 +-i pair). Boundary: satiated_delay_general_k_boundary
+│   │        # _roots_unit, rho=1 (l^(k+1)=-1) -> |l|=1 via the
+│   │        # Rabs/Rsqr chain -- marginal roots stay ON the circle at
+# the
+│   │        # SAME rho=1. Same dependency-free infrastructure as the
+│   │        # rest of the LQ line (Reals+Lra only). 0 Admitted,
+# check.sh
+│   │        # code 0, 28 Lemma + 2 Theorem (30 Qed). K.1 verdict
+# recorded
+│   │        # in exploration doc section 9: the LQ map's cubic term is
+│   │        # identically zero -- no shortcut to K.1's c_3; the
+# certificate's
+│   │        # genuine yield is the boundary certificate + sharpened
+# continuous
+│   │        # target. Not integrated into the paper -- same status.
+│   ├── SatiatedDelayLyapunovK1.v # 2026-08-28: the k=1 satiated-branch
+│   │        # delayed channel's descent certificate -- the exploration's
+│   │        # own named-open half of direction (c), "la cocoercividad
+│   │        # habria que re-derivarla para el mapa aumentado", answered.
+│   │        # By-hand first: the delay-augmented map (companion
+│   │        # [[1-rho,-rho],[1,0]]) has Jacobian symmetric only if rho=-1,
+│   │        # so it is NOT a gradient map and cocoercivity itself does not
+│   │        # transfer [augmented_map_not_gradient] -- the correct analogue
+│   │        # is a discrete Lyapunov certificate V(a,b) = (1+rho)a^2 +
+│   │        # (1+rho)rho^2 b^2 - 2 rho (1-rho) a b (rescaled by 1+rho so
+│   │        # the certificate is a division-free polynomial, the shape the
+│   │        # WASM bundle -- no ring plugin -- can run; the clean form is
+│   │        # a^2+rho^2 b^2 - [2rho(1-rho)/(1+rho)] a b). Exact decrement
+│   │        # [delay_map_lyapunov_decrement]: V(d_{t+1},d_t) =
+│   │        # V(d_t,d_{t-1}) - 4 rho (1-rho) d_t^2, coefficient > 0 for
+│   │        # 0<rho<1 [delay_map_lyapunov_decreasing] -- strict energy
+│   │        # decay per step, telescoping to Sum d_t^2 < oo and d_t -> 0
+│   │        # (by-hand corollary, same style as Observacion 11's descent
+│   │        # lemma). At rho=1 the coefficient vanishes and V is exactly
+│   │        # CONSERVED [delay_map_lyapunov_conserved_rho_eq_one]:
+│   │        # V = (1+rho)(d_t^2+d_{t-1}^2), the marginal 4-cycle of
+│   │        # lambda2_one_pair_on_unit_circle. 0 Admitted, check.sh code
+│   │        # 0 (18 Qed across the file; one rescale redesign: field/ring
+│   │        # cannot load under the WASM bundle -- ring_plugin.cma missing
+│   │        # -- so all proofs are nra-only). Two-step half added same
+│   │        # day: the exact finite-horizon energy budget
+│   │        # [delay_map_lyapunov_energy_telescoping]
+│   │        #   4 rho (1-rho) * Sum_{t=0..N} d_{t+1}^2 = V(d_1,d_0) - V(d_{N+2},d_{N+1})
+│   │        # -- an EQUALITY, so the monitored Sum d^2 <= V_0/(4 rho (1-rho))
+│   │        # budget is a computed identity out of the box -- and the
+│   │        # uniform two-step contraction
+│   │        # [delay_map_lyapunov_two_step_contraction]
+│   │        #   V(z,w) <= (1 - 2 rho^4 (1-rho)) * V(a,b)
+│   │        # -- NOT a pointwise geometric rate per step (the per-step
+│   │        # decrement only sees d_t^2, not V_t); uniform over pairs of
+│   │        # steps, rate 2 rho^4 (1-rho). Built from square identities
+│   │        # [two_variable_form_pow3_lower] a^2+map(a,b)^2 >= rho^3(a^2+b^2)
+│   │        # and [lyapunov_state_upper] V <= 2(a^2+b^2) -- exact squares +
+│   │        # Rmult_le_pos, nra-only. Follow-up pass, same day: the last
+│   │        # by-hand step of the budget chain got closed --
+│   │        # [lyapunov_state_lower_excess] (1+rho)V(a,b) =
+│   │        # ((1+rho)a - rho(1-rho)b)^2 + 4 rho^3 b^2 (division-free
+│   │        # square identity), [lyapunov_state_lower_nonneg] V >= 0
+│   │        # (Rmult_le_reg_l, needs rho>0 only), and hence
+│   │        # [delay_map_lyapunov_energy_budget]
+│   │        #   4 rho (1-rho) * Sum_{t=0..N} d_{t+1}^2 <= V(d_1,d_0)
+#   │        # -- the multiplied (no-division) finite-horizon budget as a
+│   │        # theorem. The two-step rate is iterated into the geometric
+│   │        # bound [delay_map_lyapunov_two_step_iterate]
+│   │        #   V(state after 2n steps) <= (1 - 2 rho^4 (1-rho))^n V(a,b)
+│   │        # via [delay_map_two_step_iter] (a Fixpoint on R*R, no nat
+│   │        # arithmetic) and [delay_map_lyapunov_theta_nonneg]
+│   │        # (0 <= 1 - 2 rho^4 (1-rho), the (2 rho - 1)^2 square +
+│   │        # 4 rho (1-rho) <= 1 chain). Scope: k=1 closed-form; general-k
+│   │        # root location in SatiatedDelayedGeneralK.v; the general-k
+│   │        # closed-form Lyapunov stays open; the pointwise limit
+│   │        # d_t -> 0 (Sum of squares converges => term -> 0) still
+│   │        # stays by-hand/imported -- the finite-horizon budget is
+│   │        # now fully mechanized (same style as Observacion 11's
+│   │        # descent lemma). Not integrated into the paper -- same status.
+│   ├── PlayerAgencyTwoChannels.v # 2026-08-28: attacks item 2 of
+│   │        # sources/player-agency-coupling-modification-2026-08-28.md's
+│   │        # own ranking ("tractable, no intentado") -- the paper's
+│   │        # conducta formula b=sum_i w_i V_i couples to a region e_j
+│   │        # through TWO structurally independent channels: (a)
+│   │        # selective routing (weights w_i, via Wq/Wk/T), (b) direct
+│   │        # value pass-through (V_j=Wv*e_j). Simpler than the source
+│   │        # doc's own suggested approach (differentiate b w.r.t. e_j
+│   │        # via FluctuationDissipationGeneralDirection.v's Susc
+│   │        # machinery) -- turns out to be a structural-independence
+│   │        # fact (w never mentions Wv, same style as Observacion 5)
+│   │        # plus a limit-as-hypothesis argument (uniform weights =
+│   │        # idealized T->infinity/Wk->0), no differentiation needed.
+│   │        # [conducta_zero_if_Wv_zero]: Wv=0 kills the whole conducta
+│   │        # for EVERY routing w. [conducta_uniform_eq]/
+│   │        # [conducta_uniform_nonzero]: uniform weights preserve the
+│   │        # value channel's contribution exactly, merely rescaled --
+│   │        # not eliminated the way Wv=0 eliminates channel (a)'s
+│   │        # target. 0 Admitted, check.sh code 0, 3 Qed. Honest scope:
+│   │        # does not derive "T->infinity implies uniform weights"
+│   │        # itself (a genuine epsilon-delta limit fact about softmax,
+│   │        # taken as the standard fact it is, not re-proved here).
 │   └── Libertad.v         # imports everything
 └── tests/                 # smoke-test files per theory -- currently BROKEN,
                             # see warning below; not evidence of anything

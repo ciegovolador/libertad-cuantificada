@@ -174,4 +174,63 @@ apply Rle_trans with (bv * RE2 * (bk * RE2) * bq).
 - exact hT.
 Qed.
 
+Lemma varv_varc_bound : varv d m w vC * varc d m w cC * bq <= bv * RE2 * (bk * RE2) * bq.
+Proof.
+apply Rmult_le_compat_r; [exact bq0 |].
+apply Rmult_le_compat; [apply (varv_ge0 d m w vC w0) | apply (varc_ge0 d m w cC w0)
+                        | exact varv_bound | exact varc_bound].
+Qed.
+
+Lemma opnorm2_le_weaken (M : nat -> nat -> R) (B1 B2 : R) :
+  B1 <= B2 -> opnorm2_le d M B1 -> opnorm2_le d M B2.
+Proof.
+intros HB H x.
+apply Rle_trans with (B1 * nsq d x).
+- apply H.
+- apply Rmult_le_compat_r; [apply nsq_nonneg | exact HB].
+Qed.
+
+(* Unconditional exact-ratio version, literal paper threshold. *)
+Theorem attention_ratio_bound_paper (T : R) :
+  0 < T ->
+  opnorm2_le d (mscale (/ T) (mmul d (covmat m w vC cC) Wq))
+    ((/ T) * (/ T) * (bv * RE2 * (bk * RE2) * bq)).
+Proof.
+intros T0.
+apply (opnorm2_le_weaken _ ((/ T) * (/ T) * (varv d m w vC * varc d m w cC * bq))).
+- apply Rmult_le_compat_l.
+  + apply Rmult_le_pos; apply Rlt_le, Rinv_0_lt_compat; exact T0.
+  + exact varv_varc_bound.
+- exact (attention_ratio_bound d m w vC cC w0 T Wq bq T0 hq).
+Qed.
+
+(* If T strictly exceeds the literal paper threshold, the ratio is < 1: a
+   genuine contraction, not just non-expansiveness. *)
+Theorem attention_ratio_lt_1_paper (T : R) :
+  0 < T -> bv * RE2 * (bk * RE2) * bq < T * T ->
+  (/ T) * (/ T) * (bv * RE2 * (bk * RE2) * bq) < 1.
+Proof.
+intros T0 hT.
+apply (Rmult_lt_reg_r (T * T)); [nra |].
+replace (1 * (T * T)) with (T * T) by ring.
+replace (/ T * / T * (bv * RE2 * (bk * RE2) * bq) * (T * T))
+  with ((/ T * T) * (/ T * T) * (bv * RE2 * (bk * RE2) * bq)) by ring.
+assert (Hne : T <> 0) by lra.
+rewrite (Rinv_l T Hne). lra.
+Qed.
+
+(* The payoff: T strictly above threshold gives a genuine contraction bound
+   (opnorm2_le _ c with c < 1 explicit), not just non-expansiveness. *)
+Theorem attention_contractive_paper (T : R) :
+  0 < T -> bv * RE2 * (bk * RE2) * bq < T * T ->
+  opnorm2_le d (mscale (/ T) (mmul d (covmat m w vC cC) Wq))
+    ((/ T) * (/ T) * (bv * RE2 * (bk * RE2) * bq))
+  /\ (/ T) * (/ T) * (bv * RE2 * (bk * RE2) * bq) < 1.
+Proof.
+intros T0 hT.
+split.
+- exact (attention_ratio_bound_paper T T0).
+- exact (attention_ratio_lt_1_paper T T0 hT).
+Qed.
+
 End AttentionPaperThreshold.
