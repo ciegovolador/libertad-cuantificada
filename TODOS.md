@@ -2626,3 +2626,59 @@ a un Apéndice J nuevo, extraer el lema común Brouwer+Opial de K.3/Observación
 Fase 2 estructural (traducción al inglés —ya diferida por pedido explícito del usuario a
 la otra sesión—, podar H/M/L, teorema de *tracking* incondicional a pasos constantes —
 investigación genuina, no una tarea acotada).
+
+## Segunda instancia del mismo problema, fecha distinta: tres integraciones de 2026-08-28 nunca se commitearon — recuperadas (2026-09-01)
+
+Pedido explícito del usuario ("deep exhaustive historic research, did we lose
+information?"), tras cerrar el incidente de hoy: un fork hizo una auditoría histórica
+completa (no sólo de hoy) leyendo `TODOS.md` entero y cruzando cada "integrado a
+paper.md"/"cerrado"/"aplicado" contra el archivo vivo, vía `git log -S` (autoritativo:
+prueba que el contenido nunca existió en NINGÚN commit, no sólo que falta ahora).
+
+**Hallazgo**: las 13ª y 19ª pasadas (2026-08-28) reclaman tres integraciones a
+`paper.md`, cada una con registros actualizados en `NUCLEO.md`/
+`sources/coq-verification-table.md`/`coq/TEST_SUMMARY.md` — pero
+`git log --oneline --since=2026-08-28 --until=2026-08-29 -- manuscript/paper.md` no
+devuelve NINGÚN commit ese día. Las tres nunca se commitearon:
+
+1. **Observación 5bis** (dos canales independientes de acoplamiento — enrutamiento vía
+   $W_q,W_k,T$ vs. paso de valor vía $W_v$; `PlayerAgencyTwoChannels.v`).
+2. **Corolario 2bis** (el juego reducido puede ser una silla donde el miope es estable,
+   región abierta $\alpha_{\text{fast}}<-1\lor\beta_{\text{fast}}>1$, con
+   `unilateral_safety` como contrapositivo; `CouplingNonMyopicLQ.v`).
+3. **El párrafo "Retardo en la observación"** del Apéndice K.13 (localización de raíces
+   general-$k$, sin bifurcación de Hopf inducida por el retardo, más el certificado de
+   Lyapunov discreto $k=1$: decremento exacto, definitud, presupuesto telescópico,
+   contracción de dos pasos).
+
+**Distinto del incidente de hoy**: esta pérdida es de una fecha anterior (2026-08-28), no
+causada por el `git checkout` de hoy — es la MISMA clase de riesgo (trabajo no
+commiteado en un repositorio compartido con la sesión de Claude Science) mordiendo por
+segunda vez, en otro momento. El propio registro del 18º pase (mismo día, 2026-08-28)
+confirma que el párrafo general-$k$ SÍ estaba en el `paper.md` vivo de ese momento —
+sólo el certificado k=1 (19ª pasada) faltaba entonces—, así que la pérdida ocurrió
+**después** del 19º pase, en algún momento entre el 28 de agosto y hoy, nunca detectada
+hasta esta auditoría.
+
+**Agravante encontrado en la propia sesión de hoy**: la reconstrucción de §6.4 de este
+mismo día (commit `f174333`) ya había acreditado `Observación 5bis` y `Corolario 2bis`
+como **⊢** en la partición, confiando en `sources/coq-verification-table.md` como fuente
+de verdad — sin ese archivo fuente estar mal, pero con el resultado numerado real
+ausente del cuerpo del paper. La propia auditoría de hoy convirtió una laguna latente en
+un sobre-reclamo activo, sin querer.
+
+**Recuperación**: las tres piezas escritas de nuevo en `manuscript/paper.md`, con el
+contenido matemático exacto de las notas de la 13ª/19ª pasada (no reinventado) y la
+notación ya establecida de Proposición 9/Observación 11: Observación 5bis tras
+Observación 5 (antes de (H1)); Corolario 2bis tras Corolario 2 (antes de la extensión
+vectorial); el párrafo "Retardo en la observación" tras Observación 11 (antes de
+Observación 11bis) — exactamente las ubicaciones que las pasadas originales ya habían
+elegido. `NUCLEO.md`'s propia afirmación de integración ("párrafo 'Retardo en la
+observación' tras Observación 11 + nota §6.4") ya era correcta — describía el estado que
+se suponía existía; ahora vuelve a ser cierta. `tests/test_coq_table_drift.py` en verde.
+
+**No verificado exhaustivamente**: quedan ~15 entradas más "Nª pasada" del mismo
+2026-08-28 sin auditar individualmente contra `paper.md` — la mayoría son sólo-Coq
+(auto-verificables vía `check.sh`, riesgo bajo); no se descarta que alguna otra reclame
+también una edición de `paper.md` de ese mismo día perdida. Candidato para una próxima
+auditoría si se quiere cerrar del todo.

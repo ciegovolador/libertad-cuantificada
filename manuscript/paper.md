@@ -2740,6 +2740,16 @@ reaparece en la Proposición 6(iii).
 > error de predicción completo); queda declarado.
 > *(Verificación: Apéndice G.7.)* $\square$
 
+> **Observación 5bis (dos canales independientes de acoplamiento).** $b=\sum_i w_iV_i$
+> acopla por **dos** canales estructuralmente independientes: el enrutamiento —los pesos
+> $w_i$, vía $W_q,W_k,T$— y el paso de valor —$V_i=W_ve_i$, vía $W_v$—. Si $W_v=0$,
+> $b\equiv0$ para cualquier enrutamiento: el canal de enrutamiento no puede compensar la
+> pérdida del canal de valor. Si los pesos son uniformes ($T\to\infty$ o $W_k\to0$,
+> idealizado), el canal de valor se preserva exactamente, sólo reescalado por $1/R$: el
+> canal de enrutamiento se apaga sin apagar el de valor. Ninguno de los dos canales puede
+> sustituir al otro.
+> *(Verificación mecánica: §6.4.)* $\square$
+
 La hipótesis central, con nombre:
 
 > **(H1) — estabilidad global de la capa rápida.** Existe $\Theta_0 \subseteq \Theta$
@@ -3130,6 +3140,25 @@ las reglas son ejes genuinamente distintos.
 > ($\omega=\sqrt2(1+\rho^2)^{-1/2}<\sqrt2$).
 > *(Demostración: Apéndice K.20.)*
 
+> **Corolario 2bis (el juego reducido puede ser una silla donde el miope es estable).**
+> El Jacobiano lento $J$ de Proposición 9(ii) es el del juego **miope** —cada jugador
+> congela al otro al calcular su propio gradiente—; el Jacobiano **no miope** completo
+> $J^{\text{full}}$, que sí deriva a través del reajuste del equilibrio rápido del otro
+> jugador, satisface $J^{\text{full}}=D\cdot J$ con $D:=\mathrm{diag}(J_{PP},J_{EE})$ —los
+> mismos $J_{PP},J_{EE}$ de Proposición 9(vi), consecuencia directa de la identidad
+> $\bar{\mathcal F}_X\equiv\tfrac12\bar g_X^2$ ahí—. Como $\det J=2/\Delta_{\text{fast}}>0$
+> siempre, $\det J^{\text{full}}=J_{PP}J_{EE}\cdot\det J$ tiene el signo de $J_{PP}J_{EE}$
+> —no siempre positivo—. Dentro del dominio admisible $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$:
+> $$\det J^{\text{full}}<0 \iff \alpha_{\text{fast}}<-1 \lor \beta_{\text{fast}}>1$$
+> — una **región abierta**, no un punto aislado: el juego reducido (no miope) puede ser
+> una silla exactamente donde el juego miope (Proposición 9(iv)) es convergente y estable
+> sin ambigüedad ($\mathrm{tr}\,J>0$). Contrapositivo, leído como regla de cada jugador:
+> si $P$ mantiene $\alpha_{\text{fast}}\ge-1$ y $E$ mantiene $\beta_{\text{fast}}\le1$,
+> ninguno de los dos dispara la silla por sí solo, sin coordinación ni conocer el
+> parámetro del otro.
+> *(Alcance: caso LQ, $n=1$; dimensión general no intentada. Verificación mecánica:
+> §6.4.)*
+
 **Extensión: (i), (ii) y (v) de Proposición 9 generalizan a reglas vectoriales, sin
 conmutatividad.** Con $x_P,x_E,\theta_P,\theta_E\in\mathbb R^n$ y $A,C\in\mathbb
 R^{n\times n}$ en el papel de $\alpha_{\text{fast}},\beta_{\text{fast}}$: la relación
@@ -3385,6 +3414,28 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > $(0,1)$ estricto exactamente porque $0<\eta_{\mathrm{ef}}<\eta^*=2/L$—, y converge sin
 > cablear ningún amortiguamiento artificial: la convexidad ya lo trae puesto.
 > *(Verificación mecánica: §6.4.)*
+
+**Retardo en la observación.** En una reducción LQ de un solo canal fiel a la Definición
+1 ($p_{t+1}=p_t+\eta b_t$, $b=-\nabla\varphi$), retardar la observación $k\ge1$ pasos no
+induce una bifurcación de Hopf: ninguna raíz del polinomio característico del canal
+retardado cae fuera ni sobre el disco unitario para $0<\rho<1$, para cualquier $k$ —el
+**mismo** umbral que sin retardo—; exactamente en $\rho=1$ las raíces caen sobre el
+círculo unitario (firma Neimark-Sacker/discreto-Hopf lineal), así que el retardo sólo
+enlentece, nunca desestabiliza. El umbral tolera además una perturbación acotada y
+explícita de $\rho$ (margen explícito, no continuidad abstracta) —el mecanismo de
+Observación 11bis trasplantado al parámetro escalar de esta reducción, sin extender
+11bis mismo a $R,d$ generales—. El mapa aumentado retardado no es un campo gradiente
+(Jacobiano simétrico sólo en $\rho=-1$), así que la cocoercividad de Baillon–Haddad no se
+traslada directamente; el análogo correcto es un certificado de Lyapunov discreto —forma
+cerrada, $k=1$—: decremento exacto por paso $V_{t+1}=V_t-4\rho(1-\rho)d_t^2$, definitud
+$V\ge0$, presupuesto finito exacto $4\rho(1-\rho)\sum_{t\le N}d_{t+1}^2\le V(d_1,d_0)$
+(identidad, no sólo cota), y contracción uniforme de dos pasos
+$V_{t+2}\le(1-2\rho^4(1-\rho))V_t$ —tasa geométrica por pares de pasos, no por paso.
+**Alcance honesto**: reducción LQ de un solo canal, no la Observación 11 general en
+$R,d$ cualesquiera; el certificado en forma cerrada es $k=1$, la general-$k$ sigue
+abierta; la re-derivación de cocoercividad no lineal para el mapa aumentado retardado
+sigue abierta.
+*(Verificación mecánica: §6.4.)*
 
 > **Observación 11bis (la estabilidad local sobrevive a salir de la rama saciada, en un
 > entorno abierto de $V$ y de $p$ — el espejo positivo de Observación 8).** Observación 11
