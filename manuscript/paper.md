@@ -2168,7 +2168,7 @@ para ser resultado: formalizar la combinatoria de tokens como objeto único, ver
 monotonía con $\mathfrak E$ en el caso LQ (Proposición 9), y percolación explosiva
 (Achlioptas, D'Souza y Spencer, 2009) como candidato de crecimiento a saltos, no suave.
 *Desarrollo completo, con las citas externas (Hidalgo–Hausmann 2009; Klyubin, Polani y
-Nehaniv 2005): `sources/apendice-h-detalles-2026-08-31.md`.*
+Nehaniv 2005): Material suplementario.*
 
 **H.9 (Distancia de edición de Levenshtein para la alcanzabilidad abierta en F.4).**
 Advertencia previa: nada aquí postula una forma "deseada" externa —eso violaría la
@@ -2193,9 +2193,9 @@ una taxonomía —la Definición 1 no define un $C$ único, sólo la familia $C_
 cuatro celdas no tienen espacio medible del que ser partición—, útil como lente sobre por
 qué $S$ y $C$ ya son distintos, no como resultado. Un addendum generaliza el Lema H.9' a
 costo ponderado por *embedding* $\phi$ ($\phi=W_k$ da distancia entre formas, $\phi=W_v$
-entre virtudes), demostrado bajo las mismas hipótesis vía Wagner y Fischer (1974). *Falta
-para ser resultado, y desarrollo completo de la matriz de Johari y el addendum ponderado:
-`sources/apendice-h-detalles-2026-08-31.md`.*
+entre virtudes), demostrado bajo las mismas hipótesis vía Wagner y Fischer (1974). Lo que
+falta para ser resultado, y el desarrollo completo de la matriz de Johari y el addendum
+ponderado, quedan en el Material suplementario.
 
 **H.10 (alcanzabilidad de Kalman aplicada al autoespacio de continuación).** Proposición 4
 decide la continuación por $\rho(J)$; el autoespacio $E_\lambda$ decide si converge, cicla
@@ -2217,9 +2217,9 @@ token alcanza, una instancia estática del criterio de rango de Kalman (1960; 19
 > vez de $\{V_a\}$, es la "generación afín" que usa Observación 11 (K.13) — instancia
 > distinta, mismo rango.
 
-*Falta para ser resultado (condiciones sobre $W_v$ para cota ajustada; el criterio
-equivalente de Hautus 1969), y ambas demostraciones completas:
-`sources/apendice-h-detalles-2026-08-31.md`.*
+Falta para ser resultado: condiciones sobre $W_v$ para cota ajustada; el criterio
+equivalente de Hautus (1969). Ambas demostraciones completas, en el Material
+suplementario.
 
 **H.15 (la red de $S$: esqueleto fijo, medida que fluye).** Los tokens $\{V_a\}$ forman
 una nube con la métrica del *Addendum a H.9* —una red de $S$ literal, completando la
@@ -2228,8 +2228,7 @@ modesta: los nodos son fijos a las dos escalas del marco (Observaciones 4 y 5); 
 evoluciona es la medida $w_t$, con $b=\mathbb E_{w_t}[V]$ como baricentro móvil. El único
 mecanismo que mueve el esqueleto mismo es insertar un símbolo nuevo (cambia $\mathcal V$,
 H.10; y el techo $\mathfrak E$, H.8) — ahí, y sólo ahí, la analogía con complejidad
-económica es genuina para $S$. *Desarrollo completo:
-`sources/apendice-h-detalles-2026-08-31.md`.*
+económica es genuina para $S$. Desarrollo completo en el Material suplementario.
 
 ---
 
@@ -4601,5 +4600,22 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 141. Zhai, S., Likhomanenko, T., Littwin, E., Busbridge, D., Ramapuram, J., Zhang, Y., Gu, J. y Susskind, J. M. (2023). Stabilizing transformer training by preventing attention entropy collapse. *Proceedings of the 40th International Conference on Machine Learning*, PMLR 202, 40770–40803. arXiv:2303.06296
 142. Zhang, S. et al. (2024/2025). Intelligence at the edge of chaos. *International Conference on Learning Representations* (ICLR 2025). arXiv:2410.02536
 143. Zhou, C., Li, H., Liu, Y., Lin, J., Ge, D. y Ye, Y. (2026). OSDN: improving delta rule with provable online preconditioning in linear attention. *arXiv preprint*. arXiv:2605.13473
+
+## Material suplementario
+
+Todo número, tabla o cota citada en el cuerpo o los apéndices como "regenerable" o
+"verificable" tiene un artefacto concreto detrás, listado acá — el único lugar del
+documento donde se nombran rutas del repositorio de desarrollo:
+
+- **Verificación mecánica en Coq** (§6.4): el detalle archivo por archivo — qué prueba
+  cada resultado, con qué hipótesis — vive en `sources/coq-verification-table.md`; el
+  código fuente en `coq/theories/`.
+- **Desarrollo completo de Apéndice H** (H.8–H.10, H.15, condensados en el cuerpo del
+  apéndice a su enunciado y alcance): `sources/apendice-h-detalles-2026-08-31.md`.
+- **Figura 2** (los cuatro regímenes de Wolfram): `analysis/fig_ca_regimes.py`.
+- **Apéndice J** (la instancia *softmax* leída, el *Lewin-former*):
+  `analysis/lewin_former.py`, `analysis/run_sweep.py`, los datos de barrido en
+  `artifacts/lewin_sweep_lambda_prime.json`/`lewin_sweep_mu_prime.json`, y la versión
+  interactiva en `artifacts/web/lewin-lab.html`.
 
 ---
