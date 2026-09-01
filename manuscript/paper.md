@@ -2897,7 +2897,8 @@ remedia sondeando (Observación 6, Proposición 10, más abajo en Apéndice K.11
 remedia sólo cambiando el algoritmo, no con más datos—. Testigo de que son independientes:
 en el caso LQ (lineal-cuadrático, Proposición 9) todo se conoce en forma cerrada —brecha de identificación
 nula— y aun así el gradiente miope y el reducido siguen difiriendo punto a punto (mismo
-cero, flujos distintos: Proposición 9(vi)); recíprocamente, la construcción de la
+cero, flujos distintos: Proposición 9(vi)) —y no sólo eso: pueden discrepar hasta en el
+**tipo** de estabilidad, no sólo en la trayectoria (Corolario 2bis, más abajo)—; recíprocamente, la construcción de la
 Observación 6 bloquea incluso a un agente que sí quiera computar el gradiente reducido.
 Comparten sólo el objeto: el término que la Proposición 6(iii) dice que el miope no
 computa es exactamente el $D_\theta x^*$ que la Observación 6 muestra invisible en reposo
