@@ -227,9 +227,9 @@ denominador $C$ son las condiciones que el entorno le permite. Cada libertad mid
 lado: actuar sobre $C$ es libertad-de-meta (§3), persistir en $S$ es
 libertad-de-continuación (§4); el Apéndice C precisa la correspondencia completa —las dos
 rutas de la inferencia activa (Friston, 2010), percepción y acción— en el vocabulario de
-esta sección. **La misma notación $S/C$ reaparece con otra lectura en §4/Apéndice C —no
-confundir, ver Apéndice A—**, sin volver a explicarse, en la tabla de rutas de §4, en las
-dos Reina Roja (Apéndice K.8) y en cada paso de $b$ (también §4).
+esta sección. La misma notación $S/C$ reaparece con otra lectura en §4/Apéndice C (Apéndice A
+desambigua), sin volver a explicarse, en la tabla de rutas de §4, en las dos Reina Roja
+(Apéndice K.8) y en cada paso de $b$ (también §4).
 
 **$S$ no es un número recalculado desde cero.** Cambia porque la atención se
 redistribuye sobre un repertorio de virtudes **fijo** —fijo a escala rápida por
