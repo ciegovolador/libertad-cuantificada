@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/meta-lab.html — persecución y libertad-de-meta (§3).
+"""Write artifacts/web/meta-lab.html — persecución y libertad-de-meta (§3, Apéndice B).
 
-Modelo 2 de reviews/NETLOGO_MODELS_PLAN.md. Deja correr una persecución 1D
-donde la persona invierte esfuerzo v y el entorno reacciona con u(v) = c + γv
-(la curva de reacción de la Definición 4); la brecha s(t) evoluciona como
-ds/dt = u(v) - v. A v fijo, Zenón (γ<1), cinta (γ=1) y Reina Roja (γ>1) se
-*sienten* igual — el botón "Sondear" corre el test de dos niveles de la
-Proposición 2 (mueve v, mide Δ(ds/dt)/Δv) y estima γ̂, exponiendo lo que el
-tacto de un único nivel de esfuerzo no puede distinguir.
+Modelo 2 de reviews/NETLOGO_MODELS_PLAN.md. Dos pestañas:
+
+  (a) Escalar (Definiciones 3-4, Proposición 2): persecución 1D donde la
+      persona invierte esfuerzo v y el entorno reacciona con u(v) = c + γv;
+      la brecha s(t) evoluciona como ds/dt = u(v) - v. A v fijo, Zenón
+      (γ<1), cinta (γ=1) y Reina Roja (γ>1) se *sienten* igual — el botón
+      "Sondear" corre el test de dos niveles (mueve v, mide Δ(ds/dt)/Δv) y
+      estima γ̂.
+  (b) Vectorial (Proposición 5, Apéndice B): mismo principio en R², donde
+      u(v) ya no es una curva sino un campo Γ(v)=Du(v) que puede variar
+      punto a punto. Sondeo eje por eje en v0 reconstruye Γ(v0) exacto (2
+      sondeos, una columna cada uno); un único par (v0,v2) fuera de eje
+      sólo da el promedio direccional Γ̄·(v2-v0) — insuficiente por sí solo
+      para reconstruir la matriz completa. Se muestra también la partición
+      Γ=S+A (contracción/rotación) del Jacobiano reconstruido.
 
 Pure vanilla JS/canvas, self-contained, same theme/tab scaffolding as
 build_ac_lab.py.
@@ -31,8 +39,24 @@ LAB_CSS = r"""
   .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
     color: var(--ink); background: var(--accent-soft); border-radius: 8px;
     padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule);
+    border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
   .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .mat { display: inline-grid; grid-template-columns: repeat(2, minmax(3.4em, 1fr)); gap: .2em .5em;
+    font-family: monospace; font-size: .92rem; vertical-align: middle;
+    border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); padding: .2em .5em; }
+  .mat span { text-align: right; }
+  .mat-row { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .4em 0; }
+  .mat-label { font-size: .84rem; color: var(--muted); min-width: 11em; }
+  .mat-S span { color: var(--verdict-converge-text); }
+  .mat-A span { color: var(--wichi); }
+  .warn-box { background: var(--verdict-escape-soft); color: var(--verdict-escape-text);
+    border-radius: 6px; padding: .6em .9em; font-size: .86rem; margin-top: .6rem; }
   .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
   .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
   input[type=range] { width: 10em; }
@@ -70,6 +94,15 @@ LAB_JS = r"""
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
 
   var vSlider = document.getElementById('v-slider');
   var vVal = document.getElementById('v-val');
@@ -224,8 +257,172 @@ LAB_JS = r"""
 })();
 """
 
+VEC_JS = r"""
+(function () {
+  "use strict";
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var canvas = document.getElementById('vec-canvas');
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  var ids = ['m11', 'm12', 'm21', 'm22', 'k-slider', 'v0x', 'v0y', 'v2x', 'v2y'];
+  var els = {};
+  ids.forEach(function (id) { els[id] = document.getElementById(id); });
+
+  function M() { return [parseFloat(els.m11.value), parseFloat(els.m12.value), parseFloat(els.m21.value), parseFloat(els.m22.value)]; }
+  function k() { return parseFloat(els['k-slider'].value); }
+  function v0() { return [parseFloat(els.v0x.value), parseFloat(els.v0y.value)]; }
+  function v2() { return [parseFloat(els.v2x.value), parseFloat(els.v2y.value)]; }
+
+  // u(v) = M*v + k*(v1^2 - v2^2, 2*v1*v2)
+  function uOf(v) {
+    var m = M(), kk = k();
+    var v1 = v[0], v2c = v[1];
+    return [
+      m[0] * v1 + m[1] * v2c + kk * (v1 * v1 - v2c * v2c),
+      m[2] * v1 + m[3] * v2c + kk * (2 * v1 * v2c)
+    ];
+  }
+
+  // exact analytic Jacobian at v
+  function gammaTrue(v) {
+    var m = M(), kk = k();
+    var v1 = v[0], v2c = v[1];
+    return [
+      m[0] + 2 * kk * v1, m[1] - 2 * kk * v2c,
+      m[2] + 2 * kk * v2c, m[3] + 2 * kk * v1
+    ];
+  }
+
+  function matHTML(mat, cls, labels) {
+    labels = labels || ['', '', '', ''];
+    return '<div class="mat ' + (cls || '') + '">' +
+      '<span>' + mat[0].toFixed(2) + labels[0] + '</span><span>' + mat[1].toFixed(2) + labels[1] + '</span>' +
+      '<span>' + mat[2].toFixed(2) + labels[2] + '</span><span>' + mat[3].toFixed(2) + labels[3] + '</span>' +
+      '</div>';
+  }
+
+  function matVecMul(mat, v) {
+    return [mat[0] * v[0] + mat[1] * v[1], mat[2] * v[0] + mat[3] * v[1]];
+  }
+
+  function vecText(v) {
+    return '(' + v[0].toFixed(3) + ', ' + v[1].toFixed(3) + ')';
+  }
+
+  function splitSA(mat) {
+    var b = mat[1], c = mat[2];
+    var S = [mat[0], (b + c) / 2, (b + c) / 2, mat[3]];
+    var A = [0, (b - c) / 2, -(b - c) / 2, 0];
+    return {S: S, A: A};
+  }
+
+  // path-averaged Jacobian from v0 to v2c via numeric quadrature (Simpson, 20 intervals)
+  function gammaBar(a, b) {
+    var n = 20, sum = [0, 0, 0, 0];
+    for (var i = 0; i <= n; i++) {
+      var t = i / n;
+      var pt = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+      var g = gammaTrue(pt);
+      var w = (i === 0 || i === n) ? 1 : (i % 2 === 1 ? 4 : 2);
+      for (var j = 0; j < 4; j++) sum[j] += w * g[j];
+    }
+    var h = 1 / n / 3;
+    return sum.map(function (s) { return s * h; });
+  }
+
+  function toPx(v, w, h, scale) {
+    return [w / 2 + v[0] * scale, h / 2 - v[1] * scale];
+  }
+
+  function draw() {
+    var w = canvas.width, h = canvas.height, scale = 110;
+    ctx.fillStyle = cssVar('--code-bg');
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = cssVar('--rule');
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+    ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+
+    // quiver field of u(v) sampled on a grid
+    ctx.strokeStyle = cssVar('--muted');
+    for (var gx = -1.5; gx <= 1.5; gx += 0.3) {
+      for (var gy = -1.5; gy <= 1.5; gy += 0.3) {
+        var p = toPx([gx, gy], w, h, scale);
+        var uu = uOf([gx, gy]);
+        var arrowScale = 0.12;
+        var tip = toPx([gx + uu[0] * arrowScale, gy + uu[1] * arrowScale], w, h, scale);
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+      }
+    }
+
+    var a = v0(), b = v2();
+    var pa = toPx(a, w, h, scale), pb = toPx(b, w, h, scale);
+    ctx.strokeStyle = cssVar('--ochre');
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = cssVar('--accent');
+    ctx.beginPath(); ctx.arc(pa[0], pa[1], 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cssVar('--wichi');
+    ctx.beginPath(); ctx.arc(pb[0], pb[1], 7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ids.forEach(function (id) { els[id].addEventListener('input', function () {
+    document.getElementById('k-val').textContent = 'k=' + k().toFixed(2);
+    draw();
+  }); });
+
+  document.getElementById('axis-probe-btn').addEventListener('click', function () {
+    var a = v0(), d = 0.001;
+    var col1 = uOf([a[0] + d, a[1]]).map(function (x, i) { return (x - uOf(a)[i]) / d; });
+    var col2 = uOf([a[0], a[1] + d]).map(function (x, i) { return (x - uOf(a)[i]) / d; });
+    var gammaHat = [col1[0], col2[0], col1[1], col2[1]];
+    var gammaExact = gammaTrue(a);
+    var sa = splitSA(gammaHat);
+    var out = document.getElementById('axis-out');
+    out.innerHTML =
+      '<div class="mat-row"><span class="mat-label">Γ̂(v₀) — dos sondeos infinitesimales:</span>' + matHTML(gammaHat) + '</div>' +
+      '<div class="mat-row"><span class="mat-label">Γ(v₀) analítico (para comparar):</span>' + matHTML(gammaExact) + '</div>' +
+      '<p class="note">Coinciden a precisión numérica — el sondeo eje por eje reconstruye el Jacobiano exacto en v₀, sin promediar (parte (b) del Principio).</p>' +
+      '<div class="mat-row"><span class="mat-label">S (contrae/expande, simétrica):</span>' + matHTML(sa.S, 'mat-S') + '</div>' +
+      '<div class="mat-row"><span class="mat-label">A (rota, antisimétrica):</span>' + matHTML(sa.A, 'mat-A') + '</div>';
+  });
+
+  document.getElementById('pair-probe-btn').addEventListener('click', function () {
+    var a = v0(), b = v2();
+    var dv = [b[0] - a[0], b[1] - a[1]];
+    var du = [uOf(b)[0] - uOf(a)[0], uOf(b)[1] - uOf(a)[1]];
+    var gBar = gammaBar(a, b);
+    var check = matVecMul(gBar, dv);
+    // an alternate matrix that reproduces the SAME measurement: add p (x) n with n·dv = 0
+    var n = [-dv[1], dv[0]];
+    var p = [1, 1];
+    var alt = [gBar[0] + p[0] * n[0], gBar[1] + p[0] * n[1], gBar[2] + p[1] * n[0], gBar[3] + p[1] * n[1]];
+    var checkAlt = matVecMul(alt, dv);
+    var out = document.getElementById('pair-out');
+    out.innerHTML =
+      '<p class="note">Δv = v₂-v₀ = ' + vecText(dv) + ' · Δu = u(v₂)-u(v₀) = ' + vecText(du) + '</p>' +
+      '<div class="mat-row"><span class="mat-label">Γ̄ promedio (por cuadratura, correcto):</span>' + matHTML(gBar) + '</div>' +
+      '<p class="note">Γ̄·Δv = ' + vecText(check) + ' — coincide con Δu: la identidad vale exacta.</p>' +
+      '<div class="mat-row"><span class="mat-label">Γ\' alternativo, mismo par:</span>' + matHTML(alt) + '</div>' +
+      '<p class="note">Γ\'·Δv = ' + vecText(checkAlt) + ' — también reproduce Δu exacto. Un único par no distingue Γ̄ de Γ\': hacen falta n=2 sondeos independientes (pestaña de arriba), no uno.</p>' +
+      '<div class="warn-box">Un solo par (v₀,v₂) fuera de eje da <em>una</em> ecuación vectorial (2 números) para <em>cuatro</em> incógnitas de Γ̄ — está subdeterminado por construcción, no por mala suerte de esta elección de v₀,v₂.</div>';
+  });
+
+  document.getElementById('k-val').textContent = 'k=' + k().toFixed(2);
+  draw();
+})();
+"""
+
 LAB_BODY = r"""
   <h1>Laboratorio de persecución</h1>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="escalar">Escalar (§3, Proposición 2)</button>
+    <button class="tab-btn" data-tab="vectorial">Vectorial (Apéndice B, Proposición 5)</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-escalar">
   <p class="eli5">Perseguís algo que se aleja: a veces lo alcanzás, a veces empatan para
   siempre, y a veces —por más que corras— se aleja cada vez más rápido. Este laboratorio
   te deja sentir la diferencia entre las tres.</p>
@@ -277,6 +474,71 @@ LAB_BODY = r"""
   <p class="sub">Esto es lo que sentís cuando perseguís algo que se mueve: a un solo ritmo de
   esfuerzo, alcanzar, empatar y perder terreno para siempre se sienten exactamente igual — hace
   falta empujar distinto para notar la diferencia, en la vida como en este laboratorio.</p>
+  </div>
+
+  <div class="tab-panel" id="panel-vectorial">
+  <p class="eli5">Acá el esfuerzo no es un solo número: empujás en dos direcciones a la vez, y
+  el mundo puede responder distinto según hacia dónde empujás — y esa respuesta puede cambiar
+  según dónde estés parado. Con un solo empujón no alcanza para saber cómo reacciona el mundo;
+  con dos empujones bien elegidos, sí.</p>
+  <p class="sub">Caso vectorial (Apéndice B, Proposición 5). El acoplamiento escalar
+  <var>γ=u'(v)</var> generaliza a un Jacobiano <var>Γ(v)=Du(v)∈ℝ<sup>2×2</sup></var> que ya
+  no es un número sino una matriz — y que, si <var>u</var> no es lineal, cambia de punto a
+  punto. <strong>Sondear eje por eje</strong> en un punto <var>v₀</var> (mover sólo la
+  primera coordenada, después sólo la segunda) reconstruye <var>Γ(v₀)</var> exacto, columna
+  por columna — dos sondeos, sin promediar (parte (b) del Principio). <strong>Sondear con un
+  solo par</strong> fuera de eje, en cambio, sólo entrega el Jacobiano <em>promediado a lo
+  largo del segmento</em>, <var>Γ̄</var> — una identidad exacta, pero una sola ecuación
+  vectorial con cuatro incógnitas: no alcanza para determinar la matriz completa (parte (c)
+  del Principio). Reconstruido <var>Γ</var>, se muestra su partición <var>Γ=S+A</var> —parte
+  simétrica (contrae/expande, sin girar) y antisimétrica (rota, sin cambiar tamaño)— la misma
+  dicotomía que gobierna el juego de reglas, aplicada acá al esfuerzo.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="controls">
+        <span class="mat-label">Γ verdadero (M) — parte lineal:</span>
+        <label>m₁₁ <input type="range" id="m11" min="-2" max="2" step="0.1" value="0.6"></label>
+        <label>m₁₂ <input type="range" id="m12" min="-2" max="2" step="0.1" value="-0.9"></label>
+        <label>m₂₁ <input type="range" id="m21" min="-2" max="2" step="0.1" value="0.3"></label>
+        <label>m₂₂ <input type="range" id="m22" min="-2" max="2" step="0.1" value="0.6"></label>
+      </div>
+      <div class="controls">
+        <label>curvatura k (0 = Γ constante) <input type="range" id="k-slider" min="0" max="1" step="0.05" value="0.4"></label>
+        <span id="k-val" class="note" style="margin:0"></span>
+      </div>
+      <div class="controls">
+        <label>v₀ = (probe eje-por-eje) <input type="range" id="v0x" min="-1.5" max="1.5" step="0.05" value="0.4">
+          <input type="range" id="v0y" min="-1.5" max="1.5" step="0.05" value="0.2"></label>
+      </div>
+      <div class="controls">
+        <label>v₂ = (segundo punto, par general) <input type="range" id="v2x" min="-1.5" max="1.5" step="0.05" value="1.1">
+          <input type="range" id="v2y" min="-1.5" max="1.5" step="0.05" value="-0.7"></label>
+      </div>
+      <canvas id="vec-canvas" width="560" height="420"></canvas>
+      <p class="note">Campo <var>u(v)</var> muestreado en grilla (flechas), <var>v₀</var>
+      (<span style="color:var(--accent)">●</span>) y <var>v₂</var>
+      (<span style="color:var(--wichi)">●</span>) sobre el plano de esfuerzo.</p>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <button class="act" id="axis-probe-btn">Sondear eje por eje en v₀</button>
+      </div>
+      <div id="axis-out"></div>
+
+      <div class="controls" style="margin-top:1rem">
+        <button class="act secondary" id="pair-probe-btn">Sondear con el par (v₀, v₂)</button>
+      </div>
+      <div id="pair-out"></div>
+    </div>
+  </div>
+
+  <p class="sub">La versión escalar de este mismo sondeo (pestaña anterior) es exacta con
+  cualquier par de niveles porque ahí sólo hay una dirección posible. En dos dimensiones,
+  la dirección importa: el mismo par de sondeos que alcanza en un eje deja de alcanzar
+  apenas se sale de él.</p>
+  </div>
 """
 
 
@@ -288,7 +550,7 @@ def render() -> str:
         description="Laboratorio de persecución: la libertad de meta como fuga al infinito en el juego acoplado.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
-        body_js=f"<script>{LAB_JS}</script>",
+        body_js=f"<script>{LAB_JS}</script><script>{VEC_JS}</script>",
     )
 
 
