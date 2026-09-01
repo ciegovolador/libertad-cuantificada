@@ -1176,53 +1176,55 @@ carga en WASM.
 Proposición, Lema, Corolario y Observación aparece en exactamente una de las tres listas,
 o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitido).**
 
-**⊢** completo: Definiciones 1–4, 10 (valencia multivector — `CliffordActionGeneralM.v`),
-11 (acoplamiento de Clifford — `BivectorLagrange.v`, la base que ya usan Corolario 3 y
-Proposición 14/15); Observaciones 1, 2, 3, 4, 5, 5bis, 7, 9, 11, 11bis, 14; Proposiciones
-2, 3(i, iii–iv) (ambas ramas de (i) —$ac\ge0$ con autovalores reales, $ac<0$ sin ellos—
-mecanizadas, no sólo (iii–iv)), 7 (descomposición y cotas de Bendixson, $J=S_J+A$,
-dimensión general — `BendixsonGeneralDim.v`), 8 (independencia de las dos Reina Roja,
-caso LQ — `RedQueenIndependence.v`), 11 (bivector Reina Roja en dimensión general —
-misma base que 7), 12 (criterio exacto $m=2$: $\det J=\det S_J+\|B_A\|^2$), 14 en su
-totalidad (los cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en
-la métrica de $S_J$, dimensión general, cerrado vía el teorema espectral real clásico más
-un teorema combinatorio nuevo de emparejamiento de autovalores conjugados—), 15
-(conflicto AC vía identidad de Lagrange), 19 (simetría de $\kappa$), 20 (identidad de
-Lagrange); Corolarios 1, 2 (caso LQ, $\omega^2\Delta_{\mathrm{fast}}=2$), 2bis (el juego
-reducido puede ser silla donde el miope es estable, región abierta —
-`CouplingNonMyopicLQ.v`), 3 (bivector $B_A$ en forma cerrada, caso LQ), 4 (árbol de
-decisión exhaustivo a $m=2$ — `Corolario4TreeM2.v`), 5 (caso trivial de colinealidad de
-Proposición 20); Lema 1 y 3 (caso general); la desigualdad de Gibbs / filtro KL-óptimo de
-Apéndice C (caso $R=2$); y Teorema 1 salvo un solo eslabón (ver **◐** abajo).
+**⊢** completo: Definiciones 1–4, 10 (valencia multivector), 11 (acoplamiento de
+Clifford, la base que ya usan Corolario 3 y Proposición 14/15); Observaciones 1, 2, 3, 4,
+5, 5bis, 7, 9, 11, 11bis, 14; Proposiciones 2, 3(i, iii–iv) (ambas ramas de (i) —$ac\ge0$
+con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv)), 7
+(descomposición y cotas de Bendixson, $J=S_J+A$, dimensión general), 8 (independencia de
+las dos Reina Roja, caso LQ), 11 (bivector Reina Roja en dimensión general — misma base
+que 7), 12 (criterio exacto $m=2$: $\det J=\det S_J+\|B_A\|^2$), 14 en su totalidad (los
+cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en la métrica de
+$S_J$, dimensión general, cerrado vía el teorema espectral real clásico más un teorema
+combinatorio nuevo de emparejamiento de autovalores conjugados—), 15 (conflicto AC vía
+identidad de Lagrange), 19 (simetría de $\kappa$), 20 (identidad de Lagrange); Corolarios
+2 (caso LQ, $\omega^2\Delta_{\mathrm{fast}}=2$), 2bis (el juego reducido puede ser silla
+donde el miope es estable, región abierta), 3 (bivector $B_A$ en forma cerrada, caso LQ),
+4 (árbol de decisión exhaustivo a $m=2$), 5 (caso trivial de colinealidad de Proposición
+20); Lema 1 y 3 (caso general); la desigualdad de Gibbs / filtro KL-óptimo de Apéndice C
+(caso $R=2$); y Teorema 1 salvo un solo eslabón (ver **◐** abajo).
 
 **◐** parcial —cada uno con un eslabón concreto sin cerrar, no un vacío genérico—:
 Teorema 1 (todo el núcleo algebraico, el certificado de estabilidad y el de
 inestabilidad están **⊢**; sólo la *existencia* de $P\succ0$ sigue **∅**, importada como
-hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar); Proposición 5
-(partes (b), (c) y (d) del Principio de medición por perturbación **⊢**; parte (a), no
-identificabilidad en reposo, sin mecanizar a propósito: observación algebraica de una
-línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya cubren); Proposición
-9 (incisos (ii)–(v) **⊢**, (i) y (vi) **∅**); Observación 8 (el mecanismo de repulsión
-**⊢**, la forma espectral/radio explícito que usa la prosa del paper **∅**);
-Observación 12 (la igualdad $\|\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}\|^2=\|w\|_2^2-w_{i^\star}^2$
-está **⊢**, dimensión general; la cota $\le1-w_{i^\star}$ —hecho separado del símplex de
+hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar); Corolario 1 (el
+eje $\gamma$, con signo: la comparación de magnitud $\sqrt{|\gamma|}\lessgtr1$ está
+**⊢** para los seis rangos de $\gamma$; la clasificación dinámica completa por destino
+—escape, rotación neutra, contracción, filo, sin punto fijo único— es Proposición 3(ii)
+especializada a $a=1$, y esa proposición sigue **∅**, como ya declara su propia entrada
+abajo); Proposición 5 (partes (b), (c) y (d) del Principio de medición por perturbación
+**⊢**; parte (a), no identificabilidad en reposo, sin mecanizar a propósito: observación
+algebraica de una línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya
+cubren); Proposición 9 (incisos (ii)–(v) **⊢**, (i) y (vi) **∅**); Observación 8 (el
+mecanismo de repulsión **⊢**, la forma espectral/radio explícito que usa la prosa del
+paper **∅**); Observación 12 (la igualdad
+$\|\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}\|^2=\|w\|_2^2-w_{i^\star}^2$ está
+**⊢**, dimensión general; la cota $\le1-w_{i^\star}$ —hecho separado del símplex de
 probabilidad— sigue **∅**); Observación 15 (la mitad $B_A$ vía Lema 3 **⊢**, compartida
 con Corolario 3; la mitad $b^P\wedge b^E$ directo sigue **∅**, falta el otro lado de la
-comparación); Observación 10 (el álgebra **⊢**; sólo la
-realizabilidad combinatoria sigue **∅**); Apéndice K.3 (el combinador genérico de punto fijo más
-convergencia, la no-expansividad en dimensión general —forma abstracta del umbral, con
-una cota de norma de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$
-concretos—, y también el umbral **literal** en dimensión general (la
-instanciación concreta con $W_q,W_k,W_v,R_E$) están **⊢**; la cota de contracción $c<1$
-explícita del régimen estricto (el paso de valor-medio vectorial que la produce —
-`JacobianSegmentIntegralBound.v` — y el umbral concreto — `AttentionNonExpansivePaperThreshold.v`)
-y el ensamblaje final de Banach mismo (existencia+unicidad+convergencia geométrica desde
-una constante de contracción, sobre $\mathbb R^n$ vía la completitud de `Coq.Reals` —
-`BanachContractionDecay.v`) están **⊢**; en ambos regímenes, estricto y no estricto, sólo
-la derivación de esa cota de Jacobiano diferenciando la propia *softmax* —en vez de
-tomar $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue **∅**; el caso
-$R=2$ con contracción de Banach explícita está **⊢** completo); Apéndice K.14
-(el núcleo cuantitativo **⊢**, el ensamblaje completo de los tres pasos **∅**).
+comparación); Observación 10 (el álgebra **⊢**; sólo la realizabilidad combinatoria sigue
+**∅**); Apéndice K.3 (el combinador genérico de punto fijo más convergencia, la
+no-expansividad en dimensión general —forma abstracta del umbral, con una cota de norma
+de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$ concretos—, y también el
+umbral **literal** en dimensión general (la instanciación concreta con
+$W_q,W_k,W_v,R_E$) están **⊢**; la cota de contracción $c<1$ explícita del régimen
+estricto —cota puntual del Jacobiano más el paso de valor-medio vectorial que la
+produce— y el ensamblaje final de Banach mismo (existencia+unicidad+convergencia
+geométrica desde una constante de contracción, sobre $\mathbb R^n$ vía la completitud de
+`Coq.Reals`) están **⊢**; en ambos regímenes, estricto y no estricto, sólo la derivación
+de esa cota de Jacobiano diferenciando la propia *softmax* —en vez de tomar
+$D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue **∅**; el caso $R=2$
+con contracción de Banach explícita está **⊢** completo); Apéndice K.14 (el núcleo
+cuantitativo **⊢**, el ensamblaje completo de los tres pasos **∅**).
 
 **∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
 caso ideal — fórmula cerrada, no una proposición verificable en sí), 6 (destinos
@@ -1424,9 +1426,10 @@ forma matemática precisa (F.5 mismo las mantiene distintas)—.
 > **(b)** *Medición exacta, sondeo infinitesimal eje por eje*: para $l=1,\ldots,p$,
 > $\lim_{\Delta\to0}\big(f(x_0+\Delta e_l)-f(x_0)\big)/\Delta$ da exactamente la columna
 > $l$ de $\Phi(x_0)$; ensamblando las $p$ columnas se obtiene $\Phi(x_0)$ sin promediar.
-> **(c)** *Medición por par finito, exacta sólo si $p=q=1$*: el TVM escalar da
-> $f(x_2)-f(x_1)=f'(\xi)(x_2-x_1)$ puntual; para $p$ o $q>1$ sólo sobrevive la versión
-> promediada del TFC, $f(x_2)-f(x_1)=\bar\Phi(x_2-x_1)$ con
+> **(c)** *Medición por par finito, exacta sólo si $p=q=1$*: el TVM (Teorema del Valor
+> Medio) escalar da $f(x_2)-f(x_1)=f'(\xi)(x_2-x_1)$ puntual; para $p$ o $q>1$ sólo
+> sobrevive la versión promediada del TFC (Teorema Fundamental del Cálculo),
+> $f(x_2)-f(x_1)=\bar\Phi(x_2-x_1)$ con
 > $\bar\Phi:=\int_0^1\Phi\big(x_1+t(x_2-x_1)\big)\,dt$ —exacta como identidad, pero
 > $\bar\Phi$ no es, en general, $\Phi$ en ningún punto del segmento. **(d)** *Cuando
 > $p=q$*: $\Phi=S+A$, parte simétrica/antisimétrica —cita la Proposición 7, no se
@@ -2157,7 +2160,7 @@ La Proposición 11 prueba que toda la parte antisimétrica $A$ proviene de
 $\partial_\theta x^*$, la sensibilidad del equilibrio rápido a la regla del otro jugador;
 sin ella, $J$ es simétrico y no hay rotación. Ese mismo objeto es el que LOLA (Learning with Opponent-Learning Awareness; Foerster,
 Chen, Al-Shedivat, Whiteson, Abbeel y Mordatch, 2018) y su versión con garantías de
-convergencia SOS (Letcher, Foerster, Balduzzi, Rocktäschel y Whiteson, 2019) incluyen
+convergencia SOS (Stable Opponent Shaping; Letcher, Foerster, Balduzzi, Rocktäschel y Whiteson, 2019) incluyen
 deliberadamente en el aprendizaje — una tercera cura candidata para la Reina Roja
 rotacional, junto con H.1. La Proposición 10 (test de dos niveles que estima
 $\partial_\theta x^*$ sondeando eje por eje) es, bajo esta lectura, un protocolo de
@@ -2212,8 +2215,8 @@ de 4), el caso que F.4 deja abierto:
 > $\bar d$ ni de $d_{Ham}$.
 
 Para Conway (2D) el Lema no se extiende sin cocientar también por el grupo diedral
-(rotación), no automático. La matriz de Johari (Luft e Ingham, 1955) es, por ahora, sólo
-una taxonomía —la Definición 1 no define un $C$ único, sólo la familia $C_i$, así que sus
+(rotación), no automático. La matriz de Johari (Luft e Ingham, 1955; popularizada como
+"known unknowns" por Rumsfeld, 2002) es, por ahora, sólo una taxonomía —la Definición 1 no define un $C$ único, sólo la familia $C_i$, así que sus
 cuatro celdas no tienen espacio medible del que ser partición—, útil como lente sobre por
 qué $S$ y $C$ ya son distintos, no como resultado. Un addendum generaliza el Lema H.9' a
 costo ponderado por *embedding* $\phi$ ($\phi=W_k$ da distancia entre formas, $\phi=W_v$
@@ -2453,9 +2456,11 @@ regenerables, en Material suplementario.
 
 (Este apéndice reúne el aparato completo del "juego lento de reglas" —Teorema 1 y la
 caracterización de (H1)–(H4) que lo rodea, con sus demostraciones inline— junto con las
-dos instancias que ya cierran **(H1) de un jugador** para la atención real (K.2, K.3;
-K.1 es un procedimiento estándar declarado, no instanciado sobre ninguna de las dos —
-ver K.4, cuarto aviso, para el mapa acoplado de dos jugadores que ninguna cierra). Es una
+dos instancias que ya cierran **(H1) de un jugador** para la atención real (K.3, cableado
+amortiguado; la rama saciada de Observación 10/11, K.13 — K.2 cierra incondicionalmente
+pero para un modelo distinto, no un subconjunto de la atención real, K.10; K.1 es un
+procedimiento estándar declarado, no instanciado sobre ninguna de las tres — ver K.4,
+cuarto aviso, para el mapa acoplado de dos jugadores que ninguna cierra). Es una
 herramienta técnica que hace posible el resultado central del cuerpo, no el resultado
 central en sí — ver §6.1 y §6.3 para dónde encaja.)
 
@@ -2602,8 +2607,7 @@ El segundo eje del umbral rápido-lento (Apéndice K.4): relaja el **cableado** 
 > paso de valor-medio vectorial, ambos parametrizados por una cota $c$ arbitraria en vez
 > de fijarla en $1$; y el ensamblaje final de Banach mismo —existencia+unicidad+
 > convergencia geométrica a partir de una constante de contracción, (ii)–(iv), sobre
-> $\mathbb R^n$ vía la completitud de `Coq.Reals`— también mecanizado
-> (`AttentionNonExpansivePaperThreshold.v`/`BanachContractionDecay.v`). Ver §6.4.)*
+> $\mathbb R^n$ vía la completitud de `Coq.Reals`— también mecanizado. Ver §6.4.)*
 
 **Definición del régimen.** El cableado amortiguado, $\alpha\in(0,1)$ (el extremo $\alpha=1$ —reemplazo puro— queda fuera del alcance del Lema de arriba):
 $$
@@ -3018,10 +3022,13 @@ la anterior: el caso LQ que sigue (Apéndice K.9) la cierra dando las reglas com
 independiente de un juego afín ya resuelto, forma cerrada exacta —y es, de las tres, la
 única con dos jugadores co-evolucionando de verdad, aunque sin los términos EMA $p',E'$—;
 y los dos regímenes de
-Apéndice K.10 —núcleo linealizado (Apéndice K.2), cableado amortiguado (Apéndice K.3)— la
-cierran relajando la instancia *softmax* real por ejes distintos, ambos sobre el
-subsistema de un jugador (Definición 1, entorno congelado): el primero compra un
-teorema incondicional, el segundo uno condicional sobre $T$. Las tres rutas se verifican
+Apéndice K.10 —núcleo linealizado (Apéndice K.2), cableado amortiguado (Apéndice K.3)—
+cierran (H1) de un jugador, ambos sobre el subsistema de un jugador (Definición 1,
+entorno congelado): K.2 compra un teorema incondicional pero para un **modelo distinto**
+—atención bilineal pura, no un subconjunto de la *softmax* real, K.10—; K.3 compra un
+teorema condicional sobre $T$, éste sí **sobre la instancia *softmax* real**, igual que
+la rama saciada de Observación 10/11 (Apéndice K.13), la otra instancia real
+condicional que K.10 documenta. Las tres rutas se verifican
 mecánicamente en los casos que §6.4 documenta: el núcleo linealizado (K.2) completo; LQ
 parcial —incisos (ii)–(v) de la Proposición 9 mecanizados, (i) y (vi) no—; el cableado
 amortiguado (K.3) completo para el umbral estricto (Lema de Banach, §6.4), parcial para
@@ -3235,7 +3242,7 @@ sin pasos decrecientes ni ruido de ningún tipo.
 
 > **Proposición 10 (test de dos niveles para la sensibilidad de reglas).** Bajo (H1) y
 > Lema 2: sondear $\theta'=\theta_0+\Delta e_l$ eje por eje, dejar reequilibrar la capa
-> rápida ((H1) lo garantiza), medir $x^*(\theta')-x^*(\theta_0)$. Por el TVM (Teorema del Valor Medio)
+> rápida ((H1) lo garantiza), medir $x^*(\theta')-x^*(\theta_0)$. Por el TVM
 > coordenada a coordenada ($x^*\in C^1$, Lema 2(i)), el cociente incremental de la
 > componente $i$ converge, con $\Delta\to0$, a $\partial x^*_i/\partial\theta_l$; ensamblando
 > las $m$ columnas se obtiene $\widehat{D_\theta x^*}$. Con $\widehat\Sigma:= G\cdot\widehat{D_\theta x^*}$ (cada jugador computa su propio bloque de $G= \nabla^2_{\theta x}\mathcal{F}_X$ desde su propio objetivo) y $\widehat A:= \tfrac12(\widehat\Sigma-\widehat\Sigma^\top)$, $\widehat A$ estima $A$ exactamente en la
@@ -4125,8 +4132,8 @@ adicional para la capa rápida, sólo explica por qué la misma cota en $T$, una
 tiene, también cubre esta condición—. *(Verificación mecánica: §6.4.)*
 
 La Observación 6 y la Proposición 10 —no identificabilidad de $A$ a reglas quietas, y el
-protocolo de sondeo de dos niveles que la remedia— se enuncian y prueban en el cuerpo,
-Apéndice K.11, junto al resto de la maquinaria de la etapa 4 que consumen (Lema 2, Proposición 7,
+protocolo de sondeo de dos niveles que la remedia— se enuncian y prueban en Apéndice
+K.11, junto al resto de la maquinaria de la etapa 4 que consumen (Lema 2, Proposición 7,
 Corolario 4); se citan desde aquí porque usan $B_A$ y $\widehat B_A$ en vocabulario de
 bivector.
 
@@ -4708,7 +4715,8 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 
 Todo número, tabla o cota citada en el cuerpo o los apéndices como "regenerable" o
 "verificable" tiene un artefacto concreto detrás, listado acá — el único lugar del
-documento donde se nombran rutas del repositorio de desarrollo:
+documento donde se nombran rutas del repositorio de desarrollo en prosa (aparte de las
+rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestren):
 
 - **Verificación mecánica en Coq** (§6.4): el detalle archivo por archivo — qué prueba
   cada resultado, con qué hipótesis — vive en `sources/coq-verification-table.md`; el
