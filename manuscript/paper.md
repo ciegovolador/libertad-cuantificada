@@ -1224,7 +1224,9 @@ geométrica desde una constante de contracción, sobre $\mathbb R^n$ vía la com
 de esa cota de Jacobiano diferenciando la propia *softmax* —en vez de tomar
 $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue **∅**; el caso $R=2$
 con contracción de Banach explícita está **⊢** completo); Apéndice K.14 (el núcleo
-cuantitativo **⊢**, el ensamblaje completo de los tres pasos **∅**).
+cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están
+**⊢**; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada
+como hipótesis, su conclusión, no su derivación— sigue **∅**).
 
 **∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
 caso ideal — fórmula cerrada, no una proposición verificable en sí), 6 (destinos
