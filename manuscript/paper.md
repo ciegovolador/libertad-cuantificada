@@ -662,16 +662,15 @@ abierto, no sólo en un punto.
 > un campo de atención acoplado — no una demostración, y no los regímenes dinámicos del
 > juego lento de reglas del Apéndice K (misma advertencia sobre "régimen" que ahí: aquí
 > son rangos de un único punto fijo estable, no transiciones dinámicas). Todo número
-> citado es regenerable desde el instrumento implementado
-> (`analysis/lewin_former.py`/`run_sweep.py`); metodología completa y las dos tablas de
-> barrido: Apéndice J.
+> citado es regenerable desde el instrumento implementado (Material suplementario);
+> metodología completa y las dos tablas de barrido: Apéndice J.
 
 El *Lewin-former* instancia dos jugadores de campo de atención —persona $P$ y entorno
 $E$— acoplados vía una identidad $\lambda'$ (cuánto transmite $P$ su identidad hacia $E$)
 y una norma $\mu'$ (cuánto $E$ la disuelve). En el punto fijo del acople, la ganancia
 realizada es $|\lambda|\approx\lambda'-\mu'$ —exactamente la cantidad que §4.4 define por
 construcción—, y el barrido de 14 configuraciones (Apéndice J) la confirma a través de la
-frontera $|\lambda|=1$, con desvío $\le0.002$ en las dos filas más alejadas y exacta a 3
+frontera $|\lambda|=1$, con desvío $\le0.0021$ en las dos filas más alejadas y exacta a 3
 decimales en las 12 restantes.
 
 *(Detalle completo, metodología y tablas: Apéndice J.)*
@@ -858,8 +857,10 @@ Cada ítem lleva su estatus.
    la continuación exige $\rho(J) = 1$; en ese filo la linealización es inconclusa para el
    mapa no lineal, y el objeto del régimen a largo plazo es el exponente de Lyapunov
    $\Lambda$ (Oseledets, 1968).
-6. **Apéndice L** (nuevo; construcción, elemental, con varios resultados adicionales;
-   construcción autocontenida — el cuerpo no la usa). La valencia se generaliza a un
+6. **Apéndice L** (construcción, elemental, con varios resultados adicionales;
+   el cuerpo §2–§5 no la necesita —dos citas puntuales en Apéndice K.11 reusan un nombre
+   de resultado de L en vez de re-derivar un hecho de una línea, sin crear dependencia
+   real—). La valencia se generaliza a un
    multivector de Clifford (Definición 10): su grado 2 —el "conflicto" que el escalar
    descarta— resulta ser, salvo isomorfismo, la parte antisimétrica $A$ del Jacobiano del
    juego de reglas, cuantizada (no gradual) en el límite de autómata celular de la
@@ -1073,7 +1074,8 @@ resultado —cada una se queda en la observación, ninguna se prueba aquí—:
     ser resultado: si $\beta$ mapea *exactamente* a $\gamma$ o a $T$, y si el marco tiene
     un objeto que corresponda al conjunto de datos de preferencias —ninguna Definición
     1–4 actual lo modela.
-*   **Precedente ruliológico del Lema 1** — Wolfram (2026, blog, no revisado por pares)
+*   **Precedente ruliológico del Lema 1** — Wolfram (2026, *Games Between Programs*, blog,
+    no revisado por pares)
     aplica el mismo argumento de *pigeonhole* del Lema 1 (periodicidad por acotamiento) a
     dos programas deterministas acoplados que juegan repetidamente leyendo la historia de
     acciones del otro: *"the sequence of moves ultimately has to become periodic — with
@@ -1176,42 +1178,50 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 
 **⊢** completo: Definiciones 1–4, 10 (valencia multivector — `CliffordActionGeneralM.v`),
 11 (acoplamiento de Clifford — `BivectorLagrange.v`, la base que ya usan Corolario 3 y
-Proposición 14/15), Obs. 1, 7, 9, 11bis, Props. 2, 3(i, iii–iv) (ambas ramas de (i)
-—$ac\ge0$ con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv)), 8, 15,
-Lema 1 y 3
-(caso general), la desigualdad de Gibbs / filtro KL-óptimo de Apéndice C (caso $R=2$),
-Teorema 1 salvo un solo eslabón (ver **◐** abajo), y Proposición 14 en su totalidad
-(los cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en la métrica
-de $S_J$, dimensión general, cerrado vía el teorema espectral real clásico más
-un teorema combinatorio nuevo de emparejamiento de autovalores conjugados—).
+Proposición 14/15); Observaciones 1, 2, 3, 4, 5, 5bis, 7, 9, 11, 11bis, 14; Proposiciones
+2, 3(i, iii–iv) (ambas ramas de (i) —$ac\ge0$ con autovalores reales, $ac<0$ sin ellos—
+mecanizadas, no sólo (iii–iv)), 7 (descomposición y cotas de Bendixson, $J=S_J+A$,
+dimensión general — `BendixsonGeneralDim.v`), 8 (independencia de las dos Reina Roja,
+caso LQ — `RedQueenIndependence.v`), 11 (bivector Reina Roja en dimensión general —
+misma base que 7), 12 (criterio exacto $m=2$: $\det J=\det S_J+\|B_A\|^2$), 14 en su
+totalidad (los cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en
+la métrica de $S_J$, dimensión general, cerrado vía el teorema espectral real clásico más
+un teorema combinatorio nuevo de emparejamiento de autovalores conjugados—), 15
+(conflicto AC vía identidad de Lagrange), 19 (simetría de $\kappa$), 20 (identidad de
+Lagrange); Corolarios 1, 2 (caso LQ, $\omega^2\Delta_{\mathrm{fast}}=2$), 2bis (el juego
+reducido puede ser silla donde el miope es estable, región abierta —
+`CouplingNonMyopicLQ.v`), 3 (bivector $B_A$ en forma cerrada, caso LQ), 4 (árbol de
+decisión exhaustivo a $m=2$ — `Corolario4TreeM2.v`), 5 (caso trivial de colinealidad de
+Proposición 20); Lema 1 y 3 (caso general); la desigualdad de Gibbs / filtro KL-óptimo de
+Apéndice C (caso $R=2$); y Teorema 1 salvo un solo eslabón (ver **◐** abajo).
 
 **◐** parcial —cada uno con un eslabón concreto sin cerrar, no un vacío genérico—:
 Teorema 1 (todo el núcleo algebraico, el certificado de estabilidad y el de
 inestabilidad están **⊢**; sólo la *existencia* de $P\succ0$ sigue **∅**, importada como
-hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar); Proposición 9
-(incisos (ii)–(v) **⊢**, (i) y (vi) **∅**); Observación 8 (el mecanismo de repulsión
+hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar); Proposición 5
+(partes (b), (c) y (d) del Principio de medición por perturbación **⊢**; parte (a), no
+identificabilidad en reposo, sin mecanizar a propósito: observación algebraica de una
+línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya cubren); Proposición
+9 (incisos (ii)–(v) **⊢**, (i) y (vi) **∅**); Observación 8 (el mecanismo de repulsión
 **⊢**, la forma espectral/radio explícito que usa la prosa del paper **∅**);
-Observaciones 10 y 11 (el álgebra **⊢** en ambas, y también ambas
-ramas dinámicas de la Observación 11 —la convergencia global de la rama $c<0$
-(Baillon–Haddad/Opial ensamblados) y la expansividad total de la rama $c>0$ (monotonía
-elemental del gradiente), cerradas de punta a punta
-—ni la monotonía elemental del gradiente (rama $c>0$) ni la cocoercividad de
-Baillon–Haddad misma (rama $c<0$, vía el lema de descenso clásico construido desde el
-propio log-sum-exp del campo) se importan ya como hipótesis clásicas; Opial sigue
-citado, pero para la *convergencia* de la iteración Krasnoselskii-Mann misma, no para la
-cocoercividad—; sólo la
-realizabilidad combinatoria de la Observación 10 sigue **∅**); Apéndice K.3 (el combinador genérico de punto fijo más
+Observación 12 (la igualdad $\|\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}\|^2=\|w\|_2^2-w_{i^\star}^2$
+está **⊢**, dimensión general; la cota $\le1-w_{i^\star}$ —hecho separado del símplex de
+probabilidad— sigue **∅**); Observación 15 (la mitad $B_A$ vía Lema 3 **⊢**, compartida
+con Corolario 3; la mitad $b^P\wedge b^E$ directo sigue **∅**, falta el otro lado de la
+comparación); Observación 10 (el álgebra **⊢**; sólo la
+realizabilidad combinatoria sigue **∅**); Apéndice K.3 (el combinador genérico de punto fijo más
 convergencia, la no-expansividad en dimensión general —forma abstracta del umbral, con
 una cota de norma de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$
 concretos—, y también el umbral **literal** en dimensión general (la
-instanciación concreta con $W_q,W_k,W_v,R_E$) están **⊢**; sólo la derivación de esa cota
-diferenciando la propia *softmax* sigue **∅**; el caso $R=2$ con contracción de Banach
-explícita está **⊢** completo; el cierre completo de (H1) de un jugador para $R$
-**general** vía Banach bajo umbral estricto está también **⊢** completo —la cota de
-contracción $c<1$ explícita y el ensamblaje final de Banach mismo
-(existencia+unicidad+convergencia geométrica desde una constante de contracción, sobre
-$\mathbb R^n$ vía la completitud de `Coq.Reals`) están ambos mecanizados,
-`AttentionNonExpansivePaperThreshold.v`/`BanachContractionDecay.v`—); Apéndice K.14
+instanciación concreta con $W_q,W_k,W_v,R_E$) están **⊢**; la cota de contracción $c<1$
+explícita del régimen estricto (el paso de valor-medio vectorial que la produce —
+`JacobianSegmentIntegralBound.v` — y el umbral concreto — `AttentionNonExpansivePaperThreshold.v`)
+y el ensamblaje final de Banach mismo (existencia+unicidad+convergencia geométrica desde
+una constante de contracción, sobre $\mathbb R^n$ vía la completitud de `Coq.Reals` —
+`BanachContractionDecay.v`) están **⊢**; en ambos regímenes, estricto y no estricto, sólo
+la derivación de esa cota de Jacobiano diferenciando la propia *softmax* —en vez de
+tomar $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue **∅**; el caso
+$R=2$ con contracción de Banach explícita está **⊢** completo); Apéndice K.14
 (el núcleo cuantitativo **⊢**, el ensamblaje completo de los tres pasos **∅**).
 
 **∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
@@ -1222,12 +1232,25 @@ Coq; todo el trabajo mecanizado de este proyecto opera sobre el subsistema reduc
 jugador, no sobre $F$ mismo, y su único resultado central, (H1), sigue abierto para él,
 K.4 cuarto aviso), 8 (estacionario; Nash miope) y 9 (Reina Roja rotacional)
 (clasificaciones usadas como hipótesis por resultados que sí están arriba, no
-proposiciones separadas), y Proposición 3(ii) (existencia/unicidad/convergencia del
+proposiciones separadas); Proposición 1 (el puente Conway↔atención en sí — fuera del
+alcance de `Coq.Reals`, que no tiene alfabetos finitos ni autómatas celulares como objeto
+nativo); Proposición 3(ii) (existencia/unicidad/convergencia del
 punto fijo del caso lineal bilateral según $|ac|$ y la frontera excluida $ac=1$ —
-distinto de 3(i, iii–iv) arriba).
+distinto de 3(i, iii–iv) arriba); Proposición 4 (criterio lineal en dimensión $n$
+general: necesita normas de operador que este proyecto no mecanizó para ese enunciado);
+Proposición 6 (primer orden, necesario-no-suficiente); Proposición 10 (test de dos
+niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias
+finitas que describe); Proposiciones 13, 16, 17, 18 (bisimulación de Kantorovich, su
+extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de
+Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un
+argumento de primer-tiempo-de-divergencia tampoco mecanizado); Lema 2 (regularidad del
+equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en
+este proyecto); Observación 6 (no-identificabilidad de $A$ a reglas quietas: análogo
+matricial de la Observación 2, nunca construido); y Observación 13 (empoderamiento
+cuantificado leyendo $w$ como política de muestreo, no intentado).
 
-Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver
-`sources/coq-verification-table.md`, no repetido aquí.
+Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver el
+Material suplementario.
 
 ## 7. Conclusión
 
@@ -1935,7 +1958,7 @@ un punto óptimo de complejidad intermedia que correlaciona con capacidad de raz
 *downstream* — evidencia reciente, específica y débil, pero a favor de la propia intuición
 Clase 4↔cómputo de este documento, no sólo la objeción de 1993 en contra.
 
-![**Figura 2. Los cuatro regímenes de Wolfram.** Diagramas espacio-tiempo de cuatro autómatas celulares elementales evolucionados desde la **misma** condición inicial aleatoria (el tiempo baja; celda viva = tinta). Ordenados por el signo del exponente de Lyapunov máximo $\Lambda$: orden (Clases 1–2, $\Lambda\le 0$), el **borde** (Clase 4, regla 110, $\Lambda\approx 0$) y caos acotado (Clase 3, regla 30, $\Lambda>0$). El signo de $\Lambda$ en cada clase es lectura empírica de esta simulación (≈), no un teorema —para la regla 30 en particular $\Lambda>0$ es medición, no prueba (Apéndice E.3, nota F1)—; las reglas mismas son exactas y deterministas: es una simulación, no un esquema. Protocolo reproducible: `analysis/fig_ca_regimes.py`, semilla 7, ancho $121$, $90$ pasos, frontera periódica, misma condición inicial para las cuatro reglas; el signo de $\Lambda$ mostrado es heurística de la literatura de clasificación (Wolfram), no medido en esta figura por *damage spreading* ni por Jacobiano.](../artifacts/fig2_ca_regimes.png){width=100%}
+![**Figura 2. Los cuatro regímenes de Wolfram.** Diagramas espacio-tiempo de cuatro autómatas celulares elementales evolucionados desde la **misma** condición inicial aleatoria (el tiempo baja; celda viva = tinta). Ordenados por el signo del exponente de Lyapunov máximo $\Lambda$: orden (Clases 1–2, $\Lambda\le 0$), el **borde** (Clase 4, regla 110, $\Lambda\approx 0$) y caos acotado (Clase 3, regla 30, $\Lambda>0$). El signo de $\Lambda$ en cada clase es lectura empírica de esta simulación (≈), no un teorema —para la regla 30 en particular $\Lambda>0$ es medición, no prueba (Apéndice E.3, nota F1)—; las reglas mismas son exactas y deterministas: es una simulación, no un esquema. Protocolo reproducible (script en Material suplementario): semilla 7, ancho $121$, $90$ pasos, frontera periódica, misma condición inicial para las cuatro reglas; el signo de $\Lambda$ mostrado es heurística de la literatura de clasificación (Wolfram), no medido en esta figura por *damage spreading* ni por Jacobiano.](../artifacts/fig2_ca_regimes.png){width=100%}
 
 ### F.4 Existencia de regla no es alcanzabilidad
 
@@ -1993,11 +2016,12 @@ el punto de origen en el cuerpo señala hacia acá con
 resuelve a la prueba correcta (el orden de las entradas abajo no sigue estrictamente el
 orden de aparición en el cuerpo). Los Apéndices L y M (al final de estos apéndices) siguen esta convención
 internamente (afirmación y prueba conviven ahí, dentro de su propio apéndice), así que sus
-demostraciones no se repiten aquí. Tres excepciones más a "cada entrada es del cuerpo":
-G.2 y G.3 prueban las Observaciones 3 y 4, enunciadas en Apéndice C, y G.7 prueba la
-Observación 5, enunciada en Apéndice K —las tres son verificaciones algebraicas breves de
-la misma familia que las demás entradas de este apéndice, así que viven acá por
-uniformidad de estilo en vez de duplicarse dentro de C o K.
+demostraciones no se repiten aquí. Cuatro excepciones más a "cada entrada es del cuerpo":
+G.2 y G.3 prueban las Observaciones 3 y 4, enunciadas en Apéndice C; G.7 prueba la
+Observación 5, enunciada en Apéndice K; y G.18 prueba el Lema 1, enunciado en Apéndice
+E —las cuatro son verificaciones breves de la misma familia que las demás entradas de
+este apéndice, así que viven acá por uniformidad de estilo en vez de duplicarse dentro de
+C, E o K.
 
 ### G.1 Observación 1 (la conducta es atención)
 
@@ -2366,7 +2390,7 @@ con ruido para "¿libre o cautivo?".
 
 ## Apéndice J. La instancia *softmax*, leída — metodología y barrido completo
 
-**Qué mide.** El *Lewin-former* (`analysis/lewin_former.py`) implementa dos jugadores de
+**Qué mide.** El *Lewin-former* (código en Material suplementario) implementa dos jugadores de
 campo de atención (persona $P$, entorno $E$), cada uno con su propio banco de $8$
 regiones y valores en dimensión $d=16$ ($W_q,W_k,W_v$ entrenados, no una forma cerrada
 LQ), acoplados en un *loop* adversarial con auto-destilación EMA. La identidad $\lambda'$
@@ -2382,8 +2406,8 @@ liderazgo ($|\lambda|>1.15$)— es un umbral de lectura sobre ese punto fijo, no
 dinámico del juego lento de reglas del Apéndice K: no hay aquí transición temporal entre
 fases, sólo tres rangos de un único punto fijo estable.
 
-**Barrido 1 — identidad $\lambda'$ variable, norma $\mu'=0.5$ fija**
-(`analysis/run_sweep.py --axis lam`, `artifacts/lewin_sweep_lambda_prime.json`):
+**Barrido 1 — identidad $\lambda'$ variable, norma $\mu'=0.5$ fija** (datos en Material
+suplementario):
 
 | $\lambda'$ | $\mu'$ | $\lvert\lambda\rvert$ medido | $\lambda'-\mu'$ | fase |
 |---|---|---|---|---|
@@ -2395,8 +2419,8 @@ fases, sólo tres rangos de un único punto fijo estable.
 | 1.8 | 0.5 | 1.300 | 1.3 | liderazgo |
 | 2.0 | 0.5 | 1.500 | 1.5 | liderazgo |
 
-**Barrido 2 — identidad $\lambda'=2.0$ fija, norma $\mu'$ variable**
-(`--axis mu`, `artifacts/lewin_sweep_mu_prime.json`):
+**Barrido 2 — identidad $\lambda'=2.0$ fija, norma $\mu'$ variable** (datos en Material
+suplementario):
 
 | $\lambda'$ | $\mu'$ | $\lvert\lambda\rvert$ medido | $\lambda'-\mu'$ | fase |
 |---|---|---|---|---|
@@ -2409,8 +2433,9 @@ fases, sólo tres rangos de un único punto fijo estable.
 | 2.0 | 1.8 | 0.198 | 0.2 | socialización |
 
 Las 14 filas convergen (marcadas `converged: true` en ambos archivos de barrido) y
-coinciden con $\lambda'-\mu'$ a $\le0.002$ en las dos filas más alejadas
-($\lambda'=2.0,\mu'=0.0$: $1.998$ vs. $2.0$; $\lambda'=2.0,\mu'=1.8$: $0.198$ vs. $0.2$),
+coinciden con $\lambda'-\mu'$ a $\le0.0021$ en las dos filas más alejadas
+($\lambda'=2.0,\mu'=0.0$: $1.998$ vs. $2.0$, desvío $0.0016$;
+$\lambda'=2.0,\mu'=1.8$: $0.198$ vs. $0.2$, desvío $0.0021$),
 exacto a 3 decimales en las 12 restantes. La frontera $|\lambda|=1$ cae, en
 ambos barridos, exactamente donde $\lambda'=\mu'$ predice ($\lambda'=1.5,\mu'=0.5$ y
 $\lambda'=2.0,\mu'=1.0$).
@@ -2421,14 +2446,16 @@ predicha por otra teoría — la coincidencia es casi exacta *porque* el instrum
 construido para realizarla, no porque sea un hallazgo sorpresivo. Su valor es distinto:
 es la primera instancia *softmax* real, con dos jugadores entrenados y no una forma
 cerrada, donde la cantidad se lee de un punto fijo genuino en vez de asumirse. Navegable
-interactivamente en `lewin-lab` (`artifacts/web/lewin-lab.html`); regenerable con
-`python analysis/run_sweep.py --axis lam|mu --json`.
+interactivamente en el laboratorio web correspondiente; código y datos completos,
+regenerables, en Material suplementario.
 
 ## Apéndice K. El juego lento de las reglas: Teorema 1 y su caracterización
 
 (Este apéndice reúne el aparato completo del "juego lento de reglas" —Teorema 1 y la
 caracterización de (H1)–(H4) que lo rodea, con sus demostraciones inline— junto con las
-dos instancias que ya lo cierran para la atención real (K.1, K.2, K.3). Es una
+dos instancias que ya cierran **(H1) de un jugador** para la atención real (K.2, K.3;
+K.1 es un procedimiento estándar declarado, no instanciado sobre ninguna de las dos —
+ver K.4, cuarto aviso, para el mapa acoplado de dos jugadores que ninguna cierra). Es una
 herramienta técnica que hace posible el resultado central del cuerpo, no el resultado
 central en sí — ver §6.1 y §6.3 para dónde encaja.)
 
@@ -2467,31 +2494,55 @@ aditivo (Definición 1)— es la esquina donde ninguno de los dos se toca, y es 
 la que sigue condicional o abierta (Observación 11/11bis para la rama saciada; el campo
 libre en general).
 
-Sustituir el *softmax* por **atención lineal** (Performer / Linear Transformer, Katharopoulos et al., 2020) con una energía libre **cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—, pero aquí sale gratis, sin siquiera esa condición:
+Sustituir el *softmax* por una atención **bilineal pura** —sin mapa de rasgos, ni
+siquiera el $\phi$ del *kernel trick* de Performer/Linear Transformer (Katharopoulos et
+al., 2020), que motiva la idea general de relajar el núcleo pero cuya energía libre real
+no es cuadrática (ver la nota de alcance más abajo)— con una energía libre
+**cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como
+teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha
+regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—,
+pero aquí sale gratis, sin siquiera esa condición:
 
 | Componente | *Softmax* (Transformer estándar) | Atención lineal (este régimen) |
 |------------|----------------------------------|--------------------------------|
-| Capa rápida $F(x;\theta)$ | No lineal (*softmax*) | **Lineal en espacio de rasgos elevados** |
-| Energía libre $\mathcal{F}$ | $-\ln Z$ (*log-sum-exp*) | **Cuadrática** $\frac{1}{2}\|\phi(Q) - \text{target}\|^2$ |
+| Capa rápida $F(x;\theta)$ | No lineal (*softmax*) | **Lineal en $\theta$** (bilineal cruda, sin mapa de rasgos) |
+| Energía libre $\mathcal{F}$ | $-\ln Z$ (*log-sum-exp*) | **Cuadrática** $\frac{1}{2}\|b(\theta) - \text{target}\|^2$, $b=Q(K^\top V)$ |
 | Hessiano $\nabla^2\mathcal{F}$ | Dependiente del estado | **Constante** (exacto, sin aproximación "congelada") |
 | EDO lenta | $\dot\theta = -\bar g(\theta)$ (pseudo-gradiente) | **$\dot\theta = -H\theta$** ($H \succeq 0$ constante) |
 | Borkar (Hecho 5) | Importado, no verificado para *softmax* | **Teorema de aproximación estocástica lineal** (estándar, sin hipótesis) |
-| (H1) Estabilidad capa rápida | Conjeturada | **Teorema**: $\rho(A)<1$ comprobable |
+| (H1) Estabilidad capa rápida | Conjeturada | **Teorema**: $\rho(M_{\text{lin}})<1$ comprobable ($M_{\text{lin}}$, la matriz lineal propia de la capa rápida de este régimen — no la $A$ antisimétrica de Proposición 7/Apéndice L, símbolo distinto) |
 | (H4) Acotación casi segura | Conjeturada | **Teorema**: sistema lineal $\Rightarrow$ acotado **en los regímenes convergente y de ciclo** (el régimen de escape, por diseño, no es acotado — ver los tres regímenes más abajo) |
 | Pasos constantes | Cerrado en general (Teorema, Apéndice K.14), condicional a (H1) local | **Teorema**: aproximación estocástica lineal estándar, incondicional |
 | $S_J \succ 0$ | Conjetura | **Comprobable**: $\operatorname{tr}(S_J)>0 \land \det(S_J)>0$ (Routh-Hurwitz 2$\times$2) |
 | Proposición 9 | "Ejemplo trabajado" | **Exacta**: $J = \nabla^2\mathcal{F}$ en forma cerrada |
 
-**Definición del régimen.** La atención lineal usa un mapa de rasgos $\phi(x)=\exp(x/\sqrt{d})$ (elementwise):
+**Definición del régimen.** A diferencia del *kernel trick* de Performer/Linear
+Transformer —que sí usa un mapa de rasgos $\phi$ no lineal, típicamente
+$\mathrm{elu}(\cdot)+1$ o, en la variante más cercana a *softmax*, $\phi(x)=\exp(x/\sqrt
+d)$— este régimen descarta el mapa de rasgos por completo, dejando el producto bilineal
+crudo:
 $$
-b = \phi(Q)\big(\phi(K)^\top V\big), \qquad
-\mathcal{F}(\theta) = \frac{1}{2}\|\phi(Q) - \text{target}\|^2,
-\qquad
-\nabla\mathcal{F} = (\phi(Q)-\text{target})\odot\frac{1}{\sqrt{d}}\phi(Q).
+b = Q\,(K^\top V), \qquad
+\mathcal{F}(\theta) = \frac{1}{2}\|b(\theta) - \text{target}\|^2,
 $$
-El juego lento de reglas se reduce al caso LQ de la Proposición 9 con $\alpha_{\text{fast}},\beta_{\text{fast}}$ pendientes fijas de la capa rápida y $\Delta_{\text{fast}}=1-\alpha_{\text{fast}}\beta_{\text{fast}}>0$ (de $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$). Los tres regímenes —convergencia ($\beta_{\text{fast}}-\alpha_{\text{fast}}<2$), ciclo exacto $\omega_{\text{cycle}}=\sqrt{2/\Delta_{\text{fast}}}$ ($\beta_{\text{fast}}-\alpha_{\text{fast}}=2$), escape ($\beta_{\text{fast}}-\alpha_{\text{fast}}>2$)— son teoremas directos del criterio de Routh-Hurwitz 2$\times$2 demostrado desde cero (formalizado y verificado mecánicamente).
+con $Q=W_q(\theta)p$ lineal en $\theta$ y $K,V$ fijos en este régimen (no funciones de
+$\theta$). $b(\theta)$ es entonces **lineal** en $\theta$ —composición de mapas
+lineales—, luego $\mathcal F$ es una forma cuadrática genuina en $\theta$ y
+$\nabla^2\mathcal F$ es constante sin aproximar nada: **no** la versión kernelizada de
+Katharopoulos et al. (2020), cuyo mapa de rasgos no lineal (exponencial o de otro tipo)
+hace que su propia energía libre no sea cuadrática ni su Hessiano constante para ningún
+$\theta$ genérico —esa versión, junto con la *softmax* real, queda del lado "problema
+abierto" de la tabla de arriba, no de este régimen bilineal—. El juego lento de reglas se
+reduce al caso LQ de la Proposición 9 con $\alpha_{\text{fast}},\beta_{\text{fast}}$
+pendientes fijas de la capa rápida y $\Delta_{\text{fast}}=1-\alpha_{\text{fast}}\beta_{\text{fast}}>0$
+(de $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$). Los tres regímenes —convergencia
+($\beta_{\text{fast}}-\alpha_{\text{fast}}<2$), ciclo exacto
+$\omega_{\text{cycle}}=\sqrt{2/\Delta_{\text{fast}}}$ ($\beta_{\text{fast}}-\alpha_{\text{fast}}=2$),
+escape ($\beta_{\text{fast}}-\alpha_{\text{fast}}>2$)— son teoremas directos del criterio
+de Routh-Hurwitz 2$\times$2 demostrado desde cero (formalizado y verificado
+mecánicamente).
 
-**Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la arquitectura Performer/Linear Transformer. El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), $S_J\succ0$) permanecen como **problemas abiertos para el régimen no lineal** —el puente pasos-constantes→EDO ya no es una de ellas: el Apéndice K.14 lo cierra ahí también, condicional a (H1) local.
+**Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la motivación general de la arquitectura Performer/Linear Transformer, aunque no con su fórmula kernelizada exacta (ver arriba). El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), $S_J\succ0$) —y, junto con ellas, las de la atención lineal kernelizada real, con su mapa de rasgos no lineal— permanecen como **problemas abiertos para el régimen no lineal** —el puente pasos-constantes→EDO ya no es una de ellas: el Apéndice K.14 lo cierra ahí también, condicional a (H1) local.
 
 La capa rápida de este régimen tampoco es atómica: la equivalencia entre entrenamiento en tiempo de prueba y atención lineal (Liu et al., 2026) muestra que su desenrollado recurrente expone una escala temporal a nivel de token, gobernada por la misma forma de condición de contracción —radio espectral menor a uno— que este régimen ya prueba para el mapa de equilibrio rápido, un nivel más abajo (Zhou et al., 2026; Hatamizadeh, Choi y Kautz, 2026).
 
