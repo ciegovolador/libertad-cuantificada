@@ -116,7 +116,7 @@ ROUTE: list[NavEntry] = [
         "slug": "lewin-lab",
         "title": "Laboratorio del juego lento — la identidad que se transmite",
         "next_phrase": "Shannon: capacidad de canal y entropía",
-        "paper_anchor": "46-la-instancia-softmax-medida",
+        "paper_anchor": "46-la-instancia-softmax-leída",
         "has_rail": True,
     },
     {
@@ -196,7 +196,7 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "43-el-criterio-general-linealizado-con-sus-limites": "continuacion-lab",
     "44-las-dos-libertades-no-son-simetricas": "continuacion-lab",
     "45-el-juego-lento-de-las-reglas-un-teorema-local-en-el-apéndice-k": "reglas-lab",
-    "46-la-instancia-softmax-medida": "lewin-lab",
+    "46-la-instancia-softmax-leída": "lewin-lab",
     "apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero": "ac-lab",
     "f-f-1": "ac-blando-lab",
     "apéndice-e-la-clasificación-teoría-independiente": "tabla-periodica",
