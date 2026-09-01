@@ -3021,15 +3021,17 @@ cada una reemplaza a
 la anterior: el caso LQ que sigue (Apéndice K.9) la cierra dando las reglas como término
 independiente de un juego afín ya resuelto, forma cerrada exacta —y es, de las tres, la
 única con dos jugadores co-evolucionando de verdad, aunque sin los términos EMA $p',E'$—;
-y los dos regímenes de
+y dos regímenes más de
 Apéndice K.10 —núcleo linealizado (Apéndice K.2), cableado amortiguado (Apéndice K.3)—
 cierran (H1) de un jugador, ambos sobre el subsistema de un jugador (Definición 1,
 entorno congelado): K.2 compra un teorema incondicional pero para un **modelo distinto**
-—atención bilineal pura, no un subconjunto de la *softmax* real, K.10—; K.3 compra un
-teorema condicional sobre $T$, éste sí **sobre la instancia *softmax* real**, igual que
-la rama saciada de Observación 10/11 (Apéndice K.13), la otra instancia real
-condicional que K.10 documenta. Las tres rutas se verifican
-mecánicamente en los casos que §6.4 documenta: el núcleo linealizado (K.2) completo; LQ
+—atención bilineal pura, no un subconjunto de la *softmax* real—; K.3 compra un
+teorema condicional sobre $T$, éste sí **sobre la instancia *softmax* real** (K.10 trata
+además un tercer régimen, la rama saciada de Observación 10/11, Apéndice K.13 — no
+contado aquí entre "las tres rutas" de este párrafo, que enumera K.9/K.2/K.3
+específicamente por compartir mecanismos mutuamente distintos, no por agotar cada camino
+que cierra (H1) de un jugador en este documento). Las tres rutas de este párrafo se
+verifican mecánicamente en los casos que §6.4 documenta: el núcleo linealizado (K.2) completo; LQ
 parcial —incisos (ii)–(v) de la Proposición 9 mecanizados, (i) y (vi) no—; el cableado
 amortiguado (K.3) completo para el umbral estricto (Lema de Banach, §6.4), parcial para
 el umbral no estricto —la desigualdad de norma de operador
