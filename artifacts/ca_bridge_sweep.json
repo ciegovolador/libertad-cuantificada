@@ -1,0 +1,294 @@
+{
+  "scalar_checks": {
+    "110": {
+      "rule": 110,
+      "rule_table_msb_to_lsb": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      "g": 0.6666666666666667,
+      "g_per_neighborhood": [
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667
+      ],
+      "g_uniform": true,
+      "v_max": 1.0,
+      "delta_A": 2.0,
+      "m": 8,
+      "t_star": 0.25261545445996747,
+      "sweep": [
+        {
+          "T": 2.0,
+          "max_dev_over_neighborhoods": 1.2560700075080853,
+          "prop16_bound": 10.03143834803305,
+          "bound_holds": true,
+          "max_kantorovich": 0.6280350037540426,
+          "prop17_bound": 5.015719174016525,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 1.0,
+          "max_dev_over_neighborhoods": 1.192856405571233,
+          "prop16_bound": 7.187839666456288,
+          "bound_holds": true,
+          "max_kantorovich": 0.5964282027856165,
+          "prop17_bound": 3.593919833228144,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.5,
+          "max_dev_over_neighborhoods": 0.9216672731204979,
+          "prop16_bound": 3.690359933620174,
+          "bound_holds": true,
+          "max_kantorovich": 0.4608336365602489,
+          "prop17_bound": 1.845179966810087,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.3,
+          "max_dev_over_neighborhoods": 0.5120290595283707,
+          "prop16_bound": 1.5171523251065415,
+          "bound_holds": true,
+          "max_kantorovich": 0.2560145297641853,
+          "prop17_bound": 0.7585761625532708,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.25262,
+          "max_dev_over_neighborhoods": 0.3650516925405972,
+          "prop16_bound": 1.000047487236025,
+          "bound_holds": true,
+          "max_kantorovich": 0.1825258462702986,
+          "prop17_bound": 0.5000237436180125,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.2,
+          "max_dev_over_neighborhoods": 0.19726113844764703,
+          "prop16_bound": 0.4994359068615335,
+          "bound_holds": true,
+          "max_kantorovich": 0.09863056922382356,
+          "prop17_bound": 0.24971795343076675,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        },
+        {
+          "T": 0.1,
+          "max_dev_over_neighborhoods": 0.007613177826368611,
+          "prop16_bound": 0.01781687321875731,
+          "bound_holds": true,
+          "max_kantorovich": 0.003806588913184333,
+          "prop17_bound": 0.008908436609378656,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        },
+        {
+          "T": 0.05,
+          "max_dev_over_neighborhoods": 9.717544030674041e-06,
+          "prop16_bound": 2.2674355092376537e-05,
+          "bound_holds": true,
+          "max_kantorovich": 4.858772015332422e-06,
+          "prop17_bound": 1.1337177546188268e-05,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        },
+        {
+          "T": 0.02,
+          "max_dev_over_neighborhoods": 1.9984014443252818e-14,
+          "prop16_bound": 4.673532913510998e-14,
+          "bound_holds": true,
+          "max_kantorovich": 1.0014713386094918e-14,
+          "prop17_bound": 2.336766456755499e-14,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        }
+      ]
+    },
+    "30": {
+      "rule": 30,
+      "rule_table_msb_to_lsb": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "g": 0.6666666666666667,
+      "g_per_neighborhood": [
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667,
+        0.6666666666666667
+      ],
+      "g_uniform": true,
+      "v_max": 1.0,
+      "delta_A": 2.0,
+      "m": 8,
+      "t_star": 0.25261545445996747,
+      "sweep": [
+        {
+          "T": 2.0,
+          "max_dev_over_neighborhoods": 1.053047048987546,
+          "prop16_bound": 10.03143834803305,
+          "bound_holds": true,
+          "max_kantorovich": 0.526523524493773,
+          "prop17_bound": 5.015719174016525,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 1.0,
+          "max_dev_over_neighborhoods": 1.0407684717350942,
+          "prop16_bound": 7.187839666456288,
+          "bound_holds": true,
+          "max_kantorovich": 0.5203842358675471,
+          "prop17_bound": 3.593919833228144,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.5,
+          "max_dev_over_neighborhoods": 0.8527884883235737,
+          "prop16_bound": 3.690359933620174,
+          "bound_holds": true,
+          "max_kantorovich": 0.42639424416178684,
+          "prop17_bound": 1.845179966810087,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.3,
+          "max_dev_over_neighborhoods": 0.4947794076414529,
+          "prop16_bound": 1.5171523251065415,
+          "bound_holds": true,
+          "max_kantorovich": 0.2473897038207264,
+          "prop17_bound": 0.7585761625532708,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.25262,
+          "max_dev_over_neighborhoods": 0.3567546870898525,
+          "prop16_bound": 1.000047487236025,
+          "bound_holds": true,
+          "max_kantorovich": 0.17837734354492624,
+          "prop17_bound": 0.5000237436180125,
+          "kant_bound_holds": true,
+          "below_tstar": false,
+          "rounding_recovers_F_CA_exactly": null
+        },
+        {
+          "T": 0.2,
+          "max_dev_over_neighborhoods": 0.1949699319249285,
+          "prop16_bound": 0.4994359068615335,
+          "bound_holds": true,
+          "max_kantorovich": 0.09748496596246431,
+          "prop17_bound": 0.24971795343076675,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        },
+        {
+          "T": 0.1,
+          "max_dev_over_neighborhoods": 0.007609950968295198,
+          "prop16_bound": 0.01781687321875731,
+          "bound_holds": true,
+          "max_kantorovich": 0.003804975484147644,
+          "prop17_bound": 0.008908436609378656,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        },
+        {
+          "T": 0.05,
+          "max_dev_over_neighborhoods": 9.717538784537183e-06,
+          "prop16_bound": 2.2674355092376537e-05,
+          "bound_holds": true,
+          "max_kantorovich": 4.858769392251398e-06,
+          "prop17_bound": 1.1337177546188268e-05,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        },
+        {
+          "T": 0.02,
+          "max_dev_over_neighborhoods": 1.9984014443252818e-14,
+          "prop16_bound": 4.673532913510998e-14,
+          "bound_holds": true,
+          "max_kantorovich": 1.0014713386094907e-14,
+          "prop17_bound": 2.336766456755499e-14,
+          "kant_bound_holds": true,
+          "below_tstar": true,
+          "rounding_recovers_F_CA_exactly": true
+        }
+      ]
+    }
+  },
+  "trajectory_checks": {
+    "below_t_star_(0.7*t_star)": {
+      "rule": 110,
+      "T": 0.1768308181219772,
+      "N": 12,
+      "k_max": 40,
+      "c_disc": 0.9,
+      "trials": 4000,
+      "g": 0.6666666666666667,
+      "epsilon_T": 0.16135122789255,
+      "D_T_bound": 2091.111913487449,
+      "D_T_estimate": 36.39847690569112,
+      "D_T_stderr": 0.12261338860413222,
+      "bound_holds_within_noise": true
+    },
+    "above_t_star_(T=1.2)": {
+      "rule": 110,
+      "T": 1.2,
+      "N": 12,
+      "k_max": 40,
+      "c_disc": 0.9,
+      "trials": 4000,
+      "g": 0.6666666666666667,
+      "epsilon_T": 4.0162739451620295,
+      "D_T_bound": 52050.91032929993,
+      "D_T_estimate": 51.46256500920706,
+      "D_T_stderr": 0.061494350196711366,
+      "bound_holds_within_noise": true
+    }
+  }
+}
