@@ -12,7 +12,8 @@ de "cuerpo sin demostraciones".
 
 **Actualización (2026-07-27): §2 (Proposición A) aplicada a `paper.md`**, autorizado
 explícitamente. Nueva Proposición 18 en §4.5.5 (justo después de la Nota "dos 'Reina
-Roja', un nombre"), demostración en Apéndice G.18, citando directamente los testigos
+Roja', un nombre"), demostración en Apéndice G.18 (número obsoleto, renumerada desde
+entonces — ver corrección abajo), citando directamente los testigos
 Coq (`RedQueenIndependence.v`, teorema `two_red_queens_independent` — re-verificado
 compilando limpio, 0 admits, antes de aplicar). Fila nueva en la tabla de cobertura Coq
 (§6.4) y en `sources/coq-verification-table.md`. Apéndice I (glosario, entrada "Reina
@@ -21,13 +22,16 @@ sin prueba formal. §1 (cota de softmax) y §3 (marcas epistémicas) siguen sin 
 el propio archivo los marca "no formalizables en Coq" (§1.2 necesita normas de operador;
 §3 es meta-matemático).
 
-**Corrección (2026-08-08, STYLE_GUIDE §XVI):** el número "Proposición 18" de esta nota
-es el de 2026-07-27 y ya no es válido — el paper ha sido renumerado varias veces desde
-entonces. El resultado de independencia de las dos Reina Roja es hoy **Proposición 6**
-(`manuscript/paper.md`, demostración en Apéndice K.24); "Proposición 18" hoy nombra un
-resultado distinto (simetría de $\kappa$, Apéndice M). El glosario de Apéndice I cita
-correctamente el estado actual (Apéndice H.1/H.4); esta nota queda como registro
-histórico de la aplicación original, no como referencia de numeración vigente.
+**Corrección (2026-08-08, STYLE_GUIDE §XVI):** el número "Proposición 18" y la cita
+"Apéndice G.18" de esta nota son los de 2026-07-27 y ya no son válidos — el paper ha sido
+renumerado y reorganizado varias veces desde entonces. El resultado de independencia de
+las dos Reina Roja es hoy **Proposición 6** (`manuscript/paper.md`, demostración en
+Apéndice K.24); "Proposición 18" hoy nombra un resultado distinto (simetría de $\kappa$,
+Apéndice M), y "Apéndice G.18" —renumerada el 2026-09-01— nombra hoy un resultado no
+relacionado (Lema 1, acotado implica eventualmente periódico, ahora Apéndice G.10). El
+glosario de Apéndice I cita correctamente el estado actual (Apéndice
+H.1/H.4); esta nota queda como registro histórico de la aplicación original, no como
+referencia de numeración vigente.
 
 **Actualización (2026-08-08): §1.4 (Afirmación 3) cerrada.** La "BRECHA FORMAL" de esta
 sección —"no hay un teorema que garantice que el iterado constante rastree la EDO

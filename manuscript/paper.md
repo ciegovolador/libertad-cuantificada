@@ -287,7 +287,7 @@ campo —persona y entorno leen la misma tabla—.
 > funcional** en el sentido coalgebraico (Park, 1981; Milner, 1989; Rutten, 2000). No es
 > la igualdad puntual $F_{CA}=G_{att}(T_0)\circ\phi$ para ningún $T_0>0$ fijo —el softmax
 > nunca es exactamente un $\arg\max$ a temperatura positiva—, sino el límite de esa
-> aproximación cuando $T\to0^+$. *(Demostración: Apéndice G.19; alcance exacto, la
+> aproximación cuando $T\to0^+$. *(Demostración: Apéndice G.11; alcance exacto, la
 > métrica a $T>0$, y la generalización a Clifford: Apéndice F, Apéndice L.)*
 
 **Sin inflar.** No es un teorema profundo: atención dura con claves ortonormales más una
@@ -1736,7 +1736,7 @@ frontera (Apéndice B).
 > **Lema 1 (acotado implica eventualmente periódico).** Si el espacio de estados $X$ es
 > finito y $\varphi$ es determinista, toda órbita es eventualmente periódica. En particular,
 > el destino escape es imposible.
-> *(Demostración: Apéndice G.18.)*
+> *(Demostración: Apéndice G.10.)*
 
 ### E.2 El eje de reglas
 
@@ -1852,7 +1852,7 @@ induce, presente ya con una sola regla compartida.
 ### F.1 El puente exacto
 
 La Proposición 1 (§2.3) —el AC clásico es atención a temperatura cero, con su
-demostración en Apéndice G.19— vive en el cuerpo, con la ilustración de Conway y
+demostración en Apéndice G.11— vive en el cuerpo, con la ilustración de Conway y
 la Figura 2. Este apéndice da el alcance exacto y lo que la construcción no cubre.
 
 Dos salvedades hacen falta para la identidad: (i) el AC **reemplaza** el estado ($p_{t+1} = b$); la conexión residual es la
@@ -2023,7 +2023,7 @@ orden de aparición en el cuerpo). Los Apéndices L y M (al final de estos apén
 internamente (afirmación y prueba conviven ahí, dentro de su propio apéndice), así que sus
 demostraciones no se repiten aquí. Cuatro excepciones más a "cada entrada es del cuerpo":
 G.2 y G.3 prueban las Observaciones 3 y 4, enunciadas en Apéndice C; G.7 prueba la
-Observación 5, enunciada en Apéndice K; y G.18 prueba el Lema 1, enunciado en Apéndice
+Observación 5, enunciada en Apéndice K; y G.10 prueba el Lema 1, enunciado en Apéndice
 E —las cuatro son verificaciones breves de la misma familia que las demás entradas de
 este apéndice, así que viven acá por uniformidad de estilo en vez de duplicarse dentro de
 C, E o K.
@@ -2098,12 +2098,12 @@ direcciones contenidas en autoespacios de módulo estrictamente menor que $\rho(
 perturbación no nula sigue el modo de módulo máximo, con el crecimiento polinómico dado por
 la forma normal de Jordan de los bloques con $|\lambda| = 1$ cuando $\rho(J)=1$. $\blacksquare$
 
-### G.18 Lema 1 (acotado implica eventualmente periódico)
+### G.10 Lema 1 (acotado implica eventualmente periódico)
 
 *Demostración.* Una órbita en un conjunto finito repite algún estado (casillero); por
 determinismo, desde la primera repetición la órbita es periódica. $\blacksquare$
 
-### G.19 Proposición 1 (el AC clásico es atención a temperatura cero)
+### G.11 Proposición 1 (el AC clásico es atención a temperatura cero)
 
 *Demostración.* Con claves ortonormales, $\alpha_{i^\star} = 1$ y $\alpha_i = 0$ para
 $i \neq i^\star$: la brecha entre el máximo y el resto es 1, sin empates. Cuando
