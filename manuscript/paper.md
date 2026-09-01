@@ -2157,263 +2157,79 @@ debería **divergir** como $(1-\rho^2)^{-1/2}$ —equivalentemente, su período 
 como $(1-\rho^2)^{1/2}$— cuando el radio espectral $\rho$ de la capa rápida se acerca a su
 borde. No verificado contra ningún sistema real aquí.
 
-**H.8 (Complejidad combinatoria: productos complejos exigen combinar productos previos, y
-buscar complejidad es buscar opcionalidad).** No es una identificación con la literatura
-económica — es una lectura en abstracto de la que la economía es sólo una instancia. El
-principio, en cualquiera de sus dominios (reglas, tokens, formas): **un producto complejo
-no se genera desde cero; se genera combinando productos más simples que ya existen como
-building blocks.** En este paper eso ya está presente dos veces, sin nombre común hasta
-ahora: $S = V\cdot N$ (Definición 2) es, literalmente, una combinación de los tokens $V,N$
-del lado de la percepción; las condiciones $C_i := W_k e_i$ (Definición 1) son los tokens
-del lado de la capacidad, y la conducta $b=\sum_i w_i V_i$ es un producto (en ambos
-sentidos de la palabra) sobre esa combinatoria. Wolfram/Conway dan la misma idea del lado
-de las reglas: reglas locales simples, combinadas por su propia recursión, producen
-comportamiento arbitrariamente complejo (Apéndice F.3). La complejidad económica
-(Hidalgo y Hausmann, 2009; espacio de productos, Hidalgo, Klinger, Barabási y Hausmann,
-2007) es la instancia externa donde este principio ya está cuantificado: la riqueza
-productiva de un país no es la cantidad de productos que hace, es cómo sus capacidades
-(tokens) se recombinan para alcanzar productos cada vez menos ubicuos — se cita aquí como
-un dato a favor de que el principio generaliza, no como el objeto que el paper formaliza.
+**H.8 (Complejidad combinatoria: productos complejos exigen combinar productos
+previos).** Principio abstracto, no una identificación con la literatura económica —la
+economía es sólo una instancia—: un producto complejo se genera combinando productos
+simples ya existentes. $S=V\cdot N$ (Definición 2) y $C_i:=W_ke_i$ (Definición 1) son ya
+dos instancias de esa combinatoria; la cota de empoderamiento $\mathfrak
+E\le\ln|\mathcal A|$ (Apéndice D) **es** esa misma complejidad leída como techo —buscar
+complejidad y buscar opcionalidad son la misma cantidad vista desde dos lados—. Falta
+para ser resultado: formalizar la combinatoria de tokens como objeto único, verificar
+monotonía con $\mathfrak E$ en el caso LQ (Proposición 9), y percolación explosiva
+(Achlioptas, D'Souza y Spencer, 2009) como candidato de crecimiento a saltos, no suave.
+*Desarrollo completo, con las citas externas (Hidalgo–Hausmann 2009; Klyubin, Polani y
+Nehaniv 2005): `sources/apendice-h-detalles-2026-08-31.md`.*
 
-**La segunda mitad del principio ya está en el cuerpo, con nombre propio.** Apéndice D
-(Nota, "seguir jugando es maximizar opcionalidad") ya identifica que el objetivo de
-sostenerse no es sólo *no morir*, es maximizar el **empoderamiento** $\mathfrak{E}$
-(Klyubin, Polani y Nehaniv, 2005; definición y cota $\mathfrak{E}\le\ln|\mathcal A|$ ahí).
-Esa cota **es** la complejidad combinatoria de la sección anterior, leída como techo: más
-tokens recombinables (más $V,N$
-distintos del lado de $S$; más $C_i$ distintos del lado de $C$) es, literalmente, más
-techo para $\mathfrak{E}$. "Buscar aumentar complejidad" y "buscar aumentar opcionalidad"
-no son dos ideas — son la misma cantidad ($\mathfrak{E}$, o su techo $\ln|\mathcal A|$)
-mirada desde el lado de la construcción (cómo se combinan los tokens) o desde el lado del
-objetivo (cuántos futuros deja abiertos esa combinación). Ninguna de las dos mitades es
-nueva; lo que faltaba era decir que son la misma.
+**H.9 (Distancia de edición de Levenshtein para la alcanzabilidad abierta en F.4).**
+Advertencia previa: nada aquí postula una forma "deseada" externa —eso violaría la
+Definición 6, que clasifica destinos por el comportamiento de la órbita, no contra un
+ideal previo—; un candidato de comparación $\tilde C$ es herramienta de medición, no meta
+impuesta. F.1/F.4 (Proposiciones 17/18) usan Hamming para el mismo tablero; Levenshtein
+generaliza cuando el soporte cambia de tamaño (un *glider* de 5 celdas contra un *block*
+de 4), el caso que F.4 deja abierto:
 
-Falta para ser resultado: (i) formalizar la "combinatoria de tokens" como un objeto
-matemático único del que $S=V\cdot N$, $C=\{C_i\}$, y el alfabeto $\mathcal A$ de
-Apéndice D sean casos particulares — hoy son tres lecturas paralelas, no una estructura
-compartida con una definición; (ii) verificar si $\mathfrak{E}$ (o su techo) crece
-monótonamente con alguna medida de "cuántos productos complejos son alcanzables" en el
-caso lineal-cuadrático ya resuelto (Proposición 9) — un candidato concreto y chico donde
-probar la conexión antes de generalizarla; (iii) un solo token nuevo puede cruzar un
-umbral y reorganizar toda la combinatoria de golpe (percolación explosiva, Achlioptas,
-D'Souza y Spencer, 2009) — candidato para formalizar por qué la combinatoria de tokens
-no crece suave sino a saltos, pero no desarrollado aquí.
-
-**H.9 (Distancia de edición de Levenshtein como candidata concreta para la
-alcanzabilidad abierta en F.4, y como lente sobre $V\cdot N$).** Advertencia previa, para no
-introducir de contrabando lo que el cuerpo evita a propósito: nada aquí postula una forma
-"deseada" $C'$ como objeto dado externamente — eso sería metafísica de diseño (un tercero
-que fija la meta), exactamente lo que la Definición 6 evita al clasificar destinos **por
-el comportamiento de la órbita**, no por comparación contra un ideal previo. Lo único dado
-en la Definición 1 es la estructura del campo ($W_q,W_k,W_v,T$); la "meta", si existe, es
-$N=W_q p$ **derivada del propio agente**, y lo que emerge es cuál $C_i$ ya presente en el
-entorno resuena más con esa $N$ ($b=\sum_i w_i V_i$, argmax a $T\to0$) — nunca una forma
-inyectada desde afuera. Un candidato de comparación $\tilde C$ (una forma fija elegida por
-quien corre la simulación, como en el laboratorio de AC) es una herramienta de medición,
-no una afirmación de que el sistema "quiere" llegar ahí; la única pregunta legítima de la
-teoría es si la órbita cae en el destino **atractor-fijo** de la Definición 6 en absoluto,
-no si acierta un $\tilde C$ prescrito de antemano — esa segunda pregunta (alcanzabilidad de
-un $\tilde C$ prescrito) es estrictamente más fuerte y es la que F.4 deja abierta junto con
-la subdeterminación de Kripke.
-
-F.1 (Proposición 17) ya construye "la métrica de bisimulación plena (sin redondeo, tipo
-Kantorovich)" entre la conducta blanda y su sombra dura a $T>0$ para el kernel de un paso —
-ahí ambos objetos comparados viven en el **mismo** tablero, y Hamming es exactamente la
-métrica base usada en ese levantamiento—, y la Proposición 18 la extiende a
-trayectorias completas para tablero acotado; lo que queda abierto es el tablero no
-acotado. Levenshtein no aporta nada nuevo a F.1 específicamente. Donde sí aporta es
-en F.4, que deja abierta la alcanzabilidad de un estado-meta **como atractor** — ahí la
-comparación es entre configuraciones que pueden tener soporte de tamaño distinto (p. ej. un
-*glider* de 5 celdas contra un *block* de 4, patrones ambos de Gardner, 1970), y Hamming
-no está ni definida.
-La distancia de edición de Levenshtein (1966) — el mínimo número de inserciones, borrados y
-sustituciones de celda para llevar $C_t$ a un candidato de comparación $\tilde C$ (medido,
-no postulado) — generaliza Hamming exactamente en ese caso, y para AC elemental (1D) esto
-ya es demostrable, no sólo propuesto:
-
-> **Lema (H.9', demostrado; etiqueta de lema, no una subsección nueva).** Sea $\mathcal P$ el conjunto de configuraciones 1D de
-> soporte finito sobre el alfabeto $A$, módulo traslación, representando cada clase $[C]$
-> por su palabra de soporte $w(C)\in A^*$ (del primer al último símbolo no-quiescente).
-> Entonces $\bar d([C],[C']) := d_{Lev}(w(C),w(C'))$ está bien definida y es una métrica
-> en $\mathcal P$; y si $|w(C)|=|w(C')|$, $\bar d([C],[C']) \le d_{Ham}(w(C),w(C'))$.
+> **Lema (H.9', demostrado).** En AC 1D, $\bar d([C],[C']):=d_{Lev}(w(C),w(C'))$ sobre
+> palabras de soporte módulo traslación es una métrica bien definida en clases, y
+> $\bar d\le d_{Ham}$ cuando ambos soportes tienen igual longitud (Levenshtein, 1966).
 >
-> *Demostración.* $w(C)$ es invariante por traslación por construcción, luego $\bar d$
-> está bien definida en clases. Los axiomas de métrica se heredan de $d_{Lev}$ en $A^*$
-> (Levenshtein, 1966): $\bar d\ge0$ con igualdad syss $w(C)=w(C')$ syss $[C]=[C']$;
-> simetría y desigualdad triangular son propiedades estándar de la distancia de edición.
-> La cota contra Hamming sigue de tomar el guion de edición que sólo usa sustituciones
-> celda a celda cuando las palabras tienen igual longitud. $\blacksquare$
+> **Corolario (compatibilidad con Proposición 16).** Para $T<T^\star$, $d_{Ham}=0$ luego
+> $\bar d=0$: la cota de Levenshtein queda dominada por la de Proposición 16 ahí. Para
+> $T\ge T^\star$ (Clase 3/4) no hay tal cota — $F_{CA}$ no es Lipschitz respecto de
+> $\bar d$ ni de $d_{Ham}$.
+
+Para Conway (2D) el Lema no se extiende sin cocientar también por el grupo diedral
+(rotación), no automático. La matriz de Johari (Luft e Ingham, 1955) es, por ahora, sólo
+una taxonomía —la Definición 1 no define un $C$ único, sólo la familia $C_i$, así que sus
+cuatro celdas no tienen espacio medible del que ser partición—, útil como lente sobre por
+qué $S$ y $C$ ya son distintos, no como resultado. Un addendum generaliza el Lema H.9' a
+costo ponderado por *embedding* $\phi$ ($\phi=W_k$ da distancia entre formas, $\phi=W_v$
+entre virtudes), demostrado bajo las mismas hipótesis vía Wagner y Fischer (1974). *Falta
+para ser resultado, y desarrollo completo de la matriz de Johari y el addendum ponderado:
+`sources/apendice-h-detalles-2026-08-31.md`.*
+
+**H.10 (alcanzabilidad de Kalman aplicada al autoespacio de continuación).** Proposición 4
+decide la continuación por $\rho(J)$; el autoespacio $E_\lambda$ decide si converge, cicla
+o escapa. Pero $b=\sum_iw_iV_i$ sólo apunta dentro de $\mathcal V:=\mathrm{span}\{V_a\}$
+—si $E_\lambda\not\subseteq\mathcal V$, hay direcciones de la continuación que ningún
+token alcanza, una instancia estática del criterio de rango de Kalman (1960; 1963):
+
+> **Lema (codimensión de generación, demostrado).** $g(\mathcal V,E_\lambda):=\dim
+> E_\lambda-\dim(E_\lambda\cap\mathcal V)\ge0$, con $g=0$ syss $E_\lambda\subseteq
+> \mathcal V$; agregar un token nuevo sube $\dim(E_\lambda\cap\mathcal V)$ en a lo sumo 1;
+> el mínimo de tokens para llevar $g$ a 0 es exactamente $g$ (cota ajustada si los tokens
+> se eligen libremente en $E_\lambda$, cota inferior si restringidos a la imagen de
+> $W_v$).
 >
-> **Corolario (compatibilidad con la Proposición 16).** Para $T<T^\star$ (Prop. 16(iii)),
-> $\psi\circ G_{att}(T)\circ\phi = F_{CA}$ exactamente, luego $d_{Ham}=0$ y por el Lema
-> $\bar d=0$ entre la órbita dura y su sombra blanda redondeada, para todo $t$: la cota de
-> Levenshtein es compatible con (queda dominada por) la cota exponencial de la
-> Proposición 16 en ese régimen. Para $T\ge T^\star$ no hay tal cota: en Clase 3/4 (regla
-> 30/110) un error de una celda puede propagarse sin control Lipschitz, de modo que
-> $F_{CA}$ **no** es Lipschitz respecto de $\bar d$ ni de $d_{Ham}$ — $\bar d$ mide la
-> distancia presente, no acota la divergencia futura.
+> **Corolario (la dimensión obstruye la bisimulación exacta).** Si dos instancias de la
+> Definición 1 tienen $\dim\mathcal V_A\ne\dim\mathcal V_B$, ningún mapa lineal entre
+> ambas es a la vez inyectivo y sobreyectivo (rango-nulidad): la dimensión certifica la
+> no-bisimulación sin examinar la dinámica. La misma condición de rango, con $\{C_i\}$ en
+> vez de $\{V_a\}$, es la "generación afín" que usa Observación 11 (K.13) — instancia
+> distinta, mismo rango.
 
-Para Conway (2D) el Lema no se extiende sin trabajo extra: hace falta fijar una
-linearización de la grilla, y el resultado no es invariante a rotación (sí a traslación,
-vía el mismo cociente) — un *glider* rotado 90° respecto de sí mismo puede dar
-$d_{Lev}\neq0$ pese a ser, cualitativamente, "la misma forma". Sin cocientar también por
-rotación, la noción de "alcanzabilidad de un atractor" que motiva F.4 queda capturada sólo
-parcialmente en 2D. Falta para ser resultado en 2D: extender el cociente del Lema a
-rotaciones/reflexiones del grupo diedral, y verificar si $\bar d$ sigue siendo una métrica
-bajo esa acción de grupo (no es automático: cociente por un grupo no siempre preserva la
-desigualdad triangular sin una elección cuidadosa de representante canónico). Más allá de
-la métrica misma, la pregunta de alcanzabilidad de F.4 es un predicado — $\mathrm{Reach}(\varphi,C_0,[\tilde C]) :\Leftrightarrow \exists t_0\,\forall t\ge t_0: F_{CA}^t(C_0)\in[\tilde C]$— y $\bar d\to0$ sólo equivale a él de forma trivial en un
-espacio discreto ($\bar d\to0$ syss eventualmente $\bar d=0$); una versión no trivial
-(decidibilidad de $\mathrm{Reach}$ para reglas universales) heredaría la indecidibilidad de
-los Hechos 3–4 vía la universalidad de la regla 110 (Cook, 2004), pero eso es una
-demostración nueva, no una consecuencia del Lema.
+*Falta para ser resultado (condiciones sobre $W_v$ para cota ajustada; el criterio
+equivalente de Hautus 1969), y ambas demostraciones completas:
+`sources/apendice-h-detalles-2026-08-31.md`.*
 
-Segundo, y más especulativo: la matriz epistémica clásica
-*conocido/desconocido* ×
-*conocido/desconocido* (Luft y Ingham, 1955, la "ventana de Johari"; popularizada como
-"known unknowns" por Rumsfeld, 2002) es, por ahora, una **taxonomía**, no una proposición
-demostrable: la Definición 1 no define un objeto único $C$ (sólo la familia
-$C_i:=W_k e_i$), así que las cuatro celdas no tienen todavía un espacio medible del que
-ser partición. Es útil como lente de por qué $S$ y $C$ ya son objetos distintos en el
-cuerpo del paper — no como resultado.
-**Conocido-conocido** y **conocido-desconocido** son las dos celdas que $S=V\cdot N$
-efectivamente cubre: $V$ es lo que el agente **percibe** disponible, $N$ es lo que
-**percibe** que le falta — ambas viven del lado de la percepción, no del sustrato. La
-celda **desconocido-conocido** es $C$ mismo: el sustrato real, el "hardware"/*harness*,
-existe y determina el resultado con independencia de si el agente lo percibe bien — es
-"conocido" en el sentido de que es un hecho fijo del mundo, "desconocido" en que el agente
-sólo tiene acceso a él *a través de* su percepción ($S$ incluye una percepción de $C$, que
-no es $C$). Esto hace explícito algo que el cuerpo del paper nunca fuerza: $S/C$, tal como
-un agente puede efectivamente calcularlo, en realidad usa $\hat C$ (su estimación de $C$),
-no $C$ — la brecha $C-\hat C$ es exactamente la celda desconocido-conocido, y no tiene
-por qué ser chica. La celda **desconocido-desconocido**, por último, no es una propiedad
-del agente sino del **entorno** $E$: es la razón última por la que hace falta atención en
-absoluto (§2.1) y por la que cada jugador se autorregula contra una copia lenta de sí
-mismo, la auto-destilación de $\lambda',\mu'$ (§2.2) — el entorno se reorganiza de formas
-que ni siquiera están en el espacio de hipótesis del agente, y ninguna cantidad de
-percepción correcta de $V$ y $N$ puede blindar contra eso. Bajo esta lectura, $S=V\cdot N$
-es una medida **optimista de la percepción**, no de la realidad: por construcción no
-puede anticipar una Reina Roja que se origina en la celda desconocido-desconocido del
-entorno — una posible explicación estructural de por qué la libertad "no se siente" (F.5)
-incluso para un agente que sí mide $S/\hat C$ correctamente. Falta para ser resultado:
-(i) definir formalmente $d_{Lev}(C_t,\tilde C)$ para patrones de AC ($\tilde C$ un
-candidato de comparación fijado por quien mide, nunca una meta postulada por la teoría) y
-verificar si es compatible con (o queda dominada por) la cota de la Proposición 16 en el
-caso donde ambas están definidas; (ii) la Definición 1 sólo define $C_i := W_k e_i$, una
-familia de vectores, no un objeto único $C$ — antes de formalizar $\hat C$ como una
-variable separada haría falta primero promover $C$ a un objeto formal de la Definición 1
-(algo que el cuerpo del paper deliberadamente nunca hace); hecho eso, medir
-$d_{Lev}(C,\hat C)$ como cota de error de la percepción — esto
-sí es interno a la teoría, a diferencia de $\tilde C$; (iii) verificar si la celda
-desconocido-desconocido del entorno admite alguna cota (aunque sea no constructiva) en el
-marco ya existente, o si es irreducible en el sentido de F.5 (Hechos 3–4).
-
-**Addendum a H.9 (distancia de edición ponderada por embedding).** El Lema H.9' usa
-costo 0/1 por sustitución (Hamming implícito). Generaliza a costos informados por los
-embeddings del propio paper: sea $\phi:A\to\mathbb R^d$ un embedding con
-$\phi(a)\neq\phi(b)$ para $a\neq b$ y $\phi(a)\neq0$ para todo $a$ (genérico, dados
-$W$ y símbolos $\{e_a\}$ distintos dos a dos); fijar un símbolo vacío $\varepsilon$ con
-$\phi(\varepsilon):=0$; definir el costo elemental $c(x,y):=\|\phi(x)-\phi(y)\|$ sobre
-$A\cup\{\varepsilon\}$, y $d_\phi$ la distancia de edición ponderada inducida sobre
-$A^*$.
-
-> **Lema (métrica de edición ponderada por embedding, demostrado).** Bajo las hipótesis de arriba,
-> (i) $c$ es una métrica en $A\cup\{\varepsilon\}$; (ii) $d_\phi$ es una métrica en
-> $A^*$ (Wagner y Fischer, 1974, $\mathit{JACM}$ 21(1), 168–173: costos elementales
-> que forman una métrica en el alfabeto extendido inducen una métrica en las cadenas);
-> (iii) cocientando por traslación como en el Lema H.9', $\bar d_\phi$ está bien
-> definida en clases $[C]$.
-> *(Demostración: la de (i) es directa de los axiomas de norma euclídea más la
-> inyectividad de $\phi$; la de (ii) es Wagner y Fischer (1974); la de (iii) es
-> idéntica a la del Lema H.9'.)*
-
-Con $\phi=W_k$ da distancia entre formas ($C$); con $\phi=W_v$ da distancia entre
-perfiles de virtudes que alimentan $S=V\cdot N$. Las dos lecturas no están igualmente
-motivadas por la mecánica del paper: las virtudes entran a $b=\sum w_iV_i$ **linealmente**,
-así que $\|V_a-V_b\|$ acota genuinamente la perturbación de la conducta; las claves
-$C_i$ sólo entran a la atención vía $\langle N,C_i\rangle$ (Observación 1), así que
-$\|C_a-C_b\|$ euclídea es una elección válida pero no la geometría que la atención
-efectivamente usa. Falta para ser resultado: extender a Conway (2D) exige cocientar
-también por rotación/reflexión (grupo diedral), lo que no es automático — no es claro
-que el cociente resultante siga cumpliendo la desigualdad triangular sin fijar antes un
-representante canónico por clase.
-
-**H.10 (alcanzabilidad de Kalman aplicada al autoespacio de continuación).** Apéndice
-B/Proposición 4 decide la libertad-de-continuación por el radio espectral $\rho(J)$ del
-Jacobiano en el punto fijo; el autoespacio $E_\lambda$ asociado a los autovalores más
-cercanos al umbral $|\lambda|=1$ es la dirección que efectivamente decide si la
-continuación converge, cicla o escapa. Pero la conducta $b=\sum_iw_iV_i$ sólo puede
-apuntar dentro de $\mathcal V:=\text{span}\{V_a:a\in A\}$, el espacio generado por los
-tokens de virtud disponibles (Definición 1). Si $E_\lambda\not\subseteq\mathcal V$, hay
-direcciones que deciden la propia continuación que ninguna combinación de tokens
-disponibles puede alcanzar — una instancia estática (sin dinámica iterada: un solo
-paso $b$ ya combina todos los tokens disponibles) del criterio de rango de
-controlabilidad de Kalman (1960; formalizado en Kalman, 1963, $\mathit{SIAM\ Journal\ on\ Control}$ 1(2), 152–192), donde la matriz de controlabilidad se reduce a la matriz
-de generadores $B=[V_{a_1}|\cdots|V_{a_{|A|}}]$ sola, sin los términos iterados
-$AB,A^2B,\ldots$
-
-> **Lema (codimensión de generación, demostrado).** Sea $\mathcal V:=\text{span}\{V_a:a\in A\} \subseteq\mathbb R^d$ y $E_\lambda\subseteq\mathbb R^d$ el autoespacio de $J$ de la Proposición 4 asociado a los autovalores más cercanos a $|\lambda|=1$. Definir $g(\mathcal V,E_\lambda):=\dim E_\lambda-\dim(E_\lambda\cap\mathcal V)$. Entonces:
-> (i) $g\ge0$, con $g=0$ syss $E_\lambda\subseteq\mathcal V$; (ii) agregar un token nuevo $a^*\notin A$ con $V_{a^*}\notin\mathcal V$ nunca sube $\dim(E_\lambda\cap\mathcal V)$ en más de 1, y lo sube en exactamente 1 si $V_{a^*}\in E_\lambda\setminus\mathcal V$ (condición suficiente, no necesaria); (iii) el número mínimo de tokens nuevos para llevar $g$ a 0 es exactamente $g$, elegidos de una base
-> de un complemento de $E_\lambda\cap\mathcal V$ dentro de $E_\lambda$ — cota ajustada
-> si los tokens pueden elegirse libremente en $E_\lambda$; si están restringidos a la
-> imagen real de $W_v$ sobre nuevos símbolos, $g$ es sólo cota inferior.
-> *(Demostración: (i) es $\dim(E_\lambda\cap\mathcal V)\le\dim E_\lambda$; (ii) sigue
-> de la fórmula de dimensión de suma de subespacios aplicada a
-> $\mathcal V':=\mathcal V+\text{span}(V_{a^*})$ — la cota $\le1$ vale para cualquier
-> $V_{a^*}$, sin hipótesis sobre su pertenencia a $E_\lambda$; (iii) sigue de esa cota
-> $\le1$ aplicada iterativamente sobre una base de un complemento, y de que ningún
-> conjunto de menos
-> de $g$ vectores puede cubrir un subespacio de dimensión $g$ no cubierto.)*
-
-Falta para ser resultado: (i) verificar bajo qué condiciones sobre $W_v$ (rango,
-dimensión $d_e$) la cota de (iii) es ajustada y no sólo inferior en el mecanismo real
-del paper, no sólo bajo elección libre; (ii) el criterio de Hautus (1969,
-*Controllability and observability conditions of linear autonomous systems*) da una
-versión equivalente en términos de autovalores de $J$ directamente, posiblemente más
-natural para conectar con la Proposición 4 — no desarrollado; (iii) si cerrar $g$ tiene
-alguna relación con el empoderamiento de Apéndice D es, por ahora, una pregunta
-abierta, no una consecuencia de este Lema.
-
-La misma función $g$ compara dos reglas entre sí, no sólo una regla contra su propio
-autoespacio de continuación —el juego acoplado de §2.2 ya exige el espacio ambiente común
-que esto necesita: la valencia $\langle N^P,C_i^E\rangle$ sólo está definida si ambos
-jugadores comparten $\mathbb R^d$—.
-
-> **Corolario (la dimensión de $\mathcal V$ obstruye la bisimulación exacta entre dos
-> reglas).** Sean $A,B$ dos instancias de la Definición 1 —dos reglas, p. ej. los dos
-> jugadores de §2.2— con espacios generados $\mathcal V_A,\mathcal V_B\subseteq\mathbb
-> R^d$, $n_A:=\dim\mathcal V_A$, $n_B:=\dim\mathcal V_B$. Si $n_A\neq n_B$, ningún mapa
-> lineal $T:\mathcal V_A\to\mathcal V_B$ es a la vez inyectivo y sobreyectivo: ninguna
-> bisimulación exacta que identifique biunívocamente, vía un isomorfismo lineal, las
-> conductas alcanzables de $A$ con las de $B$ puede existir. La dimensión certifica la
-> no-bisimulación sin examinar la dinámica.
->
-> *Demostración.* Rango-nulidad: para todo lineal $T:\mathcal V_A\to\mathcal V_B$,
-> $\dim\ker T+\dim\mathrm{im}\,T=n_A$, luego $\dim\mathrm{im}\,T\le\min(n_A,n_B)$.
-> Inyectivo exige $\dim\mathrm{im}\,T=n_A\le n_B$; sobreyectivo exige
-> $\dim\mathrm{im}\,T=n_B\le n_A$; ambos a la vez fuerzan $n_A=n_B$. $\blacksquare$
-
-Con $E_\lambda$ reemplazado por $\mathcal V_B$ en la definición de $g$ de arriba,
-$g(\mathcal V_A,\mathcal V_B)=\dim\mathcal V_B-\dim(\mathcal V_B\cap\mathcal V_A)$ mide
-cuánto de lo que $B$ alcanza queda fuera de lo que $A$ puede generar; $g(\mathcal
-V_A,\mathcal V_B)=g(\mathcal V_B,\mathcal V_A)=0$ es necesario, no suficiente, para la
-bisimulación exacta. Nótese que las Proposiciones 17/18 (Apéndice L) no necesitan este
-corolario: comparan una transición blanda contra su propio límite duro, el mismo
-codebook a ambos lados, así que $\mathcal V_A=\mathcal V_B$ trivialmente; el corolario
-es relevante recién cuando se comparan dos reglas genuinamente distintas, un caso que
-este paper no desarrolla más allá de nombrarlo aquí. La misma pregunta de generación
-—¿alcanza mi conjunto finito de vectores la dimensión que hace falta?— la usa también
-Observación 11 (Apéndice K.13) para $\{C_i\}$ en vez de $\{V_a\}$, bajo el nombre
-"generación afín"; son instancias distintas de la misma condición de rango, sobre
-objetos distintos del marco, no el mismo resultado citado dos veces.
-
-**H.15 (la red de $S$: esqueleto fijo, medida que fluye; y dónde vive el cambio del repertorio).** Los tokens de virtud $\{V_a=W_ve_a:a\in A\}$ forman una nube de puntos con la métrica de edición ponderada por embedding $c(a,b)=\|V_a-V_b\|$ del *Addendum a H.9* —una **red de $S$** en sentido literal: nodos los perfiles de virtud, aristas su distancia euclídea (demostrada métrica, Wagner–Fischer 1974)—.
-Esta red completa la tríada que el marco ya usaba con herramientas de redes: la red de $p$ (mérito, factor $Q$), la red de $E$ (mundo pequeño, libre de escala) y la red de $C$ (complejidad económica, Hidalgo–Hausmann 2009); la de $S$ faltaba.
-Su caracterización dinámica es deliberadamente modesta: por la Observación 4 (Apéndice C) y la Observación 5 (Apéndice K), el conjunto de nodos $\{V_a\}$ es **fijo** a las dos escalas de tiempo del marco; lo que evoluciona es la **medida de atención** $w_t$ que fluye sobre él, con la conducta $b=\mathbb E_{w_t}[V]$ como su **baricentro móvil** (Observación 4) — y, en el límite $T\to0$, como un **vértice** que salta entre nodos (Corolario, Apéndice F.1).
-Las cantidades de red estáticas (grado, centralidad) no tienen dinámica rápida; la que sí la tiene es la **dispersión** de la medida, $\mathrm{Var}_w(V)=\tfrac12\sum_{i,j}w_iw_j\|V_i-V_j\|^2$ (Apéndice C), la longitud-de-arista cuadrática media de la red bajo la atención.
-El único mecanismo que mueve el **esqueleto** de la red es la inserción de un símbolo nuevo al alfabeto $A$ (*basis-insert*, distinto del *sequence-insert* de Levenshtein en H.9): agregar un $V_{a^\star}$ cambia el span $\mathcal V$ (H.10, codimensión de generación) y el techo combinatorio $\mathfrak E\le\ln|\mathcal A|$ (H.8).
-Ahí —y sólo ahí— la analogía de complejidad económica ("el ECI se mueve al cambiar el set de capacidades") es genuina para $S$: es la dinámica **del repertorio**, rara y de trasfondo, no la del $S$ de cada paso.
-Falta para ser resultado: (i) las condiciones sobre $W_v$ bajo las que agregar un símbolo real (no un vector libre) baja $g$ (H.10 ya lo deja como cota inferior); (ii) si alguna medida de "complejidad de la red de $S$" crece monótonamente con el techo $\mathfrak E$ en el caso LQ (Proposición 9), el mismo banco de pruebas chico que H.8 pide.
+**H.15 (la red de $S$: esqueleto fijo, medida que fluye).** Los tokens $\{V_a\}$ forman
+una nube con la métrica del *Addendum a H.9* —una red de $S$ literal, completando la
+tríada que el marco ya usa (red de $p$, de $E$, de $C$)—. Caracterización deliberadamente
+modesta: los nodos son fijos a las dos escalas del marco (Observaciones 4 y 5); lo que
+evoluciona es la medida $w_t$, con $b=\mathbb E_{w_t}[V]$ como baricentro móvil. El único
+mecanismo que mueve el esqueleto mismo es insertar un símbolo nuevo (cambia $\mathcal V$,
+H.10; y el techo $\mathfrak E$, H.8) — ahí, y sólo ahí, la analogía con complejidad
+económica es genuina para $S$. *Desarrollo completo:
+`sources/apendice-h-detalles-2026-08-31.md`.*
 
 ---
 

@@ -68,7 +68,12 @@ Preservar lo probado; re-encuadrar lo condicional; recortar lo no desarrollado s
 - Ejemplo `H.8` → “Principio abstracto: producto complejo = combinación de building blocks — `S=V·N`/`C_i` son instancias; Hidalgo–Hausmann como dato, no objeto. `Falta`…”
 
 **Riesgo:** Medio, reversible (fuente preservada)
-**Estado:** ⏳ pendiente — ya ejecutado una vez y revertido por `do not touch`; re-ejecutar solo con sign-off
+**Estado:** ✅ ejecutado 2026-09-01, con sign-off explícito del usuario tras el incidente
+`git checkout` — H.8/H.9/H.10/H.15 condensados (257→~73 líneas), pero H.9/H.10 conservan
+los Lemas/Corolarios demostrados íntegros (sólo se recortó la discusión/"falta para ser
+resultado" alrededor), no los "3-4 líneas cada uno" literales del plan original —
+preservar lo probado gana sobre el objetivo de longitud. `tests/test_coq_table_drift.py`
+en verde.
 
 ### 2.3 Mover `§4.6` Lewin-former
 
