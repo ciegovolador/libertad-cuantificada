@@ -148,8 +148,6 @@ Borondo, Rodríguez-Sickert y Hidalgo, 2014)—. El formalismo $(V\cdot N)/C$ la
 individuo-vector que atiende a una estructura-matriz, con libertad **medible**. Es la vieja
 tensión agencia ↔ estructura, hecha medible.
 
-**Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por virtudes. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre. Su imagen visual más simple: un *glider* del *Game of Life* es locomoción pura —conducta, sin más— (Apéndice F.3).
-
 **Un segundo hilo: reglas explicables.** El *softmax* a temperatura cero colapsa a una
 elección todo-o-nada; un **autómata celular clásico** —Conway, Regla 30, Regla 90
 (Apéndice I glosa la numeración de Wolfram)— es exactamente ese límite (§2.3). Eso abre
@@ -163,6 +161,8 @@ prueba en sí —Proposición 1, Proposición 16 (L.3), Proposición 21 y Corola
 Apéndice E, al ser una taxonomía, sí cita ejemplos de todo el paper, K incluido.
 
 ## 2. Preliminares: el campo, la conducta y el juego acoplado
+
+**Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por virtudes. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre. Su imagen visual más simple: un *glider* del *Game of Life* es locomoción pura —conducta, sin más— (Apéndice F.3).
 
 ### 2.1 El campo y la conducta
 
@@ -315,9 +315,9 @@ es $b\to0$, punto fijo; un oscilador es una órbita periódica; una semilla es
 $\langle s\rangle$ y la extinción es $\langle/s\rangle$ (más patrones, la Figura 2, la
 escalera de memoria, y la alineación con las clases de Wolfram: Apéndice F).
 
-**Ancla intuitiva.** Aquí definimos la **libertad-de-meta**: ¿puedo cambiar el mundo a mi favor? La clave es el **acoplamiento** $\gamma = u'(v)$: si al empujar el mundo empuja de vuelta más fuerte ($\gamma>1$), estoy cautivo; si empuja menos ($\gamma<1$), avanzo. El test de dos niveles (Proposición 2) permite *medir* $\gamma$ variando el esfuerzo.
-
 ## 3. La libertad-de-meta
+
+**Ancla intuitiva.** Aquí definimos la **libertad-de-meta**: ¿puedo cambiar el mundo a mi favor? La clave es el **acoplamiento** $\gamma = u'(v)$: si al empujar el mundo empuja de vuelta más fuerte ($\gamma>1$), estoy cautivo; si empuja menos ($\gamma<1$), avanzo. El test de dos niveles (Proposición 2) permite *medir* $\gamma$ variando el esfuerzo.
 
 ### 3.1 Persecución y acoplamiento
 
@@ -440,9 +440,9 @@ exige, pero como tasa marginal, no como conteo de barreras.
 > Heurística operativa, no algoritmo con garantías: hereda de la Proposición 2 la
 > ausencia de varianza/consistencia formales.
 
-**Ancla intuitiva.** La **libertad-de-continuación** pregunta: ¿puedo seguir siendo yo mientras intento cambiar el mundo? En el caso ideal, el entorno me devuelve en mi misma dirección (autovector): $|\lambda|=1$ es el filo; $|\lambda|<1$ me disuelve; $|\lambda|>1$ me explota. El caso general requiere Jacobiano y exponentes de Lyapunov. Otra vez el *Game of Life* da la imagen, con cuidado: un *still life* ($\lambda=1$, fijo) y un oscilador ($\lambda=-1$, periódico) son dos caras del mismo filo $|\lambda|=1$ que preserva —no dos regímenes distintos—; nada en *Life* ilustra tan limpio la explosión $|\lambda|>1$, y el cañón de *gliders* en particular no sirve para eso: crece en soporte, no en magnitud, y no es del mismo tipo (Apéndice F.3).
-
 ## 4. La libertad-de-continuación
+
+**Ancla intuitiva.** La **libertad-de-continuación** pregunta: ¿puedo seguir siendo yo mientras intento cambiar el mundo? En el caso ideal, el entorno me devuelve en mi misma dirección (autovector): $|\lambda|=1$ es el filo; $|\lambda|<1$ me disuelve; $|\lambda|>1$ me explota. El caso general requiere Jacobiano y exponentes de Lyapunov. Otra vez el *Game of Life* da la imagen, con cuidado: un *still life* ($\lambda=1$, fijo) y un oscilador ($\lambda=-1$, periódico) son dos caras del mismo filo $|\lambda|=1$ que preserva —no dos regímenes distintos—; nada en *Life* ilustra tan limpio la explosión $|\lambda|>1$, y el cañón de *gliders* en particular no sirve para eso: crece en soporte, no en magnitud, y no es del mismo tipo (Apéndice F.3).
 
 La libertad-de-meta mide si uno puede cambiar el mundo. Queda la otra cara: seguir siendo
 uno mismo mientras se lo intenta. Las dos se confunden con facilidad porque ambas tienen su
@@ -652,9 +652,9 @@ trayectoria—; el Apéndice B da el detalle y sus salvedades. Se puede *ver*: F
 (Apéndice F.3) muestra los tres regímenes —orden, borde, caos acotado— en autómatas
 celulares reales, ordenados por el signo de $\Lambda$.
 
-**Ancla intuitiva.** La **etapa 4** sube un piso: ya no movemos el estado, movemos las **reglas** ($W$). Es la misma locomoción de Lewin, un piso arriba: el espacio vital se deforma mientras uno se mueve en él. El teorema de esta sección (Teorema 1) da el criterio exacto: el Jacobiano del juego lento $J=S_J+A$ debe ser positivo-estable ($\min\Re\lambda>0$); la parte antisimétrica $A$ crea la "Reina Roja rotacional" (ciclos sin convergencia). En *Life*, la regla fija de Conway —$B3/S23$— es ese $S$: la tabla nunca cambia; lo que cambia, tablero a tablero, es $C$. Etapa 4 pregunta qué pasa si la regla misma se reescribe.
-
 ### 4.5 El juego lento de las reglas: un teorema local, en el Apéndice K
+
+**Ancla intuitiva.** El **juego lento de las reglas** sube un piso: ya no movemos el estado, movemos las **reglas** ($W$). Es la misma locomoción de Lewin, un piso arriba: el espacio vital se deforma mientras uno se mueve en él. El teorema de esta sección (Teorema 1) da el criterio exacto: el Jacobiano del juego lento $J=S_J+A$ debe ser positivo-estable ($\min\Re\lambda>0$); la parte antisimétrica $A$ crea la "Reina Roja rotacional" (ciclos sin convergencia). En *Life*, la regla fija de Conway —$B3/S23$— es ese $S$: la tabla nunca cambia; lo que cambia, tablero a tablero, es $C$. Esta sección pregunta qué pasa si la regla misma se reescribe.
 
 Cuando cada jugador reescribe su propia regla ($\theta$, no sólo su estado $p$), el
 acoplamiento tiene una escala más lenta que la libertad-de-continuación de arriba no
@@ -719,7 +719,7 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
 
 **Problemas abiertos**, en orden de importancia; cada uno con su prescripción cuando la tiene:
 
-1. **Lo que falta de la etapa 4.** El teorema local está en Apéndice K: reducción a la EDO
+1. **Lo que falta del juego lento de las reglas.** El teorema local está en Apéndice K: reducción a la EDO
    lenta (importada), estabilidad local exacta por positivo-estabilidad de $J$, la Reina
    Roja de reglas precisada, y el caso LQ resuelto. De los tres huecos declarados aquí en
    versiones anteriores, (a) ya está cerrado: los **pasos constantes** $(\eta, \eta_s)$
@@ -849,8 +849,8 @@ Cada ítem lleva su estatus.
    al Hecho 5, que es importado) — maquinaria técnica de soporte (no la contribución
    central: ver la nota de peso relativo más abajo), pero la pieza que extiende
    la definición cuantificada de libertad de §3–§4 al caso en que ambos jugadores
-   reescriben sus propias reglas. El juego lento de las reglas
-   —la "etapa 4"— reducido a una EDO de pseudo-gradiente por aproximación estocástica a
+   reescriben sus propias reglas. El juego lento de las reglas, reducido a una EDO de
+   pseudo-gradiente por aproximación estocástica a
    dos escalas (Borkar, 1997, 2008); estacionariedad como condición necesaria —no
    suficiente— de Nash local miope; el criterio exacto de estabilidad local
    (positivo-estabilidad del Jacobiano del juego, filo inconcluso declarado); la "Reina
@@ -952,7 +952,7 @@ Cada ítem lleva su estatus.
     Barceló y Marinković, 2021; Cook, 2004), con la advertencia de precisión arbitraria
     (Merrill y Sabharwal, 2023), y la irreducibilidad como teorema (Turing, 1936; Culik y
     Yu, 1988).
-11. **Problemas abiertos** (§5), declarados: lo que falta de la etapa 4 —pasos constantes
+11. **Problemas abiertos** (§5), declarados: lo que falta del juego lento de las reglas —pasos constantes
     ya cerrado, Apéndice K.14; queda (H1) para la instancia softmax libre y la dinámica
     lenta global a $m\ge3$—, la métrica de bisimulación a
     temperatura positiva sobre tablero **no acotado** (el kernel de un paso y las
@@ -1113,8 +1113,9 @@ resultado —cada una se queda en la observación, ninguna se prueba aquí—:
     versión de dos sistemas del mismo lema que este paper aplica a uno.
 
 Lo que este trabajo agrega es el ensamblaje: las dos libertades como definiciones
-operativas sobre ese material, el teorema local de la etapa 4 con su contabilidad de
-hipótesis, y la clasificación del Apéndice E con su contabilidad epistémica.
+operativas sobre ese material, el teorema local del juego lento de las reglas con su
+contabilidad de hipótesis, y la clasificación del Apéndice E con su contabilidad
+epistémica.
 
 ### 6.3 Mapa de lectura
 
@@ -1854,8 +1855,8 @@ todo de una regla fija; de varias reglas que cambian, ahora lo local y lo LQ.
 
 La lectura del proyecto, separada del mapa: la libertad-de-continuación es el eje de
 columnas (máxima en la banda central, muerte en los extremos, §4.4); la libertad-de-meta
-es el eje de interacción (Corolario 1); la fila F8 —y su sombra discreta F4— es la
-"etapa 4" del marco: su teoría local está en Apéndice K (Teorema 1, Proposición 9) y lo que
+es el eje de interacción (Corolario 1); la fila F8 —y su sombra discreta F4— es el
+juego lento de las reglas: su teoría local está en Apéndice K (Teorema 1, Proposición 9) y lo que
 falta, en §5.
 
 ## Apéndice F. Ejemplo trabajado: autómatas celulares y atención a temperatura cero
@@ -2683,9 +2684,7 @@ El segundo eje del umbral rápido-lento (Apéndice K.4): relaja el **cableado** 
 > 2(c-1)\|x-p^*\|^2<0$ para $x\ne p^*$—; **(iv)** $D_xF(p^*)=(1-\alpha)I+\alpha\,Db(p^*)$
 > satisface $\|D_xF(p^*)\|\le(1-\alpha)+\alpha c<1$ estrictamente. Las cuatro cláusulas de
 > (H1) —único equilibrio, estabilidad global, $\rho(D_xF)<1$— quedan cubiertas **para el
-> subsistema de un jugador** (K.4, cuarto aviso: este $F$ es el mapa de un solo jugador con
-> el entorno
-> congelado, no el mapa acoplado de dos jugadores de Definición 7), para $R$
+> subsistema de un jugador** (K.4, cuarto aviso), para $R$
 > **general**, no sólo $R=2$. *(Mecanizado de punta a punta, dimensión general: la cota
 > de contracción estricta —(i), $c<1$ explícito— vía la cota puntual del Jacobiano y el
 > paso de valor-medio vectorial, ambos parametrizados por una cota $c$ arbitraria en vez
@@ -2721,8 +2720,8 @@ En todo lo anterior las reglas están fijas: los pesos $W_q, W_k, W_v$ de cada j
 cambian; lo que evoluciona es el estado. Pero en la vida real las reglas también cambian
 —una persona no sólo actúa, también aprende a valorar distinto con el tiempo, y el entorno
 también se reajusta—; la pregunta de esta sección es si ese proceso de "cambiar la forma de
-jugar" se estabiliza en algo o se dispara para siempre. La "etapa 4" del marco —cada jugador
-reescribe su
+jugar" se estabiliza en algo o se dispara para siempre. El juego lento de las reglas
+—cada jugador reescribe su
 propia regla mientras el otro reescribe la suya— es, de todo lo planteado en las
 secciones anteriores, el primer problema que quedaba abierto.
 
@@ -2933,7 +2932,7 @@ acotados— es una hipótesis, no un hecho verificado para el mapa de atención 
 $b$ son acotadas por ser promedios convexos de virtudes, pero la acumulación residual puede
 derivar); también declarada.
 
-Lo que el Hecho 5 compra: el objeto de estudio correcto de la etapa 4 es la EDO lenta
+Lo que el Hecho 5 compra: el objeto de estudio correcto del juego lento de las reglas es la EDO lenta
 $\dot\theta = -\bar g(\theta)$. Y una precisión de vocabulario: $\bar g$ es un
 **pseudo-gradiente**. Concatena los gradientes propios de dos objetivos distintos y en
 general **no es el gradiente de ninguna función escalar** —su Jacobiano no es simétrico
@@ -3045,7 +3044,7 @@ Esto convierte la intuición de "Reina Roja a nivel de regla" en un enunciado co
 tres partes probadas y una frontera declarada. **(a)** El régimen existe: la Proposición 9
 lo exhibe en forma cerrada. **(b)** Por la Proposición 7, exige $A \neq 0$ (sin parte
 adversarial no hay rotación) y $S_J \not\succ 0$ (la parte cooperativa no domina): ambas son
-condiciones necesarias demostradas. **(c)** El umbral de la etapa 4 no es un escalar
+condiciones necesarias demostradas. **(c)** El umbral del juego lento de las reglas no es un escalar
 $\gamma$ un piso más arriba: es el **eje imaginario**. La convergencia del juego de reglas
 se pierde cuando el espectro de $J$ lo cruza, y el análogo del filo $\gamma = 1$ es
 $\min\mathrm{Re}\,\mathrm{spec}(J) = 0$. La frontera declarada: en el cruce exacto deciden
@@ -3592,8 +3591,7 @@ $V=C$: Observación 8 (arriba) muestra que persiste en una bola abierta genuina
 alrededor de él, para cualquier configuración centrada no degenerada de claves.
 *(Verificación mecánica: §6.4.)*
 
-**Conclusión**: (H1) de un jugador (K.4, cuarto aviso — no el mapa acoplado de Definición
-7, que sigue enteramente abierto) ya no es un bloque monolítico "abierto en general".
+**Conclusión**: (H1) de un jugador (K.4, cuarto aviso) ya no es un bloque monolítico "abierto en general".
 Está **cerrada**
 en la rama saciada de la Observación 10 ($V_i=cW_q^\top C_i$, $c<0$: Observación 11,
 arriba) — un subconjunto real y no vacío del campo de la Definición 1, sin restricción a
@@ -4214,7 +4212,7 @@ tiene, también cubre esta condición—. *(Verificación mecánica: §6.4.)*
 
 La Observación 6 y la Proposición 10 —no identificabilidad de $A$ a reglas quietas, y el
 protocolo de sondeo de dos niveles que la remedia— se enuncian y prueban en Apéndice
-K.11, junto al resto de la maquinaria de la etapa 4 que consumen (Lema 2, Proposición 7,
+K.11, junto al resto de la maquinaria del juego lento de las reglas que consumen (Lema 2, Proposición 7,
 Corolario 4); se citan desde aquí porque usan $B_A$ y $\widehat B_A$ en vocabulario de
 bivector.
 
