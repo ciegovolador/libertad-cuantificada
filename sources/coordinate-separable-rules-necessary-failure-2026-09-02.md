@@ -96,12 +96,31 @@ patrón conocido" (estado previo) a "una propiedad algebraica exacta y verificab
 —irreducibilidad frente a las 3 coordenadas— cuya suficiencia para la robustez total
 sigue conjeturada, no probada".
 
-## 6. Integración propuesta a `manuscript/paper.md` (pendiente de autorización)
+## 6. Integración — aplicada (2026-09-02, commit `6bc3f8f`)
 
-A diferencia del hallazgo anterior (conjetura pura), esto tiene una mitad genuinamente
-demostrada — candidata a promoverse de la nota `~` actual en Apéndice L.4 a un
-**Corolario** propio de la Proposición 21 (la dirección "separable ⟹ falla", con
-demostración de una línea por reducción a (iii)), dejando sólo la dirección
-"irreducible ⟹ sobrevive" como la conjetura remanente, ahora más angosta y precisa. No
-aplicado todavía en este documento —ver el commit correspondiente si esto se integró
-después—.
+Aplicado como Corolario 6, Apéndice L.4, exactamente como se proponía: la dirección
+"separable ⟹ falla" con demostración de una línea, dejando sólo "irreducible ⟹
+sobrevive" como la conjetura remanente.
+
+## 7. Un intento más sobre la dirección irreducible — aclara por qué es difícil, no la cierra
+
+Pedido explícito del usuario ("go ahead all 1,2,3") de seguir empujando. Verificado: las
+56 reglas balanceadas-no-lineales de 3 bits son, **todas**, la misma forma cuadrática de
+rango 2 salvo un cambio de variable lineal sobre $\mathrm{GF}(2)$ —$\mathrm{GL}(3,2)$
+(orden 168) actúa transitivamente sobre los 7 subespacios de dimensión 2 de
+$\mathbb F_2^3$—. Confirmado por cómputo directo: la Regla 27 (superviviente,
+irreducible por coordenada en la base estándar) **sí** se vuelve separable por
+coordenada bajo un cambio de variable lineal apropiado (encontrado por búsqueda
+exhaustiva sobre los 168 elementos de $\mathrm{GL}(3,2)$).
+
+Esto **no** da una demostración para la dirección irreducible —al contrario, aclara por
+qué la técnica de Corolario 6 no se extiende directamente—: el kernel de atención
+blanda (Proposición 1/16) no es invariante bajo $\mathrm{GL}(3,2)$ completo, sólo bajo
+permutaciones de coordenadas ($S_3\subset\mathrm{GL}(3,2)$), porque la geometría
+euclídea/Hamming que define los pesos softmax privilegia la base estándar. La
+"separabilidad" no es una propiedad algebraica intrínseca de la regla (las 56 son
+secretamente la misma, salvo relabeling) — es una propiedad de **cómo esa regla se
+alinea con la base que el kernel físico privilegia**. Una demostración para la
+dirección irreducible necesitaría, entonces, un argumento genuinamente métrico/analítico
+—no sólo algebraico—, ya que el atajo de cambio de base no está disponible aquí. Ningún
+mecanismo positivo encontrado; se reporta la aclaración, no un cierre.
