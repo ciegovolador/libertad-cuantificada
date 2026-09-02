@@ -722,8 +722,11 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    Apéndice L); queda el coeficiente de Hopf exacto en el cruce $\mathrm{Re}\,\lambda=0$—;
    a $m\ge3$ sigue abierto, y ahí el caos de aprendizaje (Sato y Crutchfield, 2003) vuelve
    a ser un candidato genuino, no descartado por (b). El gradiente existe sólo en el
-   régimen blando (regla continua): no hay gradiente sobre las 256 reglas discretas, cuya
-   co-adaptación existe por vía evolutiva (F4, Apéndice E.3). *Prescripción:* para (a),
+   régimen blando (regla continua): no hay gradiente para la convergencia determinista de
+   *este* Teorema sobre las 256 reglas discretas —la co-adaptación existe por vía
+   evolutiva (F4, Apéndice E.3)—; la estabilidad de una regla individual **fija** (no su
+   co-adaptación) sí tiene ruta discreta nativa, *damage spreading* (Figura 2), pregunta
+   distinta de la que este ítem deja abierta. *Prescripción:* para (a),
    cerrado (Apéndice K.14); lo que sigue abierto ahí es diseñar un *schedule*
    $(\eta_k,\eta_{s,k})$ con convergencia casi segura sin ralentizar el aprendizaje —la
    vía de pasos decrecientes sí tiene, para la capa rápida sola, literatura de aproximación estocástica a dos
@@ -1244,10 +1247,13 @@ distinto de 3(i, iii–iv) arriba); Proposición 4 (criterio lineal en dimensió
 general: necesita normas de operador que este proyecto no mecanizó para ese enunciado);
 Proposición 6 (primer orden, necesario-no-suficiente); Proposición 10 (test de dos
 niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias
-finitas que describe); Proposiciones 13, 16, 17, 18 (bisimulación de Kantorovich, su
-extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de
-Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un
-argumento de primer-tiempo-de-divergencia tampoco mecanizado); Lema 2 (regularidad del
+finitas que describe); Proposiciones 13, 16, 17, 18, 21 (bisimulación de Kantorovich, su
+extensión a trayectorias, la generalización sin ortonormalidad vía autodominancia de
+Gram, y la identidad de operador de ruido para claves de cubo — 17 reusa la cota de la
+propia demostración de 16 sin mecanizar, 18 añade un argumento de primer-tiempo-de-divergencia
+tampoco mecanizado, 21 es álgebra elemental de $\tanh$/factorización no mecanizada
+aún, aunque este proyecto ya mecaniza en otro archivo, para otro fin, la derivada y
+cotas de $\tanh$ que su parte (ii) necesitaría — la maquinaria reutilizable existe); Lema 2 (regularidad del
 equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en
 este proyecto); Observación 6 (no-identificabilidad de $A$ a reglas quietas: análogo
 matricial de la Observación 2, nunca construido); y Observación 13 (empoderamiento
@@ -2011,6 +2017,42 @@ independientes. La
 afirmación central del trabajo —la
 libertad se mide, no se siente— recibe aquí su respaldo más duro. La misma afirmación,
 un piso más arriba en el juego de reglas, es Apéndice K.11.
+
+### F.6 El puente, verificado: una instancia numérica completa
+
+> **Estatus: verificación numérica de las Proposiciones 16–17, no un resultado nuevo.**
+> Esta subsección corre la construcción de la Proposición 1/16 contra instancias reales y
+> enumerables —autómatas elementales ya nombrados en F.2/F.3 (Reglas 110, 30) y el propio
+> *Juego de la Vida* de Conway (F.3, Figura 2)— y confirma numéricamente que las cotas ya
+> demostradas se sostienen, con el mismo espíritu que §4.6/Apéndice J hace para la
+> instancia *softmax* continua. Todo número es regenerable (Material suplementario). La
+> explicación de *por qué* ciertas reglas nunca fallan el redondeo, para ningún $T>0$, es
+> la Proposición 21 (Apéndice L).
+
+Las claves $C_i$ de la Proposición 1 —para un vecindario de $n$ bits— son los vértices del
+cubo $\{-1,+1\}^n$ normalizado. Dos claves cuyas triplas de bits difieren en $k$
+posiciones tienen $\langle C_i,C_j\rangle=(n-2k)/n$; el máximo sobre $j\neq i$ ocurre en
+$k=1$ (el vecino de Hamming más cercano), y por vértice-transitividad del cubo esto es
+uniforme sobre las $2^n$ claves, dando la brecha de autodominancia de Gram de la
+Proposición 16 en forma cerrada:
+$$g(n) = 1 - \frac{n-2}{n} = \frac{2}{n}\qquad\text{(exacto, uniforme, todo }n\text{)}.$$
+El caso elemental 1D de F.1–F.3 es $n=3$ ($g=2/3$); el vecindario de Moore del Juego de la
+Vida (una celda más sus 8 vecinas) es $n=9$ ($g=2/9$). Ambos verificados por cómputo
+directo, no sólo por la fórmula.
+
+Con $V_{\max}=1$, $\delta_A=2$ (alfabeto $\{-1,+1\}$), la Proposición 16(iii) da
+$T^\star=g/\ln(4(m-1)/\delta_A)$: $T^\star\approx0.2526$ para el caso elemental
+($m=8$), $T^\star\approx0.0321$ para el Juego de la Vida ($m=512$). Barrido completo
+—las **8** vecindarios del caso elemental (Reglas 110 y 30) y las **512** del Juego de la
+Vida, sin muestreo— a $T=T^\star$: la cota de la Proposición 16(ii) se sostiene en el
+100% de los casos, y el redondeo recupera $F_{CA}$ exactamente en cada vecindario, para
+las tres reglas. El margen de conservadurismo de $T^\star$ —la temperatura real a la que
+el redondeo empieza a fallar, contra la garantizada— es consistente entre escalas: entre
+$1.96\times$ y $4.33\times$ sobre las 256 reglas elementales (media $2.89\times$), y
+$3.34\times$ para el Juego de la Vida —una diferencia de escala de vecindario de $64\times$
+sin que el conservadurismo de $T^\star$ se dispare ni se anule.
+
+*(Metodología completa, ambos scripts y los tres artefactos JSON: Material suplementario.)*
 
 ## Apéndice G. Demostraciones (§2–§4)
 
@@ -4315,6 +4357,10 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > $\sum_{k\ge0}k\,c_{\text{disc}}^k=c_{\text{disc}}/(1-c_{\text{disc}})^2$ (válida para
 > $c_{\text{disc}}\in(0,1)$) da la cota. $\blacksquare$
 
+*(Para la familia de claves de cubo de la Proposición 1/F.6 en particular, el kernel de la
+Proposición 16 admite una forma cerrada exacta que da robustez incondicional en $T$ para
+las reglas lineales de Apéndice F.4: Proposición 21, más adelante en este apéndice.)*
+
 > **Observación 12 (el grado 2 agregado y la entropía de la conducta miden la misma masa
 > fuera de blanco, sin ser la misma cantidad).** En la construcción de la Proposición 1
 > con claves one-hot ortonormales, sea $\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}} :=\sum_i w_i\,(N\wedge C_i)$ el grado 2 agregado de la valencia multivector (suma
@@ -4569,6 +4615,79 @@ un mecanismo nuevo del marco. Convertir
 esta lectura en una dinámica —un flujo que use $\kappa$ para actualizar $p$ o $E$, o una
 prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es trabajo futuro.
 
+### L.4 Robustez incondicional para reglas lineales
+
+Se retoma acá el kernel de la Proposición 16 —no el hilo de $\kappa$ que cierra arriba—
+para dar, sobre la familia de claves de cubo de la Proposición 1/F.6, una identidad exacta
+que explica por qué las reglas lineales de Apéndice F.4 (90, 150) nunca fallan el
+redondeo, para ningún $T>0$.
+
+> **Proposición 21 (el kernel de la Proposición 16, sobre claves de cubo, es el operador
+> de ruido de Boole; robustez incondicional para reglas lineales).** En la construcción
+> de la Proposición 1/F.6 —vecindario de $n$ bits, claves $C_i$ los vértices normalizados
+> de $\{-1,+1\}^n$, consulta $N=C_{i^\star}$—, sea $\varphi:\{0,1\}^n\to\{-1,+1\}$ la regla
+> (Apéndice F.1), con expansión de Fourier-Walsh $\varphi=\sum_{U\subseteq[n]}\hat\varphi(U)\chi_U$,
+> donde $\chi_U(x):=\prod_{l\in U}s_l(x)$, $s_l(x):=2x_l-1\in\{-1,+1\}$ el bit $l$-ésimo
+> de $x$. **(i)** La conducta blanda en $i^\star$ es
+> $$b(T) = \sum_{U\subseteq[n]} \hat\varphi(U)\,\rho^{|U|}\,\chi_U(i^\star), \qquad \rho:=\tanh\!\Big(\frac{1}{nT}\Big)\in(0,1)\text{ para todo }T>0,$$
+> el operador de ruido $T_\rho$ estándar del análisis de funciones booleanas (O'Donnell,
+> 2014) actuando diagonalmente sobre el espectro de $\varphi$. **(ii)** Si $\varphi$ es
+> **lineal** (Apéndice F.4: $\hat\varphi$ concentrado en un único $U_0$, $|\hat\varphi(U_0)|=1$),
+> entonces $b(T)/\varphi(i^\star)=\rho^{|U_0|}>0$ **para todo $T>0$**: el redondeo recupera
+> $F_{CA}$ en cada vecindario sin umbral de temperatura —estrictamente más fuerte que la
+> Proposición 16(iii) para esta subclase, que sólo garantiza $T<T^\star$—. **(iii)** Si
+> $\varphi$ no es balanceada ni constante ($\hat\varphi(\emptyset)\neq0$), existe un
+> vecindario **minoritario** $i^\star$ —de valor opuesto al signo de $\hat\varphi(\emptyset)$—
+> donde el redondeo falla para todo $T$ suficientemente grande.
+>
+> *Demostración.* **(i)** Por construcción del cubo normalizado,
+> $\alpha_j=\langle C_{i^\star},C_j\rangle=\frac1n\sum_l s_l(i^\star)s_l(j)$, luego
+> $\exp(\alpha_j/T)=\prod_l\exp(\theta\,s_l(i^\star)s_l(j))$ con $\theta:=1/(nT)$: el kernel
+> **factoriza** por coordenada. Para $U\subseteq[n]$,
+> $\sum_j\exp(\alpha_j/T)\chi_U(j)=\prod_{l\notin U}\big[\sum_{\sigma=\pm1}e^{\theta\sigma
+> s_l(i^\star)}\big]\cdot\prod_{l\in U}\big[\sum_{\sigma=\pm1}e^{\theta\sigma
+> s_l(i^\star)}\sigma\big]$ (la suma sobre $j$ se separa en una suma independiente por
+> coordenada, ya que tanto el kernel como $\chi_U$ son productos coordenada a coordenada).
+> Cada factor fuera de $U$ da $2\cosh\theta$ (simétrico en $\sigma$, independiente de
+> $s_l(i^\star)$); cada factor dentro de $U$ da $s_l(i^\star)\cdot2\sinh\theta$ (impar en
+> $\sigma$, recogiendo el signo de $s_l(i^\star)$). El producto de los factores en $U$ es
+> $\chi_U(i^\star)\cdot(2\sinh\theta)^{|U|}$, así que
+> $\sum_j\exp(\alpha_j/T)\chi_U(j)=(2\cosh\theta)^{n-|U|}(2\sinh\theta)^{|U|}\chi_U(i^\star)$;
+> con $U=\emptyset$, la normalización es $Z=(2\cosh\theta)^n$. Dividiendo,
+> $\sum_jw_j(T)\chi_U(j)=\tanh(\theta)^{|U|}\chi_U(i^\star)=\rho^{|U|}\chi_U(i^\star)$. Como
+> $b(T)=\sum_jw_j(T)\varphi(j)=\sum_jw_j(T)\sum_U\hat\varphi(U)\chi_U(j)$, intercambiando
+> las sumas (finitas) y aplicando la identidad recién probada término a término da (i).
+> **(ii)** Con $\hat\varphi$ concentrado en $U_0$, $\varphi(i^\star)=\hat\varphi(U_0)\chi_{U_0}(i^\star)$
+> y (i) da $b(T)=\hat\varphi(U_0)\rho^{|U_0|}\chi_{U_0}(i^\star)$, luego
+> $b(T)/\varphi(i^\star)=\rho^{|U_0|}$; $\tanh(x)>0$ para todo $x>0$, así que esto es
+> estrictamente positivo para todo $T>0$, sin excepción. **(iii)** Cuando $T\to\infty$,
+> $\theta\to0^+$ y $\rho\to0^+$, así que todo término con $|U|\ge1$ de (i) se anula y sólo
+> sobrevive $U=\emptyset$: $b(T)\to\hat\varphi(\emptyset)$, independiente de $i^\star$. Si
+> $\varphi$ no es constante, existe $i^\star$ con $\varphi(i^\star)$ de signo opuesto a
+> $\hat\varphi(\emptyset)$ siempre que $\hat\varphi(\emptyset)\neq0$ (la media no puede
+> tener signo opuesto a **todos** los valores salvo que éstos sean unánimes); por
+> continuidad de $b(T)$ en $T$ y el límite no nulo, existe $T$ finito a partir del cual
+> $\mathrm{sign}(b(T))=\mathrm{sign}(\hat\varphi(\emptyset))\neq\varphi(i^\star)$: el
+> redondeo falla ahí. $\blacksquare$
+>
+> *(Verificación numérica en dos escalas independientes —$n=3$, el caso elemental, y
+> $n=9$, el vecindario de Moore del Juego de la Vida— incluyendo una regla no simétrica ya
+> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. No mecanizado en
+> Coq —§6.4—, aunque este proyecto ya mecaniza, en otro archivo y para otro propósito, la
+> derivada y cotas algebraicas de $\tanh$ que (ii) necesitaría, así que el camino a
+> mecanizar (ii) existe y es reutilizable.)*
+
+**Qué (ii)/(iii) explican y qué no.** Balanceada-o-constante es **necesaria** —(iii),
+demostrada— para no fallar nunca, pero no suficiente: entre las 70 reglas elementales
+balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar hasta $T=3$
+—verificado por barrido, Material suplementario—, no todas. Lineal es **suficiente**
+para robustez incondicional en $T$ —(ii), demostrada— pero es una condición mucho más
+fuerte que balanceada: cubre sólo las reglas de Apéndice F.4 (90, 150, y sus análogas de
+otros $n$), no el resto de las balanceadas-que-sobreviven. Qué predice la robustez de una
+regla balanceada-no-lineal —presumiblemente algo sobre cuánta masa de Fourier vive en
+niveles altos de $U$, ya que $\rho^{|U|}$ decae más rápido ahí— queda como pregunta
+abierta, no resuelta aquí.
+
 ## Referencias
 
 1. Achlioptas, D., D'Souza, R. M. y Spencer, J. (2009). Explosive percolation in random networks. *Science*, 323(5920), 1453–1455. doi:10.1126/science.1167782
@@ -4661,59 +4780,60 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 88. Monderer, D. y Shapley, L. S. (1996). Potential games. *Games and Economic Behavior*, 14(1), 124–143. doi:10.1006/game.1996.0044
 89. Neubert, M. G. y Caswell, H. (1997). Alternatives to resilience for measuring the responses of ecological systems to perturbations. *Ecology*, 78(3), 653–665. doi:10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2
 90. Nyquist, H. (1932). Regeneration theory. *Bell System Technical Journal*, 11(1), 126–147. doi:10.1002/j.1538-7305.1932.tb02344.x
-91. Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
-92. Opial, Z. (1967). Weak convergence of the sequence of successive approximations for nonexpansive mappings. *Bulletin of the American Mathematical Society*, 73(4), 591–597. doi:10.1090/S0002-9904-1967-11761-0
-93. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
-94. Page, L., Brin, S., Motwani, R. y Winograd, T. (1999). *The PageRank Citation Ranking: Bringing Order to the Web*. Stanford InfoLab Technical Report 1999-66.
-95. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
-96. Parr, T., Pezzulo, G. y Friston, K. (2025). Beyond Markov: transformers, memory, and attention. *Cognitive Neuroscience*. doi:10.1080/17588928.2025.2484485
-97. Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3-4), 383–390. doi:10.1017/S0770451800043955
-98. Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560. doi:10.1121/1.1909741
-99. Price, G. R. (1970). Selection and covariance. *Nature*, 227, 520–521. doi:10.1038/227520a0
-100. Pustejovsky, J. (2026). Toward a functional geometric algebra for natural language semantics. *arXiv preprint*. arXiv:2604.25902
-101. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
-102. Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S. y Finn, C. (2023). Direct preference optimization: your language model is secretly a reward model. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.18290
-103. Ramsauer, H., Schäfl, B., Lehner, J., Seidl, P., Widrich, M., Gruber, L. et al. (2020). Hopfield networks is all you need. *arXiv preprint*. arXiv:2008.02217
-104. Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307. doi:10.1109/TAC.2016.2583518
-105. Richardson, L. F. (1960). *Arms and Insecurity* (N. Rashevsky y E. Trucco, eds.). Pittsburgh: Boxwood Press.
-106. Ruhe, D., Brandstetter, J. y Forré, P. (2023). Clifford group equivariant neural networks. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.11141
-107. Rumsfeld, D. (2002). DoD news briefing (12 de febrero de 2002) — origen de la frase "known unknowns" (el objeto formal es de Luft e Ingham, 1955). Departamento de Defensa de EE. UU., transcripción oficial.
-108. Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80. doi:10.1016/S0304-3975(00)00056-6
-109. Sarkar, D. y Aggarwal, V. (2026). Nonlinear two-time-scale stochastic approximation: a sharp phase transition and how to beat it. *arXiv preprint*. arXiv:2606.14488
-110. Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R). doi:10.1103/PhysRevE.67.015206
-111. Savcisens, G., Eliassi-Rad, T., Hansen, L. K., Mortensen, L. H., Lilleholt, L., Rogers, A., Zettler, I. y Lehmann, S. (2024). Using sequences of life-events to predict human lives. *Nature Computational Science*, 4(1), 43–56.
-112. Schelling, T. C. (1960). *The Strategy of Conflict*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-84031-7
-113. Schmidhuber, J. (2003). Gödel machines: self-referential universal problem solvers making provably optimal self-improvements. Technical Report IDSIA-19-03. arXiv:cs/0309048
-114. Sen, A. (1985). *Commodities and Capabilities*. Amsterdam: North-Holland. ISBN 0-444-87730-2
-115. Sen, A. (1992). *Inequality Reexamined*. Oxford: Clarendon Press / Cambridge, MA: Harvard University Press. ISBN 0-19-828334-2
-116. Sethares, W. A. (2005). *Tuning, Timbre, Spectrum, Scale* (2ª ed.). Londres: Springer. ISBN 978-1-85233-797-1
-117. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423, 623–656. doi:10.1002/j.1538-7305.1948.tb01338.x
-118. Shen, H. y Chen, T. (2022). A single-timescale analysis for stochastic approximation with multiple coupled sequences. *Advances in Neural Information Processing Systems* 35 (NeurIPS 2022). arXiv:2206.10414
-119. Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. LNCS 1194. Berlín: Springer. ISBN 978-3-540-62613-8
-120. Sugden, R. (1993). Welfare, resources, and capabilities: a review of *Inequality Reexamined* by Amartya Sen. *Journal of Economic Literature*, 31(4), 1947–1962.
-121. Sugden, R. (1998). The metric of opportunity. *Economics and Philosophy*, 14(2), 307–337. doi:10.1017/S0266267100003874
-122. Teuscher, C. (2022). Revisiting the edge of chaos: again? *BioSystems*, 218, 104693. doi:10.1016/j.biosystems.2022.104693
-123. Theocharis, R. D. (1960). On the stability of the Cournot solution on the oligopoly problem. *The Review of Economic Studies*, 27(2), 133–134. doi:10.2307/2296135
-124. Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265. doi:10.1112/plms/s2-42.1.230
-125. Van Hees, M. (1998). On the analysis of negative freedom. *Theory and Decision*, 45(2), 175–197. doi:10.1023/A:1004938512267
-126. Van Hees, M. (2004). Freedom of choice and diversity of options: some difficulties. *Social Choice and Welfare*, 22(1), 253–266. doi:10.1007/s00355-003-0285-z
-127. Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
-128. Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30. arXiv:1706.03762
-129. Wagner, R. A. y Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM*, 21(1), 168–173. doi:10.1145/321796.321811
-130. Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186. doi:10.1214/aoms/1177731118
-131. Wald, A. y Wolfowitz, J. (1948). Optimum character of the sequential probability ratio test. *Annals of Mathematical Statistics*, 19(3), 326–339. doi:10.1214/aoms/1177730197
-132. Weco (2026). AIDE²: the first evidence of recursive self-improvement. *Entrada de blog, no revisada por pares*, 14 de julio de 2026. weco.ai/blog/first-evidence-of-recursive-self-improvement
-133. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
-134. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
-135. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
-136. Wolfram, S. (2026). Games between programs: the ruliology of competition. *Blog post, no revisado por pares*, 28 de junio de 2026. writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
-137. Wolfram, S. (2026). Towards a theory of bugs: the ruliology of the unexpected. *Blog post, no revisado por pares, verificado por búsqueda indirecta, no por fetch directo*, 21 de julio de 2026. writings.stephenwolfram.com/2026/07/towards-a-theory-of-bugs-the-ruliology-of-the-unexpected/
-138. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
-139. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
-140. Yudkowsky, E. (2013). *Intelligence Explosion Microeconomics*. Machine Intelligence Research Institute.
-141. Zhai, S., Likhomanenko, T., Littwin, E., Busbridge, D., Ramapuram, J., Zhang, Y., Gu, J. y Susskind, J. M. (2023). Stabilizing transformer training by preventing attention entropy collapse. *Proceedings of the 40th International Conference on Machine Learning*, PMLR 202, 40770–40803. arXiv:2303.06296
-142. Zhang, S. et al. (2024/2025). Intelligence at the edge of chaos. *International Conference on Learning Representations* (ICLR 2025). arXiv:2410.02536
-143. Zhou, C., Li, H., Liu, Y., Lin, J., Ge, D. y Ye, Y. (2026). OSDN: improving delta rule with provable online preconditioning in linear attention. *arXiv preprint*. arXiv:2605.13473
+91. O'Donnell, R. (2014). *Analysis of Boolean Functions*. Cambridge: Cambridge University Press. doi:10.1017/CBO9781139814782
+92. Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
+93. Opial, Z. (1967). Weak convergence of the sequence of successive approximations for nonexpansive mappings. *Bulletin of the American Mathematical Society*, 73(4), 591–597. doi:10.1090/S0002-9904-1967-11761-0
+94. Oseledets, V. I. (1968). A multiplicative ergodic theorem. Lyapunov characteristic numbers for dynamical systems. *Transactions of the Moscow Mathematical Society*, 19, 197–231.
+95. Page, L., Brin, S., Motwani, R. y Winograd, T. (1999). *The PageRank Citation Ranking: Bringing Order to the Web*. Stanford InfoLab Technical Report 1999-66.
+96. Park, D. (1981). Concurrency and automata on infinite sequences. En *Theoretical Computer Science (5th GI-Conference)*, LNCS 104, 167–183. Berlín: Springer. doi:10.1007/BFb0017309
+97. Parr, T., Pezzulo, G. y Friston, K. (2025). Beyond Markov: transformers, memory, and attention. *Cognitive Neuroscience*. doi:10.1080/17588928.2025.2484485
+98. Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3-4), 383–390. doi:10.1017/S0770451800043955
+99. Plomp, R. y Levelt, W. J. M. (1965). Tonal consonance and critical bandwidth. *The Journal of the Acoustical Society of America*, 38(4), 548–560. doi:10.1121/1.1909741
+100. Price, G. R. (1970). Selection and covariance. *Nature*, 227, 520–521. doi:10.1038/227520a0
+101. Pustejovsky, J. (2026). Toward a functional geometric algebra for natural language semantics. *arXiv preprint*. arXiv:2604.25902
+102. Pérez, J., Barceló, P. y Marinković, J. (2021). Attention is Turing-complete. *Journal of Machine Learning Research*, 22(75), 1–35. (Versión previa: arXiv:1901.03429, 2019.)
+103. Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S. y Finn, C. (2023). Direct preference optimization: your language model is secretly a reward model. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.18290
+104. Ramsauer, H., Schäfl, B., Lehner, J., Seidl, P., Widrich, M., Gruber, L. et al. (2020). Hopfield networks is all you need. *arXiv preprint*. arXiv:2008.02217
+105. Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307. doi:10.1109/TAC.2016.2583518
+106. Richardson, L. F. (1960). *Arms and Insecurity* (N. Rashevsky y E. Trucco, eds.). Pittsburgh: Boxwood Press.
+107. Ruhe, D., Brandstetter, J. y Forré, P. (2023). Clifford group equivariant neural networks. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023). arXiv:2305.11141
+108. Rumsfeld, D. (2002). DoD news briefing (12 de febrero de 2002) — origen de la frase "known unknowns" (el objeto formal es de Luft e Ingham, 1955). Departamento de Defensa de EE. UU., transcripción oficial.
+109. Rutten, J. J. M. M. (2000). Universal coalgebra: a theory of systems. *Theoretical Computer Science*, 249(1), 3–80. doi:10.1016/S0304-3975(00)00056-6
+110. Sarkar, D. y Aggarwal, V. (2026). Nonlinear two-time-scale stochastic approximation: a sharp phase transition and how to beat it. *arXiv preprint*. arXiv:2606.14488
+111. Sato, Y. y Crutchfield, J. P. (2003). Coupled replicator equations for the dynamics of learning in multiagent systems. *Physical Review E*, 67(1), 015206(R). doi:10.1103/PhysRevE.67.015206
+112. Savcisens, G., Eliassi-Rad, T., Hansen, L. K., Mortensen, L. H., Lilleholt, L., Rogers, A., Zettler, I. y Lehmann, S. (2024). Using sequences of life-events to predict human lives. *Nature Computational Science*, 4(1), 43–56.
+113. Schelling, T. C. (1960). *The Strategy of Conflict*. Cambridge, MA: Harvard University Press. ISBN 978-0-674-84031-7
+114. Schmidhuber, J. (2003). Gödel machines: self-referential universal problem solvers making provably optimal self-improvements. Technical Report IDSIA-19-03. arXiv:cs/0309048
+115. Sen, A. (1985). *Commodities and Capabilities*. Amsterdam: North-Holland. ISBN 0-444-87730-2
+116. Sen, A. (1992). *Inequality Reexamined*. Oxford: Clarendon Press / Cambridge, MA: Harvard University Press. ISBN 0-19-828334-2
+117. Sethares, W. A. (2005). *Tuning, Timbre, Spectrum, Scale* (2ª ed.). Londres: Springer. ISBN 978-1-85233-797-1
+118. Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal*, 27, 379–423, 623–656. doi:10.1002/j.1538-7305.1948.tb01338.x
+119. Shen, H. y Chen, T. (2022). A single-timescale analysis for stochastic approximation with multiple coupled sequences. *Advances in Neural Information Processing Systems* 35 (NeurIPS 2022). arXiv:2206.10414
+120. Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. LNCS 1194. Berlín: Springer. ISBN 978-3-540-62613-8
+121. Sugden, R. (1993). Welfare, resources, and capabilities: a review of *Inequality Reexamined* by Amartya Sen. *Journal of Economic Literature*, 31(4), 1947–1962.
+122. Sugden, R. (1998). The metric of opportunity. *Economics and Philosophy*, 14(2), 307–337. doi:10.1017/S0266267100003874
+123. Teuscher, C. (2022). Revisiting the edge of chaos: again? *BioSystems*, 218, 104693. doi:10.1016/j.biosystems.2022.104693
+124. Theocharis, R. D. (1960). On the stability of the Cournot solution on the oligopoly problem. *The Review of Economic Studies*, 27(2), 133–134. doi:10.2307/2296135
+125. Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265. doi:10.1112/plms/s2-42.1.230
+126. Van Hees, M. (1998). On the analysis of negative freedom. *Theory and Decision*, 45(2), 175–197. doi:10.1023/A:1004938512267
+127. Van Hees, M. (2004). Freedom of choice and diversity of options: some difficulties. *Social Choice and Welfare*, 22(1), 253–266. doi:10.1007/s00355-003-0285-z
+128. Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
+129. Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30. arXiv:1706.03762
+130. Wagner, R. A. y Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM*, 21(1), 168–173. doi:10.1145/321796.321811
+131. Wald, A. (1945). Sequential tests of statistical hypotheses. *Annals of Mathematical Statistics*, 16(2), 117–186. doi:10.1214/aoms/1177731118
+132. Wald, A. y Wolfowitz, J. (1948). Optimum character of the sequential probability ratio test. *Annals of Mathematical Statistics*, 19(3), 326–339. doi:10.1214/aoms/1177730197
+133. Weco (2026). AIDE²: the first evidence of recursive self-improvement. *Entrada de blog, no revisada por pares*, 14 de julio de 2026. weco.ai/blog/first-evidence-of-recursive-self-improvement
+134. Wittgenstein, L. (1953). *Philosophical Investigations* (trad. G. E. M. Anscombe). Oxford: Blackwell. (4ª ed.: ISBN 978-1-4051-5928-9)
+135. Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10(1–2), 1–35. doi:10.1016/0167-2789(84)90245-8
+136. Wolfram, S. (2002). *A New Kind of Science*. Champaign: Wolfram Media. ISBN 1-57955-008-8
+137. Wolfram, S. (2026). Games between programs: the ruliology of competition. *Blog post, no revisado por pares*, 28 de junio de 2026. writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
+138. Wolfram, S. (2026). Towards a theory of bugs: the ruliology of the unexpected. *Blog post, no revisado por pares, verificado por búsqueda indirecta, no por fetch directo*, 21 de julio de 2026. writings.stephenwolfram.com/2026/07/towards-a-theory-of-bugs-the-ruliology-of-the-unexpected/
+139. Wolpert, D. H. y Macready, W. G. (1997). No free lunch theorems for optimization. *IEEE Transactions on Evolutionary Computation*, 1(1), 67–82. doi:10.1109/4235.585893
+140. Wolpert, D. H. y Macready, W. G. (2005). Coevolutionary free lunches. *IEEE Transactions on Evolutionary Computation*, 9(6), 721–735. doi:10.1109/TEVC.2005.856205
+141. Yudkowsky, E. (2013). *Intelligence Explosion Microeconomics*. Machine Intelligence Research Institute.
+142. Zhai, S., Likhomanenko, T., Littwin, E., Busbridge, D., Ramapuram, J., Zhang, Y., Gu, J. y Susskind, J. M. (2023). Stabilizing transformer training by preventing attention entropy collapse. *Proceedings of the 40th International Conference on Machine Learning*, PMLR 202, 40770–40803. arXiv:2303.06296
+143. Zhang, S. et al. (2024/2025). Intelligence at the edge of chaos. *International Conference on Learning Representations* (ICLR 2025). arXiv:2410.02536
+144. Zhou, C., Li, H., Liu, Y., Lin, J., Ge, D. y Ye, Y. (2026). OSDN: improving delta rule with provable online preconditioning in linear attention. *arXiv preprint*. arXiv:2605.13473
 
 ## Material suplementario
 
@@ -4732,5 +4852,12 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   `analysis/lewin_former.py`, `analysis/run_sweep.py`, los datos de barrido en
   `artifacts/lewin_sweep_lambda_prime.json`/`lewin_sweep_mu_prime.json`, y la versión
   interactiva en `artifacts/web/lewin-lab.html`.
+- **Apéndice F.6 y Proposición 21** (el puente AC↔atención, verificado numéricamente;
+  la identidad del operador de ruido y sus dos consecuencias): `analysis/ca_bridge_sweep.py`,
+  `analysis/ca_bridge_general_neighborhood.py` y `analysis/ca_bridge_noise_operator.py`, con
+  sus salidas en `artifacts/ca_bridge_sweep.json`, `artifacts/ca_bridge_general_neighborhood.json`
+  y `artifacts/ca_bridge_noise_operator.json`. La derivada y cotas algebraicas de $\tanh$ que
+  mecanizar la parte (ii) de la Proposición 21 necesitaría ya están, para otro propósito, en
+  `coq/theories/RelaxationGlobalContraction.v`.
 
 ---
