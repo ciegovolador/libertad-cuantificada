@@ -726,7 +726,11 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    *este* Teorema sobre las 256 reglas discretas —la co-adaptación existe por vía
    evolutiva (F4, Apéndice E.3)—; la estabilidad de una regla individual **fija** (no su
    co-adaptación) sí tiene ruta discreta nativa, *damage spreading* (Figura 2), pregunta
-   distinta de la que este ítem deja abierta. *Prescripción:* para (a),
+   distinta de la que este ítem deja abierta. Para la co-adaptación misma, el gap
+   espectral de una cadena de Markov de mutación-selección sobre pares de reglas es
+   numéricamente calculable incluso a esta escala (256 reglas por jugador, verificado)
+   pero no da una cota general rigurosa del tipo del Teorema 1 —un candidato que existe,
+   sin cerrar, no un sustituto—. *Prescripción:* para (a),
    cerrado (Apéndice K.14); lo que sigue abierto ahí es diseñar un *schedule*
    $(\eta_k,\eta_{s,k})$ con convergencia casi segura sin ralentizar el aprendizaje —la
    vía de pasos decrecientes sí tiene, para la capa rápida sola, literatura de aproximación estocástica a dos
@@ -4677,6 +4681,14 @@ redondeo, para ningún $T>0$.
 > derivada y cotas algebraicas de $\tanh$ que (ii) necesitaría, así que el camino a
 > mecanizar (ii) existe y es reutilizable.)*
 
+> **Nota (el peso propio, en forma cerrada, para las claves de cubo).** La misma
+> factorización de la demostración de (i) da, para $U=\emptyset$ dividido entre sí
+> mismo, el peso individual exacto en cualquier vecindario, en particular
+> $w_{i^\star}(T)=e^{n\theta}/(2\cosh\theta)^n$ (verificado numéricamente). Esto hace
+> **exacta**, no sólo acotada, la "masa fuera de blanco" $1-w_{i^\star}(T)$ que la
+> Observación 12 y el sándwich de Kantorovich tras la Proposición 16 usan —para esta
+> familia de claves en particular, no en general—.
+
 **Qué (ii)/(iii) explican y qué no.** Balanceada-o-constante es **necesaria** —(iii),
 demostrada— para no fallar nunca, pero no suficiente: entre las 70 reglas elementales
 balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar hasta $T=3$
@@ -4859,5 +4871,8 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   y `artifacts/ca_bridge_noise_operator.json`. La derivada y cotas algebraicas de $\tanh$ que
   mecanizar la parte (ii) de la Proposición 21 necesitaría ya están, para otro propósito, en
   `coq/theories/RelaxationGlobalContraction.v`.
+- **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
+  ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
+  con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.
 
 ---
