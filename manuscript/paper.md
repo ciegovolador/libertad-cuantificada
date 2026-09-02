@@ -4692,14 +4692,22 @@ redondeo, para ningún $T>0$.
 
 **Qué (ii)/(iii) explican y qué no.** Balanceada-o-constante es **necesaria** —(iii),
 demostrada— para no fallar nunca, pero no suficiente: entre las 70 reglas elementales
-balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar hasta $T=3$
-—verificado por barrido, Material suplementario—, no todas. Lineal es **suficiente**
-para robustez incondicional en $T$ —(ii), demostrada— pero es una condición mucho más
-fuerte que balanceada: cubre sólo las reglas de Apéndice F.4 (90, 150, y sus análogas de
-otros $n$), no el resto de las balanceadas-que-sobreviven. Qué predice la robustez de una
-regla balanceada-no-lineal —presumiblemente algo sobre cuánta masa de Fourier vive en
-niveles altos de $U$, ya que $\rho^{|U|}$ decae más rápido ahí— queda como pregunta
-abierta, no resuelta aquí.
+balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar, no todas.
+Lineal es **suficiente** para robustez incondicional en $T$ —(ii), demostrada— pero
+cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$). Para las
+32 balanceadas-no-lineales restantes hay ahora una **conjetura** ($\sim$, verificada
+—Material suplementario— sin demostración): las 56 reglas balanceadas-no-lineales de 3
+bits tienen todas exactamente 4 coeficientes de Fourier-Walsh no nulos, de igual
+magnitud (Parseval: $4\times0.5^2=1$), y el nivel de Fourier promedio de esos 4
+coeficientes separa supervivencia de fallo sin una sola excepción, en un barrido de
+$T\in\{3,10,10^2,10^3,10^5\}$: nivel promedio $1.5$ (24+8 reglas) sobrevive siempre,
+nivel promedio $2.0$ (24 reglas) falla siempre. La separación es exacta —no una
+tendencia—, pero ningún mecanismo la explica todavía: un intento de conectarla con la
+clasificación de Dickson de formas cuadráticas sobre $\mathrm{GF}(2)$ sólo cubre el
+subgrupo de grado 2, no los dos subgrupos de grado 3 que comparten el mismo promedio
+$1.5$; extender la identidad de factorización de (i) a una suma de varios términos no
+se redujo a una desigualdad puntual limpia. Si el patrón se extiende más allá de $n=3$,
+o de esta familia de "4 términos, igual magnitud", tampoco está verificado.
 
 ## Referencias
 
@@ -4869,9 +4877,12 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   la identidad del operador de ruido y sus dos consecuencias): `analysis/ca_bridge_sweep.py`,
   `analysis/ca_bridge_general_neighborhood.py` y `analysis/ca_bridge_noise_operator.py`, con
   sus salidas en `artifacts/ca_bridge_sweep.json`, `artifacts/ca_bridge_general_neighborhood.json`
-  y `artifacts/ca_bridge_noise_operator.json`. La derivada y cotas algebraicas de $\tanh$ que
-  mecanizar la parte (ii) de la Proposición 21 necesitaría ya están, para otro propósito, en
-  `coq/theories/RelaxationGlobalContraction.v`.
+  y `artifacts/ca_bridge_noise_operator.json`. La mitad de positividad de (ii) está mecanizada
+  en `coq/theories/Proposicion21RuidoPositividad.v`, reutilizando la derivada y cotas
+  algebraicas de $\tanh$ que `coq/theories/RelaxationGlobalContraction.v` ya tenía, para otro
+  propósito. La conjetura del nivel de Fourier promedio (cierre de Apéndice L.4):
+  `analysis/balanced_rule_level_distribution.py`,
+  `artifacts/balanced_rule_level_distribution.json`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
   con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.
