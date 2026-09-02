@@ -2552,170 +2552,11 @@ cuarto aviso, para el mapa acoplado de dos jugadores que ninguna cierra). Es una
 herramienta técnica que hace posible el resultado central del cuerpo, no el resultado
 central en sí — ver §6.1 y §6.3 para dónde encaja.)
 
----
-
-### K.1 Forma normal de Hopf en el cruce $\min\Re\lambda=0$ — procedimiento no instanciado en este trabajo
-
-En la instancia LQ de la Proposición 9 el campo reducido es exactamente lineal
-($\bar g=J\theta$), luego $l_1\equiv0$ — centro lineal degenerado, no Hopf genérico
-(Proposición 9(iv)). En la instancia *softmax* no hay forma cerrada para evaluar $l_1$.
-Lo que sigue es el procedimiento estándar, declarado como tal, no ejecutado sobre
-ninguna instancia concreta de este paper.
-
-En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el signo del coeficiente cúbico en la reducción de variedad central determina la naturaleza del Hopf:
-
-- **Coeficiente $<0$**: Hopf **supercrítico** — emerge un **ciclo límite atractor** (órbitas cerradas, como en la Proposición 9(iv) en $\beta_{\text{fast}}-\alpha_{\text{fast}}=2$ —neutras, estables en el sentido de Lyapunov, no atractoras: la Proposición 9(iv) da un ciclo, no una espiral que colapsa a él).
-- **Coeficiente $>0$**: Hopf **subcrítico** — emerge un **ciclo límite repulsor** + inestabilidad del punto fijo (órbitas divergen espiralmente).
-
-**Procedimiento de cálculo** (Kuznetsov, 2004, §3.4):
-
-1. Centrar el sistema en el equilibrio $\theta^*=0$: $\dot\theta = J\theta + F(\theta)$ con $F(\theta)=O(\|\theta\|^2)$.
-2. Calcular autovalores $\pm i\omega$ de $J$ ($\omega=\sqrt{\det J}$) y autovectores $q,\bar q$.
-3. Calcular el coeficiente de Lyapunov de primer orden:
-   $$l_1 = \frac{1}{2\omega}\mathrm{Re}\big(\langle p, C(q,q,\bar q)\rangle - 2\langle p, B(q, J^{-1}B(q,\bar q))\rangle + \langle p, B(\bar q, (2i\omega I - J)^{-1}B(q,q))\rangle\big)$$
-   donde $B(\cdot,\cdot)$ y $C(\cdot,\cdot,\cdot)$ son los términos bilineal y trilineal del desarrollo de Taylor de $\bar g$, y $p$ es el autovector izquierdo.
-
-### K.2 Régimen linealizado: atención lineal + energía libre cuadrática
-
-El umbral rápido-lento (Apéndice K.4) tiene dos ejes de relajación independientes, no
-uno: el **núcleo** de la capa rápida (*softmax* real vs. atención lineal, este apéndice)
-y el **cableado** de su actualización (aditivo vs. amortiguado tipo Krasnoselskii-Mann,
-Apéndice K.3, "el segundo eje"). Cada uno, tocado por separado, cierra **(H1) de un
-jugador** (K.4, cuarto aviso) por un
-mecanismo distinto; el objeto que el paper realmente ejecuta —*softmax* real, cableado
-aditivo (Definición 1)— es la esquina donde ninguno de los dos se toca, y es exactamente
-la que sigue condicional o abierta (Observación 11/11bis para la rama saciada; el campo
-libre en general).
-
-Sustituir el *softmax* por una atención **bilineal pura** —sin mapa de rasgos, ni
-siquiera el $\phi$ del *kernel trick* de Performer/Linear Transformer (Katharopoulos et
-al., 2020), que motiva la idea general de relajar el núcleo pero cuya energía libre real
-no es cuadrática (ver la nota de alcance más abajo)— con una energía libre
-**cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como
-teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha
-regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—,
-pero aquí sale gratis, sin siquiera esa condición:
-
-| Componente | *Softmax* (Transformer estándar) | Atención lineal (este régimen) |
-|------------|----------------------------------|--------------------------------|
-| Capa rápida $F(x;\theta)$ | No lineal (*softmax*) | **Lineal en $\theta$** (bilineal cruda, sin mapa de rasgos) |
-| Energía libre $\mathcal{F}$ | $-\ln Z$ (*log-sum-exp*) | **Cuadrática** $\frac{1}{2}\|b(\theta) - \text{target}\|^2$, $b=Q(K^\top V)$ |
-| Hessiano $\nabla^2\mathcal{F}$ | Dependiente del estado | **Constante** (exacto, sin aproximación "congelada") |
-| EDO lenta | $\dot\theta = -\bar g(\theta)$ (pseudo-gradiente) | **$\dot\theta = -H\theta$** ($H \succeq 0$ constante) |
-| Borkar (Hecho 5) | Importado, no verificado para *softmax* | **Teorema de aproximación estocástica lineal** (estándar, sin hipótesis) |
-| (H1) Estabilidad capa rápida | Conjeturada | **Teorema**: $\rho(M_{\text{lin}})<1$ comprobable ($M_{\text{lin}}$, la matriz lineal propia de la capa rápida de este régimen — no la $A$ antisimétrica de Proposición 7/Apéndice L, símbolo distinto) |
-| (H4) Acotación casi segura | Conjeturada | **Teorema**: sistema lineal $\Rightarrow$ acotado **en los regímenes convergente y de ciclo** (el régimen de escape, por diseño, no es acotado — ver los tres regímenes más abajo) |
-| Pasos constantes | Cerrado en general (Teorema, Apéndice K.14), condicional a (H1) local | **Teorema**: aproximación estocástica lineal estándar, incondicional |
-| $S_J \succ 0$ | Conjetura | **Comprobable**: $\operatorname{tr}(S_J)>0 \land \det(S_J)>0$ (Routh-Hurwitz 2$\times$2) |
-| Proposición 9 | "Ejemplo trabajado" | **Exacta**: $J = \nabla^2\mathcal{F}$ en forma cerrada |
-
-**Definición del régimen.** A diferencia del *kernel trick* de Performer/Linear
-Transformer —que sí usa un mapa de rasgos $\phi$ no lineal, típicamente
-$\mathrm{elu}(\cdot)+1$ o, en la variante más cercana a *softmax*, $\phi(x)=\exp(x/\sqrt
-d)$— este régimen descarta el mapa de rasgos por completo, dejando el producto bilineal
-crudo:
-$$
-b = Q\,(K^\top V), \qquad
-\mathcal{F}(\theta) = \frac{1}{2}\|b(\theta) - \text{target}\|^2,
-$$
-con $Q=W_q(\theta)p$ lineal en $\theta$ y $K,V$ fijos en este régimen (no funciones de
-$\theta$). $b(\theta)$ es entonces **lineal** en $\theta$ —composición de mapas
-lineales—, luego $\mathcal F$ es una forma cuadrática genuina en $\theta$ y
-$\nabla^2\mathcal F$ es constante sin aproximar nada: **no** la versión kernelizada de
-Katharopoulos et al. (2020), cuyo mapa de rasgos no lineal (exponencial o de otro tipo)
-hace que su propia energía libre no sea cuadrática ni su Hessiano constante para ningún
-$\theta$ genérico —esa versión, junto con la *softmax* real, queda del lado "problema
-abierto" de la tabla de arriba, no de este régimen bilineal—. El juego lento de reglas se
-reduce al caso LQ de la Proposición 9 con $\alpha_{\text{fast}},\beta_{\text{fast}}$
-pendientes fijas de la capa rápida y $\Delta_{\text{fast}}=1-\alpha_{\text{fast}}\beta_{\text{fast}}>0$
-(de $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$). Los tres regímenes —convergencia
-($\beta_{\text{fast}}-\alpha_{\text{fast}}<2$), ciclo exacto
-$\omega_{\text{cycle}}=\sqrt{2/\Delta_{\text{fast}}}$ ($\beta_{\text{fast}}-\alpha_{\text{fast}}=2$),
-escape ($\beta_{\text{fast}}-\alpha_{\text{fast}}>2$)— son teoremas directos del criterio
-de Routh-Hurwitz 2$\times$2 demostrado desde cero (formalizado y verificado
-mecánicamente).
-
-**Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la motivación general de la arquitectura Performer/Linear Transformer, aunque no con su fórmula kernelizada exacta (ver arriba). El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), $S_J\succ0$) —y, junto con ellas, las de la atención lineal kernelizada real, con su mapa de rasgos no lineal— permanecen como **problemas abiertos para el régimen no lineal** —el puente pasos-constantes→EDO ya no es una de ellas: el Apéndice K.14 lo cierra ahí también, condicional a (H1) local.
-
-La capa rápida de este régimen tampoco es atómica: la equivalencia entre entrenamiento en tiempo de prueba y atención lineal (Liu et al., 2026) muestra que su desenrollado recurrente expone una escala temporal a nivel de token, gobernada por la misma forma de condición de contracción —radio espectral menor a uno— que este régimen ya prueba para el mapa de equilibrio rápido, un nivel más abajo (Zhou et al., 2026; Hatamizadeh, Choi y Kautz, 2026).
-
-> *(Verificación mecánica: §6.4.)*
-
-### K.3 Régimen amortiguado: mismo núcleo *softmax*, cableado tipo Krasnoselskii-Mann/PageRank
-
-El segundo eje del umbral rápido-lento (Apéndice K.4): relaja el **cableado** en vez del núcleo, con *softmax* real intacto.
-
-| Componente | Recursión aditiva (Definición 1, hoy) | Recursión amortiguada (este régimen) |
-|------------|----------------------------------------|----------------------------------------|
-| Núcleo de atención | *Softmax* real | **Sin cambios** |
-| Cableado de capa rápida | $p_{t+1}=p_t+\eta\,b(p_t)$ | $p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t)$ |
-| Existencia de punto fijo | No incondicional | **Teorema** (Brouwer: $b:K\to K$ siempre, $K=\mathrm{conv}\{V_i\}$) |
-| (H1) de un jugador, $T=\|W_q\|\|W_k\|\|W_v\|R_E^2$ exacto | **Falsa** en el ejemplo trabajado (Observación 7) | **Parcial**: no-expansividad da existencia + convergencia de Krasnoselskii-Mann a *un* punto fijo (Opial, 1967) — no unicidad, $R$ general |
-| (H1) de un jugador, $T>\|W_q\|\|W_k\|\|W_v\|R_E^2$ **estricto** | **Falsa** en el ejemplo trabajado (Observación 7) | **Teorema completo**, $R$ **general**: contracción de Banach en $K$, constante $c=\|W_q\|\|W_k\|\|W_v\|R_E^2/T<1$ — existencia, unicidad y $\rho(D_xF)<1$ estricto, ver Lema abajo |
-| Mecanismo de prueba | — | Banach (umbral estricto, $R$ general); Krasnoselskii–Mann/Brouwer+Opial (umbral no estricto, existencia sin unicidad) |
-| Requiere $W_v=W_k$ | — | **No** |
-
-> **Lema (cierre vía Krasnoselskii–Mann, umbral no estricto).** Sea $K\subset\mathbb R^d$ convexo, cerrado,
-> **acotado** y no vacío, y sea $b:K\to K$ continua. Si $b$ es **no-expansiva**
-> ($\|b(x)-b(y)\|\le\|x-y\|$ para todo $x,y\in K$), entonces: **(i)** $b$ tiene al menos
-> un punto fijo en $K$ (Brouwer, 1911 — exige $K$ compacto, es decir cerrado y acotado en
-> $\mathbb R^d$, no sólo cerrado); **(ii)** para todo $\alpha\in(0,1)$ (intervalo abierto:
-> el extremo $\alpha=1$ falla en general — la rotación del disco unitario es no-expansiva,
-> tiene punto fijo, y sus iterados de Picard nunca convergen), la iteración
-> de Krasnoselskii-Mann $p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t)$ converge, desde cualquier
-> $p_0\in K$, a un punto fijo de $b$ (Opial, 1967) — **no necesariamente único**. Dos
-> regímenes de este documento verifican la hipótesis de no-expansividad por caminos
-> distintos, sin repetir este argumento: el cableado amortiguado de este apéndice, subiendo
-> $T$ (más abajo); y la rama saciada de Observación 11 (Apéndice K.13), donde la
-> convexidad la da gratis vía Baillon–Haddad (1977), sin necesitar cablear ningún
-> $\alpha<1$ artificial.
-
-> **Lema (cierre completo de (H1) de un jugador vía Banach, umbral estricto).** Con la
-> misma cota de
-> Jacobiano que da el Lema anterior —$\|Db(p)\|\le\|W_q\|\|W_k\|\|W_v\|R_E^2/T$,
-> **uniforme en $p$** (Popoviciu + Cauchy-Schwarz ponderada, la misma desigualdad que da
-> la no-expansividad de arriba)—, si $T>\|W_q\|\|W_k\|\|W_v\|R_E^2$ **estrictamente**,
-> sea $c:=\|W_q\|\|W_k\|\|W_v\|R_E^2/T<1$. Entonces, para $K$ convexo (el mismo casco de
-> virtudes de arriba): **(i)** $b$ es $c$-Lipschitz en $K$ —la desigualdad del valor
-> medio vectorial sobre el segmento $[x,y]\subset K$ (convexidad), integrando la cota
-> puntual del Jacobiano a lo largo del segmento—; **(ii)** por Banach, $b$ tiene un
-> **único** punto fijo $p^*\in K$, y **todo** $\alpha\in(0,1]$ —incluido $\alpha=1$,
-> Picard directo sobre $b$, ya no excluido como en el Lema anterior— converge
-> geométricamente a él: $\|p_{t+1}-p^*\|\le\big((1-\alpha)+\alpha c\big)\|p_t-p^*\|$;
-> **(iii)** la EDO $\dot x=b(x)-x$ es globalmente exponencialmente estable en $p^*$
-> —$\tfrac{d}{dt}\|x-p^*\|^2=2\langle x-p^*,b(x)-b(p^*)\rangle-2\|x-p^*\|^2\le
-> 2(c-1)\|x-p^*\|^2<0$ para $x\ne p^*$—; **(iv)** $D_xF(p^*)=(1-\alpha)I+\alpha\,Db(p^*)$
-> satisface $\|D_xF(p^*)\|\le(1-\alpha)+\alpha c<1$ estrictamente. Las cuatro cláusulas de
-> (H1) —único equilibrio, estabilidad global, $\rho(D_xF)<1$— quedan cubiertas **para el
-> subsistema de un jugador** (K.4, cuarto aviso), para $R$
-> **general**, no sólo $R=2$. *(Mecanizado de punta a punta, dimensión general: la cota
-> de contracción estricta —(i), $c<1$ explícito— vía la cota puntual del Jacobiano y el
-> paso de valor-medio vectorial, ambos parametrizados por una cota $c$ arbitraria en vez
-> de fijarla en $1$; y el ensamblaje final de Banach mismo —existencia+unicidad+
-> convergencia geométrica a partir de una constante de contracción, (ii)–(iv), sobre
-> $\mathbb R^n$ vía la completitud de `Coq.Reals`— también mecanizado. Ver §6.4.)*
-
-**Definición del régimen.** El cableado amortiguado, $\alpha\in(0,1)$ (el extremo $\alpha=1$ —reemplazo puro— queda fuera del alcance del Lema de arriba):
-$$
-p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t) \;=\; p_t+\alpha\big(b(p_t)-p_t\big),
-$$
-es una combinación convexa explícita entre el estado actual y la salida de atención —estructuralmente la misma familia que la actualización de PageRank (Page, Brin, Motwani y Winograd, 1999) y una iteración de Krasnoselskii-Mann sobre $b$—. Por el Lema de arriba, basta ver que $b$ es no-expansiva para tener existencia de punto fijo (Brouwer, ya que $b$ mapea el casco convexo de las virtudes $\{V_i\}$ en sí mismo) y convergencia global (Opial); esa condición se cumple siempre que $T$ sea suficientemente grande frente a la escala de $W_q,W_k,W_v$ —una condición sobre un escalar libre, siempre satisfacible subiendo $T$—; la razón de por qué basta ese umbral es la desigualdad de Popoviciu (cota de varianza) combinada con Cauchy-Schwarz ponderada, aplicadas a las virtudes $\{V_i\}$.
-
-**Honestidad, en el mismo espíritu que el régimen anterior.** Lo que se relaja: la lectura de "paso pequeño hacia el equilibrio" (Apéndice C, codificación predictiva, fila "actualización") deja de ser una conexión residual y pasa a ser una media ponderada explícita entre el estado y la salida de atención.
-No es una lectura ajena al paper: es, formalmente, la misma familia que la auto-destilación que el paper ya define en §2.2 ($p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$), con el caso especial $p'_t:=b(p_t)$ y $\eta:=0$ —el ancla deja de ser una copia EMA (Exponential Moving Average, media móvil exponencial) separada y pasa a ser la propia salida de atención, y desaparece el término aditivo extra que §2.2 suma aparte—.
-Lo que se pierde: la lectura de "relajación paso a paso" que motiva la Definición 1 vía la conexión residual de Vaswani se reinterpreta como amortiguamiento explícito; lo que se gana: (H1) de un jugador deja de ser una conjetura de trabajo para volverse un teorema condicional (completo, con umbral estricto, ver Lema de Banach arriba), sin necesitar $W_v=W_k$ (a diferencia de la vía de reemplazo puro de Hopfield/Ramsauer, Apéndice C).
-La recursión aditiva real de la Definición 1 no se toca (Apéndice K.4); este régimen es una alternativa paralela, no un reemplazo.
-
-**El umbral es suficiente, no ajustado.** Para la familia $C=(-1,0,1)$, $V=C$ (la misma
-del párrafo de multiplicidad de Apéndice K.13), el umbral verdadero de no-expansividad es
-$T^*=2/3$ en forma cerrada ($\sup_p\mathrm{Var}_{w(p)}(C)=2/3$, alcanzado exactamente en
-$p=0$), frente al $T\ge1$ que da la mejor realización posible de
-$\|W_q\|\|W_k\|\|W_v\|R_E^2$ para esa instancia —una brecha de $50\%$, probada, no
-estimada—. La holgura viene de que la desigualdad de Popoviciu es estricta para $R\ge3$
-(los pesos *softmax* nunca son una distribución de dos puntos): el umbral de este
-apéndice es honesto como cota suficiente, pero no el más ajustado posible.
-
-> *(Verificación mecánica: §6.4.)*
+*Nota de orden.* Las subsecciones no están en orden numérico: K.4 (el sistema a dos
+escalas, Definición 7, (H1)) es la base que K.1–K.3 necesitan y citan, así que se lee
+primero; K.1–K.3 la siguen, después K.5 en adelante en su orden numérico habitual. Los
+números de subsección no cambian —cada uno sigue citándose por su propio nombre en el
+resto del paper— sólo el orden de lectura.
 
 ---
 
@@ -2897,6 +2738,170 @@ trabajado—.
 > todo evaluado en $(x^*(\theta);\theta)$. En general $J$ **no es simétrico**: ni los
 > bloques cruzados son transpuestos mutuos, ni los diagonales son simétricos (el término
 > de sensibilidad no lo es). *(Demostración: Apéndice K.15.)*
+
+### K.1 Forma normal de Hopf en el cruce $\min\Re\lambda=0$ — procedimiento no instanciado en este trabajo
+
+En la instancia LQ de la Proposición 9 el campo reducido es exactamente lineal
+($\bar g=J\theta$), luego $l_1\equiv0$ — centro lineal degenerado, no Hopf genérico
+(Proposición 9(iv)). En la instancia *softmax* no hay forma cerrada para evaluar $l_1$.
+Lo que sigue es el procedimiento estándar, declarado como tal, no ejecutado sobre
+ninguna instancia concreta de este paper.
+
+En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el signo del coeficiente cúbico en la reducción de variedad central determina la naturaleza del Hopf:
+
+- **Coeficiente $<0$**: Hopf **supercrítico** — emerge un **ciclo límite atractor** (órbitas cerradas, como en la Proposición 9(iv) en $\beta_{\text{fast}}-\alpha_{\text{fast}}=2$ —neutras, estables en el sentido de Lyapunov, no atractoras: la Proposición 9(iv) da un ciclo, no una espiral que colapsa a él).
+- **Coeficiente $>0$**: Hopf **subcrítico** — emerge un **ciclo límite repulsor** + inestabilidad del punto fijo (órbitas divergen espiralmente).
+
+**Procedimiento de cálculo** (Kuznetsov, 2004, §3.4):
+
+1. Centrar el sistema en el equilibrio $\theta^*=0$: $\dot\theta = J\theta + F(\theta)$ con $F(\theta)=O(\|\theta\|^2)$.
+2. Calcular autovalores $\pm i\omega$ de $J$ ($\omega=\sqrt{\det J}$) y autovectores $q,\bar q$.
+3. Calcular el coeficiente de Lyapunov de primer orden:
+   $$l_1 = \frac{1}{2\omega}\mathrm{Re}\big(\langle p, C(q,q,\bar q)\rangle - 2\langle p, B(q, J^{-1}B(q,\bar q))\rangle + \langle p, B(\bar q, (2i\omega I - J)^{-1}B(q,q))\rangle\big)$$
+   donde $B(\cdot,\cdot)$ y $C(\cdot,\cdot,\cdot)$ son los términos bilineal y trilineal del desarrollo de Taylor de $\bar g$, y $p$ es el autovector izquierdo.
+
+### K.2 Régimen linealizado: atención lineal + energía libre cuadrática
+
+El umbral rápido-lento (Apéndice K.4) tiene dos ejes de relajación independientes, no
+uno: el **núcleo** de la capa rápida (*softmax* real vs. atención lineal, este apéndice)
+y el **cableado** de su actualización (aditivo vs. amortiguado tipo Krasnoselskii-Mann,
+Apéndice K.3, "el segundo eje"). Cada uno, tocado por separado, cierra **(H1) de un
+jugador** (K.4, cuarto aviso) por un
+mecanismo distinto; el objeto que el paper realmente ejecuta —*softmax* real, cableado
+aditivo (Definición 1)— es la esquina donde ninguno de los dos se toca, y es exactamente
+la que sigue condicional o abierta (Observación 11/11bis para la rama saciada; el campo
+libre en general).
+
+Sustituir el *softmax* por una atención **bilineal pura** —sin mapa de rasgos, ni
+siquiera el $\phi$ del *kernel trick* de Performer/Linear Transformer (Katharopoulos et
+al., 2020), que motiva la idea general de relajar el núcleo pero cuya energía libre real
+no es cuadrática (ver la nota de alcance más abajo)— con una energía libre
+**cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como
+teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha
+regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—,
+pero aquí sale gratis, sin siquiera esa condición:
+
+| Componente | *Softmax* (Transformer estándar) | Atención lineal (este régimen) |
+|------------|----------------------------------|--------------------------------|
+| Capa rápida $F(x;\theta)$ | No lineal (*softmax*) | **Lineal en $\theta$** (bilineal cruda, sin mapa de rasgos) |
+| Energía libre $\mathcal{F}$ | $-\ln Z$ (*log-sum-exp*) | **Cuadrática** $\frac{1}{2}\|b(\theta) - \text{target}\|^2$, $b=Q(K^\top V)$ |
+| Hessiano $\nabla^2\mathcal{F}$ | Dependiente del estado | **Constante** (exacto, sin aproximación "congelada") |
+| EDO lenta | $\dot\theta = -\bar g(\theta)$ (pseudo-gradiente) | **$\dot\theta = -H\theta$** ($H \succeq 0$ constante) |
+| Borkar (Hecho 5) | Importado, no verificado para *softmax* | **Teorema de aproximación estocástica lineal** (estándar, sin hipótesis) |
+| (H1) Estabilidad capa rápida | Conjeturada | **Teorema**: $\rho(M_{\text{lin}})<1$ comprobable ($M_{\text{lin}}$, la matriz lineal propia de la capa rápida de este régimen — no la $A$ antisimétrica de Proposición 7/Apéndice L, símbolo distinto) |
+| (H4) Acotación casi segura | Conjeturada | **Teorema**: sistema lineal $\Rightarrow$ acotado **en los regímenes convergente y de ciclo** (el régimen de escape, por diseño, no es acotado — ver los tres regímenes más abajo) |
+| Pasos constantes | Cerrado en general (Teorema, Apéndice K.14), condicional a (H1) local | **Teorema**: aproximación estocástica lineal estándar, incondicional |
+| $S_J \succ 0$ | Conjetura | **Comprobable**: $\operatorname{tr}(S_J)>0 \land \det(S_J)>0$ (Routh-Hurwitz 2$\times$2) |
+| Proposición 9 | "Ejemplo trabajado" | **Exacta**: $J = \nabla^2\mathcal{F}$ en forma cerrada |
+
+**Definición del régimen.** A diferencia del *kernel trick* de Performer/Linear
+Transformer —que sí usa un mapa de rasgos $\phi$ no lineal, típicamente
+$\mathrm{elu}(\cdot)+1$ o, en la variante más cercana a *softmax*, $\phi(x)=\exp(x/\sqrt
+d)$— este régimen descarta el mapa de rasgos por completo, dejando el producto bilineal
+crudo:
+$$
+b = Q\,(K^\top V), \qquad
+\mathcal{F}(\theta) = \frac{1}{2}\|b(\theta) - \text{target}\|^2,
+$$
+con $Q=W_q(\theta)p$ lineal en $\theta$ y $K,V$ fijos en este régimen (no funciones de
+$\theta$). $b(\theta)$ es entonces **lineal** en $\theta$ —composición de mapas
+lineales—, luego $\mathcal F$ es una forma cuadrática genuina en $\theta$ y
+$\nabla^2\mathcal F$ es constante sin aproximar nada: **no** la versión kernelizada de
+Katharopoulos et al. (2020), cuyo mapa de rasgos no lineal (exponencial o de otro tipo)
+hace que su propia energía libre no sea cuadrática ni su Hessiano constante para ningún
+$\theta$ genérico —esa versión, junto con la *softmax* real, queda del lado "problema
+abierto" de la tabla de arriba, no de este régimen bilineal—. El juego lento de reglas se
+reduce al caso LQ de la Proposición 9 con $\alpha_{\text{fast}},\beta_{\text{fast}}$
+pendientes fijas de la capa rápida y $\Delta_{\text{fast}}=1-\alpha_{\text{fast}}\beta_{\text{fast}}>0$
+(de $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$). Los tres regímenes —convergencia
+($\beta_{\text{fast}}-\alpha_{\text{fast}}<2$), ciclo exacto
+$\omega_{\text{cycle}}=\sqrt{2/\Delta_{\text{fast}}}$ ($\beta_{\text{fast}}-\alpha_{\text{fast}}=2$),
+escape ($\beta_{\text{fast}}-\alpha_{\text{fast}}>2$)— son teoremas directos del criterio
+de Routh-Hurwitz 2$\times$2 demostrado desde cero (formalizado y verificado
+mecánicamente).
+
+**Interpretación de Lewin preservada.** El principio de contemporaneidad (pesos probabilísticos vía normalización *softmax*) se relaja: los pesos son no normalizados. Esto coincide con la motivación general de la arquitectura Performer/Linear Transformer, aunque no con su fórmula kernelizada exacta (ver arriba). El puente conceptual con el campo de Lewin (§2.1) se mantiene: "atención lineal = versión linealizada del campo de Lewin"; las brechas del *softmax* ((H1), (H4), $S_J\succ0$) —y, junto con ellas, las de la atención lineal kernelizada real, con su mapa de rasgos no lineal— permanecen como **problemas abiertos para el régimen no lineal** —el puente pasos-constantes→EDO ya no es una de ellas: el Apéndice K.14 lo cierra ahí también, condicional a (H1) local.
+
+La capa rápida de este régimen tampoco es atómica: la equivalencia entre entrenamiento en tiempo de prueba y atención lineal (Liu et al., 2026) muestra que su desenrollado recurrente expone una escala temporal a nivel de token, gobernada por la misma forma de condición de contracción —radio espectral menor a uno— que este régimen ya prueba para el mapa de equilibrio rápido, un nivel más abajo (Zhou et al., 2026; Hatamizadeh, Choi y Kautz, 2026).
+
+> *(Verificación mecánica: §6.4.)*
+
+### K.3 Régimen amortiguado: mismo núcleo *softmax*, cableado tipo Krasnoselskii-Mann/PageRank
+
+El segundo eje del umbral rápido-lento (Apéndice K.4): relaja el **cableado** en vez del núcleo, con *softmax* real intacto.
+
+| Componente | Recursión aditiva (Definición 1, hoy) | Recursión amortiguada (este régimen) |
+|------------|----------------------------------------|----------------------------------------|
+| Núcleo de atención | *Softmax* real | **Sin cambios** |
+| Cableado de capa rápida | $p_{t+1}=p_t+\eta\,b(p_t)$ | $p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t)$ |
+| Existencia de punto fijo | No incondicional | **Teorema** (Brouwer: $b:K\to K$ siempre, $K=\mathrm{conv}\{V_i\}$) |
+| (H1) de un jugador, $T=\|W_q\|\|W_k\|\|W_v\|R_E^2$ exacto | **Falsa** en el ejemplo trabajado (Observación 7) | **Parcial**: no-expansividad da existencia + convergencia de Krasnoselskii-Mann a *un* punto fijo (Opial, 1967) — no unicidad, $R$ general |
+| (H1) de un jugador, $T>\|W_q\|\|W_k\|\|W_v\|R_E^2$ **estricto** | **Falsa** en el ejemplo trabajado (Observación 7) | **Teorema completo**, $R$ **general**: contracción de Banach en $K$, constante $c=\|W_q\|\|W_k\|\|W_v\|R_E^2/T<1$ — existencia, unicidad y $\rho(D_xF)<1$ estricto, ver Lema abajo |
+| Mecanismo de prueba | — | Banach (umbral estricto, $R$ general); Krasnoselskii–Mann/Brouwer+Opial (umbral no estricto, existencia sin unicidad) |
+| Requiere $W_v=W_k$ | — | **No** |
+
+> **Lema (cierre vía Krasnoselskii–Mann, umbral no estricto).** Sea $K\subset\mathbb R^d$ convexo, cerrado,
+> **acotado** y no vacío, y sea $b:K\to K$ continua. Si $b$ es **no-expansiva**
+> ($\|b(x)-b(y)\|\le\|x-y\|$ para todo $x,y\in K$), entonces: **(i)** $b$ tiene al menos
+> un punto fijo en $K$ (Brouwer, 1911 — exige $K$ compacto, es decir cerrado y acotado en
+> $\mathbb R^d$, no sólo cerrado); **(ii)** para todo $\alpha\in(0,1)$ (intervalo abierto:
+> el extremo $\alpha=1$ falla en general — la rotación del disco unitario es no-expansiva,
+> tiene punto fijo, y sus iterados de Picard nunca convergen), la iteración
+> de Krasnoselskii-Mann $p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t)$ converge, desde cualquier
+> $p_0\in K$, a un punto fijo de $b$ (Opial, 1967) — **no necesariamente único**. Dos
+> regímenes de este documento verifican la hipótesis de no-expansividad por caminos
+> distintos, sin repetir este argumento: el cableado amortiguado de este apéndice, subiendo
+> $T$ (más abajo); y la rama saciada de Observación 11 (Apéndice K.13), donde la
+> convexidad la da gratis vía Baillon–Haddad (1977), sin necesitar cablear ningún
+> $\alpha<1$ artificial.
+
+> **Lema (cierre completo de (H1) de un jugador vía Banach, umbral estricto).** Con la
+> misma cota de
+> Jacobiano que da el Lema anterior —$\|Db(p)\|\le\|W_q\|\|W_k\|\|W_v\|R_E^2/T$,
+> **uniforme en $p$** (Popoviciu + Cauchy-Schwarz ponderada, la misma desigualdad que da
+> la no-expansividad de arriba)—, si $T>\|W_q\|\|W_k\|\|W_v\|R_E^2$ **estrictamente**,
+> sea $c:=\|W_q\|\|W_k\|\|W_v\|R_E^2/T<1$. Entonces, para $K$ convexo (el mismo casco de
+> virtudes de arriba): **(i)** $b$ es $c$-Lipschitz en $K$ —la desigualdad del valor
+> medio vectorial sobre el segmento $[x,y]\subset K$ (convexidad), integrando la cota
+> puntual del Jacobiano a lo largo del segmento—; **(ii)** por Banach, $b$ tiene un
+> **único** punto fijo $p^*\in K$, y **todo** $\alpha\in(0,1]$ —incluido $\alpha=1$,
+> Picard directo sobre $b$, ya no excluido como en el Lema anterior— converge
+> geométricamente a él: $\|p_{t+1}-p^*\|\le\big((1-\alpha)+\alpha c\big)\|p_t-p^*\|$;
+> **(iii)** la EDO $\dot x=b(x)-x$ es globalmente exponencialmente estable en $p^*$
+> —$\tfrac{d}{dt}\|x-p^*\|^2=2\langle x-p^*,b(x)-b(p^*)\rangle-2\|x-p^*\|^2\le
+> 2(c-1)\|x-p^*\|^2<0$ para $x\ne p^*$—; **(iv)** $D_xF(p^*)=(1-\alpha)I+\alpha\,Db(p^*)$
+> satisface $\|D_xF(p^*)\|\le(1-\alpha)+\alpha c<1$ estrictamente. Las cuatro cláusulas de
+> (H1) —único equilibrio, estabilidad global, $\rho(D_xF)<1$— quedan cubiertas **para el
+> subsistema de un jugador** (K.4, cuarto aviso), para $R$
+> **general**, no sólo $R=2$. *(Mecanizado de punta a punta, dimensión general: la cota
+> de contracción estricta —(i), $c<1$ explícito— vía la cota puntual del Jacobiano y el
+> paso de valor-medio vectorial, ambos parametrizados por una cota $c$ arbitraria en vez
+> de fijarla en $1$; y el ensamblaje final de Banach mismo —existencia+unicidad+
+> convergencia geométrica a partir de una constante de contracción, (ii)–(iv), sobre
+> $\mathbb R^n$ vía la completitud de `Coq.Reals`— también mecanizado. Ver §6.4.)*
+
+**Definición del régimen.** El cableado amortiguado, $\alpha\in(0,1)$ (el extremo $\alpha=1$ —reemplazo puro— queda fuera del alcance del Lema de arriba):
+$$
+p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t) \;=\; p_t+\alpha\big(b(p_t)-p_t\big),
+$$
+es una combinación convexa explícita entre el estado actual y la salida de atención —estructuralmente la misma familia que la actualización de PageRank (Page, Brin, Motwani y Winograd, 1999) y una iteración de Krasnoselskii-Mann sobre $b$—. Por el Lema de arriba, basta ver que $b$ es no-expansiva para tener existencia de punto fijo (Brouwer, ya que $b$ mapea el casco convexo de las virtudes $\{V_i\}$ en sí mismo) y convergencia global (Opial); esa condición se cumple siempre que $T$ sea suficientemente grande frente a la escala de $W_q,W_k,W_v$ —una condición sobre un escalar libre, siempre satisfacible subiendo $T$—; la razón de por qué basta ese umbral es la desigualdad de Popoviciu (cota de varianza) combinada con Cauchy-Schwarz ponderada, aplicadas a las virtudes $\{V_i\}$.
+
+**Honestidad, en el mismo espíritu que el régimen anterior.** Lo que se relaja: la lectura de "paso pequeño hacia el equilibrio" (Apéndice C, codificación predictiva, fila "actualización") deja de ser una conexión residual y pasa a ser una media ponderada explícita entre el estado y la salida de atención.
+No es una lectura ajena al paper: es, formalmente, la misma familia que la auto-destilación que el paper ya define en §2.2 ($p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$), con el caso especial $p'_t:=b(p_t)$ y $\eta:=0$ —el ancla deja de ser una copia EMA (Exponential Moving Average, media móvil exponencial) separada y pasa a ser la propia salida de atención, y desaparece el término aditivo extra que §2.2 suma aparte—.
+Lo que se pierde: la lectura de "relajación paso a paso" que motiva la Definición 1 vía la conexión residual de Vaswani se reinterpreta como amortiguamiento explícito; lo que se gana: (H1) de un jugador deja de ser una conjetura de trabajo para volverse un teorema condicional (completo, con umbral estricto, ver Lema de Banach arriba), sin necesitar $W_v=W_k$ (a diferencia de la vía de reemplazo puro de Hopfield/Ramsauer, Apéndice C).
+La recursión aditiva real de la Definición 1 no se toca (Apéndice K.4); este régimen es una alternativa paralela, no un reemplazo.
+
+**El umbral es suficiente, no ajustado.** Para la familia $C=(-1,0,1)$, $V=C$ (la misma
+del párrafo de multiplicidad de Apéndice K.13), el umbral verdadero de no-expansividad es
+$T^*=2/3$ en forma cerrada ($\sup_p\mathrm{Var}_{w(p)}(C)=2/3$, alcanzado exactamente en
+$p=0$), frente al $T\ge1$ que da la mejor realización posible de
+$\|W_q\|\|W_k\|\|W_v\|R_E^2$ para esa instancia —una brecha de $50\%$, probada, no
+estimada—. La holgura viene de que la desigualdad de Popoviciu es estricta para $R\ge3$
+(los pesos *softmax* nunca son una distribución de dos puntos): el umbral de este
+apéndice es honesto como cota suficiente, pero no el más ajustado posible.
+
+> *(Verificación mecánica: §6.4.)*
+
 
 ### K.5 La reducción: el iterado lento sigue una EDO (importado)
 
