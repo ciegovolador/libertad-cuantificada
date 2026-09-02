@@ -2778,3 +2778,61 @@ en verde.
 **Sigue abierto**: el caso general $n$ de Corolario 6 — misma laguna de Fourier-Walsh
 que (i)/(iii). Categoría (b)/(c) todavía, no (a); esta instancia concreta demuestra que
 el mecanismo es real y mecanizable, no que el enunciado general esté cerrado.
+
+## Proposición 21(i), instancia concreta — Hfactor cerrado, no asumido (2026-09-02)
+
+Pedido explícito del usuario ("what about the things you did not adress or just
+partialy address? explore 1 and 2") tras un audit honesto que identificó exactamente
+esto: Corolario 6's propia demostración (arriba) tomaba `Hfactor` (la identidad de
+factorización de Proposición 21(i)) como HIPÓTESIS ASUMIDA, no como algo probado. Dado
+que ya se tenía toda la maquinaria (el operador de ruido, `rho`, `mytanh`), se intentó —
+y cerró — probar esa identidad para la misma instancia concreta (Regla 30, $T=2$).
+
+**Derivación a mano primero, verificada en Python antes de escribir Coq**: agrupando
+los 8 términos del kernel softmax por exponente compartido, la razón $b(T)/\varphi(i^\star)$
+colapsa a $(x^3-3x+1/x+1/x^3)/(x^3+3x+3/x+1/x^3)$ con $x:=\exp(1/6)$ — y esto resulta
+ser EXACTAMENTE $\rho(3,2)\cdot B_g(T=2)$ vía una identidad polinómica pura (verificada
+expandiendo $(x^2-1)(x^4-2x^2-1)$ a mano y comparando con el numerador agrupado — ambas
+dan $x^6-3x^4+x^2+1$). Ninguna desigualdad numérica hace falta para esta parte —
+a diferencia de `Corolario6InstanciaRegla30.v`'s propio `Bg_at_T2_negative`, que sí
+necesita $e^{1/3}<2$ — es álgebra pura una vez que todo se expresa como potencias de
+$\exp(1/6)$.
+
+Nuevo archivo `coq/theories/Proposicion21iInstanciaRegla30.v`: `exp_pow_identities`
+(relaciona $\exp(1/3)$ y los productos recíprocos con $\exp(1/6)$, vía `exp_plus`),
+`inv_from_product` (helper genérico: $r\cdot y=1 \land r\neq0 \Rightarrow 1/r=y$, sin
+`apply` hacia atrás), `factorization_rule30_T2` (la identidad completa, cerrada con
+`field` una vez que todo está en forma de potencias de $\exp(1/6)$). Después,
+`Corolario6InstanciaRegla30.v` reescrito para CONSUMIR este resultado en vez de
+asumirlo — `corolario6_rule30_instance_T2` ya no toma `Hfactor` como parámetro, es un
+teorema completamente libre de hipótesis sobre el valor real de atención.
+
+**Tres lecciones de depuración nuevas** (añadidas a `attack-coq-gap/SKILL.md` y
+`coq/TEST_SUMMARY.md`), encontradas en una sesión de iteración más larga que las
+anteriores (~10 rondas de `check.sh` antes de cerrar):
+1. `assert (H : T) := term.` NO es sintaxis Coq válida para dar un término directo
+   con anotación de tipo explícita — error de PARSER (`[ltac_use_default] expected
+   after [tactic]`), no de táctica; la forma correcta es `pose proof (term) as H.`
+2. `rewrite H` (con `H : a = b`) sólo dispara si `a` aparece literalmente en el
+   objetivo actual — si el objetivo en realidad contiene `b` (la dirección "citada"
+   corre al revés de lo necesario), hace falta `rewrite <- H`, no reformular `H`.
+   Encontrado repetidamente en este archivo — vale la pena chequear la DIRECCIÓN
+   primero cuando "no subterm matching" aparece con un `H` que a simple vista se ve
+   obviamente relevante.
+3. `let x := expr in ...` dentro del enunciado de un `Lemma` no se despliega de forma
+   confiable sólo con `simpl` — escribir la expresión cruda sin ligadura `let` evita
+   la ambigüedad en vez de depurar cuándo se despliega el `let`.
+
+Registrado en las 4 ubicaciones aplicables (`_CoqProject` —antes de
+`Corolario6InstanciaRegla30.v`, que ahora depende de este archivo—, `README.md`,
+`TEST_SUMMARY.md`, `sources/coq-verification-table.md` — fila de Proposición 21
+actualizada: (i) ahora `⊢` para la instancia concreta, no sólo (ii)). `paper.md` §6.4,
+la nota de verificación de Proposición 21 en Apéndice L.4, y Material suplementario
+actualizados. Conteo de teorías Coq 95→96, líneas 22963→23094 (recalculado en vivo).
+`tests/test_coq_table_drift.py` en verde.
+
+**Sigue abierto**: el caso general $n$ de (i) — misma laguna de Fourier-Walsh que
+(iii) y que Corolario 6 general. (iii) misma sigue sin un teorema propio con ese
+nombre, aunque su CONTENIDO ya está demostrado (dentro de `Bg_at_T2_negative`, para
+la $g$ concreta de Regla 30) — no registrado como (iii) por separado en la tabla, para
+no sobreclamar.

@@ -98,6 +98,22 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      '\*)' file.v | grep -v ' \*)$'` finds any `*)` not sitting cleanly at line-end, before
      trusting a `Qed.` you haven't run `check.sh` against. Fix: write `istar`/`Tstar` or
      similar in comments, never `i*`/`T*` immediately before `)`.
+   - `assert (H : T) := term.` (supplying a term directly alongside an explicit type
+     annotation) is NOT valid Coq syntax — it fails as a genuine parser error
+     (`[ltac_use_default] expected after [tactic]`), not a tactic failure, so the usual
+     "read the goal state" debugging instinct doesn't help. Use `pose proof (term) as H.`
+     instead when you already have the proof term and just want to name it.
+   - `rewrite H` (for `H : a = b`) only fires when `a` — the LEFT side of `H` — appears
+     literally in the current goal. If the goal actually contains `b` (the fact is true
+     but stated in the direction you don't currently need), the fix is `rewrite <- H`,
+     not restating `H` differently. "Found no subterm matching" on an `H` that looks
+     obviously relevant is often just this — check the rewrite direction before assuming
+     the goal shape is wrong.
+   - `let x := expr in ...` inside a `Lemma`/`Theorem` statement is not reliably unfolded
+     by `simpl` alone, so later tactics written in terms of the underlying `expr` can fail
+     to match anything (the goal still shows the opaque local name `x`). Writing the raw
+     expression directly in the statement, with no `let`-binder, sidesteps the ambiguity
+     entirely rather than debugging whether/when a given tactic unfolds the binder.
 6. **Register everything once it compiles, at ALL FIVE points — this project has
    independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
    `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or

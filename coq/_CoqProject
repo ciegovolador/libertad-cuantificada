@@ -57,6 +57,7 @@
 -theories/Proposicion20PrincipioB.v
 -theories/Proposicion20PrincipioC.v
 -theories/Proposicion21RuidoPositividad.v
+-theories/Proposicion21iInstanciaRegla30.v
 -theories/Corolario6InstanciaRegla30.v
 -theories/KrasnoselskiiMannConvergence.v
 -theories/RankOnePrimitives.v

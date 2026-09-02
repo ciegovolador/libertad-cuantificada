@@ -208,10 +208,18 @@ coq/
 │   │        # (i)'s factorization identity as a prose-level fact, same
 │   │        # import-not-rederive convention as Teorema 1's P>-0. (i)
 │   │        # itself and (iii) remain unmechanized.
+│   ├── Proposicion21iInstanciaRegla30.v # Proposicion 21(i), concrete
+│   │        # instance: the factorization identity b=rho(3,2)*B_g,
+│   │        # PROVEN (not assumed) for Rule 30, T=2 -- a pure algebraic
+│   │        # identity in x:=exp(1/6), no numeric inequality needed
+│   │        # anywhere. Closes what Corolario6InstanciaRegla30.v used
+│   │        # to take as an assumed hypothesis.
 │   ├── Corolario6InstanciaRegla30.v # Corolario 6, concrete instance:
 │   │        # Rule 30, T=2, the coordinate-1 separation with subfunction
-│   │        # g(0,0)=1, g(rest)=-1 otherwise (bias -1/2). Proves the sign
-│   │        # flip (b<0 while phi(istar)=+1) at this one witness, not the
+│   │        # g(0,0)=1, g(rest)=-1 otherwise (bias -1/2). Now fully
+│   │        # hypothesis-free -- proves the sign flip (b<0 while
+│   │        # phi(istar)=+1) for the actual attention value, not "given
+│   │        # an assumed factorization" -- at this one witness, not the
 │   │        # general n-case (still unmechanized, same as (i)/(iii)).
 │   │        # Reuses Proposicion21RuidoPositividad.v's rho_pos (first
 │   │        # cross-file reuse of that theorem) plus a from-scratch cube-

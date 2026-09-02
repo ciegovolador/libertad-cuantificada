@@ -34,13 +34,15 @@
 (*    value at the query (0,0), (exp(1/3)-exp(-1/3)-2)/(exp(1/3)+       *)
 (*    exp(-1/3)+2), is strictly negative -- follows directly from       *)
 (*    exp_third_lt_2 once the positive denominator is cleared.          *)
-(*  - `corolario6_rule30_instance_T2`: THE HEADLINE -- given the        *)
-(*    factorization b = rho(3,2) * B_g (Proposicion 21(i) applied to    *)
-(*    this phi, CITED not re-derived here -- same convention Corolario  *)
-(*    6's own paper.md proof uses), and rho(3,2)>0 (reused directly     *)
-(*    from Proposicion21RuidoPositividad.v's `rho_pos`, the first       *)
-(*    cross-file reuse of that theorem), concludes b<0 -- while         *)
-(*    phi(istar)=+1>0, the sign mismatch Corolario 6 predicts. Verified *)
+(*  - `corolario6_rule30_instance_T2`: THE HEADLINE -- the actual        *)
+(*    attention value (its grouped closed form) for this instance is    *)
+(*    PROVEN negative, not just "negative given an assumed              *)
+(*    factorization": rewrites through `factorization_rule30_T2`        *)
+(*    (Proposicion21iInstanciaRegla30.v, proving Proposicion 21(i) for   *)
+(*    this exact instance, no longer an assumed hypothesis), combines   *)
+(*    rho(3,2)>0 (reused directly from Proposicion21RuidoPositividad.v's*)
+(*    `rho_pos`) with `Bg_at_T2_negative` below, concludes b<0 -- while  *)
+(*    phi(istar)=+1>0, the sign mismatch Corolario 6 predicts. Verified  *)
 (*    numerically (Python, independent of this file) that the           *)
 (*    factorization identity and the sign conclusion both hold exactly  *)
 (*    at T=2 for this instance, matching the direct softmax computation *)
@@ -65,6 +67,7 @@
 
 Require Import Reals Lra.
 Require Import Libertad.Proposicion21RuidoPositividad.
+Require Import Libertad.Proposicion21iInstanciaRegla30.
 Open Scope R_scope.
 
 Lemma cube_strict_mono (a b : R) (Ha : 0 < a) (Hb : 0 < b) (H : a*a*a < b*b*b) : a < b.
@@ -114,14 +117,18 @@ Qed.
 
 (* Assembled conclusion for the concrete Rule-30 instance (n=3, T=2,
    coordinate x1, subfunction g(0,0)=1, g(0,1)=g(1,0)=g(1,1)=-1). The
-   factorization b = rho(T) * B_g(T) is Proposicion 21(i) applied to
-   this phi (cited, not re-derived here -- same convention Corolario 6
-   itself uses in paper.md). *)
-Theorem corolario6_rule30_instance_T2 (b : R)
-  (Hfactor : b = rho 3 2 * ((exp (1/3) - exp (-(1/3)) - 2) / (exp (1/3) + exp (-(1/3)) + 2))) :
-  b < 0.
+   factorization b = rho(T) * B_g(T) -- Proposicion 21(i) applied to
+   this phi -- is now PROVEN (Proposicion21iInstanciaRegla30.v's
+   factorization_rule30_T2), not assumed: b is the actual attention
+   value (its grouped closed form, matching the raw 8-neighborhood
+   softmax ratio, see that file's own header for the exact scope), not
+   a free variable constrained only by a hypothesis. *)
+Theorem corolario6_rule30_instance_T2 :
+  (exp(1/6)*exp(1/6)*exp(1/6) - 3*exp(1/6) + / exp(1/6) + / (exp(1/6)*exp(1/6)*exp(1/6)))
+  / (exp(1/6)*exp(1/6)*exp(1/6) + 3*exp(1/6) + 3*/ exp(1/6) + / (exp(1/6)*exp(1/6)*exp(1/6)))
+  < 0.
 Proof.
-  rewrite Hfactor.
+  rewrite factorization_rule30_T2.
   assert (Hrho : rho 3 2 > 0) by (apply rho_pos; lra).
   pose proof Bg_at_T2_negative as HBg.
   nra.

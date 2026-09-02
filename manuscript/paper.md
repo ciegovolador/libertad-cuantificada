@@ -1174,7 +1174,7 @@ resultado puede ser `⊢` en el eje E (demostrado en prosa) y sólo `◐` o `∅
 alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y no coinciden
 celda a celda.
 
-Verificación formal en Coq (WASM): 95 teorías, 22963 líneas, 0
+Verificación formal en Coq (WASM): 96 teorías, 23094 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
 el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
 carga en WASM.
@@ -1234,12 +1234,15 @@ con contracción de Banach explícita está **⊢** completo); Apéndice K.14 (e
 cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están
 **⊢**; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada
 como hipótesis, su conclusión, no su derivación— sigue **∅**); Proposición 21 (la mitad
-de positividad de (ii), $\rho^s>0$ para todo $T>0$, está **⊢**, reutilizando la
-positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de
-importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido
-en sí, y (iii), el corolario de necesidad, siguen **∅**); Corolario 6 (la instancia
-concreta Regla 30, $T=2$ está **⊢** —el cambio de signo, dado el mismo factor
-$\rho>0$—; el caso general $n$ sigue **∅**, misma laguna que (i)/(iii)).
+de positividad de (ii), $\rho^s>0$ para todo $T>0$, está **⊢** en general $n,T$,
+reutilizando la positividad de $\tanh$ ya mecanizada para otro fin en este proyecto
+—mismo tipo de importación que $P\succ0$ arriba—; (i), la identidad de
+factorización/operador de ruido, está **⊢** para la instancia concreta Regla 30, $T=2$
+—probada, no asumida, identidad puramente algebraica sin desigualdad numérica—; el caso
+general $n$ de (i), y (iii) en su forma general, siguen **∅**); Corolario 6 (la instancia
+concreta Regla 30, $T=2$ está **⊢**, ahora libre de hipótesis —el cambio de signo del
+valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue
+**∅**, misma laguna que (i)/(iii)).
 
 **∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
 caso ideal — fórmula cerrada, no una proposición verificable en sí), 6 (destinos
@@ -4681,8 +4684,10 @@ redondeo, para ningún $T>0$.
 > $n=9$, el vecindario de Moore del Juego de la Vida— incluyendo una regla no simétrica ya
 > nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. La mitad de
 > positividad de (ii), $\rho^s>0$ para todo $T>0$, está mecanizada en Coq —§6.4—,
-> reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito;
-> (i), la identidad de factorización en sí, y (iii) siguen sin mecanizar.)*
+> reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito.
+> (i), la identidad de factorización, está también mecanizada —probada, no asumida
+> como hipótesis— para la instancia concreta Regla 30, $T=2$ (Apéndice L.4, Corolario
+> 6). El caso general $n$ de (i), y (iii) en su forma general, siguen sin mecanizar.)*
 
 > **Nota (lectura de canal ruidoso).** $T_\rho$ es, por su propia definición de texto,
 > $(T_\rho\varphi)(x):=\mathbb E_y[\varphi(y)]$ con $y$ una copia $\rho$-correlacionada de
@@ -4922,7 +4927,9 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   `artifacts/noise_operator_bsc_channel.json`. El Corolario 6 a $n$ general (verificado
   $n=9,15$): `analysis/corolario6_general_n.py`, `artifacts/corolario6_general_n.json`. La
   instancia concreta del Corolario 6 (Regla 30, $T=2$) está mecanizada en
-  `coq/theories/Corolario6InstanciaRegla30.v`.
+  `coq/theories/Corolario6InstanciaRegla30.v`, ahora libre de hipótesis: la identidad de
+  factorización de (i) que antes asumía está probada en
+  `coq/theories/Proposicion21iInstanciaRegla30.v`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
   con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.
