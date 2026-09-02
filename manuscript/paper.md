@@ -1174,7 +1174,7 @@ resultado puede ser `⊢` en el eje E (demostrado en prosa) y sólo `◐` o `∅
 alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y no coinciden
 celda a celda.
 
-Verificación formal en Coq (WASM): 94 teorías, 22835 líneas, 0
+Verificación formal en Coq (WASM): 95 teorías, 22963 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
 el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
 carga en WASM.
@@ -1237,7 +1237,9 @@ como hipótesis, su conclusión, no su derivación— sigue **∅**); Proposici�
 de positividad de (ii), $\rho^s>0$ para todo $T>0$, está **⊢**, reutilizando la
 positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de
 importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido
-en sí, y (iii), el corolario de necesidad, siguen **∅**).
+en sí, y (iii), el corolario de necesidad, siguen **∅**); Corolario 6 (la instancia
+concreta Regla 30, $T=2$ está **⊢** —el cambio de signo, dado el mismo factor
+$\rho>0$—; el caso general $n$ sigue **∅**, misma laguna que (i)/(iii)).
 
 **∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
 caso ideal — fórmula cerrada, no una proposición verificable en sí), 6 (destinos
@@ -1261,10 +1263,8 @@ Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añ
 argumento de primer-tiempo-de-divergencia tampoco mecanizado); Lema 2 (regularidad del
 equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en
 este proyecto); Observación 6 (no-identificabilidad de $A$ a reglas quietas: análogo
-matricial de la Observación 2, nunca construido); Observación 13 (empoderamiento
-cuantificado leyendo $w$ como política de muestreo, no intentado); y Corolario 6 (las
-reglas separables por coordenada fallan necesariamente: la reducción a la Proposición
-21(iii) es álgebra elemental sobre caracteres, no mecanizada).
+matricial de la Observación 2, nunca construido); y Observación 13 (empoderamiento
+cuantificado leyendo $w$ como política de muestreo, no intentado).
 
 Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver el
 Material suplementario.
@@ -4731,7 +4731,9 @@ cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$)
 > coordenadas de separación distintas— y $n=15$, Material suplementario. De las 24
 > reglas de nivel-promedio $2.0$ de la conjetura de abajo (el caso $n=3$ concreto), las
 > 24 son separables por coordenada, sin excepción; de las 32 de nivel-promedio $1.5$,
-> ninguna lo es, para ninguna de las 3 coordenadas.)*
+> ninguna lo es, para ninguna de las 3 coordenadas. Mecanizado en Coq —§6.4— para la
+> instancia concreta Regla 30, $T=2$; el caso general $n$ sigue sin mecanizar, misma
+> laguna que (i)/(iii).)*
 
 Lo que sigue sin demostrar es la dirección contraria —**irreducible por coordenada
 $\Rightarrow$ sobrevive**—, ahora una conjetura más angosta que antes: no "un patrón
@@ -4918,7 +4920,9 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   `analysis/coordinate_separable_rules.py`, `artifacts/coordinate_separable_rules.json`.
   La lectura de canal binario simétrico: `analysis/noise_operator_bsc_channel.py`,
   `artifacts/noise_operator_bsc_channel.json`. El Corolario 6 a $n$ general (verificado
-  $n=9,15$): `analysis/corolario6_general_n.py`, `artifacts/corolario6_general_n.json`.
+  $n=9,15$): `analysis/corolario6_general_n.py`, `artifacts/corolario6_general_n.json`. La
+  instancia concreta del Corolario 6 (Regla 30, $T=2$) está mecanizada en
+  `coq/theories/Corolario6InstanciaRegla30.v`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
   con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.

@@ -208,6 +208,16 @@ coq/
 │   │        # (i)'s factorization identity as a prose-level fact, same
 │   │        # import-not-rederive convention as Teorema 1's P>-0. (i)
 │   │        # itself and (iii) remain unmechanized.
+│   ├── Corolario6InstanciaRegla30.v # Corolario 6, concrete instance:
+│   │        # Rule 30, T=2, the coordinate-1 separation with subfunction
+│   │        # g(0,0)=1, g(rest)=-1 otherwise (bias -1/2). Proves the sign
+│   │        # flip (b<0 while phi(istar)=+1) at this one witness, not the
+│   │        # general n-case (still unmechanized, same as (i)/(iii)).
+│   │        # Reuses Proposicion21RuidoPositividad.v's rho_pos (first
+│   │        # cross-file reuse of that theorem) plus a from-scratch cube-
+│   │        # monotonicity lemma and the stdlib's exp_le_3 (exp 1 <= 3,
+│   │        # confirmed present via check.sh before trusting the name)
+│   │        # to bound exp(1/3)<2 via cubing.
 │   ├── LayerNormBound.v # two survivors of the retracted (H1)/(H2)/(H4)
 │   │        # LayerNorm+spectral-norm investigation (registered here
 │   │        # 2026-08-21 -- the file existed and compiled already, but

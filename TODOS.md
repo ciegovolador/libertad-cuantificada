@@ -2729,3 +2729,52 @@ el corolario de necesidad para reglas no balanceadas — ambas necesitarían una
 de análisis de Fourier-Walsh de funciones booleanas finitas desde cero, no presente en
 este proyecto; fuera de alcance de este pase (categoría (b)/(c), no un gap acotado como
 (ii)). `tests/test_coq_table_drift.py` en verde.
+
+## Corolario 6, instancia concreta — cerrado en Coq (2026-09-02)
+
+Pedido explícito del usuario ("keep working be bold, i wan it all") tras una evaluación
+honesta previa de que mecanizar Corolario 6 en general necesitaba ~200-300 líneas de
+trabajo simbólico nuevo, no un gap acotado como el de Proposición 21(ii). Reescalado:
+en vez del caso general $n$ (que sí necesita la librería de Fourier-Walsh ausente),
+mecanizada la INSTANCIA CONCRETA que motivó toda la línea de investigación — Regla 30,
+$T=2$, separación por la coordenada 1, $g(0,0)=1$, $g(\text{resto})=-1$ (sesgo $-1/2$) —
+siguiendo el mismo patrón ya establecido de este proyecto (instancias concretas $N=2/N=3$
+vía álgebra elemental, no teoría general: `RelaxationContraction.v`,
+`HopfieldInstabilityCounterexampleN3.v`, `AttentionFixedPointMultiplicityN3.v`).
+
+Clave: `HopfieldResidualInstability.v`'s `tanh_pos` YA daba el hecho más difícil
+(reutilizado vía `Proposicion21RuidoPositividad.v`'s `rho_pos`, primera reutilización
+cruzada de ESE teorema). Faltaba sólo acotar $e^{1/3}<2$ — resuelto vía el truco de
+elevar al cubo ($e^{1/3}$ al cubo es $e^1\le3<8=2^3$) usando `exp_le_3` del stdlib
+(confirmado presente vía un test aislado en `check.sh` antes de confiar en el nombre,
+siguiendo el proceso establecido de este proyecto — nunca asumir un nombre de lema sin
+verificar).
+
+**Dos lecciones de depuración nuevas**:
+1. Un error de LÓGICA (no de táctica): en `cube_strict_mono`, tras `destruct
+   (Rlt_le_dec a b)` dando `Hge : b <= a` en la rama de contradicción, las
+   desigualdades intermedias necesitaban la dirección OPUESTA a la que escribí
+   primero (quería mostrar $b^3\le a^3$ dado $b\le a$, no al revés) — encontrado
+   por el mensaje de error de tipo exacto de Coq (`The term "Hge" has type "b<=a"
+   while it is expected to have type "b*b<=a"`), no por `nra`/`lra` fallando
+   genérico.
+2. Escribir la MISMA notación de asterisco-antes-de-paréntesis en un comentario
+   que *describe* el bug de `*)` (documentado en la sesión anterior, este mismo
+   día) reproduce el bug — encontrado por aplicar el propio detector preventivo
+   (`grep -n '\*)' archivo.v | grep -v ' \*)$'`) ANTES de correr `check.sh`, no
+   después de que fallara. Ambas lecciones añadidas a
+   `.claude/skills/attack-coq-gap/SKILL.md` y a `coq/TEST_SUMMARY.md`.
+
+Verificado numéricamente (Python, independiente del archivo `.v`) que la identidad de
+factorización y la conclusión de signo coinciden exactas con el cómputo softmax directo
+en $T=2$, `1e-9`. Registrado en las 4 ubicaciones aplicables (`_CoqProject`,
+`README.md`, `TEST_SUMMARY.md`, `sources/coq-verification-table.md` — fila de
+Corolario 6 actualizada de ∅ completo a ◐). `paper.md` §6.4 y la nota de Corolario 6
+en Apéndice L.4 actualizadas para reflejar el estado ◐ preciso (instancia concreta
+`⊢`, caso general $n$ sigue `∅`). Conteo de teorías Coq actualizado 94→95, líneas
+22835→22963 (recalculado en vivo, no incrementado a ciegas). `tests/test_coq_table_drift.py`
+en verde.
+
+**Sigue abierto**: el caso general $n$ de Corolario 6 — misma laguna de Fourier-Walsh
+que (i)/(iii). Categoría (b)/(c) todavía, no (a); esta instancia concreta demuestra que
+el mecanismo es real y mecanizable, no que el enunciado general esté cerrado.
