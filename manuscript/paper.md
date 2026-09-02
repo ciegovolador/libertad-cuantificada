@@ -133,12 +133,6 @@ empuja**. De ahí salen dos cantidades distintas, cada una con su umbral en un "
   $\rho(J)=1$ (el mayor autovalor en magnitud), y $\Lambda = 0$ (exponente de Lyapunov) en el régimen no lineal): ¿puedo seguir siendo yo mientras
   lo intento?
 
-*Nota terminológica.* "Libertad-de-meta" ($1-\gamma$) y "libertad-de-continuación"
-($|\lambda|=1$) son **términos técnicos** de este marco dinámico (margen local y filo
-espectral), no formalización del concepto ordinario/filosófico de libertad ni
-refinamiento de los axiomas de Pattanaik-Xu/Carter/Sen/van Hees (§6.2 — género distinto,
-ranking de conjuntos vs. deriva local). No se reclama recuperación de esos axiomas.
-
 En este marco la persona es un **vector** $p$ y el entorno una **matriz** $E$; una red *es*
 una matriz. Esa es la distinción **individuo ↔ estructura**: $p$ es el objeto de la
 **psicología computacional** y $E$ el de la **sociología computacional** y la ciencia de
@@ -686,9 +680,7 @@ $u(v)$ no está definida (§3.1). No es una medida global ni lleva carga moral: 
 puede ser liberador para una meta y cautivo para otra. Tampoco se afirma que toda
 situación humana se reduzca a una brecha escalar: $s$ y $v$ son la forma más simple donde
 la definición se ve con nitidez, y el juego de dos matrices de §2.2 es su generalización
-natural. *Nota terminológica (§1):* "libertad" aquí es un término técnico de este marco
-dinámico, no una formalización del concepto ordinario ni de los axiomas de
-Pattanaik-Xu/Carter/Sen/van Hees.
+natural.
 
 **Ninguna subjetividad es universalmente mejor; el ganador lo fija el acoplamiento.**
 Promediado sobre todos los entornos posibles, ningún algoritmo de búsqueda domina (No
