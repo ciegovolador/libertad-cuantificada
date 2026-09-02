@@ -720,8 +720,8 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
 
 1. **Lo que falta del juego lento de reglas.** El teorema local está en Apéndice K: reducción a la EDO
    lenta (importada), estabilidad local exacta por positivo-estabilidad de $J$, la Reina
-   Roja de reglas precisada, y el caso LQ resuelto. De los tres huecos declarados aquí en
-   versiones anteriores, (a) ya está cerrado: los **pasos constantes** $(\eta, \eta_s)$
+   Roja de reglas precisada, y el caso LQ resuelto. De los tres huecos declarados aquí,
+   (a) ya está cerrado: los **pasos constantes** $(\eta, \eta_s)$
    —el Hecho 5 exige pasos decrecientes; *tracking* con error $O(\eta_s/\eta+\eta_s)$ es
    ahora un teorema condicional a (H1) local y uniforme (Apéndice K.14), no una brecha
    declarada—. Queda abierto, por orden: (b) verificar
@@ -754,7 +754,7 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    de 720 combinaciones de parámetros es
    consistente con este diagnóstico: pasos decrecientes rescatan la acotación (H4) en
    la gran mayoría de los casos que divergían con paso constante, pero **no** rescatan
-   la unicidad del punto fijo —resuelven, en cambio, en multiplicidad confirmada—, y el
+   la unicidad del punto fijo —terminan, en cambio, en multiplicidad confirmada—, y el
    umbral $T$ del cableado amortiguado (Apéndice K.3) no muestra una transición
    análoga en la recursión sin amortiguar—; para (b), atacar el campo libre con
    teoría de operadores monótonos y métricas de Wasserstein —ya hecho para la rama
@@ -765,13 +765,13 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    Lyapunov, Kuznetsov, 2004 —el procedimiento estándar, sin el cálculo hecho, está en
    Apéndice K.1—) y construir —o excluir— un caos acotado concreto a $m=3$
    (replicadores acoplados, Sato y Crutchfield, 2003, como modelo base).
- 2. **La métrica de bisimulación a $T>0$** para el puente de la Proposición 1 (Apéndice F):
-    el kernel de un paso, $d(F_{CA}, G_{att}(T))$ sobre la **distancia de Kantorovich
-    levantada a la distancia de Hamming entre configuraciones** (Larsen y Skou, 1991;
-    Ferns, Panangaden y Precup, 2004), parametrizada por $T$, queda resuelto en forma
-    cerrada (Proposición 17, Apéndice L) —bajo la **lectura de política de muestreo** de la
-    Observación 13, no bajo el campo medio determinista de la Definición 1—: distancia
-    exacta sin brecha de optimización,
+2. **La métrica de bisimulación a $T>0$** para el puente de la Proposición 1 (Apéndice F):
+   el kernel de un paso, $d(F_{CA}, G_{att}(T))$ sobre la **distancia de Kantorovich
+   levantada a la distancia de Hamming entre configuraciones** (Larsen y Skou, 1991;
+   Ferns, Panangaden y Precup, 2004), parametrizada por $T$, queda resuelto en forma
+   cerrada (Proposición 17, Apéndice L) —bajo la **lectura de política de muestreo** de la
+   Observación 13, no bajo el campo medio determinista de la Definición 1—: distancia
+   exacta sin brecha de optimización,
    cota exponencial $e^{-g/T}$. Su extensión a trayectorias completas queda resuelta para
    tablero acotado (Proposición 18): una divergencia descontada
    $D_T(c_0)=\sum_kc_{\text{disc}}^k\mathbb E[\rho_{\text{tab}}(X_k,Y_k)]$ acotada por
@@ -1166,7 +1166,10 @@ taxonomía, sí cita ejemplos de todo el paper, K incluido.
     el cuerpo. La condición que hace exacta esa identidad —autodominancia de Gram, más
     débil que la ortonormalidad, con tasa exponencial y umbral exacto de conjugación
     puntual— es la Proposición 16 (Apéndice L); se cita aquí porque es la que ancla F,
-    aunque su prueba vive con el resto del aparato de bivectores.
+    aunque su prueba vive con el resto del aparato de bivectores. F.6 verifica el puente
+    numéricamente, sin muestreo, sobre los 8 vecindarios del caso elemental y los 512 del
+    Juego de la Vida, y por separado sobre las 256 reglas elementales para el margen de
+    conservadurismo de $T^\star$.
 *   **G** — las demostraciones del cuerpo (§2–§4, incluida la Proposición 1 de §2.3), de
     Lema 1 de E/F, y de las Observaciones 3/4 (enunciadas en Apéndice C) y 5 (enunciada en
     Apéndice K) por uniformidad de estilo con el resto de G: el cuerpo afirma, G prueba.
@@ -1369,7 +1372,7 @@ unidad ($|\lambda| = 1$, operador lineal) y $\Lambda = 0$ (flujo no lineal) son 
 frontera crítica —entre contraerse y expandirse— a tres escalas crecientes. La Proposición
 3 las colapsa exactamente en el caso lineal bilateral; la Proposición 4 fija el peldaño
 intermedio; en general se usa el objeto propio de cada escala, con las salvedades de la
-tabla de arriba. Esta colapsa vale en la rama $\gamma\ge0$; para $\gamma<0$ el Corolario 1
+tabla de arriba. Este colapso vale en la rama $\gamma\ge0$; para $\gamma<0$ el Corolario 1
 la separa —$\gamma=-1$ da $|\lambda|=1$ por rotación neutra, no por el mismo cruce escalar—.
 
 **Un cuarto umbral: el nivel de las reglas.** El juego lento (Definición 7, Apéndice K)
@@ -1700,7 +1703,8 @@ misma banda central de §4.4 y el Apéndice E.1—.
 Esta clasificación se ilustra principalmente con autómatas celulares, pero cubre sistemas
 guiados por reglas en general; no es una segunda teoría corriendo en paralelo a Apéndice K, es
 un mapa del estado del conocimiento sobre la pregunta que Apéndice K resuelve por completo sólo
-para el caso lineal-cuadrático. Esta sección no usa nada del cuerpo. Clasifica los
+para el caso lineal-cuadrático. E.1–E.3 no usan nada del cuerpo —E.4 sí, $\gamma$ y el
+Corolario 1—. Clasifica los
 sistemas guiados por reglas —autómatas, mapas acoplados, dinámicas de aprendizaje— y
 registra, celda por celda, el estado del conocimiento. La teoría de las dos libertades
 entra recién al final, como una lectura sobre este mapa.
@@ -2055,7 +2059,7 @@ directo, no sólo por la fórmula.
 Con $V_{\max}=1$, $\delta_A=2$ (alfabeto $\{-1,+1\}$), la Proposición 16(iii) da
 $T^\star=g/\ln(4(m-1)/\delta_A)$: $T^\star\approx0.2526$ para el caso elemental
 ($m=8$), $T^\star\approx0.0321$ para el Juego de la Vida ($m=512$). Barrido completo
-—las **8** vecindarios del caso elemental (Reglas 110 y 30) y las **512** del Juego de la
+—los **8** vecindarios del caso elemental (Reglas 110 y 30) y los **512** del Juego de la
 Vida, sin muestreo— a $T=T^\star$: la cota de la Proposición 16(ii) se sostiene en el
 100% de los casos, y el redondeo recupera $F_{CA}$ exactamente en cada vecindario, para
 las tres reglas. El margen de conservadurismo de $T^\star$ —la temperatura real a la que
@@ -3373,8 +3377,8 @@ sin pasos decrecientes ni ruido de ningún tipo.
 El estado exacto de (H1)–(H4) para la instancia *softmax*, y la lista completa de lo que
 queda abierto —(H1) para el campo libre, la dinámica lenta global—, está en Apéndice K.13
 y en §5, ítem 1; no se repite aquí (el alcance condicional del Teorema 1 ya está declarado
-arriba, en la apertura de este apéndice; el puente pasos-constantes→EDO, antes en esta
-lista, está cerrado en Apéndice K.14).
+arriba, en la apertura de este apéndice; el puente pasos-constantes→EDO está cerrado en
+Apéndice K.14).
 
 ### K.13 Verificación de (H1)–(H4) para la atención *softmax*
 
@@ -4583,10 +4587,10 @@ cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$)
 > laguna que (i)/(iii).)*
 
 Lo que sigue sin demostrar es la dirección contraria —**irreducible por coordenada
-$\Rightarrow$ sobrevive**—, ahora una conjetura más angosta que antes: no "un patrón
-numérico sin mecanismo conocido", sino "el único mecanismo de falla identificado no
-alcanza a estas 32 reglas; no se ha excluido que exista otro, a algún $T>10^5$ (rango
-verificado)". Equivalente, en la formulación anterior: nivel de Fourier promedio $1.5$
+$\Rightarrow$ sobrevive**—, una conjetura acotada, no "un patrón numérico sin mecanismo
+conocido", sino "el único mecanismo de falla identificado no alcanza a estas 32 reglas;
+no se ha excluido que exista otro, a algún $T>10^5$ (rango verificado)". En términos de
+nivel de Fourier promedio (arriba): nivel $1.5$
 ($\sim$, conjetura) sobrevive siempre; promedio $2.0$ está **demostrado** (Corolario 6)
 que falla siempre.
 
@@ -4951,8 +4955,8 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   `artifacts/noise_operator_bsc_channel.json`. El Corolario 6 a $n$ general (verificado
   $n=9,15$): `analysis/corolario6_general_n.py`, `artifacts/corolario6_general_n.json`. La
   instancia concreta del Corolario 6 (Regla 30, $T=2$) está mecanizada en
-  `coq/theories/Corolario6InstanciaRegla30.v`, ahora libre de hipótesis: la identidad de
-  factorización de (i) que antes asumía está probada en
+  `coq/theories/Corolario6InstanciaRegla30.v`, sin hipótesis sin probar: la identidad de
+  factorización de (i) está probada, no asumida, en
   `coq/theories/Proposicion21iInstanciaRegla30.v`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
