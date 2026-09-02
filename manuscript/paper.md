@@ -1261,8 +1261,10 @@ Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añ
 argumento de primer-tiempo-de-divergencia tampoco mecanizado); Lema 2 (regularidad del
 equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en
 este proyecto); Observación 6 (no-identificabilidad de $A$ a reglas quietas: análogo
-matricial de la Observación 2, nunca construido); y Observación 13 (empoderamiento
-cuantificado leyendo $w$ como política de muestreo, no intentado).
+matricial de la Observación 2, nunca construido); Observación 13 (empoderamiento
+cuantificado leyendo $w$ como política de muestreo, no intentado); y Corolario 6 (las
+reglas separables por coordenada fallan necesariamente: la reducción a la Proposición
+21(iii) es álgebra elemental sobre caracteres, no mecanizada).
 
 Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver el
 Material suplementario.
@@ -4695,19 +4697,36 @@ demostrada— para no fallar nunca, pero no suficiente: entre las 70 reglas elem
 balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar, no todas.
 Lineal es **suficiente** para robustez incondicional en $T$ —(ii), demostrada— pero
 cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$). Para las
-32 balanceadas-no-lineales restantes hay ahora una **conjetura** ($\sim$, verificada
-—Material suplementario— sin demostración): las 56 reglas balanceadas-no-lineales de 3
-bits tienen todas exactamente 4 coeficientes de Fourier-Walsh no nulos, de igual
-magnitud (Parseval: $4\times0.5^2=1$), y el nivel de Fourier promedio de esos 4
-coeficientes separa supervivencia de fallo sin una sola excepción, en un barrido de
-$T\in\{3,10,10^2,10^3,10^5\}$: nivel promedio $1.5$ (24+8 reglas) sobrevive siempre,
-nivel promedio $2.0$ (24 reglas) falla siempre. La separación es exacta —no una
-tendencia—, pero ningún mecanismo la explica todavía: un intento de conectarla con la
-clasificación de Dickson de formas cuadráticas sobre $\mathrm{GF}(2)$ sólo cubre el
-subgrupo de grado 2, no los dos subgrupos de grado 3 que comparten el mismo promedio
-$1.5$; extender la identidad de factorización de (i) a una suma de varios términos no
-se redujo a una desigualdad puntual limpia. Si el patrón se extiende más allá de $n=3$,
-o de esta familia de "4 términos, igual magnitud", tampoco está verificado.
+32 balanceadas-no-lineales restantes, la mitad de la explicación ya no es conjetura:
+
+> **Corolario 6 (las reglas separables por coordenada fallan necesariamente).** Sea
+> $\varphi(x_1,x_2,x_3)=s_i(x_i)\cdot g(x_{\{1,2,3\}\setminus i})$ para alguna coordenada
+> $i$ y alguna función $g$ de las otras dos —una **regla separable por coordenada**—.
+> Si $g$ no es balanceada ($\hat g(\emptyset)\neq0$, necesariamente cierto si $\varphi$
+> mismo es balanceada y no lineal), $\varphi$ falla el redondeo para algún vecindario y
+> algún $T$ suficientemente grande.
+>
+> *Demostración.* Por la multiplicatividad de caracteres, $\chi_U(x)=\chi_{\{i\}}(x)\chi_{U\setminus\{i\}}(x)$
+> para $U\ni i$; aplicando la Proposición 21(i) término a término,
+> $b(T)/\varphi(i^\star)=\rho(T)\cdot g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$,
+> con $g_\rho$ el operador de ruido de $g$ y **el mismo** $\rho(T)=\tanh(1/(nT))$ de (i)
+> —no un $\rho$ renormalizado a 2 variables—. Como $\rho(T)>0$ siempre (ii), el signo de
+> esta razón es exactamente el signo de $g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$:
+> la robustez de $\varphi$ en $i^\star$ **es** la robustez de $g$ en el vecindario
+> correspondiente. Como $g$ no es balanceada, la Proposición 21(iii) —aplicada
+> directamente a $g$, sin modificación— da la conclusión. $\blacksquare$
+>
+> *(De las 24 reglas de nivel-promedio $2.0$ de la conjetura de abajo, las 24 son
+> separables por coordenada, sin excepción —verificado, Material suplementario—; de las
+> 32 de nivel-promedio $1.5$, ninguna lo es, para ninguna de las 3 coordenadas.)*
+
+Lo que sigue sin demostrar es la dirección contraria —**irreducible por coordenada
+$\Rightarrow$ sobrevive**—, ahora una conjetura más angosta que antes: no "un patrón
+numérico sin mecanismo conocido", sino "el único mecanismo de falla identificado no
+alcanza a estas 32 reglas; no se ha excluido que exista otro, a algún $T>10^5$ (rango
+verificado)". Equivalente, en la formulación anterior: nivel de Fourier promedio $1.5$
+($\sim$, conjetura) sobrevive siempre; promedio $2.0$ está **demostrado** (Corolario 6)
+que falla siempre.
 
 ## Referencias
 
@@ -4880,9 +4899,10 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   y `artifacts/ca_bridge_noise_operator.json`. La mitad de positividad de (ii) está mecanizada
   en `coq/theories/Proposicion21RuidoPositividad.v`, reutilizando la derivada y cotas
   algebraicas de $\tanh$ que `coq/theories/RelaxationGlobalContraction.v` ya tenía, para otro
-  propósito. La conjetura del nivel de Fourier promedio (cierre de Apéndice L.4):
-  `analysis/balanced_rule_level_distribution.py`,
-  `artifacts/balanced_rule_level_distribution.json`.
+  propósito. La conjetura del nivel de Fourier promedio y el Corolario 6 (cierre de
+  Apéndice L.4): `analysis/balanced_rule_level_distribution.py`,
+  `artifacts/balanced_rule_level_distribution.json`,
+  `analysis/coordinate_separable_rules.py`, `artifacts/coordinate_separable_rules.json`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
   con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.
