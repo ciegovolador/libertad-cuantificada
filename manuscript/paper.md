@@ -4711,25 +4711,27 @@ cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$)
 32 balanceadas-no-lineales restantes, la mitad de la explicación ya no es conjetura:
 
 > **Corolario 6 (las reglas separables por coordenada fallan necesariamente).** Sea
-> $\varphi(x_1,x_2,x_3)=s_i(x_i)\cdot g(x_{\{1,2,3\}\setminus i})$ para alguna coordenada
-> $i$ y alguna función $g$ de las otras dos —una **regla separable por coordenada**—.
-> Si $g$ no es balanceada ($\hat g(\emptyset)\neq0$, necesariamente cierto si $\varphi$
-> mismo es balanceada y no lineal), $\varphi$ falla el redondeo para algún vecindario y
-> algún $T$ suficientemente grande.
+> $\varphi(x_1,\dots,x_n)=s_i(x_i)\cdot g(x_{[n]\setminus i})$ para alguna coordenada
+> $i\in[n]$ y alguna función $g$ de las otras $n-1$ —una **regla separable por
+> coordenada**—. Si $g$ no es balanceada ($\hat g(\emptyset)\neq0$, necesariamente
+> cierto si $\varphi$ mismo es balanceada y no lineal), $\varphi$ falla el redondeo para
+> algún vecindario y algún $T$ suficientemente grande.
 >
 > *Demostración.* Por la multiplicatividad de caracteres, $\chi_U(x)=\chi_{\{i\}}(x)\chi_{U\setminus\{i\}}(x)$
 > para $U\ni i$; aplicando la Proposición 21(i) término a término,
 > $b(T)/\varphi(i^\star)=\rho(T)\cdot g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$,
 > con $g_\rho$ el operador de ruido de $g$ y **el mismo** $\rho(T)=\tanh(1/(nT))$ de (i)
-> —no un $\rho$ renormalizado a 2 variables—. Como $\rho(T)>0$ siempre (ii), el signo de
-> esta razón es exactamente el signo de $g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$:
+> —no un $\rho$ renormalizado a $n-1$ variables—. Como $\rho(T)>0$ siempre (ii), el signo
+> de esta razón es exactamente el signo de $g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$:
 > la robustez de $\varphi$ en $i^\star$ **es** la robustez de $g$ en el vecindario
 > correspondiente. Como $g$ no es balanceada, la Proposición 21(iii) —aplicada
 > directamente a $g$, sin modificación— da la conclusión. $\blacksquare$
 >
-> *(De las 24 reglas de nivel-promedio $2.0$ de la conjetura de abajo, las 24 son
-> separables por coordenada, sin excepción —verificado, Material suplementario—; de las
-> 32 de nivel-promedio $1.5$, ninguna lo es, para ninguna de las 3 coordenadas.)*
+> *(La demostración nunca usa $n=3$: verificado también a $n=9$ —Juego de la Vida, dos
+> coordenadas de separación distintas— y $n=15$, Material suplementario. De las 24
+> reglas de nivel-promedio $2.0$ de la conjetura de abajo (el caso $n=3$ concreto), las
+> 24 son separables por coordenada, sin excepción; de las 32 de nivel-promedio $1.5$,
+> ninguna lo es, para ninguna de las 3 coordenadas.)*
 
 Lo que sigue sin demostrar es la dirección contraria —**irreducible por coordenada
 $\Rightarrow$ sobrevive**—, ahora una conjetura más angosta que antes: no "un patrón
@@ -4915,7 +4917,8 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   `artifacts/balanced_rule_level_distribution.json`,
   `analysis/coordinate_separable_rules.py`, `artifacts/coordinate_separable_rules.json`.
   La lectura de canal binario simétrico: `analysis/noise_operator_bsc_channel.py`,
-  `artifacts/noise_operator_bsc_channel.json`.
+  `artifacts/noise_operator_bsc_channel.json`. El Corolario 6 a $n$ general (verificado
+  $n=9,15$): `analysis/corolario6_general_n.py`, `artifacts/corolario6_general_n.json`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
   con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.
