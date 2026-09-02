@@ -2553,8 +2553,9 @@ herramienta técnica que hace posible el resultado central del cuerpo, no el res
 central en sí — ver §6.1 y §6.3 para dónde encaja.)
 
 *Nota de orden.* Las subsecciones no están en orden numérico: K.4 (el sistema a dos
-escalas, Definición 7, (H1)) es la base que K.1–K.3 necesitan y citan, así que se lee
-primero; K.1–K.3 la siguen, después K.5 en adelante en su orden numérico habitual. Los
+escalas, Definición 7, (H1)) es la base que K.1–K.3 necesitan —K.2 y K.3 la citan
+explícitamente— así que se lee primero; K.1–K.3 la siguen, después K.5 en adelante en su
+orden numérico habitual. Los
 números de subsección no cambian —cada uno sigue citándose por su propio nombre en el
 resto del paper— sólo el orden de lectura.
 
@@ -2580,8 +2581,7 @@ indirectamente qué configuraciones $C_i$ el otro jugador lee. Cada $\theta_t$ d
 lento induce, así, una versión posible distinta del mismo espacio vital: no una meta
 externa hacia la que el juego "quiere" llegar, sino una parada más en un **recorrido de
 segundo orden** —el juego lento no camina por el espacio vital, camina por el espacio de
-las formas que ese espacio vital puede tomar (la salvedad metafísica completa sobre qué
-significa esto está en Apéndice H.9)—. Los seis destinos cualitativos de una órbita
+las formas que ese espacio vital puede tomar—. Los seis destinos cualitativos de una órbita
 (vacío, atractor-fijo, ciclo, complejidad-marginal, caos-acotado, escape; Apéndice E)
 valen también para $\theta_t$, pero que este recorrido de reglas caiga en tal o cual
 destino no es algo que este paper pruebe en general; sólo el caso lineal-cuadrático de la
@@ -2610,7 +2610,7 @@ esa EDO (Teorema 1, demostrado), la separación cooperativo/adversarial que conv
 caso lineal-cuadrático resuelto por completo, con los regímenes convergente, cíclico y de
 escape exhibidos en forma cerrada (Proposición 9, exacta). El resultado es **local** y
 **condicional**: cada hipótesis se declara con nombre, y lo que no cierra queda listado en
-Apéndice K.11 y §5.
+Apéndice K.12 y §5.
 
 > **Aviso notacional global para este apéndice y los siguientes que usan notación de reglas.** Los símbolos con subíndice $J$ ($S_J$, $J_{PP}$, $J_{EE}$, etc.) viven en el **espacio de reglas** $\Theta$; los símbolos sin subíndice ($S = V\cdot N$ de la Definición 2, $B$ de bivector) viven en el **espacio de estados** o son objetos del trasfondo estático definido en el Apéndice A. Homónimo de $H$: puede ser entropía (espacio de estados, Apéndice C) o Hessiano congelado por bloques (espacio de reglas, Apéndice L); ambas entradas en Apéndice A. La tabla de Apéndice A es el diccionario completo; los avisos inline se limitan a una nota corta con puntero a Apéndice A.
 
@@ -2703,8 +2703,8 @@ $p',E'$ que $F$ incluye.**
 **El umbral rápido-lento, con nombre.** (H1) merece ese nombre porque es, literalmente,
 el punto de tránsito entre dos objetos que de otro modo viven en registros distintos —un
 umbral en el sentido de puerta, no en el de cruce numérico: no debe confundirse con los
-tres umbrales $\gamma=1$/$|\lambda|=1$/$\Lambda=0$ de la frontera crítica (más abajo en
-este documento), que miden *cuándo* una cantidad cruza un valor; éste mide si existe
+tres umbrales $\gamma=1$/$|\lambda|=1$/$\Lambda=0$ de la frontera crítica (§4.4, Apéndice
+B), que miden *cuándo* una cantidad cruza un valor; éste mide si existe
 siquiera un lado estable del que partir—. La conducta $b=(V\cdot N)/C$ (Definición 1) es
 un objeto de **un instante** —atención, filtro KL (Kullback–Leibler) óptimo, promedio térmico (Apéndice
 C)—; el juego lento $\dot\theta=-\bar g(\theta)$ de arriba, con las dos libertades
@@ -2747,7 +2747,7 @@ En la instancia LQ de la Proposición 9 el campo reducido es exactamente lineal
 Lo que sigue es el procedimiento estándar, declarado como tal, no ejecutado sobre
 ninguna instancia concreta de este paper.
 
-En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$, $\det J>0$), el signo del coeficiente cúbico en la reducción de variedad central determina la naturaleza del Hopf:
+En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$ —$S_J$ la parte simétrica de $J$, Apéndice K.8—, $\det J>0$), el signo del coeficiente cúbico en la reducción de variedad central determina la naturaleza del Hopf:
 
 - **Coeficiente $<0$**: Hopf **supercrítico** — emerge un **ciclo límite atractor** (órbitas cerradas, como en la Proposición 9(iv) en $\beta_{\text{fast}}-\alpha_{\text{fast}}=2$ —neutras, estables en el sentido de Lyapunov, no atractoras: la Proposición 9(iv) da un ciclo, no una espiral que colapsa a él).
 - **Coeficiente $>0$**: Hopf **subcrítico** — emerge un **ciclo límite repulsor** + inestabilidad del punto fijo (órbitas divergen espiralmente).
@@ -2901,7 +2901,6 @@ estimada—. La holgura viene de que la desigualdad de Popoviciu es estricta par
 apéndice es honesto como cota suficiente, pero no el más ajustado posible.
 
 > *(Verificación mecánica: §6.4.)*
-
 
 ### K.5 La reducción: el iterado lento sigue una EDO (importado)
 
@@ -3451,7 +3450,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > campo gradiente en $p$ (existe $\Psi$ con $b=\nabla_p\Psi$) si y sólo si $A=cW_q^\top$
 > para un único escalar $c$; en ese caso $\Psi=cT\ln Z$ —a campo fijo la simetría sólo
 > restringe $A$ sobre el generado de $\{C_j-C_k\}$, y la unicidad se pierde—. La lectura
-> $V_i=C_i$ de Apéndice K.13 es el caso particular $c>0$ con $W_q$ conforme a la identidad; la
+> $V_i=C_i$ de más arriba es el caso particular $c>0$ con $W_q$ conforme a la identidad; la
 > lectura opuesta, $c<0$, hace de la recursión un descenso de gradiente sobre $T\ln Z$
 > —el soft-máximo de las valencias— y sacia la valencia atendida en vez de reforzarla.
 > *(Cálculo directo —simetría de
