@@ -198,6 +198,16 @@ coq/
 │   │        # transparent Fixpoint, same technique as
 │   │        # BendixsonGeneralDim.v's sum_f_R0_plus/scal). First integral
 │   │        # construction anywhere in this project's Coq.
+│   ├── Proposicion21RuidoPositividad.v # Proposicion 21(ii) positivity
+│   │        # half: rho^s > 0 for every T>0, rho := tanh(1/(n*T))
+│   │        # (Apendice L.4, the CA-bridge kernel as the Bonami-Beckner
+│   │        # noise operator). Reuses HopfieldResidualInstability.v's
+│   │        # mytanh + tanh_pos (mytanh x > 0 for x > 0) -- the first
+│   │        # reuse of tanh_pos itself, not just mytanh_derivable, in
+│   │        # this codebase. Mechanizes the CONCLUSION of (ii) given
+│   │        # (i)'s factorization identity as a prose-level fact, same
+│   │        # import-not-rederive convention as Teorema 1's P>-0. (i)
+│   │        # itself and (iii) remain unmechanized.
 │   ├── LayerNormBound.v # two survivors of the retracted (H1)/(H2)/(H4)
 │   │        # LayerNorm+spectral-norm investigation (registered here
 │   │        # 2026-08-21 -- the file existed and compiled already, but

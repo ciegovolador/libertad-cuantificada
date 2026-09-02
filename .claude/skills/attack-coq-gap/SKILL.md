@@ -86,6 +86,18 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      `Variable`, even with the positivity hypothesis in context. `unfold r, Rdiv; ring`
      sidesteps it: division is just multiplication by an opaque `/L` atom for `ring`, so no
      nonzero-ness side condition is ever needed for this identity shape.
+   - Writing a query-point/threshold asterisk in prose inside a `.v` file's comment —
+     `i*)`, `T*)`, any `<name>*` immediately followed by a closing paren — creates the
+     literal substring `*)`, closing the Coq comment mid-header. Everything after becomes
+     "code" and fails with `[Error] Syntax error: illegal begin of vernac`, with an error
+     location that points at generic `ToplevelInput`, not the real offending line — useless
+     for direct localization. Bisect the header against `check.sh` (half, then quarter,
+     etc.) to isolate the line, since visual review of quote-balance alone won't catch it
+     (this is a different bug from the quote-spanning-lines "comment-terminator-in-string"
+     warning below — no quotes involved, just a bare `*` before `)`). Prevention: `grep -n
+     '\*)' file.v | grep -v ' \*)$'` finds any `*)` not sitting cleanly at line-end, before
+     trusting a `Qed.` you haven't run `check.sh` against. Fix: write `istar`/`Tstar` or
+     similar in comments, never `i*`/`T*` immediately before `)`.
 6. **Register everything once it compiles, at ALL FIVE points — this project has
    independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
    `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or

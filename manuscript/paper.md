@@ -1174,7 +1174,7 @@ resultado puede ser `⊢` en el eje E (demostrado en prosa) y sólo `◐` o `∅
 alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y no coinciden
 celda a celda.
 
-Verificación formal en Coq (WASM): 94 teorías, 22946 líneas, 0
+Verificación formal en Coq (WASM): 94 teorías, 22835 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
 el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
 carga en WASM.
@@ -1233,7 +1233,11 @@ $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue **∅**; el
 con contracción de Banach explícita está **⊢** completo); Apéndice K.14 (el núcleo
 cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están
 **⊢**; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada
-como hipótesis, su conclusión, no su derivación— sigue **∅**).
+como hipótesis, su conclusión, no su derivación— sigue **∅**); Proposición 21 (la mitad
+de positividad de (ii), $\rho^s>0$ para todo $T>0$, está **⊢**, reutilizando la
+positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de
+importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido
+en sí, y (iii), el corolario de necesidad, siguen **∅**).
 
 **∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
 caso ideal — fórmula cerrada, no una proposición verificable en sí), 6 (destinos
@@ -1251,13 +1255,10 @@ distinto de 3(i, iii–iv) arriba); Proposición 4 (criterio lineal en dimensió
 general: necesita normas de operador que este proyecto no mecanizó para ese enunciado);
 Proposición 6 (primer orden, necesario-no-suficiente); Proposición 10 (test de dos
 niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias
-finitas que describe); Proposiciones 13, 16, 17, 18, 21 (bisimulación de Kantorovich, su
-extensión a trayectorias, la generalización sin ortonormalidad vía autodominancia de
-Gram, y la identidad de operador de ruido para claves de cubo — 17 reusa la cota de la
-propia demostración de 16 sin mecanizar, 18 añade un argumento de primer-tiempo-de-divergencia
-tampoco mecanizado, 21 es álgebra elemental de $\tanh$/factorización no mecanizada
-aún, aunque este proyecto ya mecaniza en otro archivo, para otro fin, la derivada y
-cotas de $\tanh$ que su parte (ii) necesitaría — la maquinaria reutilizable existe); Lema 2 (regularidad del
+finitas que describe); Proposiciones 13, 16, 17, 18 (bisimulación de Kantorovich, su
+extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de
+Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un
+argumento de primer-tiempo-de-divergencia tampoco mecanizado); Lema 2 (regularidad del
 equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en
 este proyecto); Observación 6 (no-identificabilidad de $A$ a reglas quietas: análogo
 matricial de la Observación 2, nunca construido); y Observación 13 (empoderamiento
@@ -4676,10 +4677,10 @@ redondeo, para ningún $T>0$.
 >
 > *(Verificación numérica en dos escalas independientes —$n=3$, el caso elemental, y
 > $n=9$, el vecindario de Moore del Juego de la Vida— incluyendo una regla no simétrica ya
-> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. No mecanizado en
-> Coq —§6.4—, aunque este proyecto ya mecaniza, en otro archivo y para otro propósito, la
-> derivada y cotas algebraicas de $\tanh$ que (ii) necesitaría, así que el camino a
-> mecanizar (ii) existe y es reutilizable.)*
+> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. La mitad de
+> positividad de (ii), $\rho^s>0$ para todo $T>0$, está mecanizada en Coq —§6.4—,
+> reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito;
+> (i), la identidad de factorización en sí, y (iii) siguen sin mecanizar.)*
 
 > **Nota (el peso propio, en forma cerrada, para las claves de cubo).** La misma
 > factorización de la demostración de (i) da, para $U=\emptyset$ dividido entre sí

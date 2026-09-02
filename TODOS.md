@@ -2682,3 +2682,50 @@ se suponía existía; ahora vuelve a ser cierta. `tests/test_coq_table_drift.py`
 (auto-verificables vía `check.sh`, riesgo bajo); no se descarta que alguna otra reclame
 también una edición de `paper.md` de ese mismo día perdida. Candidato para una próxima
 auditoría si se quiere cerrar del todo.
+
+## Proposición 21(ii), mitad de positividad — cerrado en Coq (2026-09-02)
+
+Ataque a un gap bien acotado (categoría a) identificado en el audit post-integración de
+la sesión CA-bridge/operador-de-ruido: mecanizar $\rho^s>0$ para todo $T>0$
+($\rho:=\tanh(1/(nT))$), la mitad de positividad de la Proposición 21(ii) (Apéndice
+L.4). `coq/theories/HopfieldResidualInstability.v` ya tenía `tanh_pos` (`mytanh x > 0`
+para `x > 0`) — el hecho más difícil que hacía falta ya estaba mecanizado, sólo nunca
+reutilizado. Nuevo archivo `coq/theories/Proposicion21RuidoPositividad.v`: `theta_pos`
+($1/(nT)>0$), `rho_pos` (vía `tanh_pos`), `pow_pos_custom` (positividad de una potencia
+natural, por inducción propia — evita depender de un nombre de lema stdlib no
+verificado), `rho_pow_pos` (el resultado final). 0 `Admitted`, `check.sh` código 0.
+
+**Lección de depuración nueva, para el skill `attack-coq-gap`**: la notación matemática
+`i*`/`T*` (asterisco de punto de consulta o umbral) escrita dentro de un comentario Coq,
+inmediatamente seguida de un paréntesis de cierre —`i*)`, `T*)`— forma la subcadena
+literal `*)` y cierra el comentario Coq a mitad de header, exponiendo prosa en inglés
+como "código" inválido más adelante (`[Error] Syntax error: illegal begin of vernac`,
+con una ubicación de error que apunta a `ToplevelInput` genérico, no a la línea real del
+problema — inútil para localizar el bug directamente). Encontrado por bisección línea
+por línea del header contra `check.sh` (mitad, cuarto, hasta aislar la línea exacta), no
+por revisión visual (los pares de comillas SÍ importan —una comilla sin cerrar que cruza
+de una línea `(* ... *)` a la siguiente da el warning distinto
+"comment-terminator-in-string", ya visto antes en `RelaxationGlobalContraction.v`— pero
+esta vez el bug real era otro: cualquier `*` seguido inmediatamente de `)` en CUALQUIER
+posición de un comentario, sin relación con comillas). Fix: evitar escribir `i*)`/`T*)`
+en comentarios — usar `istar`/prosa sin asterisco pegado a un paréntesis de cierre. Grep
+preventivo para futuras sesiones: `grep -n '\*)' archivo.v | grep -v ' \*)$'` encuentra
+cualquier `*)` que no esté al final limpio de su línea.
+
+Registrado en las 4 ubicaciones aplicables (`_CoqProject`, `README.md`,
+`TEST_SUMMARY.md`, `sources/coq-verification-table.md` — separada en fila propia de la
+14/16/17/18, mismo motivo que 8/10/11 el 2026-08-18; no se tocó
+`analysis/build_coq_web.py`'s `ALL_THEORIES`, siguiendo el precedente de que ningún
+archivo relacionado —`RelaxationGlobalContraction.v`, `HopfieldResidualInstability.v`,
+`Proposicion20*`— está en esa lista tampoco). `paper.md` §6.4 movida de la fila ∅
+agregada a su propia entrada ◐, y la nota de verificación de la Proposición 21 misma
+actualizada para no decir "no mecanizado" en bloque. De paso, corregido un conteo
+realmente obsoleto (no causado por este cambio): §6.4 decía "22946 líneas" cuando el
+conteo real, antes de este archivo, ya era distinto — actualizado a 22835 (94 archivos,
+incluyendo el nuevo).
+
+**Sigue abierto**: (i), la identidad de factorización/operador de ruido en sí, y (iii),
+el corolario de necesidad para reglas no balanceadas — ambas necesitarían una librería
+de análisis de Fourier-Walsh de funciones booleanas finitas desde cero, no presente en
+este proyecto; fuera de alcance de este pase (categoría (b)/(c), no un gap acotado como
+(ii)). `tests/test_coq_table_drift.py` en verde.
