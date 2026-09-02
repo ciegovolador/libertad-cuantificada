@@ -2173,13 +2173,17 @@ caso no determinista: Milner, 1989). $\blacksquare$
 
 ## Apéndice H. Puentes con la literatura externa (propuesta, no desarrollada)
 
-Esta sección es distinta en estatus de todo lo anterior, en el mismo sentido que el
+Este apéndice es distinto en estatus de todo lo anterior, en el mismo sentido que el
 Apéndice M: no es una reinterpretación de algo ya demostrado, sino un catálogo de
 **identificaciones señaladas, no desarrolladas** entre objetos ya definidos en el cuerpo
 y objetos con nombre propio en otras literaturas. Cada entrada da la identificación exacta, qué
 traería desarrollarla, y qué falta para que deje de ser una observación y pase a ser un
 resultado —las entradas de puro paralelismo de nombre, sin argumento o lema propio, viven
 en §6.2; las que quedan acá traen argumento, lema demostrado o dependencia mutua propios.
+*(Numeración: H.1, H.3, H.4, H.7, H.8, H.9, H.10, H.15 — los números que faltan
+corresponden a entradas descartadas en revisión, no a contenido perdido; se dejan los
+números originales en vez de renumerar para no romper las citas ya hechas en otros
+documentos del proyecto.)*
 
 **H.1 (`J=S_J+A` es la descomposición potencial/hamiltoniana de Balduzzi et al., 2018,
 no un análogo).** La Proposición 7 descompone el Jacobiano del juego lento en parte
