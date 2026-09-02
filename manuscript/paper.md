@@ -4684,6 +4684,17 @@ redondeo, para ningún $T>0$.
 > reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito;
 > (i), la identidad de factorización en sí, y (iii) siguen sin mecanizar.)*
 
+> **Nota (lectura de canal ruidoso).** $T_\rho$ es, por su propia definición de texto,
+> $(T_\rho\varphi)(x):=\mathbb E_y[\varphi(y)]$ con $y$ una copia $\rho$-correlacionada de
+> $x$ —cada coordenada conservada con probabilidad $(1+\rho)/2$, volteada con
+> $(1-\rho)/2$—: la definición literal de un **canal binario simétrico** (Shannon, 1948)
+> con probabilidad de cruce $p(T):=(1-\rho)/2$, $n$ usos independientes. Verificado:
+> $b(T)$ es exactamente el valor esperado de $\varphi$ tras corromper $i^\star$ bit a bit
+> por ese canal (Material suplementario). Capacidad $n(1-H_2(p(T)))\to n$ cuando
+> $T\to0^+$ (canal perfecto, el límite duro de la Proposición 1) y $\to0$ cuando
+> $T\to\infty$ (canal sin capacidad, el colapso de (iii)) —$T^\star$ no cae en ningún
+> punto especial de esta curva, sólo se reporta el número—.
+
 > **Nota (el peso propio, en forma cerrada, para las claves de cubo).** La misma
 > factorización de la demostración de (i) da, para $U=\emptyset$ dividido entre sí
 > mismo, el peso individual exacto en cualquier vecindario, en particular
@@ -4903,6 +4914,8 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   Apéndice L.4): `analysis/balanced_rule_level_distribution.py`,
   `artifacts/balanced_rule_level_distribution.json`,
   `analysis/coordinate_separable_rules.py`, `artifacts/coordinate_separable_rules.json`.
+  La lectura de canal binario simétrico: `analysis/noise_operator_bsc_channel.py`,
+  `artifacts/noise_operator_bsc_channel.json`.
 - **§5, ítem 1** (el gap espectral de la cadena de Markov de co-adaptación de reglas, la
   ruta discreta candidata para el Teorema 1): `analysis/rule_coadaptation_spectral_gap.py`,
   con su salida en `artifacts/rule_coadaptation_spectral_gap.json`.

@@ -1,0 +1,61 @@
+{
+  "rule": 110,
+  "istar": 5,
+  "n": 3,
+  "identity_check": [
+    {
+      "T": 1.0,
+      "p": 0.33924363123418283,
+      "b_direct": 0.25545837423122425,
+      "bsc_exact": 0.2554583742312242,
+      "bsc_monte_carlo": 0.256935,
+      "matches_exact": true
+    },
+    {
+      "T": 0.5,
+      "p": 0.2086085273260449,
+      "b_direct": 0.4085147461853095,
+      "bsc_exact": 0.4085147461853093,
+      "bsc_monte_carlo": 0.40869,
+      "matches_exact": true
+    },
+    {
+      "T": 0.25,
+      "p": 0.06496916912866407,
+      "b_direct": 0.7649008123008929,
+      "bsc_exact": 0.7649008123008929,
+      "bsc_monte_carlo": 0.76569,
+      "matches_exact": true
+    }
+  ],
+  "capacity_curve": [
+    {
+      "T": 1.0,
+      "p": 0.33924363123418283,
+      "capacity_per_coordinate_bits": 0.07590692764930662,
+      "total_capacity_bits": 0.22772078294791986,
+      "max_possible_bits": 3
+    },
+    {
+      "T": 0.5,
+      "p": 0.2086085273260449,
+      "capacity_per_coordinate_bits": 0.2611854415028483,
+      "total_capacity_bits": 0.7835563245085448,
+      "max_possible_bits": 3
+    },
+    {
+      "T": 0.25,
+      "p": 0.06496916912866407,
+      "capacity_per_coordinate_bits": 0.653137312734421,
+      "total_capacity_bits": 1.9594119382032629,
+      "max_possible_bits": 3
+    },
+    {
+      "T": 0.2526,
+      "p": 0.06665662086860213,
+      "capacity_per_coordinate_bits": 0.6466789140672918,
+      "total_capacity_bits": 1.9400367422018756,
+      "max_possible_bits": 3
+    }
+  ]
+}
