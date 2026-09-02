@@ -102,12 +102,13 @@ determinista a un par de reglas estable específico— no tiene sustituto nativa
 discreto sobre la mesa**, sólo un análogo estructuralmente distinto (probabilístico,
 probablemente intratable en la práctica) que nadie construyó acá.
 
-## 6. Integración propuesta (pendiente de autorización)
+## 6. Integración — aplicada (2026-09-02, commits `68b6e47`/`411ed8a`)
 
-Candidato natural, si se decide incorporar: una nota corta en §5 ítem 1
-(`manuscript/paper.md:724-726`), donde ya vive la frase "no hay gradiente sobre reglas
-discretas", precisando que esa frase es exacta para el Teorema 1 (pregunta (b)) pero no
-para $\Lambda$ de F.3 (pregunta (a), que ya tiene *damage spreading* nombrado ahí
-mismo) — evitando que un lector generalice de más la frase actual, sin reclamar ningún
-resultado nuevo. No aplicado — cambio estructural al paper, sujeto a la misma regla de
-autorización explícita de este proyecto.
+Aplicado en §5 ítem 1 exactamente como se proponía: la frase "no hay gradiente" ahora
+precisa que es exacta para el Teorema 1 (pregunta (b)), con *damage spreading* nombrado
+para la pregunta (a). **Corrección de alcance también aplicada**: la afirmación de §4
+de este documento ("probablemente intratable en la práctica") resultó imprecisa —
+verificado, no sólo argumentado, en
+`sources/rule-coadaptation-spectral-gap-tractability-2026-09-01.md` — y la versión
+corregida ("numéricamente calculable, sin cota general rigurosa") es la que terminó en
+el paper, no la de este documento tal cual.

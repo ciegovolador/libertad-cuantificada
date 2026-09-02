@@ -106,11 +106,13 @@ genuinamente nuevo como observación empírica, no como teorema — no se ha int
 se afirma tener) una demostración de por qué el balance de la tabla de regla se
 correlaciona con la robustez del redondeo.
 
-## 6. Integración propuesta a `manuscript/paper.md` (pendiente de autorización, no aplicada)
+## 6. Integración — aplicada (2026-09-02, commit `68b6e47`)
 
-Igual que el documento anterior: candidato natural es una subsección `F.6` o una nota en
-L.3, ahora con tres piezas en vez de una — la fórmula general `g(n)=2/n`, el Juego de la
-Vida como instancia verificada (no sólo AC elemental 1D), y la observación §4 sobre
-reglas lineales/balanceadas como una posible pregunta abierta adicional para §5 ("¿por
-qué la linealidad algebraica se correlaciona con la robustez del puente de
-bisimulación?" — no cerrada aquí). Sigue sin aplicarse, sujeto a autorización explícita.
+`g(n)=2/n` y el Juego de la Vida como instancia verificada están en Apéndice F.6, como
+se proponía. La pregunta abierta de §5 ("¿por qué la linealidad algebraica se
+correlaciona con la robustez?") no se cerró —sigue abierta, ahora en el propio cierre de
+Apéndice L.4/Proposición 21—, pero dejó de ser sólo una correlación empírica: L.4 prueba
+que linealidad **es suficiente** (no sólo correlacionada) para robustez incondicional en
+`T`, y que balanceada-o-constante **es necesaria**; lo que queda abierto es más angosto
+que lo que este documento dejaba abierto — ver
+`sources/ca-bridge-noise-operator-fourier-analysis-2026-09-01.md`.

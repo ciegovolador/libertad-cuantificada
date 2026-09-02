@@ -124,11 +124,10 @@ de modelado (la función de aptitud) que el paper mismo no fija. Vale la pena de
 constancia de la corrección: la primera nota sobredimensionó la barrera de cómputo antes
 de intentarlo.
 
-## 7. Integración propuesta a `manuscript/paper.md` (pendiente de autorización, no aplicada)
+## 7. Integración — aplicada (2026-09-02, commit `411ed8a`)
 
-Si se decide incorporar `discrete-rules-two-stability-questions-2026-09-01.md`, esta
-nota debería viajar junto: la frase propuesta ahí ("un análogo...probablemente
-intratable en la práctica") necesitaría corregirse a algo más preciso ("computable para
-una instancia concreta, pero sin una cota general demostrada del mismo tipo que el
-Teorema 1, y dependiente de una elección de modelado no fijada por el marco"). Sigue sin
-aplicarse — cambio estructural al paper, sujeto a autorización explícita.
+Esta nota viajó junto con `discrete-rules-two-stability-questions-2026-09-01.md`, como
+se proponía: §5 ítem 1 dice ahora, del gap espectral, "numéricamente calculable... pero
+no da una cota general rigurosa del tipo del Teorema 1 —un candidato que existe, sin
+cerrar, no un sustituto—", la versión corregida de este documento, no la afirmación de
+intratabilidad de la nota que corrige.

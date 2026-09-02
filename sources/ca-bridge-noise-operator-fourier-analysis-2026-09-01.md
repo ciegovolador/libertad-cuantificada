@@ -141,13 +141,16 @@ escalas independientes, `n=3` y `n=9`, sobre reglas simétricas y una no simétr
 resuelve la pregunta general de qué predice robustez para reglas balanceadas no-afines
 (§6, dejado abierto explícitamente).
 
-## 8. Integración propuesta a `manuscript/paper.md` (pendiente de autorización, no
-   aplicada)
+## 8. Integración — aplicada (2026-09-02, commit `68b6e47`)
 
-A diferencia de las dos notas anteriores de esta línea (que proponían notas de alcance o
-apéndices menores), este resultado es lo bastante fuerte y autocontenido como para ser
-candidato a una **Proposición nueva** dentro de Apéndice L.3 —posiblemente "Proposición
-16bis" o una subsección `L.4`—, con el enunciado de §4 (afín ⟹ robusto para todo `T>0`,
-con fórmula cerrada) como el resultado principal citable, y §5 (desbalanceado ⟹ falla
-eventualmente) como su corolario de necesidad. Sigue sin aplicarse — cambio estructural
-al paper, sujeto a la misma regla de autorización explícita del proyecto.
+Aplicado como Apéndice L.4 (no "L.3bis" — la numeración global de Proposiciones estaba
+ya en 20, así que el enunciado quedó como **Proposición 21**, físicamente al final de
+Apéndice L con referencias cruzadas explícitas a la Proposición 16, en vez de insertado
+entre las Proposiciones 18 y 19 donde habría colisionado con la numeración existente).
+§4 de este documento (afín ⟹ robusto para todo `T>0`) es Proposición 21(ii); §5
+(desbalanceado ⟹ falla eventualmente) es 21(iii). Añadido también, en el mismo pase:
+una Nota con el peso propio en forma cerrada
+(`sources/coq-verification-table.md`/`NUCLEO.md`, sesión 2026-09-02, ver esos archivos).
+No mecanizado en Coq todavía —sigue siendo el gap real, categoría (a): acotado, técnica
+conocida (`RelaxationGlobalContraction.v` ya tiene la maquinaria de `tanh` reutilizable),
+no intentado—.

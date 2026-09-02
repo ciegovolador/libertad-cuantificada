@@ -150,12 +150,12 @@ de manera independiente (a mano primero, luego por script, y los dos coinciden h
 caen adentro de lo que el teorema promete. Es exactamente lo que Apéndice J ya hizo del
 lado continuo (softmax/Lewin-former); este documento es su contraparte discreta/AC.
 
-## 7. Integración propuesta a `manuscript/paper.md` (pendiente de autorización)
+## 7. Integración — aplicada (2026-09-02, commit `68b6e47`)
 
-Candidato natural: una subsección nueva en Apéndice F (p.ej. `F.6`, tras `F.5
-Irreducibilidad`) o una nota corta al final de Apéndice L.3, con la tabla condensada de
-§4 arriba, la derivación a mano de `g=2/3` y `T*≈0.253`, y un pointer a
-`analysis/ca_bridge_sweep.py` + `artifacts/ca_bridge_sweep.json` vía la convención de
-`## Material suplementario` (no una ruta de archivo suelta en el cuerpo, por
-STYLE_GUIDE.md §VIII). No aplicado todavía — es un cambio estructural al paper y este
-proyecto pide autorización explícita antes de tocarlo.
+Aplicado como Apéndice F.6 ("El puente, verificado: una instancia numérica completa"),
+con la derivación de `g=2/3`/`T*≈0.253` y el pointer a `analysis/ca_bridge_sweep.py` vía
+`## Material suplementario`, exactamente como se proponía arriba. Nota histórica: la
+propuesta original (`F.6` o una nota en L.3) resolvió a `F.6` únicamente — el contenido
+que explica *por qué* ciertas reglas nunca fallan (la parte que hubiera ido en L.3)
+terminó en Apéndice L.4/Proposición 21 en cambio, ver
+`sources/ca-bridge-noise-operator-fourier-analysis-2026-09-01.md`.
