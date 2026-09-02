@@ -1,7 +1,7 @@
 ---
-title: "Libertad cuantificada: definición, formalización y medida de un acoplamiento dinámico de dos jugadores — un marco para sistemas acoplados, con resultados locales y condicionales"
+title: "Libertad cuantificada y reglas de autómatas — definición, formalización y medida de un acoplamiento dinámico de dos jugadores, un marco para sistemas acoplados con resultados locales y condicionales, y su instanciación exacta en reglas de autómatas celulares"
 author: "Proyecto libertad"
-date: "9 de julio de 2026"
+date: "2 de septiembre de 2026"
 lang: es
 ---
 
@@ -57,47 +57,54 @@ contenido técnico en §6.3).
 Cuando además las reglas mismas cambian —no sólo el estado—, el acoplamiento tiene una
 escala más lenta: ese "juego lento" tiene su propio criterio exacto de estabilidad
 (Teorema 1), pero es maquinaria técnica que hace medibles las dos libertades también ahí,
-no una tercera libertad ni el resultado central del marco (Apéndice K). El teorema es
-**condicional a (H1)–(H4)** —el umbral rápido-lento, Lipschitz global de los campos
-rápido y lento, pasos decrecientes, y acotación casi segura, en ese orden— sobre la EDO
-(**ecuación diferencial ordinaria**) límite del
-juego lento —para la instancia *softmax* real motivadora, cuya recursión aditiva original
-usa pasos constantes, ese puente discreto→EDO ya está probado (Apéndice K.14) allí donde
-(H1) vale localmente; lo que sigue sin resolver ahí es (H1) mismo—; la descomposición
-simétrica/antisimétrica convierte la "Reina Roja a nivel de
-reglas" en un enunciado preciso (Proposición 7). Tres regímenes cierran **(H1) de un
-jugador** —(H1) se enuncia sobre el mapa acoplado de dos jugadores, Definición 7; ninguno
-de los tres trata ese mapa, sólo el subsistema reducido con el entorno congelado,
-Apéndice K.4 cuarto aviso—, de
-naturaleza distinta — dos de ellos **subconjuntos** de la instancia *softmax* real, el
-tercero un **modelo distinto** (una instancia del marco lineal-cuadrático, LQ, no un
-subconjunto de la atención): el núcleo linealizado, **incondicionalmente** (Apéndice
-K.10, Apéndice K.2), que se reduce exactamente al caso LQ **resuelto en forma cerrada**
-de la Proposición 9
-—convergencia, ciclo exacto y escape, con un Nash diferencial estricto del juego
-reducido, genuino y no sólo análogo, dinámicamente inalcanzable fuera del régimen
-convergente—; el cableado amortiguado, con el mismo núcleo *softmax* real,
-**condicionalmente** a la temperatura ($T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$, Apéndice K.3);
-y la rama saciada del campo ($V_i=cW_q^\top C_i$, $c<0$, Observación 10),
-**condicionalmente** al paso $0<\eta<\eta^*$ (la cota de tamaño de paso estándar del
-descenso de gradiente, no una restricción de arquitectura) y a las dos hipótesis
-geométricas (coercividad: $0\in\mathrm{int}\,\mathrm{conv}\{C_i\}$; generación afín:
-$\{C_i\}$ genera $\mathbb R^d$ con $W_q$ invertible, $R\ge d+1$), para la Definición 1
-exactamente como está escrita, porque ahí la recursión **es**, literalmente, un paso de
-descenso de gradiente convexo (Observación 11, Apéndice K.13) —extendido, más allá de esa
-línea exacta, a un entorno abierto genuinamente monótono-no-gradiente a su alrededor
-(Observación 11bis, Apéndice K.13). Para el campo **libre**
-—$V$ sin esa atadura a $C$, lejos de ese entorno—
-(H1) sigue siendo el **problema abierto** que motivó todo el marco, y además **falsa en
-un entorno abierto**, no sólo en un punto: no únicamente en el único caso resuelto en
-forma cerrada de esa instancia (Observación 7) sino en toda una bola de parámetros a su
-alrededor (Observación 8; Apéndice K.13 da el estado exacto de cada hipótesis, con
-progreso parcial en la Observación 9).
+no una tercera libertad ni el resultado central del marco (Apéndice K).
 
-Un apéndice generaliza la valencia a un multivector de Clifford —su grado 2, el
+El teorema es **condicional a (H1)–(H4)** —el umbral rápido-lento, Lipschitz global de
+los campos rápido y lento, pasos decrecientes, y acotación casi segura, en ese orden—
+sobre la EDO (**ecuación diferencial ordinaria**) límite del juego lento. Para la
+instancia *softmax* real motivadora, cuya recursión aditiva original usa pasos
+constantes, ese puente discreto→EDO ya está probado (Apéndice K.14) allí donde (H1) vale
+localmente; lo que sigue sin resolver ahí es (H1) mismo. La descomposición
+simétrica/antisimétrica convierte la "Reina Roja a nivel de reglas" en un enunciado
+preciso (Proposición 7).
+
+Tres regímenes cierran **(H1) de un jugador** —(H1) se enuncia sobre el mapa acoplado de
+dos jugadores, Definición 7; ninguno de los tres trata ese mapa, sólo el subsistema
+reducido con el entorno congelado, Apéndice K.4 cuarto aviso—, de naturaleza distinta:
+dos son **subconjuntos** de la instancia *softmax* real, el tercero un **modelo
+distinto** (una instancia del marco lineal-cuadrático, LQ, no un subconjunto de la
+atención). El núcleo linealizado lo cierra **incondicionalmente** (Apéndice K.10,
+Apéndice K.2), reduciéndose exactamente al caso LQ **resuelto en forma cerrada** de la
+Proposición 9 —convergencia, ciclo exacto y escape, con un Nash diferencial estricto del
+juego reducido, genuino y no sólo análogo, dinámicamente inalcanzable fuera del régimen
+convergente—. El cableado amortiguado, con el mismo núcleo *softmax* real, lo cierra
+**condicionalmente** a la temperatura ($T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$, Apéndice K.3).
+Y la rama saciada del campo ($V_i=cW_q^\top C_i$, $c<0$, Observación 10) lo cierra
+**condicionalmente** al paso $0<\eta<\eta^*$ (la cota de tamaño de paso estándar del
+descenso de gradiente, no una restricción de arquitectura) y a dos hipótesis geométricas
+(coercividad: $0\in\mathrm{int}\,\mathrm{conv}\{C_i\}$; generación afín: $\{C_i\}$ genera
+$\mathbb R^d$ con $W_q$ invertible, $R\ge d+1$), para la Definición 1 exactamente como
+está escrita —porque ahí la recursión **es**, literalmente, un paso de descenso de
+gradiente convexo (Observación 11, Apéndice K.13)—, extendido más allá de esa línea
+exacta a un entorno abierto genuinamente monótono-no-gradiente a su alrededor
+(Observación 11bis, Apéndice K.13).
+
+Para el campo **libre** —$V$ sin esa atadura a $C$, lejos de ese entorno— (H1) sigue
+siendo el **problema abierto** que motivó todo el marco, y además **falsa en un entorno
+abierto**, no sólo en un punto: no únicamente en el único caso resuelto en forma cerrada
+de esa instancia (Observación 7) sino en toda una bola de parámetros a su alrededor
+(Observación 8; Apéndice K.13 da el estado exacto de cada hipótesis, con progreso
+parcial en la Observación 9).
+
+Un hilo aparte, autocontenido, clasifica sistemas guiados por reglas —autómatas
+celulares incluidos— por estructura de regla y destino cualitativo, ancla la atención a
+temperatura cero a un autómata celular clásico, y muestra exactamente qué reglas
+—lineales siempre, balanceadas-no-lineales a veces, según un mecanismo de falla ahora
+demostrado— sobreviven el redondeo a cualquier temperatura (Apéndices E, F, L.3–L.4). Un
+apéndice más generaliza la valencia a un multivector de Clifford —su grado 2, el
 "conflicto" que el escalar descarta, es salvo isomorfismo la parte antisimétrica del
-Jacobiano del juego de reglas, cuantizada en el límite de autómata celular— y de ahí
-obtiene el criterio exacto de estabilidad a $m=2$, su extensión parcial a dimensión
+Jacobiano del juego de reglas, cuantizada en ese mismo límite de autómata celular— y de
+ahí obtiene el criterio exacto de estabilidad a $m=2$, su extensión parcial a dimensión
 general, y la imposibilidad del caos acotado escalar vía Poincaré–Bendixson (Apéndice L).
 Un segundo apéndice, propuesto y no una consecuencia del anterior, explora la interacción
 entre las dos conductas como un producto de Clifford adicional, refutado en el caso
@@ -142,6 +149,18 @@ individuo-vector que atiende a una estructura-matriz, con libertad **medible**. 
 tensión agencia ↔ estructura, hecha medible.
 
 **Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por virtudes. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre. Su imagen visual más simple: un *glider* del *Game of Life* es locomoción pura —conducta, sin más— (Apéndice F.3).
+
+**Un segundo hilo: reglas explicables.** El *softmax* a temperatura cero colapsa a una
+elección todo-o-nada; un **autómata celular clásico** —Conway, Regla 30, Regla 90
+(Apéndice I glosa la numeración de Wolfram)— es exactamente ese límite (§2.3). Eso abre
+una pregunta distinta de las dos libertades de arriba, pero que este marco también
+responde con precisión: dada una regla de autómata celular, ¿qué propiedades de esa
+regla garantizan que el redondeo por temperatura la recupera exactamente, y para qué
+reglas falla, y por qué? Qué reglas sobreviven con demostración, cuáles fallan y por
+qué, y qué queda como conjetura, vive en los Apéndices E, F y L.3–L.4. La cadena de
+prueba en sí —Proposición 1, Proposición 16 (L.3), Proposición 21 y Corolario 6
+(L.4)— no depende de K ni de L.1/L.2 más allá de la Definición 10; la clasificación de
+Apéndice E, al ser una taxonomía, sí cita ejemplos de todo el paper, K incluido.
 
 ## 2. Preliminares: el campo, la conducta y el juego acoplado
 
@@ -264,11 +283,14 @@ ve correr sin ningún transformer de por medio. En un autómata celular (AC) el 
 es el entorno $E$; un **patrón** —un subconjunto de celdas— es la persona $P$; la **regla**
 de cada jugador es su subjetividad $S=V\cdot N$ (la tabla de la regla es $V$ indexada por
 las condiciones-vecindario) y su **forma** es $C$. Conway (*Game of Life*, Gardner, 1970)
-es el caso más simple: una única regla fija, $B3/S23$, compartida por ambos lados del
-campo —persona y entorno leen la misma tabla—.
+es el caso más simple: una única regla fija, $B3/S23$ (nace con 3 vecinos vivos,
+sobrevive con 2 o 3), compartida por ambos lados del campo —persona y entorno leen la
+misma tabla—.
 
 > **Proposición 1 (el AC clásico es atención a temperatura cero).** Sea
-> $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito $A \subset \mathbb{R}$ (p. ej. $A = \{0,1\}$), $m := |A|^{2r+1}$ vecindarios posibles, y sea
+> $\varphi: A^{2r+1} \to A$ la regla local de un AC con alfabeto finito
+> $A \subset \mathbb{R}$ (p. ej. $A = \{0,1\}$) y $2r+1$ el tamaño del vecindario ($r=1$
+> para un AC elemental como Regla 30), $m := |A|^{2r+1}$ vecindarios posibles, y sea
 > $F_{CA}$ el mapa global inducido. Codifíquese cada vecindario $i$ como
 > clave one-hot $C_i = \delta_i \in \mathbb{R}^m$, con virtud $V_i := \varphi(i)$; para una
 > celda cuyo vecindario actual es $i^\star$, la consulta es $N = \delta_{i^\star}$. Sea
@@ -888,6 +910,15 @@ Cada ítem lleva su estatus.
    entropía de la conducta del Apéndice C: el grado 2 agregado y $H(w)$ son funcionales
    distintos de los mismos pesos softmax que colapsan juntos cuando $T\to0$
    (Observación 12).
+
+   **Apéndice L.4, aparte** (mismo apéndice, resultado de peso propio, no una nota al
+   pie del anterior): del kernel de la Proposición 16, ahora identificado como el
+   operador de ruido estándar del análisis de funciones booleanas, se sigue por qué las
+   reglas **lineales** nunca fallan el redondeo, a ninguna temperatura (Proposición 21),
+   y por qué las reglas **separables por coordenada** con función interna no balanceada
+   fallan necesariamente (Corolario 6): buena parte del universo de reglas balanceadas
+   de 3 bits queda explicada por un mecanismo, no por enumeración (el conteo exacto,
+   Apéndice L.4).
 7. **Apéndice M** (nuevo; propuesta, no demostrada, con dos hechos probados, y un caso
    negativo cerrado; construcción autocontenida, igual que el ítem anterior). Lee la
    interacción entre las dos conductas $b^P, b^E$ como un producto de Clifford adicional
@@ -1109,6 +1140,14 @@ ejemplos y taxonomía —y las demostraciones que esos ejemplos requieren—, y 
 final —L y M— las dos construcciones más largas y más especulativas, que ningún
 resultado del cuerpo requiere.
 
+**E → F → L.3 → L.4 forman una unidad casi autocontenida**: la clasificación
+teoría-independiente de sistemas guiados por reglas, el alcance exacto del puente
+Conway↔atención, y por qué las reglas lineales nunca fallan el redondeo mientras las
+separables-por-coordenada-no-balanceadas fallan siempre. Su cadena de prueba
+—Proposición 1, Proposición 16 (L.3), Proposición 21 y Corolario 6 (L.4)— no depende de
+Apéndice K ni de L.1/L.2 más allá de la Definición 10; la clasificación de E, al ser una
+taxonomía, sí cita ejemplos de todo el paper, K incluido.
+
 *   **A** — los símbolos. Primero porque todo lo que sigue los usa sin volver a definirlos.
 *   **B** — el detalle $\Lambda$–$\rho$. Sigue a A porque extiende, no reemplaza, un
     objeto que A ya nombra.
@@ -1150,8 +1189,11 @@ resultado del cuerpo requiere.
     central; va antes de las dos construcciones grandes porque, a diferencia de ellas,
     si se cae rompe la Reina Roja rotacional de L.2.
 *   **L** — el bivector que une la valencia con el juego de reglas y con el límite de
-    autómata celular; el más largo del paper y el que menos hace falta para las dos
-    libertades del cuerpo, por eso al final.
+    autómata celular (L.1–L.3); el más largo del paper y el que menos hace falta para
+    las dos libertades del cuerpo, por eso al final. **L.4**, en cambio, sí es contenido
+    de peso propio: qué reglas de autómata celular sobreviven el redondeo a cualquier
+    temperatura y por qué (Proposición 21, Corolario 6) — autocontenida salvo por el
+    kernel de L.3, no requiere L.1/L.2.
 *   **M** — una capa propuesta, no demostrada, de acoplamiento de Clifford entre las dos
     conductas, con el mismo estatus declarado que el Apéndice L. Sigue a L porque
     reusa su vocabulario de multivectores.
@@ -1160,11 +1202,11 @@ resultado del cuerpo requiere.
 
 Marcas de esta sección —**mismo glifo `⊢`/`∅` que el eje E de Apéndice E.3, pero un
 sistema distinto: aquí "demostrado" significa *mecanizado en Coq*, no *demostrado en
-prosa matemática*—: **⊢** mecanizado completo · **◐** mecanizado parcialmente (una parte
-del enunciado está en Coq, otra no, detallada caso por caso) · **∅** no mecanizado. Un
-resultado puede ser `⊢` en el eje E (demostrado en prosa) y sólo `◐` o `∅` aquí (Coq no
-alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y no coinciden
-celda a celda.
+prosa matemática*—: **⊢** mecanizado completo · **◐** mecanizado parcialmente, cada uno
+con un eslabón concreto sin cerrar y nombrado en su fila, no un vacío genérico · **∅** no
+mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y sólo `◐` o `∅`
+aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
+no coinciden celda a celda.
 
 Verificación formal en Coq (WASM): 96 teorías, 23094 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
@@ -1172,94 +1214,58 @@ el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este pr
 carga en WASM.
 
 **Esta sección es una partición sobre los resultados numerados del paper: cada Definición,
-Proposición, Lema, Corolario y Observación aparece en exactamente una de las tres listas,
+Proposición, Lema, Corolario y Observación aparece en exactamente una fila de la tabla,
 o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitido).**
 
-**⊢** completo: Definiciones 1–4, 10 (valencia multivector), 11 (acoplamiento de
-Clifford, la base que ya usan Corolario 3 y Proposición 14/15); Observaciones 1, 2, 3, 4,
-5, 5bis, 7, 9, 11, 11bis, 14; Proposiciones 2, 3(i, iii–iv) (ambas ramas de (i) —$ac\ge0$
-con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv)), 7
-(descomposición y cotas de Bendixson, $J=S_J+A$, dimensión general), 8 (independencia de
-las dos Reina Roja, caso LQ), 11 (bivector Reina Roja en dimensión general — misma base
-que 7), 12 (criterio exacto $m=2$: $\det J=\det S_J+\|B_A\|^2$), 14 en su totalidad (los
-cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en la métrica de
-$S_J$, dimensión general, cerrado vía el teorema espectral real clásico más un teorema
-combinatorio nuevo de emparejamiento de autovalores conjugados—), 15 (conflicto AC vía
-identidad de Lagrange), 19 (simetría de $\kappa$), 20 (identidad de Lagrange); Corolarios
-2 (caso LQ, $\omega^2\Delta_{\mathrm{fast}}=2$), 2bis (el juego reducido puede ser silla
-donde el miope es estable, región abierta), 3 (bivector $B_A$ en forma cerrada, caso LQ),
-4 (árbol de decisión exhaustivo a $m=2$), 5 (caso trivial de colinealidad de Proposición
-20); Lema 1 y 3 (caso general); la desigualdad de Gibbs / filtro KL-óptimo de Apéndice C
-(caso $R=2$); y Teorema 1 salvo un solo eslabón (ver **◐** abajo).
-
-**◐** parcial —cada uno con un eslabón concreto sin cerrar, no un vacío genérico—:
-Teorema 1 (todo el núcleo algebraico, el certificado de estabilidad y el de
-inestabilidad están **⊢**; sólo la *existencia* de $P\succ0$ sigue **∅**, importada como
-hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar); Corolario 1 (el
-eje $\gamma$, con signo: la comparación de magnitud $\sqrt{|\gamma|}\lessgtr1$ está
-**⊢** para los seis rangos de $\gamma$; la clasificación dinámica completa por destino
-—escape, rotación neutra, contracción, filo, sin punto fijo único— es Proposición 3(ii)
-especializada a $a=1$, y esa proposición sigue **∅**, como ya declara su propia entrada
-abajo); Proposición 5 (partes (b), (c) y (d) del Principio de medición por perturbación
-**⊢**; parte (a), no identificabilidad en reposo, sin mecanizar a propósito: observación
-algebraica de una línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya
-cubren); Proposición 9 (incisos (ii)–(v) **⊢**, (i) y (vi) **∅**); Observación 8 (el
-mecanismo de repulsión **⊢**, la forma espectral/radio explícito que usa la prosa del
-paper **∅**); Observación 12 (la igualdad
-$\|\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}\|^2=\|w\|_2^2-w_{i^\star}^2$ está
-**⊢**, dimensión general; la cota $\le1-w_{i^\star}$ —hecho separado del símplex de
-probabilidad— sigue **∅**); Observación 15 (la mitad $B_A$ vía Lema 3 **⊢**, compartida
-con Corolario 3; la mitad $b^P\wedge b^E$ directo sigue **∅**, falta el otro lado de la
-comparación); Observación 10 (el álgebra **⊢**; sólo la realizabilidad combinatoria sigue
-**∅**); Apéndice K.3 (el combinador genérico de punto fijo más convergencia, la
-no-expansividad en dimensión general —forma abstracta del umbral, con una cota de norma
-de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$ concretos—, y también el
-umbral **literal** en dimensión general (la instanciación concreta con
-$W_q,W_k,W_v,R_E$) están **⊢**; la cota de contracción $c<1$ explícita del régimen
-estricto —cota puntual del Jacobiano más el paso de valor-medio vectorial que la
-produce— y el ensamblaje final de Banach mismo (existencia+unicidad+convergencia
-geométrica desde una constante de contracción, sobre $\mathbb R^n$ vía la completitud de
-`Coq.Reals`) están **⊢**; en ambos regímenes, estricto y no estricto, sólo la derivación
-de esa cota de Jacobiano diferenciando la propia *softmax* —en vez de tomar
-$D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue **∅**; el caso $R=2$
-con contracción de Banach explícita está **⊢** completo); Apéndice K.14 (el núcleo
-cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están
-**⊢**; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada
-como hipótesis, su conclusión, no su derivación— sigue **∅**); Proposición 21 (la mitad
-de positividad de (ii), $\rho^s>0$ para todo $T>0$, está **⊢** en general $n,T$,
-reutilizando la positividad de $\tanh$ ya mecanizada para otro fin en este proyecto
-—mismo tipo de importación que $P\succ0$ arriba—; (i), la identidad de
-factorización/operador de ruido, está **⊢** para la instancia concreta Regla 30, $T=2$
-—probada, no asumida, identidad puramente algebraica sin desigualdad numérica—; el caso
-general $n$ de (i), y (iii) en su forma general, siguen **∅**); Corolario 6 (la instancia
-concreta Regla 30, $T=2$ está **⊢**, ahora libre de hipótesis —el cambio de signo del
-valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue
-**∅**, misma laguna que (i)/(iii)).
-
-**∅** no mecanizado, además de lo ya señalado arriba: Definiciones 5 (libertad-de-continuación,
-caso ideal — fórmula cerrada, no una proposición verificable en sí), 6 (destinos
-cualitativos — taxonomía de seis casos, no formalizable como enunciado en `Coq.Reals`), 7
-(juego lento de reglas — el mapa acoplado $F$ de dos jugadores no está instanciado en
-Coq; todo el trabajo mecanizado de este proyecto opera sobre el subsistema reducido de un
-jugador, no sobre $F$ mismo, y su único resultado central, (H1), sigue abierto para él,
-K.4 cuarto aviso), 8 (estacionario; Nash miope) y 9 (Reina Roja rotacional)
-(clasificaciones usadas como hipótesis por resultados que sí están arriba, no
-proposiciones separadas); Proposición 1 (el puente Conway↔atención en sí — fuera del
-alcance de `Coq.Reals`, que no tiene alfabetos finitos ni autómatas celulares como objeto
-nativo); Proposición 3(ii) (existencia/unicidad/convergencia del
-punto fijo del caso lineal bilateral según $|ac|$ y la frontera excluida $ac=1$ —
-distinto de 3(i, iii–iv) arriba); Proposición 4 (criterio lineal en dimensión $n$
-general: necesita normas de operador que este proyecto no mecanizó para ese enunciado);
-Proposición 6 (primer orden, necesario-no-suficiente); Proposición 10 (test de dos
-niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias
-finitas que describe); Proposiciones 13, 16, 17, 18 (bisimulación de Kantorovich, su
-extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de
-Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un
-argumento de primer-tiempo-de-divergencia tampoco mecanizado); Lema 2 (regularidad del
-equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en
-este proyecto); Observación 6 (no-identificabilidad de $A$ a reglas quietas: análogo
-matricial de la Observación 2, nunca construido); y Observación 13 (empoderamiento
-cuantificado leyendo $w$ como política de muestreo, no intentado).
+| Resultado | Estado | Detalle |
+|---|---|---|
+| Definiciones 1–4 | ⊢ | — |
+| Definición 10 (valencia multivector) | ⊢ | — |
+| Definición 11 (acoplamiento de Clifford) | ⊢ | base que ya usan Corolario 3 y Proposición 14/15 |
+| Observaciones 1, 2, 3, 4, 5, 5bis, 7, 9, 11, 11bis, 14 | ⊢ | — |
+| Proposición 2 | ⊢ | — |
+| Proposición 3(i, iii–iv) | ⊢ | ambas ramas de (i) —$ac\ge0$ con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv) |
+| Proposición 7 | ⊢ | descomposición y cotas de Bendixson, $J=S_J+A$, dimensión general |
+| Proposición 8 | ⊢ | independencia de las dos Reina Roja, caso LQ |
+| Proposición 11 | ⊢ | bivector Reina Roja en dimensión general — misma base que 7 |
+| Proposición 12 | ⊢ | criterio exacto $m=2$: $\det J=\det S_J+\|B_A\|^2$ |
+| Proposición 14 | ⊢ | los cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en la métrica de $S_J$, dimensión general, cerrado vía el teorema espectral real clásico más un teorema combinatorio nuevo de emparejamiento de autovalores conjugados— |
+| Proposición 15 | ⊢ | conflicto AC vía identidad de Lagrange |
+| Proposición 19 | ⊢ | simetría de $\kappa$ |
+| Proposición 20 | ⊢ | identidad de Lagrange |
+| Corolario 2 | ⊢ | caso LQ, $\omega^2\Delta_{\mathrm{fast}}=2$ |
+| Corolario 2bis | ⊢ | el juego reducido puede ser silla donde el miope es estable, región abierta |
+| Corolario 3 | ⊢ | bivector $B_A$ en forma cerrada, caso LQ |
+| Corolario 4 | ⊢ | árbol de decisión exhaustivo a $m=2$ |
+| Corolario 5 | ⊢ | caso trivial de colinealidad de Proposición 20 |
+| Lema 1 y 3 | ⊢ | caso general |
+| Desigualdad de Gibbs / filtro KL-óptimo (Apéndice C) | ⊢ | caso $R=2$ |
+| Teorema 1 | ◐ | todo el núcleo algebraico, el certificado de estabilidad y el de inestabilidad están ⊢; sólo la *existencia* de $P\succ0$ sigue ∅, importada como hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar |
+| Corolario 1 | ◐ | el eje $\gamma$, con signo: la comparación de magnitud $\sqrt{|\gamma|}\lessgtr1$ está ⊢ para los seis rangos de $\gamma$; la clasificación dinámica completa por destino —escape, rotación neutra, contracción, filo, sin punto fijo único— es Proposición 3(ii) especializada a $a=1$, y esa proposición sigue ∅ |
+| Proposición 5 | ◐ | partes (b), (c) y (d) del Principio de medición por perturbación ⊢; parte (a), no identificabilidad en reposo, sin mecanizar a propósito: observación algebraica de una línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya cubren |
+| Proposición 9 | ◐ | incisos (ii)–(v) ⊢, (i) y (vi) ∅ |
+| Observación 8 | ◐ | el mecanismo de repulsión ⊢, la forma espectral/radio explícito que usa la prosa del paper ∅ |
+| Observación 12 | ◐ | la igualdad $\|\langle\alpha_{\mathrm{mv}}\rangle_2^{\mathrm{agr}}\|^2=\|w\|_2^2-w_{i^\star}^2$ está ⊢, dimensión general; la cota $\le1-w_{i^\star}$ —hecho separado del símplex de probabilidad— sigue ∅ |
+| Observación 15 | ◐ | la mitad $B_A$ vía Lema 3 ⊢, compartida con Corolario 3; la mitad $b^P\wedge b^E$ directo sigue ∅, falta el otro lado de la comparación |
+| Observación 10 | ◐ | el álgebra ⊢; sólo la realizabilidad combinatoria sigue ∅ |
+| Apéndice K.3 | ◐ | el combinador genérico de punto fijo más convergencia, la no-expansividad en dimensión general —forma abstracta del umbral, con una cota de norma de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$ concretos— y también el umbral **literal** en dimensión general (la instanciación concreta con $W_q,W_k,W_v,R_E$) están ⊢; la cota de contracción $c<1$ explícita del régimen estricto —cota puntual del Jacobiano más el paso de valor-medio vectorial que la produce— y el ensamblaje final de Banach (existencia+unicidad+convergencia geométrica desde una constante de contracción, sobre $\mathbb R^n$ vía la completitud de `Coq.Reals`) están ⊢; en ambos regímenes, estricto y no estricto, sólo la derivación de la cota de Jacobiano diferenciando la propia *softmax* —en vez de tomar $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue ∅; el caso $R=2$ con contracción de Banach explícita está ⊢ completo |
+| Apéndice K.14 | ◐ | el núcleo cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están ⊢; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada como hipótesis, su conclusión, no su derivación— sigue ∅ |
+| Proposición 21 | ◐ | la mitad de positividad de (ii), $\rho^s>0$ para todo $T>0$, está ⊢ en general $n,T$, reutilizando la positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido, está ⊢ para la instancia concreta Regla 30, $T=2$ —probada, no asumida, identidad puramente algebraica sin desigualdad numérica—; el caso general $n$ de (i), y (iii) en su forma general, siguen ∅ |
+| Corolario 6 | ◐ | la instancia concreta Regla 30, $T=2$ está ⊢, ahora libre de hipótesis —el cambio de signo del valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue ∅, misma laguna que (i)/(iii) |
+| Definición 5 (libertad-de-continuación, caso ideal) | ∅ | fórmula cerrada, no una proposición verificable en sí |
+| Definición 6 (destinos cualitativos) | ∅ | taxonomía de seis casos, no formalizable como enunciado en `Coq.Reals` |
+| Definición 7 (juego lento de reglas) | ∅ | el mapa acoplado $F$ de dos jugadores no está instanciado en Coq; todo el trabajo mecanizado opera sobre el subsistema reducido de un jugador, no sobre $F$ mismo, y su único resultado central, (H1), sigue abierto para él (K.4 cuarto aviso) |
+| Definición 8 (estacionario; Nash miope) | ∅ | clasificación usada como hipótesis por resultados que sí están arriba, no proposición separada |
+| Definición 9 (Reina Roja rotacional) | ∅ | ídem |
+| Proposición 1 | ∅ | el puente Conway↔atención en sí — fuera del alcance de `Coq.Reals`, que no tiene alfabetos finitos ni autómatas celulares como objeto nativo |
+| Proposición 3(ii) | ∅ | existencia/unicidad/convergencia del punto fijo del caso lineal bilateral según $|ac|$ y la frontera excluida $ac=1$ — distinto de 3(i, iii–iv) arriba |
+| Proposición 4 | ∅ | criterio lineal en dimensión $n$ general: necesita normas de operador que este proyecto no mecanizó para ese enunciado |
+| Proposición 6 | ∅ | primer orden, necesario-no-suficiente |
+| Proposición 10 | ∅ | test de dos niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias finitas que describe |
+| Proposiciones 13, 16, 17, 18 | ∅ | bisimulación de Kantorovich, su extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un argumento de primer-tiempo-de-divergencia tampoco mecanizado |
+| Lema 2 | ∅ | regularidad del equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en este proyecto |
+| Observación 6 | ∅ | no-identificabilidad de $A$ a reglas quietas: análogo matricial de la Observación 2, nunca construido |
+| Observación 13 | ∅ | empoderamiento cuantificado leyendo $w$ como política de muestreo, no intentado |
 
 Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver el
 Material suplementario.
@@ -1270,12 +1276,16 @@ Libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado po
 
 ---
 
-> **El paper termina acá.** Lo que sigue son doce apéndices de profundidad opcional:
+> **El paper termina acá.** Lo que sigue son trece apéndices de profundidad opcional:
 > referencia (A, I), demostraciones del cuerpo y ejemplos de apoyo (B, C, D, E, F, G,
-> H), el juego lento de reglas completo con su Teorema 1 (K, maquinaria técnica de
-> soporte — §6.1), y —al final, L y M— dos construcciones adicionales, las más largas y
-> las más especulativas, que **no** hacen falta para las dos libertades del cuerpo. Un
-> lector que sólo quiera esa cadena puede parar acá. El mapa completo está en §6.3.
+> H), metodología y barrido numérico de la instancia *softmax* entrenada (J, evidencia,
+> no teorema), el juego lento de reglas completo con su Teorema 1 (K, maquinaria técnica
+> de soporte — §6.1), y —L y M, las más largas y más especulativas— dos construcciones
+> adicionales que **no** hacen falta para las dos libertades del cuerpo. Un lector que
+> sólo quiera esa cadena puede parar acá. Qué reglas de autómata celular son explicables
+> por este mecanismo, cuáles sobreviven el redondeo a cualquier temperatura, y por qué,
+> vive en E, F y L.3–L.4 —casi autocontenido: su cadena de prueba no pasa de Apéndice K
+> ni de L.1/L.2 más allá de la Definición 10—. El mapa completo está en §6.3.
 
 ## Apéndice A. Símbolos y equivalencias
 
@@ -1463,7 +1473,7 @@ resultado nuevo cada vez, el mismo argumento a distinta escala:
 > \bar\Gamma:=\int_0^1\Gamma\big(\vec v_1+t(\vec v_2-\vec v_1)\big)\,dt,$$
 > una identidad **exacta**, insesgada para el Jacobiano **promediado a lo largo del
 > segmento** $\bar\Gamma$ —se pierde la lectura puntual $\xi$ del caso escalar (Proposición
-> 1), no la insesgadez—. Reconstruir $\Gamma$ completo (no sólo $\bar\Gamma\delta$) exige
+> 2), no la insesgadez—. Reconstruir $\Gamma$ completo (no sólo $\bar\Gamma\delta$) exige
 > $n$ sondeos independientes por la parte (b) del Principio, uno por eje —el costo de
 > sondeo ya declarado para el caso escalar, ahora escalando con $n$—. Cuando $\vec v,\vec
 > u$ viven en el mismo espacio ($\Gamma$ cuadrada), $\Gamma=S+A$ por la parte (d) del
@@ -2437,6 +2447,34 @@ optimalidad no se extiende automáticamente a las compuestas $H_0:\gamma\ge\gamm
 $H_1:\gamma<\gamma_0$ sin una zona de indiferencia declarada. Usado en §3.2 como la prueba
 con ruido para "¿libre o cautivo?".
 
+**Autómata celular elemental (Wolfram, 1983).** Vecindario de $n=3$ celdas binarias
+(la celda y sus dos vecinas), regla determinada por una tabla de $2^3=8$ entradas —el
+dominio de las "Reglas 30, 90, 110, 150" que este paper usa como ejemplos concretos;
+distinto de Conway (radio 1, pero vecindario de Moore en dos dimensiones, no esta
+familia unidimensional). Usado en Apéndices E–F.
+
+**Tabla de regla / numeración de Wolfram.** Convención para nombrar una regla de
+autómata celular por el entero cuyo desarrollo binario da la salida —0 o 1— para cada
+una de las $2^n$ configuraciones posibles del vecindario, ordenadas de mayor a menor.
+"Regla 30" es el entero 30 leído en esa tabla. Usado desde §1 y en Apéndice F.1 y ss.
+
+**Clases de Wolfram (Wolfram, 1984).** Clasificación heurística —no una prueba— del
+destino cualitativo de largo plazo de un autómata celular en cuatro clases: I (todo
+muere), II (periódico/fijo), III (caótico), IV (complejidad marginal, el régimen de
+Conway). Usado en Apéndice F.3, Figura 2.
+
+**Vecindario y radio.** El conjunto de celdas cuyo estado determina la actualización de
+una celda dada; el radio $r$ es cuántos pasos a cada lado entran en ese conjunto (radio
+1 para un autómata elemental de $n=3$, como Regla 30). Usado en §2.3 (Proposición 1) y
+Apéndice F.1.
+
+**Regla balanceada.** Una regla $\varphi:\{0,1\}^n\to\{-1,+1\}$ es balanceada si
+$\hat\varphi(\emptyset)=0$ en su expansión de Fourier-Walsh —equivalentemente, si toma
+los valores $+1$ y $-1$ el mismo número de veces sobre las $2^n$ configuraciones—.
+Balanceada-o-constante es condición necesaria (Proposición 21(iii)) para no fallar el
+redondeo a ninguna temperatura —balanceada sola no basta a excluir el caso constante,
+que tampoco falla nunca—. Usado en Apéndice L.4.
+
 ## Apéndice J. La instancia *softmax*, leída — metodología y barrido completo
 
 **Qué mide.** El *Lewin-former* (código en Material suplementario) implementa dos jugadores de
@@ -2735,28 +2773,14 @@ Apéndice K.11 y §5.
 
 > **Alcance del Teorema 1.** El teorema de este apéndice aplica a **toda instancia** que
 > satisfaga (H1)–(H4) — no es, en general, un teorema sobre la atención *softmax* real con
-> su recursión aditiva original (Definición 1) sin más estructura. Tres instancias lo
-> satisfacen, con grado distinto (dos son **subconjuntos** de la instancia *softmax*; el
-> tercero es la reducción a un **modelo distinto**, el caso LQ de la Proposición 9, no un
-> subconjunto de la atención): el núcleo linealizado (K.10, Apéndice K.2) lo cierra
-> **incondicionalmente**, reduciéndose exactamente al caso LQ (**lineal-cuadrático**)
-> **resuelto en forma cerrada** de la Proposición 9 —la instancia protagonista, verificada de punta a
-> punta—; el cableado amortiguado (K.10, Apéndice K.3), con el **mismo núcleo
-> *softmax***, lo cierra sólo **condicionalmente**, para
-> $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ (umbral suficiente, probado **no ajustado**:
-> Apéndice K.13); y la rama **saciada** del campo (Observación 10, $V_i=cW_q^\top C_i$,
-> $c<0$) lo cierra **condicionalmente** al paso $0<\eta<\eta^*$ (la cota de tamaño de
-> paso estándar del descenso de gradiente, no una restricción de arquitectura) y a las
-> dos hipótesis geométricas (coercividad y generación afín de
-> $\mathbb R^d$ por $\{C_i\}$), para el núcleo y el cableado
-> **exactamente como los escribe la Definición 1** —sin relajar nada—, porque ahí la
-> recursión misma es un paso de descenso de gradiente convexo (Observación 11,
-> Apéndice K.13). Para el campo **libre** —sin esa atadura entre $V$ y $C$— el estado exacto
-> de cada hipótesis está en Apéndice K.13 y sigue **abierto**; (H1) es, de hecho, **falsa en un
-> entorno abierto**, no sólo en un punto: no únicamente en el caso resuelto en forma
-> cerrada (Observación 7) sino en toda una bola de parámetros a su alrededor
-> (Observación 8), aunque el criterio local ya se generalizó a cualquier número de
-> regiones (Observación 9).
+> su recursión aditiva original (Definición 1) sin más estructura. Las tres instancias
+> que lo satisfacen —dos subconjuntos de la instancia *softmax* real, la tercera una
+> reducción a un modelo distinto—, con qué grado y bajo qué condición cada una, se
+> enumeran en Apéndice K.10; el campo **libre** —sin esa atadura entre $V$ y $C$ que
+> las tres instancias sí tienen— es donde (H1) sigue **abierto**, y de hecho **falsa en
+> un entorno abierto** (Observación 8), aunque el criterio local ya se generalizó a
+> cualquier número de regiones (Observación 9); el estado exacto de cada hipótesis está
+> en Apéndice K.13.
 
 ### K.4 El sistema a dos escalas
 
@@ -2847,10 +2871,13 @@ siguiente —de donde sale todo lo que sigue, Proposición 7 en adelante— no e
 objeto bien definido. Por eso el alcance condicional del Teorema 1 (arriba) no es
 una nota al margen: es la declaración honesta de que, para la instancia que motiva todo el marco —atención
 *softmax* real—, (H1) es falsa ahí, Observación 7. El umbral se
-cierra, condicionalmente, por dos ejes independientes (Apéndice K.10): relajar el **núcleo** de
+cierra, condicionalmente, por dos ejes independientes con umbral en $T$ (de los tres que
+Apéndice K.10 enumera en total): relajar el **núcleo** de
 atención (*softmax* → lineal, Apéndice K.2); o relajar el **cableado** en vez del núcleo,
-con *softmax* real intacto (Apéndice K.3). La forma aditiva real de la Definición 1 no se
-toca —permanece, comprobadamente, inestable en el ejemplo trabajado—.
+con *softmax* real intacto (Apéndice K.3) —el tercer eje, la rama saciada (Apéndice
+K.13), cierra sin umbral en $T$, condicional en cambio al paso $\eta$—. La forma aditiva
+real de la Definición 1 no se toca —permanece, comprobadamente, inestable en el ejemplo
+trabajado—.
 
 > **Lema 2 (regularidad y sensibilidad del equilibrio).** Bajo (H1), con $F \in C^1$ y
 > $\mathcal{F}_X \in C^2$:
@@ -3240,18 +3267,24 @@ dirigido para (iv)— para el punto fijo, el Jacobiano y el límite de (iv).)*
 Tres instancias del marco cierran el Teorema 1 **para el subsistema de un jugador**
 (K.4, cuarto aviso — ninguna trata el mapa acoplado $F$ de Definición 7), por tres ejes
 independientes de la
-instancia *softmax* real. Relajar el **núcleo** de atención a lineal (Performer/Linear
-Transformer, Katharopoulos et al., 2020) compra teoremas **incondicionales**, pero para
+instancia *softmax* real. Relajar el **núcleo** de atención a bilineal pura, sin mapa de
+rasgos —no la versión kernelizada de Katharopoulos et al. (2020): ver Apéndice K.2—,
+compra teoremas **incondicionales**, pero para
 un *modelo distinto* (el caso LQ, Proposición 9 —la excepción que sí tiene dos jugadores
 co-evolucionando, aunque sin los términos EMA—), no un subconjunto de la instancia
 softmax: energía libre cuadrática, Hessiano constante en vez de dependiente del estado, y
 (H1)–(H4) de un jugador resueltas sin hipótesis pendientes (Apéndice K.2). Relajar en cambio el
 **cableado** de la capa rápida a un promedio amortiguado tipo Krasnoselskii-Mann/PageRank,
-con el núcleo *softmax* real intacto, compra un teorema **condicional** sobre $T$
-(Apéndice K.3). Y, sin relajar ni el núcleo ni el cableado —para la Definición 1
-exactamente como está escrita, es decir, todavía el subsistema de un jugador—, la rama saciada del campo ($V_i=cW_q^\top C_i$, $c<0$,
-Observación 11, Apéndice K.13) compra un teorema **condicional** sobre $\eta$, porque ahí
-la recursión **es**, literalmente, descenso de gradiente convexo. Ninguna de las tres
+con el núcleo *softmax* real intacto, compra un teorema **condicional** sobre
+$T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ (umbral suficiente, probado **no ajustado**: Apéndice
+K.3). Y, sin relajar ni el núcleo ni el cableado —para la Definición 1
+exactamente como está escrita, es decir, todavía el subsistema de un jugador—, la rama
+saciada del campo ($V_i=cW_q^\top C_i$, $c<0$, Observación 10) compra un teorema
+**condicional** sobre el paso $0<\eta<\eta^*$ y sobre dos hipótesis geométricas
+(coercividad: $0\in\mathrm{int}\,\mathrm{conv}\{C_i\}$; generación afín: $\{C_i\}$
+genera $\mathbb R^d$ con $W_q$ invertible, $R\ge d+1$: Observación 11, Apéndice K.13),
+porque ahí la recursión **es**, literalmente, descenso de gradiente convexo. Ninguna de
+las tres
 resuelve (H1) para el mapa acoplado real de Definición 7, ni siquiera para el campo **libre** con *softmax* real —eso sigue abierto,
 Apéndice K.13—; cada una es una instancia distinta donde sí se cumple. Dos resultados
 recientes de aproximación estocástica a dos escalas (Kwon, Dotson, Chen y Xie, 2024; Shen
@@ -3648,8 +3681,8 @@ Proposición 9 es, hasta $C(T)(\eta_s/\eta+\eta_s)$ y en cualquier horizonte fij
 comportamiento del iterado real, no sólo de su límite continuo. Y, más en general: $\gamma$ y $|\lambda|$ (§4.4) se computan
 sobre la EDO lenta, un objeto continuo; el teorema dice que el objeto discreto que el
 marco realmente ejecuta —la Definición 7, no su idealización— los realiza en el límite
-$\eta_s/\eta\to0$. El título del paper dice "libertad **cuantificada**": esta es la pieza
-que ancla esa cuantificación al iterado real que corre, no sólo a la EDO que lo describe.
+$\eta_s/\eta\to0$. Esta es la pieza que ancla la libertad **cuantificada** al iterado
+real que corre, no sólo a la EDO que lo describe.
 Es una vía distinta, autónoma y determinista, de la que
 exploran Kwon, Dotson, Chen y Xie (2024) y Shen y Chen (2022) para el caso lineal con
 ruido (Apéndice K.10): no depende de si sus hipótesis de ruido markoviano encajan con la
@@ -4426,7 +4459,7 @@ salvo el caso trivial $R=1$, que colapsa a $H(w)=0$):
 | $>0$ | $>1$ | exploratorio |
 | $>0$ | $=1$ | imposible bajo Definición 1 |
 
-**Qué queda abierto.** Todo lo anterior es álgebra elemental —isomorfismos y
+**Qué queda abierto (L.1–L.3).** Todo lo anterior es álgebra elemental —isomorfismos y
 cancelaciones exactas—, no un mecanismo nuevo ni una arquitectura: no se afirma que una
 "atención de Clifford" (GATr: Brehmer, de Haan, Behrends y Cohen, 2023; Ruhe, Brandstetter
 y Forré, 2023) resuelva mejor la semántica $S/C$ de este proyecto, sólo que su
@@ -4434,6 +4467,129 @@ vocabulario —grado 0 y grado 2— es exactamente el que ya usan la Proposició
 la Proposición 1 ($T\to0$). Trasladar esto a una dinámica —un flujo lento sobre el grado 2
 mismo, o una valencia multivector que alimente la conducta $b$ y no sólo la decore— es
 trabajo futuro, no hecho aquí.
+
+### L.4 Robustez incondicional para reglas lineales
+
+Se retoma acá el kernel de la Proposición 16 (Apéndice L.3), sobre la familia de claves de
+cubo de la Proposición 1/F.6, para dar una identidad exacta
+que explica por qué las reglas lineales de Apéndice F.4 (90, 150) nunca fallan el
+redondeo, para ningún $T>0$.
+
+> **Proposición 21 (el kernel de la Proposición 16, sobre claves de cubo, es el operador
+> de ruido de Boole; robustez incondicional para reglas lineales).** En la construcción
+> de la Proposición 1/F.6 —vecindario de $n$ bits, claves $C_i$ los vértices normalizados
+> de $\{-1,+1\}^n$, consulta $N=C_{i^\star}$—, sea $\varphi:\{0,1\}^n\to\{-1,+1\}$ la regla
+> (Apéndice F.1), con expansión de Fourier-Walsh $\varphi=\sum_{U\subseteq[n]}\hat\varphi(U)\chi_U$,
+> donde $\chi_U(x):=\prod_{l\in U}s_l(x)$, $s_l(x):=2x_l-1\in\{-1,+1\}$ el bit $l$-ésimo
+> de $x$. **(i)** La conducta blanda en $i^\star$ es
+> $$b(T) = \sum_{U\subseteq[n]} \hat\varphi(U)\,\rho^{|U|}\,\chi_U(i^\star), \qquad \rho:=\tanh\!\Big(\frac{1}{nT}\Big)\in(0,1)\text{ para todo }T>0,$$
+> el operador de ruido $T_\rho$ estándar del análisis de funciones booleanas (O'Donnell,
+> 2014) actuando diagonalmente sobre el espectro de $\varphi$. **(ii)** Si $\varphi$ es
+> **lineal** (Apéndice F.4: $\hat\varphi$ concentrado en un único $U_0$, $|\hat\varphi(U_0)|=1$),
+> entonces $b(T)/\varphi(i^\star)=\rho^{|U_0|}>0$ **para todo $T>0$**: el redondeo recupera
+> $F_{CA}$ en cada vecindario sin umbral de temperatura —estrictamente más fuerte que la
+> Proposición 16(iii) para esta subclase, que sólo garantiza $T<T^\star$—. **(iii)** Si
+> $\varphi$ no es balanceada ni constante ($\hat\varphi(\emptyset)\neq0$), existe un
+> vecindario **minoritario** $i^\star$ —de valor opuesto al signo de $\hat\varphi(\emptyset)$—
+> donde el redondeo falla para todo $T$ suficientemente grande.
+>
+> *Demostración.* **(i)** Por construcción del cubo normalizado,
+> $\alpha_j=\langle C_{i^\star},C_j\rangle=\frac1n\sum_l s_l(i^\star)s_l(j)$, luego
+> $\exp(\alpha_j/T)=\prod_l\exp(\theta\,s_l(i^\star)s_l(j))$ con $\theta:=1/(nT)$: el kernel
+> **factoriza** por coordenada. Para $U\subseteq[n]$,
+> $\sum_j\exp(\alpha_j/T)\chi_U(j)=\prod_{l\notin U}\big[\sum_{\sigma=\pm1}e^{\theta\sigma
+> s_l(i^\star)}\big]\cdot\prod_{l\in U}\big[\sum_{\sigma=\pm1}e^{\theta\sigma
+> s_l(i^\star)}\sigma\big]$ (la suma sobre $j$ se separa en una suma independiente por
+> coordenada, ya que tanto el kernel como $\chi_U$ son productos coordenada a coordenada).
+> Cada factor fuera de $U$ da $2\cosh\theta$ (simétrico en $\sigma$, independiente de
+> $s_l(i^\star)$); cada factor dentro de $U$ da $s_l(i^\star)\cdot2\sinh\theta$ (impar en
+> $\sigma$, recogiendo el signo de $s_l(i^\star)$). El producto de los factores en $U$ es
+> $\chi_U(i^\star)\cdot(2\sinh\theta)^{|U|}$, así que
+> $\sum_j\exp(\alpha_j/T)\chi_U(j)=(2\cosh\theta)^{n-|U|}(2\sinh\theta)^{|U|}\chi_U(i^\star)$;
+> con $U=\emptyset$, la normalización es $Z=(2\cosh\theta)^n$. Dividiendo,
+> $\sum_jw_j(T)\chi_U(j)=\tanh(\theta)^{|U|}\chi_U(i^\star)=\rho^{|U|}\chi_U(i^\star)$. Como
+> $b(T)=\sum_jw_j(T)\varphi(j)=\sum_jw_j(T)\sum_U\hat\varphi(U)\chi_U(j)$, intercambiando
+> las sumas (finitas) y aplicando la identidad recién probada término a término da (i).
+> **(ii)** Con $\hat\varphi$ concentrado en $U_0$, $\varphi(i^\star)=\hat\varphi(U_0)\chi_{U_0}(i^\star)$
+> y (i) da $b(T)=\hat\varphi(U_0)\rho^{|U_0|}\chi_{U_0}(i^\star)$, luego
+> $b(T)/\varphi(i^\star)=\rho^{|U_0|}$; $\tanh(x)>0$ para todo $x>0$, así que esto es
+> estrictamente positivo para todo $T>0$, sin excepción. **(iii)** Cuando $T\to\infty$,
+> $\theta\to0^+$ y $\rho\to0^+$, así que todo término con $|U|\ge1$ de (i) se anula y sólo
+> sobrevive $U=\emptyset$: $b(T)\to\hat\varphi(\emptyset)$, independiente de $i^\star$. Si
+> $\varphi$ no es constante, existe $i^\star$ con $\varphi(i^\star)$ de signo opuesto a
+> $\hat\varphi(\emptyset)$ siempre que $\hat\varphi(\emptyset)\neq0$ (la media no puede
+> tener signo opuesto a **todos** los valores salvo que éstos sean unánimes); por
+> continuidad de $b(T)$ en $T$ y el límite no nulo, existe $T$ finito a partir del cual
+> $\mathrm{sign}(b(T))=\mathrm{sign}(\hat\varphi(\emptyset))\neq\varphi(i^\star)$: el
+> redondeo falla ahí. $\blacksquare$
+>
+> *(Verificación numérica en dos escalas independientes —$n=3$, el caso elemental, y
+> $n=9$, el vecindario de Moore del Juego de la Vida— incluyendo una regla no simétrica ya
+> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. La mitad de
+> positividad de (ii), $\rho^s>0$ para todo $T>0$, está mecanizada en Coq —§6.4—,
+> reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito.
+> (i), la identidad de factorización, está también mecanizada —probada, no asumida
+> como hipótesis— para la instancia concreta Regla 30, $T=2$ (Corolario 6, abajo). El
+> caso general $n$ de (i), y (iii) en su forma general, siguen sin mecanizar.)*
+
+> **Nota (lectura de canal ruidoso).** $T_\rho$ es, por su propia definición de texto,
+> $(T_\rho\varphi)(x):=\mathbb E_y[\varphi(y)]$ con $y$ una copia $\rho$-correlacionada de
+> $x$ —cada coordenada conservada con probabilidad $(1+\rho)/2$, volteada con
+> $(1-\rho)/2$—: la definición literal de un **canal binario simétrico** (Shannon, 1948)
+> con probabilidad de cruce $p(T):=(1-\rho)/2$, $n$ usos independientes. Verificado:
+> $b(T)$ es exactamente el valor esperado de $\varphi$ tras corromper $i^\star$ bit a bit
+> por ese canal (Material suplementario). Capacidad $n(1-H_2(p(T)))\to n$ cuando
+> $T\to0^+$ (canal perfecto, el límite duro de la Proposición 1) y $\to0$ cuando
+> $T\to\infty$ (canal sin capacidad, el colapso de (iii)) —$T^\star$ no cae en ningún
+> punto especial de esta curva, sólo se reporta el número—.
+
+> **Nota (el peso propio, en forma cerrada, para las claves de cubo).** La misma
+> factorización de la demostración de (i) da, para $U=\emptyset$ dividido entre sí
+> mismo, el peso individual exacto en cualquier vecindario, en particular
+> $w_{i^\star}(T)=e^{n\theta}/(2\cosh\theta)^n$ (verificado numéricamente). Esto hace
+> **exacta**, no sólo acotada, la "masa fuera de blanco" $1-w_{i^\star}(T)$ que la
+> Observación 12 y el sándwich de Kantorovich tras la Proposición 16 usan —para esta
+> familia de claves en particular, no en general—.
+
+**Qué (ii)/(iii) explican y qué no.** Balanceada-o-constante es **necesaria** —(iii),
+demostrada— para no fallar nunca, pero no suficiente: entre las 70 reglas elementales
+balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar, no todas.
+Lineal es **suficiente** para robustez incondicional en $T$ —(ii), demostrada— pero
+cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$). Para las
+32 balanceadas-no-lineales restantes, la mitad de la explicación ya no es conjetura:
+
+> **Corolario 6 (las reglas separables por coordenada fallan necesariamente).** Sea
+> $\varphi(x_1,\dots,x_n)=s_i(x_i)\cdot g(x_{[n]\setminus i})$ para alguna coordenada
+> $i\in[n]$ y alguna función $g$ de las otras $n-1$ —una **regla separable por
+> coordenada**—. Si $g$ no es balanceada ($\hat g(\emptyset)\neq0$, necesariamente
+> cierto si $\varphi$ mismo es balanceada y no lineal), $\varphi$ falla el redondeo para
+> algún vecindario y algún $T$ suficientemente grande.
+>
+> *Demostración.* Por la multiplicatividad de caracteres, $\chi_U(x)=\chi_{\{i\}}(x)\chi_{U\setminus\{i\}}(x)$
+> para $U\ni i$; aplicando la Proposición 21(i) término a término,
+> $b(T)/\varphi(i^\star)=\rho(T)\cdot g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$,
+> con $g_\rho$ el operador de ruido de $g$ y **el mismo** $\rho(T)=\tanh(1/(nT))$ de (i)
+> —no un $\rho$ renormalizado a $n-1$ variables—. Como $\rho(T)>0$ siempre (ii), el signo
+> de esta razón es exactamente el signo de $g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$:
+> la robustez de $\varphi$ en $i^\star$ **es** la robustez de $g$ en el vecindario
+> correspondiente. Como $g$ no es balanceada, la Proposición 21(iii) —aplicada
+> directamente a $g$, sin modificación— da la conclusión. $\blacksquare$
+>
+> *(La demostración nunca usa $n=3$: verificado también a $n=9$ —Juego de la Vida, dos
+> coordenadas de separación distintas— y $n=15$, Material suplementario. De las 24
+> reglas de nivel-promedio $2.0$ de la conjetura de abajo (el caso $n=3$ concreto), las
+> 24 son separables por coordenada, sin excepción; de las 32 de nivel-promedio $1.5$,
+> ninguna lo es, para ninguna de las 3 coordenadas. Mecanizado en Coq —§6.4— para la
+> instancia concreta Regla 30, $T=2$; el caso general $n$ sigue sin mecanizar, misma
+> laguna que (i)/(iii).)*
+
+Lo que sigue sin demostrar es la dirección contraria —**irreducible por coordenada
+$\Rightarrow$ sobrevive**—, ahora una conjetura más angosta que antes: no "un patrón
+numérico sin mecanismo conocido", sino "el único mecanismo de falla identificado no
+alcanza a estas 32 reglas; no se ha excluido que exista otro, a algún $T>10^5$ (rango
+verificado)". Equivalente, en la formulación anterior: nivel de Fourier promedio $1.5$
+($\sim$, conjetura) sobrevive siempre; promedio $2.0$ está **demostrado** (Corolario 6)
+que falla siempre.
 
 ## Apéndice M. El acoplamiento de Clifford entre $b^P$ y $b^E$ (propuesta)
 
@@ -4616,129 +4772,6 @@ ninguna dinámica: son hechos algebraicos exactos sobre un par de conductas ya d
 un mecanismo nuevo del marco. Convertir
 esta lectura en una dinámica —un flujo que use $\kappa$ para actualizar $p$ o $E$, o una
 prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es trabajo futuro.
-
-### L.4 Robustez incondicional para reglas lineales
-
-Se retoma acá el kernel de la Proposición 16 —no el hilo de $\kappa$ que cierra arriba—
-para dar, sobre la familia de claves de cubo de la Proposición 1/F.6, una identidad exacta
-que explica por qué las reglas lineales de Apéndice F.4 (90, 150) nunca fallan el
-redondeo, para ningún $T>0$.
-
-> **Proposición 21 (el kernel de la Proposición 16, sobre claves de cubo, es el operador
-> de ruido de Boole; robustez incondicional para reglas lineales).** En la construcción
-> de la Proposición 1/F.6 —vecindario de $n$ bits, claves $C_i$ los vértices normalizados
-> de $\{-1,+1\}^n$, consulta $N=C_{i^\star}$—, sea $\varphi:\{0,1\}^n\to\{-1,+1\}$ la regla
-> (Apéndice F.1), con expansión de Fourier-Walsh $\varphi=\sum_{U\subseteq[n]}\hat\varphi(U)\chi_U$,
-> donde $\chi_U(x):=\prod_{l\in U}s_l(x)$, $s_l(x):=2x_l-1\in\{-1,+1\}$ el bit $l$-ésimo
-> de $x$. **(i)** La conducta blanda en $i^\star$ es
-> $$b(T) = \sum_{U\subseteq[n]} \hat\varphi(U)\,\rho^{|U|}\,\chi_U(i^\star), \qquad \rho:=\tanh\!\Big(\frac{1}{nT}\Big)\in(0,1)\text{ para todo }T>0,$$
-> el operador de ruido $T_\rho$ estándar del análisis de funciones booleanas (O'Donnell,
-> 2014) actuando diagonalmente sobre el espectro de $\varphi$. **(ii)** Si $\varphi$ es
-> **lineal** (Apéndice F.4: $\hat\varphi$ concentrado en un único $U_0$, $|\hat\varphi(U_0)|=1$),
-> entonces $b(T)/\varphi(i^\star)=\rho^{|U_0|}>0$ **para todo $T>0$**: el redondeo recupera
-> $F_{CA}$ en cada vecindario sin umbral de temperatura —estrictamente más fuerte que la
-> Proposición 16(iii) para esta subclase, que sólo garantiza $T<T^\star$—. **(iii)** Si
-> $\varphi$ no es balanceada ni constante ($\hat\varphi(\emptyset)\neq0$), existe un
-> vecindario **minoritario** $i^\star$ —de valor opuesto al signo de $\hat\varphi(\emptyset)$—
-> donde el redondeo falla para todo $T$ suficientemente grande.
->
-> *Demostración.* **(i)** Por construcción del cubo normalizado,
-> $\alpha_j=\langle C_{i^\star},C_j\rangle=\frac1n\sum_l s_l(i^\star)s_l(j)$, luego
-> $\exp(\alpha_j/T)=\prod_l\exp(\theta\,s_l(i^\star)s_l(j))$ con $\theta:=1/(nT)$: el kernel
-> **factoriza** por coordenada. Para $U\subseteq[n]$,
-> $\sum_j\exp(\alpha_j/T)\chi_U(j)=\prod_{l\notin U}\big[\sum_{\sigma=\pm1}e^{\theta\sigma
-> s_l(i^\star)}\big]\cdot\prod_{l\in U}\big[\sum_{\sigma=\pm1}e^{\theta\sigma
-> s_l(i^\star)}\sigma\big]$ (la suma sobre $j$ se separa en una suma independiente por
-> coordenada, ya que tanto el kernel como $\chi_U$ son productos coordenada a coordenada).
-> Cada factor fuera de $U$ da $2\cosh\theta$ (simétrico en $\sigma$, independiente de
-> $s_l(i^\star)$); cada factor dentro de $U$ da $s_l(i^\star)\cdot2\sinh\theta$ (impar en
-> $\sigma$, recogiendo el signo de $s_l(i^\star)$). El producto de los factores en $U$ es
-> $\chi_U(i^\star)\cdot(2\sinh\theta)^{|U|}$, así que
-> $\sum_j\exp(\alpha_j/T)\chi_U(j)=(2\cosh\theta)^{n-|U|}(2\sinh\theta)^{|U|}\chi_U(i^\star)$;
-> con $U=\emptyset$, la normalización es $Z=(2\cosh\theta)^n$. Dividiendo,
-> $\sum_jw_j(T)\chi_U(j)=\tanh(\theta)^{|U|}\chi_U(i^\star)=\rho^{|U|}\chi_U(i^\star)$. Como
-> $b(T)=\sum_jw_j(T)\varphi(j)=\sum_jw_j(T)\sum_U\hat\varphi(U)\chi_U(j)$, intercambiando
-> las sumas (finitas) y aplicando la identidad recién probada término a término da (i).
-> **(ii)** Con $\hat\varphi$ concentrado en $U_0$, $\varphi(i^\star)=\hat\varphi(U_0)\chi_{U_0}(i^\star)$
-> y (i) da $b(T)=\hat\varphi(U_0)\rho^{|U_0|}\chi_{U_0}(i^\star)$, luego
-> $b(T)/\varphi(i^\star)=\rho^{|U_0|}$; $\tanh(x)>0$ para todo $x>0$, así que esto es
-> estrictamente positivo para todo $T>0$, sin excepción. **(iii)** Cuando $T\to\infty$,
-> $\theta\to0^+$ y $\rho\to0^+$, así que todo término con $|U|\ge1$ de (i) se anula y sólo
-> sobrevive $U=\emptyset$: $b(T)\to\hat\varphi(\emptyset)$, independiente de $i^\star$. Si
-> $\varphi$ no es constante, existe $i^\star$ con $\varphi(i^\star)$ de signo opuesto a
-> $\hat\varphi(\emptyset)$ siempre que $\hat\varphi(\emptyset)\neq0$ (la media no puede
-> tener signo opuesto a **todos** los valores salvo que éstos sean unánimes); por
-> continuidad de $b(T)$ en $T$ y el límite no nulo, existe $T$ finito a partir del cual
-> $\mathrm{sign}(b(T))=\mathrm{sign}(\hat\varphi(\emptyset))\neq\varphi(i^\star)$: el
-> redondeo falla ahí. $\blacksquare$
->
-> *(Verificación numérica en dos escalas independientes —$n=3$, el caso elemental, y
-> $n=9$, el vecindario de Moore del Juego de la Vida— incluyendo una regla no simétrica ya
-> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. La mitad de
-> positividad de (ii), $\rho^s>0$ para todo $T>0$, está mecanizada en Coq —§6.4—,
-> reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito.
-> (i), la identidad de factorización, está también mecanizada —probada, no asumida
-> como hipótesis— para la instancia concreta Regla 30, $T=2$ (Apéndice L.4, Corolario
-> 6). El caso general $n$ de (i), y (iii) en su forma general, siguen sin mecanizar.)*
-
-> **Nota (lectura de canal ruidoso).** $T_\rho$ es, por su propia definición de texto,
-> $(T_\rho\varphi)(x):=\mathbb E_y[\varphi(y)]$ con $y$ una copia $\rho$-correlacionada de
-> $x$ —cada coordenada conservada con probabilidad $(1+\rho)/2$, volteada con
-> $(1-\rho)/2$—: la definición literal de un **canal binario simétrico** (Shannon, 1948)
-> con probabilidad de cruce $p(T):=(1-\rho)/2$, $n$ usos independientes. Verificado:
-> $b(T)$ es exactamente el valor esperado de $\varphi$ tras corromper $i^\star$ bit a bit
-> por ese canal (Material suplementario). Capacidad $n(1-H_2(p(T)))\to n$ cuando
-> $T\to0^+$ (canal perfecto, el límite duro de la Proposición 1) y $\to0$ cuando
-> $T\to\infty$ (canal sin capacidad, el colapso de (iii)) —$T^\star$ no cae en ningún
-> punto especial de esta curva, sólo se reporta el número—.
-
-> **Nota (el peso propio, en forma cerrada, para las claves de cubo).** La misma
-> factorización de la demostración de (i) da, para $U=\emptyset$ dividido entre sí
-> mismo, el peso individual exacto en cualquier vecindario, en particular
-> $w_{i^\star}(T)=e^{n\theta}/(2\cosh\theta)^n$ (verificado numéricamente). Esto hace
-> **exacta**, no sólo acotada, la "masa fuera de blanco" $1-w_{i^\star}(T)$ que la
-> Observación 12 y el sándwich de Kantorovich tras la Proposición 16 usan —para esta
-> familia de claves en particular, no en general—.
-
-**Qué (ii)/(iii) explican y qué no.** Balanceada-o-constante es **necesaria** —(iii),
-demostrada— para no fallar nunca, pero no suficiente: entre las 70 reglas elementales
-balanceadas de 8 bits (más las 2 constantes), sólo 48 sobreviven sin fallar, no todas.
-Lineal es **suficiente** para robustez incondicional en $T$ —(ii), demostrada— pero
-cubre sólo 16 de esas 48 (Apéndice F.4: 90, 150, y sus análogas de otros $n$). Para las
-32 balanceadas-no-lineales restantes, la mitad de la explicación ya no es conjetura:
-
-> **Corolario 6 (las reglas separables por coordenada fallan necesariamente).** Sea
-> $\varphi(x_1,\dots,x_n)=s_i(x_i)\cdot g(x_{[n]\setminus i})$ para alguna coordenada
-> $i\in[n]$ y alguna función $g$ de las otras $n-1$ —una **regla separable por
-> coordenada**—. Si $g$ no es balanceada ($\hat g(\emptyset)\neq0$, necesariamente
-> cierto si $\varphi$ mismo es balanceada y no lineal), $\varphi$ falla el redondeo para
-> algún vecindario y algún $T$ suficientemente grande.
->
-> *Demostración.* Por la multiplicatividad de caracteres, $\chi_U(x)=\chi_{\{i\}}(x)\chi_{U\setminus\{i\}}(x)$
-> para $U\ni i$; aplicando la Proposición 21(i) término a término,
-> $b(T)/\varphi(i^\star)=\rho(T)\cdot g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$,
-> con $g_\rho$ el operador de ruido de $g$ y **el mismo** $\rho(T)=\tanh(1/(nT))$ de (i)
-> —no un $\rho$ renormalizado a $n-1$ variables—. Como $\rho(T)>0$ siempre (ii), el signo
-> de esta razón es exactamente el signo de $g_\rho(i^\star_{\text{resto}})/g(i^\star_{\text{resto}})$:
-> la robustez de $\varphi$ en $i^\star$ **es** la robustez de $g$ en el vecindario
-> correspondiente. Como $g$ no es balanceada, la Proposición 21(iii) —aplicada
-> directamente a $g$, sin modificación— da la conclusión. $\blacksquare$
->
-> *(La demostración nunca usa $n=3$: verificado también a $n=9$ —Juego de la Vida, dos
-> coordenadas de separación distintas— y $n=15$, Material suplementario. De las 24
-> reglas de nivel-promedio $2.0$ de la conjetura de abajo (el caso $n=3$ concreto), las
-> 24 son separables por coordenada, sin excepción; de las 32 de nivel-promedio $1.5$,
-> ninguna lo es, para ninguna de las 3 coordenadas. Mecanizado en Coq —§6.4— para la
-> instancia concreta Regla 30, $T=2$; el caso general $n$ sigue sin mecanizar, misma
-> laguna que (i)/(iii).)*
-
-Lo que sigue sin demostrar es la dirección contraria —**irreducible por coordenada
-$\Rightarrow$ sobrevive**—, ahora una conjetura más angosta que antes: no "un patrón
-numérico sin mecanismo conocido", sino "el único mecanismo de falla identificado no
-alcanza a estas 32 reglas; no se ha excluido que exista otro, a algún $T>10^5$ (rango
-verificado)". Equivalente, en la formulación anterior: nivel de Fourier promedio $1.5$
-($\sim$, conjetura) sobrevive siempre; promedio $2.0$ está **demostrado** (Corolario 6)
-que falla siempre.
 
 ## Referencias
 
