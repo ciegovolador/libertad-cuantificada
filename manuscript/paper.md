@@ -1308,7 +1308,7 @@ símbolos, ver el Apéndice I.)
 | $V_i$ | virtudes | *values* $V$ (Vaswani) |
 | $S/C$ | $S=V\cdot N$ (subjetividad), $C$ (condiciones) — Definición 2 | Nota: dos lecturas, no confundir — (a) §2.1, componentes del eslogan conducta $=(V\cdot N)/C$; (b) §4/Apéndice C, la misma notación reaparece como partición percepción/acción de la inferencia activa (Friston, 2010) — mismo símbolo, dos particiones |
 | $\alpha$ | valencia (afinidad $\langle N, C_i\rangle$) | *valence* (Lewin) |
-| $T$ | temperatura del *softmax* ($T=\sqrt d$ en el *transformer*; $T\to 0$: regla dura, Apéndice F) | escala $1/\sqrt{d_k}$ (Vaswani); temperatura (física estadística) |
+| $T$ | temperatura del *softmax* ($T=\sqrt d$ en el *transformer*; $T\to 0$: regla dura, Apéndice F) · Nota: en Apéndice K.14, únicamente, $T$ es el horizonte temporal del teorema de *tracking*, no temperatura | escala $1/\sqrt{d_k}$ (Vaswani); temperatura (física estadística) |
 | $b$ | conducta = vector de transformación | *output* / conexión residual (Vaswani) |
 | $Z,\ \mathcal{F}$ | partición del *softmax* / energía libre $\mathcal{F}=-\ln Z$ | *partition function* / *free energy* (Jaynes; Friston) |
 | $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | (Shannon, 1948) · Nota: entropía ≠ complejidad; esta $H$ (entropía, espacio de estados) $\neq$ $H$ (Hessiano congelado por bloques, espacio de reglas, Apéndice L, Proposición 11) |
@@ -2603,7 +2603,7 @@ el destino es el acoplamiento, $\beta_{\text{fast}}-\alpha_{\text{fast}}$, que s
 aparece en el carácter **conjunto** $(S_J,A)$, no en el de ninguno de los dos por
 separado.
 
-Esta sección prueba lo que hoy es demostrable, y sólo eso: la reducción del sistema de dos
+Este apéndice prueba lo que hoy es demostrable, y sólo eso: la reducción del sistema de dos
 escalas a una EDO lenta (importada: Hecho 5), el criterio exacto de estabilidad local de
 esa EDO (Teorema 1, demostrado), la separación cooperativo/adversarial que convierte la
 "Reina Roja a nivel de regla" en un enunciado preciso (Proposición 7, demostrada), y un
@@ -3354,7 +3354,7 @@ sin pasos decrecientes ni ruido de ningún tipo.
 > martingala, la falta de sesgo es exacta sólo en el caso lineal, igual que la salvedad de
 > la Proposición 2.
 
-### K.12 Qué prueba esta sección, y qué no
+### K.12 Qué prueba este apéndice, y qué no
 
 - **Demostrado, autocontenido**: Lema 2, Proposición 6, Teorema 1(i)(iii), Proposición 7,
   Proposición 9, Corolario 2, Observación 6, Proposición 10. **Demostrado con un paso
@@ -3628,12 +3628,13 @@ sistema real de la Definición 7 usa pasos **constantes** $(\eta,\eta_s)$. Esa b
 autónomo, que no importa ninguna aproximación estocástica adicional.
 
 **Hipótesis**, localizadas a un compacto $K\subset\Theta_0$ que contiene la trayectoria de
-la EDO lenta en $[0,T]$ desde $\theta_0$:
+la EDO lenta en $[0,T]$ desde $\theta_0$ ($T$ aquí es **horizonte temporal**, no
+temperatura —única subsección del paper donde $T$ tiene ese significado—):
 
 - **(A1)**, refinamiento uniforme de (H1) en $K$: el mapa de Euler de la capa rápida,
   $T_{\theta,\eta}(x):=x+\eta\,h(x,\theta)$, contrae hacia $x^*(\theta)$ con tasa $c>0$
   uniforme en $\theta\in K$ y $\eta\in(0,\bar\eta)$, y los iterados de la Definición 7
-  permanecen en la bola de radio $R$ donde vale esa contracción (forma local de (H4)).
+  permanecen en la bola de radio $r$ donde vale esa contracción (forma local de (H4)).
 - **(A2)**, es (H2) restringido a $K$ —$x^*,g,\bar g$ Lipschitz, con constantes
   $L_{x^*},L_g,L_{\bar g}$— más la cota $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|\le M_2$
   a lo largo del flujo (consistencia del esquema de Euler).
@@ -3657,8 +3658,8 @@ $d_k\le(1-a)^kd_0+b/a$— a $d_k\le(1-\tfrac c2\eta)^kd_0+\tfrac{2B}{c}\tfrac{\e
 $\|\rho_k\|\le L_g\|\delta_k\|=O(\eta_s/\eta)$ por (i), la recursión lenta es
 $\theta_{k+1}=\theta_k-\eta_s\bar g(\theta_k)+\eta_s\rho_k$; con $e_k:=\theta_k-\theta(k\eta_s)$
 y el error de truncación local de Euler $\tau_k=O(\eta_s^2)$ (consistencia, (A2)),
-$\|e_{k+1}\|\le(1+\eta_sL_{\bar g})\|e_k\|+\eta_sR+\tfrac12M_2\eta_s^2$ con
-$R=O(\eta_s/\eta)$. **(iii) Gronwall discreto.** La desigualdad escalar
+$\|e_{k+1}\|\le(1+\eta_sL_{\bar g})\|e_k\|+\eta_sM_\rho+\tfrac12M_2\eta_s^2$ con
+$M_\rho=O(\eta_s/\eta)$ una cota de $\|\rho_k\|$. **(iii) Gronwall discreto.** La desigualdad escalar
 $e_{k+1}\le(1+a)e_k+b$ da, por la misma inducción elemental con el signo invertido,
 $e_k\le(1+a)^ke_0+\tfrac ba\big((1+a)^k-1\big)$; con $a=\eta_sL_{\bar g}$ y $ak\le
 L_{\bar g}T$ para $k\le T/\eta_s$, se obtiene la cota anunciada. $\blacksquare$
@@ -4605,7 +4606,11 @@ no una reinterpretación de algo ya demostrado. Nada en §2–§5 ni en ningún 
 Teorema 1, las Proposiciones 1, 3, 4, 6, 7, 9 y 15 quedan exactamente como están. Lo que
 sigue ofrece un vocabulario —un producto de Clifford entre las dos conductas del juego de
 §2.2— para leer su interacción, con las identificaciones candidatas marcadas explícitamente
-como conjeturas, no teoremas.
+como conjeturas, no teoremas. *(Nota de numeración: la Proposición 19 y siguientes tienen
+número más alto que la Proposición 21 y el Corolario 6 de Apéndice L.4, que aparecen antes
+en el texto — los números siguen el orden en que cada resultado se incorporó al proyecto,
+no el orden de lectura; los nombres de archivo Coq correspondientes usan esos mismos
+números, así que no se renumeran aquí.)*
 
 ### M.1 El acoplamiento
 
