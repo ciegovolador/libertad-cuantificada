@@ -260,7 +260,7 @@ construcción (§2.2) y a escala lenta porque el flujo de reglas nunca toca $W_v
 (Observación 5, Apéndice K)—: la tasa de ese cambio es la covarianza de fluctuación-disipación
 (Apéndice C, Observación 4), y en el límite de temperatura cero se vuelve un salto
 discreto entre las propias virtudes del repertorio (Apéndice F). El único canal que rompe
-la fijeza —agregar un token nuevo al repertorio— se trata como trasfondo, Apéndice H.15.
+la fijeza —agregar un token nuevo al repertorio— se trata como trasfondo, Apéndice H.8.
 
 ### 2.2 Dos jugadores: el juego acoplado
 
@@ -482,7 +482,7 @@ Un paso de $b$ es la misma partición $S/C$ de §2.1, a su escala más chica: pu
 condiciones $C$: actuar sobre el mundo), o ambas a la vez — y es simétrico para los dos jugadores, porque
 $E$ tiene exactamente la misma forma que $p$ (§2.2). $S$ y $C$ no son objetos sueltos: son
 **tokens que se combinan** —$V,N$ del lado de la percepción, $C_i$ del lado de la
-capacidad— y esa combinatoria es, ella misma, un principio con nombre (Apéndice H.8);
+capacidad— y esa combinatoria es, ella misma, un principio con nombre (Apéndice H.5);
 Wolfram/Conway dan la misma idea del lado de las reglas (Apéndice F.3).
 
 Esta sección resuelve el caso ideal (§4.1), el caso lineal completo (§4.2–4.3) y sus
@@ -846,7 +846,7 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
     $A\neq0$ diagnosticado aquí sin remedio (Apéndice H.1)— y el juego lento de reglas es,
     salvo notación, la ecuación canónica de la dinámica adaptativa (Dieckmann y Law, 1996),
     cuyo *branching* evolutivo carece de columna propia en la clasificación del Apéndice E
-    (Apéndice H.3). Ninguna de las dos conexiones se desarrolla aquí.
+    (Apéndice H.2). Ninguna de las dos conexiones se desarrolla aquí.
 10. **La región factible de $(1-\gamma, |\lambda|)$: resuelta en el caso lineal,
     abierta en general.** En el caso lineal $a=1$ (Corolario 1), la relación
     $|\lambda|=\sqrt{|\gamma|}$ es **estrictamente cóncava** en $L:=1-\gamma$ (Apéndice
@@ -1631,14 +1631,14 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 > $N=W_qp$— es exactamente la covarianza de fluctuación-disipación de más arriba,
 > $\partial b/\partial N=(1/T)\,\mathrm{Cov}_w(V,C)$. El único canal que sí activa la
 > transmisión —agregar o quitar un token del repertorio $\{V_a\}$ mismo— se trata como
-> trasfondo aquí y se desarrolla en el Apéndice H.15 (la red de $S$: qué mueve, y qué no
+> trasfondo aquí y se desarrolla en el Apéndice H.8 (la red de $S$: qué mueve, y qué no
 > mueve, el repertorio de virtudes). *(Demostración: Apéndice
 > G.3.)*
 
 **La covarianza tiene una compañera del lado-virtud.** La dispersión de las virtudes bajo
 la propia atención, $\mathrm{Var}_w(V):=\sum_iw_i\|V_i-b\|^2=\tfrac12\sum_{i,j}w_iw_j\|V_i-V_j\|^2$
 (identidad de varianza de Gini), le da a la métrica $c(a,b):=\|V_a-V_b\|$ del Apéndice
-H.15 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$),
+H.8 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$),
 $\mathrm{tr}\,\mathrm{Cov}_w(V,C)=\mathrm{Var}_w(V)$, de modo que la sensibilidad de
 fluctuación-disipación tiene traza igual a la mitad de la longitud-de-arista cuadrática
 media de la red de virtudes,
@@ -1949,7 +1949,7 @@ regla única es el caso en que coinciden.
 > una de las fronteras lineales $\langle W_qp,C_i-C_j\rangle=0$ (lineal en $p$, porque
 > $\alpha_i-\alpha_j$ lo es), el ganador conmuta y $S$ **salta** de $V_{i^\star}$ a
 > $V_{j^\star}$, con magnitud de salto $\|V_{j^\star}-V_{i^\star}\|$ —exactamente la
-> distancia de edición ponderada por embedding $c$ del Apéndice H.15—. En este régimen la
+> distancia de edición ponderada por embedding $c$ del Apéndice H.8—. En este régimen la
 > subjetividad no cambia por reponderación gradual sino por **transiciones de argmax**
 > sobre los nodos de la red de $S$, y la métrica $c$ de esa red mide el tamaño de cada
 > transición: la misma temperatura que colapsa aquí la atención al autómata celular
@@ -2232,8 +2232,6 @@ y objetos con nombre propio en otras literaturas. Cada entrada da la identificac
 traería desarrollarla, y qué falta para que deje de ser una observación y pase a ser un
 resultado —las entradas de puro paralelismo de nombre, sin argumento o lema propio, viven
 en §6.2; las que quedan acá traen argumento, lema demostrado o dependencia mutua propios.
-*(Los números de entrada son identificadores estables, no un orden: los huecos de la
-secuencia no son contenido faltante.)*
 
 <!-- id: 5c7455bb-d94e-4228-a756-ed2883b8b757 -->
 **H.1 (`J=S_J+A` es la descomposición potencial/hamiltoniana de Balduzzi et al., 2018,
@@ -2258,7 +2256,7 @@ no se lee directamente de la Proposición 12 de la misma manera—, y la magnitu
 $\gamma$ que hace falta en un GAN (**Generative Adversarial Network**: Red Generativa Adversarial) real sigue siendo una pregunta empírica.
 
 <!-- id: ad489ea3-71c2-4f0d-b07e-8695f0cf3721 -->
-**H.3 (El juego lento de reglas es la ecuación canónica de la dinámica adaptativa).** La
+**H.2 (El juego lento de reglas es la ecuación canónica de la dinámica adaptativa).** La
 reducción de Borkar $\dot\theta=-\bar g(\theta)$ con la capa rápida en equilibrio
 $x^*(\theta)$ (Apéndice K.4) es, salvo notación, la ecuación canónica de la dinámica adaptativa
 en biología matemática (Dieckmann y Law, 1996) — no sólo el eslogan de la Reina Roja (Van
@@ -2272,7 +2270,7 @@ clasificación del Apéndice E. Falta para ser resultado: verificar si el juego 
 Proposición 9 exhibe *branching* al variar $(\alpha_{\text{fast}},\beta_{\text{fast}})$ fuera del régimen ya resuelto.
 
 <!-- id: f2bad8be-4f5b-443b-a837-eb18ee4eaebb -->
-**H.4 (El origen de $A$ es el objeto que el *opponent shaping* manipula a propósito).**
+**H.3 (El origen de $A$ es el objeto que el *opponent shaping* manipula a propósito).**
 La Proposición 11 prueba que toda la parte antisimétrica $A$ proviene de
 $\partial_\theta x^*$, la sensibilidad del equilibrio rápido a la regla del otro jugador;
 sin ella, $J$ es simétrico y no hay rotación. Ese mismo objeto es el que LOLA (Learning with Opponent-Learning Awareness; Foerster,
@@ -2285,7 +2283,7 @@ $\partial_\theta x^*$ sondeando eje por eje) es, bajo esta lectura, un protocolo
 así.
 
 <!-- id: 5069f2a1-2717-4aec-b204-c068d340f878 -->
-**H.7 (El umbral de la Proposición 9 es Hamiltoniano; parentesco con Lotka–Volterra, y
+**H.4 (El umbral de la Proposición 9 es Hamiltoniano; parentesco con Lotka–Volterra, y
 una predicción de escala del Corolario 2).** En $\beta_{\text{fast}}-\alpha_{\text{fast}}=2$: $\mathrm{spec}\,J=\{\pm i\sqrt{2/\Delta_{\text{fast}}}\}$, órbita cerrada exacta, período $2\pi\sqrt{\Delta_{\text{fast}}/2}$. Autovalores puramente
 imaginarios más órbitas cerradas más un invariante conservado es, estructuralmente, un
 sistema conservativo/Hamiltoniano —el mismo tipo que el sistema clásico de
@@ -2303,7 +2301,7 @@ como $(1-\rho^2)^{1/2}$— cuando el radio espectral $\rho$ de la capa rápida s
 borde. No verificado contra ningún sistema real aquí.
 
 <!-- id: 7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e -->
-**H.8 (Complejidad combinatoria: productos complejos exigen combinar productos
+**H.5 (Complejidad combinatoria: productos complejos exigen combinar productos
 previos).** Principio abstracto, no una identificación con la literatura económica —la
 economía es sólo una instancia—: un producto complejo se genera combinando productos
 simples ya existentes. $S=V\cdot N$ (Definición 2) y $C_i:=W_ke_i$ (Definición 1) son ya
@@ -2317,7 +2315,7 @@ monotonía con $\mathfrak E$ en el caso LQ (Proposición 9), y percolación expl
 Nehaniv 2005): Material suplementario.*
 
 <!-- id: 0421e09e-1b1b-4d91-b112-28880ab1477a -->
-**H.9 (Distancia de edición de Levenshtein para la alcanzabilidad abierta en F.4).**
+**H.6 (Distancia de edición de Levenshtein para la alcanzabilidad abierta en F.4).**
 Advertencia previa: nada aquí postula una forma "deseada" externa —eso violaría la
 Definición 6, que clasifica destinos por el comportamiento de la órbita, no contra un
 ideal previo—; un candidato de comparación $\tilde C$ es herramienta de medición, no meta
@@ -2325,7 +2323,7 @@ impuesta. F.1/F.4 (Proposiciones 17/18) usan Hamming para el mismo tablero; Leve
 generaliza cuando el soporte cambia de tamaño (un *glider* de 5 celdas contra un *block*
 de 4), el caso que F.4 deja abierto:
 
-> **Lema (H.9', demostrado).** En AC 1D, $\bar d([C],[C']):=d_{Lev}(w(C),w(C'))$ sobre
+> **Lema (H.6', demostrado).** En AC 1D, $\bar d([C],[C']):=d_{Lev}(w(C),w(C'))$ sobre
 > palabras de soporte módulo traslación es una métrica bien definida en clases, y
 > $\bar d\le d_{Ham}$ cuando ambos soportes tienen igual longitud (Levenshtein, 1966).
 >
@@ -2338,14 +2336,14 @@ Para Conway (2D) el Lema no se extiende sin cocientar también por el grupo died
 (rotación), no automático. La matriz de Johari (Luft e Ingham, 1955; popularizada como
 "known unknowns" por Rumsfeld, 2002) es, por ahora, sólo una taxonomía —la Definición 1 no define un $C$ único, sólo la familia $C_i$, así que sus
 cuatro celdas no tienen espacio medible del que ser partición—, útil como lente sobre por
-qué $S$ y $C$ ya son distintos, no como resultado. Un addendum generaliza el Lema H.9' a
+qué $S$ y $C$ ya son distintos, no como resultado. Un addendum generaliza el Lema H.6' a
 costo ponderado por *embedding* $\phi$ ($\phi=W_k$ da distancia entre formas, $\phi=W_v$
 entre virtudes), demostrado bajo las mismas hipótesis vía Wagner y Fischer (1974). Lo que
 falta para ser resultado, y el desarrollo completo de la matriz de Johari y el addendum
 ponderado, quedan en el Material suplementario.
 
 <!-- id: 8cd6e48a-aa48-47e3-a3dc-00970ce092fd -->
-**H.10 (alcanzabilidad de Kalman aplicada al autoespacio de continuación).** Proposición 4
+**H.7 (alcanzabilidad de Kalman aplicada al autoespacio de continuación).** Proposición 4
 decide la continuación por $\rho(J)$; el autoespacio $E_\lambda$ decide si converge, cicla
 o escapa. Pero $b=\sum_iw_iV_i$ sólo apunta dentro de $\mathcal V:=\mathrm{span}\{V_a\}$
 —si $E_\lambda\not\subseteq\mathcal V$, hay direcciones de la continuación que ningún
@@ -2370,13 +2368,13 @@ equivalente de Hautus (1969). Ambas demostraciones completas, en el Material
 suplementario.
 
 <!-- id: 151f02f4-57ab-44b7-8605-103e9ca13d5f -->
-**H.15 (la red de $S$: esqueleto fijo, medida que fluye).** Los tokens $\{V_a\}$ forman
-una nube con la métrica del *Addendum a H.9* —una red de $S$ literal, completando la
+**H.8 (la red de $S$: esqueleto fijo, medida que fluye).** Los tokens $\{V_a\}$ forman
+una nube con la métrica del *Addendum a H.6* —una red de $S$ literal, completando la
 tríada que el marco ya usa (red de $p$, de $E$, de $C$)—. Caracterización deliberadamente
 modesta: los nodos son fijos a las dos escalas del marco (Observaciones 4 y 5); lo que
 evoluciona es la medida $w_t$, con $b=\mathbb E_{w_t}[V]$ como baricentro móvil. El único
 mecanismo que mueve el esqueleto mismo es insertar un símbolo nuevo (cambia $\mathcal V$,
-H.10; y el techo $\mathfrak E$, H.8) — ahí, y sólo ahí, la analogía con complejidad
+H.7; y el techo $\mathfrak E$, H.5) — ahí, y sólo ahí, la analogía con complejidad
 económica es genuina para $S$. Desarrollo completo en el Material suplementario.
 
 ---
@@ -2395,7 +2393,7 @@ haciendo lo mejor que pueden, dado el resto" en teoría de juegos. "Miope" (Defi
 es la versión donde cada jugador deriva su propia energía libre tratando fija la regla del
 otro, sin anticipar cómo su cambio mueve el equilibrio rápido — el objeto formal ya está
 definido en el cuerpo; lo que se asume conocido es la noción general de equilibrio de
-Nash sobre la que se construye. Usado en Apéndice K.7–Apéndice K.9, Apéndice H.4.
+Nash sobre la que se construye. Usado en Apéndice K.7–Apéndice K.9, Apéndice H.3.
 
 **Reina Roja (hipótesis de la).** En *A través del espejo* (Lewis Carroll), la Reina le
 dice a Alicia que hace falta correr todo lo posible sólo para quedarse en el mismo lugar.
@@ -2428,7 +2426,7 @@ nombre. Es la contraparte económica de la curva de reacción de la Proposición
 **Sistema de Lotka–Volterra.** El modelo clásico depredador-presa: las poblaciones de
 ambas especies oscilan para siempre en ciclos cerrados, ni creciendo ni extinguiéndose,
 porque el sistema conserva una cantidad a lo largo del tiempo (es "Hamiltoniano", ver
-abajo). Usado en Apéndice H.7 como el pariente estructural del umbral de ciclo exacto de
+abajo). Usado en Apéndice H.4 como el pariente estructural del umbral de ciclo exacto de
 la Proposición 9.
 
 **Juego potencial / juego Hamiltoniano.** Dos maneras opuestas en que puede comportarse
@@ -2453,7 +2451,7 @@ incluyendo deliberadamente el término que el gradiente miope (arriba) omite: c�
 propio cambio mueve al otro jugador. *Opponent shaping* y LOLA (Foerster et al., 2018) lo
 hacen para anticipar al oponente; *consensus optimization* (Mescheder et al., 2017) y SGA
 (Balduzzi et al., 2018) lo hacen para apagar la rotación. Candidatas de cura para la
-Reina Roja rotacional, Apéndice H.1, H.4.
+Reina Roja rotacional, Apéndice H.1, H.3.
 
 **Criterio de Routh–Hurwitz.** Un método clásico de teoría de control (siglo XIX) para
 decidir si todas las raíces de un polinomio —o, equivalentemente, todos los autovalores
@@ -2487,7 +2485,7 @@ variante cercana puede invadirla una vez establecida —una noción de estabilid
 exigente que "el gradiente converge ahí"—; *branching* evolutivo es cuando, en cambio, la
 población se divide en dos subpoblaciones con estrategias distintas que coexisten. Ambos
 son candidatos, no desarrollados aquí, para refinar el criterio de estabilidad del juego
-lento de reglas — Apéndice H.3.
+lento de reglas — Apéndice H.2.
 
 **Ecuación de Price (Price, 1970).** Descompone el cambio de un rasgo promedio en una
 población en dos términos: **selección** (la covarianza entre la aptitud de cada
@@ -2500,7 +2498,7 @@ finito de observaciones pasadas de cómo alguien usa una regla (p. ej. "+") es c
 con más de una regla que las genera (p. ej. "más" y una regla "cuus" que coincide con
 "más" hasta ahora y diverge después) — no hay hecho observable, por más datos que se
 acumulen, que fije de forma única cuál regla se está siguiendo. Usado como límite
-declarado en Apéndice F.4 y H.9.
+declarado en Apéndice F.4 y H.6.
 
 **Prueba secuencial de Wald / SPRT (Wald, 1945; Wald–Wolfowitz, 1948).** Para decidir
 entre dos hipótesis simples $H_0:\gamma=\gamma_0$ vs $H_1:\gamma=\gamma_1$ ($\gamma_1<\gamma_0$)
@@ -3605,7 +3603,7 @@ puede promover de local a global?**
 > **libre** ($V_i$ sin relación con $C_i$) queda fuera de este cierre: nada garantiza
 > signo constante de $\mathrm{Cov}_w(V,C)$ en todo $p$ sin la atadura $V_i=cW_q^\top C_i$
 > que hace de $b$ un gradiente. ("Generación afín" es, para $\{C_i\}$, la misma pregunta de
-> rango que el Lema de H.10 hace para $\{V_a\}$ — la posibilidad opuesta: ahí un déficit de
+> rango que el Lema de H.7 hace para $\{V_a\}$ — la posibilidad opuesta: ahí un déficit de
 > generación bloquea alcanzabilidad, acá bloquea la unicidad del punto fijo.)
 > *(Demostración: con
 > $L:=\|W_q\|_{\mathrm{op}}^2\|W_k\|_{\mathrm{op}}^2R_E^2/T^2$ la cota de suavidad de
@@ -5085,7 +5083,7 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
 - **Verificación mecánica en Coq** (§6.4): el detalle archivo por archivo — qué prueba
   cada resultado, con qué hipótesis — vive en `sources/coq-verification-table.md`; el
   código fuente en `coq/theories/`.
-- **Desarrollo completo de Apéndice H** (H.8–H.10, H.15, condensados en el cuerpo del
+- **Desarrollo completo de Apéndice H** (H.5–H.7, H.8, condensados en el cuerpo del
   apéndice a su enunciado y alcance): `sources/apendice-h-detalles-2026-08-31.md`.
 - **Figura 2** (los cuatro regímenes de Wolfram): `analysis/fig_ca_regimes.py`.
 - **Apéndice J** (la instancia *softmax* leída, el *Lewin-former*):

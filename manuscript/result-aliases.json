@@ -21,6 +21,55 @@
       ],
       "evidence": "El encabezado de BivectorE2GeneralDim.v cita \"Proposicion 5's Bendixson split\"; la descomposición de Bendixson es hoy Proposición 7.",
       "since": "2026-08-07"
+    },
+    "ad489ea3-71c2-4f0d-b07e-8695f0cf3721": {
+      "was": [
+        "H.3"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.3 pasó a H.2 sin cambiar de contenido.",
+      "since": "2026-09-03"
+    },
+    "f2bad8be-4f5b-443b-a837-eb18ee4eaebb": {
+      "was": [
+        "H.4"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.4 pasó a H.3 sin cambiar de contenido.",
+      "since": "2026-09-03"
+    },
+    "5069f2a1-2717-4aec-b204-c068d340f878": {
+      "was": [
+        "H.7"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.7 pasó a H.4 sin cambiar de contenido.",
+      "since": "2026-09-03"
+    },
+    "7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e": {
+      "was": [
+        "H.8"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.8 pasó a H.5 sin cambiar de contenido.",
+      "since": "2026-09-03"
+    },
+    "0421e09e-1b1b-4d91-b112-28880ab1477a": {
+      "was": [
+        "H.9"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.9 pasó a H.6 sin cambiar de contenido.",
+      "since": "2026-09-03"
+    },
+    "8cd6e48a-aa48-47e3-a3dc-00970ce092fd": {
+      "was": [
+        "H.10"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.10 pasó a H.7 sin cambiar de contenido.",
+      "since": "2026-09-03"
+    },
+    "151f02f4-57ab-44b7-8605-103e9ca13d5f": {
+      "was": [
+        "H.15"
+      ],
+      "evidence": "Renumeración de Apéndice H del 2026-09-03: se cerraron los huecos dejados por entradas borradas en revisión (commit f19ac34, que eliminó H.2/H.5/H.6/H.11–H.14). H.15 pasó a H.8 sin cambiar de contenido.",
+      "since": "2026-09-03"
     }
   }
 }

@@ -795,50 +795,50 @@
     {
       "id": "ad489ea3-71c2-4f0d-b07e-8695f0cf3721",
       "kind": "subsección",
-      "display": "H.3",
-      "number": "H.3",
+      "display": "H.2",
+      "number": "H.2",
       "title": "El juego lento de reglas es la ecuación canónica de la dinámica adaptativa"
     },
     {
       "id": "f2bad8be-4f5b-443b-a837-eb18ee4eaebb",
       "kind": "subsección",
-      "display": "H.4",
-      "number": "H.4",
+      "display": "H.3",
+      "number": "H.3",
       "title": "El origen de $A$ es el objeto que el *opponent shaping* manipula a propósito"
     },
     {
       "id": "5069f2a1-2717-4aec-b204-c068d340f878",
       "kind": "subsección",
-      "display": "H.7",
-      "number": "H.7",
+      "display": "H.4",
+      "number": "H.4",
       "title": "El umbral de la Proposición 9 es Hamiltoniano; parentesco con Lotka–Volterra, y una predicción de escala del Corolario 2"
     },
     {
       "id": "7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e",
       "kind": "subsección",
-      "display": "H.8",
-      "number": "H.8",
+      "display": "H.5",
+      "number": "H.5",
       "title": "Complejidad combinatoria: productos complejos exigen combinar productos previos"
     },
     {
       "id": "0421e09e-1b1b-4d91-b112-28880ab1477a",
       "kind": "subsección",
-      "display": "H.9",
-      "number": "H.9",
+      "display": "H.6",
+      "number": "H.6",
       "title": "Distancia de edición de Levenshtein para la alcanzabilidad abierta en F.4"
     },
     {
       "id": "8cd6e48a-aa48-47e3-a3dc-00970ce092fd",
       "kind": "subsección",
-      "display": "H.10",
-      "number": "H.10",
+      "display": "H.7",
+      "number": "H.7",
       "title": "alcanzabilidad de Kalman aplicada al autoespacio de continuación"
     },
     {
       "id": "151f02f4-57ab-44b7-8605-103e9ca13d5f",
       "kind": "subsección",
-      "display": "H.15",
-      "number": "H.15",
+      "display": "H.8",
+      "number": "H.8",
       "title": "la red de $S$: esqueleto fijo, medida que fluye"
     },
     {

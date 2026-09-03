@@ -174,7 +174,9 @@ def _aliases():
 
 def test_aliases_point_at_live_results():
     """Un alias histórico debe apuntar a un UUID que siga existiendo."""
-    ids = {e["id"] for e in _registry()["results"]}
+    data = _registry()
+    ids = {e["id"] for e in data["results"]}
+    ids |= {x["id"] for x in data.get("sections", [])}
     dangling = [uid for uid in _aliases() if uid not in ids]
     assert not dangling, f"alias apuntando a UUIDs inexistentes: {dangling}"
 

@@ -171,8 +171,26 @@ def _cited_apx_subsections(text: str) -> set[str]:
     return cited
 
 
+def _aliased_apx_subsections() -> set[str]:
+    """Etiquetas viejas que la tabla de redirecciones sabe resolver.
+
+    Desde 2026-09-03 el proyecto separa el ID estable (UUID anclado en el paper) de la
+    etiqueta de display. Cuando una subsección se renumera, los documentos **fechados**
+    de `sources/` no se reescriben —falsificaría un registro de un momento—: la cita
+    vieja sigue siendo válida porque `manuscript/result-aliases.json` la resuelve. Este
+    test acepta esas citas en vez de exigir una anotación manual al lado de cada una.
+    """
+    import json
+    path = PAPER_MD.parent / "result-aliases.json"
+    if not path.exists():
+        return set()
+    aliases = json.loads(path.read_text(encoding="utf-8"))["aliases"]
+    return {w for a in aliases.values() for w in a["was"]}
+
+
 def test_every_cited_apendice_subsection_exists():
     valid = _valid_apx_subsections(PAPER_MD.read_text(encoding="utf-8"))
+    valid |= _aliased_apx_subsections()
 
     errors = []
     files = [NUCLEO_MD, *sorted(SOURCES_DIR.glob("*.md"))]
