@@ -50,6 +50,35 @@ atadura alguna. Y ahí la covarianza deja de ser un desconocido analítico y pas
 explícita. El criterio de (H1) local se vuelve una **condición de Fourier booleano** sobre
 la regla, no una pregunta de análisis.
 
+## 3bis. La forma que importa: el criterio es el gradiente de la conducta
+
+$T_\rho$ y $D_l$ son **ambos diagonales** en la base de Fourier-Walsh, luego conmutan
+salvo un factor: $T_\rho D_l=\rho^{-1}D_lT_\rho$. Sustituyendo:
+
+$$\mathrm{Cov}_w(V,C)_l \;=\; \frac{1-\rho^2}{\rho\sqrt n}\;\bigl(D_l\,b\bigr)(i^\star),
+\qquad b:=T_\rho\varphi$$
+
+y $b$ **es la conducta blanda del paper** (Definición 1), no un objeto auxiliar.
+Verificado a precisión de máquina para $n=3,4,5$ y varias $T$
+(`analysis/covarianza_fourier_cubo.py`).
+
+Leído así, el criterio de estabilidad de la Observación 9 —$\mathrm{Cov}_w(V,C)\prec0$—
+dice, sobre esta familia de claves:
+
+> **la conducta decrece en toda dirección de bit en el vecindario de consulta.**
+
+La conducta actúa como **potencial** sobre el cubo, y la estabilidad local es la negatividad
+de su gradiente discreto. Es la forma más corta del criterio y la única escrita en el
+vocabulario que el paper ya usa en todas partes.
+
+**Conexión que esto abre (no perseguida acá)**: la Observación 11 cierra (H1) en la rama
+saciada porque ahí la recursión *es* descenso de gradiente convexo sobre $T\ln Z$. Acá
+aparece un segundo sentido de "gradiente", discreto y sobre el cubo. Si son el mismo
+objeto en algún límite, sería un puente entre la rama saciada y el puente AC; si no, son
+dos lecturas distintas que comparten palabra —exactamente el tipo de parecido que
+`STYLE_GUIDE.md` §6.2 manda tratar como paralelismo de nombre hasta probar lo contrario—.
+No verificado; se registra como pregunta, no como hallazgo.
+
 ## 4. Corolario gratis: el límite de alta temperatura son los coeficientes de Chow
 
 Cuando $T\to\infty$, $\rho\to0$, luego $T_\rho D_l V\to\widehat{V}(\{l\})$ y

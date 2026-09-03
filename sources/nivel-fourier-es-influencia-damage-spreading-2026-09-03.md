@@ -56,6 +56,27 @@ Es decir: la identidad nivel-promedio $=I[\varphi]$ vale **sólo** dentro de la 
 equimodular, donde nivel promedio e influencia coinciden por construcción. Fuera de ella
 se separan, y la influencia sola no decide.
 
+## 3bis. Por qué la coincidencia es de esa familia, exactamente (medido)
+
+El paper calcula "nivel promedio" como la media **no ponderada** de $|U|$ sobre los
+coeficientes no nulos ($6/4=1.5$, $8/4=2.0$). La influencia es la media **ponderada por
+Parseval**, $\sum_U|U|\hat\varphi(U)^2$ —y para funciones $\pm1$, $\sum\hat\varphi(U)^2=1$,
+así que la influencia *es* el nivel promedio ponderado—. Con $k$ coeficientes
+equimodulares de magnitud $1/\sqrt k$ las dos coinciden exactamente; acá $k=4$ y
+magnitud $0.5$. Fuera de esa familia se separan.
+
+Luego: **la influencia es la generalización correcta del invariante**, y la prueba de §4
+debe hacerse con influencia como eje, no con la media no ponderada.
+
+**Medido, y descarta la forma universal**: sobre las 256 reglas elementales a $T=1$, el
+mejor umbral de influencia separa sobrevivientes de fallidas con **68.8%** de exactitud
+—no es un predictor—. Los contraejemplos sistemáticos son las 8 reglas **lineales**
+(60, 90, 102, 105, 150, 153, 165, 195), que sobreviven incondicionalmente por la
+Proposición 21(ii) sin importar su influencia (la 150 tiene la máxima posible, $3.0$).
+Es decir: la influencia sola nunca podrá ser el mecanismo, porque la linealidad la
+domina. Cualquier enunciado tendrá que ser condicional a *no ser lineal* —que es
+justamente la familia donde el invariante se observó—.
+
 ## 4. La prueba decisiva, barata
 
 Rehacer el barrido con $I[\varphi]$ como eje **a $n=9$** (vecindario de Moore, Juego de la

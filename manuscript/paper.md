@@ -3525,7 +3525,15 @@ puede promover de local a global?**
 > \qquad \rho=\tanh\!\Big(\frac{1}{nT}\Big),$$
 > con $D_lf:=\sum_{U\ni l}\hat f(U)\chi_{U\setminus\{l\}}$ la derivada discreta en la
 > coordenada $l$ y $T_\rho$ el operador de ruido de la Proposición 21(i): **la covarianza
-> es el gradiente discreto de la regla, suavizado por el mismo canal**. En particular,
+> es el gradiente discreto de la regla, suavizado por el mismo canal**. Equivalentemente,
+> y en el vocabulario del propio marco: como $T_\rho$ y $D_l$ son ambos diagonales en la
+> base de Fourier-Walsh, $T_\rho D_l=\rho^{-1}D_lT_\rho$, y por lo tanto
+> $$\mathrm{Cov}_w(V,C)_l \;=\; \frac{1-\rho^2}{\rho\sqrt n}\,\bigl(D_l\,b\bigr)(i^\star),$$
+> con $b=T_\rho\varphi$ **la conducta blanda misma** (Definición 1). Es decir: sobre esta
+> familia de claves el criterio de estabilidad de la Observación 9 dice exactamente que
+> **la conducta decrece en toda dirección de bit en el vecindario de consulta** — la
+> conducta actúa como potencial, y lo que decide la estabilidad local es su gradiente
+> discreto. En particular,
 > cuando $T\to\infty$, $\mathrm{Cov}_w(V,C)_l\to\hat\varphi(\{l\})/\sqrt n$ —los
 > coeficientes de Chow, grado 1—, el compañero exacto en grado 1 del argumento de grado 0
 > de la Proposición 21(iii): ahí $b(T)\to\hat\varphi(\emptyset)$ decide el redondeo, acá
