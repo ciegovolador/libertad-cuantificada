@@ -2887,12 +2887,7 @@ El segundo eje del umbral rápido-lento (Apéndice K.4): relaja el **cableado** 
 > satisface $\|D_xF(p^*)\|\le(1-\alpha)+\alpha c<1$ estrictamente. Las cuatro cláusulas de
 > (H1) —único equilibrio, estabilidad global, $\rho(D_xF)<1$— quedan cubiertas **para el
 > subsistema de un jugador** (K.4, aviso del mapa acoplado), para $R$
-> **general**, no sólo $R=2$. *(Mecanizado de punta a punta, dimensión general: la cota
-> de contracción estricta —(i), $c<1$ explícito— vía la cota puntual del Jacobiano y el
-> paso de valor-medio vectorial, ambos parametrizados por una cota $c$ arbitraria en vez
-> de fijarla en $1$; y el ensamblaje final de Banach mismo —existencia+unicidad+
-> convergencia geométrica a partir de una constante de contracción, (ii)–(iv), sobre
-> $\mathbb R^n$ vía la completitud de `Coq.Reals`— también mecanizado. Ver §6.4.)*
+> **general**, no sólo $R=2$. *(Verificación mecánica: §6.4.)*
 
 **Definición del régimen.** El cableado amortiguado, $\alpha\in(0,1)$ (el extremo $\alpha=1$ —reemplazo puro— queda fuera del alcance del Lema de arriba):
 $$
@@ -4566,12 +4561,8 @@ redondeo, para ningún $T>0$.
 >
 > *(Verificación numérica en dos escalas independientes —$n=3$, el caso elemental, y
 > $n=9$, el vecindario de Moore del Juego de la Vida— incluyendo una regla no simétrica ya
-> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. La mitad de
-> positividad de (ii), $\rho^s>0$ para todo $T>0$, está mecanizada en Coq —§6.4—,
-> reutilizando la positividad de $\tanh$ ya probada en este proyecto para otro propósito.
-> (i), la identidad de factorización, está también mecanizada —probada, no asumida
-> como hipótesis— para la instancia concreta Regla 30, $T=2$ (Corolario 6, abajo). El
-> caso general $n$ de (i), y (iii) en su forma general, siguen sin mecanizar.)*
+> nombrada en el paper (Regla 110, Apéndice F.2): Material suplementario. Verificación
+> mecánica, con el alcance exacto de cada inciso: §6.4.)*
 
 > **Nota (lectura de canal ruidoso).** $T_\rho$ es, por su propia definición de texto,
 > $(T_\rho\varphi)(x):=\mathbb E_y[\varphi(y)]$ con $y$ una copia $\rho$-correlacionada de
