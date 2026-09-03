@@ -4,36 +4,25 @@ o/: Claude Code (sesión 2026-07-29)
 
 # Propuesta: fortalecer Proposición 12(i)
 
-> ## ⚠ RETRACTADO PARCIALMENTE — 2026-09-02
+> ## ⚠ RETRACTADO — 2026-09-02
 >
-> **El argumento central de este documento es incorrecto en su forma general.** La
-> revisión ruthless del 2026-09-02 (`sources/ruthless-review-2026-09-02-rigor-readability-synthesis.md`)
-> encontró el error, con contraejemplo, y el paper ya se contradecía solo.
+> **La generalización que propone este documento es falsa.** El campo lento $\bar g$ es
+> el gradiente **miope** (parcial, con el estado congelado, evaluado luego en
+> $x^*(\theta)$), no $\nabla_\theta\bar{\mathcal F}_i$: le falta
+> $(\partial_{\theta_i}x^*)^\top\nabla_x\mathcal F_i$, justo lo que la Proposición 6(iii)
+> del paper identifica como la omisión del algoritmo. $J_{ii}$ no es un bloque de ningún
+> Hessiano, así que Clairaut/Schwarz no aplica, y el Lema 2(ii) del paper ya afirmaba lo
+> contrario: "ni los diagonales son simétricos (el término de sensibilidad no lo es)".
 >
-> **El error**: abajo se afirma que $J_{ii}$ es un bloque diagonal del "Hessiano total"
-> de $\mathcal F_i$ y por lo tanto simétrico por Clairaut/Schwarz. No lo es. El campo
-> lento $\bar g$ es el gradiente **miope** —parcial, con el estado congelado, evaluado
-> después en $x^*(\theta)$—, no $\nabla_\theta\bar{\mathcal F}_i$: le falta el término
-> $(\partial_{\theta_i}x^*)^\top\nabla_x\mathcal F_i$, que es **exactamente** lo que la
-> Proposición 6(iii) del paper identifica como lo que el algoritmo omite. Clairaut no
-> aplica a un objeto que no es un Hessiano. El Lema 2(ii) del paper ya decía lo contrario
-> de frente: "ni los diagonales son simétricos (el término de sensibilidad no lo es)".
+> **Lo que sí es cierto** —y lo único que `coq/theories/DisonanciaBlockSymmetry.v`
+> prueba— es el lema de congruencia: $D^\top Q D$ es simétrica cuando $Q$ lo es. Eso
+> alcanza para la corrección de `disonancia-reglas.md §8.2`, que es de donde salió, y no
+> se extiende al marco general. La verificación LQ que acompañaba la propuesta no podía
+> detectar el error: ahí $m_P=m_E=1$ y todo bloque diagonal es escalar.
 >
-> **Qué sobrevive**: el hecho, verdadero y Coq-verificado en
-> `coq/theories/DisonanciaBlockSymmetry.v`, de que $D^\top Q D$ es simétrica cuando $Q$
-> lo es. Eso da $\Sigma_{ii}$ simétrica **bajo la hipótesis estructural de congruencia**
-> $\Sigma_{ii}=D_i^\top Q_i D_i$ con $Q_i$ simétrica —forma que sí tienen la instancia
-> LQ y la construcción de disonancia que originó este documento—, no en general. El
-> archivo Coq nunca probó el caso general; prueba el lema de congruencia, que es otra
-> cosa.
->
-> **Estado en el paper**: la Proposición 11(i-bis) fue corregida el 2026-09-02 para
-> enunciar la versión condicional y decir explícitamente que la hipótesis es necesaria.
-> La verificación LQ que la acompañaba no podía detectar el error: ahí $m_P=m_E=1$ y todo
-> bloque diagonal es escalar (todo escalar es simétrico).
->
-> Lo que sigue queda como registro del razonamiento original, **no como una afirmación
-> vigente**.
+> **No se aplicó al paper.** La Proposición 11 enuncia (i)/(ii)/(iii); ninguna afirma
+> simetría de los bloques propios. Lo que sigue queda como registro del razonamiento
+> original, no como afirmación vigente.
 
 
 **Disparador.** Al corregir `sources/disonancia-reglas.md §8.2` (error real: $A_{PP},

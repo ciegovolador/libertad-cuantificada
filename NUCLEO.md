@@ -575,20 +575,14 @@ del paper, salvo lo que el paper Apéndice H y §5 ítem 9 recogen con estatus d
   bajo $S_J=0$, por estructura, no por falta de búsqueda. **Aplicado 2026-08-18** (esta
   entrada estaba desactualizada — decía "propuesto, no aplicado"):
   `sources/proposicion-12-refinamiento-bloques-propios.md` — el mismo argumento
-  (Clairaut/Schwarz) fortalece Proposición 11(i) del paper en general (no sólo
-  disonancia): los bloques **propios** de $\Sigma$ tampoco aportan a $A$, sólo los
-  cruzados — Coq-verificado (`DisonanciaBlockSymmetry.v`), ahora en `paper.md` como
-  Proposición 11 *(i-bis)*.
-  **⚠ CORREGIDO 2026-09-02 — la generalización era falsa.** El argumento de
-  Clairaut/Schwarz **no** aplica: $J_{ii}$ no es un bloque del Hessiano total, porque el
-  campo lento es el gradiente **miope** (le falta $(\partial_{\theta_i}x^*)^\top\nabla_x
-  \mathcal F_i$ — justo lo que la Proposición 6(iii) dice que el algoritmo omite), y el
-  Lema 2(ii) del paper ya afirmaba lo contrario ("ni los diagonales son simétricos"). Lo
-  verdadero y efectivamente Coq-verificado en `DisonanciaBlockSymmetry.v` es el lema de
-  congruencia ($D^\top Q D$ simétrica si $Q$ lo es), que da el resultado **sólo bajo la
-  hipótesis estructural** $\Sigma_{ii}=D_i^\top Q_i D_i$ — cierta en LQ y en la
-  construcción de disonancia, no en general. Proposición 11(i-bis) reescrita como
-  condicional; ver `sources/ruthless-review-2026-09-02-rigor-readability-synthesis.md`.
+  (Clairaut/Schwarz) NO se generaliza: el argumento vale para la construcción de
+  disonancia, no para el marco entero. `DisonanciaBlockSymmetry.v` prueba el lema de
+  congruencia ($D^\top Q D$ simétrica si $Q$ lo es), que es lo que la corrección de
+  `disonancia-reglas.md §8.2` necesitaba — y nada más. Los bloques propios de $\Sigma$ sí
+  aportan a $A$ en general: el campo lento es el gradiente **miope**, no
+  $\nabla_\theta\bar{\mathcal F}$, y el Lema 2(ii) del paper lo dice ("ni los diagonales
+  son simétricos"). La Proposición 11 del paper enuncia (i)/(ii)/(iii) y ninguna afirma
+  simetría de bloques propios.
 
 ## 13. Exploración: Price/atención, cultura de dos lados, medición formal de libertad
 

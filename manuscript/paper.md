@@ -1616,11 +1616,10 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 **La covarianza tiene una compañera del lado-virtud.** La dispersión de las virtudes bajo
 la propia atención, $\mathrm{Var}_w(V):=\sum_iw_i\|V_i-b\|^2=\tfrac12\sum_{i,j}w_iw_j\|V_i-V_j\|^2$
 (identidad de varianza de Gini), le da a la métrica $c(a,b):=\|V_a-V_b\|$ del Apéndice
-H.15 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$), $\mathrm{Cov}_w(V,C)$ es
-la matriz de covarianza $\mathrm{Cov}_w(V,V)$, cuya **traza** es exactamente el escalar
-$\mathrm{Var}_w(V)$ —la igualdad es entre traza y escalar, no entre la matriz $d\times d$ y
-un número—, de modo que la sensibilidad de fluctuación-disipación tiene traza igual a la
-mitad de la longitud-de-arista cuadrática media de la red de virtudes,
+H.15 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$),
+$\mathrm{tr}\,\mathrm{Cov}_w(V,C)=\mathrm{Var}_w(V)$, de modo que la sensibilidad de
+fluctuación-disipación tiene traza igual a la mitad de la longitud-de-arista cuadrática
+media de la red de virtudes,
 $\mathrm{tr}\,(\partial b/\partial N)=(1/2T)\sum_{i,j}w_iw_j\|V_i-V_j\|^2$. Verificado en Coq (0 admits).
 
 **Nota, de pasada.** Toda esta tabla está construida de exactamente dos primitivas:
@@ -2052,11 +2051,9 @@ un piso más arriba en el juego de reglas, es Apéndice K.11.
 > explicación de *por qué* ciertas reglas nunca fallan el redondeo, para ningún $T>0$, es
 > la Proposición 21 (Apéndice L).
 
-Esta subsección no usa las claves one-hot $C_i=\delta_i\in\mathbb R^m$ con las que la
-Proposición 1 monta el puente, sino la familia alternativa —para un vecindario de $n$
-bits— de los vértices del cubo $\{-1,+1\}^n$ normalizado: no son ortonormales, y por eso
-lo que aplica aquí es la Proposición 16 (autodominancia de Gram), no la ortonormalidad de
-la Proposición 1. Dos claves cuyas triplas de bits difieren en $k$
+Las claves de esta subsección —para un vecindario de $n$ bits— son los vértices del cubo
+$\{-1,+1\}^n$ normalizado. No son ortonormales, así que el resultado aplicable es la
+Proposición 16 (autodominancia de Gram), no la construcción one-hot de la Proposición 1. Dos claves cuyas triplas de bits difieren en $k$
 posiciones tienen $\langle C_i,C_j\rangle=(n-2k)/n$; el máximo sobre $j\neq i$ ocurre en
 $k=1$ (el vecino de Hamming más cercano), y por vértice-transitividad del cubo esto es
 uniforme sobre las $2^n$ claves, dando la brecha de autodominancia de Gram de la
@@ -2505,9 +2502,7 @@ asentado —la meseta del *S-curve* logístico de adopción, no una trayectoria 
 ganancia realizada es
 $$|\lambda| \approx \lambda' - \mu'$$
 — una **relación empírica** leída desde el punto fijo de una instancia *softmax* real, no
-una identidad: el paper no define $|\lambda|:=\lambda'-\mu'$ en ningún lado, y el Apéndice
-A declara explícitamente que $\lambda'$ no es un hecho espectral y que no se prueba
-ninguna identidad entre ambos. La clasificación en tres fases —socialización ($|\lambda|<0.85$), equilibrio,
+una identidad demostrada (Apéndice A: $\lambda'$ no es un hecho espectral). La clasificación en tres fases —socialización ($|\lambda|<0.85$), equilibrio,
 liderazgo ($|\lambda|>1.15$)— es un umbral de lectura sobre ese punto fijo, no un régimen
 dinámico del juego lento de reglas del Apéndice K: no hay aquí transición temporal entre
 fases, sólo tres rangos de un único punto fijo estable.
@@ -4037,21 +4032,6 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > (Proposición 7(iii)), y el régimen Reina Roja de la Definición 9 es **imposible** —sin
 > sensibilidad del equilibrio rápido a las reglas, Nash miope estricto (Proposición 6(ii))
 > y estabilidad dinámica coinciden exactamente.
-> *(i-bis)* **Bajo la hipótesis estructural de congruencia** —que el bloque propio se
-> escriba $\Sigma_{XX}=D_X^\top Q_X D_X$ con $Q_X$ simétrica, forma que sí tienen la
-> instancia lineal-cuadrática de la Proposición 9 y la construcción de disonancia de
-> Apéndice H.1— el bloque $\Sigma_{XX}$ es simétrico, y entonces toda la parte
-> antisimétrica de $J$ reside en el bloque cruzado $A_{PE}=-A_{EP}^\top$: bajo esa
-> hipótesis, la Reina Roja de reglas exige retroalimentación **entre** jugadores, no de un
-> jugador sobre sí mismo. **La hipótesis es necesaria: el enunciado es falso sin ella.**
-> No vale invocar Clairaut/Schwarz sobre $J_{XX}$ para evitarla: $J_{XX}$ **no** es un
-> bloque del Hessiano total de $\mathcal{F}_X$, porque el campo lento $\bar g$ es el
-> gradiente **miope** —con el estado congelado— y no $\nabla_\theta\bar{\mathcal F}_X$;
-> le falta exactamente el término $(\partial_{\theta_X}x^*)^\top\nabla_x\mathcal{F}_X$ que
-> la Proposición 6(iii) señala como lo que el algoritmo omite. El propio Lema 2(ii) lo
-> dice de frente: "ni los diagonales son simétricos (el término de sensibilidad no lo
-> es)". La instancia lineal-cuadrática no discrimina —ahí $m_P=m_E=1$ y todo bloque
-> diagonal es escalar—.
 > **(ii)** $|\mathrm{Im}\,\lambda|\le\|A\|_2\le\|\Sigma\|_2\le\|G\|_2\|D_\theta F\|_2\,/\, \sigma_{\min}(I-D_xF)$ para todo $\lambda\in\mathrm{spec}(J)$; si $D_xF$ es normal,
 > $\sigma_{\min}(I-D_xF)\ge1-\rho(D_xF)$, y la cota diverge exactamente cuando la capa
 > rápida se acerca a su propio borde $\rho\to1$ (Proposición 4): la velocidad de rotación
