@@ -2900,3 +2900,53 @@ el caso general `n` de 21(i)/(iii) y Corolario 6 (falta una librería de Fourier
 booleano finito), la conjetura de supervivencia de nivel-1.5, (H1) para el campo softmax
 libre, el coeficiente cúbico de Hopf. El trabajo de hoy NO movió ninguno de ellos, por
 diseño.
+
+## Revisión ruthless 2026-09-02 (rigor + legibilidad + síntesis) — PLAN, no ejecutado
+
+Tres referees opus independientes, sin contexto de las ~10 rondas previas del día.
+Documento completo con todos los hallazgos, estados de verificación y el plan por fases:
+`sources/ruthless-review-2026-09-02-rigor-readability-synthesis.md`.
+
+**Dos P0, ambos VERIFICADOS contra el archivo vivo:**
+
+1. **Proposición 11(i-bis) es falsa** (línea 4027). Afirma que los bloques diagonales
+   $\Sigma_{PP},\Sigma_{EE}$ son simétricos, argumentando que $J_{XX}$ es "Hessiano total
+   de $\mathcal F_X$, simétrico por Clairaut". No lo es: el propio Lema 2(ii) (línea 2739)
+   define $J_{XX}$ como el Jacobiano del gradiente **miope**, y la línea 2742 dice
+   explícitamente "**ni los diagonales son simétricos** (el término de sensibilidad no lo
+   es)". Lema 2 y Proposición 11(i-bis) se contradicen dentro del mismo paper. Cae también
+   el corolario retórico "la Reina Roja de reglas exige... nunca de un jugador sobre sí
+   mismo". (i), (ii), (iii) están bien. No mecanizado, así que no arrastra ningún `.v`.
+   La "Verificación" LQ que lo acompaña no puede detectarlo: ahí $m_P=m_E=1$ y los bloques
+   diagonales son escalares.
+2. **Cita a una definición inexistente** (línea 2497): "la cantidad que §4.4 define por
+   construcción ($|\lambda|:=\lambda'-\mu'$)" — §4.4 no contiene ninguna ocurrencia de
+   $\lambda'$, y Apéndice A:1316 dice lo contrario ("no es un hecho espectral... ninguna
+   identidad entre ambos se prueba aquí"). Hallado por dos referees por separado.
+
+**Seis P1 reportados pero NO verificados todavía** — verificar antes de tocar: rango
+declarado de $\lambda',\mu'$ vs. el barrido de Apéndice J; Observación 11 marcada ⊢ con
+tres `Hypothesis` importadas (patrón de ◐ según el criterio que el paper aplica al Teorema
+1); posible subdeclaración del hueco en la fila del Teorema 1; desajuste de tipos en
+Apéndice C (matriz $d\times d$ igualada a escalar); ~12 narraciones Coq fuera de §6.4;
+colisión del símbolo $A$ en 3257–3275.
+
+**Falso positivo atrapado**: un referee reportó que el conteo "96 teorías, 23094 líneas"
+de §6.4 es falso (real 97/23306). No: 97/23306 es el directorio completo, 96/23094 es
+`_CoqProject` —lo que compila—; la diferencia es `SatiatedDelayLyapunovK2.v`, excluido a
+propósito. El paper está bien. Se atrapó porque ese número se había verificado en vivo
+horas antes.
+
+**La oportunidad de síntesis grande**: Observaciones 7, 8, 9, 11/11bis y la nota de
+multiplicidad a $R\ge3$ son **el mismo enunciado** —el signo de $\mathrm{Cov}_w(V,C)W_q$—.
+La Observación 9 ya lo dice de sí misma ("la misma fórmula que usa la Observación 10"), y
+hay siete archivos Coq corriendo ese argumento. Unificar reformula el problema abierto
+central en una línea. No necesita matemática nueva para la parte local; la conclusión
+global de Obs 11 (que sí necesita convexidad) debe quedar como cláusula aparte.
+
+**Estado**: nada de esto ejecutado. Plan por fases en el documento de `sources/`: fase 1
+los dos P0 (bajo riesgo), fase 2 verificar+arreglar P1, fase 3 la síntesis del criterio de
+covarianza (invasiva, toca K.13 entero y §5 ítem 1(b), requiere autorización explícita),
+fase 4 fusiones menores y el split de Observación 11bis. Regla aprendida esta sesión, tres
+veces: no encadenar fases en un mismo pase — cada pase de correcciones introdujo sus
+propios bugs, detectados sólo por una ronda independiente posterior.
