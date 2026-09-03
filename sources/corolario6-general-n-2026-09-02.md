@@ -40,7 +40,12 @@ No cambia nada sobre la Proposición 21 ni sobre la conjetura del nivel de Fouri
 promedio (que sí es específica del análisis combinatorio de $n=3$, no se ha intentado
 generalizar).
 
-## 4. Integración propuesta (pendiente de autorización)
+## 4. Integración — APLICADA (verificado 2026-09-03)
+> **Estado: ya aplicada.** El enunciado de Corolario 6 en `manuscript/paper.md`
+> (Apéndice L.4) ya está escrito para $n$ general —$\varphi(x_1,\dots,x_n)$,
+> $i\in[n]$, $g$ sobre las otras $n-1$—, exactamente lo que esta propuesta pedía.
+> Lo que sigue quedó como registro del razonamiento, no como trabajo pendiente.
+
 
 Reemplazar, en el enunciado de Corolario 6 (`manuscript/paper.md`, Apéndice L.4), "para
 $n=3$" (implícito en $x_1,x_2,x_3$) por un vecindario de $n$ bits general, sin cambiar

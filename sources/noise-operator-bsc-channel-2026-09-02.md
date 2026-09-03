@@ -73,7 +73,12 @@ se afirma ninguna consecuencia nueva más allá de la reinterpretación misma y 
 de capacidad de §3 (que es aritmética directa sobre una fórmula ya conocida, $C(p)=1-H_2(p)$,
 no una derivación original).
 
-## 6. Integración propuesta a `manuscript/paper.md` (pendiente de autorización)
+## 6. Integración a `manuscript/paper.md` — APLICADA (verificado 2026-09-03)
+> **Estado: ya aplicada.** La **Nota (lectura de canal ruidoso)** está en
+> `manuscript/paper.md`, Apéndice L.4, inmediatamente después de la Proposición 21,
+> con la lectura de canal binario simétrico y su capacidad. Lo que sigue es el
+> registro del análisis, no trabajo pendiente.
+
 
 Candidato: una nota corta (`*(...)*`, no una nueva Proposición) inmediatamente después
 de la Proposición 21(i) en Apéndice L.4, señalando la lectura de canal binario simétrico

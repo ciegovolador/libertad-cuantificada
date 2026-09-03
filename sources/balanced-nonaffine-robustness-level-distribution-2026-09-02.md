@@ -106,7 +106,12 @@ ha verificado si el patrón se extiende más allá de `n=3` o más allá de esta
 "4 términos, magnitud igual" (que domina las 56 reglas no lineales de `n=3` de forma
 enteramente empírica, no por ninguna razón estructural identificada).
 
-## 7. Integración propuesta (pendiente de autorización, no aplicada)
+## 7. Integración — APLICADA (verificado 2026-09-03)
+> **Estado: ya aplicada.** El hallazgo de nivel-promedio $1.5$ vs $2.0$ está en el
+> párrafo de cierre de Apéndice L.4 (`manuscript/paper.md`), con el estatus de
+> conjetura acotada que esta propuesta pedía. Lo que sigue es el registro del
+> análisis, no trabajo pendiente.
+
 
 A diferencia de la Proposición 21 (que SÍ tenía una demostración completa lista para
 integrar), este hallazgo es correlacional/empírico, no demostrado — la integración
