@@ -3265,17 +3265,17 @@ las reglas son ejes genuinamente distintos.
 > §6.4.)*
 
 **Extensión: (i), (ii) y (v) de Proposición 9 generalizan a reglas vectoriales, sin
-conmutatividad.** Con $x_P,x_E,\theta_P,\theta_E\in\mathbb R^n$ y $\mathcal A,\mathcal C\in\mathbb
+conmutatividad.** Con $x_P,x_E,\theta_P,\theta_E\in\mathbb R^n$ y $A_{\text{fast}},C_{\text{fast}}\in\mathbb
 R^{n\times n}$ en el papel de $\alpha_{\text{fast}},\beta_{\text{fast}}$: la relación
 $\lambda^2=\alpha_{\text{fast}}\beta_{\text{fast}}$ de (i) generaliza a
-$\mathrm{spec}(M)^2=\mathrm{spec}(\mathcal A\mathcal C)$ **sin pedir que $\mathcal A,\mathcal C$ conmuten** —de $\mathcal Aq=\mu p$,
-$\mathcal Cp=\mu q$ sigue $\mathcal A\mathcal Cp=\mu^2p$ directamente—, así que $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$
-generaliza exactamente a $\rho(\mathcal A\mathcal C)<1$. Con $\mathcal P:=(I-\mathcal A\mathcal C)^{-1}$ y $\mathcal Q:=(I-\mathcal C\mathcal A)^{-1}$ —nombres locales, no la persona $P$ ni la consulta $Q$ del Apéndice A—, el punto
+$\mathrm{spec}(M)^2=\mathrm{spec}(A_{\text{fast}}C_{\text{fast}})$ **sin pedir que $A_{\text{fast}},C_{\text{fast}}$ conmuten** —de $A_{\text{fast}}q=\mu p$,
+$C_{\text{fast}}p=\mu q$ sigue $A_{\text{fast}}C_{\text{fast}}p=\mu^2p$ directamente—, así que $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$
+generaliza exactamente a $\rho(A_{\text{fast}}C_{\text{fast}})<1$. Con $P_{\text{fast}}:=(I-A_{\text{fast}}C_{\text{fast}})^{-1}$ y $Q_{\text{fast}}:=(I-C_{\text{fast}}A_{\text{fast}})^{-1}$, el punto
 fijo y el Jacobiano lento de (ii) generalizan a
-$$x_P^*=\mathcal P\theta_P+\mathcal P\mathcal A\theta_E,\quad x_E^*=\mathcal Q\mathcal C\theta_P+\mathcal Q\theta_E,\qquad
-J=\begin{pmatrix}\mathcal P-\mathcal Q\mathcal C&\mathcal P\mathcal A-\mathcal Q\\\mathcal P+\mathcal Q\mathcal C&\mathcal P\mathcal A+\mathcal Q\end{pmatrix},$$
-que reduce exactamente a la fórmula de (ii) cuando $n=1$ ($\mathcal P=\mathcal Q=1/\Delta_{\text{fast}}$, los
-escalares siempre conmutan). $S_J$ y la parte antisimétrica $A$ de (v) —el $A$ del Apéndice L, distinto de la $\mathcal A$ de esta extensión— generalizan sin cambios, definidos para
+$$x_P^*=P_{\text{fast}}\theta_P+P_{\text{fast}}A_{\text{fast}}\theta_E,\quad x_E^*=Q_{\text{fast}}C_{\text{fast}}\theta_P+Q_{\text{fast}}\theta_E,\qquad
+J=\begin{pmatrix}P_{\text{fast}}-Q_{\text{fast}}C_{\text{fast}}&P_{\text{fast}}A_{\text{fast}}-Q_{\text{fast}}\\P_{\text{fast}}+Q_{\text{fast}}C_{\text{fast}}&P_{\text{fast}}A_{\text{fast}}+Q_{\text{fast}}\end{pmatrix},$$
+que reduce exactamente a la fórmula de (ii) cuando $n=1$ ($P_{\text{fast}}=Q_{\text{fast}}=1/\Delta_{\text{fast}}$, los
+escalares siempre conmutan). $S_J$ y la parte antisimétrica $A$ de (v) generalizan sin cambios, definidos para
 cualquier matriz cuadrada. **Lo que no generaliza**: la clasificación de tres regímenes
 de (iv), que lee el signo de $\mathrm{tr}\,J$ —válido en $2\times2$ con $\det J>0$, pero
 no a partir de $n\ge2$ (contraejemplo explícito: $\mathrm{tr}\,J>0$ con un par de
