@@ -198,6 +198,8 @@ coq/
 │   │        # transparent Fixpoint, same technique as
 │   │        # BendixsonGeneralDim.v's sum_f_R0_plus/scal). First integral
 │   │        # construction anywhere in this project's Coq.
+│   ├── ProductMeasureCubeKeysN2.v  # softmax sobre claves de cubo =
+│   │                      # medida producto (n=2); conducta = tanh
 │   ├── Proposicion21RuidoPositividad.v # Proposicion 21(ii) positivity
 │   │        # half: rho^s > 0 for every T>0, rho := tanh(1/(n*T))
 │   │        # (Apendice L.4, the CA-bridge kernel as the Bonami-Beckner
