@@ -745,7 +745,7 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    pero no da una cota general rigurosa del tipo del Teorema 1 —un candidato que existe,
    sin cerrar, no un sustituto—. *Prescripción:* para (a),
    cerrado (Apéndice K.14); lo que sigue abierto ahí es diseñar un *schedule*
-   $(\eta_k,\eta_{s,k})$ con convergencia casi segura sin ralentizar el aprendizaje —la
+   $(\eta_k,\eta_{s,k})$ con convergencia casi segura sin ralentizar el aprendizaje. La
    vía de pasos decrecientes sí tiene, para la capa rápida sola, literatura de aproximación estocástica a dos
    escalas con hipótesis locales en vez de globales (Borkar, 2002, *lock-in probability*;
    Sarkar y Aggarwal, 2026, arXiv:2606.14488, transferencia local a aproximación
@@ -756,7 +756,7 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
    la gran mayoría de los casos que divergían con paso constante, pero **no** rescatan
    la unicidad del punto fijo —terminan, en cambio, en multiplicidad confirmada—, y el
    umbral $T$ del cableado amortiguado (Apéndice K.3) no muestra una transición
-   análoga en la recursión sin amortiguar—; para (b), atacar el campo libre con
+   análoga en la recursión sin amortiguar; para (b), atacar el campo libre con
    teoría de operadores monótonos y métricas de Wasserstein —ya hecho para la rama
    saciada, Observación 11, y desde ahí extendido a un entorno abierto genuinamente
    monótono-no-gradiente de esa rama, Observación 11bis (Apéndice K.13); sigue abierto el
