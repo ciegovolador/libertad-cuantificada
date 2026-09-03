@@ -25,7 +25,8 @@ ALIASES = ROOT / "manuscript" / "result-aliases.json"
 
 
 def load():
-    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))["results"]
+    data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    reg = data["results"] + data.get("sections", [])
     al = {}
     if ALIASES.exists():
         al = json.loads(ALIASES.read_text(encoding="utf-8"))["aliases"]
@@ -79,7 +80,7 @@ def main(argv):
                   f"{e['display']} — {e['title']}")
             print(f"             evidencia: {a['evidence']}")
         print(f"             id: {e['id']}")
-        if e["coq"]:
+        if e.get("coq"):
             print(f"             coq: {', '.join(e['coq'])}")
         print()
     return 0

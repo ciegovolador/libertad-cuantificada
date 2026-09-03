@@ -635,5 +635,442 @@
         "BivectorLagrange.v"
       ]
     }
+  ],
+  "sections_count": 62,
+  "sections": [
+    {
+      "id": "e6b97a10-1dbd-4782-931c-105661bbea16",
+      "kind": "subsección",
+      "display": "E.1",
+      "number": "E.1",
+      "title": "El eje de destinos"
+    },
+    {
+      "id": "e12ddff5-097c-44a5-9371-5d895990a639",
+      "kind": "subsección",
+      "display": "E.2",
+      "number": "E.2",
+      "title": "El eje de reglas"
+    },
+    {
+      "id": "8194a3be-11e0-415b-a076-e214d182c7f6",
+      "kind": "subsección",
+      "display": "E.3",
+      "number": "E.3",
+      "title": "Las tablas"
+    },
+    {
+      "id": "dff0584a-5860-4c31-bee7-d30c4bce551f",
+      "kind": "subsección",
+      "display": "E.4",
+      "number": "E.4",
+      "title": "El eje de interacción y la lectura del proyecto"
+    },
+    {
+      "id": "33acb515-8c1b-457d-bf3c-630a9b110bb7",
+      "kind": "subsección",
+      "display": "F.1",
+      "number": "F.1",
+      "title": "El puente exacto"
+    },
+    {
+      "id": "7ba518c8-ef9d-44f1-8055-0989bd7b6431",
+      "kind": "subsección",
+      "display": "F.2",
+      "number": "F.2",
+      "title": "La escalera de memoria"
+    },
+    {
+      "id": "23ca5e33-9ad7-4f87-bccd-3429537c1d69",
+      "kind": "subsección",
+      "display": "F.3",
+      "number": "F.3",
+      "title": "Las clases de Wolfram: alineación heurística"
+    },
+    {
+      "id": "3627369e-ebb1-4a9f-aae7-4f51e084ed03",
+      "kind": "subsección",
+      "display": "F.4",
+      "number": "F.4",
+      "title": "Existencia de regla no es alcanzabilidad"
+    },
+    {
+      "id": "3659414d-94da-4acd-8573-96c8662c0b18",
+      "kind": "subsección",
+      "display": "F.5",
+      "number": "F.5",
+      "title": "Irreducibilidad: cuatro anclas distintas"
+    },
+    {
+      "id": "46027b36-5c2d-4296-a9e7-24d62fa085bc",
+      "kind": "subsección",
+      "display": "F.6",
+      "number": "F.6",
+      "title": "El puente, verificado: una instancia numérica completa"
+    },
+    {
+      "id": "07d6f090-b06f-4e49-b6b3-e1f2daa58027",
+      "kind": "subsección",
+      "display": "G.1",
+      "number": "G.1",
+      "title": "Observación 1 (la conducta es atención)"
+    },
+    {
+      "id": "7f1056c2-8239-443a-a337-6d18a6f1aa2d",
+      "kind": "subsección",
+      "display": "G.2",
+      "number": "G.2",
+      "title": "Observación 3 (la conducta es el término de selección de Price)"
+    },
+    {
+      "id": "629c87c9-b01a-46d5-b1c0-b8513d9cb41f",
+      "kind": "subsección",
+      "display": "G.3",
+      "number": "G.3",
+      "title": "Observación 4 (cómo cambia la subjetividad)"
+    },
+    {
+      "id": "575287c4-5831-4a88-9cf6-5bf8c683fa62",
+      "kind": "subsección",
+      "display": "G.4",
+      "number": "G.4",
+      "title": "Observación 2 (no identificabilidad a esfuerzo constante)"
+    },
+    {
+      "id": "a9e43780-a0d9-499f-a07b-d76e590d9688",
+      "kind": "subsección",
+      "display": "G.5",
+      "number": "G.5",
+      "title": "Proposición 2 (el test de dos niveles)"
+    },
+    {
+      "id": "8497154d-6799-4f9f-ac5d-7dcbdf1611e8",
+      "kind": "subsección",
+      "display": "G.6",
+      "number": "G.6",
+      "title": "Proposición 3 (caso lineal bilateral, pendientes reales)"
+    },
+    {
+      "id": "bb159617-3fd8-40cb-a3ca-31d5d4b05076",
+      "kind": "subsección",
+      "display": "G.7",
+      "number": "G.7",
+      "title": "Observación 5 ($W_v$ no aprende de $\\mathcal{F}$)"
+    },
+    {
+      "id": "0ab8772e-853e-4e99-8158-815bd6fe56e2",
+      "kind": "subsección",
+      "display": "G.8",
+      "number": "G.8",
+      "title": "Corolario 1 (el eje $\\gamma$, con signo)"
+    },
+    {
+      "id": "cf01681e-1711-4bf0-af3a-76a2dfa4dae1",
+      "kind": "subsección",
+      "display": "G.9",
+      "number": "G.9",
+      "title": "Proposición 4 (continuación, nivel lineal)"
+    },
+    {
+      "id": "d5e61459-4793-44e5-8463-80082d958abb",
+      "kind": "subsección",
+      "display": "G.10",
+      "number": "G.10",
+      "title": "Lema 1 (acotado implica eventualmente periódico)"
+    },
+    {
+      "id": "fc06f734-9c52-401d-8fb8-a8f5a9cb6b85",
+      "kind": "subsección",
+      "display": "G.11",
+      "number": "G.11",
+      "title": "Proposición 1 (el AC clásico es atención a temperatura cero)"
+    },
+    {
+      "id": "5c7455bb-d94e-4228-a756-ed2883b8b757",
+      "kind": "subsección",
+      "display": "H.1",
+      "number": "H.1",
+      "title": "`J=S_J+A` es la descomposición potencial/hamiltoniana de Balduzzi et al., 2018, no un análogo"
+    },
+    {
+      "id": "ad489ea3-71c2-4f0d-b07e-8695f0cf3721",
+      "kind": "subsección",
+      "display": "H.3",
+      "number": "H.3",
+      "title": "El juego lento de reglas es la ecuación canónica de la dinámica adaptativa"
+    },
+    {
+      "id": "f2bad8be-4f5b-443b-a837-eb18ee4eaebb",
+      "kind": "subsección",
+      "display": "H.4",
+      "number": "H.4",
+      "title": "El origen de $A$ es el objeto que el *opponent shaping* manipula a propósito"
+    },
+    {
+      "id": "5069f2a1-2717-4aec-b204-c068d340f878",
+      "kind": "subsección",
+      "display": "H.7",
+      "number": "H.7",
+      "title": "El umbral de la Proposición 9 es Hamiltoniano; parentesco con Lotka–Volterra, y una predicción de escala del Corolario 2"
+    },
+    {
+      "id": "7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e",
+      "kind": "subsección",
+      "display": "H.8",
+      "number": "H.8",
+      "title": "Complejidad combinatoria: productos complejos exigen combinar productos previos"
+    },
+    {
+      "id": "0421e09e-1b1b-4d91-b112-28880ab1477a",
+      "kind": "subsección",
+      "display": "H.9",
+      "number": "H.9",
+      "title": "Distancia de edición de Levenshtein para la alcanzabilidad abierta en F.4"
+    },
+    {
+      "id": "8cd6e48a-aa48-47e3-a3dc-00970ce092fd",
+      "kind": "subsección",
+      "display": "H.10",
+      "number": "H.10",
+      "title": "alcanzabilidad de Kalman aplicada al autoespacio de continuación"
+    },
+    {
+      "id": "151f02f4-57ab-44b7-8605-103e9ca13d5f",
+      "kind": "subsección",
+      "display": "H.15",
+      "number": "H.15",
+      "title": "la red de $S$: esqueleto fijo, medida que fluye"
+    },
+    {
+      "id": "e7bedece-25c1-477d-af1c-c6d3f7a69a99",
+      "kind": "subsección",
+      "display": "K.4",
+      "number": "K.4",
+      "title": "El sistema a dos escalas"
+    },
+    {
+      "id": "71586fe0-d00b-4ddf-b708-beeb70010abd",
+      "kind": "subsección",
+      "display": "K.1",
+      "number": "K.1",
+      "title": "Forma normal de Hopf en el cruce $\\min\\Re\\lambda=0$ — procedimiento no instanciado en este trabajo"
+    },
+    {
+      "id": "6845e707-e221-4608-8902-71893b2f9014",
+      "kind": "subsección",
+      "display": "K.2",
+      "number": "K.2",
+      "title": "Régimen linealizado: atención lineal + energía libre cuadrática"
+    },
+    {
+      "id": "2fb61a63-1682-4307-a040-d245f8845927",
+      "kind": "subsección",
+      "display": "K.3",
+      "number": "K.3",
+      "title": "Régimen amortiguado: mismo núcleo *softmax*, cableado tipo Krasnoselskii-Mann/PageRank"
+    },
+    {
+      "id": "cbb42061-1c65-48b7-8e04-17d59b94f5f3",
+      "kind": "subsección",
+      "display": "K.5",
+      "number": "K.5",
+      "title": "La reducción: el iterado lento sigue una EDO (importado)"
+    },
+    {
+      "id": "f290ddd5-d003-4b68-b810-1a221c4c549e",
+      "kind": "subsección",
+      "display": "K.6",
+      "number": "K.6",
+      "title": "Estacionariedad: necesaria para Nash, no suficiente"
+    },
+    {
+      "id": "c73609a9-0bef-46a3-bbb4-838a22f3b944",
+      "kind": "subsección",
+      "display": "K.7",
+      "number": "K.7",
+      "title": "El teorema de estabilidad local"
+    },
+    {
+      "id": "c9584388-d749-46b2-a52a-c555a343c00b",
+      "kind": "subsección",
+      "display": "K.8",
+      "number": "K.8",
+      "title": "Cooperativo y adversarial: $J = S_J + A$, y la Reina Roja rotacional"
+    },
+    {
+      "id": "b08088d1-4d2d-4a3b-ab91-8ff7811608bb",
+      "kind": "subsección",
+      "display": "K.9",
+      "number": "K.9",
+      "title": "El caso lineal-cuadrático, resuelto por completo"
+    },
+    {
+      "id": "130dc95a-5eaa-446b-bd87-9f18659b9f65",
+      "kind": "subsección",
+      "display": "K.10",
+      "number": "K.10",
+      "title": "Tres regímenes cierran (H1) de un jugador: uno de naturaleza distinta, dos condicionales"
+    },
+    {
+      "id": "206afe49-5094-44db-ae7e-a29cb463f915",
+      "kind": "subsección",
+      "display": "K.11",
+      "number": "K.11",
+      "title": "La Reina Roja tampoco se siente: se mide"
+    },
+    {
+      "id": "c0a27da0-fb2e-43d7-a842-7c6a9484b984",
+      "kind": "subsección",
+      "display": "K.12",
+      "number": "K.12",
+      "title": "Qué prueba este apéndice, y qué no"
+    },
+    {
+      "id": "d3f44503-e8a3-4e51-82aa-44daca37d41d",
+      "kind": "subsección",
+      "display": "K.13",
+      "number": "K.13",
+      "title": "Verificación de (H1)–(H4) para la atención *softmax*"
+    },
+    {
+      "id": "0a1194e5-5bf1-45c5-a43f-b08835a1ff8a",
+      "kind": "subsección",
+      "display": "K.14",
+      "number": "K.14",
+      "title": "El puente pasos-constantes→EDO: teorema de *tracking*, y el filo de Hopf que queda"
+    },
+    {
+      "id": "a20a2fa1-70df-43b7-aec8-572ce725d760",
+      "kind": "subsección",
+      "display": "K.15",
+      "number": "K.15",
+      "title": "Lema 2 (regularidad y sensibilidad del equilibrio)"
+    },
+    {
+      "id": "3af5025d-cb34-470a-8c02-7865c5e7707d",
+      "kind": "subsección",
+      "display": "K.16",
+      "number": "K.16",
+      "title": "Proposición 6 (primer orden: necesario, no suficiente)"
+    },
+    {
+      "id": "193c6605-a79a-43e3-a0dc-3ebcc5c8581f",
+      "kind": "subsección",
+      "display": "K.17",
+      "number": "K.17",
+      "title": "Teorema 1 (estabilidad local del juego lento)"
+    },
+    {
+      "id": "2c887a74-448a-4a21-82de-fe0dbca13948",
+      "kind": "subsección",
+      "display": "K.18",
+      "number": "K.18",
+      "title": "Proposición 7 (descomposición y cotas de Bendixson)"
+    },
+    {
+      "id": "70d1bb32-249e-4183-811c-a8a143daad99",
+      "kind": "subsección",
+      "display": "K.19",
+      "number": "K.19",
+      "title": "Proposición 9 (persecución–evasión de reglas, forma cerrada)"
+    },
+    {
+      "id": "3517542d-b848-4e63-bd7f-6c4f97743605",
+      "kind": "subsección",
+      "display": "K.20",
+      "number": "K.20",
+      "title": "Corolario 2 (las escalas se acoplan, versión LQ exacta)"
+    },
+    {
+      "id": "ee340c73-882a-4497-ad5c-3c243d6c3817",
+      "kind": "subsección",
+      "display": "K.21",
+      "number": "K.21",
+      "title": "Observación 6 (no-identificabilidad de $A$ a reglas quietas)"
+    },
+    {
+      "id": "d0982bd4-0a3a-4a5e-b418-f8e2c6936981",
+      "kind": "subsección",
+      "display": "K.22",
+      "number": "K.22",
+      "title": "Proposición 10 (test de dos niveles para la sensibilidad de reglas)"
+    },
+    {
+      "id": "a70017fb-2606-492f-b10f-d177f67889bc",
+      "kind": "subsección",
+      "display": "K.23",
+      "number": "K.23",
+      "title": "Observación 7 (criterio exacto de (H1) para $R=2$)"
+    },
+    {
+      "id": "258ae7cb-2e5f-4234-8f88-4433c08796c7",
+      "kind": "subsección",
+      "display": "K.24",
+      "number": "K.24",
+      "title": "Proposición 8 (independencia de las dos Reina Roja)"
+    },
+    {
+      "id": "be5afed9-e375-4076-ad48-dbcae4bac90e",
+      "kind": "subsección",
+      "display": "K.25",
+      "number": "K.25",
+      "title": "Observación 9 (estabilidad local, covarianza negativa)"
+    },
+    {
+      "id": "470ae95c-cdc6-4dee-a2f7-73c4d48f2962",
+      "kind": "subsección",
+      "display": "L.1",
+      "number": "L.1",
+      "title": "La valencia multivector"
+    },
+    {
+      "id": "4764bcb5-6313-49fe-8d8e-7205c2aed010",
+      "kind": "subsección",
+      "display": "L.2",
+      "number": "L.2",
+      "title": "El bivector es la parte antisimétrica del Jacobiano del juego"
+    },
+    {
+      "id": "a6c36731-9442-42b9-accb-18a347274c1b",
+      "kind": "subsección",
+      "display": "L.3",
+      "number": "L.3",
+      "title": "El grado 2 se anula en el límite de autómata celular"
+    },
+    {
+      "id": "d292d175-a6bb-4ecc-ab39-a7f30478fd47",
+      "kind": "subsección",
+      "display": "L.4",
+      "number": "L.4",
+      "title": "Robustez incondicional para reglas lineales"
+    },
+    {
+      "id": "5dd91e70-7b81-4211-a495-d982bd70a964",
+      "kind": "subsección",
+      "display": "M.1",
+      "number": "M.1",
+      "title": "El acoplamiento"
+    },
+    {
+      "id": "14a15a7a-99f8-4d64-9f1c-56431ae0808c",
+      "kind": "subsección",
+      "display": "M.2",
+      "number": "M.2",
+      "title": "Estructura elemental"
+    },
+    {
+      "id": "80f1b2b6-f42a-4f00-8dc8-79067a4b10d2",
+      "kind": "subsección",
+      "display": "M.3",
+      "number": "M.3",
+      "title": "Lecturas candidatas — conjetura, no resultado"
+    },
+    {
+      "id": "9c73d081-b0a0-454b-9b1b-6ab606507d86",
+      "kind": "subsección",
+      "display": "M.4",
+      "number": "M.4",
+      "title": "Instancia en autómatas celulares: regla compartida vs. reglas distintas"
+    }
   ]
 }

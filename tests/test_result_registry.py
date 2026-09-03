@@ -70,9 +70,10 @@ def test_every_result_is_anchored_in_the_paper():
     text = PAPER.read_text(encoding="utf-8")
     anchored = set(ANCHOR.findall(text))
     registered = {e["id"] for e in _registry()["results"]}
-    assert anchored == registered, (
-        f"huérfanas: {sorted(anchored - registered)}; "
-        f"sin ancla: {sorted(registered - anchored)}")
+    # Las anclas incluyen además las de subsección; acá sólo se exige que todo
+    # resultado esté anclado. La igualdad total la verifica
+    # test_no_orphan_or_missing_anchors_anywhere.
+    assert registered <= anchored, f"sin ancla: {sorted(registered - anchored)}"
 
 
 def test_ids_never_change_for_unchanged_results():
@@ -89,7 +90,7 @@ def test_ids_never_change_for_unchanged_results():
         "**Corolario 6 (las reglas separables por coordenada fallan necesariamente).**",
         "**Corolario 6 (otro título completamente distinto).**", 1)
     ids_after = set(ANCHOR.findall(mutated))
-    assert set(before) == ids_after, "editar el título movió algún ID"
+    assert set(before) <= ids_after, "editar el título movió algún ID de resultado"
 
 
 def test_ids_carry_no_semantics():
@@ -203,3 +204,31 @@ def test_ambiguous_labels_are_detectable():
     for label in overlap:
         assert len(resolve_result.resolve(label)) > 1, (
             f"{label!r} es ambigua pero el resolver devuelve una sola lectura")
+
+
+# --- subsecciones de apéndice ---------------------------------------------------
+
+SUBSEC_HEAD = re.compile(r"^### ([A-M])\.([0-9]+)\s", re.M)
+SUBSEC_BOLD = re.compile(r"^\*\*([A-M])\.([0-9]+)\s*\(", re.M)
+
+
+def test_every_subsection_has_a_stable_id():
+    """K.3 tiene 114 citas externas y H.9 102: sin ID, su número es intocable."""
+    text = PAPER.read_text(encoding="utf-8")
+    declared = {f"{a}.{b}" for a, b in SUBSEC_HEAD.findall(text)}
+    declared |= {f"{a}.{b}" for a, b in SUBSEC_BOLD.findall(text)}
+    registered = {s["display"] for s in _registry().get("sections", [])}
+    missing = declared - registered
+    assert not missing, f"subsecciones sin ID estable: {sorted(missing)}"
+
+
+def test_no_orphan_or_missing_anchors_anywhere():
+    """Toda ancla del paper corresponde a una entrada, y viceversa."""
+    text = PAPER.read_text(encoding="utf-8")
+    anchored = set(ANCHOR.findall(text))
+    data = _registry()
+    registered = {e["id"] for e in data["results"]}
+    registered |= {s["id"] for s in data.get("sections", [])}
+    assert anchored == registered, (
+        f"huérfanas: {sorted(anchored - registered)[:5]}; "
+        f"sin ancla: {sorted(registered - anchored)[:5]}")

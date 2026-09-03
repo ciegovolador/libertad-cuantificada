@@ -103,6 +103,35 @@ def coq_files_by_display():
     return {k: sorted(v) for k, v in out.items()}
 
 
+SECTION = re.compile(
+    r"(?:^(?:>\s*)*<!-- id: ([0-9a-f-]{36}) -->\n)?"
+    r"^(?:### ([A-M])\.([0-9]+)\s+(.*?)$|\*\*([A-M])\.([0-9]+)\s*\(([\s\S]*?)\)\.?\*\*)",
+    re.M)
+
+
+def parse_sections(paper_text):
+    """Subsecciones de apéndice (### K.4 ... y las entradas en negrita de Apéndice H).
+
+    Mismo problema que los resultados: `K.3` tiene 114 citas externas y `H.9` 102, así
+    que el número no se puede tocar sin romperlas. Con UUID el número vuelve a ser sólo
+    presentación.
+    """
+    out = []
+    for m in SECTION.finditer(paper_text):
+        anchored = m.group(1)
+        letter = m.group(2) or m.group(5)
+        num = m.group(3) or m.group(6)
+        title = (m.group(4) or m.group(7) or "").strip()
+        out.append({
+            "id": anchored or str(uuid.uuid4()),
+            "kind": "subsección",
+            "display": f"{letter}.{num}",
+            "number": f"{letter}.{num}",
+            "title": re.sub(r"\s+", " ", title),
+        })
+    return out
+
+
 def parse(paper_text):
     out = []
     for m in DECL.finditer(paper_text):
@@ -139,6 +168,7 @@ def main():
     coq = coq_files_by_display()
     for e in entries:
         e["coq"] = coq.get(e["display"], [])
+    sections = parse_sections(PAPER.read_text(encoding="utf-8"))
     payload = {
         "_comment": ("ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. "
                      "Citar por 'id' desde sources/, coq/ y herramientas; el número es "
@@ -147,6 +177,8 @@ def main():
                      "Regenerar: analysis/build_result_registry.py"),
         "count": len(entries),
         "results": entries,
+        "sections_count": len(sections),
+        "sections": sections,
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
