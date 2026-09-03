@@ -2979,3 +2979,36 @@ por referencia** (número nuevo al final, sin renumerar nada), no como reemplazo
 renumeración — captura casi todo el valor a costo casi cero. El mecanismo sancionado para
 el caso de reemplazo (marcadores de anotación de la renumeración 2026-08-07, reconocidos
 por `tests/test_coq_table_drift.py`) queda documentado por si se elige esa vía.
+
+## Deuda: 4 archivos Coq con numeración obsoleta (detectada 2026-09-02)
+
+Al construir el registro de IDs estables (`manuscript/result-ids.json`), el test nuevo
+`test_numbered_coq_filenames_match_their_result` detectó cuatro `.v` cuyo nombre codifica
+el número que su resultado tenía **antes** de la renumeración del 2026-08-07:
+
+| Archivo | Prueba | Resultado hoy |
+|---|---|---|
+| `Proposicion13BivectorGeneralDim.v` | $e_2(J)=e_2(S_J)+\|B_A\|^2$, dim. general | **Proposición 14** |
+| `Proposicion20PrincipioB.v` | principio de medición por perturbación, parte (b) | **Proposición 5** |
+| `Proposicion20PrincipioC.v` | ídem, parte (c) | **Proposición 5** |
+| `Proposicion20VectorGamma.v` | ídem, caso vectorial | **Proposición 5** |
+
+`Proposicion13BivectorGeneralDim.v` además cita en su encabezado "Proposicion 5's
+Bendixson split", que hoy es la **Proposición 7** — el archivo quedó con numeración vieja
+por dentro y por fuera.
+
+**Llevaba desde agosto invisible.** Es exactamente el argumento para no codificar números
+de display en nombres de archivo: el número cambió, el archivo no, y nada lo detectaba.
+
+**Estado**: registrados en `KNOWN_STALE_FILENAMES` (tests/test_result_registry.py), con un
+segundo test que falla si la lista se pudre —si un archivo se renombra hay que sacarlo, y
+si sigue en la lista tiene que seguir estando mal mapeado—. No es una excusa permanente,
+es deuda con guardia.
+
+**Migración propuesta** (no hecha): renombrar a nombres **de contenido**, sin número, como
+ya hacen la mayoría de los archivos del proyecto (`FluctuationDissipation.v`,
+`PsdRepeller.v`, `SatiatedBranchExpansive.v`) — p. ej. `BivectorE2GeneralDim.v`,
+`PerturbationMeasurementB/C/VectorGamma.v`. Costo medido: ~12 referencias en
+código/config (`_CoqProject`, imports entre `.v`, `analysis/`) más ~9 documentos, varios
+**fechados** (mismo problema de siempre: reescribir un registro de un momento lo
+falsifica). Hacerlo en un pase propio, con `./coq/check.sh` después de cada renombre.

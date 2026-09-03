@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "manuscript" / "paper.md"
 REGISTRY = ROOT / "manuscript" / "result-ids.json"
+COQ_TABLE = ROOT / "sources" / "coq-verification-table.md"
 
 KINDS = {"Definición": "def", "Proposición": "prop", "Teorema": "teo",
          "Lema": "lema", "Corolario": "cor", "Observación": "obs"}
@@ -39,6 +40,54 @@ OVERRIDES = {
 DECL = re.compile(
     r"^> \*\*(Definición|Proposición|Teorema|Lema|Corolario|Observación) "
     r"([0-9]+[a-z]*)\s*(?:\(([^)]*)\))?", re.M)
+
+
+
+RESULT_REF = re.compile(
+    r"(Definición|Definiciones|Proposición|Proposiciones|Teorema|Lema|Lemas|"
+    r"Corolario|Corolarios|Observación|Observaciones)\s+([0-9]+[a-z]*(?:\s*[–-]\s*[0-9]+)?"
+    r"(?:\s*,\s*[0-9]+[a-z]*)*)")
+
+SINGULAR = {"Definiciones": "Definición", "Proposiciones": "Proposición",
+            "Lemas": "Lema", "Corolarios": "Corolario",
+            "Observaciones": "Observación"}
+
+
+def coq_files_by_display():
+    """Mapea 'Proposición 21' -> ['Foo.v', ...] leyendo la tabla de verificación.
+
+    La tabla es prosa curada: una fila puede nombrar varios resultados ("Definiciones
+    1-4, Obs. 1, 9"). Se expanden rangos y listas para que el registro quede indexado por
+    resultado individual, que es la unidad que tiene ID estable.
+    """
+    if not COQ_TABLE.exists():
+        return {}
+    out = {}
+    for line in COQ_TABLE.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| ") or line.startswith("|---"):
+            continue
+        cells = line.split("|")
+        if len(cells) < 3:
+            continue
+        # Formato: | Resultado | Coq | Nota |. Sólo la columna "Coq" define el
+        # respaldo del resultado; la columna "Nota" menciona otros archivos de pasada
+        # (comparaciones, reutilizaciones) y atribuirlos invierte el mapeo.
+        subject, coq_col = cells[1], cells[2]
+        # Los nombres aparecen con y sin ruta (`Foo.v` y `coq/theories/Foo.v`).
+        files = sorted(set(re.findall(
+            r"`(?:coq/)?(?:theories/|theories_native/)?([A-Za-z0-9_]+\.v)`", coq_col)))
+        if not files:
+            continue
+        for kind, nums in RESULT_REF.findall(subject):
+            kind = SINGULAR.get(kind, kind)
+            for chunk in re.split(r"\s*,\s*", nums):
+                rng = re.match(r"^([0-9]+)\s*[–-]\s*([0-9]+)$", chunk.strip())
+                labels = ([str(i) for i in range(int(rng.group(1)), int(rng.group(2)) + 1)]
+                          if rng else [chunk.strip()])
+                for lab in labels:
+                    if lab:
+                        out.setdefault(f"{kind} {lab}", set()).update(files)
+    return {k: sorted(v) for k, v in out.items()}
 
 
 def slugify(text, maxlen=60):
@@ -84,10 +133,15 @@ def dedupe(entries):
 
 def main():
     entries = dedupe(parse(PAPER.read_text(encoding="utf-8")))
+    coq = coq_files_by_display()
+    for e in entries:
+        e["coq"] = coq.get(e["display"], [])
     payload = {
         "_comment": ("ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. "
                      "Citar por 'id' desde sources/, coq/ y herramientas; el número es "
-                     "sólo presentación. Regenerar: analysis/build_result_registry.py"),
+                     "sólo presentación. 'coq' se deriva de "
+                     "sources/coq-verification-table.md. "
+                     "Regenerar: analysis/build_result_registry.py"),
         "count": len(entries),
         "results": entries,
     }

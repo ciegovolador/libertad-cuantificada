@@ -1,5 +1,5 @@
 {
-  "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. Regenerar: analysis/build_result_registry.py",
+  "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
   "count": 59,
   "results": [
     {
@@ -7,413 +7,598 @@
       "kind": "Definición",
       "display": "Definición 1",
       "number": "1",
-      "title": "campo y conducta"
+      "title": "campo y conducta",
+      "coq": [
+        "BaillonHaddadSatiatedConvergence.v",
+        "FieldTheory.v",
+        "PriceAttention.v",
+        "Pursuit.v",
+        "SatiatedConvexity.v"
+      ]
     },
     {
       "id": "def-convencion-notacional-del-eslogan",
       "kind": "Definición",
       "display": "Definición 2",
       "number": "2",
-      "title": "convención notacional del eslogan"
+      "title": "convención notacional del eslogan",
+      "coq": [
+        "FieldTheory.v",
+        "PriceAttention.v",
+        "Pursuit.v"
+      ]
     },
     {
       "id": "prop-el-ac-clasico-es-atencion-a-temperatura-cero",
       "kind": "Proposición",
       "display": "Proposición 1",
       "number": "1",
-      "title": "el AC clásico es atención a temperatura cero"
+      "title": "el AC clásico es atención a temperatura cero",
+      "coq": []
     },
     {
       "id": "def-curva-de-reaccion-y-acoplamiento",
       "kind": "Definición",
       "display": "Definición 3",
       "number": "3",
-      "title": "curva de reacción y acoplamiento"
+      "title": "curva de reacción y acoplamiento",
+      "coq": [
+        "FieldTheory.v",
+        "PriceAttention.v",
+        "Pursuit.v"
+      ]
     },
     {
       "id": "def-libertad-de-meta",
       "kind": "Definición",
       "display": "Definición 4",
       "number": "4",
-      "title": "libertad-de-meta"
+      "title": "libertad-de-meta",
+      "coq": [
+        "FieldTheory.v",
+        "PriceAttention.v",
+        "Pursuit.v"
+      ]
     },
     {
       "id": "obs-no-identificabilidad-a-esfuerzo-constante",
       "kind": "Observación",
       "display": "Observación 2",
       "number": "2",
-      "title": "no identificabilidad a esfuerzo constante"
+      "title": "no identificabilidad a esfuerzo constante",
+      "coq": [
+        "Pursuit.v"
+      ]
     },
     {
       "id": "prop-el-test-de-dos-niveles",
       "kind": "Proposición",
       "display": "Proposición 2",
       "number": "2",
-      "title": "el test de dos niveles"
+      "title": "el test de dos niveles",
+      "coq": [
+        "Pursuit.v"
+      ]
     },
     {
       "id": "def-libertad-de-continuacion-caso-ideal",
       "kind": "Definición",
       "display": "Definición 5",
       "number": "5",
-      "title": "libertad-de-continuación, caso ideal"
+      "title": "libertad-de-continuación, caso ideal",
+      "coq": []
     },
     {
       "id": "prop-caso-lineal-bilateral-pendientes-reales",
       "kind": "Proposición",
       "display": "Proposición 3",
       "number": "3",
-      "title": "caso lineal bilateral, pendientes reales"
+      "title": "caso lineal bilateral, pendientes reales",
+      "coq": [
+        "Continuation.v"
+      ]
     },
     {
       "id": "cor-el-eje-con-signo",
       "kind": "Corolario",
       "display": "Corolario 1",
       "number": "1",
-      "title": "el eje $\\gamma$, con signo"
+      "title": "el eje $\\gamma$, con signo",
+      "coq": [
+        "Continuation.v"
+      ]
     },
     {
       "id": "prop-continuacion-nivel-lineal",
       "kind": "Proposición",
       "display": "Proposición 4",
       "number": "4",
-      "title": "continuación, nivel lineal"
+      "title": "continuación, nivel lineal",
+      "coq": []
     },
     {
       "id": "prop-el-test-de-dos-niveles-caso-vectorial",
       "kind": "Proposición",
       "display": "Proposición 5",
       "number": "5",
-      "title": "el test de dos niveles, caso vectorial"
+      "title": "el test de dos niveles, caso vectorial",
+      "coq": []
     },
     {
       "id": "obs-la-conducta-es-el-termino-de-seleccion-de-price",
       "kind": "Observación",
       "display": "Observación 3",
       "number": "3",
-      "title": "la conducta es el término de selección de Price"
+      "title": "la conducta es el término de selección de Price",
+      "coq": [
+        "PriceAttention.v"
+      ]
     },
     {
       "id": "obs-como-cambia-la-subjetividad",
       "kind": "Observación",
       "display": "Observación 4",
       "number": "4",
-      "title": "cómo cambia la subjetividad"
+      "title": "cómo cambia la subjetividad",
+      "coq": [
+        "PriceAttention.v"
+      ]
     },
     {
       "id": "def-destinos-cualitativos",
       "kind": "Definición",
       "display": "Definición 6",
       "number": "6",
-      "title": "destinos cualitativos"
+      "title": "destinos cualitativos",
+      "coq": []
     },
     {
       "id": "lema-acotado-implica-eventualmente-periodico",
       "kind": "Lema",
       "display": "Lema 1",
       "number": "1",
-      "title": "acotado implica eventualmente periódico"
+      "title": "acotado implica eventualmente periódico",
+      "coq": [
+        "Bisimulation.v"
+      ]
     },
     {
       "id": "def-juego-lento-de-reglas",
       "kind": "Definición",
       "display": "Definición 7",
       "number": "7",
-      "title": "juego lento de reglas"
+      "title": "juego lento de reglas",
+      "coq": [
+        "ConstantStepTrackingLemma.v",
+        "TwoTimescaleTracking.v"
+      ]
     },
     {
       "id": "obs-no-aprende-de",
       "kind": "Observación",
       "display": "Observación 5",
       "number": "5",
-      "title": "$W_v$ no aprende de $\\mathcal{F}$"
+      "title": "$W_v$ no aprende de $\\mathcal{F}$",
+      "coq": [
+        "Observacion5GradWvZero.v"
+      ]
     },
     {
       "id": "obs-dos-canales-independientes-de-acoplamiento",
       "kind": "Observación",
       "display": "Observación 5bis",
       "number": "5bis",
-      "title": "dos canales independientes de acoplamiento"
+      "title": "dos canales independientes de acoplamiento",
+      "coq": [
+        "PlayerAgencyTwoChannels.v"
+      ]
     },
     {
       "id": "lema-regularidad-y-sensibilidad-del-equilibrio",
       "kind": "Lema",
       "display": "Lema 2",
       "number": "2",
-      "title": "regularidad y sensibilidad del equilibrio"
+      "title": "regularidad y sensibilidad del equilibrio",
+      "coq": []
     },
     {
       "id": "def-estacionario-nash-miope",
       "kind": "Definición",
       "display": "Definición 8",
       "number": "8",
-      "title": "estacionario; Nash miope"
+      "title": "estacionario; Nash miope",
+      "coq": []
     },
     {
       "id": "prop-primer-orden-necesario-no-suficiente",
       "kind": "Proposición",
       "display": "Proposición 6",
       "number": "6",
-      "title": "primer orden: necesario, no suficiente"
+      "title": "primer orden: necesario, no suficiente",
+      "coq": []
     },
     {
       "id": "teo-estabilidad-local-del-juego-lento",
       "kind": "Teorema",
       "display": "Teorema 1",
       "number": "1",
-      "title": "estabilidad local del juego lento"
+      "title": "estabilidad local del juego lento",
+      "coq": [
+        "GronwallExponentialDecay.v",
+        "LyapunovQuadraticDerivative.v",
+        "LyapunovRayleighSandwich.v",
+        "SlowGameStability.v",
+        "SlowRuleGameLQ.v",
+        "Teorema1InstabilityGrowth.v",
+        "Teorema1LocalStabilityAssembled.v",
+        "Teorema1NonlinearPerturbation.v"
+      ]
     },
     {
       "id": "prop-descomposicion-y-cotas-de-bendixson",
       "kind": "Proposición",
       "display": "Proposición 7",
       "number": "7",
-      "title": "descomposición y cotas de Bendixson"
+      "title": "descomposición y cotas de Bendixson",
+      "coq": [
+        "BendixsonGeneralDim.v",
+        "BivectorLagrange.v",
+        "SlowRuleGameLQ.v"
+      ]
     },
     {
       "id": "def-reina-roja-rotacional",
       "kind": "Definición",
       "display": "Definición 9",
       "number": "9",
-      "title": "Reina Roja rotacional"
+      "title": "Reina Roja rotacional",
+      "coq": []
     },
     {
       "id": "prop-las-dos-reina-roja-son-formalmente-independientes",
       "kind": "Proposición",
       "display": "Proposición 8",
       "number": "8",
-      "title": "las dos Reina Roja son formalmente independientes"
+      "title": "las dos Reina Roja son formalmente independientes",
+      "coq": [
+        "RedQueenIndependence.v"
+      ]
     },
     {
       "id": "prop-persecucion-evasion-de-reglas-forma-cerrada",
       "kind": "Proposición",
       "display": "Proposición 9",
       "number": "9",
-      "title": "persecución–evasión de reglas, forma cerrada"
+      "title": "persecución–evasión de reglas, forma cerrada",
+      "coq": [
+        "SlowRuleGameLQ.v"
+      ]
     },
     {
       "id": "cor-las-escalas-se-acoplan-version-lq-exacta",
       "kind": "Corolario",
       "display": "Corolario 2",
       "number": "2",
-      "title": "las escalas se acoplan, versión LQ exacta"
+      "title": "las escalas se acoplan, versión LQ exacta",
+      "coq": [
+        "SlowRuleGameLQ.v"
+      ]
     },
     {
       "id": "cor-el-juego-reducido-puede-ser-una-silla-donde-el-miope-es-esta",
       "kind": "Corolario",
       "display": "Corolario 2bis",
       "number": "2bis",
-      "title": "el juego reducido puede ser una silla donde el miope es estable"
+      "title": "el juego reducido puede ser una silla donde el miope es estable",
+      "coq": [
+        "CouplingNonMyopicLQ.v"
+      ]
     },
     {
       "id": "obs-no-identificabilidad-de-a-reglas-quietas",
       "kind": "Observación",
       "display": "Observación 6",
       "number": "6",
-      "title": "no-identificabilidad de $A$ a reglas quietas"
+      "title": "no-identificabilidad de $A$ a reglas quietas",
+      "coq": []
     },
     {
       "id": "prop-test-de-dos-niveles-para-la-sensibilidad-de-reglas",
       "kind": "Proposición",
       "display": "Proposición 10",
       "number": "10",
-      "title": "test de dos niveles para la sensibilidad de reglas"
+      "title": "test de dos niveles para la sensibilidad de reglas",
+      "coq": []
     },
     {
       "id": "obs-criterio-exacto-de-h1",
       "kind": "Observación",
       "display": "Observación 7",
       "number": "7",
-      "title": "criterio exacto de (H1"
+      "title": "criterio exacto de (H1",
+      "coq": [
+        "AttentionNonExpansiveGeneralDim.v",
+        "AttentionStabilityExactCriterionN2.v",
+        "FluctuationDissipation.v",
+        "HopfieldResidualInstability.v",
+        "OperatorNormAttention.v",
+        "PopoviciuVarianceBound.v",
+        "PsdRepeller.v"
+      ]
     },
     {
       "id": "obs-inestabilidad-abierta-no-punto-aislado",
       "kind": "Observación",
       "display": "Observación 8",
       "number": "8",
-      "title": "la inestabilidad de Observación 7 es un hecho abierto, no un punto\n> aislado"
+      "title": "la inestabilidad de Observación 7 es un hecho abierto, no un punto\n> aislado",
+      "coq": [
+        "FluctuationDissipationGeneralDim.v",
+        "LinearizationImpliesLocalStability.v",
+        "NearTiedLineLocalStability.v",
+        "PsdRepeller.v",
+        "TiedLineMultiRegionInstance.v"
+      ]
     },
     {
       "id": "obs-estabilidad-local-general-covarianza-negativa",
       "kind": "Observación",
       "display": "Observación 9",
       "number": "9",
-      "title": "estabilidad local, $R$ general: covarianza negativa"
+      "title": "estabilidad local, $R$ general: covarianza negativa",
+      "coq": [
+        "FluctuationDissipation.v"
+      ]
     },
     {
       "id": "obs-unicidad-de-la-lectura-es-transportada",
       "kind": "Observación",
       "display": "Observación 10",
       "number": "10",
-      "title": "unicidad de la lectura \"$V_i$ es $C_i$ transportada\""
+      "title": "unicidad de la lectura \"$V_i$ es $C_i$ transportada\"",
+      "coq": [
+        "BaillonHaddadSatiatedConvergence.v",
+        "GradientTiedReadUniqueness.v",
+        "RankOnePrimitives.v",
+        "SatiatedConvexity.v",
+        "SymmetricRankOneSpan.v"
+      ]
     },
     {
       "id": "obs-rama-saciada-cierra-h1-un-jugador",
       "kind": "Observación",
       "display": "Observación 11",
       "number": "11",
-      "title": "la rama saciada de Observación 10 cierra (H1"
+      "title": "la rama saciada de Observación 10 cierra (H1",
+      "coq": [
+        "BaillonHaddadSatiatedConvergence.v",
+        "SatiatedConvexity.v"
+      ]
     },
     {
       "id": "obs-la-estabilidad-local-sobrevive-a-salir-de-la-rama-saciada-en",
       "kind": "Observación",
       "display": "Observación 11bis",
       "number": "11bis",
-      "title": "la estabilidad local sobrevive a salir de la rama saciada, en un\n> entorno abierto de $V$ y de $p$ — el espejo positivo de Observación 8"
+      "title": "la estabilidad local sobrevive a salir de la rama saciada, en un\n> entorno abierto de $V$ y de $p$ — el espejo positivo de Observación 8",
+      "coq": [
+        "FluctuationDissipationGeneralDim.v",
+        "LinearizationImpliesLocalStability.v",
+        "NearTiedLineLocalStability.v",
+        "TiedLineMultiRegionInstance.v"
+      ]
     },
     {
       "id": "def-valencia-multivector",
       "kind": "Definición",
       "display": "Definición 10",
       "number": "10",
-      "title": "valencia multivector"
+      "title": "valencia multivector",
+      "coq": [
+        "BivectorLagrange.v",
+        "CliffordActionGeneralM.v"
+      ]
     },
     {
       "id": "lema-bivectores-y-matrices-antisimetricas-construccion-estandar-d",
       "kind": "Lema",
       "display": "Lema 3",
       "number": "3",
-      "title": "bivectores y matrices antisimétricas; construcción estándar, Doran y Lasenby,\n> 2003"
+      "title": "bivectores y matrices antisimétricas; construcción estándar, Doran y Lasenby,\n> 2003",
+      "coq": [
+        "AntisymmetricFD_Bivector.v",
+        "BivectorLagrange.v",
+        "CliffordActionGeneralM.v"
+      ]
     },
     {
       "id": "cor-el-bivector-de-la-reina-roja-rotacional",
       "kind": "Corolario",
       "display": "Corolario 3",
       "number": "3",
-      "title": "el bivector de la Reina Roja rotacional"
+      "title": "el bivector de la Reina Roja rotacional",
+      "coq": [
+        "BivectorLagrange.v"
+      ]
     },
     {
       "id": "prop-el-bivector-de-la-reina-roja-es-retroalimentacion-pura",
       "kind": "Proposición",
       "display": "Proposición 11",
       "number": "11",
-      "title": "el bivector de la Reina Roja es retroalimentación pura"
+      "title": "el bivector de la Reina Roja es retroalimentación pura",
+      "coq": []
     },
     {
       "id": "prop-criterio-exacto-en-en-vocabulario-de-bivector",
       "kind": "Proposición",
       "display": "Proposición 12",
       "number": "12",
-      "title": "criterio exacto en $m=2$, en vocabulario de bivector"
+      "title": "criterio exacto en $m=2$, en vocabulario de bivector",
+      "coq": [
+        "BivectorDiscreteSchurCohn.v"
+      ]
     },
     {
       "id": "cor-arbol-de-decision-completo-a",
       "kind": "Corolario",
       "display": "Corolario 4",
       "number": "4",
-      "title": "árbol de decisión completo a $m=2$"
+      "title": "árbol de decisión completo a $m=2$",
+      "coq": [
+        "BivectorLagrange.v",
+        "Corolario4TreeM2.v"
+      ]
     },
     {
       "id": "prop-a-el-caos-acotado-es-imposible-poincare-bendixson",
       "kind": "Proposición",
       "display": "Proposición 13",
       "number": "13",
-      "title": "a $m=2$, el caos acotado es imposible; Poincaré–Bendixson"
+      "title": "a $m=2$, el caos acotado es imposible; Poincaré–Bendixson",
+      "coq": []
     },
     {
       "id": "prop-el-bivector-a-dimension-general",
       "kind": "Proposición",
       "display": "Proposición 14",
       "number": "14",
-      "title": "el bivector a dimensión general"
+      "title": "el bivector a dimensión general",
+      "coq": [
+        "BivectorDiscreteSchurCohn.v"
+      ]
     },
     {
       "id": "prop-el-conflicto-en-el-puente-ac-atencion-nulo-en-el-acierto-uni",
       "kind": "Proposición",
       "display": "Proposición 15",
       "number": "15",
-      "title": "el conflicto en el puente AC↔atención: nulo en el acierto, unitario en\n> todo error"
+      "title": "el conflicto en el puente AC↔atención: nulo en el acierto, unitario en\n> todo error",
+      "coq": [
+        "BivectorLagrange.v"
+      ]
     },
     {
       "id": "prop-la-ortonormalidad-no-es-necesaria-el-bivector-fija-la-tasa",
       "kind": "Proposición",
       "display": "Proposición 16",
       "number": "16",
-      "title": "la ortonormalidad no es necesaria; el bivector fija la tasa"
+      "title": "la ortonormalidad no es necesaria; el bivector fija la tasa",
+      "coq": [
+        "Proposicion21RuidoPositividad.v",
+        "Proposicion21iInstanciaRegla30.v"
+      ]
     },
     {
       "id": "prop-la-metrica-de-bisimulacion-a-sin-redondear",
       "kind": "Proposición",
       "display": "Proposición 17",
       "number": "17",
-      "title": "la métrica de bisimulación a $T>0$, sin redondear"
+      "title": "la métrica de bisimulación a $T>0$, sin redondear",
+      "coq": []
     },
     {
       "id": "prop-extension-a-trayectorias-completas-tablero-acotado",
       "kind": "Proposición",
       "display": "Proposición 18",
       "number": "18",
-      "title": "extensión a trayectorias completas, tablero acotado"
+      "title": "extensión a trayectorias completas, tablero acotado",
+      "coq": []
     },
     {
       "id": "obs-el-grado-2-agregado-y-la-entropia-de-la-conducta-miden-la-mi",
       "kind": "Observación",
       "display": "Observación 12",
       "number": "12",
-      "title": "el grado 2 agregado y la entropía de la conducta miden la misma masa\n> fuera de blanco, sin ser la misma cantidad"
+      "title": "el grado 2 agregado y la entropía de la conducta miden la misma masa\n> fuera de blanco, sin ser la misma cantidad",
+      "coq": []
     },
     {
       "id": "obs-empoderamiento-y-h-w",
       "kind": "Observación",
       "display": "Observación 13",
       "number": "13",
-      "title": "empoderamiento y $H(w"
+      "title": "empoderamiento y $H(w",
+      "coq": []
     },
     {
       "id": "prop-kernel-cubo-es-operador-ruido-boole",
       "kind": "Proposición",
       "display": "Proposición 21",
       "number": "21",
-      "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador\n> de ruido de Boole; robustez incondicional para reglas lineales"
+      "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador\n> de ruido de Boole; robustez incondicional para reglas lineales",
+      "coq": [
+        "Proposicion21RuidoPositividad.v",
+        "Proposicion21iInstanciaRegla30.v"
+      ]
     },
     {
       "id": "cor-las-reglas-separables-por-coordenada-fallan-necesariamente",
       "kind": "Corolario",
       "display": "Corolario 6",
       "number": "6",
-      "title": "las reglas separables por coordenada fallan necesariamente"
+      "title": "las reglas separables por coordenada fallan necesariamente",
+      "coq": [
+        "Corolario6InstanciaRegla30.v"
+      ]
     },
     {
       "id": "def-acoplamiento-de-clifford",
       "kind": "Definición",
       "display": "Definición 11",
       "number": "11",
-      "title": "acoplamiento de Clifford"
+      "title": "acoplamiento de Clifford",
+      "coq": []
     },
     {
       "id": "prop-simetria-de",
       "kind": "Proposición",
       "display": "Proposición 19",
       "number": "19",
-      "title": "simetría de $\\kappa$"
+      "title": "simetría de $\\kappa$",
+      "coq": [
+        "BivectorLagrange.v"
+      ]
     },
     {
       "id": "prop-identidad-de-lagrange-para-alineamiento-y-desacuerdo-no-son",
       "kind": "Proposición",
       "display": "Proposición 20",
       "number": "20",
-      "title": "identidad de Lagrange para $\\kappa$: alineamiento y desacuerdo no son\n> independientes"
+      "title": "identidad de Lagrange para $\\kappa$: alineamiento y desacuerdo no son\n> independientes",
+      "coq": [
+        "BivectorLagrange.v"
+      ]
     },
     {
       "id": "obs-independencia-generica-de-y",
       "kind": "Observación",
       "display": "Observación 14",
       "number": "14",
-      "title": "independencia genérica de $\\langle\\kappa\\rangle_0$ y $\\gamma$"
+      "title": "independencia genérica de $\\langle\\kappa\\rangle_0$ y $\\gamma$",
+      "coq": [
+        "Observacion14GenericIndependence.v"
+      ]
     },
     {
       "id": "obs-las-dos-lecturas-canonicas-fallan-en-lq-contraejemplo-explic",
       "kind": "Observación",
       "display": "Observación 15",
       "number": "15",
-      "title": "las dos lecturas canónicas fallan en LQ; contraejemplo explícito"
+      "title": "las dos lecturas canónicas fallan en LQ; contraejemplo explícito",
+      "coq": [
+        "BivectorLagrange.v"
+      ]
     },
     {
       "id": "cor-el-bivector-se-anula-bajo-regla-y-lectura-compartidas",
       "kind": "Corolario",
       "display": "Corolario 5",
       "number": "5",
-      "title": "el bivector se anula bajo regla y lectura compartidas"
+      "title": "el bivector se anula bajo regla y lectura compartidas",
+      "coq": [
+        "BivectorLagrange.v"
+      ]
     }
   ]
 }
