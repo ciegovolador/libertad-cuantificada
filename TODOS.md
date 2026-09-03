@@ -3020,3 +3020,44 @@ nombre viejo a propósito — son registros de un momento, reescribirlos los fal
 
 `KNOWN_STALE_FILENAMES` quedó **vacío**, con el test activo: si vuelve a aparecer un
 archivo cuyo nombre codifique un número que no corresponde a su resultado, falla.
+
+## Cerrado 2026-09-03: contracción global para el transporte negativo (claves de cubo)
+
+Cadena de tres archivos Coq, todos con 0 `Admitted` y `check.sh` código 0, que convierten
+un hallazgo numérico del día en un resultado mecanizado:
+
+1. `ProductMeasureCubeKeysN2.v` — el softmax sobre claves de cubo **es** una medida
+   producto (n=2): la partición factoriza, los pesos de vértice son productos de
+   marginales, `E[s_1]=tanh(a_1)`, y con transporte diagonal la conducta es
+   `b_1=(m_1/√2)·tanh(a_1)`, independiente de `a_2`. La capa de atención **es** una capa
+   tanh, no se le parece.
+2. `TransportSignDichotomy.v` — el **signo** del transporte decide la dirección: `m<0`
+   acerca al punto fijo, `m>0` aleja. El caso `m>0` ya era
+   `HopfieldResidualInstability.repels_from_zero`; faltaba la otra mitad.
+3. `TanhBoundGlobalContraction.v` — `tanh(x) ≤ x` (vía `g(x)=x−tanh x`, `g'=tanh²≥0`,
+   `MVT_cor1`), imparidad de `tanh`, y **contracción global** `|F(p)|<|p|` bajo la cota de
+   paso `η·c/s < 2`. Espejo exacto de `repels_from_zero`: con los dos, el criterio de signo
+   queda cerrado en **forma fuerte** sobre esta familia.
+
+**Por qué importa**: es la primera vez que el lado del **campo libre** de (H1) recibe un
+cierre real en este proyecto, aunque sea sobre una familia acotada. La Observación 7 era el
+resultado negativo (ahí (H1) falla); ahora se sabe exactamente de qué depende el signo, y
+que con transporte negativo y paso acotado el iterado **contrae de verdad**, no sólo "se
+mueve hacia".
+
+**Alcance, sin adornos**: una coordenada, transporte diagonal, capa rápida. **No es (H1)**,
+que pide además unicidad del equilibrio y estabilidad global del mapa acoplado de **dos**
+jugadores (K.4, aviso del mapa acoplado) — acá hay un jugador con el entorno congelado.
+Para `M` llena no hay desacople y nada de esto aplica. El caso `n` general de la medida
+producto necesita un producto indexado sobre coordenadas, la misma laguna que bloquea el
+`n` general de la Proposición 21.
+
+**Tres lecciones de depuración nuevas**, ya en `attack-coq-gap/SKILL.md`: `nra` no firma un
+producto de tres factores desde los signos sueltos; `derive_increasing_interv` exige
+derivada estrictamente positiva y por eso no sirve cuando `g'(0)=0` (usar `MVT_cor1`);
+`Rabs_right` supone signo y es **falso** bajo sobrepaso (`1<η·c/s<2` cruza el punto fijo y
+aun así contrae) — usar `Rabs_def1`. Esta última fue un error real de razonamiento mío que
+Coq atajó, no un tropiezo de táctica.
+
+**Siguiente objetivo natural**, si se retoma: `M` no diagonal (sin desacople), o el paso de
+una coordenada al mapa acoplado de dos jugadores — que es donde (H1) de verdad vive.

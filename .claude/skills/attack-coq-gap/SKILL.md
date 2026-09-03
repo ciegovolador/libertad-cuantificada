@@ -124,6 +124,16 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      `unfold Rdiv; assert (0 < /s) by (apply Rinv_0_lt_compat; lra); nra`. Conviene
      probar el nombre antes de asumirlo: la familia `Rdiv_*` está mucho menos poblada que
      la `Rmult_*`.
+   - **`derive_increasing_interv` exige derivada ESTRICTAMENTE positiva** (`0 < derive_pt`),
+     así que no sirve para "g es no decreciente" cuando la derivada se anula en un extremo
+     —el caso típico: `g(x)=x-tanh x` tiene `g'(0)=0`—. La ruta que sí funciona es
+     `MVT_cor1`: da `g b - g a = g' c * (b-a)` con `a<c<b`, y con `g a = 0` y `g' >= 0`
+     basta. Ambos nombres existen en este bundle; el error es elegir el primero.
+   - **`Rabs_right` pide `r >= 0`**, y en una contracción con sobrepaso eso es *falso*:
+     con `1 < eta*c/s < 2` el mapa cruza el punto fijo y `F(p)` cambia de signo, aunque
+     `|F(p)| < |p|` siga valiendo. Usar `Rabs_def1` (`x < a -> -a < x -> Rabs x < a`), que
+     no supone el signo. Coq rechaza el atajo, pero el síntoma es una condición lateral
+     que no cierra, no un error de tipo — fácil de leer mal como problema de táctica.
 6. **Register everything once it compiles, at ALL FIVE points — this project has
    independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
    `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or
