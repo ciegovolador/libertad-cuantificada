@@ -583,6 +583,13 @@ del paper, salvo lo que el paper Apéndice H y §5 ítem 9 recogen con estatus d
   $\nabla_\theta\bar{\mathcal F}$, y el Lema 2(ii) del paper lo dice ("ni los diagonales
   son simétricos"). La Proposición 11 del paper enuncia (i)/(ii)/(iii) y ninguna afirma
   simetría de bloques propios.
+  **Pregunta abierta que deja** (categoría (a), acotada): ¿para qué clase de instancias
+  $\Sigma_{XX}=\nabla^2_{\theta_X x}\mathcal F_X(I-D_xF)^{-1}D_{\theta_X}F$ **sí** tiene
+  forma de congruencia $D^\top Q D$? Bajo esa forma $A_{XX}=0$ y la Reina Roja rotacional
+  no puede ser auto-inducida; sin ella, puede. Hay **un** testigo informativo (la
+  construcción de disonancia) — el caso LQ no discrimina, porque ahí todo bloque diagonal
+  es escalar, y por eso el error sobrevivió. Ver
+  `sources/congruencia-bloques-propios-pregunta-abierta-2026-09-02.md`.
 
 ## 13. Exploración: Price/atención, cultura de dos lados, medición formal de libertad
 
