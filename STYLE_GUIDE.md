@@ -314,6 +314,29 @@ matemática/import formal sin nombre.
     falló.** Una nota como "los enunciados se numeran por contador global, no por orden
     de aparición" es narrar el proceso de construcción del documento al lector (mismo
     principio que §VIII) en vez de resolver el problema que esa nota describe.
+*   **Renumerar no es gratis aunque exista la tabla de redirecciones: crea ambigüedad.**
+    Desde 2026-09-03 cada resultado y subsección lleva un UUID anclado y las etiquetas
+    viejas se resuelven por `manuscript/result-aliases.json`, así que renumerar dejó de
+    romper citas. Pero el costo no es cero: una etiqueta que existe hoy **y** existió
+    antes con otro significado queda **ambigua**, y todo lector de un documento fechado
+    tiene que preguntarse de qué época es. La regla práctica es comparar dos números
+    antes de renumerar:
+    - **cuántas citas externas** quedan ambiguas (las que apuntan a etiquetas que
+      sobreviven con otro contenido), y
+    - **qué gana el lector** del paper.
+    Los dos casos reales, decididos así:
+    - *Apéndice H, renumerado.* Tenía siete huecos visibles (H.1, H.3, H.4, H.7…H.15) que
+      el lector lee como contenido faltante. Renumerar a H.1–H.8 dejó ambiguas cuatro
+      etiquetas con **18** citas externas en total. Se hizo, y la nota que excusaba los
+      huecos se borró.
+    - *Apéndice K, NO renumerado.* No tiene huecos: los 25 números están y son únicos.
+      Lo único no monótono es el orden de lectura (K.4 se lee primero, porque K.1–K.3
+      dependen de él). Rotarlo dejaría ambiguas K.1–K.4 con **147** citas externas —K.3
+      sola tiene 101— a cambio de borrar una nota de tres líneas. No se hace: es
+      exactamente el caso donde el número es un identificador con dependientes y la nota
+      declara una clave.
+    Si el balance vuelve a discutirse, está medido acá; no hace falta re-derivarlo.
+
 *   **Excepción, y la única: números que funcionan como identificadores estables.** Todo
     lo de arriba es sobre numeración de **presentación** —la que el lector usa para
     orientarse—, y ahí renumerar es el arreglo correcto. Pero en este proyecto algunos
