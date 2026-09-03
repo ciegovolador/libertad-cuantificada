@@ -66,16 +66,27 @@ def coq_files_by_display():
     for line in COQ_TABLE.read_text(encoding="utf-8").splitlines():
         if not line.startswith("| ") or line.startswith("|---"):
             continue
-        cells = line.split("|")
+        # Split sólo en pipes NO escapados: las celdas contienen LaTeX como $\|B_A\|^2$,
+        # y partir en esos `\|` desalinea las columnas (bug real: la fila de la
+        # Proposición 14 quedaba con "B_A\" como columna Coq).
+        cells = re.split(r"(?<!\\)\|", line)
         if len(cells) < 3:
             continue
         # Formato: | Resultado | Coq | Nota |. Sólo la columna "Coq" define el
         # respaldo del resultado; la columna "Nota" menciona otros archivos de pasada
         # (comparaciones, reutilizaciones) y atribuirlos invierte el mapeo.
-        subject, coq_col = cells[1], cells[2]
+        subject = cells[1]
         # Los nombres aparecen con y sin ruta (`Foo.v` y `coq/theories/Foo.v`).
-        files = sorted(set(re.findall(
-            r"`(?:coq/)?(?:theories/|theories_native/)?([A-Za-z0-9_]+\.v)`", coq_col)))
+        pat = r"`(?:coq/)?(?:theories/|theories_native/)?([A-Za-z0-9_]+\.v)`"
+        # La tabla no es uniforme: la mayoría de las filas son
+        # | Resultado | Coq | Nota |, pero algunas son | Resultado | Estado | Nota |
+        # con los archivos en la nota. Se prefiere la columna 2; si ahí no hay ningún
+        # `.v` (p. ej. sólo un glifo ⊢), se cae a las columnas siguientes. Preferir la
+        # columna 2 es lo que evita el bug de mapeo invertido: cuando esa columna SÍ
+        # tiene los archivos primarios, las menciones de paso de la nota se ignoran.
+        files = sorted(set(re.findall(pat, cells[2])))
+        if not files:
+            files = sorted(set(re.findall(pat, "|".join(cells[3:]))))
         if not files:
             continue
         for kind, nums in RESULT_REF.findall(subject):

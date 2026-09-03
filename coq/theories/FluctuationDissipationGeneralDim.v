@@ -134,7 +134,7 @@ Definition behaviorvec (p : nat -> R) (k : nat) : R :=
   sum_f_R0 (fun i => weightvec p i * Vcal i k) nR.
 
 (* --- the restriction to a single coordinate line, matching       --- *)
-(* --- Proposicion20PrincipioB.v's `along` convention exactly.     --- *)
+(* --- PerturbationMeasurementAxisProbe.v's `along` convention exactly.     --- *)
 
 Definition e_ (l : nat) : nat -> R := fun m => if Nat.eq_dec m l then 1 else 0.
 

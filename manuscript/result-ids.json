@@ -67,6 +67,10 @@
       "number": "2",
       "title": "no identificabilidad a esfuerzo constante",
       "coq": [
+        "BendixsonGeneralDim.v",
+        "PerturbationMeasurementAxisProbe.v",
+        "PerturbationMeasurementSegmentTFC.v",
+        "PerturbationMeasurementVectorGamma.v",
         "Pursuit.v"
       ]
     },
@@ -77,6 +81,10 @@
       "number": "2",
       "title": "el test de dos niveles",
       "coq": [
+        "BendixsonGeneralDim.v",
+        "PerturbationMeasurementAxisProbe.v",
+        "PerturbationMeasurementSegmentTFC.v",
+        "PerturbationMeasurementVectorGamma.v",
         "Pursuit.v"
       ]
     },
@@ -122,7 +130,13 @@
       "display": "Proposición 5",
       "number": "5",
       "title": "el test de dos niveles, caso vectorial",
-      "coq": []
+      "coq": [
+        "BendixsonGeneralDim.v",
+        "PerturbationMeasurementAxisProbe.v",
+        "PerturbationMeasurementSegmentTFC.v",
+        "PerturbationMeasurementVectorGamma.v",
+        "Pursuit.v"
+      ]
     },
     {
       "id": "obs-la-conducta-es-el-termino-de-seleccion-de-price",
@@ -300,7 +314,9 @@
       "display": "Observación 6",
       "number": "6",
       "title": "no-identificabilidad de $A$ a reglas quietas",
-      "coq": []
+      "coq": [
+        "Pursuit.v"
+      ]
     },
     {
       "id": "prop-test-de-dos-niveles-para-la-sensibilidad-de-reglas",
@@ -308,7 +324,9 @@
       "display": "Proposición 10",
       "number": "10",
       "title": "test de dos niveles para la sensibilidad de reglas",
-      "coq": []
+      "coq": [
+        "SlowRuleGameLQ.v"
+      ]
     },
     {
       "id": "obs-criterio-exacto-de-h1",
@@ -427,7 +445,10 @@
       "display": "Proposición 11",
       "number": "11",
       "title": "el bivector de la Reina Roja es retroalimentación pura",
-      "coq": []
+      "coq": [
+        "BendixsonGeneralDim.v",
+        "DisonanciaBlockSymmetry.v"
+      ]
     },
     {
       "id": "prop-criterio-exacto-en-en-vocabulario-de-bivector",
@@ -436,7 +457,9 @@
       "number": "12",
       "title": "criterio exacto en $m=2$, en vocabulario de bivector",
       "coq": [
-        "BivectorDiscreteSchurCohn.v"
+        "BivectorDiscreteSchurCohn.v",
+        "BivectorE2GeneralDim.v",
+        "BivectorLagrange.v"
       ]
     },
     {
@@ -447,7 +470,8 @@
       "title": "árbol de decisión completo a $m=2$",
       "coq": [
         "BivectorLagrange.v",
-        "Corolario4TreeM2.v"
+        "Corolario4TreeM2.v",
+        "SlowRuleGameLQ.v"
       ]
     },
     {
@@ -465,7 +489,8 @@
       "number": "14",
       "title": "el bivector a dimensión general",
       "coq": [
-        "BivectorDiscreteSchurCohn.v"
+        "BivectorDiscreteSchurCohn.v",
+        "BivectorE2GeneralDim.v"
       ]
     },
     {
@@ -511,7 +536,9 @@
       "display": "Observación 12",
       "number": "12",
       "title": "el grado 2 agregado y la entropía de la conducta miden la misma masa\n> fuera de blanco, sin ser la misma cantidad",
-      "coq": []
+      "coq": [
+        "AggregateWedgeNormObservacion12.v"
+      ]
     },
     {
       "id": "obs-empoderamiento-y-h-w",

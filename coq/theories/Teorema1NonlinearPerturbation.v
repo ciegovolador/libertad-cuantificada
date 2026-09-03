@@ -17,12 +17,12 @@
  * small enough perturbation of the linear part" without needing to
  * construct Frechet differentiability or an o(|.|) remainder bound from
  * scratch (this project has never built multivariate differentiability
- * beyond Proposicion20PrincipioB.v's per-axis partial derivatives, which
+ * beyond PerturbationMeasurementAxisProbe.v's per-axis partial derivatives, which
  * give existence of J := Gamma at the fixed point, but not, by themselves,
  * a uniform
  * remainder estimate -- importing the CONSEQUENCE as a hypothesis matches
  * this project's own Hecho 5/Borkar convention, same as Pursuit.v's
- * Hderiv and Proposicion20PrincipioC.v's Hchain).
+ * Hderiv and PerturbationMeasurementSegmentTFC.v's Hchain).
  *
  * Key generalization this file rests on: LyapunovQuadraticDerivative.v's
  * BigA/BigB/BigA_eq_BigB/inner_deriv/derivable_pt_lim_sum_f_R0 turn out

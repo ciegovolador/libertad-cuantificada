@@ -61,7 +61,7 @@ coq/
 │   │                             # GENERAL multi-coefficient bivector
 │   │                             # against a general vector, any m
 │   │                             # (lema3_action_general)
-│   ├── Proposicion13BivectorGeneralDim.v # Proposicion 14(i) general m
+│   ├── BivectorE2GeneralDim.v # Proposicion 14(i) general m
 │   │        # (e2(J)=e2(S_J)+||B_A||^2, pure trace algebra, no
 │   │        # eigenvalues needed), 13(ii) m=3 concrete cross-product
 │   │        # identity, 13(iii) m=3 cubic Routh-Hurwitz criterion --
@@ -112,7 +112,7 @@ coq/
 │   │        # Teorema 1(i) in general dimension, modulo (a) existence of
 │   │        # P and (d) the Lyapunov linearization reduction, both still
 │   │        # open (imported / classical, not narrowed by this file)
-│   ├── Proposicion20VectorGamma.v # Proposicion 5 / the general "Principio
+│   ├── PerturbationMeasurementVectorGamma.v # Proposicion 5 / the general "Principio
 │   │        # (medicion por perturbacion)", part (d) only (added
 │   │        # 2026-08-20): Gamma:=Du(v) (vectorized libertad-de-meta,
 │   │        # Definicion 4 generalized) split as S+A -- margin identity
@@ -169,7 +169,7 @@ coq/
 │   │        # own theorems (same MVT_cor3/Rayleigh-cross-bound technique);
 │   │        # `exp_kt_deriv` is imported and reused verbatim -- it never
 │   │        # depended on kappa's sign. Compiled clean first attempt.
-│   ├── Proposicion20PrincipioB.v # Principio part (b), "sondeo eje por
+│   ├── PerturbationMeasurementAxisProbe.v # Principio part (b), "sondeo eje por
 │   │        # eje" (added 2026-08-21): Gamma's entries defined as
 │   │        # per-axis derivable_pt_lim limits (`along`, direct reuse of
 │   │        # Ranalysis1/Pursuit.v's own scalar machinery, one axis at a
@@ -177,7 +177,7 @@ coq/
 │   │        # intentionally thin (close to definitional once Gamma is
 │   │        # defined this way) but sets up exactly the representation
 │   │        # PrincipioC.v needs for the segment restriction.
-│   ├── Proposicion20PrincipioC.v # Principio part (c), the vector TFC --
+│   ├── PerturbationMeasurementSegmentTFC.v # Principio part (c), the vector TFC --
 │   │        # Proposicion 5's own headline claim (added 2026-08-21):
 │   │        # u(v2)-u(v1) = Gammabar(v2-v1), Gammabar := int_0^1
 │   │        # Gamma(seg t) dt (`vector_TFC`). CLOSED, 0 admits -- the
@@ -334,7 +334,7 @@ coq/
 │   │        # FluctuationDissipation.v's scalar (d=1) Jacobian identity to
 │   │        # general dimension, entry by entry
 │   │        # (`fluctuation_dissipation_general_dim`), for a genuinely FREE
-│   │        # V (no tied-gradient assumption). Reuses Proposicion20PrincipioB.v's
+│   │        # V (no tied-gradient assumption). Reuses PerturbationMeasurementAxisProbe.v's
 │   │        # `along` coordinate-line-restriction idea; re-derives the
 │   │        # chain rule locally since the restricted exponent is AFFINE
 │   │        # in the line parameter (an extra per-region constant term
@@ -463,7 +463,7 @@ coq/
 │   │        # nonexpansive (above), and BaillonHaddadSatiatedConvergence.v's
 │   │        # cocoercive_gradient/monotone_gradient (both branches of
 │   │        # Observacion 11). This file closes that gap GENERICALLY,
-│   │        # reusing Proposicion20PrincipioC.v's vector_TFC (b(v2)-b(v1) =
+│   │        # reusing PerturbationMeasurementSegmentTFC.v's vector_TFC (b(v2)-b(v1) =
 │   │        # Gammabar*(v2-v1), Gammabar := int_0^1 Jacobian(seg t) dt,
 │   │        # Coq.Reals.RiemannInt, confirmed loading under check.sh) --
 │   │        # nobody had connected it to these three structurally

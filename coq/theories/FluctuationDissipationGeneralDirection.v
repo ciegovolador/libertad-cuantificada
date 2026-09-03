@@ -131,7 +131,7 @@ Definition behaviorvec (p : nat -> R) (k : nat) : R :=
   sum_f_R0 (fun i => weightvec p i * Vcal i k) nR.
 
 (* --- the restriction to a single coordinate line, matching       --- *)
-(* --- Proposicion20PrincipioB.v's `along` convention exactly.     --- *)
+(* --- PerturbationMeasurementAxisProbe.v's `along` convention exactly.     --- *)
 
 Definition alongu (p0 : nat -> R) (u : nat -> R) (t : R) : nat -> R :=
   fun m => p0 m + t * u m.

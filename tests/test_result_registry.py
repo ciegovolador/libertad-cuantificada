@@ -22,24 +22,12 @@ DECL = re.compile(
     r"([0-9]+[a-z]*)", re.M)
 
 
-# Cuatro archivos .v conservan el número que su resultado tenía ANTES de la renumeración
-# del 2026-08-07; el nombre ya no corresponde al resultado que prueban. Detectado al
-# construir el registro de IDs (2026-09-02) — llevaba meses invisible, que es justamente
-# el argumento para no codificar números de display en nombres de archivo.
-#
-#   Proposicion13BivectorGeneralDim.v  prueba e2(J)=e2(S_J)+||B_A||^2  -> hoy Proposición 14
-#   Proposicion20PrincipioB.v          \
-#   Proposicion20PrincipioC.v           > principio de medición por perturbación -> hoy Proposición 5
-#   Proposicion20VectorGamma.v         /
-#
-# No se renombran acá: la migración toca ~12 referencias de código/config y documentos
-# fechados. Registrada como deuda, con plan, en TODOS.md.
-KNOWN_STALE_FILENAMES = {
-    "Proposicion13BivectorGeneralDim.v",
-    "Proposicion20PrincipioB.v",
-    "Proposicion20PrincipioC.v",
-    "Proposicion20VectorGamma.v",
-}
+# Los cuatro archivos que conservaban numeración previa a la renumeración del
+# 2026-08-07 fueron renombrados a nombres de contenido el 2026-09-02
+# (BivectorE2GeneralDim.v, PerturbationMeasurement{AxisProbe,SegmentTFC,VectorGamma}.v).
+# La lista queda vacía a propósito: si vuelve a aparecer un nombre con número obsoleto,
+# el test de abajo falla en vez de aceptarlo.
+KNOWN_STALE_FILENAMES: set[str] = set()
 
 
 def _registry():

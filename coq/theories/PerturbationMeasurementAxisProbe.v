@@ -23,7 +23,7 @@
 (* same import-not-rederive convention as Pursuit.v's own Hderiv), the   *)
 (* "no promedio" claim is close to definitional. It is stated anyway,    *)
 (* as the mechanized form of the paper's own claim, and because `along`  *)
-(* and Gamma set up exactly the representation Proposicion20PrincipioC.v *)
+(* and Gamma set up exactly the representation PerturbationMeasurementSegmentTFC.v *)
 (* (part c, the vector TFC -- the substantive remaining content) needs.  *)
 (**********************************************************************)
 

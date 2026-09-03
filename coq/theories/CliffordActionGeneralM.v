@@ -49,7 +49,7 @@
  * Fubini/swap on the triangular double sum, it's proved by induction on
  * an explicit bound parameter (mirroring the technique already used for
  * Proposicion 13(i)'s full_sq_antisym_aux in
- * Proposicion13BivectorGeneralDim.v). Growing the bound by one adds a new
+ * BivectorE2GeneralDim.v). Growing the bound by one adds a new
  * "row+column" of pairs (i, S bd) for i<=bd; by the 3-case commutator
  * computation, each such pair contributes +B_i,Sbd * v_i to every OLD row
  * i (comm_basis_eq_j) and -sum_i B_i,Sbd * v_i to the NEW row S bd
@@ -392,7 +392,7 @@ Qed.
 (* i.e. Lema 3's action formula holds for ANY bivector, not just a    *)
 (* single basis pair. Proved by induction on an explicit bound         *)
 (* parameter (mirroring the technique already used for Proposicion    *)
-(* 13(i)'s full_sq_antisym_aux in Proposicion13BivectorGeneralDim.v):  *)
+(* 13(i)'s full_sq_antisym_aux in BivectorE2GeneralDim.v):  *)
 (* growing the bound by one adds a new "row+column" of pairs (i,S bd) *)
 (* for i<=bd, which by the 3-case commutator contributes +B_i,Sbd v_i *)
 (* to every old row i and -sum_i B_i,Sbd v_i to the new row S bd --   *)

@@ -45,7 +45,7 @@
 -theories/AntisymmetricFD_Bivector.v
 -theories/BendixsonGeneralDim.v
 -theories/CliffordActionGeneralM.v
--theories/Proposicion13BivectorGeneralDim.v
+-theories/BivectorE2GeneralDim.v
 -theories/Corolario4TreeM2.v
 -theories/GronwallExponentialDecay.v
 -theories/LyapunovQuadraticDerivative.v
@@ -53,9 +53,9 @@
 -theories/Teorema1LocalStabilityAssembled.v
 -theories/Teorema1NonlinearPerturbation.v
 -theories/Teorema1InstabilityGrowth.v
--theories/Proposicion20VectorGamma.v
--theories/Proposicion20PrincipioB.v
--theories/Proposicion20PrincipioC.v
+-theories/PerturbationMeasurementVectorGamma.v
+-theories/PerturbationMeasurementAxisProbe.v
+-theories/PerturbationMeasurementSegmentTFC.v
 -theories/Proposicion21RuidoPositividad.v
 -theories/Proposicion21iInstanciaRegla30.v
 -theories/Corolario6InstanciaRegla30.v

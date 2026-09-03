@@ -2,7 +2,7 @@
 (* The generic mean-value-theorem/segment-integral bound: if a         *)
 (* Jacobian Gamma(p) has operator norm <= 1 at every point p on the     *)
 (* segment [v1,v2], then the SAME bound holds for the segment-averaged  *)
-(* Jacobian Gammabar := int_0^1 Gamma(seg t) dt (Proposicion20PrincipioC *)
+(* Jacobian Gammabar := int_0^1 Gamma(seg t) dt (PerturbationMeasurementSegmentTFC *)
 (* .v's own object). Composed with that file's [vector_TFC]             *)
 (* (b(v2)-b(v1) = Gammabar*(v2-v1)), this gives: pointwise Jacobian      *)
 (* operator-norm <= 1 on a segment implies b itself is nonexpansive      *)
@@ -38,7 +38,7 @@
 (* NOT derive Hchain/Hbound for any concrete b (differentiating softmax,  *)
 (* or proving a concrete Jacobian's operator norm <=1 pointwise) -- those *)
 (* stay the responsibility of whoever instantiates this lemma, same as    *)
-(* Proposicion20PrincipioC.v's own Hchain/Hcont_entry convention.         *)
+(* PerturbationMeasurementSegmentTFC.v's own Hchain/Hcont_entry convention.         *)
 (*                                                                        *)
 (* Verification: `./coq/check.sh theories/JacobianSegmentIntegralBound.v` *)
 (**********************************************************************)
@@ -46,12 +46,12 @@
 Require Import Reals Lra Lia.
 Require Import FunctionalExtensionality.
 Require Import Libertad.BendixsonGeneralDim.
-Require Import Libertad.Proposicion20PrincipioC.
+Require Import Libertad.PerturbationMeasurementSegmentTFC.
 Open Scope R_scope.
 
 (* ==================================================================== *)
 (* Part 1: a fully generic -- pull a finite sum through RiemannInt --    *)
-(* combinator -- same technique as Proposicion20PrincipioC.v's own       *)
+(* combinator -- same technique as PerturbationMeasurementSegmentTFC.v's own       *)
 (* [sum_integrable]/[sum_integral_eq], generalized so it can be reused    *)
 (* for more than one specific coefficient/integrand family.               *)
 (* ==================================================================== *)
@@ -105,7 +105,7 @@ End GenSumIntegral.
 (* ==================================================================== *)
 (* Part 2: the segment-integral bound itself -- pointwise opnorm2_le on  *)
 (* the segment [v1,v2] implies opnorm2_le for the segment-averaged        *)
-(* Jacobian Gammabar (Proposicion20PrincipioC.v's own object).            *)
+(* Jacobian Gammabar (PerturbationMeasurementSegmentTFC.v's own object).            *)
 (* ==================================================================== *)
 
 Section JacobianSegmentIntegralBound.

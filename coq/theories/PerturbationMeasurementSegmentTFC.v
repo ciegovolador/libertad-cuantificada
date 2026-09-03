@@ -13,7 +13,7 @@
 (*                                                                       *)
 (* Proof recipe: g_k(t):=u_k(seg t) restricted to the segment is a       *)
 (* plain R->R curve (same "vector = family of scalar functions"          *)
-(* convention as Proposicion20PrincipioB.v/LyapunovQuadraticDerivative). *)
+(* convention as PerturbationMeasurementAxisProbe.v/LyapunovQuadraticDerivative). *)
 (* Its derivative Dg_k(t) is the chain-rule expression through Gamma     *)
 (* (Hchain -- "u is C^1" mechanized through its consequence, same        *)
 (* import-not-rederive convention as Pursuit.v's Hderiv). g_k is then    *)
