@@ -70,7 +70,7 @@ preciso (Proposición 7).
 
 Tres regímenes cierran **(H1) de un jugador** —(H1) se enuncia sobre el mapa acoplado de
 dos jugadores, Definición 7; ninguno de los tres trata ese mapa, sólo el subsistema
-reducido con el entorno congelado, Apéndice K.4 cuarto aviso—, de naturaleza distinta:
+reducido con el entorno congelado, Apéndice K.4, aviso del mapa acoplado—, de naturaleza distinta:
 dos son **subconjuntos** de la instancia *softmax* real, el tercero un **modelo
 distinto** (una instancia del marco lineal-cuadrático, LQ, no un subconjunto de la
 atención). El núcleo linealizado lo cierra **incondicionalmente** (Apéndice K.10,
@@ -1255,7 +1255,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Corolario 5 | ⊢ | caso trivial de colinealidad de Proposición 20 |
 | Lema 1 y 3 | ⊢ | caso general |
 | Desigualdad de Gibbs / filtro KL-óptimo (Apéndice C) | ⊢ | caso $R=2$ |
-| Teorema 1 | ◐ | todo el núcleo algebraico, el certificado de estabilidad y el de inestabilidad están ⊢; sólo la *existencia* de $P\succ0$ sigue ∅, importada como hecho estándar de teoría de control, mismo estatus que Hecho 5/Borkar |
+| Teorema 1 | ◐ | todo el núcleo algebraico, el certificado de estabilidad y el de inestabilidad están ⊢, y el decaimiento exponencial está probado tanto para la EDO **lineal** como para la **no lineal** (esta última bajo una hipótesis de dominación del resto por el término cuadrático). Dos eslabones siguen ∅: la *existencia* de $P\succ0$, importada como hecho estándar de teoría de control —mismo estatus que Hecho 5/Borkar—, y la *derivación* de esa cota de dominación, es decir el paso $r(\delta\theta)=o(\|\delta\theta\|)$ que conecta la linealización con el mapa no lineal, asumido y no probado |
 | Corolario 1 | ◐ | el eje $\gamma$, con signo: la comparación de magnitud $\sqrt{|\gamma|}\lessgtr1$ está ⊢ para los seis rangos de $\gamma$; la clasificación dinámica completa por destino —escape, rotación neutra, contracción, filo, sin punto fijo único— es Proposición 3(ii) especializada a $a=1$, y esa proposición sigue ∅ |
 | Proposición 5 | ◐ | partes (b), (c) y (d) del Principio de medición por perturbación ⊢; parte (a), no identificabilidad en reposo, sin mecanizar a propósito: observación algebraica de una línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya cubren |
 | Proposición 9 | ◐ | incisos (ii)–(v) ⊢, (i) y (vi) ∅ |
@@ -1269,7 +1269,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Corolario 6 | ◐ | la instancia concreta Regla 30, $T=2$ está ⊢, ahora libre de hipótesis —el cambio de signo del valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue ∅, misma laguna que (i)/(iii) |
 | Definición 5 (libertad-de-continuación, caso ideal) | ∅ | fórmula cerrada, no una proposición verificable en sí |
 | Definición 6 (destinos cualitativos) | ∅ | taxonomía de seis casos, no formalizable como enunciado en `Coq.Reals` |
-| Definición 7 (juego lento de reglas) | ∅ | el mapa acoplado $F$ de dos jugadores no está instanciado en Coq; todo el trabajo mecanizado opera sobre el subsistema reducido de un jugador, no sobre $F$ mismo, y su único resultado central, (H1), sigue abierto para él (K.4 cuarto aviso) |
+| Definición 7 (juego lento de reglas) | ∅ | el mapa acoplado $F$ de dos jugadores no está instanciado en Coq; todo el trabajo mecanizado opera sobre el subsistema reducido de un jugador, no sobre $F$ mismo, y su único resultado central, (H1), sigue abierto para él (K.4, aviso del mapa acoplado) |
 | Definición 8 (estacionario; Nash miope) | ∅ | clasificación usada como hipótesis por resultados que sí están arriba, no proposición separada |
 | Definición 9 (Reina Roja rotacional) | ∅ | ídem |
 | Proposición 1 | ∅ | el puente Conway↔atención en sí — fuera del alcance de `Coq.Reals`, que no tiene alfabetos finitos ni autómatas celulares como objeto nativo |
@@ -2698,7 +2698,7 @@ tanto el mapa como la EDO contraen localmente—; la globalidad es una hipótesi
 genuinamente más fuerte, exigida por el Hecho 5, no un corolario. Segundo: mapa y EDO
 comparten los equilibrios pero no, en general, la globalidad; (H1) se enuncia para la EDO
 porque es lo que consume el teorema importado. Tercero: en el ejemplo de la Proposición 9,
-(H1) es teorema (el mapa es afín y la Proposición 3 la da entera). **Cuarto, el más
+(H1) es teorema (el mapa es afín y la Proposición 3 la da entera). **Cuarto — el aviso del mapa acoplado, el más
 importante para leer todo lo que sigue: (H1) se enuncia sobre $F$, el mapa acoplado de
 *dos* jugadores más sus *teachers* (Definición 7, $x=(p,p',E,E')$ arriba). Ninguna
 clausura de este apéndice —ni el núcleo linealizado (Apéndice K.2), ni el cableado
@@ -2780,7 +2780,7 @@ El umbral rápido-lento (Apéndice K.4) tiene dos ejes de relajación independie
 uno: el **núcleo** de la capa rápida (*softmax* real vs. atención lineal, este apéndice)
 y el **cableado** de su actualización (aditivo vs. amortiguado tipo Krasnoselskii-Mann,
 Apéndice K.3, "el segundo eje"). Cada uno, tocado por separado, cierra **(H1) de un
-jugador** (K.4, cuarto aviso) por un
+jugador** (K.4, aviso del mapa acoplado) por un
 mecanismo distinto; el objeto que el paper realmente ejecuta —*softmax* real, cableado
 aditivo (Definición 1)— es la esquina donde ninguno de los dos se toca, y es exactamente
 la que sigue condicional o abierta (Observación 11/11bis para la rama saciada; el campo
@@ -2886,7 +2886,7 @@ El segundo eje del umbral rápido-lento (Apéndice K.4): relaja el **cableado** 
 > 2(c-1)\|x-p^*\|^2<0$ para $x\ne p^*$—; **(iv)** $D_xF(p^*)=(1-\alpha)I+\alpha\,Db(p^*)$
 > satisface $\|D_xF(p^*)\|\le(1-\alpha)+\alpha c<1$ estrictamente. Las cuatro cláusulas de
 > (H1) —único equilibrio, estabilidad global, $\rho(D_xF)<1$— quedan cubiertas **para el
-> subsistema de un jugador** (K.4, cuarto aviso), para $R$
+> subsistema de un jugador** (K.4, aviso del mapa acoplado), para $R$
 > **general**, no sólo $R=2$. *(Mecanizado de punta a punta, dimensión general: la cota
 > de contracción estricta —(i), $c<1$ explícito— vía la cota puntual del Jacobiano y el
 > paso de valor-medio vectorial, ambos parametrizados por una cota $c$ arbitraria en vez
@@ -3110,7 +3110,7 @@ del plano meta/continuación en cada caso; no son la misma falla leída dos vece
 fallas distintas que comparten sólo el mecanismo (acoplamiento antisimétrico) y la
 metáfora (Van Valen, 1973).
 
-Tres rutas **independientes** cierran **(H1) de un jugador** (K.4, cuarto aviso —
+Tres rutas **independientes** cierran **(H1) de un jugador** (K.4, aviso del mapa acoplado —
 ninguna de las tres trata el mapa acoplado $F$ de Definición 7), no una secuencia donde
 cada una reemplaza a
 la anterior: el caso LQ que sigue (Apéndice K.9) la cierra dando las reglas como término
@@ -3287,7 +3287,7 @@ dirigido para (iv)— para el punto fijo, el Jacobiano y el límite de (iv).)*
 ### K.10 Tres regímenes cierran (H1) de un jugador: uno de naturaleza distinta, dos condicionales
 
 Tres instancias del marco cierran el Teorema 1 **para el subsistema de un jugador**
-(K.4, cuarto aviso — ninguna trata el mapa acoplado $F$ de Definición 7), por tres ejes
+(K.4, aviso del mapa acoplado — ninguna trata el mapa acoplado $F$ de Definición 7), por tres ejes
 independientes de la
 instancia *softmax* real. Relajar el **núcleo** de atención a bilineal pura, sin mapa de
 rasgos —no la versión kernelizada de Katharopoulos et al. (2020): ver Apéndice K.2—,
@@ -3477,7 +3477,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > combinatoria, no de álgebra lineal— sigue sin mecanizar.)*
 
 > **Observación 11 (la rama saciada de Observación 10 cierra (H1), (H2) y (H4) de un
-> jugador — K.4, cuarto aviso).** En
+> jugador — K.4, aviso del mapa acoplado).** En
 > la lectura "saciada" de Observación 10 ($V_i=cW_q^\top C_i$, $c<0$), la recursión de
 > la Definición 1 es exactamente un paso de descenso de gradiente,
 > $p_{t+1}=p_t-\eta_{\mathrm{ef}}\nabla\varphi(p_t)$ con $\varphi(p):=\ln Z(W_qp)$
@@ -3614,7 +3614,7 @@ $V=C$: Observación 8 (arriba) muestra que persiste en una bola abierta genuina
 alrededor de él, para cualquier configuración centrada no degenerada de claves.
 *(Verificación mecánica: §6.4.)*
 
-**Conclusión**: (H1) de un jugador (K.4, cuarto aviso) ya no es un bloque monolítico "abierto en general".
+**Conclusión**: (H1) de un jugador (K.4, aviso del mapa acoplado) ya no es un bloque monolítico "abierto en general".
 Está **cerrada**
 en la rama saciada de la Observación 10 ($V_i=cW_q^\top C_i$, $c<0$: Observación 11,
 arriba) — un subconjunto real y no vacío del campo de la Definición 1, sin restricción a
