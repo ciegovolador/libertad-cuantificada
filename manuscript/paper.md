@@ -160,6 +160,13 @@ prueba en sí —Proposición 1, Proposición 16 (L.3), Proposición 21 y Corola
 (L.4)— no depende de K ni de L.1/L.2 más allá de la Definición 10; la clasificación de
 Apéndice E, al ser una taxonomía, sí cita ejemplos de todo el paper, K incluido.
 
+**Cuando las reglas también cambian.** En todo lo anterior la regla de cada jugador está
+fija y lo que evoluciona es el estado. Si además cada jugador reescribe su propia regla
+mientras el otro reescribe la suya, aparece una escala más lenta —el **juego lento de
+reglas**— con su propio criterio exacto de estabilidad (Teorema 1). Es el aparato más
+largo del paper y vive íntegro en el Apéndice K; es maquinaria que hace medibles las dos
+libertades también en ese régimen, no una tercera libertad.
+
 ## 2. Preliminares: el campo, la conducta y el juego acoplado
 
 **Ancla intuitiva.** Esta sección introduce el concepto central: la **conducta** como $(V\cdot N)/C$, es decir, atención ponderada por virtudes. La fórmula del *softmax* de los *transformers* es el mismo objeto matemático que el "campo" de Lewin, solo que con otro nombre. Su imagen visual más simple: un *glider* del *Game of Life* es locomoción pura —conducta, sin más— (Apéndice F.3).
@@ -1603,7 +1610,7 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 > sumación por partes, exacta para pasos finitos. El término de transmisión exige
 > $\Delta V_i\neq0$, es decir que $W_v$ cambie; pero $W_v$ está fijo a escala rápida
 > (§2.2), y la Observación 5 (Apéndice K) prueba que el flujo de reglas lento tampoco lo toca
-> ($\nabla_{W_v}\mathcal{F}=0$). El término de transmisión es, entonces, **idénticamente
+> ($\nabla_{W_v}\mathcal{F}=0$). El término de transmisión es, por lo tanto, **idénticamente
 > cero** en las dos escalas de tiempo que este paper desarrolla: todo el cambio de $S$ es
 > **selección pura**, y su tasa —la respuesta de $b$ al movimiento de la necesidad
 > $N=W_qp$— es exactamente la covarianza de fluctuación-disipación de más arriba,
@@ -2583,7 +2590,7 @@ la persona, pero el espacio mismo (sus regiones, sus barreras) no cambia mientra
 Acá el objeto que se mueve es la regla ($S$, en el eslogan de §1: la subjetividad, no la
 forma), pero esa regla **determina** la forma: en el autómata celular de Apéndice F, $C$
 es la forma del tablero, y en la Definición 1 las condiciones $C_i := W_k e_i$ dependen de
-$W_k$ — la misma matriz que el juego lento reescribe. Mover la regla, entonces, mueve
+$W_k$ — la misma matriz que el juego lento reescribe. Mover la regla, por lo tanto, mueve
 indirectamente qué configuraciones $C_i$ el otro jugador lee. Cada $\theta_t$ del juego
 lento induce, así, una versión posible distinta del mismo espacio vital: no una meta
 externa hacia la que el juego "quiere" llegar, sino una parada más en un **recorrido de
@@ -2811,7 +2818,7 @@ b = Q\,(K^\top V), \qquad
 \mathcal{F}(\theta) = \frac{1}{2}\|b(\theta) - \text{target}\|^2,
 $$
 con $Q=W_q(\theta)p$ lineal en $\theta$ y $K,V$ fijos en este régimen (no funciones de
-$\theta$). $b(\theta)$ es entonces **lineal** en $\theta$ —composición de mapas
+$\theta$). $b(\theta)$ es, por lo tanto, **lineal** en $\theta$ —composición de mapas
 lineales—, luego $\mathcal F$ es una forma cuadrática genuina en $\theta$ y
 $\nabla^2\mathcal F$ es constante sin aproximar nada: **no** la versión kernelizada de
 Katharopoulos et al. (2020), cuyo mapa de rasgos no lineal (exponencial o de otro tipo)
@@ -3258,18 +3265,18 @@ las reglas son ejes genuinamente distintos.
 > §6.4.)*
 
 **Extensión: (i), (ii) y (v) de Proposición 9 generalizan a reglas vectoriales, sin
-conmutatividad.** Con $x_P,x_E,\theta_P,\theta_E\in\mathbb R^n$ y $A,C\in\mathbb
+conmutatividad.** Con $x_P,x_E,\theta_P,\theta_E\in\mathbb R^n$ y $\mathcal A,\mathcal C\in\mathbb
 R^{n\times n}$ en el papel de $\alpha_{\text{fast}},\beta_{\text{fast}}$: la relación
 $\lambda^2=\alpha_{\text{fast}}\beta_{\text{fast}}$ de (i) generaliza a
-$\mathrm{spec}(M)^2=\mathrm{spec}(AC)$ **sin pedir que $A,C$ conmuten** —de $Aq=\mu p$,
-$Cp=\mu q$ sigue $ACp=\mu^2p$ directamente—, así que $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$
-generaliza exactamente a $\rho(AC)<1$. Con $P:=(I-AC)^{-1}$, $Q:=(I-CA)^{-1}$, el punto
+$\mathrm{spec}(M)^2=\mathrm{spec}(\mathcal A\mathcal C)$ **sin pedir que $\mathcal A,\mathcal C$ conmuten** —de $\mathcal Aq=\mu p$,
+$\mathcal Cp=\mu q$ sigue $\mathcal A\mathcal Cp=\mu^2p$ directamente—, así que $|\alpha_{\text{fast}}\beta_{\text{fast}}|<1$
+generaliza exactamente a $\rho(\mathcal A\mathcal C)<1$. Con $\mathcal P:=(I-\mathcal A\mathcal C)^{-1}$ y $\mathcal Q:=(I-\mathcal C\mathcal A)^{-1}$ —nombres locales, no la persona $P$ ni la consulta $Q$ del Apéndice A—, el punto
 fijo y el Jacobiano lento de (ii) generalizan a
-$$x_P^*=P\theta_P+PA\theta_E,\quad x_E^*=QC\theta_P+Q\theta_E,\qquad
-J=\begin{pmatrix}P-QC&PA-Q\\P+QC&PA+Q\end{pmatrix},$$
-que reduce exactamente a la fórmula de (ii) cuando $n=1$ ($P=Q=1/\Delta_{\text{fast}}$, los
-escalares siempre conmutan). $S_J,A$ de (v) generalizan sin cambios —definidos para
-cualquier matriz cuadrada—. **Lo que no generaliza**: la clasificación de tres regímenes
+$$x_P^*=\mathcal P\theta_P+\mathcal P\mathcal A\theta_E,\quad x_E^*=\mathcal Q\mathcal C\theta_P+\mathcal Q\theta_E,\qquad
+J=\begin{pmatrix}\mathcal P-\mathcal Q\mathcal C&\mathcal P\mathcal A-\mathcal Q\\\mathcal P+\mathcal Q\mathcal C&\mathcal P\mathcal A+\mathcal Q\end{pmatrix},$$
+que reduce exactamente a la fórmula de (ii) cuando $n=1$ ($\mathcal P=\mathcal Q=1/\Delta_{\text{fast}}$, los
+escalares siempre conmutan). $S_J$ y la parte antisimétrica $A$ de (v) —el $A$ del Apéndice L, distinto de la $\mathcal A$ de esta extensión— generalizan sin cambios, definidos para
+cualquier matriz cuadrada. **Lo que no generaliza**: la clasificación de tres regímenes
 de (iv), que lee el signo de $\mathrm{tr}\,J$ —válido en $2\times2$ con $\det J>0$, pero
 no a partir de $n\ge2$ (contraejemplo explícito: $\mathrm{tr}\,J>0$ con un par de
 autovalores de parte real negativa) — mismo hueco de dimensión general que Teorema 1 ya
@@ -3425,7 +3432,7 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 > (el mismo argumento de regularidad del equilibrio que el Lema 2, sin un segundo radio
 > explícito), la conclusión persiste en un entorno abierto genuino de $W_q=I_d$, no sólo
 > en esa rebanada. La inestabilidad del caso $V=C$ (más abajo, "Multiplicidad a $R\ge3$")
-> no es entonces un hecho de codimensión cero: persiste en una bola abierta a su
+> no es, por lo tanto, un hecho de codimensión cero: persiste en una bola abierta a su
 > alrededor. Esto sólo caracteriza la estabilidad **local** de $p^*=0$ dentro de esa
 > bola —no excluye que existan otros puntos fijos, estables o no, en otra parte del
 > mismo espacio de parámetros; la instancia estable de "Multiplicidad a $R\ge3$" es,
@@ -3845,7 +3852,7 @@ $\omega_{\text{cycle}} = \sqrt{2/\Delta_{\text{fast}}}$; una matriz real $2\time
 conjugada, sobre $\mathbb{R}$, a la rotación $\omega\binom{0\ -1}{1\ \ 0}$, de modo que
 $e^{-Jt}$ es una rotación en coordenadas adecuadas y toda órbita es una elipse de
 período $2\pi/\omega$. Escape: $-J$ es positivo-estable, luego el flujo invertido en el
-tiempo es exponencialmente estable, $\|e^{Jt}\| \le Ce^{-\kappa t}$; entonces
+tiempo es exponencialmente estable, $\|e^{Jt}\| \le Ce^{-\kappa t}$; luego
 $\|\theta_0\| = \|e^{Jt}e^{-Jt}\theta_0\| \le Ce^{-\kappa t}\|e^{-Jt}\theta_0\|$, es
 decir $\|e^{-Jt}\theta_0\| \ge \|\theta_0\|\,e^{\kappa t}/C \to \infty$ para
 $\theta_0 \neq 0$.
@@ -4311,7 +4318,7 @@ que su tamaño fija literalmente qué tan rápido se endurece la regla cuando $T
 > para $i\neq i^\star$ (con $w_{i^\star}\le1$); $|b(T)-V_{i^\star}|=|\sum_{i\neq i^\star} w_i(V_i-V_{i^\star})|\le2V_{\max}(m-1)e^{-g/T}$. Para claves unitarias,
 > $\langle C_i,C_i\rangle-\langle C_i,C_j\rangle=1-\cos\theta_{ij}=2\sin^2(\theta_{ij}/2) \ge\tfrac12\sin^2\theta_{ij}=\tfrac12\|C_i\wedge C_j\|^2$ (pues
 > $\cos^2(\theta_{ij}/2)\le1$, y $\|a\wedge b\|=\sin\theta$ para vectores unitarios). (iii)
-> La cota de (ii) es $<\delta_A/2$ exactamente cuando $T<T^\star$; entonces, para todo
+> La cota de (ii) es $<\delta_A/2$ exactamente cuando $T<T^\star$; luego, para todo
 > $a\in A\setminus\{V_{i^\star}\}$, $|b(T)-a|\ge|V_{i^\star}-a|-|b(T)-V_{i^\star}|> \delta_A-\delta_A/2=\delta_A/2>|b(T)-V_{i^\star}|$, luego $\psi(b(T))=V_{i^\star}$.
 > $\blacksquare$
 
