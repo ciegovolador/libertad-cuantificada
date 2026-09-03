@@ -3409,6 +3409,31 @@ Para la instancia de atención *softmax* que motiva el marco, el estado de verif
 | **(H3)** Pasos decrecientes, $b_k/a_k\to0$ | **No se cumple** | El sistema usa pasos **constantes** $(\eta,\eta_s)$. Ver Apéndice K.10. El *tracking* discreto→EDO no depende de (H3): el Apéndice K.14 lo prueba directo para pasos constantes. |
 | **(H4)** Acotación casi segura de iterados | **Abierta** | La conducta $b$ es acotada (promedio convexo de $V$), pero la **acumulación residual** $p_{t+1}=p_t+\eta b_t$ puede derivar sin acotación si $\eta$ no decae. |
 
+**Un solo criterio, cinco instancias.** Las observaciones que siguen no son resultados
+independientes: todas leen el signo del **mismo** objeto. Por la identidad de
+fluctuación-disipación (Apéndice C), en un punto fijo $p^*$ el Jacobiano de la conducta es
+$D_pb(p^*)=(1/T)\,\mathrm{Cov}_{w(p^*)}(V,C)\,W_q$, así que la recursión
+$p_{t+1}=p_t+\eta\,b(p_t)$ es localmente estable exactamente cuando el espectro de
+$I+(\eta/T)\mathrm{Cov}_{w(p^*)}(V,C)W_q$ cae en el disco unidad —suficiente: parte
+simétrica de $\mathrm{Cov}_{w(p^*)}(V,C)W_q$ definida negativa, con $\eta$ por debajo del
+umbral correspondiente—. Cada observación de abajo instancia ese criterio en una familia
+distinta de virtudes $V$:
+
+| Instancia | Familia $V$ | Veredicto |
+|---|---|---|
+| Observación 7 | $R=2$, $C_\pm=\pm1$, $V_\pm$ libres | signo de $V_+-V_-$; criterio exacto, existencia incluida |
+| Observación 9 | $R$ general | $\mathrm{Cov}_w(V,C)<0$, con umbral en $\eta$ |
+| Observación 8 | perturbación de la anterior | el signo persiste en una bola abierta (Weyl) |
+| "Multiplicidad a $R\ge3$" | $V=C$ | $\mathrm{Cov}_w(C,C)\succeq0$: nunca atractor |
+| Observación 11/11bis | $V_i=cW_q^\top C_i$, $c<0$ | definida negativa por construcción; **y** convexidad, que además da la conclusión **global** |
+
+La última fila es la única cuya conclusión excede el criterio local: ahí la rama saciada
+es un descenso de gradiente convexo, y la convergencia global viene de convexidad
+(Baillon–Haddad/Opial), no del signo de la covarianza. Leído así, el problema abierto de
+(H1) para el campo libre tiene una forma compacta: **¿para qué familias de $V$ es la parte
+simétrica de $\mathrm{Cov}_w(V,C)W_q$ definida negativa en un punto fijo — y cuándo eso se
+puede promover de local a global?**
+
 > **Observación 7 (criterio exacto de (H1) para $R=2$, más fuerte que "abierta").** Para
 > $R=2$ regiones con claves fijas $C_\pm=\pm1$ y virtudes $V_+,V_-\in\mathbb{R}$
 > generales, (H1) —existencia y estabilidad local del punto fijo— se resuelve por
