@@ -94,6 +94,23 @@ hubiera escrito de una sola vez, por alguien que ya sabía adónde iba.
 *   **Sin narrar el proceso de edición.** Nunca describir, en el texto final, qué se movió, qué se reescribió, qué "se queda aquí en el lugar que ya tenía", o "en el sitio donde antes iba" algo. Esas frases hablan del archivo, no del tema. La convención editorial (p. ej. "el cuerpo afirma, el apéndice prueba") se explica en presente, como una regla del documento tal como es — nunca como el resultado de una reorganización que el lector debería reconstruir. Detector: "reubicad", "se movió", "reescrito/a", "en el lugar que ya tenía", "donde antes iba", "versión anterior/previa del documento".
 *   **Sin comparar con un borrador fantasma.** Nunca escribir como si el lector ya hubiera leído una versión previa del mismo párrafo ("hasta aquí, cierto y trivial", "el contenido nuevo está en...", "esto ya señalaba que..."). Si una idea es simple, se afirma como simple, sin el "hasta aquí" que presupone una comparación que el lector nunca vio. Detector: "hasta aquí", "el contenido nuevo", "ya señalaba", "como ya se dijo antes" — cualquiera de estos exige leer el párrafo completo para confirmar si describe matemática (válido) o versiones del texto (bug).
 *   **Sin metadatos de sesión.** Nunca dejar fechas de revisión, nombres de modelo/agente ("revisión fable", "referee 2026-07-07", "Claude Code"), ni checkpoints de auditoría dentro del texto final — esos viven en el control de versiones (`git log`), no en el documento. Detector: `grep -niE '2026-[0-9]{2}-[0-9]{2}|revisión (fable|opus)|referee|checkpoint|claude|sonnet|opus\b'`.
+*   **Regla del diagnóstico: si el arreglo necesita una nota que lo explique, el arreglo
+    está mal.** Es la señal más fiable de que se está tapando un síntoma en vez de
+    resolver la causa, y se detectó tres veces en una sola sesión (2026-09-02), siempre
+    con la misma forma: una nota que justifica una decisión editorial reciente. Los tres
+    casos, con su arreglo correcto:
+    - *Nota que explica una notación* («$\mathcal A$ no es el $A$ antisimétrico») $\Rightarrow$
+      la notación es mala. Elegir nombres que no puedan confundirse —aquí, la propia
+      convención de subíndices del paper: $A_{\text{fast}}$, no $\mathcal A$— y borrar la nota.
+    - *Nota que explica por qué una demostración anterior no servía* («no vale invocar
+      Clairaut acá porque…») $\Rightarrow$ o el enunciado es falso y se borra, o es
+      condicional y se enuncia condicional; en ningún caso se discute con el borrador
+      anterior dentro del texto final.
+    - *Nota que explica la numeración* $\Rightarrow$ renumerar, salvo que el número sea un
+      identificador estable (§XIII), y ahí la nota declara una clave, no narra una
+      historia.
+    En los tres casos el arreglo correcto **acorta** el texto. Si una corrección lo
+    alarga con prosa sobre la corrección misma, revisarla.
 *   **Prueba de coherencia (aplicar en cada auditoría, además de la de §VII):** leer el documento como si fuera la primera y única versión que existió alguna vez. Cualquier frase que sólo tiene sentido sabiendo que hubo una versión anterior —una cita a un archivo de notas, un número de sección que ya no está, una comparación "antes/ahora" del propio texto— se reescribe o se borra. Ninguna nota de proceso sobrevive a la sesión en la que se volvió irrelevante.
 
 ## IX. Una Advertencia, No Un Peldaño (Contra el Sprawl de Cautelas)
