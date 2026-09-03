@@ -2901,7 +2901,7 @@ booleano finito), la conjetura de supervivencia de nivel-1.5, (H1) para el campo
 libre, el coeficiente cúbico de Hopf. El trabajo de hoy NO movió ninguno de ellos, por
 diseño.
 
-## Revisión ruthless 2026-09-02 (rigor + legibilidad + síntesis) — PLAN, no ejecutado
+## Revisión ruthless 2026-09-02 (rigor + legibilidad + síntesis) — EJECUTADA (fases 1–3)
 
 Tres referees opus independientes, sin contexto de las ~10 rondas previas del día.
 Documento completo con todos los hallazgos, estados de verificación y el plan por fases:
@@ -2944,12 +2944,28 @@ hay siete archivos Coq corriendo ese argumento. Unificar reformula el problema a
 central en una línea. No necesita matemática nueva para la parte local; la conclusión
 global de Obs 11 (que sí necesita convexidad) debe quedar como cláusula aparte.
 
-**Estado**: nada de esto ejecutado. Plan por fases en el documento de `sources/`: fase 1
-los dos P0 (bajo riesgo), fase 2 verificar+arreglar P1, fase 3 la síntesis del criterio de
-covarianza (invasiva, toca K.13 entero y §5 ítem 1(b), requiere autorización explícita),
-fase 4 fusiones menores y el split de Observación 11bis. Regla aprendida esta sesión, tres
-veces: no encadenar fases en un mismo pase — cada pase de correcciones introdujo sus
-propios bugs, detectados sólo por una ronda independiente posterior.
+**Estado (actualizado 2026-09-03): fases 1–3 ejecutadas.** Verificado contra el archivo
+vivo, no de memoria:
+- **P0-1** Proposición 11(i-bis) **borrada** (`grep -c "i-bis" manuscript/paper.md` → 0),
+  tras trazar la causa raíz al documento de `sources/` que la sobre-generalizó; ese
+  documento y `NUCLEO.md` llevan la retractación, y la tabla de verificación Coq —que
+  todavía la afirmaba como viva— quedó corregida el 2026-09-03.
+- **P0-2** la cita fantasma a "§4.4 define por construcción" **eliminada** de los tres
+  sitios (`grep -c` → 0).
+- **P1** rango de $\lambda',\mu'$ corregido a $\ge0$ con la explicación de la
+  extrapolación; desajuste de tipos de Apéndice C corregido con trazas; fila del Teorema 1
+  en §6.4 reescrita con sus **dos** eslabones abiertos; Observación 11/11bis con sus tres
+  hipótesis importadas nombradas; colisión del símbolo $A$ resuelta renombrando a
+  $A_{\text{fast}}$ (sin nota); conectivos, y dos duplicaciones de cobertura Coq
+  reemplazadas por punteros.
+- **Fase 3** hecha en su forma mínima: el criterio de covarianza se enuncia una vez al
+  inicio de Apéndice K.13 con sus cinco instancias en tabla. La fusión completa queda
+  diferida **con plan y costo medido** en
+  `sources/fusion-criterio-covarianza-plan-diferido-2026-09-02.md`.
+
+**Sigue pendiente de esta revisión**: verificar el estatus ⊢/◐ de Observación 11 contra el
+criterio que el paper aplica al Teorema 1 (P1 #2, no accionado); los diez resultados
+nombrados sin numerar; y el residuo de narración de cobertura Coq fuera de §6.4.
 
 ## Fusión completa del criterio de covarianza — DIFERIDA, con plan (2026-09-02)
 
