@@ -262,10 +262,14 @@ Cada jugador se autorregula contra una copia lenta de sí mismo (su *teacher* po
 móvil exponencial (**EMA**, *Exponential Moving Average*), $p'_t$ y $E'_t$) — la **auto-destilación** del jugador. Para la persona,
 $$p_{t+1} \;=\; (1-\lambda')\,p_t \;+\; \lambda'\,p'_t \;+\; \eta\, b^{P}_t(p_t, E_t),$$
 y el entorno se actualiza por la forma simétrica con $(\mu', E'_t, b^{E}_t)$ en lugar de
-$(\lambda', p'_t, b^{P}_t)$. Los parámetros $\lambda', \mu' \in [0,1]$ son **de diseño**,
+$(\lambda', p'_t, b^{P}_t)$. Los parámetros $\lambda', \mu' \ge 0$ son **de diseño**,
 no cantidades medidas: $\lambda'$ es la rigidez de la **identidad** de la persona y $\mu'$
 la de la **norma** del entorno; fijan las escalas de tiempo del juego. La prima distingue
-estos parámetros del autovalor $\lambda$ de §4.
+estos parámetros del autovalor $\lambda$ de §4. En $[0,1]$ la actualización es una
+**mezcla convexa** entre el estado y el ancla; con $\lambda'>1$ deja de serlo y pasa a ser
+una **extrapolación** más allá del ancla (sobre-corrección), régimen que el barrido del
+Apéndice J recorre a propósito —hasta $\lambda'=2.0$ y $\mu'=1.8$— para cruzar la frontera
+$|\lambda|=1$.
 
 > **Nota.** Los parámetros $\lambda', \mu'$ gobiernan la **auto-destilación** (identidad/norma a escala lenta de aprendizaje); el acoplamiento $\gamma = u'(v)$ de §3 gobierna la **respuesta del entorno al esfuerzo** (escala rápida de persecución). Son capas de modelado distintas: la primera fija cómo cada jugador *defiende* su dirección contra el arrastre del otro; la segunda mide cómo el entorno *reacciona* cuando uno empuja. Su relación no se deriva aquí —queda declarada como arquitectura de dos escalas—; ver Apéndice K.11 y §5.
 
@@ -683,8 +687,8 @@ abierto, no sólo en un punto.
 El *Lewin-former* instancia dos jugadores de campo de atención —persona $P$ y entorno
 $E$— acoplados vía una identidad $\lambda'$ (cuánto transmite $P$ su identidad hacia $E$)
 y una norma $\mu'$ (cuánto $E$ la disuelve). En el punto fijo del acople, la ganancia
-realizada es $|\lambda|\approx\lambda'-\mu'$ —exactamente la cantidad que §4.4 define por
-construcción—, y el barrido de 14 configuraciones (Apéndice J) la confirma a través de la
+realizada es $|\lambda|\approx\lambda'-\mu'$ —una relación empírica sobre el instrumento,
+no una identidad demostrada—, y el barrido de configuraciones (Apéndice J) la sostiene a través de la
 frontera $|\lambda|=1$, con desvío $\le0.0021$ en las dos filas más alejadas y exacta a 3
 decimales en las 12 restantes.
 
@@ -1225,7 +1229,8 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Definiciones 1–4 | ⊢ | — |
 | Definición 10 (valencia multivector) | ⊢ | — |
 | Definición 11 (acoplamiento de Clifford) | ⊢ | base que ya usan Corolario 3 y Proposición 14/15 |
-| Observaciones 1, 2, 3, 4, 5, 5bis, 7, 9, 11, 11bis, 14 | ⊢ | — |
+| Observaciones 1, 2, 3, 4, 5, 5bis, 7, 9, 14 | ⊢ | — |
+| Observaciones 11, 11bis | ⊢ | con tres hechos estándar importados como hipótesis explícitas, mismo estatus que $P\succ0$ en la fila del Teorema 1: cocoercividad de Baillon–Haddad, convergencia de Opial, y la existencia del minimizador único (consecuencia estándar de convexidad estricta + coercividad, las dos hipótesis geométricas del propio enunciado). Lo probado aquí es la reducción cocoercividad $\Rightarrow$ no-expansividad y el ensamblaje de convergencia |
 | Proposición 2 | ⊢ | — |
 | Proposición 3(i, iii–iv) | ⊢ | ambas ramas de (i) —$ac\ge0$ con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv) |
 | Proposición 7 | ⊢ | descomposición y cotas de Bendixson, $J=S_J+A$, dimensión general |
@@ -1265,7 +1270,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Proposición 4 | ∅ | criterio lineal en dimensión $n$ general: necesita normas de operador que este proyecto no mecanizó para ese enunciado |
 | Proposición 6 | ∅ | primer orden, necesario-no-suficiente |
 | Proposición 10 | ∅ | test de dos niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias finitas que describe |
-| Proposiciones 13, 16, 17, 18 | ∅ | bisimulación de Kantorovich, su extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un argumento de primer-tiempo-de-divergencia tampoco mecanizado |
+| Proposiciones 13, 16, 17, 18 | ∅ | 13 (imposibilidad del caos acotado escalar) necesita Poincaré–Bendixson, teorema de topología planar no disponible en `Coq.Reals` y no mecanizado en este proyecto; 16/17/18 son la bisimulación de Kantorovich, su extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un argumento de primer-tiempo-de-divergencia tampoco mecanizado |
 | Lema 2 | ∅ | regularidad del equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en este proyecto |
 | Observación 6 | ∅ | no-identificabilidad de $A$ a reglas quietas: análogo matricial de la Observación 2, nunca construido |
 | Observación 13 | ∅ | empoderamiento cuantificado leyendo $w$ como política de muestreo, no intentado |
@@ -1611,10 +1616,12 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 **La covarianza tiene una compañera del lado-virtud.** La dispersión de las virtudes bajo
 la propia atención, $\mathrm{Var}_w(V):=\sum_iw_i\|V_i-b\|^2=\tfrac12\sum_{i,j}w_iw_j\|V_i-V_j\|^2$
 (identidad de varianza de Gini), le da a la métrica $c(a,b):=\|V_a-V_b\|$ del Apéndice
-H.15 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$), $\mathrm{Cov}_w(V,C)=\mathrm{Var}_w(V)$
-exactamente, de modo que la sensibilidad de fluctuación-disipación es la mitad de la
-longitud-de-arista cuadrática media de la red de virtudes,
-$\partial b/\partial N=(1/2T)\sum_{i,j}w_iw_j\|V_i-V_j\|^2$. Verificado en Coq (0 admits).
+H.15 un rol dinámico: con lectura atada $W_v=W_k$ (luego $V=C$), $\mathrm{Cov}_w(V,C)$ es
+la matriz de covarianza $\mathrm{Cov}_w(V,V)$, cuya **traza** es exactamente el escalar
+$\mathrm{Var}_w(V)$ —la igualdad es entre traza y escalar, no entre la matriz $d\times d$ y
+un número—, de modo que la sensibilidad de fluctuación-disipación tiene traza igual a la
+mitad de la longitud-de-arista cuadrática media de la red de virtudes,
+$\mathrm{tr}\,(\partial b/\partial N)=(1/2T)\sum_{i,j}w_iw_j\|V_i-V_j\|^2$. Verificado en Coq (0 admits).
 
 **Nota, de pasada.** Toda esta tabla está construida de exactamente dos primitivas:
 $\exp$ (en los pesos $w_i=\exp(\alpha_i/T)/Z$ y en $S=\sum_i\exp(\alpha_i/T)V_i$) y $\ln$
@@ -2045,8 +2052,11 @@ un piso más arriba en el juego de reglas, es Apéndice K.11.
 > explicación de *por qué* ciertas reglas nunca fallan el redondeo, para ningún $T>0$, es
 > la Proposición 21 (Apéndice L).
 
-Las claves $C_i$ de la Proposición 1 —para un vecindario de $n$ bits— son los vértices del
-cubo $\{-1,+1\}^n$ normalizado. Dos claves cuyas triplas de bits difieren en $k$
+Esta subsección no usa las claves one-hot $C_i=\delta_i\in\mathbb R^m$ con las que la
+Proposición 1 monta el puente, sino la familia alternativa —para un vecindario de $n$
+bits— de los vértices del cubo $\{-1,+1\}^n$ normalizado: no son ortonormales, y por eso
+lo que aplica aquí es la Proposición 16 (autodominancia de Gram), no la ortonormalidad de
+la Proposición 1. Dos claves cuyas triplas de bits difieren en $k$
 posiciones tienen $\langle C_i,C_j\rangle=(n-2k)/n$; el máximo sobre $j\neq i$ ocurre en
 $k=1$ (el vecino de Hamming más cercano), y por vértice-transitividad del cubo esto es
 uniforme sobre las $2^n$ claves, dando la brecha de autodominancia de Gram de la
@@ -2494,9 +2504,10 @@ cuánto la cultura establecida de $E$ disuelve esa identidad adoptada. En el est
 asentado —la meseta del *S-curve* logístico de adopción, no una trayectoria en curso— la
 ganancia realizada es
 $$|\lambda| \approx \lambda' - \mu'$$
-— exactamente la cantidad que §4.4 define por construcción ($|\lambda|:=\lambda'-\mu'$),
-leída aquí desde el punto fijo de una instancia *softmax* real, no impuesta por
-definición. La clasificación en tres fases —socialización ($|\lambda|<0.85$), equilibrio,
+— una **relación empírica** leída desde el punto fijo de una instancia *softmax* real, no
+una identidad: el paper no define $|\lambda|:=\lambda'-\mu'$ en ningún lado, y el Apéndice
+A declara explícitamente que $\lambda'$ no es un hecho espectral y que no se prueba
+ninguna identidad entre ambos. La clasificación en tres fases —socialización ($|\lambda|<0.85$), equilibrio,
 liderazgo ($|\lambda|>1.15$)— es un umbral de lectura sobre ese punto fijo, no un régimen
 dinámico del juego lento de reglas del Apéndice K: no hay aquí transición temporal entre
 fases, sólo tres rangos de un único punto fijo estable.
@@ -2527,7 +2538,9 @@ suplementario):
 | 2.0 | 1.6 | 0.400 | 0.4 | socialización |
 | 2.0 | 1.8 | 0.198 | 0.2 | socialización |
 
-Las 14 filas convergen (marcadas `converged: true` en ambos archivos de barrido) y
+Las 14 filas —13 configuraciones distintas: $(\lambda',\mu')=(2.0,\,0.5)$ es el punto de
+cruce de los dos barridos y aparece en ambas tablas— convergen (marcadas
+`converged: true` en ambos archivos de barrido) y
 coinciden con $\lambda'-\mu'$ a $\le0.0021$ en las dos filas más alejadas
 ($\lambda'=2.0,\mu'=0.0$: $1.998$ vs. $2.0$, desvío $0.0016$;
 $\lambda'=2.0,\mu'=1.8$: $0.198$ vs. $0.2$, desvío $0.0021$),
@@ -2535,8 +2548,8 @@ exacto a 3 decimales en las 12 restantes. La frontera $|\lambda|=1$ cae, en
 ambos barridos, exactamente donde $\lambda'=\mu'$ predice ($\lambda'=1.5,\mu'=0.5$ y
 $\lambda'=2.0,\mu'=1.0$).
 
-**Alcance honesto.** Esto es una lectura numérica de una definición
-($|\lambda|:=\lambda'-\mu'$, §4.4), no una medición independiente de una cantidad
+**Alcance honesto.** Esto es una lectura numérica sobre un instrumento cuyos parámetros
+de diseño son $\lambda'$ y $\mu'$ (§2.2), no una medición independiente de una cantidad
 predicha por otra teoría — la coincidencia es casi exacta *porque* el instrumento está
 construido para realizarla, no porque sea un hallazgo sorpresivo. Su valor es distinto:
 es la primera instancia *softmax* real, con dos jugadores entrenados y no una forma
@@ -4024,12 +4037,21 @@ a $N\wedge C_i$ en los dos límites que el paper ya trabaja: el juego lento de r
 > (Proposición 7(iii)), y el régimen Reina Roja de la Definición 9 es **imposible** —sin
 > sensibilidad del equilibrio rápido a las reglas, Nash miope estricto (Proposición 6(ii))
 > y estabilidad dinámica coinciden exactamente.
-> *(i-bis)* Más aún, los bloques diagonales $\Sigma_{PP},\Sigma_{EE}$ son también
-> simétricos (mismo argumento que (i): $J_{XX}=H_{XX}+\Sigma_{XX}$ con $J_{XX}$ Hessiano
-> total de $\mathcal{F}_X$ —simétrico por Clairaut/Schwarz— y $H_{XX}$ simétrico por
-> construcción, para $X\in\{P,E\}$). Toda la parte antisimétrica de $J$ reside en el
-> bloque cruzado $A_{PE}=-A_{EP}^\top$: la Reina Roja de reglas exige, siempre,
-> retroalimentación entre jugadores, nunca de un jugador sobre sí mismo.
+> *(i-bis)* **Bajo la hipótesis estructural de congruencia** —que el bloque propio se
+> escriba $\Sigma_{XX}=D_X^\top Q_X D_X$ con $Q_X$ simétrica, forma que sí tienen la
+> instancia lineal-cuadrática de la Proposición 9 y la construcción de disonancia de
+> Apéndice H.1— el bloque $\Sigma_{XX}$ es simétrico, y entonces toda la parte
+> antisimétrica de $J$ reside en el bloque cruzado $A_{PE}=-A_{EP}^\top$: bajo esa
+> hipótesis, la Reina Roja de reglas exige retroalimentación **entre** jugadores, no de un
+> jugador sobre sí mismo. **La hipótesis es necesaria: el enunciado es falso sin ella.**
+> No vale invocar Clairaut/Schwarz sobre $J_{XX}$ para evitarla: $J_{XX}$ **no** es un
+> bloque del Hessiano total de $\mathcal{F}_X$, porque el campo lento $\bar g$ es el
+> gradiente **miope** —con el estado congelado— y no $\nabla_\theta\bar{\mathcal F}_X$;
+> le falta exactamente el término $(\partial_{\theta_X}x^*)^\top\nabla_x\mathcal{F}_X$ que
+> la Proposición 6(iii) señala como lo que el algoritmo omite. El propio Lema 2(ii) lo
+> dice de frente: "ni los diagonales son simétricos (el término de sensibilidad no lo
+> es)". La instancia lineal-cuadrática no discrimina —ahí $m_P=m_E=1$ y todo bloque
+> diagonal es escalar—.
 > **(ii)** $|\mathrm{Im}\,\lambda|\le\|A\|_2\le\|\Sigma\|_2\le\|G\|_2\|D_\theta F\|_2\,/\, \sigma_{\min}(I-D_xF)$ para todo $\lambda\in\mathrm{spec}(J)$; si $D_xF$ es normal,
 > $\sigma_{\min}(I-D_xF)\ge1-\rho(D_xF)$, y la cota diverge exactamente cuando la capa
 > rápida se acerca a su propio borde $\rho\to1$ (Proposición 4): la velocidad de rotación
