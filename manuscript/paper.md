@@ -2187,10 +2187,8 @@ y objetos con nombre propio en otras literaturas. Cada entrada da la identificac
 traería desarrollarla, y qué falta para que deje de ser una observación y pase a ser un
 resultado —las entradas de puro paralelismo de nombre, sin argumento o lema propio, viven
 en §6.2; las que quedan acá traen argumento, lema demostrado o dependencia mutua propios.
-*(Numeración: H.1, H.3, H.4, H.7, H.8, H.9, H.10, H.15 — los números que faltan
-corresponden a entradas descartadas en revisión, no a contenido perdido; se dejan los
-números originales en vez de renumerar para no romper las citas ya hechas en otros
-documentos del proyecto.)*
+*(Los números de entrada son identificadores estables, no un orden: los huecos de la
+secuencia no son contenido faltante.)*
 
 **H.1 (`J=S_J+A` es la descomposición potencial/hamiltoniana de Balduzzi et al., 2018,
 no un análogo).** La Proposición 7 descompone el Jacobiano del juego lento en parte
@@ -2564,12 +2562,9 @@ cuarto aviso, para el mapa acoplado de dos jugadores que ninguna cierra). Es una
 herramienta técnica que hace posible el resultado central del cuerpo, no el resultado
 central en sí — ver §6.1 y §6.3 para dónde encaja.)
 
-*Nota de orden.* Las subsecciones no están en orden numérico: K.4 (el sistema a dos
-escalas, Definición 7, (H1)) es la base que K.1–K.3 necesitan —K.2 y K.3 la citan
-explícitamente— así que se lee primero; K.1–K.3 la siguen, después K.5 en adelante en su
-orden numérico habitual. Los
-números de subsección no cambian —cada uno sigue citándose por su propio nombre en el
-resto del paper— sólo el orden de lectura.
+*Nota de orden.* K.4 —el sistema a dos escalas: Definición 7 y (H1)— se lee primero,
+porque es la base que K.1–K.3 usan; K.5 en adelante siguen su orden numérico. Los números
+de subsección son identificadores estables, no el orden de lectura.
 
 ---
 
@@ -4612,11 +4607,8 @@ no una reinterpretación de algo ya demostrado. Nada en §2–§5 ni en ningún 
 Teorema 1, las Proposiciones 1, 3, 4, 6, 7, 9 y 15 quedan exactamente como están. Lo que
 sigue ofrece un vocabulario —un producto de Clifford entre las dos conductas del juego de
 §2.2— para leer su interacción, con las identificaciones candidatas marcadas explícitamente
-como conjeturas, no teoremas. *(Nota de numeración: la Proposición 19 y siguientes tienen
-número más alto que la Proposición 21 y el Corolario 6 de Apéndice L.4, que aparecen antes
-en el texto — los números siguen el orden en que cada resultado se incorporó al proyecto,
-no el orden de lectura; los nombres de archivo Coq correspondientes usan esos mismos
-números, así que no se renumeran aquí.)*
+como conjeturas, no teoremas. *(Los números de resultado son identificadores estables —los comparten los archivos de
+verificación Coq—, no un orden de lectura.)*
 
 ### M.1 El acoplamiento
 

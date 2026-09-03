@@ -297,6 +297,27 @@ matemática/import formal sin nombre.
     falló.** Una nota como "los enunciados se numeran por contador global, no por orden
     de aparición" es narrar el proceso de construcción del documento al lector (mismo
     principio que §VIII) en vez de resolver el problema que esa nota describe.
+*   **Excepción, y la única: números que funcionan como identificadores estables.** Todo
+    lo de arriba es sobre numeración de **presentación** —la que el lector usa para
+    orientarse—, y ahí renumerar es el arreglo correcto. Pero en este proyecto algunos
+    números son **identificadores**, no ordinales: los nombres de archivo Coq los
+    codifican literalmente (`Proposicion21RuidoPositividad.v`,
+    `Corolario6InstanciaRegla30.v`, `Teorema1LocalStabilityAssembled.v`),
+    `sources/coq-verification-table.md` los usa como clave de fila, y los `sources/*.md`
+    fechados los citan como registro de un momento. Renumerar esos **no** es el arreglo
+    root-cause: desincroniza el paper de sus propios artefactos de verificación, y
+    falsifica registros históricos o los deja rotos. Un hueco en la numeración (una
+    entrada borrada en revisión) o un orden de lectura no monótono son el comportamiento
+    **correcto** de un sistema de identificadores estables — no se renumeran las entradas
+    de un registro porque una se dio de baja.
+    **Cómo decidir, en una pregunta:** ¿algo fuera de `manuscript/paper.md` depende de
+    este número? Si no, renumerar. Si sí, el número se queda, y entonces —y sólo
+    entonces— una nota de una línea es legítima, porque no está narrando el proceso de
+    edición sino declarando que el número es una clave. Mantener la nota **mínima**: qué
+    es el número, no la historia de cómo llegó a serlo.
+    *(Añadido 2026-09-02: esta distinción faltaba y el punto se re-litigó tres veces en
+    una sola sesión —Apéndices H, K y M—, cada vez llegando a la misma conclusión desde
+    cero.)*
 *   **Antes de agregar contenido cross-cutting (una tabla de símbolos, una nota de
     colisión, un glosario), comprobar si ya existe un hogar único para eso.** El mismo
     tipo de duplicación que §IX ya nombra para notas de una frase también aplica a
@@ -359,38 +380,48 @@ matemática/import formal sin nombre.
 ## XV. Un Mecanismo Compartido Enterrado en una Nota No Es una Exposición Unificada
 
 <!-- Nota para el usuario: esta sección se agrega el 2026-08-08. Incidente concreto:
-     Apéndice K.3 (régimen amortiguado) y Observación 11 (rama saciada) prueban (H1) con
-     la misma maquinaria exacta —Brouwer para existencia, Opial (1967) para convergencia,
-     dado un operador no-expansivo— y sólo difieren en CÓMO logran la no-expansividad
-     (K.3: temperatura suficientemente grande, vía Popoviciu+Cauchy-Schwarz; Observación
-     11: convexidad, vía cocoercividad de Baillon-Haddad). El paper ya lo sabía: la propia
-     demostración de Observación 11 dice "la misma pieza que cita Apéndice K.3... el paso
-     de gradiente ya es una iteración de Krasnoselskii-Mann" — pero esa admisión vive en
-     un paréntesis de la demostración, no en la estructura del documento, que sigue
-     presentando dos resultados numerados con dos derivaciones completas por separado. -->
+     Apéndice K.3 (régimen amortiguado) y Observación 11 (rama saciada) prueban (H1)
+     citando el mismo teorema importado (Opial, 1967) para el mismo propósito
+     —convergencia dado que el operador es no-expansivo—, con dos argumentos distintos
+     para establecer esa no-expansividad (K.3: temperatura suficientemente grande, vía
+     Popoviciu+Cauchy-Schwarz; Observación 11: convexidad, vía cocoercividad de
+     Baillon-Haddad). Se leyó inicialmente como maquinaria idéntica compartida
+     —Brouwer+Opial en ambos, sólo cambiando el argumento previo—, y esa lectura vivió
+     acá sin verificar durante varias sesiones. **Corrección (2026-09-01):** una
+     verificación completa de ambas demostraciones encontró que NO comparten Brouwer: el
+     dominio de Observación 11 es no acotado, así que Brouwer (que exige dominio acotado)
+     nunca se invoca ahí — sólo la mitad de convergencia de Opial se reutiliza,
+     genuinamente, vía una ruta distinta a la de K.3. La cita compartida (Opial 1967) era
+     real; la "misma maquinaria exacta" no lo era. El ejemplo sigue siendo la mejor
+     ilustración de la lección de abajo, ahora en su forma correcta: compartir una cita
+     es una señal para investigar, no una confirmación. -->
 
 *   **Cuando dos resultados numerados por separado invocan el mismo teorema importado con
     la misma hipótesis estructural, sospechar que uno es corolario del otro, no un
-    resultado paralelo.** La señal es específica, no genérica: ambos citan la misma pieza
-    externa (mismo autor, mismo año, mismo teorema) para el mismo propósito (acá,
-    "Opial 1967 da convergencia dado que el operador es no-expansivo"), y sólo cambia el
-    **argumento previo** que establece la hipótesis compartida (acá, no-expansividad).
-    Si la demostración de uno ya dice, aunque sea de pasada, que reutiliza la maquinaria
-    del otro, esa frase es una señal de refactorización pendiente, no una curiosidad a
-    dejar en el paréntesis.
-*   **La prueba de que hay algo que consolidar es sintáctica antes que semántica**: buscar
-    la misma cita externa (autor+año del teorema importado) apareciendo en dos
-    demostraciones distintas del documento es un detector barato, ejecutable con
-    `grep -n "<Autor, Año>" manuscript/paper.md`, antes de comparar el contenido
-    matemático completo.
-*   **No todo lo que comparte una cita comparte mecanismo — verificar antes de fusionar.**
-    Apéndice K.2 (núcleo lineal) también cierra (H1), pero vía análisis espectral de un
-    sistema afín, no vía Brouwer+Opial — no comparte la hipótesis de no-expansividad con
-    K.3/Observación 11 y **no** es candidato a la misma consolidación. La consolidación es
-    de 3 regímenes a 2, no a 1: fusionar los tres porque "todos cierran (H1)" sería la
-    misma categoría de error que el paso 4 del proceso de `source-integration` ya nombra
-    para conexiones externas (variable equivocada, dirección de implicación equivocada) —
-    acá aplicado a resultados internos del propio documento.
+    resultado paralelo — pero "sospechar" es literal: es el inicio de la verificación,
+    no su conclusión.** La señal es específica, no genérica: ambos citan la misma pieza
+    externa (mismo autor, mismo año, mismo teorema) para el mismo propósito. Eso basta
+    para investigar; no basta para fusionar (ver el detector sintáctico y su límite,
+    abajo).
+*   **La prueba de que hay algo que consolidar es sintáctica antes que semántica, pero
+    sólo como punto de partida**: buscar la misma cita externa (autor+año del teorema
+    importado) apareciendo en dos demostraciones distintas del documento es un detector
+    barato, ejecutable con `grep -n "<Autor, Año>" manuscript/paper.md` — pero el
+    detector encuentra candidatos, no confirma mecanismo compartido (ver el incidente de
+    arriba: encontró a K.3/Observación 11 compartiendo la cita a Opial, y **no**
+    compartían Brouwer, la otra mitad de lo que parecía "la misma maquinaria").
+*   **No todo lo que comparte una cita comparte mecanismo — verificar antes de fusionar,
+    leyendo ambas demostraciones completas, no sólo comparando qué citan.** Dos
+    contraejemplos confirmados en este documento: Apéndice K.2 (núcleo lineal) también
+    cierra (H1), pero vía análisis espectral de un sistema afín, sin ninguna cita
+    compartida con K.3/Observación 11 —caso obvio, se descarta sin leer las
+    demostraciones—; y K.3/Observación 11 mismos, que sí comparten una cita (Opial) pero
+    **no** comparten la otra mitad del mecanismo (Brouwer, por la razón de dominio
+    acotado/no acotado explicada arriba) —caso no obvio, sólo se descarta leyendo ambas
+    demostraciones completas hasta el final—. El segundo caso es el que realmente importa
+    recordar: la fusión propuesta sobrevivió sin verificar durante semanas precisamente
+    porque el detector sintáctico (cita compartida) es real y el error estaba en no
+    verificar más allá de él.
 *   **Consolidar cambia el número/nombre de un resultado ya citado — tratar esa
     renumeración con el mismo rigor de la §XIV/§XVI, no como edición de prosa.** Un
     resultado destinado a convertirse en corolario típicamente ya tiene entradas de
