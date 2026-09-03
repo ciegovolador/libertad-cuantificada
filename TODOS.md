@@ -2950,3 +2950,32 @@ covarianza (invasiva, toca K.13 entero y §5 ítem 1(b), requiere autorización 
 fase 4 fusiones menores y el split de Observación 11bis. Regla aprendida esta sesión, tres
 veces: no encadenar fases en un mismo pase — cada pase de correcciones introdujo sus
 propios bugs, detectados sólo por una ronda independiente posterior.
+
+## Fusión completa del criterio de covarianza — DIFERIDA, con plan (2026-09-02)
+
+Fase 3 de la revisión ruthless quedó hecha sólo en su forma mínima (pasaje unificador al
+inicio de Apéndice K.13, commit `b7bfe1e`): el criterio se enuncia una vez y una tabla de
+cinco filas dice qué instancia cada Observación. La fusión completa —colapsar
+Observaciones 7, 8, 9, 11/11bis y la nota de multiplicidad en **una** Proposición con
+esas cinco como incisos— está planificada en
+`sources/fusion-criterio-covarianza-plan-diferido-2026-09-02.md`.
+
+**Corrección importante registrada ahí**: al diferirla afirmé que los números de esas
+Observaciones viven en nombres de archivo Coq y que renumerar desincronizaría el paper de
+sus artefactos. **Es falso.** Los siete archivos que corren ese argumento tienen nombre
+descriptivo (`FluctuationDissipation*.v`, `PsdRepeller.v`, `SatiatedBranchExpansive.v`,
+`AttentionStabilityExactCriterionN2.v`, `NearTiedLineLocalStability.v`); ninguno codifica
+un número de Observación. Sí hay referencias internas por número en comentarios (16 a
+"Observacion 11", 5 a "Observacion 9"), que son comentarios, no identificadores de
+compilación.
+
+**El costo real, medido**: ~57 citas en `paper.md` y ~147 en `sources/`+`NUCLEO`+`TODOS`
+(Observación 11 sola tiene 82 externas; Observación 9, 40). Muchos de esos documentos
+están **fechados** — reescribirlos falsifica registros de un momento; no reescribirlos los
+deja rotos. Ése es el bloqueador verdadero, no el Coq.
+
+**Recomendación registrada**: si se retoma, hacerlo como **Proposición nueva que unifica
+por referencia** (número nuevo al final, sin renumerar nada), no como reemplazo con
+renumeración — captura casi todo el valor a costo casi cero. El mecanismo sancionado para
+el caso de reemplazo (marcadores de anotación de la renumeración 2026-08-07, reconocidos
+por `tests/test_coq_table_drift.py`) queda documentado por si se elige esa vía.
