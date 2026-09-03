@@ -267,11 +267,17 @@ para $A_{EE}$.
 
 **Esto en realidad afina la Proposición 12(i) del paper, no la contradice.** La
 Proposición 12(i) ya dice "$H$ no aporta nada a la parte antisimétrica" — este argumento
-muestra algo más fuerte, nunca enunciado ahí: **tampoco los bloques diagonales de
-$\Sigma=G\,\partial_\theta x^*$ aportan** ($\Sigma_{PP}=J_{PP}-H_{PP}$, diferencia de dos
-simétricos, luego simétrico). Toda la parte antisimétrica de $J$ —lo único que puede dar
-$S_J\equiv0$ con dinámica no trivial— vive **exclusivamente** en los bloques cruzados
-$A_{PE}=-A_{EP}^\top$, nunca en los bloques propios. Esto es consistente con el propio
+muestra algo más, **válido en esta construcción y no en general**: acá tampoco los
+bloques diagonales de $\Sigma=G\,\partial_\theta x^*$ aportan, porque acá $J_{PP}$ tiene
+forma de congruencia $-D_P^\top Q_P D_P$ con $Q_P$ simétrica, y $D^\top Q D$ es simétrica
+cuando $Q$ lo es (`coq/theories/DisonanciaBlockSymmetry.v`). Bajo esa forma, la parte
+antisimétrica de $J$ vive exclusivamente en los bloques cruzados
+$A_{PE}=-A_{EP}^\top$. **⚠ No generalizar** (corregido 2026-09-02): sin la forma de
+congruencia el enunciado es falso, y el argumento por Clairaut/Schwarz **no** lo salva —
+$J_{XX}$ no es un bloque de ningún Hessiano, porque el campo lento es el gradiente miope
+(le falta $(\partial_{\theta_X}x^*)^\top\nabla_x\mathcal F_X$, la omisión que la
+Proposición 6(iii) del paper nombra), y el Lema 2(ii) del paper afirma lo contrario ("ni
+los diagonales son simétricos"). Esto es consistente con el propio
 Corolario 2/Proposición 13 del paper ($m=2$: un único bivector $B_A$, no hay bloque
 "propio" que romper porque con $m=2$ sólo hay un bloque, punto).
 
@@ -301,7 +307,8 @@ ni de tolerancia — es la identidad algebraica para **todo** $D,Q$ simultáneam
 **Qué sobrevive de §8.2 y qué no.** No sobrevive: la fórmula cerrada citada arriba, ni
 la conclusión "¿$A_{PP}\neq0$ alcanzable? — sí". Si sobrevive, reforzada: la pregunta de
 fondo (§7, §7.4) de si $m_P,m_E\ge2$ da algo que $m=2$ no puede — la respuesta ahora es
-más precisa: **no vía los bloques propios** (imposible, Clairaut) — sólo vía el bloque
+más precisa: **no vía los bloques propios** —en esta construcción, por la forma de
+congruencia de $J_{PP}$; no por Clairaut, ver la corrección de §8.2— sólo vía el bloque
 cruzado $A_{PE}$, que sigue siendo libre. Ver §8.5 para la búsqueda rehecha con esto en
 claro, y §8.6 para el efecto en cascada sobre §9.
 
