@@ -1,7 +1,7 @@
-# Coq Formalization: *La libertad como acoplamiento*
+# Coq Formalization: *Libertad cuantificada y reglas de autómatas*
 
 This directory formalizes the elementary, self-contained results of the paper
-("La libertad como acoplamiento", `manuscript/paper.md`) in Coq, using only
+("Libertad cuantificada y reglas de autómatas", `manuscript/paper.md`) in Coq, using only
 `Coq.Reals` (the standard library) — no MathComp, no Coquelicot. That is a
 deliberate scope decision, not an oversight: see "Why no MathComp/Coquelicot"
 below.
@@ -15,9 +15,9 @@ coq/
 ├── check.sh              # headless verifier (see "How to check" below)
 ├── theories/
 │   ├── FieldTheory.v      # Observacion 1 (b = S/Z), real proof
-│   ├── Pursuit.v          # Observacion 2, Proposicion 3 (real MVT), real proofs
-│   ├── Continuation.v     # Proposicion 4(i,iii,iv), Corolario 1, real proofs;
-│   │                      # Proposicion 6 (general n) explicitly out of scope
+│   ├── Pursuit.v          # Observacion 2, Proposicion 2 (real MVT), real proofs
+│   ├── Continuation.v     # Proposicion 3(i,iii,iv), Corolario 1, real proofs;
+│   │                      # Proposicion 4 (general n) explicitly out of scope
 │   ├── SlowRuleGameLQ.v           # 2x2 Routh-Hurwitz (from scratch; feeds Proposicion 14/
 │   │                      # the 2x2 instance of Teorema 1, NOT Proposicion 9 --
 │   │                      # Proposicion 9's own general-dimension Bendixson

@@ -2836,3 +2836,67 @@ actualizados. Conteo de teorías Coq 95→96, líneas 22963→23094 (recalculado
 nombre, aunque su CONTENIDO ya está demostrado (dentro de `Bg_at_T2_negative`, para
 la $g$ concreta de Regla 30) — no registrado como (iii) por separado en la tabla, para
 no sobreclamar.
+
+## Auditoría full-project post-retitulado (2026-09-02)
+
+Corrida con la skill `full-project-audit` (pasos 1, 2, 4, 5) después de ~10 commits del
+día: el cierre en Coq de Proposición 21(i) para instancia concreta, y el retitulado a
+"Libertad cuantificada y reglas de autómatas" con toda la reubicación de contenido de
+autómatas celulares, el reorden interno de Apéndice K y la conversión de §6.4 a tabla.
+
+**Staleness encontrada y corregida** (ninguna tocaba `manuscript/paper.md`):
+- `NUCLEO.md` — el encabezado del bullet de Proposición 21 decía "∅ en Coq", ya falso:
+  (ii) ⊢ en general `n,T`, (i) ⊢ para Regla 30 `T=2`. La corrección ya estaba escrita en
+  los párrafos de continuación del mismo bullet, pero no en su encabezado — el lector que
+  se queda en el encabezado obtenía el estado equivocado. Corregido a ◐ con el desglose.
+- `coq/README.md`, `coq/TUTORIAL.md` — arrastraban "La libertad como acoplamiento", un
+  título de DOS generaciones atrás (anterior incluso al previo al retitulado).
+- `analysis/build_living_paper.py` — título viejo en 3 lugares. Verificado que NO está en
+  `build_all.sh` ni en `build_orchestrator.py`, pero sí genera `artifacts/web/paper.html`,
+  que existe y está commiteado: se corre a mano, no está muerto. Por eso se actualizó en
+  vez de borrarse.
+- `README.md` — la portada del repo describía sólo el marco de acoplamiento; el hilo de
+  reglas de autómatas, ahora a nivel de título, no aparecía. Añadido un párrafo.
+- `coq/README.md` — el árbol etiquetaba `Pursuit.v`/`Continuation.v` como Proposición 3/4;
+  la fuente de verdad (`sources/coq-verification-table.md`) dice 2/3. Residuo del
+  renumerado del 2026-08-07, preexistente. Corregido, verificado contra §6.4.
+- `coq/TEST_SUMMARY.md` — la fila de `SatiatedDelayLyapunovK2.v` afirmaba refrescar el
+  conteo de §6.4 a "92→93 teorías" mientras a la vez decía "no integrado al paper
+  todavía". Verificado: 97 `.v` en disco, 96 en `_CoqProject` — K2 es justamente la
+  exclusión deliberada, así que la afirmación del conteo era la parte falsa.
+
+**Verificado limpio, sin acción**: `sources/coq-verification-table.md`, las tres secciones
+del 2026-09-02 de este archivo, `STYLE_GUIDE.md` (ya dice "la tabla"), `analysis/nav_map.py`,
+`analysis/build_web.py`. Ningún archivo del repo describe las subsecciones de Apéndice K
+como si estuvieran en orden numérico de lectura, ni ubica L.4 después de M — los dos
+reordenamientos propagaron limpios. Los documentos de archivo (`reviews/`,
+`manuscript/review-*.md`, logs fechados de este archivo) citan el estado viejo
+correctamente: son registros de un momento, no afirmaciones vigentes.
+
+**Conteos verificados en vivo** (no de memoria): §6.4 dice "96 teorías, 23094 líneas" y
+el recálculo desde `_CoqProject` da exactamente 96 y 23094.
+
+**Qué habilita el trabajo del día: nada nuevo, matemáticamente.** El cierre de arc 1 dejó
+`Corolario6InstanciaRegla30.v` libre de hipótesis, pero nada aguas abajo lo cita; el
+trabajo de arc 2 cambió descubribilidad y orden de lectura, no resultados. Decir otra cosa
+sería disfrazar "quedó más claro" de "se desbloqueó algo".
+
+**Conexión de 3er orden encontrada (lead, NO cierre)** — la única de la auditoría:
+`sources/balanced-nonaffine-robustness-level-distribution-2026-09-02.md` §5 registra un
+intento ABANDONADO de extender la factorización de Proposición 21(i) a una suma de 4
+términos, trabado específicamente en "controlar cancelaciones entre términos de signo
+variable". El cierre de arc 1 encontró, por su lado, que agrupar por exponente compartido
+convierte exactamente esa forma en una identidad polinómica limpia que no necesita
+NINGUNA desigualdad numérica. Ninguno de los dos documentos menciona al otro.
+*Alcance honesto*: arc 1 operó sobre UNA instancia concreta (regla, `T`); el problema
+abandonado necesita un enunciado para `T` general, así que la técnica no transfiere de
+forma obvia. Lo que sí parece habilitar es una mejora acotada de rigor: re-verificar las
+32 reglas supervivientes de nivel-1.5 a valores concretos de `T` como identidades
+polinómicas exactas en Coq, en vez de barridos en punto flotante. Eso es (a) acotado, y
+sigue sin cerrar la conjetura.
+
+**Bloqueadores restantes, por categoría**: (b) genuinamente abiertos, sin blanco finito —
+el caso general `n` de 21(i)/(iii) y Corolario 6 (falta una librería de Fourier-Walsh
+booleano finito), la conjetura de supervivencia de nivel-1.5, (H1) para el campo softmax
+libre, el coeficiente cúbico de Hopf. El trabajo de hoy NO movió ninguno de ellos, por
+diseño.

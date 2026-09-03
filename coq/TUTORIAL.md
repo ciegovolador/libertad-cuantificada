@@ -2,7 +2,7 @@
 
 ## Overview
 
-This directory contains a Coq formalization of "La libertad como acoplamiento" (Freedom as Coupling). The formalization covers the core mathematical structures and theorem statements from the paper.
+This directory contains a Coq formalization of "Libertad cuantificada y reglas de autómatas" (Quantified Freedom and Cellular-Automaton Rules). The formalization covers the core mathematical structures and theorem statements from the paper.
 
 ## Prerequisites
 

@@ -1,4 +1,4 @@
-# Libertad cuantificada
+# Libertad cuantificada y reglas de autómatas
 
 Un marco que define, formaliza y **cuantifica** una noción de libertad para sistemas
 dinámicos acoplados de dos jugadores — persona y entorno, cada uno con su propia
@@ -7,6 +7,12 @@ subjetividad `S` sobre sus condiciones `C`. Dos libertades medibles emergen:
 (el filo espectral `|λ|=1`: ¿puedo seguir siendo yo mientras lo intento?). El resultado
 central es un criterio de estabilidad exacto y demostrado para el "juego lento" en que
 ambos jugadores reescriben sus propias reglas con el tiempo.
+
+Un segundo hilo, autocontenido, instancia el marco en **reglas de autómatas celulares**:
+un autómata celular clásico es exactamente la atención a temperatura cero, y de ahí sale
+una caracterización de qué reglas sobreviven el redondeo por temperatura —las lineales
+siempre, las separables-por-coordenada-no-balanceadas nunca— vía el operador de ruido de
+Boole (Apéndices E, F y L.3–L.4 del paper).
 
 El texto completo está en `manuscript/paper.md` — todo lo demás en este repositorio
 (`sources/`, `NUCLEO.md`, `MAPA_CONCEPTUAL.md`, `coq/`) es material de trabajo o

@@ -81,7 +81,7 @@ HTML = r"""<!doctype html>
     <ul id="toc-list"></ul>
   </div>
 
-  <h1>Libertad cuantificada: definición, formalización y medida de un acoplamiento dinámico de dos jugadores</h1>
+  <h1>Libertad cuantificada y reglas de autómatas</h1>
   <p class="sub">Proyecto Libertad — <span id="paper-date"></span></p>
   <p class="eli5">Este paper define la libertad no como "ausencia de barreras" sino como dos cantidades medibles: libertad-de-meta (¿puedo cambiar el mundo?) y libertad-de-continuación (¿puedo seguir siendo yo mientras lo intento?).</p>
 
@@ -152,11 +152,11 @@ def build() -> int:
         '<div id="page-loading">Cargando…</div>'
     )
     html = template_base.render_page(
-        title="Libertad cuantificada: definición, formalización y medida de un acoplamiento dinámico de dos jugadores",
+        title="Libertad cuantificada y reglas de autómatas",
         body_content=body_html,
         current_slug="paper",
         extra_head=loading_state,
-        description="El paper completo: definición, formalización y medida de la libertad como acoplamiento dinámico de dos jugadores.",
+        description="El paper completo: definición, formalización y medida de la libertad como acoplamiento dinámico de dos jugadores, y su instanciación exacta en reglas de autómatas celulares.",
     )
     # Remove the loading indicator once the page has painted.
     html = html.replace(
