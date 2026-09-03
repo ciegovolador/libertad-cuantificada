@@ -198,6 +198,8 @@ coq/
 │   │        # transparent Fixpoint, same technique as
 │   │        # BendixsonGeneralDim.v's sum_f_R0_plus/scal). First integral
 │   │        # construction anywhere in this project's Coq.
+│   ├── FixedPointUniquenessOrbit.v # punto fijo UNICO + la orbita
+│   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado
 │   ├── TransportSignDichotomy.v  # el signo del transporte decide

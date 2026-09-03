@@ -3059,5 +3059,18 @@ derivada estrictamente positiva y por eso no sirve cuando `g'(0)=0` (usar `MVT_c
 aun así contrae) — usar `Rabs_def1`. Esta última fue un error real de razonamiento mío que
 Coq atajó, no un tropiezo de táctica.
 
+**Añadido el mismo día — `FixedPointUniquenessOrbit.v`**: el punto fijo es **único**
+(`Fc_unique_fixed_point`: $p$ fijo $\iff p=0$), vía `mytanh_zero_iff` (tanh se anula sólo
+en 0, por tricotomía). Con la contracción, eso cierra **dos de las tres** piezas de (H1)
+sobre esta familia: equilibrio único y contracción hacia él. La órbita decrece
+estrictamente en módulo (`orbit_strictly_decreasing`).
+
+**El hueco que queda, medido y acotado**: $|orbit\;n\;p|$ decrece y está acotada por
+abajo, luego **converge** — pero que el límite sea 0 no está probado. No sirve el argumento
+de factor uniforme, porque no lo hay: para $p$ grande $\tanh(p/s)\to1$ y
+$F(p)\to p-\eta c$, de modo que $|F(p)|/|p|\to1$. La contracción es estricta pero **no
+uniforme**. Cerrarlo pide un argumento de límite sobre sucesiones (`Coq.Reals`,
+sequences). Categoría (a): acotado, técnica conocida, no intentado.
+
 **Siguiente objetivo natural**, si se retoma: `M` no diagonal (sin desacople), o el paso de
 una coordenada al mapa acoplado de dos jugadores — que es donde (H1) de verdad vive.
