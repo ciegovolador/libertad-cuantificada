@@ -350,6 +350,16 @@ matemática/import formal sin nombre.
     entrada borrada en revisión) o un orden de lectura no monótono son el comportamiento
     **correcto** de un sistema de identificadores estables — no se renumeran las entradas
     de un registro porque una se dio de baja.
+    **Salvedad, y es distinta: un identificador que ya no identifica.** Lo de arriba
+    protege un número que **sigue apuntando a lo que decía**. Si el número quedó
+    *desincronizado* —un archivo llamado `Proposicion13*.v` que hoy prueba la Proposición
+    14—, no es un identificador estable sino una etiqueta rota, y conservarla no preserva
+    nada: engaña. Ahí el arreglo es renombrar **a un nombre de contenido, sin número**
+    (`BivectorE2GeneralDim.v`), no al número nuevo, que volvería a envejecer en la
+    siguiente renumeración. Hecho el 2026-09-03 con cuatro archivos que arrastraban
+    numeración anterior al 2026-08-07; los documentos fechados que los citan se dejaron
+    como estaban. La regla general sigue siendo: **no codificar números de display en
+    nombres de archivo**; los que ya existen se toleran mientras sigan siendo correctos.
     **Cómo decidir, en una pregunta:** ¿algo fuera de `manuscript/paper.md` depende de
     este número? Si no, renumerar. Si sí, el número se queda, y entonces —y sólo
     entonces— una nota de una línea es legítima, porque no está narrando el proceso de
