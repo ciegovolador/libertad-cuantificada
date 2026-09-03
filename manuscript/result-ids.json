@@ -357,7 +357,7 @@
       "kind": "Observación",
       "display": "Observación 8",
       "number": "8",
-      "title": "la inestabilidad de Observación 7 es un hecho abierto, no un punto\n> aislado",
+      "title": "la inestabilidad de Observación 7 es un hecho abierto, no un punto aislado",
       "coq": [
         "FluctuationDissipationGeneralDim.v",
         "LinearizationImpliesLocalStability.v",
@@ -406,7 +406,7 @@
       "kind": "Observación",
       "display": "Observación 11bis",
       "number": "11bis",
-      "title": "la estabilidad local sobrevive a salir de la rama saciada, en un\n> entorno abierto de $V$ y de $p$ — el espejo positivo de Observación 8",
+      "title": "la estabilidad local sobrevive a salir de la rama saciada, en un entorno abierto de $V$ y de $p$ — el espejo positivo de Observación 8",
       "coq": [
         "FluctuationDissipationGeneralDim.v",
         "LinearizationImpliesLocalStability.v",
@@ -430,7 +430,7 @@
       "kind": "Lema",
       "display": "Lema 3",
       "number": "3",
-      "title": "bivectores y matrices antisimétricas; construcción estándar, Doran y Lasenby,\n> 2003",
+      "title": "bivectores y matrices antisimétricas; construcción estándar, Doran y Lasenby, 2003",
       "coq": [
         "AntisymmetricFD_Bivector.v",
         "BivectorLagrange.v",
@@ -506,7 +506,7 @@
       "kind": "Proposición",
       "display": "Proposición 15",
       "number": "15",
-      "title": "el conflicto en el puente AC↔atención: nulo en el acierto, unitario en\n> todo error",
+      "title": "el conflicto en el puente AC↔atención: nulo en el acierto, unitario en todo error",
       "coq": [
         "BivectorLagrange.v"
       ]
@@ -543,7 +543,7 @@
       "kind": "Observación",
       "display": "Observación 12",
       "number": "12",
-      "title": "el grado 2 agregado y la entropía de la conducta miden la misma masa\n> fuera de blanco, sin ser la misma cantidad",
+      "title": "el grado 2 agregado y la entropía de la conducta miden la misma masa fuera de blanco, sin ser la misma cantidad",
       "coq": [
         "AggregateWedgeNormObservacion12.v"
       ]
@@ -561,7 +561,7 @@
       "kind": "Proposición",
       "display": "Proposición 21",
       "number": "21",
-      "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador\n> de ruido de Boole; robustez incondicional para reglas lineales",
+      "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador de ruido de Boole; robustez incondicional para reglas lineales",
       "coq": [
         "Proposicion21RuidoPositividad.v",
         "Proposicion21iInstanciaRegla30.v"
@@ -600,7 +600,7 @@
       "kind": "Proposición",
       "display": "Proposición 20",
       "number": "20",
-      "title": "identidad de Lagrange para $\\kappa$: alineamiento y desacuerdo no son\n> independientes",
+      "title": "identidad de Lagrange para $\\kappa$: alineamiento y desacuerdo no son independientes",
       "coq": [
         "BivectorLagrange.v"
       ]

@@ -1,0 +1,26 @@
+{
+  "_comment": "Etiquetas de display que un resultado TUVO antes. Permite resolver citas de documentos fechados sin reescribirlos. Keyed por UUID estable. Curado a mano: la historia no es recuperable automáticamente; agregar sólo alias verificados contra evidencia.",
+  "aliases": {
+    "4b07ec5c-e9ee-4b60-aea4-33aa18e942ca": {
+      "was": [
+        "Proposición 20"
+      ],
+      "evidence": "PerturbationMeasurement{AxisProbe,SegmentTFC,VectorGamma}.v (antes Proposicion20*.v) prueban el principio de medición por perturbación, hoy Proposición 5.",
+      "since": "2026-08-07"
+    },
+    "6eccdce2-387c-42bc-9aec-b4b8877872db": {
+      "was": [
+        "Proposición 13"
+      ],
+      "evidence": "BivectorE2GeneralDim.v (antes Proposicion13BivectorGeneralDim.v) prueba e_2(J)=e_2(S_J)+||B_A||^2, hoy Proposición 14.",
+      "since": "2026-08-07"
+    },
+    "8a3810b0-a262-4418-a4f8-c3c6837f042e": {
+      "was": [
+        "Proposición 5"
+      ],
+      "evidence": "El encabezado de BivectorE2GeneralDim.v cita \"Proposicion 5's Bendixson split\"; la descomposición de Bendixson es hoy Proposición 7.",
+      "since": "2026-08-07"
+    }
+  }
+}

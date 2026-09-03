@@ -106,7 +106,10 @@ def coq_files_by_display():
 def parse(paper_text):
     out = []
     for m in DECL.finditer(paper_text):
-        anchored, kind, num, title = m.group(1), m.group(2), m.group(3), (m.group(4) or "").strip()
+        anchored, kind, num = m.group(1), m.group(2), m.group(3)
+        # El título puede continuar en la línea siguiente del blockquote; limpiar los
+        # ">" de continuación y colapsar espacios para que no entren al registro.
+        title = re.sub(r"\s*\n>*\s*", " ", (m.group(4) or "")).strip()
         display = f"{kind} {num}"
         out.append({
             "id": anchored or str(uuid.uuid4()),

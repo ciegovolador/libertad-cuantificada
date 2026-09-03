@@ -158,3 +158,48 @@ def test_known_stale_filenames_are_still_stale():
     for name in KNOWN_STALE_FILENAMES:
         assert name in have, (
             f"{name} ya no existe: si se renombró, sacarlo de KNOWN_STALE_FILENAMES")
+
+
+# --- alias históricos y resolución de citas -------------------------------------
+
+ALIASES = ROOT / "manuscript" / "result-aliases.json"
+
+
+def _aliases():
+    if not ALIASES.exists():
+        return {}
+    return json.loads(ALIASES.read_text(encoding="utf-8"))["aliases"]
+
+
+def test_aliases_point_at_live_results():
+    """Un alias histórico debe apuntar a un UUID que siga existiendo."""
+    ids = {e["id"] for e in _registry()["results"]}
+    dangling = [uid for uid in _aliases() if uid not in ids]
+    assert not dangling, f"alias apuntando a UUIDs inexistentes: {dangling}"
+
+
+def test_aliases_carry_evidence():
+    """La historia no es recuperable automáticamente: cada alias declara su evidencia."""
+    for uid, a in _aliases().items():
+        assert a.get("was") and a.get("evidence") and a.get("since"), \
+            f"alias incompleto para {uid}: falta was/evidence/since"
+
+
+def test_ambiguous_labels_are_detectable():
+    """Una etiqueta que hoy existe Y fue de otro resultado tiene que ser detectable.
+
+    'Proposición 5' es hoy el test de dos niveles vectorial, pero antes del 2026-08-07
+    nombraba la descomposición de Bendixson (hoy Proposición 7). Un lector de un
+    documento fechado que no vea la ambigüedad resuelve mal la cita en silencio; el
+    resolver debe poder mostrar ambas.
+    """
+    current = {e["display"] for e in _registry()["results"]}
+    historical = {w for a in _aliases().values() for w in a["was"]}
+    overlap = current & historical
+    # No es un error que existan: es un hecho del corpus. Lo que se exige es que el
+    # resolver las reporte como múltiples coincidencias, no que elija una.
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import resolve_result
+    for label in overlap:
+        assert len(resolve_result.resolve(label)) > 1, (
+            f"{label!r} es ambigua pero el resolver devuelve una sola lectura")
