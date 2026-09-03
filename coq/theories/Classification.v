@@ -4,7 +4,7 @@
  * numbering; formerly "Sections 5 and 6").
  *
  * This file is taxonomy, not theorems: Definicion 6 (destinos), the
- * epistemic-status marks of Apendice H.3, and the row types F1-F8 are
+ * epistemic-status marks of Apendice E.3, and the row types F1-F8 are
  * data, not claims to prove. The one real theorem this section leans on
  * -- Lema 1, finite + deterministic implies eventually periodic, hence
  * Escape is impossible for discrete/bounded rules -- is proved from
@@ -31,7 +31,7 @@ Inductive Destiny :=
 | BoundedChaos (* caos-acotado, Lambda > 0 *)
 | Escape.      (* escape *)
 
-(* --- Marcas epistemicas (Apendice H.3) --- *)
+(* --- Marcas epistemicas (Apendice E.3) --- *)
 
 Inductive EpistemicStatus :=
 | Proven      (* con-vdash, demostrado con referencia *)

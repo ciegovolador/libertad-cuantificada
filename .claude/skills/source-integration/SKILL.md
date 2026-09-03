@@ -74,7 +74,7 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    treated it as the answer. A second pass, prompted to also try the $T\to0$ discrete
    limit, found that $b$ there collapses onto a *vertex* of the value repertoire, not a
    point in its hull — turning "how S changes" into an exact discrete transition system
-   where the jump size $\|\Delta b_t\|$ equals the Addendum-a-H.9 edge metric exactly, no
+   where the jump size $\|\Delta b_t\|$ equals the Addendum-a-H.6 edge metric exactly, no
    approximation and no extra tied-weights condition, strictly stronger than the continuous
    version it was first mistaken for the whole answer. Neither route was wrong; the
    discrete one was simply better and would have been missed by stopping at the first

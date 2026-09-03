@@ -226,7 +226,7 @@ para `S`, no un mecanismo nuevo—. Identificadores: `bibliografia.md` §17.
   de suma doble en dominio triangular que esta nota anticipaba como el paso que faltaba:
   crecer la cota en uno añade exactamente la fila+columna que la propia fórmula de `mv`
   necesita, mismo estilo inductivo que `full_sq_antisym_aux` (Proposición 13(i),
-  `Proposicion13BivectorGeneralDim.v`). A `m=2` se sustituye por la acción matricial
+  `BivectorE2GeneralDim.v`). A `m=2` se sustituye por la acción matricial
   concreta (`iota_action`), sin cambios. 0 `Admitted`, `check.sh`/jsCoq y `coqc` nativo
   código 0.
 - **Recomendación de integración**: ninguna edición adicional al cuerpo del paper más allá

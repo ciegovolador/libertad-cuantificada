@@ -281,7 +281,7 @@ Qed.
 (* the weighted variance of V has a pairwise/Gini form, and under a tied read   *)
 (* (Wv = Wk, so V = C, i.e. CovVC N0 = VarV N0 pointwise) it gives the          *)
 (* fluctuation-dissipation sensitivity a second reading as half the mean        *)
-(* squared pairwise distance among the value tokens (the Addendum-a-H.9 edge    *)
+(* squared pairwise distance among the value tokens (the Addendum-a-H.6 edge    *)
 (* metric c(a,b) = |V_a - V_b|). Pure finite-sum algebra, no derivatives.       *)
 
 Lemma weight_sum_one (N0 : R) : sum_f_R0 (weight N0) n = 1.
