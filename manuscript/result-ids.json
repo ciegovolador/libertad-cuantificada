@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 60,
+  "count": 61,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -34,7 +34,11 @@
       "display": "Observación 1",
       "number": "1",
       "title": "la conducta es atención",
-      "coq": []
+      "coq": [
+        "FieldTheory.v",
+        "PriceAttention.v",
+        "Pursuit.v"
+      ]
     },
     {
       "id": "b4d563a4-f4b6-4e96-a42d-92019cee816d",
@@ -322,9 +326,7 @@
       "display": "Observación 6",
       "number": "6",
       "title": "no-identificabilidad de $A$ a reglas quietas",
-      "coq": [
-        "Pursuit.v"
-      ]
+      "coq": []
     },
     {
       "id": "ab937ad4-2858-4607-bfee-fe57377d74ea",
@@ -332,9 +334,15 @@
       "display": "Proposición 10",
       "number": "10",
       "title": "test de dos niveles para la sensibilidad de reglas",
-      "coq": [
-        "SlowRuleGameLQ.v"
-      ]
+      "coq": []
+    },
+    {
+      "id": "d69b169c-9f5c-4d56-9a0a-14b19b4c7e3a",
+      "kind": "Observación",
+      "display": "Observación 16",
+      "number": "16",
+      "title": "la covarianza, en forma cerrada, sobre las claves de cubo",
+      "coq": []
     },
     {
       "id": "6e5dc71d-f2bd-46be-93c4-9b933466d7ec",
@@ -346,6 +354,7 @@
         "AttentionNonExpansiveGeneralDim.v",
         "AttentionStabilityExactCriterionN2.v",
         "FluctuationDissipation.v",
+        "HopfieldInstabilityCounterexampleN3.v",
         "HopfieldResidualInstability.v",
         "OperatorNormAttention.v",
         "PopoviciuVarianceBound.v",
@@ -373,7 +382,10 @@
       "number": "9",
       "title": "estabilidad local, $R$ general: covarianza negativa",
       "coq": [
-        "FluctuationDissipation.v"
+        "FieldTheory.v",
+        "FluctuationDissipation.v",
+        "PriceAttention.v",
+        "Pursuit.v"
       ]
     },
     {
@@ -478,8 +490,7 @@
       "title": "árbol de decisión completo a $m=2$",
       "coq": [
         "BivectorLagrange.v",
-        "Corolario4TreeM2.v",
-        "SlowRuleGameLQ.v"
+        "Corolario4TreeM2.v"
       ]
     },
     {

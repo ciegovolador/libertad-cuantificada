@@ -45,12 +45,15 @@ DECL = re.compile(
 
 
 
+# "Obs." es la forma abreviada que la tabla usa en algunas filas ("Definiciones 1–4,
+# Obs. 1, 9"); sin ella esos resultados quedaban sin respaldo Coq en el registro.
 RESULT_REF = re.compile(
     r"(Definición|Definiciones|Proposición|Proposiciones|Teorema|Lema|Lemas|"
-    r"Corolario|Corolarios|Observación|Observaciones)\s+([0-9]+[a-z]*(?:\s*[–-]\s*[0-9]+)?"
+    r"Corolario|Corolarios|Observación|Observaciones|Obs\.)\s+([0-9]+[a-z]*(?:\s*[–-]\s*[0-9]+)?"
     r"(?:\s*,\s*[0-9]+[a-z]*)*)")
 
 SINGULAR = {"Definiciones": "Definición", "Proposiciones": "Proposición",
+            "Obs.": "Observación",
             "Lemas": "Lema", "Corolarios": "Corolario",
             "Observaciones": "Observación"}
 
@@ -87,7 +90,11 @@ def coq_files_by_display():
         # columna 2 es lo que evita el bug de mapeo invertido: cuando esa columna SÍ
         # tiene los archivos primarios, las menciones de paso de la nota se ignoran.
         files = sorted(set(re.findall(pat, cells[2])))
-        if not files:
+        if not files and cells[2].strip() not in {"—", "-", "–", ""}:
+            # Sólo se cae a las columnas siguientes cuando la columna Coq está VACÍA
+            # (fila con layout | Resultado | Estado | Nota-con-archivos |). Un "—"
+            # explícito significa "sin respaldo Coq" y no debe recoger los archivos que
+            # la nota mencione de pasada (p. ej. como trabajo futuro alcanzable).
             files = sorted(set(re.findall(pat, "|".join(cells[3:]))))
         if not files:
             continue

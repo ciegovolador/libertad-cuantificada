@@ -858,6 +858,20 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
     del caso lineal es evidencia a favor de que el patrón generalice, no una prueba de que
     lo haga. ¿Existe un óptimo conjunto fuera de este caso? Sigue sin plantearse con
     precisión suficiente para intentar responderla.
+11. **Qué reglas de autómata celular sobreviven el redondeo, en general.** Es el hilo
+   que da título al paper y tiene dos huecos declarados, ambos en Apéndice L.4. (a) El
+   caso **general $n$** de la Proposición 21(i)/(iii) y del Corolario 6: las
+   demostraciones no usan $n=3$ en ningún paso, pero mecanizarlas exige una librería de
+   análisis de Fourier-Walsh de funciones booleanas finitas que este proyecto no tiene
+   —misma laguna, declarada, que §6.4 marca ∅ para esos incisos—. (b) La dirección
+   contraria del Corolario 6 —**irreducible por coordenada $\Rightarrow$ sobrevive**—
+   sigue siendo conjetura ($\sim$): el único mecanismo de falla identificado no alcanza a
+   las 32 reglas balanceadas no lineales que sobreviven, y no se ha excluido que exista
+   otro. *Prescripción:* para (a), la librería de Fourier-Walsh finito es el blanco
+   concreto, no un programa abierto; para (b), decidir si el invariante numérico que
+   separa las dos familias —el nivel de Fourier promedio— es la influencia total de la
+   regla, comprobándolo fuera de la familia de coeficientes equimodulares donde se
+   observó (por ejemplo a $n=9$, el vecindario de Moore).
 
 ---
 
@@ -3501,6 +3515,35 @@ es un descenso de gradiente convexo, y la convergencia global viene de convexida
 simétrica de $\mathrm{Cov}_w(V,C)W_q$ definida negativa en un punto fijo — y cuándo eso se
 puede promover de local a global?**
 
+<!-- id: d69b169c-9f5c-4d56-9a0a-14b19b4c7e3a -->
+> **Observación 16 (la covarianza, en forma cerrada, sobre las claves de cubo).** En la
+> familia de claves de la Proposición 1/F.6 —vecindario de $n$ bits, $C_j$ los vértices
+> normalizados de $\{-1,+1\}^n$, consulta $N=C_{i^\star}$— con virtudes dadas por una
+> regla arbitraria $V=\varphi$ **sin atadura a $C$**, la covarianza que decide el criterio
+> de arriba tiene forma cerrada:
+> $$\mathrm{Cov}_w(V,C)_l \;=\; \frac{1-\rho^2}{\sqrt n}\,\bigl(T_\rho D_lV\bigr)(i^\star),
+> \qquad \rho=\tanh\!\Big(\frac{1}{nT}\Big),$$
+> con $D_lf:=\sum_{U\ni l}\hat f(U)\chi_{U\setminus\{l\}}$ la derivada discreta en la
+> coordenada $l$ y $T_\rho$ el operador de ruido de la Proposición 21(i): **la covarianza
+> es el gradiente discreto de la regla, suavizado por el mismo canal**. En particular,
+> cuando $T\to\infty$, $\mathrm{Cov}_w(V,C)_l\to\hat\varphi(\{l\})/\sqrt n$ —los
+> coeficientes de Chow, grado 1—, el compañero exacto en grado 1 del argumento de grado 0
+> de la Proposición 21(iii): ahí $b(T)\to\hat\varphi(\emptyset)$ decide el redondeo, acá
+> el grado 1 decide la estabilidad. Cuando $T\to0$, $1-\rho^2\to0$ y la respuesta se
+> apaga, consistente con el límite duro de la Proposición 1.
+>
+> *Demostración.* Bilinealidad de $\mathrm{Cov}_w(\cdot,C)$ más la identidad de la
+> Proposición 21(i) aplicada término a término, usando
+> $\chi_U\chi_{\{l\}}=\chi_{U\triangle\{l\}}$: los términos con $l\notin U$ cancelan
+> contra el producto de medias y los que tienen $l\in U$ dejan $\rho^{|U|-1}$, que es
+> $\rho^{|U\setminus\{l\}|}$, con el factor $(1-\rho^2)$ saliendo de la diferencia entre
+> el peso propio y la media. $\blacksquare$
+>
+> *(Alcance: es la forma cerrada sobre **esta** familia de claves, no un criterio general
+> sobre $V$, y no dice nada sobre existencia ni estabilidad global —las otras dos piezas
+> de (H1)—. Verificación numérica a precisión de máquina para $n=3,4,5$ y varias
+> temperaturas: Material suplementario. No mecanizada.)*
+
 <!-- id: 6e5dc71d-f2bd-46be-93c4-9b933466d7ec -->
 > **Observación 7 (criterio exacto de (H1) para $R=2$, más fuerte que "abierta").** Para
 > $R=2$ regiones con claves fijas $C_\pm=\pm1$ y virtudes $V_+,V_-\in\mathbb{R}$
@@ -5101,6 +5144,9 @@ rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestre
   Apéndice L.4): `analysis/balanced_rule_level_distribution.py`,
   `artifacts/balanced_rule_level_distribution.json`,
   `analysis/coordinate_separable_rules.py`, `artifacts/coordinate_separable_rules.json`.
+  La forma cerrada de la covarianza sobre las claves de cubo (Observación 16) y su límite
+  de Chow: `analysis/covarianza_fourier_cubo.py`. La identidad influencia = tasa de
+  *damage spreading*, sobre las 256 reglas: `analysis/influencia_damage_spreading.py`.
   La lectura de canal binario simétrico: `analysis/noise_operator_bsc_channel.py`,
   `artifacts/noise_operator_bsc_channel.json`. El Corolario 6 a $n$ general (verificado
   $n=9,15$): `analysis/corolario6_general_n.py`, `artifacts/corolario6_general_n.json`. La
