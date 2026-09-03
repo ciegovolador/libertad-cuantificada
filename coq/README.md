@@ -198,6 +198,8 @@ coq/
 │   │        # transparent Fixpoint, same technique as
 │   │        # BendixsonGeneralDim.v's sum_f_R0_plus/scal). First integral
 │   │        # construction anywhere in this project's Coq.
+│   ├── TransportSignDichotomy.v  # el signo del transporte decide
+│   │                      # acercarse vs alejarse del punto fijo
 │   ├── ProductMeasureCubeKeysN2.v  # softmax sobre claves de cubo =
 │   │                      # medida producto (n=2); conducta = tanh
 │   ├── Proposicion21RuidoPositividad.v # Proposicion 21(ii) positivity

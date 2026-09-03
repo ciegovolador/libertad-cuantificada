@@ -57,6 +57,7 @@
 -theories/PerturbationMeasurementAxisProbe.v
 -theories/PerturbationMeasurementSegmentTFC.v
 -theories/ProductMeasureCubeKeysN2.v
+-theories/TransportSignDichotomy.v
 -theories/Proposicion21RuidoPositividad.v
 -theories/Proposicion21iInstanciaRegla30.v
 -theories/Corolario6InstanciaRegla30.v

@@ -114,6 +114,16 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      to match anything (the goal still shows the opaque local name `x`). Writing the raw
      expression directly in the statement, with no `let`-binder, sidesteps the ambiguity
      entirely rather than debugging whether/when a given tactic unfolds the binder.
+   - `nra` tampoco deriva el signo de un producto de **tres** factores a partir de los
+     signos por separado (`eta>0`, `m<0`, `tanh>0` ⊬ `eta*m*tanh<0`). Es el mismo fallo
+     que el de dos factores ya listado arriba, un escalón más: hay que encadenar dos
+     `assert` —primero `eta*m<0`, después `eta*m*tanh<0`— y recién ahí `lra`. Aparece
+     apenas se combinan un paso, un coeficiente con signo y una función acotada, que es
+     la forma de casi todo criterio de estabilidad de este proyecto.
+   - `Rdiv_neg_pos` **no existe** en este bundle. Para `p<0`, `s>0` ⟹ `p/s<0`:
+     `unfold Rdiv; assert (0 < /s) by (apply Rinv_0_lt_compat; lra); nra`. Conviene
+     probar el nombre antes de asumirlo: la familia `Rdiv_*` está mucho menos poblada que
+     la `Rmult_*`.
 6. **Register everything once it compiles, at ALL FIVE points — this project has
    independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
    `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or
