@@ -7,15 +7,27 @@ Coq—. Al estar conflacionados, no se puede renumerar por legibilidad sin rompe
 demás. Este registro separa el **ID estable** (slug derivado del contenido, nunca cambia)
 de la **etiqueta de display** (el número, mutable).
 
-El slug se deriva del título que el propio resultado ya lleva, así que no hay que
-inventar nombres: "Proposición 21 (el kernel ... es el operador de ruido de Boole; ...)"
--> prop-el-kernel-de-la-proposicion-16-sobre-claves-de-cubo-es-el-operador-de-ruido
+El ID es un **UUID opaco**, anclado en `paper.md` como comentario HTML inmediatamente
+antes de cada enunciado:
+
+    <!-- id: 681b8a02-2594-4f0e-8d5b-c8ba59ca020c -->
+    > **Corolario 6 (...).** ...
+
+Opaco a propósito: un slug derivado del título cambia cuando el título cambia —probado:
+editar sólo el título de Corolario 6 mutaba su ID—, así que no era estable. Un UUID no
+puede envejecer porque no dice nada.
+
+Invisible a propósito: el paper se imprime. Pandoc descarta el comentario al generar
+typst/PDF (verificado), así que el ancla no llega a la página.
+
+El generador **lee** las anclas; sólo acuña un UUID nuevo para un resultado que no tenga.
+Nunca reasigna uno existente.
 
 Uso:
     python3 analysis/build_result_registry.py            # escribe el registro
     python3 analysis/build_result_registry.py --check    # falla si está desactualizado
 """
-import json, re, sys, unicodedata
+import json, re, sys, uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,22 +35,12 @@ PAPER = ROOT / "manuscript" / "paper.md"
 REGISTRY = ROOT / "manuscript" / "result-ids.json"
 COQ_TABLE = ROOT / "sources" / "coq-verification-table.md"
 
-KINDS = {"Definición": "def", "Proposición": "prop", "Teorema": "teo",
-         "Lema": "lema", "Corolario": "cor", "Observación": "obs"}
-
-# Overrides curados. Un slug se deriva del título, pero tres títulos citan OTRO
-# resultado por número ("...de la Observación 7...", "...de la Proposición 16..."). Dejar
-# ese número dentro del ID estable reintroduce justo el acoplamiento que el registro
-# existe para romper: si ese otro resultado se renumera, el ID queda engañoso. Se fijan a
-# mano, por contenido.
-OVERRIDES = {
-    "Observación 8":  "obs-inestabilidad-abierta-no-punto-aislado",
-    "Observación 11": "obs-rama-saciada-cierra-h1-un-jugador",
-    "Proposición 21": "prop-kernel-cubo-es-operador-ruido-boole",
-}
-
+# El ancla puede ir precedida por los mismos ">" del blockquote que contiene al
+# enunciado (hay uno anidado: Observación 1 vive en "> > **").
+ANCHOR = r"(?:^(?:>\s*)*<!-- id: ([0-9a-f-]{36}) -->\n)?"
 DECL = re.compile(
-    r"^> \*\*(Definición|Proposición|Teorema|Lema|Corolario|Observación) "
+    ANCHOR +
+    r"^(?:>\s*)+\*\*(Definición|Proposición|Teorema|Lema|Corolario|Observación) "
     r"([0-9]+[a-z]*)\s*(?:\(([^)]*)\))?", re.M)
 
 
@@ -101,26 +103,13 @@ def coq_files_by_display():
     return {k: sorted(v) for k, v in out.items()}
 
 
-def slugify(text, maxlen=60):
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    text = re.sub(r"\$[^$]*\$", " ", text)          # drop inline math
-    text = re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").lower()
-    return text[:maxlen].rstrip("-")
-
-
 def parse(paper_text):
     out = []
     for m in DECL.finditer(paper_text):
-        kind, num, title = m.group(1), m.group(2), (m.group(3) or "").strip()
-        prefix = KINDS[kind]
+        anchored, kind, num, title = m.group(1), m.group(2), m.group(3), (m.group(4) or "").strip()
         display = f"{kind} {num}"
-        if display in OVERRIDES:
-            slug = OVERRIDES[display]
-        else:
-            slug = f"{prefix}-{slugify(title)}" if title else f"{prefix}-{num}"
         out.append({
-            "id": slug,
+            "id": anchored or str(uuid.uuid4()),
             "kind": kind,
             "display": display,
             "number": num,

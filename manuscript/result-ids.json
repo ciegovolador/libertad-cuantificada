@@ -1,9 +1,9 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 59,
+  "count": 60,
   "results": [
     {
-      "id": "def-campo-y-conducta",
+      "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
       "kind": "Definición",
       "display": "Definición 1",
       "number": "1",
@@ -17,7 +17,7 @@
       ]
     },
     {
-      "id": "def-convencion-notacional-del-eslogan",
+      "id": "35dbd699-649e-49cc-9e73-bf265112f2d8",
       "kind": "Definición",
       "display": "Definición 2",
       "number": "2",
@@ -29,7 +29,15 @@
       ]
     },
     {
-      "id": "prop-el-ac-clasico-es-atencion-a-temperatura-cero",
+      "id": "4190e4b7-2f98-4bd1-ac26-b6b13b51217c",
+      "kind": "Observación",
+      "display": "Observación 1",
+      "number": "1",
+      "title": "la conducta es atención",
+      "coq": []
+    },
+    {
+      "id": "b4d563a4-f4b6-4e96-a42d-92019cee816d",
       "kind": "Proposición",
       "display": "Proposición 1",
       "number": "1",
@@ -37,7 +45,7 @@
       "coq": []
     },
     {
-      "id": "def-curva-de-reaccion-y-acoplamiento",
+      "id": "d3826d50-5363-4b67-8da6-008ff5eee5ce",
       "kind": "Definición",
       "display": "Definición 3",
       "number": "3",
@@ -49,7 +57,7 @@
       ]
     },
     {
-      "id": "def-libertad-de-meta",
+      "id": "ecba2324-fd38-45c6-b2a8-36f6a53ed2d0",
       "kind": "Definición",
       "display": "Definición 4",
       "number": "4",
@@ -61,7 +69,7 @@
       ]
     },
     {
-      "id": "obs-no-identificabilidad-a-esfuerzo-constante",
+      "id": "35364ed1-13ac-413e-abb4-b55e4dc26f5a",
       "kind": "Observación",
       "display": "Observación 2",
       "number": "2",
@@ -75,7 +83,7 @@
       ]
     },
     {
-      "id": "prop-el-test-de-dos-niveles",
+      "id": "b207168f-0c50-49be-9ff5-405ed65f722b",
       "kind": "Proposición",
       "display": "Proposición 2",
       "number": "2",
@@ -89,7 +97,7 @@
       ]
     },
     {
-      "id": "def-libertad-de-continuacion-caso-ideal",
+      "id": "a63e28d0-0f17-4805-8dc2-1264b499e795",
       "kind": "Definición",
       "display": "Definición 5",
       "number": "5",
@@ -97,7 +105,7 @@
       "coq": []
     },
     {
-      "id": "prop-caso-lineal-bilateral-pendientes-reales",
+      "id": "08e54d89-7bb5-4e0b-87e2-66107ff8b84f",
       "kind": "Proposición",
       "display": "Proposición 3",
       "number": "3",
@@ -107,7 +115,7 @@
       ]
     },
     {
-      "id": "cor-el-eje-con-signo",
+      "id": "35871d6b-82cf-4460-9e81-e050cfc4eb51",
       "kind": "Corolario",
       "display": "Corolario 1",
       "number": "1",
@@ -117,7 +125,7 @@
       ]
     },
     {
-      "id": "prop-continuacion-nivel-lineal",
+      "id": "3dcb503c-93d8-4dbb-95cf-871040121ebf",
       "kind": "Proposición",
       "display": "Proposición 4",
       "number": "4",
@@ -125,7 +133,7 @@
       "coq": []
     },
     {
-      "id": "prop-el-test-de-dos-niveles-caso-vectorial",
+      "id": "4b07ec5c-e9ee-4b60-aea4-33aa18e942ca",
       "kind": "Proposición",
       "display": "Proposición 5",
       "number": "5",
@@ -139,7 +147,7 @@
       ]
     },
     {
-      "id": "obs-la-conducta-es-el-termino-de-seleccion-de-price",
+      "id": "3afef2fc-0b83-46b4-9a8c-6f1daec27b07",
       "kind": "Observación",
       "display": "Observación 3",
       "number": "3",
@@ -149,7 +157,7 @@
       ]
     },
     {
-      "id": "obs-como-cambia-la-subjetividad",
+      "id": "72ffb0d2-8613-4d57-9670-4af74d7978ab",
       "kind": "Observación",
       "display": "Observación 4",
       "number": "4",
@@ -159,7 +167,7 @@
       ]
     },
     {
-      "id": "def-destinos-cualitativos",
+      "id": "12ecc9d2-c308-49f3-abfa-968ce7335aa2",
       "kind": "Definición",
       "display": "Definición 6",
       "number": "6",
@@ -167,7 +175,7 @@
       "coq": []
     },
     {
-      "id": "lema-acotado-implica-eventualmente-periodico",
+      "id": "e41510d1-c767-4a21-ad66-8f141ac7209b",
       "kind": "Lema",
       "display": "Lema 1",
       "number": "1",
@@ -177,7 +185,7 @@
       ]
     },
     {
-      "id": "def-juego-lento-de-reglas",
+      "id": "3586c6d5-f2eb-41d6-a692-d54c464b5b0c",
       "kind": "Definición",
       "display": "Definición 7",
       "number": "7",
@@ -188,7 +196,7 @@
       ]
     },
     {
-      "id": "obs-no-aprende-de",
+      "id": "d0a88d1b-5c52-4c70-b577-fc86a567357f",
       "kind": "Observación",
       "display": "Observación 5",
       "number": "5",
@@ -198,7 +206,7 @@
       ]
     },
     {
-      "id": "obs-dos-canales-independientes-de-acoplamiento",
+      "id": "e5ffe6cd-34ae-4816-ae10-96d581d88ff8",
       "kind": "Observación",
       "display": "Observación 5bis",
       "number": "5bis",
@@ -208,7 +216,7 @@
       ]
     },
     {
-      "id": "lema-regularidad-y-sensibilidad-del-equilibrio",
+      "id": "73652025-8216-4bfd-9cf7-0251504aa2e9",
       "kind": "Lema",
       "display": "Lema 2",
       "number": "2",
@@ -216,7 +224,7 @@
       "coq": []
     },
     {
-      "id": "def-estacionario-nash-miope",
+      "id": "69fbb3fb-cc81-4333-929c-30c5101cbbc6",
       "kind": "Definición",
       "display": "Definición 8",
       "number": "8",
@@ -224,7 +232,7 @@
       "coq": []
     },
     {
-      "id": "prop-primer-orden-necesario-no-suficiente",
+      "id": "187a887c-180d-49e7-8fdb-640275124ece",
       "kind": "Proposición",
       "display": "Proposición 6",
       "number": "6",
@@ -232,7 +240,7 @@
       "coq": []
     },
     {
-      "id": "teo-estabilidad-local-del-juego-lento",
+      "id": "d3eedbcc-131e-4d62-8af1-cc5caa667c09",
       "kind": "Teorema",
       "display": "Teorema 1",
       "number": "1",
@@ -249,7 +257,7 @@
       ]
     },
     {
-      "id": "prop-descomposicion-y-cotas-de-bendixson",
+      "id": "8a3810b0-a262-4418-a4f8-c3c6837f042e",
       "kind": "Proposición",
       "display": "Proposición 7",
       "number": "7",
@@ -261,7 +269,7 @@
       ]
     },
     {
-      "id": "def-reina-roja-rotacional",
+      "id": "78a3e7a6-a40a-4aa2-9fe9-3eea127c6366",
       "kind": "Definición",
       "display": "Definición 9",
       "number": "9",
@@ -269,7 +277,7 @@
       "coq": []
     },
     {
-      "id": "prop-las-dos-reina-roja-son-formalmente-independientes",
+      "id": "904a7afe-0941-4139-a577-6d118b197170",
       "kind": "Proposición",
       "display": "Proposición 8",
       "number": "8",
@@ -279,7 +287,7 @@
       ]
     },
     {
-      "id": "prop-persecucion-evasion-de-reglas-forma-cerrada",
+      "id": "fd9648e7-6f62-40a1-921b-3c7b501027ff",
       "kind": "Proposición",
       "display": "Proposición 9",
       "number": "9",
@@ -289,7 +297,7 @@
       ]
     },
     {
-      "id": "cor-las-escalas-se-acoplan-version-lq-exacta",
+      "id": "2b5855b6-ad0b-4353-8827-975f214947e8",
       "kind": "Corolario",
       "display": "Corolario 2",
       "number": "2",
@@ -299,7 +307,7 @@
       ]
     },
     {
-      "id": "cor-el-juego-reducido-puede-ser-una-silla-donde-el-miope-es-esta",
+      "id": "1fdfbb65-9ca2-4814-9721-6ab2771000c3",
       "kind": "Corolario",
       "display": "Corolario 2bis",
       "number": "2bis",
@@ -309,7 +317,7 @@
       ]
     },
     {
-      "id": "obs-no-identificabilidad-de-a-reglas-quietas",
+      "id": "813c0cf1-fba7-4044-809b-65eec9502e7d",
       "kind": "Observación",
       "display": "Observación 6",
       "number": "6",
@@ -319,7 +327,7 @@
       ]
     },
     {
-      "id": "prop-test-de-dos-niveles-para-la-sensibilidad-de-reglas",
+      "id": "ab937ad4-2858-4607-bfee-fe57377d74ea",
       "kind": "Proposición",
       "display": "Proposición 10",
       "number": "10",
@@ -329,7 +337,7 @@
       ]
     },
     {
-      "id": "obs-criterio-exacto-de-h1",
+      "id": "6e5dc71d-f2bd-46be-93c4-9b933466d7ec",
       "kind": "Observación",
       "display": "Observación 7",
       "number": "7",
@@ -345,7 +353,7 @@
       ]
     },
     {
-      "id": "obs-inestabilidad-abierta-no-punto-aislado",
+      "id": "b99e3869-09ce-4f8d-ba3b-529d945548de",
       "kind": "Observación",
       "display": "Observación 8",
       "number": "8",
@@ -359,7 +367,7 @@
       ]
     },
     {
-      "id": "obs-estabilidad-local-general-covarianza-negativa",
+      "id": "a00a795b-5c76-46e8-8dcd-c573d6afe587",
       "kind": "Observación",
       "display": "Observación 9",
       "number": "9",
@@ -369,7 +377,7 @@
       ]
     },
     {
-      "id": "obs-unicidad-de-la-lectura-es-transportada",
+      "id": "2f006d85-6e36-4e96-81ea-5a673187e3af",
       "kind": "Observación",
       "display": "Observación 10",
       "number": "10",
@@ -383,7 +391,7 @@
       ]
     },
     {
-      "id": "obs-rama-saciada-cierra-h1-un-jugador",
+      "id": "4b1f7844-c6a8-4250-b496-4c4e29ea34e4",
       "kind": "Observación",
       "display": "Observación 11",
       "number": "11",
@@ -394,7 +402,7 @@
       ]
     },
     {
-      "id": "obs-la-estabilidad-local-sobrevive-a-salir-de-la-rama-saciada-en",
+      "id": "f89d6e5e-403f-47da-b7c0-df343d4ccde9",
       "kind": "Observación",
       "display": "Observación 11bis",
       "number": "11bis",
@@ -407,7 +415,7 @@
       ]
     },
     {
-      "id": "def-valencia-multivector",
+      "id": "1b6d96db-1fce-4b8d-adfd-1c2f1c2734dd",
       "kind": "Definición",
       "display": "Definición 10",
       "number": "10",
@@ -418,7 +426,7 @@
       ]
     },
     {
-      "id": "lema-bivectores-y-matrices-antisimetricas-construccion-estandar-d",
+      "id": "af2214e8-c4b4-404a-845c-4f97227bc3c0",
       "kind": "Lema",
       "display": "Lema 3",
       "number": "3",
@@ -430,7 +438,7 @@
       ]
     },
     {
-      "id": "cor-el-bivector-de-la-reina-roja-rotacional",
+      "id": "94515021-7317-489f-bbd1-74fcf3ff9438",
       "kind": "Corolario",
       "display": "Corolario 3",
       "number": "3",
@@ -440,7 +448,7 @@
       ]
     },
     {
-      "id": "prop-el-bivector-de-la-reina-roja-es-retroalimentacion-pura",
+      "id": "6ce8a7df-d279-4db5-b3cf-83ab7ade122b",
       "kind": "Proposición",
       "display": "Proposición 11",
       "number": "11",
@@ -451,7 +459,7 @@
       ]
     },
     {
-      "id": "prop-criterio-exacto-en-en-vocabulario-de-bivector",
+      "id": "be4dfbf1-86c1-4624-a84b-5ae31f88e44c",
       "kind": "Proposición",
       "display": "Proposición 12",
       "number": "12",
@@ -463,7 +471,7 @@
       ]
     },
     {
-      "id": "cor-arbol-de-decision-completo-a",
+      "id": "10b692c4-9263-4ea6-a089-a0434c30ee46",
       "kind": "Corolario",
       "display": "Corolario 4",
       "number": "4",
@@ -475,7 +483,7 @@
       ]
     },
     {
-      "id": "prop-a-el-caos-acotado-es-imposible-poincare-bendixson",
+      "id": "7b816721-32c2-4ac6-94dc-67faec17a4ed",
       "kind": "Proposición",
       "display": "Proposición 13",
       "number": "13",
@@ -483,7 +491,7 @@
       "coq": []
     },
     {
-      "id": "prop-el-bivector-a-dimension-general",
+      "id": "6eccdce2-387c-42bc-9aec-b4b8877872db",
       "kind": "Proposición",
       "display": "Proposición 14",
       "number": "14",
@@ -494,7 +502,7 @@
       ]
     },
     {
-      "id": "prop-el-conflicto-en-el-puente-ac-atencion-nulo-en-el-acierto-uni",
+      "id": "c875b005-c80f-447e-af11-9aa3e63306be",
       "kind": "Proposición",
       "display": "Proposición 15",
       "number": "15",
@@ -504,7 +512,7 @@
       ]
     },
     {
-      "id": "prop-la-ortonormalidad-no-es-necesaria-el-bivector-fija-la-tasa",
+      "id": "4cc3f233-fedc-4cde-8247-31c484c1f32f",
       "kind": "Proposición",
       "display": "Proposición 16",
       "number": "16",
@@ -515,7 +523,7 @@
       ]
     },
     {
-      "id": "prop-la-metrica-de-bisimulacion-a-sin-redondear",
+      "id": "932ae7c9-744f-488e-b42d-017742047896",
       "kind": "Proposición",
       "display": "Proposición 17",
       "number": "17",
@@ -523,7 +531,7 @@
       "coq": []
     },
     {
-      "id": "prop-extension-a-trayectorias-completas-tablero-acotado",
+      "id": "6a944442-c4ce-488f-9b12-f76cfeafdad0",
       "kind": "Proposición",
       "display": "Proposición 18",
       "number": "18",
@@ -531,7 +539,7 @@
       "coq": []
     },
     {
-      "id": "obs-el-grado-2-agregado-y-la-entropia-de-la-conducta-miden-la-mi",
+      "id": "e2a67850-fd9a-4acb-92ec-d92af988718f",
       "kind": "Observación",
       "display": "Observación 12",
       "number": "12",
@@ -541,7 +549,7 @@
       ]
     },
     {
-      "id": "obs-empoderamiento-y-h-w",
+      "id": "1724e8f6-c281-4eb1-96ac-5bb92b9e3eb4",
       "kind": "Observación",
       "display": "Observación 13",
       "number": "13",
@@ -549,7 +557,7 @@
       "coq": []
     },
     {
-      "id": "prop-kernel-cubo-es-operador-ruido-boole",
+      "id": "63d1f692-786f-4cd6-8873-cb2f79a4a405",
       "kind": "Proposición",
       "display": "Proposición 21",
       "number": "21",
@@ -560,7 +568,7 @@
       ]
     },
     {
-      "id": "cor-las-reglas-separables-por-coordenada-fallan-necesariamente",
+      "id": "681b8a02-2594-4f0e-8d5b-c8ba59ca020c",
       "kind": "Corolario",
       "display": "Corolario 6",
       "number": "6",
@@ -570,7 +578,7 @@
       ]
     },
     {
-      "id": "def-acoplamiento-de-clifford",
+      "id": "2b226741-5ce0-4cd1-a70a-e5dfb0b4e11b",
       "kind": "Definición",
       "display": "Definición 11",
       "number": "11",
@@ -578,7 +586,7 @@
       "coq": []
     },
     {
-      "id": "prop-simetria-de",
+      "id": "1b4ff5d7-6283-49c5-880e-dc7b9a1373ef",
       "kind": "Proposición",
       "display": "Proposición 19",
       "number": "19",
@@ -588,7 +596,7 @@
       ]
     },
     {
-      "id": "prop-identidad-de-lagrange-para-alineamiento-y-desacuerdo-no-son",
+      "id": "b425b9a3-cea7-4785-894e-04899b7e6c6d",
       "kind": "Proposición",
       "display": "Proposición 20",
       "number": "20",
@@ -598,7 +606,7 @@
       ]
     },
     {
-      "id": "obs-independencia-generica-de-y",
+      "id": "e03985d1-b875-43fb-8e0e-60648cb9e5a2",
       "kind": "Observación",
       "display": "Observación 14",
       "number": "14",
@@ -608,7 +616,7 @@
       ]
     },
     {
-      "id": "obs-las-dos-lecturas-canonicas-fallan-en-lq-contraejemplo-explic",
+      "id": "ec1be526-74d1-4ff9-80b1-dc6455bedf4d",
       "kind": "Observación",
       "display": "Observación 15",
       "number": "15",
@@ -618,7 +626,7 @@
       ]
     },
     {
-      "id": "cor-el-bivector-se-anula-bajo-regla-y-lectura-compartidas",
+      "id": "66866ab6-ceb8-45eb-bd57-c08915e858ba",
       "kind": "Corolario",
       "display": "Corolario 5",
       "number": "5",

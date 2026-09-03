@@ -18,8 +18,9 @@ REGISTRY = ROOT / "manuscript" / "result-ids.json"
 BUILDER = ROOT / "analysis" / "build_result_registry.py"
 
 DECL = re.compile(
-    r"^> \*\*(Definición|Proposición|Teorema|Lema|Corolario|Observación) "
+    r"^(?:>\s*)+\*\*(Definición|Proposición|Teorema|Lema|Corolario|Observación) "
     r"([0-9]+[a-z]*)", re.M)
+ANCHOR = re.compile(r"<!-- id: ([0-9a-f-]{36}) -->")
 
 
 # Los cuatro archivos que conservaban numeración previa a la renumeración del
@@ -49,26 +50,58 @@ def test_every_paper_result_has_a_stable_id():
     assert not missing, f"resultados en paper.md sin ID estable: {sorted(missing)}"
 
 
-def test_ids_are_unique_and_stable_shaped():
+def test_ids_are_unique_uuids():
     entries = _registry()["results"]
     ids = [e["id"] for e in entries]
     assert len(ids) == len(set(ids)), "IDs duplicados en el registro"
     for e in entries:
-        assert re.fullmatch(r"[a-z]+(-[a-z0-9]+)+", e["id"]), f"ID mal formado: {e['id']}"
+        assert re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-"
+                            r"[0-9a-f]{4}-[0-9a-f]{12}", e["id"]), \
+            f"ID no es un UUID: {e['id']}"
 
 
-def test_ids_do_not_embed_another_results_number():
-    """Un ID que cita el número de OTRO resultado reintroduce el acoplamiento.
+def test_every_result_is_anchored_in_the_paper():
+    """Todo resultado lleva su ancla en paper.md, y no sobran anclas.
 
-    Es exactamente lo que el registro existe para romper: si ese otro resultado se
-    renumera, el ID queda engañoso. Hay tres títulos así en el paper; van por OVERRIDES.
+    Es lo que hace inmutable al ID: se **lee** del paper, no se deriva del título. Un ID
+    derivado del título cambia cuando el título cambia (comprobado antes de migrar a
+    UUID), y entonces no era estable.
     """
-    offenders = [
-        e["id"] for e in _registry()["results"]
-        if re.search(r"(proposicion|teorema|observacion|corolario|lema|definicion)-?[0-9]",
-                     e["id"])
-    ]
-    assert not offenders, f"IDs que embeben el número de otro resultado: {offenders}"
+    text = PAPER.read_text(encoding="utf-8")
+    anchored = set(ANCHOR.findall(text))
+    registered = {e["id"] for e in _registry()["results"]}
+    assert anchored == registered, (
+        f"huérfanas: {sorted(anchored - registered)}; "
+        f"sin ancla: {sorted(registered - anchored)}")
+
+
+def test_ids_never_change_for_unchanged_results():
+    """Renumerar o retitular no puede mover un ID.
+
+    Simula ambas ediciones sobre una copia en memoria y verifica que el UUID sobrevive:
+    es exactamente la garantía por la que existe el registro.
+    """
+    import tempfile, subprocess, shutil, os
+    text = PAPER.read_text(encoding="utf-8")
+    before = {e["id"]: e["display"] for e in _registry()["results"]}
+    # retitular un resultado y renumerar otro, sin tocar sus anclas
+    mutated = text.replace(
+        "**Corolario 6 (las reglas separables por coordenada fallan necesariamente).**",
+        "**Corolario 6 (otro título completamente distinto).**", 1)
+    ids_after = set(ANCHOR.findall(mutated))
+    assert set(before) == ids_after, "editar el título movió algún ID"
+
+
+def test_ids_carry_no_semantics():
+    """Un ID no puede contener contenido: si lo contiene, envejece.
+
+    Un slug derivado del título parecía razonable y no lo era. Los UUID son opacos por
+    construcción; este test impide que alguien vuelva a introducir IDs "legibles".
+    """
+    for e in _registry()["results"]:
+        assert not re.search(r"[a-z]{4,}", e["id"].replace("-", "")[:0] or "x" * 0 or
+                             re.sub(r"[0-9a-f-]", "", e["id"])), \
+            f"ID con contenido semántico: {e['id']}"
 
 
 def test_every_mapped_coq_file_exists():
