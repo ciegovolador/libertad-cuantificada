@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 61,
+  "count": 62,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -217,6 +217,16 @@
       "title": "dos canales independientes de acoplamiento",
       "coq": [
         "PlayerAgencyTwoChannels.v"
+      ]
+    },
+    {
+      "id": "e3b30f34-da5e-4bfd-bcf8-5529f4fd118b",
+      "kind": "Observación",
+      "display": "Observación 5ter",
+      "number": "5ter",
+      "title": "el espectro de la auto-destilación",
+      "coq": [
+        "SelfDistillationSpectrum.v"
       ]
     },
     {

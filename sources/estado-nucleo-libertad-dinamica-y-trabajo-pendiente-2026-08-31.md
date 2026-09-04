@@ -147,6 +147,16 @@ dinámico**, y "cuánta libertad hay en el tiempo" es una pregunta espectral.
 6. **Diferenciar la *softmax*** (cálculo de derivadas de la softmax en Coq) — el hueco
    histórico citado en varias filas como "el mismo hueco de siempre"; es un proyecto de
    diferenciabilidad aparte, sin mecanizar.
+   **Matizado el 2026-09-03**: cierto para el cálculo simbólico general, y **falso** para
+   la cota de operador, que es lo que varios usos necesitaban.
+   `AttentionNonExpansivePaperThreshold.v` ya tiene, sin condiciones,
+   $\|(1/T)\mathrm{Cov}_w(V,C)W_q\|_{op}\le(1/T^2)\,b_vR_E^2\,b_kR_E^2\,b_q$, que por
+   fluctuación-disipación **es** la cota de Jacobiano de la softmax en la dirección propia
+   $D_pb$. Con eso se resolvió la no vacuidad de la región small-gain
+   (`sources/criterio-canal-de-valor-2026-09-03.md`). Lo que sigue faltando, y es lo que
+   habría que citar en su lugar, es la identidad en la dirección **cruzada** $D_Eb^P$.
+   Antes de volver a citar este ítem como bloqueante, comprobar cuál de las dos cosas hace
+   falta.
 
 ## 3.b Investigación genuinamente abierta (sin objetivo finito conocido)
 

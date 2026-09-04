@@ -192,16 +192,20 @@ escalera de memoria del Apéndice F.
 > $(p, \{e_i\}_{i=1}^{R}, W_q, W_k, W_v, T)$, donde $p \in \mathbb{R}^{d_p}$ es el estado de
 > la persona, $e_1,\dots,e_R \in \mathbb{R}^{d_e}$ son las regiones del entorno ($R$ regiones en total),
 > $W_q$ (qué busca la persona), $W_k$ (claves del entorno), $W_v$ (virtudes del entorno) son matrices
-> de lectura ($W_q \in \mathbb{R}^{d\times d_p}$ y $W_k, W_v \in \mathbb{R}^{d\times d_e}$), y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; las **virtudes**
-> son $V_i := W_v\,e_i \in \mathbb{R}^d$. La **valencia** de la región $i$ es
+> de lectura ($W_q \in \mathbb{R}^{d\times d_p}$, $W_k \in \mathbb{R}^{d\times d_e}$ y $W_v \in \mathbb{R}^{d_v\times d_e}$), y $T > 0$ es una **temperatura**. La **necesidad** es $N := W_q\,p \in \mathbb{R}^d$; las **condiciones** son $C_i := W_k\,e_i \in \mathbb{R}^d$; las **virtudes**
+> son $V_i := W_v\,e_i \in \mathbb{R}^{d_v}$. La dimensión de comparación $d$ —donde viven necesidad y
+> condiciones, que sólo se encuentran en el producto interno— y la dimensión de valor $d_v$ —donde
+> vive la conducta— son **independientes**, igual que en un *transformer* estándar; lo que sí se
+> exige es $d_v = d_p$. La **valencia** de la región $i$ es
 > $$\alpha_i := \langle N, C_i\rangle = (W_q\,p)^{\top}(W_k\,e_i);$$
 > los **pesos** son $w_i := \exp(\alpha_i/T)/Z$ con $Z := \sum_{j=1}^{R} \exp(\alpha_j/T)$
 > ($Z$: la suma normalizadora de todo lo que compite por atención, para que los pesos sumen
 > 1); la **conducta** y su efecto sobre el estado son
 > $$b := \sum_{i=1}^{R} w_i\,V_i, \qquad p_{t+1} = p_t + \eta\, b_t, \quad \eta > 0 \text{ (paso de aprendizaje)}.$$
-> Se asume $d=d_p$, de modo que la conducta $b\in\mathbb{R}^d$ y el estado
+> Se asume $d_v=d_p$, de modo que la conducta $b\in\mathbb{R}^{d_v}$ y el estado
 > $p\in\mathbb{R}^{d_p}$ viven en el mismo espacio y la actualización $p_{t+1}=p_t+\eta b_t$
-> está bien definida. El *transformer* estándar es la instancia $T = \sqrt d$.
+> está bien definida. Nada obliga a que $d$ y $d_v$ coincidan, y no coinciden en la
+> Proposición 1: allí las claves son one-hot de dimensión $m$ y las virtudes son escalares. El *transformer* estándar es la instancia $T = \sqrt d$.
 
 Cada pieza realiza un término de Lewin. La valencia es bilineal: el mismo entorno con
 distinta persona da un campo distinto. Los pesos imponen la contemporaneidad: ponderan sólo
@@ -320,6 +324,18 @@ misma tabla—.
 > nunca es exactamente un $\arg\max$ a temperatura positiva—, sino el límite de esa
 > aproximación cuando $T\to0^+$. *(Demostración: Apéndice G.11; alcance exacto, la
 > métrica a $T>0$, y la generalización a Clifford: Apéndice F, Apéndice L.)*
+
+Un detalle de la construcción que conviene no dejar tácito, porque acota qué se puede
+concluir de ella. La consulta $N=\delta_{i^\star}$ es **un miembro de la propia familia de
+claves** $\{C_i\}=\{\delta_i\}$ —ambas salen del mismo codificador $\phi$—, de modo que en
+el autómata la necesidad de la celda es coincidir con su situación actual. La Proposición 16
+lo toma como hipótesis explícita y la Proposición 15(i) es exactamente su consecuencia. De
+ahí se sigue que el puente **no** distingue el rol de necesidad del de condición: quien
+quiera argumentar que esa asignación está forzada debe apoyarse en el origen de la
+Definición 1 —la persona es el lado que consulta, $B=f(P,E)$— y no en este puente, que es
+invariante bajo el intercambio. Lo que el puente sí fuerza es la ranura de **virtud**: la
+salida del autómata es la salida de la regla, luego la tabla de reglas es lo que se agrega y
+no lo que se compara.
 
 **Sin inflar.** No es un teorema profundo: atención dura con claves ortonormales más una
 tabla de virtudes **es** una búsqueda en diccionario. Lo sustantivo es el encuadre:
@@ -1248,7 +1264,7 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 100 teorías, 23597 líneas, 0
+Verificación formal en Coq (WASM): 110 teorías, 25441 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
 el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
 carga en WASM.
@@ -1262,7 +1278,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Definiciones 1–4 | ⊢ | — |
 | Definición 10 (valencia multivector) | ⊢ | — |
 | Definición 11 (acoplamiento de Clifford) | ⊢ | base que ya usan Corolario 3 y Proposición 14/15 |
-| Observaciones 1, 2, 3, 4, 5, 5bis, 7, 9, 14 | ⊢ | — |
+| Observaciones 1, 2, 3, 4, 5, 5bis, 5ter, 7, 9, 14 | ⊢ | — (5ter: la diagonalización exacta del bloque de auto-destilación —diferencia geométrica, invariante conservado, espectro $\{1,1-(\lambda'+\beta)\}$— con la tricotomía del eje) |
 | Observaciones 11, 11bis | ⊢ | con tres hechos estándar importados como hipótesis explícitas, mismo estatus que $P\succ0$ en la fila del Teorema 1: cocoercividad de Baillon–Haddad, convergencia de Opial, y la existencia del minimizador único (consecuencia estándar de convexidad estricta + coercividad, las dos hipótesis geométricas del propio enunciado). Lo probado aquí es la reducción cocoercividad $\Rightarrow$ no-expansividad y el ensamblaje de convergencia |
 | Proposición 2 | ⊢ | — |
 | Proposición 3(i, iii–iv) | ⊢ | ambas ramas de (i) —$ac\ge0$ con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv) |
@@ -1295,7 +1311,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Corolario 6 | ◐ | la instancia concreta Regla 30, $T=2$ está ⊢, ahora libre de hipótesis —el cambio de signo del valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue ∅, misma laguna que (i)/(iii) |
 | Definición 5 (libertad-de-continuación, caso ideal) | ∅ | fórmula cerrada, no una proposición verificable en sí |
 | Definición 6 (destinos cualitativos) | ∅ | taxonomía de seis casos, no formalizable como enunciado en `Coq.Reals` |
-| Definición 7 (juego lento de reglas) | ∅ | el mapa acoplado $F$ de dos jugadores no está instanciado en Coq; todo el trabajo mecanizado opera sobre el subsistema reducido de un jugador, no sobre $F$ mismo, y su único resultado central, (H1), sigue abierto para él (K.4, aviso del mapa acoplado) |
+| Definición 7 (juego lento de reglas) | ◐ | la capa rápida acoplada está instanciada con las copias EMA congeladas —dos de las cuatro componentes de $x=(p,p',E,E')$, caso escalar—: bajo una condición *small-gain* sobre las sensibilidades cruzadas, el par contrae en norma del máximo y tiene a lo sumo un punto fijo conjunto, lo que da las piezas de unicidad y de radio espectral de (H1) sobre el mapa acoplado. Esa región es no vacía si y sólo si se cumple el criterio del canal de valor, que a pesos uniformes se calcula y queda $|1-\lambda'|+\eta\,|W_v|<1$ con constante óptima —la temperatura sola no la abre, y el descuento $1/R$ ampara el cambio local pero no el coherente—. Fuera de eso, $F$ entero —con los términos EMA y el juego lento en $\theta$— sigue sin instanciar, y descongelar las copias EMA está probado que **no** se resuelve en norma del máximo lisa (sus filas son combinaciones convexas y suman uno), sino tampoco con la variante ponderada —toda fila suma uno o más—: el bloque de auto-destilación es estocástico y su dirección de consenso es neutra, de modo que la unicidad pasa a decidirse por los ceros de la conducta y no por contracción, la pieza de estabilidad asintótica global no se deriva, y la identidad de fluctuación-disipación cruzada fuera del régimen de pesos uniformes sigue sin mecanizar (K.4, aviso del mapa acoplado) |
 | Definición 8 (estacionario; Nash miope) | ∅ | clasificación usada como hipótesis por resultados que sí están arriba, no proposición separada |
 | Definición 9 (Reina Roja rotacional) | ∅ | ídem |
 | Proposición 1 | ∅ | el puente Conway↔atención en sí — fuera del alcance de `Coq.Reals`, que no tiene alfabetos finitos ni autómatas celulares como objeto nativo |
@@ -1351,7 +1367,7 @@ símbolos, ver el Apéndice I.)
 | $Z,\ \mathcal{F}$ | partición del *softmax* / energía libre $\mathcal{F}=-\ln Z$ | *partition function* / *free energy* (Jaynes; Friston) |
 | $H$ | entropía de Shannon de la conducta, $-\sum_i w_i\ln w_i$ | (Shannon, 1948) · Nota: entropía ≠ complejidad; esta $H$ (entropía, espacio de estados) $\neq$ $H$ (Hessiano congelado por bloques, espacio de reglas, Apéndice L, Proposición 11) |
 | $\langle s\rangle,\ \langle/s\rangle$ | nacimiento / muerte (tokens; Apéndice D) | juego finito / infinito (Carse) |
-| $\lambda',\ \mu'$ | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA (aprendizaje profundo) · Nota: $\lambda'$ no es un hecho espectral (§4.1): comparte la intuición de rigidez con el $\lambda$ de la Definición 5, ninguna identidad entre ambos se prueba aquí |
+| $\lambda',\ \mu'$ | identidad / norma (parámetros de diseño, §2.2) | auto-destilación / *teacher* EMA (aprendizaje profundo) · Nota: $\lambda'$ **sí** determina un espectro propio —el bloque de auto-destilación tiene autovalores $1$ y $1-(\lambda'+\beta)$, con $\beta$ la tasa de la media móvil (Apéndice K.4, Observación 5ter)—, pero ninguna identidad con el $\lambda$ de la Definición 5 se prueba aquí: son dos espectros distintos que comparten la intuición de rigidez |
 | $s,\ u,\ v$ | brecha / esfuerzo meta / esfuerzo propio (§3) | persecución (Isaacs) |
 | $\gamma = u'(v)$ | acoplamiento (§3) | Nota: no la $\beta$ de Richardson (fatiga) ni la de Wald (error II); ≈ coeficientes de reacción (Richardson), pendientes oferta/demanda (Kaldor) |
 | $\mathcal{L} = 1-\gamma$ | libertad-de-meta (Definición 4) | — |
@@ -1926,8 +1942,11 @@ La Proposición 1 (§2.3) —el AC clásico es atención a temperatura cero, con
 demostración en Apéndice G.11— vive en el cuerpo, con la ilustración de Conway y
 la Figura 2. Este apéndice da el alcance exacto y lo que la construcción no cubre.
 
-Dos salvedades hacen falta para la identidad: (i) el AC **reemplaza** el estado ($p_{t+1} = b$); la conexión residual es la
-versión suave; (ii) la identidad exige que las claves cumplan una condición de
+Tres salvedades hacen falta para la identidad: (i) el AC **reemplaza** el estado ($p_{t+1} = b$); la conexión residual es la
+versión suave; (ii) la construcción usa **dimensión de comparación y dimensión de valor distintas** —las
+claves son one-hot en $\mathbb{R}^m$ y las virtudes son escalares, $\varphi(i)\in A$—, que es justamente
+lo que la Definición 1 permite al no atar $d_v$ a $d$; esa separación no es un detalle de conveniencia,
+porque es la que fuerza que la tabla de reglas ocupe la ranura de valor y no la de clave; (iii) la identidad exige que las claves cumplan una condición de
 autodominancia de Gram (Apéndice L, Proposición 16) —cualquier familia de vectores
 unitarios **distintos** la cumple, no hace falta ortogonalidad; sin ella (claves no
 unitarias mal escaladas, por ejemplo) el $\arg\max$ puede no recuperar la regla, aun con
@@ -2745,6 +2764,26 @@ reaparece en la Proposición 6(iii).
 > sustituir al otro.
 > *(Verificación mecánica: §6.4.)* $\square$
 
+<!-- id: e3b30f34-da5e-4bfd-bcf8-5529f4fd118b -->
+> **Observación 5ter (el espectro de la auto-destilación).** Sea $\beta\in(0,1]$ la tasa de
+> la media móvil del *teacher*, $p'_{t+1}=(1-\beta)p'_t+\beta p_t$ —la forma estándar; §2.2
+> nombra el *teacher* sin escribir su actualización—. Entonces el bloque de auto-destilación
+> $(p,p')$, con la conducta apagada, se diagonaliza exactamente: la **diferencia**
+> $d_t:=p_t-p'_t$ cumple $d_{t+1}=\bigl(1-(\lambda'+\beta)\bigr)d_t$, y la combinación
+> $\beta p_t+\lambda' p'_t$ se **conserva**. Su espectro es, por lo tanto,
+> $$\{\,1,\;1-(\lambda'+\beta)\,\}.$$
+> Tres consecuencias. Primera: $\lambda'$ **sí** es un hecho espectral —determina un
+> espectro propio—, aunque siga sin probarse identidad alguna con el $\lambda$ de la
+> Definición 5. Segunda: el segundo autovalor tiene la forma $1-\gamma$ del margen de
+> libertad dinámica, con $\lambda'+\beta$ en el papel de $\gamma$; en la dirección de
+> **consenso** ese margen es exactamente **cero**, que es el caso «filo, sin punto fijo
+> único» del Corolario 1 —un jugador perfectamente alineado con su propio *teacher* no tiene
+> margen—. Tercera: la tricotomía del eje es $0<\lambda'+\beta<2$ contrae hacia el consenso,
+> $\lambda'+\beta=2$ da autovalor $-1$ (período 2), y $\lambda'+\beta>2$ separa; el barrido
+> del Apéndice J recorre $\lambda'$ hasta $2.0$ declarando que cruza la frontera
+> $|\lambda|=1$, y ésta es la frontera que cruza.
+> *(Verificación mecánica: §6.4.)* $\square$
+
 La hipótesis central, con nombre:
 
 > **(H1) — estabilidad global de la capa rápida.** Existe $\Theta_0 \subseteq \Theta$
@@ -2770,11 +2809,88 @@ entorno **congelado** —la recursión de la Definición 1, que ni siquiera es u
 instancia particular de $F$, porque la Definición 1 no tiene segundo jugador que
 congelar—. Donde este documento dice "(H1) cierra" o "(H1) para la Definición 1
 exactamente como está escrita" sin más calificador, léase *(H1) de un jugador*, y
-vuélvase acá. El cierre del mapa acoplado real —el candidato natural es un argumento
-tipo *small-gain* sobre las sensibilidades cruzadas $\|D_Eb^P\|,\|D_pb^E\|$— sigue
-**abierto**; el único resultado que sí trata dos jugadores co-evolucionando de verdad,
-la Proposición 9 (Apéndice K.9), es la excepción, y aun ahí sin los términos EMA
-$p',E'$ que $F$ incluye.**
+vuélvase acá. El cierre del mapa acoplado real sigue **abierto**, pero el candidato
+natural —un argumento tipo *small-gain* sobre las sensibilidades cruzadas
+$\|D_Eb^P\|,\|D_pb^E\|$— ya está construido y mecanizado, con su alcance exacto: si cada
+jugador amortigua su propia desviación más la ganancia que recibe del otro,
+$$|1-\lambda'| + \eta\big(\|D_pb^P\| + \|D_Eb^P\|\big) < 1, \qquad
+|1-\mu'| + \eta\big(\|D_pb^E\| + \|D_Eb^E\|\big) < 1,$$
+entonces el par $(p,E)$ contrae en norma del máximo y admite a lo sumo un punto fijo
+conjunto —las piezas de unicidad y de radio espectral de (H1), esta vez sobre el mapa
+acoplado y no sobre el subsistema reducido—. Lo que falta para que eso sea (H1) es
+explícito y no menor. Las copias EMA $p',E'$ quedan congeladas —dos de las cuatro
+componentes de $x$—, y descongelarlas no es cuestión de agrandar la matriz de ganancias:
+la actualización EMA es una combinación convexa, de modo que su fila suma exactamente uno,
+y la fila del propio jugador pasa a valer $|1-\lambda'|+|\lambda'|=1$ más el término de
+conducta en cuanto $p'$ deja de ser constante. En norma del máximo lisa el argumento no es
+difícil sino imposible, y ponderar las componentes tampoco lo salva: si toda fila suma uno
+o más, no hay pesos positivos que den factor menor que uno. La razón es estructural y vale
+la pena decirla, porque reorienta el problema. El bloque de auto-destilación es una matriz
+**estocástica** —cada fila es una mezcla convexa—, luego tiene autovalor uno con autovector
+constante: la dirección de **consenso** $p=p'$ es neutra. Sin término de conducta, el
+conjunto de equilibrios de la auto-destilación no es un punto sino una **recta**, y la
+unicidad que (H1) pide falla de entrada; ninguna norma contrae sobre un continuo de puntos
+fijos. Lo que rompe la degeneración es la conducta: con el término $\eta b$, un punto de la
+diagonal es fijo si y sólo si $b$ se anula ahí, de modo que la conducta **recorta** la recta
+de consenso al conjunto de sus ceros. La unicidad del equilibrio bajo auto-destilación,
+entonces, no se decide con argumentos de contracción sino contando ceros de $b$ —y sobre la
+familia de claves-cubo ese cero es único—. El argumento es además escalar, la estabilidad asintótica **global** de la
+EDO no se deriva de la contracción del mapa. Lo que sí quedó resuelto es cuándo esa
+región es **no vacía**, y la respuesta corrige la intuición inmediata. La cota de
+Jacobiano de la softmax decae como $1/T^2$, lo que invita a pensar que basta subir la
+temperatura para desacoplar a los jugadores; es falso, y lo dice la Observación 5bis. El
+acoplamiento viaja por dos canales independientes, y con pesos uniformes el de valor
+sobrevive intacto salvo el reescalado por $1/R$. Separando ambos,
+$\|D_Eb^P\| \le K/T^2 + c_V$, la temperatura sólo apaga el primer sumando, y la región
+*small-gain* resulta no vacía **si y sólo si**
+$$|1-\lambda'| + \eta\,c_V < 1,$$
+el **criterio del canal de valor**. En el régimen de pesos uniformes, donde el criterio se
+decide, $c_V$ se calcula sin diferenciar la *softmax*: ahí la conducta es
+$b=(W_v/R)\sum_ie_i$, lineal en el entorno. Y el cálculo matiza el reescalado por $1/R$ de
+la Observación 5bis, porque el descuento depende de **cómo** cambia el entorno. Si cambia
+una sola región, la conducta se mueve $(W_v/R)\,d$ y el $1/R$ protege. Si el entorno se
+desplaza **coherentemente** —todas las regiones a la vez—, se mueve $W_v d$ exactamente: el
+promedio se cancela contra las $R$ regiones que se movieron y **no hay descuento alguno**.
+Como $|W_v|$ se alcanza, la constante es óptima y el criterio queda
+$$|1-\lambda'| + \eta\,|W_v| < 1.$$
+La lectura vale la pena: repartir el entorno en muchas regiones amortigua el cambio
+**puntual**, no el **sistémico**; un entorno que se desplaza entero atraviesa el canal de
+valor a fuerza completa, con cualquier número de regiones y a cualquier temperatura.
+
+Y hay una consecuencia para el juego lento que conviene no pasar por alto, porque acota
+dónde puede vivir el $\Theta_0$ que (H1) postula. El criterio depende de $W_v$; la
+Observación 5 prueba que el flujo lento deja $W_v$ intacto, porque $Z$ no lo contiene. El
+único parámetro que decide si el juego acoplado se estabiliza es, entonces, exactamente el
+único que el aprendizaje de reglas no puede mover: la sorpresa reescribe $W_q$ y $W_k$ —qué
+mira el jugador y cómo lo gatea— y deja intacto cuánto lo mueve lo que ve. La estabilidad
+queda fijada en la inicialización, y la rebanada $W_v$ constante por la que se desplaza el
+flujo está entera dentro o entera fuera de la región estable. Un jugador no puede aprender a
+estabilizar su relación con el entorno bajo este objetivo; para eso hace falta el otro
+objetivo que la propia Observación 5 declara pendiente —el error de predicción completo—, y
+vale la pena decir qué pasa cuando se lo instancia, porque la respuesta no es la cómoda. La
+conducta es lineal en $W_v$, $b=W_v\bar e$ con $\bar e:=\sum_iw_ie_i$ la región promedio
+ponderada, y $\bar e$ no depende de $W_v$ —eso *es* la Observación 5—, de modo que el error
+de predicción es exactamente cuadrático y su descenso, resoluble en forma cerrada. Su
+gradiente, a diferencia del de la energía libre, se anula sólo cuando la conducta ya
+reproduce el objetivo; el paso es afín y contrae hacia
+$$W_v^\star=\frac{y}{\bar e},$$
+el único paso de valor que reproduce exactamente el objetivo $y$. Aprender a predecir, por
+lo tanto, **sí** mueve la estabilidad, pero no la garantiza: el $W_v$ aprendido cumple el
+criterio del canal de valor si y sólo si
+$$|1-\lambda'| + \eta\,\frac{|y|}{|\bar e|} < 1,$$
+es decir **sólo si el objetivo es chico frente a la escala del entorno que se lee**. Un
+jugador que persigue una meta grande respecto de su señal ambiental aprende un paso de valor
+grande y se desestabiliza; en el caso límite $y=0$ —predecir que no hay que moverse— el paso
+de valor aprendido es nulo y la estabilidad se alcanza siempre. El análisis es del descenso
+en $W_v$ con $y$ y $\bar e$ congelados: en el juego completo ambos se mueven, porque los
+pesos dependen de $W_q,W_k$, que el flujo lento sí reescribe. Con $T$ finita el término de
+enrutamiento sí depende de $W_q,W_k,T$ y sí se mueve, de modo que la invariancia es exacta
+para el criterio del canal de valor y aproximada fuera de él. Queda
+pendiente la identidad de fluctuación-disipación en la dirección **cruzada** fuera del
+régimen uniforme: la mecanizada es $D_pb$, no $D_Eb$. El único resultado que trata dos
+jugadores
+co-evolucionando sin congelar nada, la Proposición 9 (Apéndice K.9), sigue siendo la
+excepción, y aun ahí sin los términos EMA que $F$ incluye.**
 
 **El umbral rápido-lento, con nombre.** (H1) merece ese nombre porque es, literalmente,
 el punto de tránsito entre dos objetos que de otro modo viven en registros distintos —un
@@ -3381,7 +3497,13 @@ saciada del campo ($V_i=cW_q^\top C_i$, $c<0$, Observación 10) compra un teorem
 **condicional** sobre el paso $0<\eta<\eta^*$ y sobre dos hipótesis geométricas
 (coercividad: $0\in\mathrm{int}\,\mathrm{conv}\{C_i\}$; generación afín: $\{C_i\}$
 genera $\mathbb R^d$ con $W_q$ invertible, $R\ge d+1$: Observación 11, Apéndice K.13),
-porque ahí la recursión **es**, literalmente, descenso de gradiente convexo. Ninguna de
+porque ahí la recursión **es**, literalmente, descenso de gradiente convexo. Conviene
+nombrar qué dice esa atadura estructuralmente, porque no es una condición sobre la virtud ni
+sobre la condición por separado: dice que la familia que se **agrega** es $cW_q^\top$ por la
+familia contra la que se **compara**. Es decir, el régimen mejor comportado de todo el marco
+es exactamente aquel en que la distinción entre virtud y condición **colapsa** —las dos
+lecturas del entorno dejan de ser independientes— y por eso su buen comportamiento no puede
+citarse como evidencia a favor de ninguna asignación particular de esos dos roles. Ninguna de
 las tres
 resuelve (H1) para el mapa acoplado real de Definición 7, ni siquiera para el campo **libre** con *softmax* real —eso sigue abierto,
 Apéndice K.13—; cada una es una instancia distinta donde sí se cumple. Dos resultados
@@ -3534,7 +3656,7 @@ puede promover de local a global?**
 > **la conducta decrece en toda dirección de bit en el vecindario de consulta** — la
 > conducta actúa como potencial, y lo que decide la estabilidad local es su gradiente
 > discreto. En particular,
-> cuando $T\to\infty$, $\mathrm{Cov}_w(V,C)_l\to\hat\varphi(\{l\})/\sqrt n$ —los
+> cuando $T\to\infty$, $\mathrm{Cov}_w(V,C)_{l}$ tiende a $\hat\varphi(\{l\})/\sqrt n$ —los
 > coeficientes de Chow, grado 1—, el compañero exacto en grado 1 del argumento de grado 0
 > de la Proposición 21(iii): ahí $b(T)\to\hat\varphi(\emptyset)$ decide el redondeo, acá
 > el grado 1 decide la estabilidad. Cuando $T\to0$, $1-\rho^2\to0$ y la respuesta se
