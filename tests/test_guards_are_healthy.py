@@ -239,7 +239,14 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
         )
         if row is None:
             undisclosed.append(f"{fname} (no row at all; carries `{axiom}`)")
-        elif "Axiom" not in row:
+            continue
+        # Search the CONTENT cell only. Searching the whole row let the FILENAME
+        # satisfy the check -- a file called `WithAxiom.v` "disclosed" an axiom
+        # by being named that. Found by tests/test_guards_are_nonvacuous.py,
+        # after this guard had already been "verified by hand".
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        content = cells[-1] if cells else ""
+        if "Axiom" not in content and axiom not in content:
             undisclosed.append(f"{fname} (row never mentions the `{axiom}` axiom)")
     assert not undisclosed, (
         f"{len(undisclosed)} file(s) declare an `Axiom` that their coq/TEST_SUMMARY.md "

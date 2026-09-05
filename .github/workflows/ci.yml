@@ -1,10 +1,13 @@
 name: CI
 
+# CI used to fire only on `main`. All work in this project happens on
+# experiment branches, so every guard wired into CI was inert exactly where it
+# was needed (demonstrated 2026-09-05: the branch carrying an entire day of
+# prevention work never triggered a single CI run). Run on every branch.
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
-    branches: [main]
 
 jobs:
   lint-and-test:
@@ -36,7 +39,9 @@ jobs:
       # the mathematics -- including a `pytest tests/` that aborted at COLLECTION
       # and therefore ran zero tests while looking like it had run.
       - name: Guard the guards (registration, coverage, collectability, counts)
-        run: .venv/bin/pytest -v ../tests/test_guards_are_healthy.py
+        run: >
+          .venv/bin/pytest -v ../tests/test_guards_are_healthy.py
+          ../tests/test_guards_are_nonvacuous.py
 
       - name: Run ruff (lint + format check)
         run: .venv/bin/ruff check . && .venv/bin/ruff format --check .

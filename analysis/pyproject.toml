@@ -93,7 +93,12 @@ module = "numpy"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Was ["tests"], which resolves to a NONEXISTENT analysis/tests/ -- so
+# `pytest` run from this directory silently collected 0 items and reported
+# success. CI worked around it by passing ../tests explicitly (2026-08-19),
+# but the trap stayed live for anyone running pytest by hand. Fixed at the
+# root 2026-09-05.
+testpaths = ["../tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
