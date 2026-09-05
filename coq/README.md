@@ -247,6 +247,8 @@ coq/
 │   │                      # la conducta es SUMA sobre coordenadas
 │   ├── SaturationKillsRotation.v # dos jugadores saturados no pueden
 │   │                      # perseguirse: compromiso = quieto y agarrado
+│   ├── SymmetricPairsAlwaysRotate.v # ...pero SOLO con asimetria diagonal:
+│   │                      # entre iguales la saturacion no frena nada
 │   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado

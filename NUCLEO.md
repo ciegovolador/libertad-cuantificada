@@ -1286,6 +1286,19 @@ donde se degenera es exactamente donde la respuesta se **aplana** — o sea en l
 **Lectura: dos jugadores saturados NO pueden perseguirse.** La rotación pide capacidad de
 **respuesta** de los dos lados; un par comprometido está **trabado**, no ciclando.
 
+**PERO NO ES UN FRENO UNIVERSAL — chequeo de vacuidad hecho la ronda siguiente**
+(`SymmetricPairsAlwaysRotate.v`). La hipótesis de bloqueo $4g_Pg_E\le(a-d)^2$ es
+**insatisfacible** cuando $a=d$, o sea entre jugadores **simétricos** (misma $\lambda'$, mismo
+canal propio): pide que un producto de dos **positivos** sea $\le0$. Y el complemento
+positivo, `symmetric_opposite_signs_always_rotate`: con separación diagonal nula, **los signos
+opuestos rotan SIEMPRE**, por mucha saturación que haya. `blocking_needs_diagonal_gap` lo dice
+en la forma útil: **para que la saturación frene hace falta $a\ne d$ — la asimetría entre los
+jugadores es NECESARIA.**
+
+**Lectura corregida, y es mejor que la original**: dos rivales **parecidos** siguen
+persiguiéndose por mucho que se comprometan; sólo un par **desparejo** puede congelarse. **El
+compromiso traba a los distintos, no a los iguales.**
+
 **Y cierra un círculo** con (4undecies), que ya daba que la saturación deja a uno **más
 contenido**. Juntas: **compromiso $\Rightarrow$ más contenido Y sin rotación** — el jugador
 saturado queda **quieto y agarrado** a la vez.

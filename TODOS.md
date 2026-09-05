@@ -3131,6 +3131,35 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## Los pares simétricos siempre rotan — chequeo de vacuidad sobre la ronda anterior — DONE (2026-09-04)
+
+`SymmetricPairsAlwaysRotate.v` (3 resultados). **Chequeo de vacuidad sobre el resultado de la
+entrada de abajo**, hecho una ronda después de escribirlo — la disciplina que esta sesión ya
+pagó tres veces por no aplicar a tiempo.
+
+`SaturationKillsRotation.v` pide $4g_Pg_E\le(a-d)^2$. **Faltaba preguntar cuándo esa hipótesis
+se puede cumplir.** Respuesta: **no siempre**.
+
+- `symmetric_diagonal_makes_blocking_unreachable` — con jugadores **simétricos** ($a=d$: misma
+  $\lambda'$, mismo canal propio), la hipótesis pide que un producto de dos **positivos** sea
+  $\le0$: **insatisfacible**.
+- `symmetric_opposite_signs_always_rotate` — y el complemento positivo: con separación diagonal
+  nula, los signos opuestos **rotan siempre**, por mucha saturación que haya.
+- `blocking_needs_diagonal_gap` — la forma útil: **para que la saturación frene hace falta
+  $a\ne d$. La asimetría entre los jugadores es NECESARIA.**
+
+**Corrección de alcance aplicada en la cabecera de `SaturationKillsRotation.v`**: «la
+saturación mata la rotación» **no** es un freno universal. No citarlo sin la condición de
+asimetría.
+
+**Lectura corregida, y es más interesante que la original**: dos rivales **parecidos** siguen
+persiguiéndose por mucho que se comprometan; sólo un par **desparejo** puede congelarse. **El
+compromiso traba a los distintos, no a los iguales.**
+
+**Cuenta de la sesión**: es la **cuarta** conclusión corregida, y la **segunda seguida** en que
+el chequeo se hizo *antes* de que la afirmación se propagara al paper o se citara. La primera
+mitad de la sesión corregía a posteriori; la segunda mitad corrige a priori.
+
 ## La saturación mata la rotación — DONE (2026-09-04)
 
 `SaturationKillsRotation.v` (3 resultados). **Elegido a propósito el eje de SIGNO**, que es el
