@@ -35,9 +35,24 @@ explícita.
   es lo que hace válido el argumento.
 - El factor $R$ con $1/w_j$: **región** es **atención** en el caso uniforme $w_i=1/R$.
 
-**NO componen** (familias distintas), y así está declarado en los archivos:
-- **suma cero posicional** (atención, normalizada) con **saturación $\tanh$** (transporte, sin
-  normalizar). Cada uno vale en su descomposición; la composición **no está establecida**.
+**AHORA SÍ COMPONEN, pero sólo en claves-cubo** (`ProductMeasureBridgesWeights.v`, añadido el
+mismo día). Las dos familias indexan cosas distintas y **el cubo las relaciona**: las
+**regiones** son los $2^n$ **vértices**, las **coordenadas** son $n$, y el **producto de
+medida** es el puente. Los pesos de vértice **suman 1** (o sea *son* la familia de atención, y
+los argumentos de suma cero les aplican) y **factorizan** en marginales por coordenada. De ahí
+`containment_compounds_over_coordinates`: el factor de contención de un vértice es el
+**producto** de los factores por coordenada — **la contención compone multiplicativamente**, y
+crece exponencialmente en $n$.
+
+Y `marg_m_is_saturation_gap`: $\mathrm{marg}_m(a)=(1-\tanh a)/2$ **exacto** — la marginal **es**
+la distancia a la saturación. **Con el aviso**: `saturation_bounds_sensitivity` es una
+**desigualdad**, así que lo que coincide con el peso posicional es la **cota** de la
+sensibilidad, no la sensibilidad. En claves-cubo la posición **fija el techo** de la
+sensibilidad: los ejes quedan **atados**, no identificados.
+
+**NO componen** (familias distintas) fuera de esa instancia, y así está declarado:
+- suma cero posicional con saturación $\tanh$ **en general** — el puente es específico de
+  claves-cubo y de $n=2$ mecanizado.
 - el reparto $1/R$ (sobre $R$ **regiones**) con la separabilidad derivada (sobre $n{=}2$
   **coordenadas** de claves-cubo). Son dos instancias del mismo modelo, no una composición.
 - cualquier lectura de RR1/RR2 en términos de $b,c$ del Jacobiano.

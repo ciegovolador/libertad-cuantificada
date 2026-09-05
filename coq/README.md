@@ -239,6 +239,8 @@ coq/
 │   │                      # se conserva; contencion = posicion x sensibilidad
 │   ├── SaturationSetsSensitivity.v # la sensibilidad ES la distancia a la
 │   │                      # saturacion; el compromiso cuesta libertad
+│   ├── ProductMeasureBridgesWeights.v # el puente atencion<->coordenadas;
+│   │                      # la contencion compone multiplicativamente
 │   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado

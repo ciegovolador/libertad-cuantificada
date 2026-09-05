@@ -1198,6 +1198,26 @@ no, y añadida una **guardia mecánica** (`tests/test_weight_family_mixing.py`) 
 **enunciado** mezcla familias. Regla: **antes de componer dos resultados, comprobar que sus
 pesos son la misma familia.**
 
+**(4terdecies) EL PUENTE ENTRE LAS DOS FAMILIAS DE PESOS — cerrado en claves-cubo.**
+(4duodecies) dejó anotado que la familia de **atención** (normalizada, la que da la suma cero)
+y la de **transporte/coordenadas** (sin normalizar) **no componen**. En claves-cubo **sí**, y
+el puente es el **producto de medida**: las **regiones** son los $2^n$ **vértices** y las
+**coordenadas** son $n$. Los pesos de vértice **suman 1** —o sea **son** la familia de
+atención— y **factorizan** en marginales por coordenada.
+
+- `containment_compounds_over_coordinates` — el factor de contención de un vértice es el
+  **producto** de los factores por coordenada: **la contención compone multiplicativamente**, y
+  con $n$ coordenadas crece **exponencialmente**.
+- `marg_m_is_saturation_gap` — $\mathrm{marg}_m(a)=(1-\tanh a)/2$ **exacto**: la marginal **es**
+  la distancia a la saturación, y `position_is_saturation` da el factor posicional como
+  $2/(1-\tanh a)$.
+
+**Aviso de fuerza, puesto antes de que se propague**: `saturation_bounds_sensitivity` es una
+**desigualdad**, así que lo que coincide con el peso posicional es la **cota** de la
+sensibilidad, **no** la sensibilidad. En esta familia la posición **fija el techo** de la
+sensibilidad — los dos ejes quedan **atados, no identificados**, y la independencia general de
+(4decies) **sigue en pie**.
+
 **(5) Lo que esto NO es.** Todo el arco es **escalar**, con *teachers* congelados, y la
 conducta con forma `tanh` viene de la familia de **claves-cubo**. Son teoremas sobre una
 familia, no sobre el modelo general. Nada de esto está en `manuscript/paper.md`: incorporarlo

@@ -3131,6 +3131,32 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## El puente entre las dos familias de pesos — DONE (2026-09-04)
+
+`ProductMeasureBridgesWeights.v` (7 resultados). Cierra lo que el inventario de la entrada de
+abajo había declarado **no establecido**: la composición entre la familia de **atención**
+(normalizada) y la de **transporte/coordenadas** (sin normalizar).
+
+**Se componen porque indexan cosas distintas y el cubo las relaciona**: las **regiones** son
+los $2^n$ **vértices**, las **coordenadas** son $n$, y el **producto de medida** es el puente.
+Los pesos de vértice **suman 1** (`cube_weights_sum_to_one`) — o sea **son** la familia de
+atención, y los argumentos de suma cero les aplican — y **factorizan** en marginales por
+coordenada (`wv_mm_factors`, con el caso $(+,+)$ ya existente).
+
+**Lo nuevo**: `containment_compounds_over_coordinates` — el factor de contención de un vértice
+es el **producto** de los factores por coordenada. **La contención compone
+multiplicativamente**, y con $n$ coordenadas crece **exponencialmente**.
+
+**Y la identidad que ata los dos ejes**: `marg_m_is_saturation_gap` —
+$\mathrm{marg}_m(a)=(1-\tanh a)/2$ **exacto**. La marginal **es** la distancia a la saturación.
+
+**Overclaim atrapado antes de portar**: la primera redacción decía que posición y sensibilidad
+«son la misma cantidad». **Falso**: `saturation_bounds_sensitivity` es una **desigualdad**, así
+que lo que coincide con el peso posicional es la **cota** de la sensibilidad. La frase correcta
+es que la posición **fija el techo** de la sensibilidad — atados, no identificados — y la
+independencia general de §15 (4decies) **sigue en pie**. Corregido en el scratch, antes de que
+llegara al archivo definitivo ni a la tabla.
+
 ## Inventario de pesos + guardia mecánica — DONE (2026-09-04)
 
 Ejecutada la pasada que la entrada de abajo pedía. **Barrido del corpus: 0 violaciones.**
