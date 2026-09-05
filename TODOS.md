@@ -3131,6 +3131,52 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## DERIVA DETECTADA Y CORREGIDA — vuelta al objetivo real (§3.b) (2026-09-04)
+
+**El usuario preguntó «are you drifting?». La respuesta honesta es sí.** El handoff §3.d tiene
+una **regla de oro** escrita precisamente contra esto: *«NO minar sub-filas más pequeñas o
+tangenciales... una sesión previa hizo exactamente eso — cerrar un resultado, luego un fix de
+docs, luego una nota lateral, luego una rebanada cada vez más angosta — y el usuario tuvo que
+frenarlo.»*
+
+Autodiagnóstico: el arco temprano (techo → hueco espectral → separabilidad → off-diagonal) sí
+tocaba (H1) y el núcleo. Las últimas cuatro rondas —saturación/rotación, pares simétricos,
+umbral de media geométrica— son rebanadas cada vez más finas de un discriminante $2\times2$ en
+una instancia declarada. **Y las elegí en parte PORQUE eran seguras** respecto de la decisión
+pendiente del esfuerzo. Mal criterio.
+
+## Vuelta al objetivo: §3.b item 1, forma cerrada general-$k$ del certificado
+
+`SatiatedDelayLyapunovK3.v` (3 `Lemma`) + doc
+`sources/lyapunov-retardo-forma-cerrada-general-k-2026-09-04.md`.
+
+El handoff decía: *«el patrón está derivado a mano hasta $k\le15$; la inducción sobre la
+dimensión no se intenta»*. Ahora el patrón **no está derivado a mano: está derivado y
+verificado exactamente.**
+
+El certificado es la solución **única** de $A^\top PA-P=-4\rho(1-\rho)e_0e_0^\top$. Resuelta en
+aritmética **racional exacta** e interpolada en $\rho$:
+$P_{00}=1+k\rho$, $P_{0j}=\rho(-1+(k{+}2{-}2j)\rho)$, $P_{ij}=\rho^2(1+(k{-}2(j{-}i))\rho)$.
+
+- Verificada contra la solución exacta para $k=1..12$ (cinco $\rho$ racionales cada uno).
+- Decremento exacto comprobado para $k=1..8$.
+- **Los $V_1$ y $V_2$ ya existentes son exactamente los casos $k=1,2$** — comprobado contra las
+  definiciones de Coq, no supuesto.
+- $k=3$ instanciado y verificado **dentro de Coq**: comprobación independiente del CAS.
+
+**Y la reformulación que hace viable la inducción**: la doble suma desaparece con
+$P_{ij}=\rho^2(1+k\rho)-2\rho^3(j-i)$ y
+$\sum_{i<j}(j-i)x_ix_j=\sum_m C_m(S-C_m)$ ($C_m$ = suma de prefijos). Todo queda en **sumas
+simples**.
+
+**HALLAZGO COLATERAL — hueco de registración pre-existente**: `SatiatedDelayLyapunovK2.v`
+existe, está documentado en la tabla y **nunca se agregó a `coq/_CoqProject`**. Es exactamente
+el fallo que el paso 6 del skill dice que el proyecto ya redescubrió dos veces. Registrados K2
+y K3.
+
+**Lo que sigue abierto**: la **inducción general-$k$ en Coq**. No se hizo. Lo que cambió es que
+tiene objetivo exacto y verificado, y una ruta de suma simple.
+
 ## El umbral de asimetría es 2·media geométrica — DONE (2026-09-04)
 
 `AsymmetryThresholdIsGeometricMean.v` (3 resultados). Contesta la pregunta que la entrada de

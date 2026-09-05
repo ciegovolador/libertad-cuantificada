@@ -130,3 +130,5 @@
 -theories/SatiatedDelayedCouplingLQ.v
 -theories/SatiatedDelayedGeneralK.v
 -theories/SatiatedDelayLyapunovK1.v
+-theories/SatiatedDelayLyapunovK2.v
+-theories/SatiatedDelayLyapunovK3.v
