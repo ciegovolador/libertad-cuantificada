@@ -1242,6 +1242,32 @@ no un teorema — `dyn_margin` vive en la otra rama del arco y **no se importa**
 no cruzar cadenas sin necesidad. Lo mecanizado es la cota exponencial y su instancia; y la cota
 es sobre el vértice «todo menos» con campos no negativos.
 
+**(4quindecies) LA ATENCIÓN MULTIPLICA, LA ACCIÓN SUMA — la causa estructural de la brecha.**
+(4quaterdecies) dejó la brecha exponencial como hecho. Faltaba la pregunta del otro lado: la
+**capacidad de acción** de la persona, ¿escala con $n$? Escala, pero **sólo linealmente**, y
+ahí está la razón de todo.
+
+La conducta sobre claves-cubo es una **suma** sobre coordenadas,
+$b=\sum_j (m_j/s)\tanh(a_j)$, y como $\lvert\tanh\rvert\le1$,
+`action_is_linear_in_coordinates` da $\lvert b\rvert\le(n{+}1)\,c/s$. El **peso** de un
+vértice, en cambio, es un **producto** sobre coordenadas, de donde contención $\ge2^{n+1}$.
+`attention_multiplies_action_adds` pone las dos cotas juntas, para el **mismo** $n$ y la
+**misma** instancia:
+
+$$\text{peso de vértice}=\textbf{producto}\ \text{sobre coordenadas}\ \Rightarrow\ \text{contención}\sim2^n$$
+$$\text{conducta}=\textbf{suma}\ \text{sobre coordenadas}\ \Rightarrow\ \text{acción}\sim n$$
+
+**En una línea: la atención multiplica y la acción suma.** El **agarre del entorno compone**;
+el **alcance de la persona apenas se acumula**. Y no es un accidente de esta familia: sale de
+que la medida sobre los $2^n$ vértices **factoriza** mientras que la salida del transporte es
+**lineal** en las medias por coordenada. La brecha exponencial de (4quaterdecies) deja de ser
+un dato y pasa a tener **mecanismo**.
+
+**Resonancia declarada, NO identificación**: tiene la forma del *personbyte* de Hidalgo
+—capacidad individual acotada frente a una red que acumula sin cota—, acá cuantificada como
+lineal vs exponencial. **No se afirma correspondencia**: aquel concepto es sobre capacidad de
+conocimiento.
+
 **(5) Lo que esto NO es.** Todo el arco es **escalar**, con *teachers* congelados, y la
 conducta con forma `tanh` viene de la familia de **claves-cubo**. Son teoremas sobre una
 familia, no sobre el modelo general. Nada de esto está en `manuscript/paper.md`: incorporarlo

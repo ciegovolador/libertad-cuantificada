@@ -3131,6 +3131,31 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## La atención multiplica, la acción suma — DONE (2026-09-04)
+
+`AttentionMultipliesActionAdds.v` (4 resultados). Contesta la pregunta que la entrada de abajo
+no había hecho: si la contención crece como $2^n$, **¿la capacidad de acción escala también?**
+
+**Escala, pero sólo linealmente** — y ahí está la razón estructural de toda la brecha:
+
+- `mytanh_abs_le_one` (probado de la definición) + `action_is_linear_in_coordinates`:
+  $|b|\le(n{+}1)\,c/s$, porque la conducta es una **suma** sobre coordenadas.
+- El peso de un vértice es un **producto** sobre coordenadas $\Rightarrow$ contención
+  $\ge2^{n+1}$.
+- `attention_multiplies_action_adds` junta ambas cotas para el **mismo** $n$ y la misma
+  instancia.
+
+**En una línea: LA ATENCIÓN MULTIPLICA Y LA ACCIÓN SUMA.** El agarre del entorno **compone**;
+el alcance de la persona apenas se **acumula**. La brecha exponencial de la entrada de abajo
+deja de ser un dato y pasa a tener **mecanismo**: la medida sobre los $2^n$ vértices
+**factoriza**, mientras que la salida del transporte es **lineal** en las medias por
+coordenada. Persistido en `NUCLEO.md` §15 (4quindecies).
+
+**Resonancia marcada, no afirmada**: tiene la forma del *personbyte* de Hidalgo (capacidad
+individual acotada vs red que acumula sin cota), acá cuantificada como lineal vs exponencial.
+**No se afirma correspondencia** — aquel concepto es sobre capacidad de conocimiento. Marcada
+como resonancia por la lección 6e, no como conexión.
+
 ## La contención es exponencial en la dimensión — DONE (2026-09-04)
 
 `ContainmentExponentialInDimension.v` (5 resultados). Cierra el ∅ que la entrada de abajo dejó:

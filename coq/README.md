@@ -243,6 +243,8 @@ coq/
 │   │                      # la contencion compone multiplicativamente
 │   ├── ContainmentExponentialInDimension.v # la contencion crece como 2^n;
 │   │                      # quien sos pesa exponencialmente menos que donde estas
+│   ├── AttentionMultipliesActionAdds.v # el porque: el peso es PRODUCTO y
+│   │                      # la conducta es SUMA sobre coordenadas
 │   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado
