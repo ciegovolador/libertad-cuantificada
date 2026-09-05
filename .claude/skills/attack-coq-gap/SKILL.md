@@ -11,6 +11,20 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    scratch what's already been scoped. If no doc exists yet for the thing you're attacking,
    this is exactly `source-integration`'s step 0: write one, even a short one, before or
    alongside the Coq work.
+1a. **Read the whole target `.v` file, not just its scope header, before writing a lemma
+   into its subject area.** This project came within one `check.sh` run of re-deriving
+   `tanh_scaled_lipschitz` and `bsep_lipschitz` from scratch — both already sitting at the
+   bottom of `CoupledSmallGain.v`, below the `End Section`, in a witness block the scope
+   header never mentions. What caught it was `[Error] <name> already exists`, which only
+   fires if the name collides exactly; a differently-named duplicate would have shipped.
+   Cheap check before writing: `grep -nE "^(Definition|Theorem|Lemma)" <file>.v` on every
+   file you are about to build on, and on the obvious neighbours.
+1b. **A "declared gap" is sometimes half-closed already — say which half you closed.**
+   `CoupledSmallGain.v` declared the small-gain region's non-vacuity open;
+   `ValueChannelCriterion.v` had since *characterized* when it is non-empty, leaving only
+   the *witness* missing. Claiming the whole gap would have been an overclaim of exactly
+   the kind STYLE_GUIDE §XVII names. Check the neighbouring rows in
+   `sources/coq-verification-table.md` for what has already landed against the same gap.
 2. **Derive the mathematical content BY HAND first, and verify it before touching Coq.**
    This project's own history: closures that skipped this step and went straight to Coq
    wasted the most time; the ones that worked (deriving Observación 11's descent lemma
@@ -120,6 +134,29 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      `assert` —primero `eta*m<0`, después `eta*m*tanh<0`— y recién ahí `lra`. Aparece
      apenas se combinan un paso, un coeficiente con signo y una función acotada, que es
      la forma de casi todo criterio de estabilidad de este proyecto.
+   - `derive_increasing_interv` pide la derivabilidad **global** (`derivable f`, no
+     `derivable_pt` en un punto) y positividad **estricta** en el intervalo ABIERTO. Dos
+     consecuencias prácticas: (i) hay que envolver el lema puntual del proyecto en un
+     `Lemma f_derivable_fn : derivable f. Proof. intro x. exists (<derivada>). apply
+     f_derivable. Qed.`, y recuperar el valor con `derive_pt_eq_0`; (ii) el lema es sobre
+     un `[a,b]` fijo, así que para monotonía en TODO $\mathbb{R}$ se instancia con
+     `a := x - 1`, `b := y + 1` y se descargan las inclusiones con `lra`. Si la derivada se
+     anula aunque sea en un punto (caso típico: $g'=\tanh^2$ en 0), el lema **no** aplica
+     y hay que ir por `MVT_cor1` — ese fue exactamente el reparto entre
+     `TanhBoundGlobalContraction.v` (MVT) y `UniformDecreaseRate.v` (derive_increasing).
+   - Para pasar de monotonía **estricta** (`x < y -> f x < f y`) a la no estricta
+     (`x <= y -> f x <= f y`), que es la forma que casi siempre pide el goal, no hay lema
+     directo cómodo: `destruct (Rle_lt_or_eq_dec _ _ H) as [Hlt | Heq]` y se resuelven las
+     dos ramas por separado (`left; apply mono` / `right; rewrite Heq; reflexivity`).
+   - `Rabs_eq_0` **no existe** en este bundle (misma familia escasa que `Rdiv_*`). Para
+     `Rabs x <= 0 -> x = 0`, no hay lema directo: se prueba a mano con
+     `destruct (Req_dec x 0)` y `Rabs_pos_lt` en la rama negativa. Conviene tenerlo como
+     helper de nivel superior una sola vez y reusarlo, en vez de repetir el destruct.
+   - Al portar un scratch a su archivo definitivo con `body.split("\n",1)[1]` para pegarle
+     una cabecera, se descarta la PRIMERA LÍNEA — que en un scratch sin cabecera es el
+     `Require Import`. El síntoma es desconcertante (`[Error] Scope R_scope is not
+     declared.`) y no apunta al import que falta. Verificar que el `Require` sobrevivió
+     antes de suponer un problema de scopes.
    - `Rdiv_neg_pos` **no existe** en este bundle. Para `p<0`, `s>0` ⟹ `p/s<0`:
      `unfold Rdiv; assert (0 < /s) by (apply Rinv_0_lt_compat; lra); nra`. Conviene
      probar el nombre antes de asumirlo: la familia `Rdiv_*` está mucho menos poblada que
@@ -134,6 +171,33 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      `|F(p)| < |p|` siga valiendo. Usar `Rabs_def1` (`x < a -> -a < x -> Rabs x < a`), que
      no supone el signo. Coq rechaza el atajo, pero el síntoma es una condición lateral
      que no cierra, no un error de tipo — fácil de leer mal como problema de táctica.
+   - **Los fallos de CARGA del motor jsCoq son intermitentes, y mienten sobre su causa.**
+     Tres firmas vistas el mismo día sobre archivos que verifican limpio al re-correr:
+     `Cannot load Coq.Program.Basics: no physical path bound to Coq.Program`, `Cannot find
+     library Coq.Reals.SplitRmult in loadpath`, y `Anomaly "... DynLinkFailed(".../
+     ring_plugin.cma")"`. Ninguno es un problema de dependencias, de tácticas ni de orden de
+     `Require` — esa fue la primera hipótesis, se «confirmó» con un experimento que pasó por
+     casualidad, y era falsa. **Antes de diagnosticar, re-correr `check.sh` una segunda vez.**
+     Sólo si el error persiste vale la pena mirar la cadena de `Require`. Corolario para el
+     suite: `tests/test_coq_check.py` reintenta ante estas firmas y sólo ante ellas.
+   - `apply <iff> in H` puede elegir la **dirección equivocada**. Con
+     `L : forall x, f x = 0 <-> x = 0` y `H : f (p/s) = 0`, `apply L in H` unificó contra el
+     lado *derecho* (`?x = 0` con `?x := f (p/s)`) y dejó `f (f (p/s)) = 0`. El síntoma es un
+     «Found no subterm matching» que menciona un término **que uno nunca escribió** — señal
+     inequívoca de esto, no de un goal mal formado. Fijar la dirección a mano:
+     `apply (proj1 (L arg))`.
+   - `apply L; assumption` falla con **«Unable to find an instance for the variable X»**
+     cuando `L` tiene una variable que aparece sólo en sus HIPÓTESIS y no en su conclusión
+     (caso real: el índice `j` de la región perturbada en `value_gain_local_abs` — la
+     conclusión habla del valor de `b`, no de cuál región se movió). La unificación no puede
+     inventarla desde el goal. Instanciarla a mano: `apply (L a b c d j); assumption`. Es un
+     error distinto del de aridad ya listado: acá el orden de argumentos es correcto, lo que
+     falta es un argumento que el goal no determina.
+   - `nra` de este bundle **no** deduce solo que un cuadrado es no negativo:
+     `0 <= (a-d)*(a-d)` falla con «Cannot find witness». Darle el signo a mano en un lema
+     aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lra`. Misma
+     familia que las otras entradas de `nra` de esta lista: el motor no factoriza ni
+     reconoce formas, hay que entregarle el hecho.
 6. **Register everything once it compiles, at ALL FIVE points — this project has
    independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
    `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or
@@ -145,6 +209,84 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    mechanized" language left after the gap actually closed). Update `TODOS.md` with what
    closed, what debugging lessons were new, and what's still open — future sessions read
    this before re-deriving the same fix.
+6a. **El chequeo de `*)` en comentarios tiene un hueco conocido.** `grep -n '\*)' f.v |
+   grep -v ' \*)$'` NO alcanza: una línea con un `*)` temprano que además termina en ` *)`
+   queda filtrada, y este proyecto cayó exactamente en eso escribiendo `F(x*)` dentro de un
+   comentario. Usar `awk '{n=gsub(/\*\)/,"*)"); if(n>1) print NR": "$0}' f.v`, que marca
+   cualquier línea con más de un `*)`. El síntoma sigue siendo el inútil `[Error] Syntax
+   error: illegal begin of vernac` apuntando a `ToplevelInput`.
+
+6b. **Cuidado con los backticks al registrar desde bash.** Varias de estas
+   registraciones se hacen con un heredoc de Python dentro de `bash`. Si el heredoc va
+   SIN comillas (`<<PYEOF`, necesario cuando hay que interpolar `$T`/`$L` del shell),
+   bash ejecuta como comando todo lo que esté entre backticks — y los nombres de lemas
+   en Markdown van entre backticks. El resultado es una fila con los nombres
+   **silenciosamente borrados** y un `command not found` que es fácil pasar por alto
+   entre la salida. Dos salidas: escapar cada backtick (`\``) o —mejor— calcular los
+   números en Python y usar heredoc citado (`<<'PYEOF'`). Verificar siempre con un
+   `grep -c '<nombre_de_lema>'` sobre el archivo escrito.
+
+6c. **Detectar prosa corrompida por expansión de variables de shell.** El modo de fallo 6b
+   (heredoc sin comillas) no sólo borra backticks: **expande `$K`, `$c_V`, `$T`, `$D_Eb`
+   como variables de shell**, y en `sources/coq-verification-table.md` dejó `$K/T^2$`
+   como `(/T^2$`, `$c_V$` como un `$` suelto y `$T\to\infty$` como `103<TAB>o\infty$` — un
+   número de línea incrustado en la prosa, sin que nada fallara. El detector que funciona
+   es buscar **TABs** en los `.md` de prosa: `grep -rlP "\t" sources/*.md coq/*.md`. El
+   chequeo de paridad de `$` por línea **no** sirve: las filas largas de la tabla envuelven
+   y dan paridad impar legítima. Reconstruir desde la fila gemela de `coq/TEST_SUMMARY.md`,
+   que suele estar intacta, y escribir siempre con heredoc **citado** (`<<'PYEOF'`).
+6d. **Marcar toda identificación IMPORTADA de la que dependa una conclusión — y cerrarla
+   antes de que se propague.** Caso real del 2026-09-04: un resultado matricial (contención
+   ⟹ antisimetría ≠ 0) se leyó como «la contención fuerza el régimen Reina Roja», apoyándose
+   en la identificación *antisimétrica = rotación* que el proyecto usa como vocabulario. Se
+   persistió **marcada** como importada/no verificada, con un «no citar hasta cerrar». Al
+   cerrarla al día siguiente resultó **falsa** a signo común: en 2×2 la identificación es el
+   **discriminante**, hace falta $\alpha^2>s^2+((a-d)/2)^2$, y el reparto de la contención
+   tiene $bc>0$, o sea nunca rota. La marca evitó que la afirmación llegara al paper. Regla:
+   si una conclusión depende de una identificación que **no** verificaste en la misma pasada,
+   márcala en el archivo, en la tabla y en la nota persistida — y ciérrala pronto, porque la
+   experiencia de este proyecto es que a veces la identificación no aguanta.
+6e. **Dos símbolos con el mismo rol narrativo pero distinto referente formal.** Caso real
+   del 2026-09-04, atrapado justo antes de escribirse: un criterio sobre las entradas fuera
+   de diagonal `b,c` de un Jacobiano parecía confirmado por el testigo RR2 de
+   `RedQueenIndependence.v` (`a0=-11/10`, `c0=9/10`, signos opuestos). Pero `a0,c0` ahí son
+   **parámetros del modelo LQ**, no entradas del Jacobiano — mismo papel en la prosa («los
+   dos parámetros cruzados»), referente formal distinto. Verificado a mano, `RR2_LQ` **admite**
+   `a0*c0>0` (`a0=1/10`, `c0=21/10`), o sea la lectura habría sido falsa. Antes de usar un
+   testigo ajeno como confirmación, comprobar que sus símbolos son **el mismo objeto** que los
+   tuyos, y buscar un contraejemplo dentro de su propia definición. El puente honesto suele
+   estar un nivel más arriba (acá: la identidad de anillo entre `(a-d)^2+4bc` y `tr^2-4det`).
+6f. **Si la pregunta es de SIGNO, no toques derivadas: usá secantes.** Dos veces el mismo día
+   (2026-09-04) una pregunta sobre signos del Jacobiano se contesto entera con diferencias
+   finitas. Primero con una instancia **afin** (entradas exactas, todo cierra con `ring`), y
+   despues sin ni siquiera afinidad: con `f`, `g` solo **estrictamente monotonas**, el
+   producto de las dos secantes cruzadas ya es negativo — que es el criterio completo. Cero
+   `derivable_pt_lim`, cero de la familia de errores que esa maquinaria arrastra en este
+   bundle. Regla: preguntar primero si el enunciado se puede escribir con **diferencias**; el
+   paso a derivadas suele ser innecesario, y cuando es necesario conviene saber que se esta
+   pagando por algo (y que en el limite el signo estricto puede degenerar a `>=`).
+6g. **Si un resultado compara MAGNITUDES de cosas distintas, preguntar SIEMPRE «¿con qué vara
+   se miden?».** Caso real del 2026-09-04, encontrado por revision adversarial despues de que
+   el resultado ya estuviera persistido como impacto sobre el nucleo: la asimetria de
+   contencion (factor R entre las dos ganancias cruzadas) resulto ser un artefacto de medir el
+   desplazamiento en norma del **maximo**; en L1 (desplazamiento total) las dos ganancias
+   **coinciden** y la asimetria desaparece entera. Los teoremas seguian siendo ciertos —eran
+   sobre cantidades abstractas— pero la LECTURA era relativa a una eleccion de norma que nunca
+   se habia declarado. Antes de persistir «X tiene R veces mas que Y», escribir explicitamente
+   la norma, y probar el resultado en al menos una norma alternativa para ver si sobrevive.
+6h. **`classic` NO esta disponible en este bundle.** Para pasar de «no vale para todos» a
+   «existe un contraejemplo» sobre los reales, usar la **decidibilidad** (`Rlt_dec`) y hacer
+   **busqueda acotada** por induccion sobre el indice: sale constructivo, no pide axiomas y es
+   igual de corto. Patron: un lema `(exists k, k<=n /\ P k) \/ (forall k, k<=n -> ~P k)` por
+   induccion, y despues destructurarlo.
+6i. **Inventario de «pesos»: este proyecto tiene VARIAS familias de coeficientes con el mismo
+   papel narrativo y distinto referente formal, y confundirlas ya costo tres veces en un dia.**
+   Al 2026-09-04 hay al menos: (a) pesos de ATENCION w_i (softmax, **suman 1** — esa
+   normalizacion es lo que da los argumentos de suma cero); (b) coeficientes de TRANSPORTE
+   m_i/s (**sin** normalizar, salen de la fila de M); (c) parametros del modelo LQ a0,c0 (no son
+   entradas de Jacobiano); (d) las R **regiones** del entorno frente a las n=2 **coordenadas**
+   de claves-cubo. Antes de componer dos resultados, comprobar que sus pesos son la MISMA
+   familia; si no lo son, decirlo y NO componer.
 7. **Run `tests/test_coq_table_drift.py`** after any table/registration edit — it catches
    `paper.md` §6.4 and `sources/coq-verification-table.md` disagreeing.
 8. **Before a large or risky Coq push** (a generalization touching many files, a
