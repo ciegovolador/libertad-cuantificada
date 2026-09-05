@@ -3187,9 +3187,21 @@ ahí la matemática es corta:
 
 **Así que la razón por la que el decremento vale para todo $k$ está probada.**
 
-**Lo que falta, exacto**: ensamblar en $V_k(\mathrm{step}\,x)=V_k(x)-4\rho(1-\rho)x_0^2$ con
-$V_k$ la suma doble — plomería de `sum_f_R0` (separar índice 0, separar índice $k$, reindexar
-la suma desplazada). **Mecánica, no matemática. NO afirmar que la inducción está cerrada.**
+**Tercera pasada, mismo día — la PLOMERÍA** (`DelayLyapunovGeneralKPlumbing.v`, 8 resultados).
+Construidos los lemas de `sum_f_R0` y, la pieza gruesa, **`Vq_decompose`**: toda forma
+cuadrática simétrica se parte en **fila 0 + columna 0 + bloque de retardos**. Y
+`Vq_step_delay_block`/`Vq_plain_delay_block`: los bloques de retardo de $V(\mathrm{step}\,x)$ y
+$V(x)$ son **ambos** $V_q$ del certificado **desplazado** — uno al estado sin desplazar, otro
+al desplazado.
+
+**Lo que falta, y es sólo eso**: relacionar $V_q(\mathrm{shift}P)\,k'\,x$ con
+$V_q(\mathrm{shift}P)\,k'\,(x\circ S)$ y combinar con las cinco identidades. Es la inducción
+sobre el número de retardos. **NO está cerrada, y no hay que decir que lo está.**
+
+**Lección de táctica, cara**: `rewrite` de un lema con lambda bajo `sum_f_R0` falla o dispara
+mal, y el error sale como «not a valid ring equation» en un `ring` **posterior**, apuntando al
+lugar equivocado — hubo que bisecar el archivo. La ruta que funciona: `pose proof` instanciado
++ `cbv beta` + `lra` con cada suma como átomo. Agregada al skill (6j).
 
 ## El umbral de asimetría es 2·media geométrica — DONE (2026-09-04)
 

@@ -287,6 +287,15 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    entradas de Jacobiano); (d) las R **regiones** del entorno frente a las n=2 **coordenadas**
    de claves-cubo. Antes de componer dos resultados, comprobar que sus pesos son la MISMA
    familia; si no lo son, decirlo y NO componer.
+6j. **`rewrite` de un lema cuya conclusion tiene un LAMBDA bajo `sum_f_R0` falla o dispara en
+   el lugar equivocado — y el sintoma aparece DESPLAZADO.** Caso real del 2026-09-04: el error
+   reportado fue «Tactic failure: not a valid ring equation» en un `ring` **posterior**, tres
+   lemas mas abajo del `rewrite` que en realidad fallaba; bisecar el archivo fue la unica forma
+   de localizarlo. La ruta que si funciona, y conviene usar desde el principio con sumas:
+   `pose proof (lema instanciado) as H` + `cbv beta in H` (para normalizar la aplicacion del
+   lambda) + `lra`, tratando cada `sum_f_R0` como un ATOMO. `lra` cierra cualquier reordenamiento
+   lineal de sumas sin tocar su interior, que es justo lo que hace falta al descomponer formas
+   cuadraticas en bloques.
 7. **Run `tests/test_coq_table_drift.py`** after any table/registration edit — it catches
    `paper.md` §6.4 and `sources/coq-verification-table.md` disagreeing.
 8. **Before a large or risky Coq push** (a generalization touching many files, a
