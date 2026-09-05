@@ -3065,12 +3065,1034 @@ en 0, por tricotomía). Con la contracción, eso cierra **dos de las tres** piez
 sobre esta familia: equilibrio único y contracción hacia él. La órbita decrece
 estrictamente en módulo (`orbit_strictly_decreasing`).
 
-**El hueco que queda, medido y acotado**: $|orbit\;n\;p|$ decrece y está acotada por
-abajo, luego **converge** — pero que el límite sea 0 no está probado. No sirve el argumento
-de factor uniforme, porque no lo hay: para $p$ grande $\tanh(p/s)\to1$ y
+**El hueco que quedaba, medido y acotado**: $|orbit\;n\;p|$ decrece y está acotada por
+abajo, luego **converge** — pero que el límite sea 0 no estaba probado. No sirve el
+argumento de factor uniforme, porque no lo hay: para $p$ grande $\tanh(p/s)\to1$ y
 $F(p)\to p-\eta c$, de modo que $|F(p)|/|p|\to1$. La contracción es estricta pero **no
-uniforme**. Cerrarlo pide un argumento de límite sobre sucesiones (`Coq.Reals`,
-sequences). Categoría (a): acotado, técnica conocida, no intentado.
+uniforme**.
 
-**Siguiente objetivo natural**, si se retoma: `M` no diagonal (sin desacople), o el paso de
-una coordenada al mapa acoplado de dos jugadores — que es donde (H1) de verdad vive.
+**Cerrado el mismo día — `UniformDecreaseRate.v`**, y por una ruta mejor que la prevista.
+En vez del argumento de límite sobre sucesiones, se prueba que fuera de la bola de radio
+$\varepsilon$ cada paso baja al menos una cantidad **fija**
+$\delta:=\eta c\tanh(\varepsilon/s)>0$, por ambos lados
+(`uniform_decrease_right`/`_left`, `delta_pos`). No hay factor uniforme, pero sí
+**decremento aditivo** uniforme, que es todo lo que hacía falta: el iterado no puede
+permanecer fuera de la bola más de $|p|/\delta$ pasos. Eso da la convergencia con **tasa
+explícita** en vez de una existencia, y sin tocar sucesiones.
+
+*Lección de método*: cuando la ruta asintótica pide maquinaria pesada, conviene mirar si
+una cota **cuantitativa** más fuerte es en realidad más fácil de mecanizar. Aquí lo fue.
+
+*Lo que hubo que construir primero*, y no existía en el proyecto pese a lo elemental:
+$|\tanh|<1$ (`mytanh_lt_1`, `mytanh_gt_m1`), $0<1-\tanh^2$ (`mytanh_deriv_pos`) y la
+monotonía estricta de $\tanh$ (`mytanh_increasing`). El detalle fino: es
+`mytanh_deriv_pos` lo que por fin habilita `derive_increasing_interv`, el mismo lema que
+en `TanhBoundGlobalContraction.v` **no** servía — allí la derivada relevante ($g'=\tanh^2$)
+se anula en 0 y el lema pide positividad *estricta*; la derivada de $\tanh$ no se anula
+nunca.
+
+**Lo que sigue abierto ahí**: el paso de «no puede quedarse fuera de la bola» a
+$orbit\;n\;p\to0$ es conteo aritmético de pasos, no formalizado. Categoría (a), menor.
+
+**Siguiente objetivo natural**, si se retoma: `M` no diagonal (sin desacople).
+
+*(Corregido el mismo día: se había escrito que el mapa acoplado de dos jugadores «sigue
+siendo categoría (b)». Es falso, y por una razón que conviene registrar — la categoría se
+afirmó de memoria sin releer el aviso. El propio K.4 **nombra la técnica**: un argumento
+tipo small-gain sobre las sensibilidades cruzadas. Eso es categoría (a): acotado, con
+técnica conocida. Atacado a continuación.)*
+
+## Small-gain sobre el mapa acoplado de dos jugadores — DONE parcial (2026-09-03)
+
+`coq/theories/CoupledSmallGain.v`, 30 resultados, 0 `Admitted`. **Primer archivo del
+proyecto que toca el mapa acoplado** en vez del subsistema de un jugador con el entorno
+congelado — es decir, el objeto del cuarto aviso de (H1) (K.4).
+
+El candidato estaba nombrado y sin intentar: una aparición en el paper, una en este
+archivo (diferido a «una sesión futura dedicada»), cero en Coq. Lo que bajó su precio fue
+la cadena de la capa tanh del mismo día: small-gain pide que cada subsistema aislado
+contraiga (eso es la cadena) y que las cruzadas estén acotadas (eso pide $\tanh$
+1-Lipschitz, que sale de $0<1-\tanh^2\le1$, cuya mitad inferior se probó horas antes para
+otra cosa). Sin ese enganche las cruzadas se postulan pero no se calculan.
+
+**Resultado.** Con las EMA congeladas, si
+$|1-\lambda'|+\eta(L_{pp}+L_{pe})<1$ y $|1-\mu'|+\eta(L_{ep}+L_{ee})<1$ —cada jugador
+amortigua su propia desviación más la ganancia que recibe del otro— el par $(p,E)$ contrae
+en norma del máximo y tiene a lo sumo **un punto fijo conjunto**. Piezas 1 y 3 de (H1),
+sobre el mapa acoplado.
+
+**Lo que NO cierra**, explícito: la pieza 2 (estabilidad asintótica global de la EDO);
+teachers EMA congelados, 2 de las 4 componentes de $x$; caso escalar; y —la que importa—
+**que la región small-gain sea no vacía para la instancia de atención real** sigue sin
+comprobarse.
+
+**Registrado**: §6.4 pasó la fila de Definición 7 de ∅ a ◐ con el alcance exacto, y el
+cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto**, pero ya
+no presenta el small-gain como no intentado. Detalle en
+`sources/small-gain-mapa-acoplado-2026-09-03.md`.
+
+## Inventario de pesos + guardia mecánica — DONE (2026-09-04)
+
+Ejecutada la pasada que la entrada de abajo pedía. **Barrido del corpus: 0 violaciones.**
+
+**Hallazgo principal, y es tranquilizador**: las tres confusiones de familias de la sesión
+fueron **todas en prosa**; **ninguna llegó a un teorema**. La disciplina de tipos de Coq las
+mantuvo separadas sin que nadie se lo pidiera. Verificado enunciado por enunciado en
+`ContainmentAsymmetry.v`, que es el único archivo que **usa las dos familias** (filas
+small-gain con constantes de `bsep` = **transporte**, reparto $1/R$ justificado con
+`value_gain_*` = **región**): **ningún enunciado las mezcla**; el puente vive sólo en la prosa
+de la cabecera y ahí está declarado.
+
+**Convertida la protección accidental en explícita**:
+- `sources/inventario-de-pesos-2026-09-04.md` — tabla de las cuatro familias (atención
+  $w_i$ **normalizada**; región $1/R$, caso especial de atención; transporte $m_i/s$ **sin**
+  normalizar; parámetros LQ $a_0,c_0$), con qué compone y qué no.
+- `tests/test_weight_family_mixing.py` — **guardia mecánica**: falla si el **enunciado** de un
+  `Theorem`/`Lemma`/`Corollary` menciona marcadores de atención/región y de transporte a la
+  vez. Incluye **auto-test del detector** (que dispare ante una mezcla sintética), porque una
+  guardia que no se prueba a sí misma no sirve. 127 tests, todos pasan.
+
+Si alguna composición fuera intencional, se agrega a `ALLOWED` **con justificación escrita** —
+que es justamente la discusión que conviene forzar.
+
+## La sensibilidad ES la saturación — el compromiso cuesta libertad — DONE (2026-09-04)
+
+`SaturationSetsSensitivity.v` (4 resultados). Cierra el ∅ que la entrada de abajo había
+dejado: la forma separable con $g$ **no lineal** volvía a ser declarada. En claves-cubo **no lo
+es** — `b_gen_closed_form` ya daba $b_1=(m_1/s)\tanh a_1+(m_2/s)\tanh a_2$, la forma separable
+**con $g=\tanh$**, derivada. La sensibilidad, entonces, es la **saturación de la tanh**.
+
+- `mytanh_lt_one` — directo de la definición ($\exp(-x)>0$).
+- `saturation_bounds_sensitivity` — el incremento de una región está acotado por $1-\tanh(a)$,
+  su **distancia a la saturación**. Saturada ⟹ casi no responde.
+- `more_sensitive_is_less_contained` — a **igual atención**, la más sensible está **menos**
+  contenida.
+- `equal_attention_still_unequal_containment` — **la desigualdad de contención sobrevive a la
+  igualdad perfecta de atención.**
+
+**Lectura**: el **compromiso cuesta libertad**. Saturado = comprometido, extremo = responde
+menos = **más contenido**, sin importar la atención. Cerca de cero = no saturado = más sensible
+= menos contenido. Y como es **independiente del reparto de atención**, **igualar la atención
+no iguala la contención**: es un **segundo eje de desigualdad** que no se arregla
+redistribuyendo. Persistido en `NUCLEO.md` §15 (4undecies).
+
+**TRAMPA, y es la TERCERA vez que aparece esta forma en la sesión** — anotada en la cabecera
+del archivo, en §15 y en las dos tablas: los «pesos» de acá ($m_i/s$, coeficientes de
+**transporte**, **sin** normalizar) **no** son los de `PositionalFreedomZeroSum.v` ($w_i$ de
+**atención**, softmax, **suman 1** — y esa normalización **es** el argumento de suma cero).
+**No se componen**: cada resultado vale en su propia descomposición y la composición **no está
+establecida**. Van: (i) parámetros LQ vs entradas del Jacobiano, (ii) $n{=}2$ coordenadas vs
+$R$ regiones, (iii) pesos de atención vs coeficientes de transporte. **Patrón estable del
+proyecto**: dos familias de «pesos» con el mismo papel narrativo y distinto referente formal.
+Vale la pena una pasada dedicada a inventariarlas.
+
+## Schelling puesto a prueba: contención = posición × sensibilidad — DONE (2026-09-04)
+
+`TippingBreaksPositionalDestiny.v` (4 resultados). **Pone a prueba el resultado de suma cero
+contra el límite que el propio arco había anotado como el más consecuente — y la conclusión
+cambia.** El $1/w_j$ salía del canal **lineal**.
+
+Con la conducta en forma de **incrementos** (secantes, sin derivadas), $dg_i$ la sensibilidad
+local: factor de contención $=(\sum_i w_i dg_i)/(w_j dg_j)$ = **posición × sensibilidad**.
+
+- `uniform_sensitivity_gives_inverse_weight` — con sensibilidades iguales es exactamente
+  $1/w_j$: se recupera todo lo anterior.
+- `tipping_breaks_positional_destiny` — testigo: peso $1/10$ y sensibilidad $100$ contra peso
+  $9/10$ y sensibilidad $1$ da factor **1.09**, no **10**. El peso **no cambió**.
+- `sensitivity_is_not_conserved` — sensibilidad uniforme $c$ suma $(n{+}1)c$, **sin cota**.
+
+**Corrección de alcance aplicada en la cabecera de `PositionalFreedomZeroSum.v`**: aquel
+resultado vale para la **componente de atención**, no para la contención entera. **No citarlo
+como «la libertad posicional es de suma cero» a secas** — la frase correcta lleva *«en el
+régimen de sensibilidad uniforme»*.
+
+**Y la lectura normativa mejora**: no se le puede dar más **atención** a todos, pero **sí** se
+puede hacer a todos más **sensibles**. La posición se **reparte**; la sensibilidad se
+**produce**. Schelling no refuta el resultado: le agrega la salida **no distributiva** que le
+faltaba. Persistido en `NUCLEO.md` §15 (4decies).
+
+**Nota de método — esto es lo que hay que repetir**: el límite estaba **anotado** (Schelling,
+en la entrada de conexiones) como «régimen lineal, ojo». Ponerlo a prueba en la pasada
+siguiente cambió una conclusión que ya estaba persistida como impacto sobre el núcleo. Anotar
+el límite **no alcanza**: hay que ir a buscarlo. Van tres correcciones en esta sesión que
+salieron de eso mismo.
+
+## La libertad se parte en dos regímenes distributivos — DONE (2026-09-04)
+
+`PositionalFreedomZeroSum.v` (5 resultados). Consecuencia directa de la topocracia: el factor
+de contención es $1/w_j$ **y** la atención es un recurso **conservado** ($\sum w=1$, softmax),
+luego **no se puede aliviar la contención de una persona sin agravar la de otra**
+(`positional_freedom_is_zero_sum`), y el perdedor es **exhibible** (`someone_must_lose`,
+búsqueda acotada con `Rlt_dec`, **sin** lógica clásica — `classic` no está en este bundle).
+
+**El resultado es el contraste**: la libertad **intrínseca** (margen $1-|1-\lambda'|$, canal
+propio) **no** es de suma cero —todos pueden maximizar la suya a la vez—; la **posicional** lo
+es **estrictamente**. Una se **produce**, la otra se **reparte**.
+
+**Impacto sobre el núcleo, persistido en §15 (4nonies)**: el núcleo hablaba de «dos libertades»
+como dos **medidas** del mismo tipo de cosa. Esto dice que hay dos **tipos** de cosa, con
+**regímenes distributivos incompatibles**. Es una distinción **normativa**, no sólo técnica:
+«que cada uno cultive la suya» tiene sentido para la intrínseca y **no** para la posicional.
+
+**Lectura operativa nueva** (declarada, no mecanizada): la **temperatura** aplana los pesos y
+por lo tanto **iguala** los $1/w_j$; y `ValueChannelCriterion.v` ya probó que la temperatura
+**no** desacopla. Junto: **la temperatura compra igualdad posicional, no estabilidad.** Dos
+efectos distintos del mismo parámetro — vale la pena tenerlo separado porque es fácil
+confundirlos.
+
+**Lección de táctica**: `classic` **no** está disponible en este bundle. Para pasar de «no vale
+para todos» a «existe un contraejemplo» hay que usar la **decidibilidad** de las comparaciones
+reales (`Rlt_dec`) y hacer **búsqueda acotada** por inducción sobre el índice. Sale
+constructivo y es igual de corto.
+
+## Contención × redes × entropía × juegos — DONE (2026-09-04)
+
+`AttentionWeightedContainment.v` (9 resultados) + 2 teoremas en
+`RotationRequiresOppositeSigns.v` (pasa a 12). Doc:
+`sources/contencion-redes-entropia-juegos-2026-09-04.md`, con DOIs **verificados por
+resolución**, no recordados.
+
+**El resultado que abre todo**: generalizando de pesos uniformes a los pesos de atención
+reales, el factor de contención es $1/w_j$, **no** $R$. **La asimetría de contención de una
+persona es el inverso de cuánta atención recibe** — propiedad de la **posición**, no del
+**tamaño** del entorno, y por lo tanto **desigual dentro del mismo entorno**.
+
+- **Barabási–Albert 1999** ([doi:10.1126/science.286.5439.509](https://doi.org/10.1126/science.286.5439.509)):
+  con cola pesada, hubs casi libres y periferia contenidísima. La contención pasa a ser una
+  **distribución**, no un número.
+- **Hill 1973** ([doi:10.2307/1934352](https://doi.org/10.2307/1934352)) + **Laakso–Taagepera
+  1979** ([doi:10.1177/001041407901200101](https://doi.org/10.1177/001041407901200101)): el
+  «$R$ típico» es el **número efectivo** $1/\sum w_i^2$ = número de Hill orden 2 = $\exp(H_2)$
+  de Rényi. La temperatura de la softmax lo mueve. **Ojo**: efecto distinto del de
+  `ValueChannelCriterion.v`.
+- **Monderer–Shapley 1996** ([doi:10.1006/game.1996.0044](https://doi.org/10.1006/game.1996.0044)):
+  **mecanizado** — `potential_iff_no_antisymmetry` ($A=0\iff b=c$) y
+  `rotation_excludes_potential`. La antisimetría **es** la obstrucción al juego potencial. El
+  eje de signo tiene ahora nombre de teoría de juegos.
+- **Schelling 1971** ([doi:10.1080/0022250X.1971.9989794](https://doi.org/10.1080/0022250X.1971.9989794)):
+  **el límite**. Con umbrales, una región influye $O(1)$ y no $O(w_j)$. Toda la lectura de
+  contención es del **régimen lineal**. Anotado como límite, no como detalle.
+- **Hidalgo–Hausmann 2009** ([doi:10.1073/pnas.0900943106](https://doi.org/10.1073/pnas.0900943106)):
+  **pista, NO afirmación** — misma forma bipartita + espectral, pero no se afirma
+  correspondencia con $|\lambda|$. Marcada, por la lección 6e.
+
+**Y el nombre exacto del resultado, señalado por el usuario**: Borondo, Borondo,
+Rodriguez-Sickert & Hidalgo, *«To Each According to its Degree: The Meritocracy and Topocracy
+of Embedded Markets»*, *Sci. Rep.* **4**:3784, 2014 (título que juega con la fórmula de Marx).
+**Meritocrático** = lo que a uno le toca depende de sus **capacidades**; **topocrático** =
+depende de su **posición en la red**. Su modelo es meritocrático en redes **completas** y
+topocrático en redes **ralas**. **El factor $1/w_j$ es topocrático por construcción**: no
+depende de ningún atributo de la persona —ni $\lambda'$, ni $\eta$, ni su conducta—, sólo de
+cuánta atención recibe. Mecanizado: `topocracy_ratio` y `uniform_weights_no_topocracy`;
+`eff_number` es el **dial** entre los extremos, con la **concentración de la atención** en el
+papel de la **ralitud de la red**. **Consecuencia para el núcleo**: el proyecto mide libertad
+con cantidades **propias** del agente, y esto dice que hay una componente que **no es del
+agente**: dos personas idénticas tienen **techos distintos** si reciben atención distinta.
+**Topocracia de la libertad** — algo que el marco escalar no podía ni formular.
+
+**Error de recall atrapado**: Hill es **1973** (Ecology 54(2):427–432), no 1975 — una fuente
+secundaria lo citaba como 1975. Verificado contra el registro del editor antes de escribirlo.
+
+## La decisión pendiente, aislada: qué cuenta la coordenada del entorno — ABIERTA (2026-09-04)
+
+`EffortReadingAmbiguity.v` (3 resultados) + doc dedicado
+`sources/que-cuenta-la-coordenada-del-entorno-2026-09-04.md`. **Entrada ABIERTA a propósito:
+no es un hueco técnico, es una decisión de modelado que el proyecto nunca tomó.**
+
+Siguiendo el hilo del factor $R$ hasta el fondo, la pregunta se afila y deja de ser «cuál
+norma»: el mapa acoplado colapsa un entorno de $R$ **regiones** en **una** coordenada escalar
+$e$, y **nunca se dice qué cuenta esa coordenada**. `same_event_two_constants` lo exhibe en
+crudo: para **un mismo evento físico** valen a la vez $|\Delta b|=|W_v||d|$ y
+$|\Delta b|=(|W_v|/R)|Rd|$. La **conducta** no es lo ambiguo ($\Delta b=W_v d$); lo ambiguo es
+la **vara**, y la brecha es un factor $R$ exacto.
+
+**Dos argumentos, los dos internos al proyecto**:
+- **máximo** — `dinf` compara $|p-p'|$ con $|e-e'|$ vía `Rmax`, o sea exige coordenadas
+  **conmensurables**; la persona es una coordenada que se mueve $d$. Todo el arco supone ésta.
+- **L1** — $\mathcal L=1-\gamma=dr/dv$ es *«progreso neto por unidad de **esfuerzo**»*; si $v$
+  es lo que se **paga**, mover $R$ regiones cuesta $R$ veces más y la asimetría **desaparece**.
+
+**La raíz**: el planteo escalar **confunde desplazamiento con costo** —con $\dot s=u-v$ el
+mismo número $v$ es las dos cosas— y se separan **exactamente** cuando un jugador es
+**multi-región**, que es el caso de la contención. **No es un descuido de este arco: es una
+conflación heredada del planteo escalar, que este arco es el primero en forzar a la
+superficie.** La Proposición 5 vectoriza $\gamma$ sin declarar norma, así que tampoco la
+resuelve.
+
+**Qué cuelga de la decisión**: el eje de **magnitud** entero (techos, `contained_is_the_min`,
+fracción $(R-1)/(R+1)$, punto (3) de `NUCLEO.md` §15). **Qué NO cuelga**: el eje de **signo**
+entero — sale de **monotonía sola** y no usa norma ninguna.
+
+**PARA EL USUARIO — lo único que hay que decidir**: qué cuenta la coordenada escalar del
+entorno. Es del autor, no derivable. Lo único recomendable es **declararlo** donde el paper
+introduce esa coordenada, porque hoy una conveniencia técnica (el máximo, adoptado porque el
+small-gain es natural ahí) está cargando un compromiso de modelado que nunca se pidió
+justificar. Tabla de consecuencias en el doc dedicado. Persistido en `NUCLEO.md` §15
+(4septies).
+
+## Qué ES el factor R: la razón entre normas — DONE (2026-09-04)
+
+`ValueChannelNormDependence.v` (4 resultados). Seguimiento del hallazgo (a) de la revisión
+adversarial. **No se queda en la corrección: identifica el factor.**
+
+- `value_gain_l1_bound` — en **L1** (desplazamiento total) la constante del canal de valor es
+  $|W_v|/R$, no $|W_v|$. La **misma** conducta, otra vara.
+- `containment_factor_is_the_norm_ratio` —
+  $R=c_V^{\max}/c_V^{L1}=\lVert\cdot\rVert_1/\lVert\cdot\rVert_\infty$ sobre $R$ coordenadas.
+  **El factor de contención y la razón entre normas no son dos hechos: son uno.**
+
+Leído así, el eje de magnitud **no** es un artefacto vergonzoso: es un enunciado sobre **el
+precio de la acción** — la acción coherente del contenedor es barata **por componente** y cara
+**en total**, y la persona sólo puede moverse a sí misma. Lo que cambia con la vara es cuánto
+de eso cuenta.
+
+**HALLAZGO EN ARCHIVO AJENO (barrido de issues similares)**: la cabecera de
+`ValueChannelCoherentLocal.v` —pre-existente, no de este arco— afirma que su constante es
+«**óptima**, no una cota floja». Es cierto **en norma del máximo**, y eso no estaba dicho: su
+testigo de optimalidad es un desplazamiento coherente con máximo $=d$ y L1 $=Rd$. Anotado en
+la cabecera del propio archivo, sin tocar los teoremas (que son correctos).
+
+**LA PREGUNTA ABIERTA QUE DEJA, y es del PAPER, no de Coq**: ¿qué es el **esfuerzo** cuando un
+jugador actúa sobre muchas regiones a la vez? El núcleo lo define como tasa **escalar**
+($\dot s=u-v$, $\mathcal L=1-\gamma=dr/dv$); la **Proposición 5** vectoriza $\gamma$
+($\bar u(\vec v_2)-\bar u(\vec v_1)=\bar\Gamma(\vec v_2-\vec v_1)$) **sin declarar norma**
+sobre $\vec v$. **La elección no está hecha en ningún lado del proyecto.** Todo el eje de
+magnitud de `NUCLEO.md` §15 es exactamente tan determinado como esa elección — y fijarla es
+una **decisión de modelado del autor**, no algo que se derive. Persistido en §15 (4sexies).
+
+## REVISIÓN ADVERSARIAL del arco entero — 4 hallazgos, 1 grave (2026-09-04)
+
+Pedido explícito: «refutar todo». Cuatro objeciones sobrevivieron. **Ningún enunciado de Coq
+se cae** (son sobre cantidades abstractas); lo que se corrige son **interpretaciones**, que es
+justo lo que se había persistido como impacto sobre el núcleo. Escrito en `NUCLEO.md` §15
+(4quinquies), con instrucción de leerlo **antes** que los puntos (1)–(4quater).
+
+**(a) GRAVE — el factor $R$ depende de la NORMA y en L1 DESAPARECE.** Las dos ganancias
+cruzadas se comparan midiendo el movimiento en norma del **máximo**: el entorno desplaza sus
+$R$ regiones por $d$ (máximo $=d$), la persona mueve **una** región por $d$ (máximo $=d$) —
+de ahí $|W_v|$ contra $|W_v|/R$. Medido por **desplazamiento total (L1)** el coherente cuesta
+$Rd$ y el local $d$, y las ganancias por unidad **coinciden exactamente**. Mecanizado como
+`containment_asymmetry_is_norm_dependent`, con el contraste en
+`containment_asymmetry_holds_in_max_norm`. **$R$ no es intrínseco a la contención**: sale de
+decidir que «mover todo un poco» y «mover una parte un poco» son movimientos del **mismo
+tamaño**. Hereda esto **todo** lo que cuelga de $R$: razón de techos, `contained_is_the_min`,
+`containment_gap_is_the_factor`, la fracción $(R-1)/(R+1)$ y el punto (3) de §15.
+
+**(b) El techo es un CERTIFICADO, no una frontera de estabilidad.** `value_channel_ok` es la
+condición small-gain y `ValueChannelCriterion.v` dice que su ausencia **no** prueba no
+contracción. «Por debajo se sostiene, por encima no» es demasiado fuerte. El teorema heredado
+del scratch original, `agreement_large_is_unstable`, está **mal nombrado** — prueba la
+negación del criterio. Anotado en su archivo (no renombrado, para no romper referencias).
+
+**(c) El colapso por auto-destilación es sólo sobre la DIAGONAL de consenso.**
+`stable_agreements_are_lost` es sobre `emaPb ... p p`; `ConsensusLineEMA.v` declara abierto el
+descarte de puntos fijos **fuera** de la diagonal con $b\ne0$. «La banda entera se vacía» es
+overclaim: se vacían los puntos de **consenso**.
+
+**(d) Repetición de un error ya avisado por mí mismo.** Se afirmó que `PursuitMarginBridge.v`
+daba «una versión más fina de `two_red_queens_independent`». **Falso**: RR1 ahí se aplica a
+$c_0$, **parámetro del modelo LQ**; la $g$ de la instancia es $k_E/k_P$, cociente de ganancias
+de velocidad. El mismo error contra el que avisa el punto **6e del skill** — cometido **una
+pasada después** de escribirlo. Retirado de la cabecera.
+
+**Qué sobrevive intacto**: todos los teoremas; el eje de **signo** entero, incluida su
+naturaleza **de orden** (4quater); `containment_same_sign_never_rotates`; la separabilidad
+derivada; y el puente del discriminante. Lo relativizado es la **interpretación del eje de
+magnitud**.
+
+**Lección de método, y es la más cara del arco**: el punto 6e del skill se escribió y se violó
+en la pasada siguiente. Escribir el aviso **no basta** — hay que releer el aviso propio antes
+de afirmar una conexión con vocabulario ajeno. Y, más de fondo: cuando un resultado se apoya
+en comparar **magnitudes de cosas distintas**, la primera pregunta adversarial debe ser *¿con
+qué vara se miden?*, porque una vara distinta puede borrar el efecto entero.
+
+## El eje de signo es DE ORDEN, no métrico — DONE (2026-09-04)
+
+`MonotonePursuitSigns.v` (4 resultados). Ataca el ∅ que la entrada de abajo dejó **estrechado
+pero vivo**: la afinidad de la curva de reacción y de las velocidades. Resultado: **la
+afinidad no hace ninguna falta.**
+
+Con $f,g$ **cualesquiera** estrictamente crecientes y $\mathrm{vel}_P(p,e)=f(e-p)$,
+$\mathrm{vel}_E(p,e)=g(e-p)$: la respuesta cruzada del perseguidor **crece** y la del que huye
+**decrece**, porque $p$ entra **restando** en el hueco. `secant_product_negative` da el
+criterio de signo entero en forma de **secantes** — «$bc<0$» para un par de persecución-huida
+**arbitrario**, sin derivadas, sin linealidad, sin constantes. **El signo lo da la geometría
+del hueco, no la forma de la respuesta.**
+
+**Y esto explica la independencia en vez de sólo exhibirla.** Los dos ejes de `NUCLEO.md` §15
+(4quater) son de **tipo matemático distinto**:
+
+- eje de **signo** → **de orden**: sólo pide monotonía;
+- eje de **magnitud** → **métrico**: constantes de Lipschitz, razones, el descuento $1/R$.
+
+Ninguno puede implicar al otro porque **viven en estructuras distintas** — no es una
+coincidencia de este modelo, es una diferencia de tipo. La tabla de §15 lleva ahora una
+columna «tipo matemático» y esa es la síntesis final del arco.
+
+**∅ que queda**: el criterio de rotación por discriminante sigue siendo sobre un **Jacobiano**
+(derivadas); lo probado acá es la versión de **secantes**. Pasar de secantes a entradas del
+Jacobiano pide diferenciabilidad, y ahí la monotonía estricta da $b\ge0\ge c$, **no**
+necesariamente estricto — o sea que en el límite diferenciable el signo puede degenerar a
+cero. No se afirma lo contrario.
+
+**Método**: la ruta de **secantes** evitó por completo la familia de errores de
+`derivable_pt_lim` que este proyecto viene coleccionando. Cuando la pregunta es de **signo**,
+las diferencias finitas dan la respuesta entera sin tocar derivadas — generalización de la
+lección «instancia afín» de la entrada de abajo, ahora sin ni siquiera la afinidad.
+
+## El coeficiente del hueco ES el margen de `Pursuit.v` — DONE (2026-09-04)
+
+`PursuitMarginBridge.v` (8 resultados). Cierra el ∅ que la entrada de abajo había declarado:
+su instancia de persecución era **afín y elegida**, sin conexión al material de persecución
+del proyecto.
+
+Instanciando la curva de reacción de `Pursuit.v` con pendiente $g:=k_E/k_P$:
+$$k_E-k_P=-k_P\cdot\mathrm{margin}(g)$$
+**No es una analogía: es el `margin` de `Pursuit.v`, aplicado.** De ahí la tricotomía de
+`NUCLEO.md` §4 se reproduce **exacta** dentro de la instancia $2\times2$ — el hueco se cierra
+sii $g<1$ (**Zenón**) y se abre sii $g>1$ (**Reina Roja**).
+
+**Independencia más fina, de regalo**: `two_red_queens_independent` prueba RR1 $\perp$ RR2 con
+**dos testigos LQ separados**. Acá sale en **una sola familia**: el signo que la rotación pide
+($bc<0$) vale para **todo** $k_P,k_E>0$, o sea en cualquier rama de la tricotomía, así que RR1
+se prende y se apaga moviendo **un solo parámetro** mientras la precondición de signo de RR2
+no se mueve nunca. Es la misma independencia, exhibida dentro de un modelo en vez de entre
+dos.
+
+**Lo que NO se cerró, y hay que decirlo**: que la curva de reacción sea **afín** sigue siendo
+elección de modelo. Lo cerrado es el **puente** —que bajo esa curva el coeficiente del hueco
+es el margen— no la forma de la curva. El ∅ de `PursuitGivesOppositeSigns.v` se **estrechó**,
+no desapareció, y así quedó escrito en su cabecera.
+
+## La persecución da el signo — y la contención APAGA la rotación — DONE (2026-09-04)
+
+`PursuitGivesOppositeSigns.v` (6 resultados). Contesta la pregunta que la entrada de abajo
+dejó bien planteada: **de dónde salen los signos opuestos**.
+
+**Es la geometría de persecución-huida, y sale sin maquinaria.** Los dos jugadores responden
+al **mismo** hueco $(e-p)$: el perseguidor lo cierra, el que huye lo abre. Como $p$ entra
+**restando** en el hueco, la respuesta cruzada del que huye lleva el signo dado vuelta:
+$b=+k_P$, $c=-k_E$, luego $bc=-k_Pk_E<0$. Las velocidades son **afines** en $(p,e)$, así que
+las entradas del Jacobiano son **exactas** y se prueban con `ring` — sin derivadas, sin
+`derivable_pt_lim`, sin la familia de errores que eso arrastra. Con separación diagonal
+chica, `pursuit_flight_rotates`.
+
+**TERCER ORDEN, y es el resultado que no estaba pedido**: un perseguidor **contenido** tiene
+las dos cosas —signos opuestos por la persecución, magnitudes asimétricas por la contención—
+y su presupuesto de rotación resulta $4W_v^2/R$ (`contained_pursuit_budget`), que **decrece**
+con $R$ (`containment_suppresses_rotation`).
+
+> **La contención no sólo no causa rotación: la apaga.**
+
+Cuanto más grande el entorno frente a la persona, más se diluye el acoplamiento cruzado del
+contenido y más difícil es sostener la persecución. Los dos ejes de `NUCLEO.md` §15 (4quater)
+son **independientes** —ninguno implica al otro, ya probado— y además **antagónicos** cuando
+están los dos. Persistido en §15 y en la memoria de sesión.
+
+**Nota de método que vale repetir**: la instancia de persecución se eligió **afín** a
+propósito. El proyecto tiene un historial largo de pelearse con `derivable_pt_lim_mult` /
+`_plus` (ver el skill); con velocidades afines las entradas del Jacobiano son diferencias
+exactas y todo cierra con `ring`. Cuando la pregunta es sobre **signos** del Jacobiano y no
+sobre magnitudes finas, la instancia afín da la respuesta completa por una fracción del
+costo.
+
+## Dos ejes independientes de asimetría — la síntesis del arco — DONE (2026-09-04)
+
+Cerrado el puente al vocabulario del proyecto (3 resultados más en
+`RotationRequiresOppositeSigns.v`, que pasa a 10): $(a-d)^2+4bc=(a+d)^2-4(ad-bc)$ es
+identidad de anillo, así que el criterio de antisimetría **es** la condición de discriminante
+de `RedQueenIndependence.v`, y **todo** régimen rotacional tiene las entradas fuera de
+diagonal de signo opuesto.
+
+**La síntesis** (persistida en `NUCLEO.md` §15 (4quater), con tabla): la asimetría de
+acoplamiento se parte en **dos ejes estructuralmente independientes** —
+
+- **magnitud** ($|m_{12}|\ne|m_{21}|$): sale de la **contención**, fija la asimetría de
+  **libertad** (razón de techos $R$, el mínimo de `joint_ceiling_is_min`), fuerza
+  $\alpha\ne0$, y **nunca** rota;
+- **signo** ($m_{12}m_{21}<0$): sale de la **persecución**, y es lo que la **rotación**
+  requiere.
+
+**Consecuencia fuerte**: *no se obtiene dinámica Reina Roja agrandando el entorno.* La
+persecución es un ingrediente estructural aparte. Y esto ubica la contención respecto de la
+independencia RR1 ⊥ RR2 que el proyecto ya tenía: es un **tercer** ingrediente independiente,
+en el eje de magnitud.
+
+**Segundo casi-error del día, atrapado antes de escribirlo** (vale como lección): el testigo
+RR2 de `RedQueenIndependence.v` es $a_0=-11/10$, $c_0=9/10$ —**signos opuestos**—, lo cual
+invitaba a leerlo como confirmación directa del criterio. **No lo es**: $a_0,c_0$ son
+**parámetros del modelo LQ**, no las entradas fuera de diagonal del Jacobiano; son objetos
+distintos y la relación no está establecida. Al verificarlo a mano resultó que RR2$_{LQ}$
+**admite** $a_0c_0>0$ (p. ej. $a_0=1/10$, $c_0=21/10$ cumple traza $\le0$, discriminante $<0$
+y admisibilidad), así que la lectura habría sido **falsa**. Anotado en la cabecera del
+archivo para que nadie lo re-intente. **Patrón a vigilar**: dos símbolos con el mismo rol
+narrativo («los dos parámetros cruzados») pero distinto referente formal.
+
+## La rotación pide signos opuestos — CORRIGE la lectura de ayer mismo — DONE (2026-09-04)
+
+`RotationRequiresOppositeSigns.v` (7 resultados). Cierra la identificación que la entrada de
+abajo había dejado **explícitamente marcada como importada y no verificada**. Resultado: la
+lectura era **demasiado fuerte**, y se retira.
+
+En $2\times2$ la identificación «antisimétrica = rotación» **no** es vocabulario, es el
+**discriminante**. Con $s^2-\alpha^2=bc$, el criterio exacto es
+$\mathrm{disc}<0\iff\alpha^2>s^2+((a-d)/2)^2$: la antisimetría debe **superar** a la simétrica
+más la separación diagonal. **No nula no alcanza.** Y si las dos cruzadas tienen el **mismo
+signo**, $bc>0$ y el discriminante es **positivo** — autovalores reales, sin rotación, por
+grande que sea $\alpha$. El reparto de la contención ($W_v$ y $W_v/R$) es de mismo signo,
+producto $W_v^2/R>0$, luego **la contención nunca produce rotación por sí sola, para ningún
+$R$**.
+
+Lo que hace falta es $bc<0$: signos **opuestos**, uno atraído y el otro repelido — la
+estructura de **persecución**. La contención sola no la provee; hay que ponerla aparte.
+
+**Balance**: sobrevive intacto el hecho matricial (contención $\Rightarrow\alpha\ne0$) y la
+fórmula de la fracción. Se **retira** «la contención fuerza el régimen Reina Roja».
+Actualizados `NUCLEO.md` §15 (4ter), las dos tablas, y la memoria de sesión.
+
+**Lección de método, que es el motivo de anotar esto tan largo**: la identificación se marcó
+como *importada y no verificada* al persistirla, con un «no citar hasta cerrar». Al cerrarla
+resultó falsa. **El aviso hizo su trabajo**: la afirmación no llegó a propagarse al paper ni
+a citarse como resultado. Cuando una conclusión depende de una identificación que no se
+verificó en la misma pasada, marcarla — y cerrarla antes de que se propague.
+
+**Lección de táctica**: `nra` de este bundle **no** deduce solo que $(a-d)^2\ge0$ («Cannot
+find witness»). Hay que dárselo: `destruct (Rle_lt_dec 0 (a-d)); nra` como lema aparte, y
+después `lra`. Es la misma familia de fallos que las otras entradas de `nra` del skill.
+
+## La contención fuerza antisimetría — el arco toca la línea rotacional — DONE (2026-09-04)
+
+`ContainmentForcesRotation.v` (8 resultados). **Resultado de composición**, no de esfuerzo
+nuevo: el acoplamiento **es** la off-diagonal del transporte (`SeparabilityFromCubeKeys.v`) y
+las dos cruzadas tienen magnitudes **distintas**, $|W_v|$ vs $|W_v|/R$
+(`ContainmentAsymmetry.v`). Magnitudes distintas ⟹ coeficientes distintos ⟹ **parte
+antisimétrica no nula**, y —lo importante— **sin suponer ningún signo**: es lo único que hace
+falta. $R>1\Rightarrow A\ne0$; $R=1\Rightarrow A$ puede anularse.
+
+Con signo común (hipótesis **declarada**, no derivada) la fracción cierra:
+$A/S=(R-1)/(R+1)$ — cero sin contención, creciente en $R$, siempre bajo 1. $R$ pasa a tener
+**dos trabajos**: la asimetría de libertad (razón de techos $R$) y la fracción rotacional.
+
+**Por qué importa para el proyecto entero**: bajo la identificación —del proyecto, **no**
+re-verificada acá— de la parte antisimétrica con el contenido rotacional (Reina Roja, RR2),
+esto dice que una persona **dentro** de un entorno **no puede** tener acoplamiento puramente
+de gradiente. El régimen Reina Roja dejaría de ser una elección exótica de parámetros y
+pasaría a estar **estructuralmente forzado** por la contención. Sería la conexión más fuerte
+que este arco produjo entre la línea de las dos libertades y la línea rotacional.
+
+**Deuda explícita que NO se pagó**: la identificación «antisimétrica = rotación = Reina Roja»
+se **importa** como vocabulario (`BendixsonGeneralDim.v` da $J=S+A$; la lectura rotacional
+vive en otro lado). Lo mecanizado acá es el hecho **matricial**. **No citar esto como
+resultado sobre Reina Roja hasta cerrar esa identificación** — es el siguiente objetivo
+natural del arco. Anotado también en `NUCLEO.md` §15 como aviso de calibración.
+
+Impacto sobre el núcleo persistido en `NUCLEO.md` §15, punto (4ter).
+
+## La separabilidad de `bsep` es derivada — y el acoplamiento ES la off-diagonal — DONE (2026-09-04)
+
+`SeparabilityFromCubeKeys.v` (6 resultados). Cierra **el último supuesto blando del arco**:
+`CoupledSmallGain.v` declaraba con todas las letras que la separabilidad de `bsep` era «una
+elección de modelo declarada, no derivada de la instancia de atención», y todo el arco del
+techo y de la contención se apoyaba en esa forma.
+
+Con `mean_coord2_is_tanh` (simétrica a la ya probada para la coordenada 1) y transporte
+**lineal general** —fila $(m_1,m_2)$ de $M$, no diagonal—:
+$b_1=(m_1/s)\tanh a_1+(m_2/s)\tanh a_2$, que es `bsep` **exacto** (`b_gen_is_bsep`). Razón de
+fondo: el producto de medida da una media **por coordenada**, luego todo transporte lineal es
+automáticamente una **suma** de $\tanh$. No es una simplificación: es lo que la estructura de
+producto obliga.
+
+**Y de paso identifica el acoplamiento**: el coeficiente cruzado es $m_2/s$, el término
+**fuera de la diagonal** del transporte. A $m_2=0$ la constante cruzada es **cero**, no chica
+(`diagonal_cross_constant_is_zero`). **El acoplamiento del juego de dos jugadores ES la
+off-diagonal; a transporte diagonal no hay juego.**
+
+**Consecuencia dicha en voz alta**: la familia claves-cubo con transporte **diagonal** —donde
+viven `TanhBoundGlobalContraction.v`, `FixedPointUniquenessOrbit.v`, `UniformDecreaseRate.v`,
+`TransportSignDichotomy.v`— es exactamente el caso donde el problema acoplado **degenera** en
+dos problemas de un jugador. Esos archivos **ya se declaraban de un jugador**, así que no hay
+sobreafirmación previa que corregir; lo nuevo es saber **por qué**, y que la frontera tiene
+nombre.
+
+**Actualizados los avisos que esto vuelve obsoletos** (paso 6 del proceso, «no subafirmar»):
+el comentario de `CoupledSmallGain.v` que declaraba la separabilidad como elección de modelo,
+y el ∅ de `ContainmentAsymmetry.v`. Con un cuidado explícito para **no** sobreafirmar: la
+derivación de la forma separable es a $n=2$ **coordenadas** de claves-cubo, mientras que el
+reparto $1/R$ es sobre $R$ **regiones** a pesos uniformes — dos instancias del mismo modelo,
+no una composición mecanizada.
+
+**Lead abierto (2do/3er orden, NO cerrado)**: si el acoplamiento es la off-diagonal de $M$, y
+el proyecto ya tiene «Cov $=\sigma M$ exacto — la rotación es la antisimetría de $M$», entonces
+fuerza de acoplamiento y contenido **rotacional** (régimen Reina Roja) son la misma cantidad
+vista de dos maneras. No verificado; requiere leer `AntisymmetricFD_Bivector.v` y la cadena de
+fluctuación-disipación antes de afirmarlo.
+
+Detalle en `sources/separabilidad-derivada-2026-09-04.md`.
+
+## El reparto 1/R se deriva, ya no se postula — DONE (2026-09-04)
+
+Cierra el ∅ que `ContainmentAsymmetry.v` había declarado el mismo día: la primera versión
+instalaba la asimetría **a mano** (cruzada de $P$ como $\beta$, la de $E$ como $\beta/R$),
+apoyada en `value_gain_coherent`/`value_gain_local` pero sin enlace mecanizado a las filas
+small-gain. Ahora hay 5 resultados nuevos (el archivo pasa a 9):
+
+- `coherent_is_the_worst_case` — en norma del **máximo** sobre regiones la constante de
+  Lipschitz del canal de valor es $|W_v|$. La prueba pasa por
+  $|\sum_i\Delta_i|\le R\max_i|\Delta_i|$, donde el $R$ **cancela exactamente** el $1/R$ de
+  $b$: por eso el descuento desaparece en la dirección coherente. La perturbación coherente
+  no es un caso cómodo, es el **peor caso**.
+- `value_gain_coherent_abs` la **alcanza** ⟹ cota alcanzada = constante de Lipschitz.
+- `containment_split_is_derived` empaqueta las dos mitades; `containment_ratio_is_exactly_R`
+  da que la razón es exactamente $R$.
+
+**Efecto colateral sobre un ∅ ajeno (barrido de «issues similares»)**: el aviso de
+`ValueChannelCriterion.v` —«$c_V$ es parámetro con lectura, **no derivado**; falta la
+identidad de fluctuación-disipación en la dirección **cruzada** $D_Eb^P$»— quedó **obsoleto**
+por este resultado: $c_V=|W_v|$ **es** la constante de Lipschitz en la dirección cruzada, y
+está derivada. Actualizado en la tabla y en `TEST_SUMMARY.md` sin sobreafirmar: se deriva
+**directamente**, no por fluctuación-disipación, y sólo a pesos uniformes / canal de valor.
+
+**Lección de táctica**: `apply value_gain_local_abs; assumption` falla con «Unable to find an
+instance for the variable j» porque $j$ (el índice de la región perturbada) **no aparece en
+la conclusión**, sólo en las hipótesis. Cuando un lema tiene una variable que la conclusión
+no menciona, la unificación no puede inferirla: hay que instanciarla a mano
+(`apply (L Wv n e e' d j); assumption`).
+
+## El techo del acuerdo ES el hueco espectral — DONE (2026-09-04)
+
+`CeilingSpectralGap.v` (4 resultados). `AgreementCeiling.v` había factorizado el techo y
+llamado al factor del medio «margen dinámico», diciendo que *tiene la forma* $1-\gamma$ del
+núcleo. Esto lo vuelve **identidad**: el espectro del bloque EMA es
+$\{1,1-(\lambda'+\beta)\}$ (ya probado), luego el margen no-consenso es
+$\mathrm{sgap}=1-|1-(\lambda'+\beta)|$, y **$\beta=0$ no es una especialización elegida para
+que cierre** — es exactamente el régimen de *teacher congelado* que el mapa acoplado ya
+suponía. De ahí `ceiling_is_spectral`, y el corolario con lectura fuerte
+`ceiling_pos_iff_selfdistillation_contracts`: **hay techo positivo exactamente cuando la
+auto-destilación contrae** ($0<\lambda'<2$) — la condición para que **dos** agentes acuerden
+algo no nulo es la misma tricotomía que gobierna a **uno** destilándose solo. Y
+`unfreezing_buys_speed_not_ceiling`: $\beta>0$ mejora estrictamente el margen espectral y
+**no mueve el techo** (y `WeightedSmallGainEMA.v` ya había probado que además rompe el
+small-gain en max-norm lisa: el mismo movimiento no da techo y sí quita certificado).
+
+**Impacto sobre el núcleo escrito y persistido en `NUCLEO.md` §15** — cinco puntos, incluido
+lo que el arco **no** es. Leer esa sección antes de re-derivar el impacto.
+
+## La contención es una asimetría, no una etiqueta — DONE (2026-09-04)
+
+`ContainmentAsymmetry.v` (4 resultados) + tres teoremas nuevos en `AgreementCeiling.v`.
+**Disparado por una pregunta del usuario**: ¿cómo da cuenta la analogía de los dos chicos
+de que uno esté *dentro* del otro, si $p$ está adentro de $E$? La analogía no lo hacía —
+los ponía como pares—, y el mapa acoplado de `CoupledSmallGain.v` tampoco: es formalmente
+simétrico. La contención **sí** está en el formalismo, en un solo lugar: la desigualdad
+entre las dos ganancias **cruzadas**.
+
+Los dos lados ya estaban probados en `ValueChannelCoherentLocal.v` sin sacarse esta
+consecuencia: `value_gain_coherent` (un desplazamiento coherente del entorno llega a $P$
+con ganancia $|W_v|$ entera) y `value_gain_local` (la acción de $P$ es una de las $R$
+regiones de $E$, descontada por $1/R$). Juntos: **lo del contenedor es sistémico para el
+contenido, lo del contenido es local para el contenedor.**
+
+- `containment_makes_rows_asymmetric` — con el mismo canal propio, la misma $\lambda'$ y el
+  mismo paso, la fila small-gain del contenedor es **estrictamente menor**.
+- `contained_player_binds` — testigo explícito: fila del entorno $5/8<1$ (certificado), fila
+  de la persona $17/8$ (sin certificado), con parámetros por lo demás idénticos. **El
+  jugador de adentro es el que liga.**
+- `discount_scales_ceiling` / `contained_is_the_min` / `containment_gap_is_the_factor` (en
+  `AgreementCeiling.v`) — descontar por $1/R$ es dividir el paso por $R$, y eso multiplica
+  el techo por $R$; el mínimo de `joint_ceiling_is_min` es **siempre** el del contenido, y
+  la brecha es exactamente el factor $R$. **`joint_ceiling_is_min` decía QUE liga el mínimo;
+  esto dice CUÁL.**
+- `attention_smallgain_region_nonempty` — `ValueChannelCriterion.v` ya caracterizaba
+  *cuándo* la región small-gain es no vacía; faltaba **exhibir un punto de ella**. Ahora hay
+  conductas $\tanh$ concretas que cumplen a la vez las dos hipótesis Lipschitz y las dos
+  filas.
+
+**Casi se duplicó trabajo existente**: la primera versión reescribía desde cero el lema
+Lipschitz de la familia tanh, que ya estaba en `CoupledSmallGain.v` como
+`tanh_scaled_lipschitz`/`bsep_lipschitz` — lo delató un `[Error] ... already exists`. Leer
+el archivo destino **entero** antes de escribir, no sólo su cabecera de alcance.
+
+**Bug real encontrado y arreglado, aparte**: la fila de `ValueChannelCriterion.v` en
+`sources/coq-verification-table.md` estaba **corrompida**: `$K/T^2$` había quedado como
+`(/T^2$`, `$c_V$` como `$` suelto, y `$T\to\infty$` como `103<TAB>o\infty$` — un número de
+línea incrustado en la prosa. Es exactamente el modo de fallo 6b del skill (heredoc **sin
+comillas** en bash: `$K`, `$c_V`, `$T`, `$D_Eb` se expandieron como variables de shell) y
+había pasado inadvertido. Reconstruida desde la fila gemela intacta de `TEST_SUMMARY.md`.
+**Detector que funcionó**: buscar caracteres TAB en los `.md` de prosa
+(`grep -rlP "\t"`) — el TAB del número de línea es la huella. El chequeo de paridad de `$`
+por línea **no** sirve acá (las filas de la tabla envuelven y dan paridad impar legítima).
+
+Detalle en `sources/contencion-asimetria-2026-09-04.md`.
+
+## El techo del acuerdo — DONE (2026-09-04)
+
+`AgreementCeiling.v` (30 resultados, 0 `Admitted`, `check.sh` código 0). Endogeniza el
+objetivo que `PredictionErrorMovesWv.v` dejaba exógeno: cada jugador aprende a predecir al
+**otro**. Tres capas.
+
+**(1)** El punto fijo conjunto es el **acuerdo** y nada más, y hay un **continuo** de
+acuerdos —uno por nivel $c$, todos distintos—: el aprendizaje mutuo fija el *qué* y no el
+*cuánto*. Misma degeneración que la recta de consenso EMA, en otro eje.
+
+**(2)** El criterio del canal de valor es monótono en $|c|$, así que hay un **techo exacto**
+$|c| < |\bar e|(1-|1-\lambda'|)/\eta$, y `band_sharp` es un **SSI**, no una cota. Factoriza
+como (escala del entorno) × (margen dinámico $1-|1-\lambda'|$, la forma $1-\gamma$ del
+núcleo) / (tasa). `ceiling_below_crude_witness` prueba que el techo queda siempre bajo el
+testigo grosero $|\bar e|/\eta$: los dos resultados de extremos que ya había (nivel 0
+estable, un nivel grande inestable) pasan a ser casos de este SSI.
+
+**(3)** Lo que no se veía: cada jugador tiene **su** techo y el de la pareja es el
+**mínimo** — lo pone el más frágil. Mejorar al jugador que no liga es **inerte**, y hay
+testigo numérico ($\eta_P{=}1$ vs $\eta_E{=}4$, nivel $1/2$) donde $P$ sostiene sola lo que
+la pareja no. Y `joint_ceiling_is_weighted_norm` identifica ese mínimo con la bola unidad de
+la norma del máximo **ponderada** (`dsupw`) con pesos $d_i:=$ techo$_i$: **los techos
+individuales son los pesos del small-gain**, y el mínimo es lo que queda al forzar una escala
+común — la razón estructural de por qué ponderar rescata filas que la max-norm lisa declara
+imposibles. **Tercer orden**: cruzando con `consensus_cut_by_behaviour`, bajo
+auto-destilación EMA el único nivel de acuerdo que sobrevive es $c=0$ — el único
+incondicionalmente estable, y el vacío.
+
+**(4) El enlace se cerró en la raíz.** La primera versión del colapso pedía una hipótesis
+que identificara el nivel acordado con la conducta en el consenso. No hacía falta: la
+conducta ya estaba mecanizada. Sobre claves-cubo $b(p)=m\tanh(p/s)$, y `mytanh_zero_iff`
+da que el cero es **único** — de ahí `bcube_zero_iff` y
+`selfdistillation_forces_zero_agreement`, que concluye $c=0$ **y** $p=0$ sin ninguna
+hipótesis de enlace. `stable_agreements_are_lost` cierra el sentido: para **todo** $c\ne0$,
+incluidos todos los niveles estables por debajo del techo, ningún estado con esa conducta
+es punto fijo EMA — la auto-destilación no recorta la banda, la **vacía**.
+
+**(5) La tensión vive en un solo parámetro.** `dyn_margin_max_at_one`: el margen dinámico
+$1-|1-\lambda'|$ es **máximo en $\lambda'=1$**, o sea el techo más ancho posible. Pero
+`ema_at_one_is_pure_teacher`: $\lambda'=1$ **es** la auto-destilación pura, el jugador
+reemplazado entero por su *teacher*. Es el mismo $\lambda'$ en los dos lugares. **El ajuste
+que ensancha la banda es exactamente el que la vacía** — no hay dos parámetros que
+balancear, hay uno tirando en las dos direcciones.
+
+**Cómo apareció**: la sesión anterior terminó a mitad de camino, con el archivo scratch
+`ZZZM.v` sin compilar (dos proofs rotos), sin nombre definitivo, sin registrar y sin doc.
+Se arreglaron los dos proofs, se le buscó la pregunta que faltaba —el SSI en vez de los dos
+extremos— y se cerró.
+
+**Lecciones de depuración nuevas** (van al skill si reaparecen): (a) `field_simplify_eq in
+H` deja la **condición lateral primero**; `[exact H | exact HP]` en ese orden falla con un
+mensaje que parece de tipos. Ruta más robusta: evitar `field_simplify_eq` y usar dos
+`assert (x = x/eb*eb) by (field; ...)` + `rewrite`. (b) `Rmult_lt_compat_r` y
+`Rmult_lt_reg_r` tienen los **tres argumentos reales explícitos antes** de las hipótesis, así
+que `apply (Rmult_lt_compat_r eta Heta)` falla con «expected to have type R». Reemplazarlos
+por el idioma que ya usa el proyecto —`assert` del producto y `nra`— es más corto que
+acertar la aridad. (c) `field` sobre una expresión con **dos** denominadores pide la
+condición lateral como **conjunción** (`eta <> 0 /\ |eb| <> 0`), no como el único no-cero
+que uno tiene a mano. (d) `apply <iff> in H` puede elegir la **dirección equivocada**:
+con `mytanh_zero_iff : mytanh x = 0 <-> x = 0` y `H : mytanh (p/s) = 0`, unificó contra el
+lado *derecho* y dejó `mytanh (mytanh (p/s)) = 0`; el error («no subterm matching») describe
+un término que uno nunca escribió. Usar `apply (proj1 (L arg))` explícito. (e) Los fallos de
+**carga** del motor jsCoq son intermitentes: la misma invocación falla y después pasa. Antes
+de dar por real un error de tipo «Cannot load X» / «DynLinkFailed», **re-correr**; no es un
+problema de dependencias ni de orden de `Require`, que fue la primera hipótesis y era falsa.
+
+**Hallazgo de infraestructura, aparte y más importante de lo que parece**: el suite
+completo reportaba **3 fallos** en `tests/test_coq_check.py`
+(`SlowFlowCannotLearnStability.v`, `ValueChannelCoherentLocal.v`,
+`ZeroDiagonalAttentionInstance.v`). Los tres son **espurios**: los tres archivos verifican
+limpio al re-correrlos uno por uno. El motor jsCoq falla intermitentemente al **cargar** un
+plugin o librería, con tres firmas distintas observadas en esta sesión —`Cannot load
+Coq.Program.Basics`, `Cannot find library Coq.Reals.SplitRmult`, y un `Anomaly ...
+DynLinkFailed(ring_plugin.cma)`—, nunca al *probar* nada. El riesgo real no es el fallo:
+es que entrena a leer un check rojo como ruido, y ese check es el **único** detector de
+regresiones de prueba que tiene el proyecto. `tests/test_coq_check.py` reintenta ahora
+(3 intentos) **sólo** cuando todos los errores son firmas de carga conocidas; cualquier
+error que no lo sea falla al primer intento, igual que antes. Verificado sobre los tres
+archivos que fallaban.
+
+**Registrado** en los cuatro puntos (`_CoqProject`, `coq/README.md`, `coq/TEST_SUMMARY.md`,
+`sources/coq-verification-table.md`). Detalle en `sources/techo-del-acuerdo-2026-09-04.md`.
+Nada de esto está en `manuscript/paper.md`.
+
+## Auditoría de las seis biyecciones (V,N,C)→(Q,K,V) — DONE (2026-09-04)
+
+Agente independiente, sin contexto de la sesión; verificada después contra los archivos.
+**La asignación actual es óptima**, anclada por tres restricciones independientes, una por
+ranura: aridad ($N$→Query, porque $p$ es uno y las regiones son $R$), el lema ($C$→Key,
+porque «$/C$» significa $/Z(C)$), y la Proposición 1 más las Observaciones 5/5bis
+($V$→Value, porque la salida del autómata es la salida de la regla). Matemática y ciencia
+social coinciden. Informe completo en `sources/biyecciones-vnc-qkv-2026-09-04.md`.
+
+**Corrige una intuición de esta sesión**: se había supuesto que la Proposición 1 ancla $N$
+contra $C$. **No lo hace** — la consulta $N=\delta_{i^\star}$ es un miembro de la propia
+familia de claves. En consecuencia el intercambio $N\leftrightarrow C$ **no rompe ningún
+teorema numerado**; lo excluye el compromiso lewiniano de que la persona es el lado que
+consulta, no un resultado.
+
+**Un error real, verificado y corregido en la raíz**: la Proposición 1 no satisfacía la
+restricción dimensional de la Definición 1 (claves en $\mathbb R^m$, virtudes escalares,
+contra un codominio compartido $\mathbb R^d$), y las salvedades del Apéndice F.1 lo
+omitían. Def 1 ahora desacopla $d_v$ de $d$ —como un *transformer* estándar— y F.1 pasó de
+dos salvedades a tres. Comprobado que no rompe nada: la atadura $V_i=cW_q^\top C_i$ tipa
+mejor que antes.
+
+Aplicados también los Hallazgos 2 y 5 (párrafo tras la Proposición 1; nota de ranura en §K).
+**No** aplicados 3 y 4, por *caveat sprawl* — razones registradas en el informe.
+
+## Qué objetivo mueve Wv, y hacia dónde — DONE (2026-09-04)
+
+`coq/theories/PredictionErrorMovesWv.v`, 16 resultados, 0 `Admitted`. Cierra la pregunta que
+había quedado abierta al final de la línea de `SlowFlowCannotLearnStability.v`.
+
+**Lo que lo volvió fácil**: $b=W_v\bar e$ es **lineal** en $W_v$, y $\bar e$ no depende de
+$W_v$ —eso *es* la Observación 5—, así que el error de predicción es exactamente cuadrático
+y el descenso resoluble en cerrado. El gradiente sale de una **expansión exacta** que cierra
+`ring`; para un cuadrático la expansión finita es más fuerte que el límite y evita toda la
+familia de errores de `derivable_pt_lim`. Vale como método.
+
+**La respuesta.** El gradiente **no** es cero (contraste exacto con la Observación 5). El
+paso es afín y contrae hacia $W_v^\star=y/\bar e$. Y la región estable se alcanza **si y
+sólo si** $|1-\lambda'|+\eta|y|/|\bar e|<1$.
+
+**Lectura**: aprender a predecir sí mueve la estabilidad pero **no la garantiza** — lleva al
+valor que reproduce el objetivo, estable sólo si el **objetivo es chico frente a la escala
+del entorno**. Se compra estabilidad bajando la ambición, con el precio escrito en la
+desigualdad. Con $y=0$ siempre estabiliza.
+
+**∅**: escalar; $y$ y $\bar e$ **congelados** durante el descenso, cuando en el juego real
+se mueven con $W_q,W_k$; forma estándar del error de predicción declarada, no derivada.
+
+Registrado en K.4 (párrafo propio) y §6.4. Detalle en
+`sources/error-prediccion-mueve-wv-2026-09-04.md`.
+
+**Lo que abre, y es la pregunta más interesante de la línea**: si el objetivo $y$ lo produce
+el **otro jugador** —lo natural en el juego acoplado—, la desigualdad se vuelve una condición
+**entre** los dos jugadores en vez de sobre uno. Eso conecta con el criterio del canal de
+valor de un modo todavía inexplorado. Antes: la dinámica conjunta con $y,\bar e$ móviles
+(el small-gain de esta misma línea es el candidato) y el caso vectorial por mínimos
+cuadrados.
+
+## (H1) pieza 2: el certificado de Lyapunov — DONE (2026-09-04)
+
+`coq/theories/LyapunovGlobalStability.v`, 7 resultados, 0 `Admitted`. **La pieza de (H1)
+que nunca se había intentado.** El aviso de K.4 anota que mapa y EDO comparten equilibrios
+pero no la globalidad, así que la contracción del mapa no la regala.
+
+Con $V(x)=\|x-x^\star\|^2$ y $F$ contractiva de factor $q$ en la norma de un producto
+interno: Cauchy-Schwarz más la contracción dan
+$\langle x-x^\star,F(x)-F(x^\star)\rangle\le qV$, y de ahí $\dot V\le-2(1-q)V$.
+Estabilidad exponencial **global** con tasa **explícita**.
+
+**∅ que importa no confundir**: lo mecanizado es la **desigualdad de decrecimiento**; el
+paso a «globalmente asintóticamente estable» es el teorema de Lyapunov estándar, que se
+**importa**. Lo que faltaba y ahora existe es el certificado.
+
+**∅ de alcance**: pide contracción en norma de **producto interno**, no en max-norm. No se
+aplica a `CoupledSmallGain.v` (que contrae en max-norm) sino al **régimen amortiguado de
+K.3**, cuyo umbral $T>\|W_q\|\|W_k\|\|W_v\|R_E^2$ da contracción en norma de operador.
+Trasladarlo al caso max-norm pide derivadas de Dini sobre una norma no suave.
+
+**Dos lecciones de método nuevas**: (i) el chequeo de `*)` en comentarios que este proyecto
+tenía registrado **tiene un hueco** —una línea con un `*)` temprano que además termina en
+` *)` queda filtrada por el `grep -v`—; se cayó en él escribiendo `F(x*)`. El chequeo
+correcto es el `awk` que marca líneas con más de un `*)`. (ii) `set` seguido de `unfold` de
+una definición que reintroduce el término sin abreviar deja a `lra` con dos átomos
+distintos: hay que desplegar **antes** de abreviar. Ambas al SKILL.
+
+## El juego lento no puede aprender a ser estable — DONE (2026-09-04)
+
+`coq/theories/SlowFlowCannotLearnStability.v`, 7 resultados, 0 `Admitted`.
+
+**Encontrado aplicando la regla registrada horas antes** («releer qué afirma el paper sobre
+los objetos con los que se viene trabajando»), esta vez a $W_v$. El paper ya tenía la
+**Observación 5**, probada en G.7: $Z$ no contiene $W_v$, luego $\nabla_{W_v}\mathcal F=0$
+y el flujo lento lo deja intacto. Y el criterio del canal de valor dice que la estabilidad
+depende de $|W_v|$. Nadie los había puesto uno al lado del otro.
+
+**El resultado**: el único parámetro que decide si el juego acoplado se estabiliza es
+exactamente el único que el aprendizaje de reglas no puede tocar.
+`estabilidad_invariante_bajo_flujo_lento` (tras $n$ pasos vale sssi valía al empezar),
+`no_puede_aprender_estabilidad` / `no_puede_perder_estabilidad`, y
+`estable_solo_depende_de_Wv` (el flujo vive en una rebanada $W_v$=const, entera dentro o
+entera fuera).
+
+**Para (H1) dice dónde NO buscar**: su $\Theta_0$ no se alcanza aprendiendo. Cambiar $W_v$
+exige otro objetivo — cosa que la propia Observación 5 ya declaraba pendiente, sin saber que
+era la única vía por la que el aprendizaje podría alterar la estabilidad.
+
+**∅**: la Observación 5 entra como **hipótesis** (se prueba en G.7, no aquí); el aporte es
+la composición. **∅**: exacto para el criterio de canal de valor; a $T$ finita el término de
+enrutamiento $K/T^2$ **sí** depende de $W_q,W_k,T$ y **sí** se mueve con el flujo — matiz
+que no debe omitirse al citar. Escalar, teachers congelados.
+
+Registrado en K.4 (párrafo propio) y §6.4. Detalle en
+`sources/flujo-lento-no-aprende-estabilidad-2026-09-04.md`.
+
+## El espectro de la auto-destilación — DONE (2026-09-04)
+
+`coq/theories/SelfDistillationSpectrum.v`, 11 resultados, 0 `Admitted`. Entra al paper como
+**Observación 5ter** (K.4), con fila propia en §6.4 y anclaje UUID registrado.
+
+**Retira una no-conexión declarada.** La tabla de símbolos decía «$\lambda'$ **no** es un
+hecho espectral… ninguna identidad entre ambos se prueba aquí». La segunda mitad sigue en
+pie; la primera era falsa y estaba a una línea de álgebra —la línea que ya estaba escrita
+dentro de la recta de consenso probada horas antes, sin que nadie la mirara.
+
+**El contenido.** Diferencia $d=p-p'$: $d_{t+1}=(1-(\lambda'+\beta))d_t$ exacto, con forma
+cerrada. Invariante: $\beta p+\lambda'p'$ se conserva (autovector izquierdo de autovalor
+1 — la razón de fondo de la recta de consenso). Espectro: $\{1,\,1-(\lambda'+\beta)\}$,
+por factorización del polinomio característico (identidad de anillo).
+
+**Por qué es lo más central de la serie.** El núcleo es «$1-\gamma$ generalizado al
+espectro del mapa acoplado». El segundo autovalor **tiene esa forma**, con
+$\lambda'+\beta$ como $\gamma$. Y en la dirección de consenso el margen es **cero**: la
+fila $\gamma=1$ «filo, sin punto fijo único» del Corolario 1. El paper tenía nombre para el
+estado en que su propio mecanismo vive siempre, y no los conectaba. Además la tricotomía
+($<2$ / $=2$ / $>2$) identifica **cuál** es la frontera $|\lambda|=1$ que §2.2 declara
+cruzar barriendo $\lambda'$ hasta 2.0.
+
+**∅**: bloque **libre** —sin conducta ni acoplamiento—; con conducta el espectro cambia.
+Ninguna identidad con el $\lambda$ de la Definición 5. Escalar; $\beta$ declarado.
+
+**Método, y vale como regla.** Este resultado estaba disponible desde el archivo anterior y
+no se vio. Lo destapó una pregunta de calibración —«¿estás derivando?»— que obligó a releer
+qué dice el paper **sobre** los objetos con los que se venía trabajando, en vez de seguir
+trabajándolos. Las dos cosas que aparecieron llevaban meses escritas. Cuando una línea
+produce varios resultados seguidos, conviene gastar un paso en releer qué afirma el paper
+sobre esos mismos objetos.
+
+## La recta de consenso: la ruta ponderada, cerrada en negativo — DONE (2026-09-04)
+
+`coq/theories/ConsensusLineEMA.v`, 11 resultados, 0 `Admitted`. Responde el objetivo que
+había quedado («exhibir pesos con $\rho(G)<1$ o probar que no existen»): **no existen**.
+
+**La imposibilidad.** `no_weighting_if_all_rows_ge_one`: si toda fila de una matriz no
+negativa suma $\ge1$, no hay pesos positivos ni $q<1$ que cumplan la condición ponderada.
+Es Perron-Frobenius sin teoría espectral —mecanizable en este bundle— evaluando la condición
+en el índice de peso **mínimo**. Las filas del mapa de 4 componentes ya estaban probadas
+$\ge1$, así que aplica directo.
+
+**La razón de fondo, que reencuadra el problema.** El bloque EMA es **estocástico**
+(autovalor 1, autovector $(1,1)$): la dirección de consenso $p=p'$ es neutra. Sin conducta,
+**todo** punto de la diagonal es fijo y no hay otros — el conjunto de equilibrios es una
+**recta**, luego la pieza 1 de (H1) falla de entrada. Ninguna norma contrae sobre un
+continuo de puntos fijos: buscar mejores pesos era buscar en el lugar equivocado.
+
+**Y lo que sí cierra el caso.** `consensus_cut_by_behaviour`: con $\eta b$, un punto de la
+diagonal es fijo $\iff b$ se anula ahí. La conducta **recorta** la recta a sus ceros, y la
+unicidad pasa a decidirse contando ceros de $b$ — que es exactamente lo que
+`FixedPointUniquenessOrbit.v` probó (cero único sobre claves-cubo) por otra vía y para otra
+cosa, días antes de que se supiera para qué servía.
+
+**∅**: falta descartar puntos fijos **fuera** de la diagonal cuando $b\ne0$ — hueco
+pequeño y acotado, es lo siguiente. Escalar; forma EMA declarada (§2.2 no la escribe).
+Registrado en §6.4 y K.4, que ya no proponen la ruta ponderada. Detalle en
+`sources/recta-de-consenso-ema-2026-09-04.md`.
+
+**Método, cuarta vez en tres días con la misma forma de error**: razonar sobre la etiqueta o
+la forma del objeto en vez de sobre el objeto. Categoría afirmada sin releer el aviso; cota
+que decae sin preguntar de qué era cota; «$2\times2\to4\times4$» contando tamaño en vez de
+ver filas estocásticas; y pesos mejores cuando el obstáculo era un continuo de equilibrios.
+Las cuatro se destrabaron igual: **instanciar el objeto y mirarlo**.
+
+## Small-gain ponderado y la obstrucción EMA — DONE (2026-09-04)
+
+`coq/theories/WeightedSmallGainEMA.v`, 14 resultados, 0 `Admitted`.
+
+**Corrige una conclusión propia.** Los registros de ayer decían tres veces que descongelar
+los teachers EMA era categoría (a) porque «la matriz pasa de $2\times2$ a $4\times4$ y el
+núcleo abstracto no se reescribe». Ambas mitades son ciertas; la conclusión no. La
+actualización EMA es **combinación convexa**: su fila suma exactamente 1. Y la fila del
+jugador queda $|1-\lambda'|+|\lambda'|=1$ más $\eta(L_{pp}+L_{pe})$ —o sea $\ge1$
+siempre— en cuanto $p'$ deja de ser constante, porque antes $\lambda'\bar p$ era término
+fijo y aportaba 0. Sin ponderar el argumento es **imposible**, no difícil.
+
+**Forma del error, tercera vez en dos días**: contar el **tamaño** del objeto en vez de
+mirar su **estructura**. «$2\times2\to4\times4$» describe la forma; lo que decidía es que
+las filas nuevas son estocásticas.
+
+**Lo construido.** `weighted_small_gain`: teorema general en dimensión $n$ —si
+$\sum_jG_{ij}d_j\le q\,d_i$ fila a fila, contrae con factor $q$ en $\max_i|x_i|/d_i$—.
+Generaliza `CoupledSmallGain.v` ($n=2$, $d\equiv1$) en vez de duplicarlo.
+`ema_row_weighted_ok`: con $d_0<d_1$ la fila del teacher baja de 1.
+`person_row_weighted_increases_in_d1`: pero la del jugador crece con $d_1$. La tensión no
+se resuelve eligiendo bien — la existencia de pesos válidos es $\rho(G)<1$
+(Perron-Frobenius).
+
+**∅**: no se instancia el mapa de 4 componentes ni se exhibe un $d$; la forma EMA estándar
+se **declara** (§2.2 nombra el teacher pero no escribe su actualización); escalar por
+componente. Registrado en §6.4 y K.4, que ya no sugieren que sea un cambio de tamaño.
+Detalle en `sources/small-gain-ponderado-obstruccion-ema-2026-09-04.md`.
+
+**Siguiente objetivo, ahora preciso**: $\rho(G)<1$ para la matriz $4\times4$ — exhibir
+pesos o probar que no existen.
+
+## El canal de valor calculado: coherente vs localizado — DONE (2026-09-03)
+
+`coq/theories/ValueChannelCoherentLocal.v`, 12 resultados, 0 `Admitted`. Deriva el $c_V$
+que el archivo anterior dejaba postulado.
+
+**Cómo se evitó el proyecto pesado.** Parecía requerir diferenciar la *softmax*. No: el
+criterio se decide en el régimen de pesos uniformes, y ahí $b=(W_v/R)\sum_ie_i$ es
+**lineal** en el entorno, así que derivarla es aritmética. Regla reutilizable: mirar
+**dónde** se decide la pregunta antes de traer maquinaria.
+
+**Hallazgo.** El «reescalado por $1/R$» de la Observación 5bis depende de **cómo** cambia
+el entorno, distinción que no estaba enunciada en ningún lado. Localizada (una región):
+$\Delta b=(W_v/R)d$, el $1/R$ protege. Coherente (todas a la vez): $\Delta b=W_v d$
+**exacto**, sin descuento — el promedio se cancela contra las $R$ regiones movidas. Ambas
+son igualdades. Y $|W_v|$ se **alcanza**, luego la constante es óptima: el criterio queda
+$|1-\lambda'|+\eta|W_v|<1$, sin parámetros postulados.
+
+**Lectura**: la granularidad del entorno amortigua el cambio **puntual**, no el
+**sistémico**.
+
+**∅**: pesos uniformes exactos (límite idealizado, no $T$ grande finita), escalar, y
+$D_Eb$ fuera de ese régimen sigue sin mecanizar. Registrado en §6.4 y en el cuarto aviso de
+K.4. Detalle en `sources/canal-valor-coherente-vs-local-2026-09-03.md`.
+
+**Lo que queda de esta línea, todo nombrado y finito**: (1) $D_Eb$ fuera del régimen
+uniforme —ahora sí pide diferenciar la softmax—; (2) descongelar las EMA —**refutado el 2026-09-04**: el núcleo
+no se reescribe, pero eso no cierra el caso; sin ponderar es imposible, ver abajo—; (3) la pieza 2 de (H1),
+estabilidad global de la EDO, técnica estándar no intentada; (4) caso vectorial por norma
+inducida.
+
+## Criterio del canal de valor — DONE (2026-09-03)
+
+`coq/theories/ValueChannelCriterion.v`, 7 resultados, 0 `Admitted`. Cierra en el mismo día
+la pregunta que dejó abierta el archivo anterior.
+
+**Cómo se encontró, que es la parte reutilizable.** El pedido fue «busca problemas
+parecidos» al de haber afirmado una categoría sin releer el aviso que nombra la técnica. Al
+barrer el repo por ese patrón —ítems declarados abiertos que nombran su propia ruta—
+apareció §3.a.6 de `estado-nucleo-...-2026-08-31.md`: «diferenciar la softmax … sin
+mecanizar», citado en varias filas como «el mismo hueco de siempre». Está **stale para el
+uso concreto**: `AttentionNonExpansivePaperThreshold.v` ya tiene la cota de operador
+$\|(1/T)\mathrm{Cov}_w(V,C)W_q\|_{op}\le(1/T^2)(\cdots)$, que por fluctuación-disipación
+es la cota de Jacobiano de softmax en la dirección propia. Corregido ahí mismo con la
+advertencia de comprobar *cuál* de las dos cosas hace falta antes de volver a citarlo.
+
+**El error que casi se comete, registrado porque es genérico.** La cota decae como $1/T^2$,
+lo que invita a concluir «basta subir $T$». Es falso: la Observación 5bis dice que el
+acoplamiento tiene dos canales y que con pesos uniformes el de **valor** sobrevive,
+reescalado por $1/R$. Forma del error: tomar una cota que decae, no preguntarse **de qué**
+es cota, y extrapolar a una cantidad con un término que la cota no cubre.
+
+**Resultado.** Con $\|D_Eb^P\|\le K/T^2+c_V$: la región small-gain es no vacía **si y sólo
+si** $|1-\lambda'|+\eta\,c_V<1$. Suficiente a $T$ alta (con $T_0$ explícito, sin raíces),
+necesario a toda $T$. Lectura: **dos jugadores no se desacoplan subiendo la temperatura**;
+hay que debilitar $W_v$, achicar $\eta$ o repartir sobre más regiones.
+
+**∅ que queda**: $c_V$ es parámetro y no cantidad derivada, porque la identidad de
+fluctuación-disipación mecanizada es la propia ($D_pb$), no la **cruzada** ($D_Eb^P$). Ése
+es el siguiente hueco acotado y es el que volvería el criterio una desigualdad sobre
+$W_v,R,\eta$ explícitos. Categoría (a).
+
+Registrado en §6.4 (fila de Definición 7) y en el cuarto aviso de K.4, que ya no dice que
+la no vacuidad esté sin comprobar. Detalle en
+`sources/criterio-canal-de-valor-2026-09-03.md`.
+
+*(Anotado, no reclamado: la Proposición 1 pone al autómata celular en $T\to0^+$, justo
+donde $K/T^2$ diverge y el certificado se pierde. Sugerente, pero una cota que estalla no
+prueba inestabilidad.)*
+
+**Continuación ya superada**: lo de abajo decía que la pregunta interesante era acotar
+$\|D_Eb^P\|$ para la conducta de atención, o sea cota de Jacobiano de softmax — que el
+proyecto ya trabajó en §1.2 (Gap 1). Si esa cota entra en la región small-gain, (H1) del
+mapa acoplado cae para la instancia real. Categoría (a). Después: descongelar las EMA
+(la matriz de ganancias pasa de $2\times2$ a $4\times4$, el núcleo abstracto no se
+reescribe) y el caso vectorial por norma inducida.

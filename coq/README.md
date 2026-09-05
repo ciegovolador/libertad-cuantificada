@@ -199,6 +199,46 @@ coq/
 │   │        # BendixsonGeneralDim.v's sum_f_R0_plus/scal). First integral
 │   │        # construction anywhere in this project's Coq.
 │   ├── FixedPointUniquenessOrbit.v # punto fijo UNICO + la orbita
+│   ├── UniformDecreaseRate.v      # tasa uniforme fuera de la bola
+│   ├── CoupledSmallGain.v         # small-gain, mapa de DOS jugadores
+│   ├── ValueChannelCriterion.v    # no vacuidad: el canal de valor manda
+│   ├── ValueChannelCoherentLocal.v # cV derivado: coherente vs localizado
+│   ├── WeightedSmallGainEMA.v     # small-gain ponderado; la obstruccion EMA
+│   ├── ConsensusLineEMA.v         # la recta de consenso: no hay ponderado
+│   ├── SelfDistillationSpectrum.v # espectro {1, 1-(lam+beta)}; Obs 5ter
+│   ├── SlowFlowCannotLearnStability.v # Obs 5 + criterio: no se aprende
+│   ├── LyapunovGlobalStability.v  # (H1) pieza 2: certificado V=||x-x*||^2
+│   ├── PredictionErrorMovesWv.v   # que objetivo mueve Wv, y hacia donde
+│   ├── AgreementCeiling.v        # el techo del acuerdo; el minimo lo pone
+│   │                      # el mas fragil; la EMA colapsa la banda
+│   ├── ContainmentAsymmetry.v    # P esta DENTRO de E: la ganancia cruzada
+│   │                      # no es simetrica; el contenido es el que liga
+│   ├── CeilingSpectralGap.v      # el techo del acuerdo ES el hueco espectral
+│   │                      # a teacher congelado; beta compra velocidad
+│   ├── SeparabilityFromCubeKeys.v # bsep NO es eleccion de modelo; el
+│   │                      # acoplamiento ES el termino fuera de diagonal
+│   ├── ContainmentForcesRotation.v # magnitudes cruzadas distintas ==>
+│   │                      # antisimetria no nula; fraccion (R-1)/(R+1)
+│   ├── RotationRequiresOppositeSigns.v # el discriminante: rotacion pide
+│   │                      # b*c<0; la contencion sola NUNCA rota
+│   ├── PursuitGivesOppositeSigns.v # persecucion-huida da el signo; y la
+│   │                      # contencion APAGA la rotacion (presupuesto 1/R)
+│   ├── PursuitMarginBridge.v     # el coeficiente del hueco ES el margen
+│   │                      # de Pursuit.v; tricotomia exacta; RR1 vs RR2
+│   ├── MonotonePursuitSigns.v    # el signo sale de MONOTONIA sola: el eje
+│   │                      # de signo es de ORDEN, el de magnitud metrico
+│   ├── ValueChannelNormDependence.v # cV es |Wv| en max-norm y |Wv|/R en
+│   │                      # L1; el factor R ES la razon entre normas
+│   ├── EffortReadingAmbiguity.v  # un evento, dos constantes: que cuenta
+│   │                      # la coordenada del entorno NO esta decidido
+│   ├── AttentionWeightedContainment.v # el factor de contencion es 1/w_j,
+│   │                      # no R; el R tipico es el numero efectivo
+│   ├── PositionalFreedomZeroSum.v # la atencion suma 1 ==> la libertad
+│   │                      # POSICIONAL es de suma cero; la intrinseca no
+│   ├── TippingBreaksPositionalDestiny.v # Schelling: la sensibilidad NO
+│   │                      # se conserva; contencion = posicion x sensibilidad
+│   ├── SaturationSetsSensitivity.v # la sensibilidad ES la distancia a la
+│   │                      # saturacion; el compromiso cuesta libertad
 │   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado
