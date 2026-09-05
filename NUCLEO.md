@@ -1218,6 +1218,30 @@ sensibilidad, **no** la sensibilidad. En esta familia la posición **fija el tec
 sensibilidad — los dos ejes quedan **atados, no identificados**, y la independencia general de
 (4decies) **sigue en pie**.
 
+**(4quaterdecies) LA DIMENSIONALIDAD ES UN AMPLIFICADOR DE ASIMETRÍA — la contención crece
+como $2^n$.** (4terdecies) dejó como ∅ que lo «exponencial en $n$» era extrapolación del
+producto. Ya no: `containment_is_exponential_in_coordinates` lo prueba para $n$ **general**
+—un producto de $n{+}1$ marginales acotadas por $c$ da factor de contención $\ge(1/c)^{n+1}$—
+y `all_minus_vertex_containment_at_least_two_pow` da la instancia concreta de claves-cubo: con
+todos los campos no negativos, cada marginal negativa es $\le1/2$ (porque
+$\mathrm{marg}_m=(1-\tanh a)/2$ y $\tanh a\ge0$), luego el factor del vértice «todo menos» es
+$\ge 2^{n+1}$.
+
+**Y ahí está la consecuencia.** La libertad **intrínseca** **no escala con $n$**: el margen
+$1-\lvert1-\lambda'\rvert$ está acotado por $1$ pase lo que pase. La contención **posicional**
+crece como $2^n$. **La brecha entre las dos se abre exponencialmente con la dimensión**: en un
+entorno de muchas coordenadas, **quién sos pesa exponencialmente menos que dónde estás**.
+
+Eso engancha con la línea de **topocracia**: Borondo–Hidalgo hacen la transición
+meritocracia $\to$ topocracia con la **ralitud** de la red; acá la fuerza la
+**dimensionalidad**, y exponencialmente. **Es la misma transición por otro parámetro**, y da
+una razón estructural —no sociológica— para esperar topocracia en entornos de alta dimensión.
+
+**Alcance, con cuidado**: la comparación con el margen intrínseco es una **lectura en prosa**,
+no un teorema — `dyn_margin` vive en la otra rama del arco y **no se importa**, justamente para
+no cruzar cadenas sin necesidad. Lo mecanizado es la cota exponencial y su instancia; y la cota
+es sobre el vértice «todo menos» con campos no negativos.
+
 **(5) Lo que esto NO es.** Todo el arco es **escalar**, con *teachers* congelados, y la
 conducta con forma `tanh` viene de la familia de **claves-cubo**. Son teoremas sobre una
 familia, no sobre el modelo general. Nada de esto está en `manuscript/paper.md`: incorporarlo

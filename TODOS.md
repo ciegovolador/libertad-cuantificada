@@ -3131,6 +3131,32 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## La contención es exponencial en la dimensión — DONE (2026-09-04)
+
+`ContainmentExponentialInDimension.v` (5 resultados). Cierra el ∅ que la entrada de abajo dejó:
+lo «exponencial en $n$» era la extrapolación obvia del producto y **no** estaba probado.
+
+- `cprod_le_pow` — producto de $n{+}1$ factores acotados por $c$ $\le c^{n+1}$.
+- `containment_is_exponential_in_coordinates` — luego el factor de contención es
+  $\ge(1/c)^{n+1}$. **General en $n$**, abstracto en la familia de marginales.
+- `cube_marginal_le_half` + `all_minus_vertex_containment_at_least_two_pow` — instancia
+  concreta: con todos los campos no negativos, el vértice «todo menos» tiene factor
+  $\ge2^{n+1}$.
+
+**La consecuencia**: la libertad **intrínseca** no escala con $n$ (el margen está acotado por
+1); la **posicional** crece como $2^n$. **La brecha se abre exponencialmente con la
+dimensión** — en alta dimensión **quién sos pesa exponencialmente menos que dónde estás**.
+
+**Conexión de tercer orden**: es la transición meritocracia→topocracia de Borondo–Hidalgo
+forzada por **otro parámetro**. Ellos la fuerzan con la **ralitud** de la red; acá la fuerza la
+**dimensionalidad**, y exponencialmente. Da una razón **estructural** —no sociológica— para
+esperar topocracia en entornos de alta dimensión.
+
+**Disciplina aplicada**: la comparación con el margen intrínseco se dejó como **lectura en
+prosa** y NO se mecanizó, porque `dyn_margin` vive en la rama de `AgreementCeiling` y cruzar
+cadenas por una frase no vale la pena. Anotado como ∅ en el archivo y en las dos tablas. Es
+exactamente la disciplina que el inventario de pesos pide.
+
 ## El puente entre las dos familias de pesos — DONE (2026-09-04)
 
 `ProductMeasureBridgesWeights.v` (7 resultados). Cierra lo que el inventario de la entrada de

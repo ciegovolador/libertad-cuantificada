@@ -86,6 +86,7 @@
 -theories/TippingBreaksPositionalDestiny.v
 -theories/SaturationSetsSensitivity.v
 -theories/ProductMeasureBridgesWeights.v
+-theories/ContainmentExponentialInDimension.v
 -theories/Proposicion21RuidoPositividad.v
 -theories/Proposicion21iInstanciaRegla30.v
 -theories/Corolario6InstanciaRegla30.v
