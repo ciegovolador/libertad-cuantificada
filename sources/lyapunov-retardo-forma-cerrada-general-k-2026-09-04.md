@@ -66,11 +66,40 @@ La identidad de $T$ es la pieza útil: $\#\{m: i\le m<j\}=j-i$. **Queda todo en 
 sumas de prefijos** — una sola recursión, que es la forma en que la inducción en Coq tiene
 chance.
 
+## El núcleo de la inducción, mecanizado (`DelayLyapunovGeneralKCore.v`)
+
+La inducción no se cierra con la reformulación de prefijos sino por vía **entrywise**, y ahí
+la matemática es corta. Dos piezas, las dos verificadas:
+
+**1. El certificado es TOEPLITZ en los retardos.** Para $i,j\ge1$, $P_{ij}$ depende sólo de
+$j-i$, luego $P_{i+1,j+1}=P_{ij}$ (`Pmat_toeplitz`). **Eso es lo que hace telescopar el
+desplazamiento**: al correr el estado, la submatriz de retardos se reproduce a sí misma
+corrida un lugar, y sólo sobreviven los bordes (índice $0$ e índice $k$).
+
+**2. Los bordes se cancelan — cinco identidades exactas.** Expandiendo $V(\mathrm{step}\,x)-V(x)$
+y agrupando por monomio:
+
+| monomio | identidad | resultado |
+|---|---|---|
+| $x_0x_m$, $1\le m\le k{-}1$ | $P_{1,m+1}+(1-\rho)P_{0,m+1}-P_{0m}$ | $0$ |
+| $x_ix_k$, $1\le i\le k{-}1$ | $P_{ik}+\rho P_{0,i+1}$ | $0$ |
+| $x_k^2$ | $\rho^2P_{00}-P_{kk}$ | $0$ |
+| $x_0x_k$ | $-2\rho(1-\rho)P_{00}-2\rho P_{01}-2P_{0k}$ | $0$ |
+| $x_0^2$ | $(1-\rho)^2P_{00}+P_{11}+2(1-\rho)P_{01}-P_{00}$ | $\mathbf{-4\rho(1-\rho)}$ |
+
+Las cinco cierran con `ring` y son **generales en $k$** ($kk$ entra como real cualquiera). La
+última **es** el decremento: sale exactamente $-4\rho(1-\rho)$, ni un término más.
+
+**Así que la razón por la que el decremento vale para todo $k$ está probada.** Lo que queda es
+plomería.
+
 ## Lo que sigue abierto
 
-- **La inducción general-$k$ en Coq no está hecha.** Lo que cambió es que ya no hay que
-  adivinar el enunciado: está en forma cerrada, verificado exactamente, y con una
-  reformulación de suma simple.
+- **La inducción general-$k$ en Coq no está cerrada.** Lo que falta es **exactamente** el
+  ensamblado: definir $V_k$ como suma doble de `Pmat` y manipular `sum_f_R0` —separar el
+  índice $0$, separar el índice $k$, reindexar la suma desplazada— para juntar Toeplitz con
+  las cinco cancelaciones. **Es mecánica, no matemática**: las identidades que la hacen
+  verdadera ya están probadas y son generales en $k$. **No afirmar que está cerrada.**
 - La definitud $V_k\ge0$ y el telescopado de energía existen para $k=1$ (y parcialmente $k=2$);
   para $k$ general no se intentan.
 - Todo esto sigue siendo la **reducción LQ de un canal**, no el potencial completo. La

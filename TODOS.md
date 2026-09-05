@@ -3174,8 +3174,22 @@ existe, está documentado en la tabla y **nunca se agregó a `coq/_CoqProject`**
 el fallo que el paso 6 del skill dice que el proyecto ya redescubrió dos veces. Registrados K2
 y K3.
 
-**Lo que sigue abierto**: la **inducción general-$k$ en Coq**. No se hizo. Lo que cambió es que
-tiene objetivo exacto y verificado, y una ruta de suma simple.
+**Segunda pasada, mismo día — el NÚCLEO de la inducción, mecanizado**
+(`DelayLyapunovGeneralKCore.v`, 10 resultados). La inducción cierra por vía **entrywise**, y
+ahí la matemática es corta:
+
+- `Pmat_toeplitz` — sobre los retardos el certificado es **Toeplitz** ($P_{i+1,j+1}=P_{ij}$),
+  y **eso** es lo que hace telescopar el desplazamiento: al correr el estado la submatriz de
+  retardos se reproduce corrida un lugar y sólo sobreviven los bordes.
+- **Cinco identidades exactas** para los bordes: $x_0x_m$, $x_ix_k$, $x_k^2$ y $x_0x_k$ se
+  **cancelan**, y $x_0^2$ deja **exactamente** $-4\rho(1-\rho)$. Las cinco cierran con `ring` y
+  son **generales en $k$**.
+
+**Así que la razón por la que el decremento vale para todo $k$ está probada.**
+
+**Lo que falta, exacto**: ensamblar en $V_k(\mathrm{step}\,x)=V_k(x)-4\rho(1-\rho)x_0^2$ con
+$V_k$ la suma doble — plomería de `sum_f_R0` (separar índice 0, separar índice $k$, reindexar
+la suma desplazada). **Mecánica, no matemática. NO afirmar que la inducción está cerrada.**
 
 ## El umbral de asimetría es 2·media geométrica — DONE (2026-09-04)
 
