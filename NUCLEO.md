@@ -1268,6 +1268,32 @@ un dato y pasa a tener **mecanismo**.
 lineal vs exponencial. **No se afirma correspondencia**: aquel concepto es sobre capacidad de
 conocimiento.
 
+**(4sexdecies) LA SATURACIÓN MATA LA ROTACIÓN — y cierra el círculo, sin agregar deuda.**
+Trabajo hecho **a propósito** sobre el eje de **signo**, que es el ruler-independent: sale de
+**monotonía sola** y por lo tanto **no cuelga** de la decisión pendiente de (4septies).
+
+El hueco abierto de ese eje era el paso **secante → Jacobiano**: la monotonía estricta da
+$b\ge0\ge c$, no necesariamente estricto, mientras que la rotación pide $bc<0$ **estricto**. Y
+donde se degenera es exactamente donde la respuesta se **aplana** — o sea en la **saturación**.
+
+- `bounded_cross_gains_block_rotation` — si las dos cruzadas están acotadas en módulo por
+  $g_P,g_E$, el discriminante no baja de $(a-d)^2-4g_Pg_E$; cuando eso es $\ge0$, **no hay
+  rotación**.
+- `saturated_players_cannot_rotate` — instanciado con las brechas de saturación
+  $1-\tanh(a)$, que es justo la cota de `saturation_bounds_sensitivity`.
+- `saturation_gap_pos` — las brechas son siempre positivas: la condición **no es vacua**.
+
+**Lectura: dos jugadores saturados NO pueden perseguirse.** La rotación pide capacidad de
+**respuesta** de los dos lados; un par comprometido está **trabado**, no ciclando.
+
+**Y cierra un círculo** con (4undecies), que ya daba que la saturación deja a uno **más
+contenido**. Juntas: **compromiso $\Rightarrow$ más contenido Y sin rotación** — el jugador
+saturado queda **quieto y agarrado** a la vez.
+
+**Por qué ESTA composición sí es legítima** (y las de pesos no lo eran): los dos resultados son
+sobre la **misma no linealidad $\tanh$**, no sobre dos familias de pesos distintas. No hay nada
+que puentear — es el mismo objeto de los dos lados.
+
 **(5) Lo que esto NO es.** Todo el arco es **escalar**, con *teachers* congelados, y la
 conducta con forma `tanh` viene de la familia de **claves-cubo**. Son teoremas sobre una
 familia, no sobre el modelo general. Nada de esto está en `manuscript/paper.md`: incorporarlo

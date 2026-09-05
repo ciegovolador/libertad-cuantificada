@@ -245,6 +245,8 @@ coq/
 │   │                      # quien sos pesa exponencialmente menos que donde estas
 │   ├── AttentionMultipliesActionAdds.v # el porque: el peso es PRODUCTO y
 │   │                      # la conducta es SUMA sobre coordenadas
+│   ├── SaturationKillsRotation.v # dos jugadores saturados no pueden
+│   │                      # perseguirse: compromiso = quieto y agarrado
 │   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado

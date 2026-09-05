@@ -3131,6 +3131,34 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## La saturación mata la rotación — DONE (2026-09-04)
+
+`SaturationKillsRotation.v` (3 resultados). **Elegido a propósito el eje de SIGNO**, que es el
+ruler-independent: sale de monotonía sola, así que **no agrega deuda** sobre la decisión
+pendiente de §15 (4septies). Van tres rondas avisando que el eje de magnitud se está apilando
+sobre una elección sin tomar; esta ronda va al otro lado.
+
+**Cierra el hueco secante → Jacobiano** del eje de signo: la monotonía estricta da
+$b\ge0\ge c$, **no** estricto, mientras que la rotación pide $bc<0$ **estricto**. Donde se
+degenera es donde la respuesta se **aplana** — la **saturación**.
+
+- `bounded_cross_gains_block_rotation` — cruzadas acotadas por $g_P,g_E$ $\Rightarrow$ el
+  discriminante no baja de $(a-d)^2-4g_Pg_E$; si eso es $\ge0$, **no hay rotación**.
+- `saturated_players_cannot_rotate` — instanciado con las brechas $1-\tanh(a)$.
+- `saturation_gap_pos` — brechas siempre positivas: **no es vacua**.
+
+**Lectura**: **dos jugadores saturados no pueden perseguirse.** La rotación pide capacidad de
+respuesta de **los dos** lados; un par comprometido está **trabado**, no ciclando.
+
+**Cierra un círculo** con `SaturationSetsSensitivity.v` (saturación $\Rightarrow$ más
+contenido): juntas dan **compromiso $\Rightarrow$ más contenido Y sin rotación**. El jugador
+saturado queda **quieto y agarrado** a la vez.
+
+**Y es una composición LEGÍTIMA**, a diferencia de las de pesos que costaron tres correcciones:
+los dos lados son sobre la **misma** no linealidad $\tanh$, no sobre dos familias distintas de
+coeficientes. No hay nada que puentear. Anotado en la cabecera con el contraste explícito
+contra `sources/inventario-de-pesos-2026-09-04.md`.
+
 ## La atención multiplica, la acción suma — DONE (2026-09-04)
 
 `AttentionMultipliesActionAdds.v` (4 resultados). Contesta la pregunta que la entrada de abajo
