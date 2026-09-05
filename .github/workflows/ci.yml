@@ -29,6 +29,15 @@ jobs:
       - name: Install dependencies
         run: uv pip install -p .venv -e ".[dev]"
 
+      # Bookkeeping guards: cheap, no toolchain, and they gate everything else.
+      # Run BEFORE lint so a registration/coverage/collection hole fails fast and
+      # visibly, instead of hiding behind a green suite. Added 2026-09-05 after
+      # three defects in one day turned out to be in the checking machinery, not
+      # the mathematics -- including a `pytest tests/` that aborted at COLLECTION
+      # and therefore ran zero tests while looking like it had run.
+      - name: Guard the guards (registration, coverage, collectability, counts)
+        run: .venv/bin/pytest -v ../tests/test_guards_are_healthy.py
+
       - name: Run ruff (lint + format check)
         run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
 
@@ -57,9 +66,23 @@ jobs:
         # Coq variable-shadowing bug, and a stale inline-theme assumption after the
         # shared theme moved to external site.css) — un-excluded, confirmed passing
         # locally from this same working directory before removing them.
+        #
+        # LIBERTAD_REQUIRE_COQ is deliberately NOT set here: this job installs
+        # pip/npm, not opam, so the two Coq guards legitimately skip. What must
+        # never happen is a skip being READ as a pass -- so the step below makes
+        # that explicit in the log rather than leaving 144 silent "s" characters.
         run: >
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
           -k "not test_anchor_drift_paper_html_ids_match_route"
+
+      - name: Report which guards did NOT run here
+        if: always()
+        run: |
+          echo "::warning title=Coq guards skipped::test_coq_check.py and"\
+               "test_coq_native_build.py need opam/jsCoq and are SKIPPED in CI."\
+               "They are not evidence of anything here. Before release or merge run"\
+               "  LIBERTAD_REQUIRE_COQ=1 pytest tests/"\
+               "locally, where a missing toolchain becomes a FAILURE instead of a skip." 
 
   build:
     runs-on: ubuntu-latest

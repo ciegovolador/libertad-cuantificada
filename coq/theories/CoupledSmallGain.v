@@ -66,6 +66,8 @@
 (*                                                                    *)
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
+Require Import Libertad.HopfieldResidualInstability.
+Require Import Reals Lra.
 Require Import Libertad.UniformDecreaseRate.
 Open Scope R_scope.
 

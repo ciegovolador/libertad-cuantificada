@@ -17,9 +17,35 @@ is dangerous: it trains the reader to ignore a red Coq check, which is the only
 proof-regression detector this project has. So loader failures are retried, and
 anything that is NOT a known loader signature fails immediately, on the first
 attempt, exactly as before.
+
+Contention (measured 2026-09-05, after `pytest tests/` was unblocked and could
+reach this module for the first time):
+
+    pytest tests/               ->  38 failed, 548 passed  (25 min)
+    pytest tests/test_coq_check.py -> 136 passed, 0 failed (28 min)
+
+Same tree, same commit, back to back. Every file that failed in the first run
+passes alone and passes in a 29-file batch. So the failures are *contention*
+with the rest of the suite (node/npx subprocesses from the lab and build tests
+competing with the WASM engine), not flakiness in the abstract and certainly
+not proof regressions.
+
+Two things were wrong here and both are fixed below:
+
+  1. The retry gate required *every* error line to match a known loader
+     signature (`all`). One unrecognised line -- a cascade message emitted
+     after the loader already failed -- disabled the retry entirely, which is
+     exactly backwards: if the engine failed to load, the whole error list is
+     suspect. It is now `any`, and a run that retries into a clean non-transient
+     error still breaks out and fails, so no real regression is masked.
+  2. A failure reported only the filtered `[Error]` lines, so the 38 failures
+     above left nothing to diagnose -- a second 28-minute run was needed just to
+     learn they were spurious. Failures now carry the tail of the raw output.
 """
+import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -35,12 +61,33 @@ TRANSIENT_MARKERS = (
     "DynLinkFailed",
     "Anomaly",
 )
-ATTEMPTS = 3
+ATTEMPTS = 4
+BACKOFF_SECONDS = 2  # contention is transient; give the engine room between tries
 
-pytestmark = pytest.mark.skipif(
-    shutil.which("npx") is None or not (ROOT / "wasm" / "node_modules").is_dir(),
-    reason="jsCoq WASM toolchain (npx + wasm/node_modules) not available",
-)
+# A guard that skips is a guard that does not exist. These two skip when their
+# toolchain is absent -- which is EVERY environment except an author laptop:
+# CI installs pip/npm, not opam, so both evaluate to a screen of "s" and pytest
+# still reports success. That is the "vacuous guard reads as safety" failure at
+# suite scale. Set LIBERTAD_REQUIRE_COQ=1 for an authoritative run (release,
+# pre-merge, any moment you intend to TRUST the result) and a missing toolchain
+# becomes a FAILURE instead of a silent pass.
+_MISSING = shutil.which("npx") is None or not (ROOT / "wasm" / "node_modules").is_dir()
+_REQUIRED = os.environ.get("LIBERTAD_REQUIRE_COQ", "") not in ("", "0", "false")
+
+if _MISSING and _REQUIRED:
+    pytestmark = []  # nothing skipped: the missing toolchain IS the failure
+
+    def test_toolchain_is_present_because_it_was_required():
+        pytest.fail(
+            "LIBERTAD_REQUIRE_COQ=1 but jsCoq WASM toolchain (npx + wasm/node_modules) is unavailable, so this guard would "
+            "have silently passed without checking anything. Install the toolchain or "
+            "unset LIBERTAD_REQUIRE_COQ -- do not read a skip as a pass."
+        )
+else:
+    pytestmark = pytest.mark.skipif(
+        _MISSING,
+        reason="jsCoq WASM toolchain (npx + wasm/node_modules) not available; set LIBERTAD_REQUIRE_COQ=1 to make this a failure",
+    )
 
 
 def _compile_errors(theory_file):
@@ -51,30 +98,45 @@ def _compile_errors(theory_file):
         text=True,
         timeout=120,
     )
-    return [
-        line for line in result.stdout.splitlines() + result.stderr.splitlines()
+    raw = result.stdout.splitlines() + result.stderr.splitlines()
+    errors = [
+        line for line in raw
         if "[Error]" in line or "error resolving dependencies" in line
     ]
+    return errors, raw
 
 
 @pytest.mark.parametrize("theory_file", THEORIES, ids=lambda p: p.name)
 def test_theory_compiles(theory_file):
-    errors = []
+    errors, raw = [], []
+    saw_transient = False
     for attempt in range(ATTEMPTS):
         try:
-            errors = _compile_errors(theory_file)
+            errors, raw = _compile_errors(theory_file)
         except subprocess.TimeoutExpired:
             if attempt == ATTEMPTS - 1:
                 raise
+            time.sleep(BACKOFF_SECONDS * (attempt + 1))
             continue
         if not errors:
             return
-        transient = all(
-            any(marker in line for marker in TRANSIENT_MARKERS) for line in errors
+        # ANY transient marker means the engine failed to load, which makes the
+        # whole error list suspect -- including lines that look like proof
+        # errors but are cascades of the load failure. Retry. A retry that comes
+        # back with no transient marker breaks out and fails, so a genuine
+        # regression is never retried away.
+        transient = any(
+            marker in line for line in errors for marker in TRANSIENT_MARKERS
         )
+        saw_transient = saw_transient or transient
         if not transient:
             break
+        if attempt < ATTEMPTS - 1:
+            time.sleep(BACKOFF_SECONDS * (attempt + 1))
     assert not errors, (
-        f"{theory_file.name} failed to compile after {ATTEMPTS} attempt(s):\n"
+        f"{theory_file.name} failed to compile after {ATTEMPTS} attempt(s)"
+        f"{' (loader signature seen at least once)' if saw_transient else ''}:\n"
         + "\n".join(errors)
+        + "\n--- last raw output (tail) ---\n"
+        + "\n".join(raw[-40:])
     )

@@ -31,7 +31,9 @@
 (* `./coq/check.sh theories/TiedLineMultiRegionInstance.v`.             *)
 (**********************************************************************)
 
-Require Import Reals Lra.
+Require Import Libertad.PsdRepeller.
+Require Import Libertad.RankOnePrimitives.
+Require Import Reals Lra Lia.
 Require Import Libertad.NearTiedLineLocalStability.
 Open Scope R_scope.
 

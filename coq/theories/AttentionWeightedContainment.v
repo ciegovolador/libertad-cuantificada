@@ -44,6 +44,9 @@
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
 
+Require Import Libertad.ValueChannelCoherentLocal.
+Require Import Lia.
+Require Import Reals Lra.
 Require Import Libertad.EffortReadingAmbiguity.
 Open Scope R_scope.
 

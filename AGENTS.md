@@ -105,6 +105,54 @@ cd coq && ./check.sh theories/MyTheorem.v
 
 The WASM bundle in `artifacts/web/coq/` is the **canonical artifact** — it works offline, requires no native toolchain, and is what readers interact with. Native `coqc` is only for author-time proof development.
 
+### Los archivos `.v` deben ser AUTOCONTENIDOS
+
+`check.sh` **inlinea el codigo fuente** de las dependencias `Require Import Libertad.*`;
+`coqc` nativo **enlaza `.vo`**, y `Require Import` **no re-exporta** lo que el modulo
+importado a su vez importo (eso pediria `Require Export`). Por eso los dos checkers
+discrepan exactamente en la autocontencion, y por eso un archivo puede verificar bajo
+`check.sh` usando nombres que nunca declaro.
+
+**Regla**: cada `.v` declara `Require Import` de **todo** lo que usa — `Reals`, `Lra`,
+`Lia`, y cada modulo `Libertad.*` del que toma un simbolo — aunque "ya funcione".
+
+**El peligro real no es el error ruidoso.** Un import faltante cuyo nombre **tambien
+existe en la stdlib** no falla: resuelve al simbolo equivocado. `SymmetricPairsAlwaysRotate.v`
+usaba `disc` de `RotationRequiresOppositeSigns.v` sin importarlo, y `Coq.Reals.Rtopology`
+tambien define `disc` — bajo `check.sh` resolvia al del proyecto, bajo `coqc` al de la
+stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico segun el
+toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
+**despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
+
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 143 teorias con `coqc`
+nativo en el orden de `_CoqProject` y falla si alguna no es autocontenida. Se saltea sola
+si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
+siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
+*"¿demuestra lo que dice, con lo que declara?"* — no se sustituyen.
+
+**Guarda de las guardas**: `tests/test_guards_are_healthy.py`. El 2026-09-05 se
+encontraron **tres** defectos en un dia y **ninguno estaba en la matematica** — los tres
+estaban en la maquinaria que deberia detectar defectos: la suite entera no corria (un
+`import torch` sin guardar abortaba la COLECCION), el checker de Coq reportaba 38 fallos
+espurios bajo contencion, y 47 archivos no eran autocontenidos. La causa comun es
+**bookkeeping entre el trabajo y lo que revisa el trabajo**, asi que esa capa tambien se
+verifica: todo `.v` esta en `_CoqProject` (fallo que este proyecto redescubrio tres
+veces), `_CoqProject` no tiene entradas fantasma, todo `.v` tiene fila en
+`TEST_SUMMARY.md`, y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
+verificaron **no vacuas** inyectando el defecto correspondiente. Son baratas a proposito:
+las guardas caras (`test_coq_check.py`, `test_coq_native_build.py`) no valen nada si un
+descuido de registro hace que no se ejecuten o que no vean un archivo.
+
+**Corrida autoritativa**: `LIBERTAD_REQUIRE_COQ=1 pytest tests/`. Las dos guardas caras de
+Coq (`test_coq_check.py`, `test_coq_native_build.py`) se **saltean** si falta su toolchain
+—`npx`/`wasm/node_modules` una, `coqc` de opam la otra—, y eso es **todo entorno salvo una
+laptop de autor**: CI instala pip y npm, no opam. Sin la variable, las dos se evaluan como
+una pantalla de `s` y `pytest` igual dice que paso todo — que es exactamente el fallo
+«una guarda vacia se lee como seguridad», a escala de suite. Con `LIBERTAD_REQUIRE_COQ=1`
+la ausencia del toolchain pasa a ser **fallo**, no salteo. Usarla siempre que se vaya a
+**confiar** en el resultado (release, pre-merge, cierre de sesion). Sin la variable el
+comportamiento es el de antes.
+
 ### Coq verification table
 
 The detailed Coq verification table (formerly §6.4 of paper.md) now lives in

@@ -10,7 +10,12 @@ import sys
 from pathlib import Path
 
 import pytest
-import torch
+
+# torch is an optional heavy dependency: it is not in the project venv, and an
+# unguarded `import torch` here aborted *collection* of the whole suite, so a
+# plain `pytest tests/` never ran any test at all -- including the Coq-table
+# drift guard and the weight-family-mixing guard. Skip this module instead.
+torch = pytest.importorskip("torch")
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))

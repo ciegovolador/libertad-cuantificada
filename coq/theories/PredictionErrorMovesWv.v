@@ -68,6 +68,8 @@
 (*                                                                    *)
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
+Require Import Libertad.ValueChannelCriterion.
+Require Import Reals Lra.
 Require Import Libertad.LyapunovGlobalStability.
 Open Scope R_scope.
 

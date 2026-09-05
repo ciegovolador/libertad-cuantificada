@@ -45,6 +45,11 @@
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
 
+Require Import Reals Lra.
+Require Import Libertad.HopfieldResidualInstability.
+Require Import Libertad.SaturationSetsSensitivity.
+Require Import Libertad.ContainmentAsymmetry.
+Require Import Libertad.ProductMeasureBridgesWeights.
 Require Import Libertad.ContainmentExponentialInDimension.
 Open Scope R_scope.
 

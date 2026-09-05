@@ -203,3 +203,85 @@ def test_every_cited_apendice_subsection_exists():
         f"{len(errors)} reference(s) to Apéndice subsections that don't exist in "
         f"current manuscript/paper.md:\n" + "\n".join(errors)
     )
+
+
+# --- 3. §6.4's own table, added 2026-09-05 after the contrarian audit -----------
+# §6.4 declares itself a *partition*: "cada Definición, Proposición, Lema,
+# Corolario y Observación aparece en exactamente una fila de la tabla, o queda
+# fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitido)".
+# Tests 1 and 2 audit sources/coq-verification-table.md, never §6.4's own table,
+# and that blind spot is how Observación 16 sat in the paper with zero §6.4 rows
+# until an adversarial pass looked. The "no omitido" half is mechanizable: every
+# numbered result stated in the paper must appear in at least one §6.4 row.
+
+_KIND_SINGULAR = {
+    "Definiciones": "Definición", "Proposiciones": "Proposición",
+    "Teoremas": "Teorema", "Lemas": "Lema", "Corolarios": "Corolario",
+    "Observaciones": "Observación", "Hechos": "Hecho",
+}
+_KINDS = sorted({*_CANON, *_KIND_SINGULAR}, key=len, reverse=True)
+# a number token may carry a suffix (5bis, 11bis, 2ter) and/or part specs ("3(i, iii–iv)")
+_NUMS_RE = re.compile(
+    r"\b(" + "|".join(re.escape(k) for k in _KINDS) + r")\s+"
+    r"((?:\d+(?:bis|ter|quater)?(?:\([^)]*\))?)"
+    r"(?:\s*(?:,|y|–|-)\s*\d+(?:bis|ter|quater)?(?:\([^)]*\))?)*)"
+)
+_TOKEN_RE = re.compile(r"(\d+)((?:bis|ter|quater)?)")
+
+# Hechos are imported results, not among the kinds §6.4's own sentence enumerates.
+_EXEMPT_KINDS = {"Hecho"}
+
+
+def _paper_64_rows(text: str) -> list[str]:
+    lines = text.splitlines()
+    start = next(
+        i for i, l in enumerate(lines)
+        if "partición sobre los resultados numerados" in l
+    )
+    rows = []
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("|") and "---" not in stripped:
+            if not stripped.startswith("| Resultado"):
+                rows.append(stripped)
+        elif rows and not stripped.startswith("|"):
+            break
+    return rows
+
+
+def _labels_in_64_table(text: str) -> set[str]:
+    labels: set[str] = set()
+    for row in _paper_64_rows(text):
+        col1 = row.split("|")[1]
+        for m in _NUMS_RE.finditer(col1):
+            kind = _KIND_SINGULAR.get(m.group(1), _CANON.get(m.group(1), m.group(1)))
+            for num, suffix in _TOKEN_RE.findall(m.group(2)):
+                labels.add(f"{kind} {num}{suffix}")
+            # "Definiciones 1–4" style ranges
+            rng = re.match(r"^(\d+)\s*[–-]\s*(\d+)$", m.group(2).strip())
+            if rng:
+                for n in range(int(rng.group(1)), int(rng.group(2)) + 1):
+                    labels.add(f"{kind} {n}")
+    return labels
+
+
+def _results_stated_in_paper(text: str) -> set[str]:
+    kinds = "|".join(re.escape(k) for k in _CANON)
+    pattern = re.compile(r"^>\s*\*\*(" + kinds + r")\s+(\d+(?:bis|ter|quater)?)", re.M)
+    return {
+        f"{_CANON[m.group(1)]} {m.group(2)}"
+        for m in pattern.finditer(text)
+        if _CANON[m.group(1)] not in _EXEMPT_KINDS
+    }
+
+
+def test_paper_64_table_lists_every_numbered_result():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    stated = _results_stated_in_paper(text)
+    covered = _labels_in_64_table(text)
+    missing = sorted(stated - covered)
+    assert not missing, (
+        f"{len(missing)} result(s) stated in manuscript/paper.md with no row in the "
+        f"§6.4 verification table, which declares itself a partition over exactly "
+        f"these ('declarado como tal, no omitido'):\n  " + "\n  ".join(missing)
+    )

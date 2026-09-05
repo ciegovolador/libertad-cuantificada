@@ -38,7 +38,7 @@
 (* `./coq/check.sh theories/MonotoneForcesGradientTied.v`.              *)
 (**********************************************************************)
 
-Require Import Reals Lra.
+Require Import Reals Lra Lia.
 Require Import Libertad.RankOnePrimitives.
 Require Import Libertad.GradientTiedReadUniqueness.
 Open Scope R_scope.

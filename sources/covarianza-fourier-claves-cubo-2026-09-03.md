@@ -108,7 +108,12 @@ cerrada de la covarianza sobre **una** familia de claves, no un criterio general
 $V$; y no dice nada sobre existencia ni estabilidad **global**, las otras dos piezas de
 (H1). Tampoco está mecanizada.
 
-## 6. Integración propuesta
+## 6. Integración propuesta — HECHA (actualizado 2026-09-05)
+
+**Esta sección quedó obsoleta.** Lo que propone ya está en el paper: es la **Observación 16**
+del Apéndice K.13, con la identidad, el corolario de Chow y el alcance. Se deja el texto de
+abajo como registro de lo que se propuso, no como trabajo pendiente.
+
 
 Una Observación nueva en Apéndice K.13 —número al final de la secuencia, sin renumerar
 nada—, con la identidad, el corolario de Chow y el alcance honesto de §5 de este

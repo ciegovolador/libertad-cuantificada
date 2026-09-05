@@ -45,8 +45,17 @@
 (* confirmed on independent reruns, 2026-07-27 (both sections).          *)
 (**********************************************************************)
 
-Require Import Reals Lra.
+Require Import Reals Lra Arith Lia.
 Open Scope R_scope.
+
+(* `le_lt_or_eq` desaparecio de la stdlib en Rocq 9 y sigue existiendo en el
+   bundle jsCoq; para que el archivo compile en LAS DOS rutas se usa un
+   helper local con nombre propio en vez de depender de cual este en scope. *)
+Lemma le_lt_or_eq_loc (n m : nat) : (n <= m)%nat -> (n < m)%nat \/ n = m.
+Proof.
+  intro H. destruct (Nat.eq_dec n m) as [E | E]; [right; exact E | left; lia].
+Qed.
+
 
 Section Popoviciu.
 
@@ -234,7 +243,7 @@ Proof.
     + rewrite Heqi. exact Hlast_zero.
     + apply IH; [intros j Hj; apply Hf, le_S, Hj | exact Hrec_zero |].
       apply le_S_n. apply le_n_S in Hi.
-      destruct (le_lt_or_eq _ _ Hi) as [Hlt | Heq].
+      destruct (le_lt_or_eq_loc _ _ Hi) as [Hlt | Heq].
       * apply le_S_n, Hlt.
       * exfalso; apply Hneqi; injection Heq; auto.
 Qed.

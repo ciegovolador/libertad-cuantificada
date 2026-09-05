@@ -51,4 +51,4 @@ Reemplazar, en el enunciado de Corolario 6 (`manuscript/paper.md`, Apéndice L.4
 $n=3$" (implícito en $x_1,x_2,x_3$) por un vecindario de $n$ bits general, sin cambiar
 la demostración (que ya está escrita en términos generales). Cambio mínimo — no una
 reescritura, sólo ampliar el enunciado a lo que la prueba ya cubre. No aplicado todavía
-en este documento.
+en este documento. **Actualizado 2026-09-05**: verificado contra el texto vivo — el **Corolario 6 del paper ya está enunciado para $n$ general** ($\varphi(x_1,\dots,x_n)$, con $g$ función de las otras $n-1$), y §5 ítem 11(a) ya dice que las demostraciones no usan $n=3$ en ningún paso y que lo que falta es la **mecanización**. No queda nada pendiente de este documento.

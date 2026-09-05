@@ -93,17 +93,101 @@ Las cinco cierran con `ring` y son **generales en $k$** ($kk$ entra como real cu
 **Así que la razón por la que el decremento vale para todo $k$ está probada.** Lo que queda es
 plomería.
 
+## La plomería (`DelayLyapunovGeneralKPlumbing.v`)
+
+Los lemas de `sum_f_R0` (`sum_shift`, `sum_split_first`, `sum_ext`, `sum_scal_l`, `sum_plus`) y
+la pieza gruesa, **`Vq_decompose`**: toda forma cuadrática simétrica se parte en fila 0 +
+columna 0 + bloque de retardos,
+
+$$V_q\,P\,(k'{+}1)\,x \;=\; P_{00}x_0^2 \;+\; 2x_0\sum_{j\le k'} P_{0,j+1}x_{j+1} \;+\;
+\sum_{i,j\le k'} P_{i+1,j+1}\,x_{i+1}x_{j+1}.$$
+
+Y `Vq_step_delay_block` / `Vq_plain_delay_block`: los bloques de retardo de $V(\mathrm{step}\,x)$
+y de $V(x)$ son **ambos** $V_q$ del certificado desplazado — el primero aplicado al estado sin
+desplazar, el segundo al desplazado. Ahí, y sólo ahí, vivía lo que faltaba.
+
+## La inducción, CERRADA (`DelayLyapunovGeneralKClosed.v`, 2026-09-05)
+
+**El último paso no era una inducción sobre $k$.** Era un **segundo** modo de descomponer la
+misma forma cuadrática.
+
+`Vq_decompose` separa el **primer** índice. Su espejo, `Vq_back_decompose` (nuevo), separa el
+**último**. Aplicados los dos a la *misma* $V_q\,Q\,(n{+}1)\,x$:
+
+$$
+\begin{aligned}
+\text{por delante:}\quad & V_q\,Q\,(n{+}1)\,x = Q_{00}x_0^2 + 2x_0\!\sum_{j\le n}\!Q_{0,j+1}x_{j+1}
+  \;+\; \underbrace{\textstyle\sum_{i,j\le n} Q_{i+1,j+1}x_{i+1}x_{j+1}}_{\text{bloque interior}}\\
+\text{por detrás:}\quad & V_q\,Q\,(n{+}1)\,x = \underbrace{V_q\,Q\,n\,x}_{\ }
+  + 2x_{n+1}\!\sum_{i\le n}\!Q_{i,n+1}x_i + Q_{n+1,n+1}x_{n+1}^2
+\end{aligned}
+$$
+
+y aquí entra Toeplitz, **una sola vez y en un solo lugar**: $Q_{i+1,j+1}=Q_{ij}$ convierte el
+bloque interior en $V_q\,Q\,n\,(x\circ S)$, o sea el MISMO objeto evaluado en el estado corrido.
+Restando las dos descomposiciones, **el bloque interior se cancela solo** — aparece idéntico en
+ambas — y queda `Vq_toeplitz_telescope`:
+
+$$V_q\,Q\,n\,x - V_q\,Q\,n\,(x\circ S) \;=\;
+\underbrace{Q_{00}x_0^2 + 2x_0\!\sum_{j\le n}\!Q_{0,j+1}x_{j+1}}_{\text{borde de adelante}}
+\;-\;
+\underbrace{2x_{n+1}\!\sum_{i\le n}\!Q_{i,n+1}x_i + Q_{n+1,n+1}x_{n+1}^2}_{\text{borde de atrás}}$$
+
+que es exactamente el telescopado que el núcleo anticipaba. Ensamblado eso con las dos filas 0
+(la de $V(\mathrm{step}\,x)$ y la de $V(x)$), los sumatorios sobrevivientes son cuatro, y las
+cinco identidades del núcleo los cierran uno por uno:
+
+- **`groupA`** — $(1-\rho)S_1 - S_2 + S_3$, donde $S_1=\sum_j p_{0,j+1}x_j$,
+  $S_2=\sum_j p_{0,j+1}x_{j+1}$, $S_3=\sum_j p_{i,j+1}x_{j+1}$. Es la **única inducción del
+  archivo**, y es sobre el **número de retardos**, no sobre la dimensión de la matriz: en cada
+  paso el término interior se anula por `cross_x0_xm_cancels` y sólo sobreviven los dos
+  extremos.
+- **`groupB`** — $\rho S_1 + S_4$, con $S_4=\sum_i p_{ij}(k-i)x_i$. **Puntual, sin inducción**:
+  `cross_xi_xk_cancels` anula cada sumando, luego el sumatorio entero es cero.
+- **El paso final** es un `ring`: `xk_squared_cancels`, `cross_x0_xk_cancels` (más
+  `cross_xi_xk_cancels` en $i=0$) y `x0_squared_gives_decrement`.
+
+**Resultado** (`delay_lyapunov_decrement_general_k`), sin hipótesis sobre $\rho$ y sin instanciar
+$k$:
+
+$$V_k(\mathrm{step}\,x) \;=\; V_k(x) \;-\; 4\rho(1-\rho)\,x_0^2 \qquad \text{para todo } k\ge1.$$
+
+Ya no hay escalones: $k=1$ vuelve como corolario (`delay_lyapunov_decrement_k1`, $k'=0$).
+
+**Consecuencias sobre la trayectoria, también generales en $k$** — las mismas tres que los
+archivos $k=1$ y $k=2$ sacaban de su decremento:
+
+- `delay_lyapunov_decreasing_general_k` ($0\le\rho\le1$: nunca sube);
+- `delay_lyapunov_strict_general_k` ($0<\rho<1$ y $x_0\ne0$: baja estricto — **el único estado
+  que no gasta energía en un paso es el que tiene el valor actual en cero**);
+- `delay_lyapunov_conserved_general_k_rho_eq_one` (el borde $\rho=1$, canal enteramente
+  retardado, conserva);
+- **`delay_lyapunov_energy_telescoping_general_k`**: la energía gastada en $n{+}1$ pasos es
+  **exactamente** $4\rho(1-\rho)$ por la suma de los cuadrados de los valores actuales
+  visitados. Igualdad, no cota.
+
+18 resultados, 0 `Admitted`, `coqc` nativo (Rocq 9.1.1) código 0 y `check.sh` (WASM) código 0.
+
+### Lección de táctica (heredada de la plomería, pagada cara)
+
+`rewrite` de un lema con lambda bajo `sum_f_R0` falla o dispara en el lugar equivocado, y el
+error sale como «not a valid ring equation» en un `ring` **posterior**, apuntando al lugar
+equivocado. La ruta que funciona: `pose proof` del lema instanciado + `cbv beta` + `lra` con
+cada suma como átomo. En el archivo de cierre eso se usa sistemáticamente, y el paso final se
+hace `unfold p00, p0j, pij; ring` una vez que los sumatorios ya fueron eliminados por
+sustitución.
+
 ## Lo que sigue abierto
 
-- **La inducción general-$k$ en Coq no está cerrada.** Lo que falta es **exactamente** el
-  ensamblado: definir $V_k$ como suma doble de `Pmat` y manipular `sum_f_R0` —separar el
-  índice $0$, separar el índice $k$, reindexar la suma desplazada— para juntar Toeplitz con
-  las cinco cancelaciones. **Es mecánica, no matemática**: las identidades que la hacen
-  verdadera ya están probadas y son generales en $k$. **No afirmar que está cerrada.**
-- La definitud $V_k\ge0$ y el telescopado de energía existen para $k=1$ (y parcialmente $k=2$);
-  para $k$ general no se intentan.
+- **La definitud $V_k\ge0$ para $k$ general.** Los archivos $k=1$ y $k=2$ la prueban para sus
+  propias instancias (identidades de cuadrados exactas, sin división); para $k$ general no está
+  hecha. Por eso `delay_lyapunov_energy_budget_general_k` toma la no negatividad del $V$
+  terminal como **hipótesis explícita** en vez de derivarla — el presupuesto finito se sigue del
+  telescopado *sólo* con esa pieza puesta. Es el ∅ que queda de este arco.
 - Todo esto sigue siendo la **reducción LQ de un canal**, no el potencial completo. La
   cocoercividad no lineal para el mapa aumentado (§3.a.2) es otro objetivo y no se toca acá.
+- **No integrado al paper**: mismo estatus exploratorio que $K2$/$K3$; la integración narrativa
+  queda pendiente de decisión del usuario.
 
 ## Reproducción
 

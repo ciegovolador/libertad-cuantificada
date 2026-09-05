@@ -37,6 +37,10 @@
 (*                                                                    *)
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
+Require Import Libertad.TanhBoundGlobalContraction.
+Require Import Libertad.RelaxationGlobalContraction.
+Require Import Libertad.HopfieldResidualInstability.
+Require Import Reals Lra.
 Require Import Libertad.FixedPointUniquenessOrbit.
 Open Scope R_scope.
 

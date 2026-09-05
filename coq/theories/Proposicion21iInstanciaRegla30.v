@@ -67,6 +67,7 @@
 (**********************************************************************)
 
 Require Import Reals Lra.
+Require Import Libertad.HopfieldResidualInstability.
 Require Import Libertad.Proposicion21RuidoPositividad.
 Open Scope R_scope.
 

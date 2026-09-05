@@ -43,6 +43,7 @@
 (**********************************************************************)
 
 Require Import Reals Lra.
+Require Import Libertad.RankOnePrimitives.
 Require Import Libertad.PsdRepeller.
 Open Scope R_scope.
 

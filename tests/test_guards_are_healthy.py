@@ -1,0 +1,248 @@
+"""The guards must themselves be guarded.
+
+WHY THIS EXISTS (added 2026-09-05). Three separate defects were found in one
+day, and none of them was in the mathematics -- all three were in the machinery
+that is supposed to *catch* defects:
+
+  1. `pytest tests/` aborted during COLLECTION on an unguarded `import torch`,
+     so no test in the project ran at all under the normal invocation --
+     including the Coq drift guard and the weight-family guard. Silent: the
+     command exits, prints an error, and a reader skims past it.
+
+  2. `test_coq_check.py` reported 38 spurious failures under full-suite
+     contention, which trains a reader to ignore a red Coq check -- the only
+     proof-regression detector the project has.
+
+  3. 47 of 143 theory files were not self-contained, and `check.sh` is
+     structurally incapable of noticing (it inlines dependency source).
+
+The shared root cause is bookkeeping between the work and the things that check
+the work. This module closes the three bookkeeping holes that recur:
+
+  * a `.v` file that exists but is registered nowhere is checked by nothing --
+    the project's own notes record rediscovering this failure mode three times
+    (`SatiatedDelayLyapunovK2.v` sat unregistered while being cited in the
+    verification table);
+  * a `.v` file absent from `TEST_SUMMARY.md` is undocumented coverage -- 19
+    such files were found on 2026-09-05;
+  * a test module that cannot be imported takes the whole suite down with it.
+
+These are cheap checks. That is the point: the expensive guards
+(`test_coq_check.py`, `test_coq_native_build.py`) are worthless if a trivial
+bookkeeping slip means they never execute or never see a file.
+"""
+import importlib.util
+from pathlib import Path
+
+from _pytest.outcomes import Skipped as _Skipped
+
+ROOT = Path(__file__).resolve().parent.parent
+COQ_DIR = ROOT / "coq"
+THEORIES = COQ_DIR / "theories"
+COQPROJECT = COQ_DIR / "_CoqProject"
+TEST_SUMMARY = COQ_DIR / "TEST_SUMMARY.md"
+TESTS_DIR = ROOT / "tests"
+
+
+def _theory_files() -> set[str]:
+    return {p.name for p in THEORIES.glob("*.v")}
+
+
+def _registered() -> set[str]:
+    lines = COQPROJECT.read_text(encoding="utf-8").splitlines()
+    return {
+        line[len("-theories/"):].strip()
+        for line in lines
+        if line.startswith("-theories/")
+    }
+
+
+def test_every_theory_is_registered_in_coqproject():
+    """A theory absent from _CoqProject is checked by nothing at all."""
+    on_disk, registered = _theory_files(), _registered()
+    missing = sorted(on_disk - registered)
+    assert not missing, (
+        f"{len(missing)} theory file(s) exist but are NOT in coq/_CoqProject, so no "
+        f"checker sees them (this project has rediscovered this failure mode three "
+        f"times):\n  " + "\n  ".join(missing)
+    )
+
+
+def test_coqproject_has_no_phantom_entries():
+    """A _CoqProject entry with no file makes every ordered build fail."""
+    on_disk, registered = _theory_files(), _registered()
+    phantom = sorted(registered - on_disk)
+    assert not phantom, (
+        f"{len(phantom)} entr(ies) in coq/_CoqProject have no corresponding file:\n  "
+        + "\n  ".join(phantom)
+    )
+
+
+def test_every_theory_is_documented_in_test_summary():
+    """TEST_SUMMARY.md calls itself a per-file coverage report; hold it to that."""
+    summary = TEST_SUMMARY.read_text(encoding="utf-8")
+    undocumented = sorted(n for n in _theory_files() if f"`{n}`" not in summary)
+    assert not undocumented, (
+        f"{len(undocumented)} theory file(s) have no row in coq/TEST_SUMMARY.md, which "
+        f"presents itself as a per-file coverage report:\n  " + "\n  ".join(undocumented)
+    )
+
+
+def test_every_test_module_is_importable():
+    """An unimportable test module aborts COLLECTION and silences the whole suite.
+
+    Import each test module in isolation. A module that legitimately needs an
+    absent heavy dependency must guard it (`pytest.importorskip`), which makes
+    it importable and therefore invisible to this check -- that is the correct
+    way to depend on something optional.
+    """
+    broken = []
+    for path in sorted(TESTS_DIR.glob("test_*.py")):
+        if path.name == Path(__file__).name:
+            continue
+        spec = importlib.util.spec_from_file_location(f"_probe_{path.stem}", path)
+        module = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(module)
+        except _Skipped:
+            # `pytest.importorskip` raises Skipped, which derives from
+            # BaseException -- so a bare `except Exception` would let it escape
+            # and silently SKIP this guard instead of running it. A guarded
+            # optional dependency is the correct pattern, so this is a pass.
+            continue
+        except BaseException as exc:  # noqa: BLE001 - anything here aborts collection
+            broken.append(f"{path.name}: {type(exc).__name__}: {exc}")
+    assert not broken, (
+        f"{len(broken)} test module(s) fail to import. Pytest aborts COLLECTION on "
+        f"these, so the ENTIRE suite silently stops running -- guard optional heavy "
+        f"dependencies with `pytest.importorskip(...)` instead:\n  " + "\n  ".join(broken)
+    )
+
+
+# --- the counts in §6.4 must be DERIVED, not hand-maintained ------------------
+# On 2026-09-05 these were edited by hand six times in one session, and the
+# axiom count was written wrong and corrected the same day. Prose counters drift
+# by construction; the only durable fix is to check them against the tree.
+
+PAPER = ROOT / "manuscript" / "paper.md"
+THEORIES_NATIVE = COQ_DIR / "theories_native"
+_SPANISH_NUMBER = {0: "cero", 1: "un", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco"}
+
+
+def _count_lines(directory: Path) -> int:
+    return sum(
+        len(p.read_text(encoding="utf-8").splitlines())
+        for p in sorted(directory.glob("*.v"))
+    )
+
+
+def _real_admitted() -> list[str]:
+    import re as _re
+    out = []
+    for d in (THEORIES, THEORIES_NATIVE):
+        for p in sorted(d.glob("*.v")):
+            if _re.search(r"^\s*Admitted\.", p.read_text(encoding="utf-8"), _re.M):
+                out.append(p.name)
+    return out
+
+
+def _real_axioms() -> list[str]:
+    import re as _re
+    out = []
+    for d in (THEORIES, THEORIES_NATIVE):
+        for p in sorted(d.glob("*.v")):
+            # Anchored `^Axiom` was defeated by two spaces of indentation
+            # (demonstrated 2026-09-05). Also catch attributes, plural vernacs,
+            # and the other ways to assert something without proving it.
+            for m in _re.finditer(
+                r"^[ \t]*(?:#\[[^\]]*\]\s*)?"
+                r"(?:Axiom|Axioms|Conjecture|Parameter|Parameters)\s+(\w+)",
+                p.read_text(encoding="utf-8"),
+                _re.M,
+            ):
+                out.append(f"{p.name}:{m.group(1)}")
+    return out
+
+
+def test_paper_coq_counts_match_the_tree():
+    import re as _re
+    paper = PAPER.read_text(encoding="utf-8")
+
+    m = _re.search(r"Coq \(WASM\):\s*(\d+)\s*teorías,\s*([\d]+)\s*líneas", paper)
+    assert m, "§6.4's WASM count sentence not found; did its wording change?"
+    said_files, said_lines = int(m.group(1)), int(m.group(2))
+    real_files, real_lines = len(list(THEORIES.glob("*.v"))), _count_lines(THEORIES)
+    assert (said_files, said_lines) == (real_files, real_lines), (
+        f"§6.4 says {said_files} teorías / {said_lines} líneas (WASM); the tree has "
+        f"{real_files} / {real_lines}."
+    )
+
+    n = _re.search(r"mathcomp nativo \((\d+)\s*teorías,\s*([\d]+)\s*líneas", paper)
+    assert n, "could not locate §6.4's native-block count sentence; fix the pattern."
+    if THEORIES_NATIVE.is_dir():
+        real_n, real_nl = len(list(THEORIES_NATIVE.glob("*.v"))), _count_lines(THEORIES_NATIVE)
+        assert (int(n.group(1)), int(n.group(2))) == (real_n, real_nl), (
+            f"§6.4 says {n.group(1)} teorías / {n.group(2)} líneas (nativo); the tree "
+            f"has {real_n} / {real_nl}."
+        )
+
+
+def test_paper_admitted_claim_is_true():
+    paper = PAPER.read_text(encoding="utf-8")
+    admitted = _real_admitted()
+    if "0 `Admitted`" in paper or "0\n`Admitted`" in paper:
+        assert not admitted, (
+            "the paper claims 0 `Admitted`, but these files contain one:\n  "
+            + "\n  ".join(admitted)
+        )
+
+
+def test_paper_axiom_count_matches_the_tree():
+    """§6.4 names how many substantive `Axiom`s the bundle carries. Hold it."""
+    import re as _re
+    paper = PAPER.read_text(encoding="utf-8")
+    # A guard that returns when its pattern misses is a guard that disappears
+    # the moment someone rewords the prose -- demonstrated 2026-09-05 by
+    # changing "contiene" to "incluye" and watching this test pass. Fail loudly
+    # instead: an unparseable claim is a broken guard, not a satisfied one.
+    m = _re.search(r"el bundle (?:contiene|incluye|tiene) \*\*(\w+)\*\*", paper)
+    assert m, (
+        "could not locate §6.4's axiom-count sentence. If the wording changed, update "
+        "this pattern -- do NOT let the check vanish silently, which is exactly how "
+        "the count went stale before."
+    )
+    said = m.group(1)
+    axioms = _real_axioms()
+    expected = _SPANISH_NUMBER.get(len(axioms), str(len(axioms)))
+    assert said == expected, (
+        f"§6.4 says the bundle contains «{said}» Axiom(s); the tree has "
+        f"{len(axioms)} ({expected}):\n  " + "\n  ".join(axioms)
+    )
+
+
+def test_axiom_bearing_files_disclose_it_in_test_summary():
+    """A file carrying an `Axiom` must say so in its coverage row.
+
+    The length of a row is not the point -- some files genuinely need one line.
+    What matters is that a row never CONCEALS a material fact.
+    `ZeroKnowledgeProofSystem.v`'s row read "Abstract ZKP proof system +
+    instance": it passed a presence check while hiding the only substantive
+    axiom in the tree. This checks the thing that actually went wrong.
+    """
+    summary = TEST_SUMMARY.read_text(encoding="utf-8")
+    undisclosed = []
+    for entry in _real_axioms():
+        fname, axiom = entry.split(":", 1)
+        row = next(
+            (ln for ln in summary.splitlines() if ln.strip().startswith(f"| `{fname}`")),
+            None,
+        )
+        if row is None:
+            undisclosed.append(f"{fname} (no row at all; carries `{axiom}`)")
+        elif "Axiom" not in row:
+            undisclosed.append(f"{fname} (row never mentions the `{axiom}` axiom)")
+    assert not undisclosed, (
+        f"{len(undisclosed)} file(s) declare an `Axiom` that their coq/TEST_SUMMARY.md "
+        f"row does not disclose. \"0 Admitted\" is not the measure of trust; an "
+        f"undisclosed axiom is:\n  " + "\n  ".join(undisclosed)
+    )

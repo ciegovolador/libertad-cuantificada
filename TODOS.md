@@ -3197,11 +3197,62 @@ al desplazado.
 **Lo que falta, y es sólo eso**: relacionar $V_q(\mathrm{shift}P)\,k'\,x$ con
 $V_q(\mathrm{shift}P)\,k'\,(x\circ S)$ y combinar con las cinco identidades. Es la inducción
 sobre el número de retardos. **NO está cerrada, y no hay que decir que lo está.**
+*(Cerrada al día siguiente — ver la cuarta pasada, abajo.)*
 
 **Lección de táctica, cara**: `rewrite` de un lema con lambda bajo `sum_f_R0` falla o dispara
 mal, y el error sale como «not a valid ring equation» en un `ring` **posterior**, apuntando al
 lugar equivocado — hubo que bisecar el archivo. La ruta que funciona: `pose proof` instanciado
 + `cbv beta` + `lra` con cada suma como átomo. Agregada al skill (6j).
+
+**Cuarta pasada (2026-09-05) — LA INDUCCIÓN GENERAL-$k$, CERRADA**
+(`DelayLyapunovGeneralKClosed.v`, 18 resultados, 0 `Admitted`, `coqc` nativo Rocq 9.1.1 código 0
+y `check.sh` WASM código 0, ambas rutas recompiladas por la sesión).
+
+`delay_lyapunov_decrement_general_k`: para **todo** $k\ge1$,
+$V_k(\mathrm{step}\,x)=V_k(x)-4\rho(1-\rho)x_0^2$, sin hipótesis sobre $\rho$ y sin instanciar
+$k$. Ya no hay escalones $k=1,2,3$: hay un teorema, y $k=1$ vuelve como corolario.
+
+**El último paso no era una inducción sobre $k$**, y por eso las tres pasadas anteriores lo
+veían más grande de lo que era. Era un **segundo** modo de descomponer la misma forma
+cuadrática: `Vq_decompose` separa el **primer** índice; su espejo nuevo `Vq_back_decompose`
+separa el **último**. Aplicados los dos a la *misma* $V_q\,Q\,(n{+}1)\,x$ y restados, **el
+bloque interior común se cancela solo** — aparece idéntico en ambas descomposiciones. Toeplitz
+entra **una sola vez y en un solo lugar**: es lo que convierte el bloque interior en
+$V_q\,Q\,n\,(x\circ S)$, o sea el MISMO objeto evaluado en el estado corrido. Eso es
+`Vq_toeplitz_telescope`, y es exactamente el telescopado que la cabecera del núcleo anticipaba.
+
+Ensamblado el telescopado, las cinco identidades del núcleo cierran los sumatorios
+sobrevivientes una por una: `groupA` (la **única** inducción del archivo, sobre el número de
+retardos y no sobre la dimensión de la matriz) consume `cross_x0_xm_cancels` término a término y
+deja sólo los dos extremos; `groupB` es **puntual, sin inducción** (`cross_xi_xk_cancels` anula
+cada sumando, luego el sumatorio entero es cero); y el paso final es un `ring` con
+`xk_squared_cancels`, `cross_x0_xk_cancels` y `x0_squared_gives_decrement`.
+
+**Consecuencias sobre la trayectoria, también generales en $k$** — las mismas tres que los
+archivos $k=1$ y $k=2$ sacaban de su decremento, que hasta hoy no existían para $k$ general:
+`delay_lyapunov_decreasing_general_k`, `delay_lyapunov_strict_general_k` (estricta salvo
+$x_0=0$: **el único estado que no gasta energía en un paso es el que tiene el valor actual en
+cero**), `delay_lyapunov_conserved_general_k_rho_eq_one` y
+`delay_lyapunov_energy_telescoping_general_k` — la energía gastada en $n{+}1$ pasos es
+**exactamente** $4\rho(1-\rho)$ por la suma de los cuadrados de los valores actuales
+visitados; igualdad, no cota.
+
+**∅ que queda, sin suavizar**: la **definitud $V_k\ge0$ para $k$ general** NO está probada. Los
+archivos $k=1$ y $k=2$ la prueban sólo para sus propias instancias, y por eso
+`delay_lyapunov_energy_budget_general_k` toma la no negatividad del $V$ terminal como
+**hipótesis explícita** en vez de derivarla. Es la pieza que falta para que el presupuesto
+finito sea incondicional, y es el siguiente objetivo natural de este arco. Sigue siendo,
+además, la reducción **LQ de un canal**, no el potencial completo.
+
+**Registros actualizados**: `coq/_CoqProject` (registrado — el fallo que este proyecto ya
+redescubrió tres veces), `coq/TEST_SUMMARY.md` (fila nueva + las dos filas anteriores marcadas
+como cerradas, sin borrar lo que decían), `sources/coq-verification-table.md` (ídem),
+`sources/lyapunov-retardo-forma-cerrada-general-k-2026-09-04.md` (dos secciones nuevas: la
+plomería y el cierre), y las cabeceras de `DelayLyapunovGeneralKCore.v` y
+`DelayLyapunovGeneralKPlumbing.v` (que declaraban «SIN CERRAR» y ahora apuntan al archivo que
+lo cierra, dejando el texto original como registro del estado en que se escribieron).
+**No integrado al paper**: mismo estatus exploratorio que $K2$/$K3$; la integración narrativa
+queda pendiente de decisión del usuario.
 
 ## El umbral de asimetría es 2·media geométrica — DONE (2026-09-04)
 
@@ -3527,7 +3578,61 @@ agente**: dos personas idénticas tienen **techos distintos** si reciben atenci�
 **Error de recall atrapado**: Hill es **1973** (Ecology 54(2):427–432), no 1975 — una fuente
 secundaria lo citaba como 1975. Verificado contra el registro del editor antes de escribirlo.
 
-## La decisión pendiente, aislada: qué cuenta la coordenada del entorno — ABIERTA (2026-09-04)
+## La decisión pendiente, aislada: qué cuenta la coordenada del entorno — CERRADA COMO GAUGE (2026-09-05)
+
+**LA CAUSA RAÍZ, Y LA GENERALIZACIÓN (2026-09-05, `HolonomyIsTheGaugeInvariant.v`, 10 resultados).**
+La pregunta que quedaba tras el archivo de gauge era *por qué $bc$*, y qué pasa con más de dos
+jugadores. Respuesta: **$M$ es una conexión sobre el grafo de interacción** y un cambio de
+unidades por jugador es una transformación de gauge en los **vértices**,
+$m_{ij}\to(d_i/d_j)m_{ij}$. `pathprod_gauge` aísla la mecánica exacta — el producto a lo largo
+de un camino **cualquiera** se lleva **sólo** el factor de borde $d(\text{ini})/d(\text{fin})$,
+todo el interior telescopa — y `loop_holonomy_is_gauge_invariant` cierra el lazo: **toda
+holonomía de lazo es invariante de gauge**, en dimensión y longitud arbitrarias.
+
+La jerarquía que eso abre: 1-ciclo = la **diagonal**; 2-ciclo = $m_{ij}m_{ji}$ = **el eje de
+signo**, que resulta ser sólo el **único lazo que existe a $n=2$**; **3-ciclo** $m_{ij}m_{jk}m_{ki}$
+= invariante **nuevo**, sólo a $n\ge3$, irreducible a productos de 2-ciclos.
+
+**Lo que predice, y es el punto**: el eje de signo no era primitivo — era el primer piso. A tres
+o más jugadores hay invariantes libres de unidades **sin análogo de dos jugadores**: un triángulo
+con holonomía negativa **no admite ninguna asignación de unidades** que lo vuelva coherente
+(frustración, en el sentido exacto de un vidrio de espín). Es el primer asidero concreto,
+calculable y libre de unidades sobre §5 ítem 1(c) —la dinámica lenta a $m\ge3$—, donde el proyecto
+no tenía invariante propio.
+
+**∅ que queda, preciso**: (a) la **recíproca** —que las holonomías **generan** todos los
+invariantes de la acción diagonal— es clásica y **no** está mecanizada; (b) que el signo del
+3-ciclo **decida** algo dinámico a $m\ge3$ es **conjetura abierta**, no resultado: lo probado es
+la invariancia.
+
+
+**CERRADA — de otra manera que la esperada (2026-09-05).** `GaugeInvarianceOfTheTwoAxes.v`
+(7 resultados, 0 `Admitted`, `check.sh` código 0). La pregunta no se contesta: se **disuelve**.
+Elegir qué cuenta *una unidad* de esfuerzo para cada jugador **es** elegir la escala de su
+coordenada, y sobre el Jacobiano del par eso es una **similaridad diagonal** $M\to DMD^{-1}$
+($a\to a$, $d\to d$, $b\to tb$, $c\to c/t$). Luego:
+
+- **el eje de signo es invariante de gauge** — $bc$, el discriminante y la diagonal no se
+  mueven, así que $bc<0$ vale en un gauge **si y sólo si** vale en todos
+  (`sign_axis_is_gauge_invariant`). No necesita la decisión, y nunca la necesitó;
+- **el eje de magnitud no lo es** — testigo explícito donde la comparación se da vuelta
+  ($b=1,c=4,t=3$: $|b|<|c|$ pasa a $|tb|>|c/t|$), y la **simetría** de magnitud tampoco
+  sobrevive ($|b|=|c|$ con $t=2$).
+
+**Lo que eso significa, sin suavizar**: «quién está más contenido» **no es un hecho del par**
+mientras no se fije la unidad de esfuerzo de cada jugador. No es una laguna que se cierre
+pensando más — es una libertad de gauge, y sólo se puede (i) fijarla con un criterio
+**externo** —que es exactamente la lectura empírica $\alpha$ de
+`sources/que-cuenta-la-coordenada-del-entorno-2026-09-04.md`, con Coleman/Penrose/Olson como
+los tres puntos de esa escala— o (ii) enunciar sólo lo invariante. Y explica al nivel correcto
+el «tipo matemático distinto» de §15 (4quater): el eje de **orden** es el invariante de gauge,
+el **métrico** es el que se mueve con las unidades.
+
+**Consecuencia operativa**: el eje de signo entero (persecución da el signo, rotación exige
+signos opuestos, umbral de asimetría) puede integrarse al paper **sin decidir nada**. El eje
+de magnitud no puede integrarse como hecho del par en ningún caso; si se integra, va con la
+unidad declarada.
+
 
 `EffortReadingAmbiguity.v` (3 resultados) + doc dedicado
 `sources/que-cuenta-la-coordenada-del-entorno-2026-09-04.md`. **Entrada ABIERTA a propósito:

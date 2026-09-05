@@ -51,6 +51,8 @@
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
 
+Require Import Lia.
+Require Import Reals Lra.
 Require Import Libertad.AttentionWeightedContainment.
 Open Scope R_scope.
 

@@ -11,6 +11,17 @@
  *      el output Accept/Reject no revela (a0, c0) más allá del
  *      veredicto del régimen.
  *
+ * AVISO (auditoría contraria 2026-09-05) — LEER ANTES DE CITAR ESTE
+ * ARCHIVO. `non_identifiability` (línea ~90) es un `Axiom`, no un
+ * teorema: es el ÚNICO axioma con contenido de todo el bundle WASM, y
+ * `zk_from_nonidentifiability` es su corolario inmediato (análisis de
+ * casos más dos aplicaciones del axioma). O sea: el punto 2 de arriba
+ * está ASUMIDO, no probado. "0 Admitted" es cierto para este archivo y
+ * no mide su confianza. Ningún resultado numerado del paper depende de
+ * él (0 menciones en manuscript/paper.md y en la tabla de verificación).
+ * Homónimo: `non_identifiability` es aquí un axioma y en Pursuit.v:31 un
+ * teorema demostrado -- mismo nombre, estatus opuesto.
+ *
  * Toolchain: Coq.Reals + Lra. Standalone para check.sh (jsCoq/WASM).
  * NOTA: usar prod R R en vez de R*R para evitar ambigüedad con Rmult.
  *)

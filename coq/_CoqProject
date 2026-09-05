@@ -134,3 +134,11 @@
 -theories/SatiatedDelayLyapunovK3.v
 -theories/DelayLyapunovGeneralKCore.v
 -theories/DelayLyapunovGeneralKPlumbing.v
+-theories/DelayLyapunovGeneralKClosed.v
+-theories/Observacion7GlobalStability.v
+-theories/GaugeInvarianceOfTheTwoAxes.v
+-theories/HolonomyIsTheGaugeInvariant.v
+-theories/HolonomyCompletenessGeneralN.v
+-theories/PotentialRotationalIsGaugeDependent.v
+-theories/BendixsonBoundOptimalGauge.v
+-theories/BothFreedomsAreGaugeInvariant.v

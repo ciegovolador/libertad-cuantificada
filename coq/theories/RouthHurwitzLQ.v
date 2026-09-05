@@ -196,7 +196,10 @@ End RouthHurwitz2x2.
    body standing in for content. *)
 (* ============================================================ *)
 
-Axiom Fact5_Borkar_two_time_scale_NOTE : True.
+(* (Antes: `Axiom Fact5_Borkar_two_time_scale_NOTE : True.` -- un marcador no-op
+   sin uso que aparecia en `Print Assumptions` como si fuera una suposicion.
+   Degradado a comentario en la auditoria contraria del 2026-09-05; el contenido
+   honesto de Hecho 5 es el parrafo de abajo, que no cambia.) *)
 
 (*
   Imported result — not proved here. Honest content of Hecho 5 (Borkar 1997;

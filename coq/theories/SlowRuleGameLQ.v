@@ -31,6 +31,7 @@
  *     (reduced-Nash characterization) are not mechanized in this pass.
  *)
 
+Require Import Reals Lra.
 Require Import Libertad.RouthHurwitzLQ.
 
 (* ============================================================ *)
@@ -171,10 +172,13 @@ Qed.
    the frozen Hessians equal 1 by the LQ objectives' construction
    (Fcal_P, Fcal_E are literally 1/2*(...)^2, so d^2/dx^2 = 1 by
    inspection, never mechanized here); this lemma only records the
-   downstream fact used elsewhere (that 1 > 0, i.e. strict convexity)
-   under a name that suggests more than it proves. Treat it as a named
-   fact, not as verification that the Hessians are 1. *)
-Theorem hessians_are_one : (1 : R) > 0.
+   downstream fact used elsewhere (that 1 > 0, i.e. strict convexity).
+   RENAMED (contrarian audit 2026-09-05): it used to be called
+   `hessians_are_one`, which the 2026-07-10 note itself described as "a
+   name that suggests more than it proves" -- the name is now what the
+   statement is. The Hessian value 1 still comes from inspection, not
+   from Coq. *)
+Theorem strict_convexity_constant_positive : (1 : R) > 0.
 Proof. lra. Qed.
 
 End Proposicion8.

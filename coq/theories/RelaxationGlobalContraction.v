@@ -86,6 +86,7 @@
 (**********************************************************************)
 
 Require Import Reals Lra.
+Require Import Libertad.HopfieldResidualInstability.
 Require Import Libertad.RelaxationContraction.
 Open Scope R_scope.
 

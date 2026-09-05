@@ -33,6 +33,7 @@
 (**********************************************************************)
 
 Require Import Reals Lra.
+Require Import Libertad.HopfieldResidualInstability.
 Require Import Libertad.AttentionNonExpansive.
 Open Scope R_scope.
 

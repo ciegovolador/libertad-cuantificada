@@ -16,12 +16,14 @@ el margen $\mathcal{L}=1-\gamma$, donde $\gamma$ mide cuánto empuja de vuelta e
 entorno. La **libertad-de-continuación** —¿puedo seguir siendo yo mientras lo intento?—
 mide si mi estado se preserva, se disuelve o explota bajo la interacción. Lo que faltaba
 era esa formalización misma, y el marco tiene dos casos trabajados sobre datos o reglas
-reales, no sólo juguetes: un autómata celular clásico —Conway, *Game of Life*— resulta
-ser exactamente la misma computación de atención a temperatura cero, bajo una condición
-de autodominancia de Gram (Proposición 1, §2.3); y la propia vida, leída como secuencia
-autoregresiva de nacimiento a muerte, es el modelo que *life2vec* (Savcisens et al.,
-2024) entrena sobre datos reales de eventos de vida (§4.4, con la precisión exacta de
-qué entrena y qué no).
+reales, no sólo juguetes: un autómata celular clásico —Conway, *Game of Life*— es
+exactamente la misma computación de atención a temperatura cero, con claves one-hot
+(Proposición 1, §2.3; la generalización a claves no ortonormales, bajo autodominancia de
+Gram, es la Proposición 16, y no está mecanizada); y la propia vida, leída como secuencia
+de eventos de nacimiento a muerte, es la estructura sobre la que *life2vec* (Savcisens et
+al., 2024) entrena un modelo real sobre datos reales de eventos de vida —un *encoder* no
+autoregresivo, con la mortalidad como tarea posterior y no como objetivo generativo
+(§4.4, con la precisión exacta de qué entrena y qué no).
 
 **El resultado es el marco, no los teoremas.** Cada resultado formal de este trabajo es,
 tomado por separado, elemental —álgebra lineal, teoría de juegos de dos personas,
@@ -32,10 +34,12 @@ abierto trazada sin ambigüedad en cada paso. Lo que sigue detalla esas piezas, 
 capa, construidas en cuatro:
 
 **Primero**, una formalización mínima de la teoría de campo de Lewin, $B = f(P,E)$,
-produce como conducta exactamente la atención de producto escalar escalado,
-$\operatorname{softmax}(QK^{\top}/T)\,V$; presentamos esa identidad como lo que es —un
-desempaque de definiciones (Observación 1)—, cuyo contenido está en el modelado, no en
-el álgebra.
+**identifica** la conducta con la atención de producto escalar escalado,
+$\operatorname{softmax}(QK^{\top}/T)\,V$. La identificación es una decisión de modelado,
+no una consecuencia: $B=f(P,E)$ es un esquema que **toda** función de $P$ y $E$ satisface,
+y nada en Lewin fuerza el *softmax* sobre un máximo, una media o una lectura lineal.
+Presentamos esa identidad como lo que es —un desempaque de definiciones (Observación
+1)—, cuyo contenido está en el modelado, no en el álgebra.
 
 **Segundo**, cuando el entorno responde al esfuerzo con una curva de reacción $u(v)$,
 definimos la **libertad-de-meta** como el margen $\mathcal{L} = 1-\gamma$ con
@@ -244,13 +248,21 @@ llamada, $b=V_{i^\star}$ (Apéndice F.1).
 Dos precisiones sobre el eslogan. Primera: la partición ingenua
 $(V\cdot Q)/K$ es dimensionalmente incoherente; las condiciones $C$ intervienen dos veces a
 través de **un solo** *softmax* —en los pesos del numerador y, contraídas a escalar, en el
-denominador $Z(C)$—, una sola cantidad leída de dos formas. Segunda: la misma computación
+denominador $Z(C)$—, una sola cantidad leída de dos formas. Nótese qué alcanza ese argumento
+y qué no: fija la ranura de **condiciones**, porque "$/C$" *significa* $/Z(C)$, y **no** fija
+cuál de $V$ y $N$ es el que se agrega —la asignación $V\to$ virtud, $N\to$ necesidad se apoya
+en la aridad (una necesidad, $R$ virtudes) y en la Proposición 1 (la tabla de reglas es lo
+que se agrega), no en la notación del eslogan. Segunda: la misma computación
 admite dos lecturas más —ciclo de codificación predictiva y promedio térmico—, alineadas
 término a término en el Apéndice C; el cuerpo del texto usa sólo el vocabulario de campo.
 
 **La identidad tiene dos partes, y esa partición $S/C$ se repite en todo el trabajo.** El
-numerador $S=V\cdot N$ es la subjetividad del agente —qué valora y necesita—; el
-denominador $C$ son las condiciones que el entorno le permite. Cada libertad mide un
+numerador $S=V\cdot N$ es la subjetividad del agente en el sentido de **ponderación, no de
+propiedad**: es el mundo tal como este agente lo pondera. La distinción importa y el propio
+formalismo la fuerza — $N=W_qp$ es del agente, pero las virtudes $V_i=W_ve_i$ son del
+entorno (arriba: "la capacidad es del entorno, no del agente"), y la Observación 5 prueba
+que el flujo de reglas del agente **no puede moverlas**. El denominador $C$ son las
+condiciones que el entorno le permite. Cada libertad mide un
 lado: actuar sobre $C$ es libertad-de-meta (§3), persistir en $S$ es
 libertad-de-continuación (§4); el Apéndice C precisa la correspondencia completa —las dos
 rutas de la inferencia activa (Friston, 2010), percepción y acción— en el vocabulario de
@@ -485,8 +497,18 @@ término con su propia ruta de la inferencia activa (Friston, 2010) para cerrar 
 
 | Ruta | Revisa | En $S/C$ | Acoplamiento | Libertad |
 |---|---|---|---|---|
-| **Percepción** — cambiarse | la subjetividad | numerador $S=V\cdot N$ | $\mu'/\lambda'$: la cultura moldea la subjetividad (memes como priors; Dawkins, 1976) | continuación ($\lvert\lambda\rvert$, esta sección) |
+| **Percepción** — cambiarse | el **enrutamiento**: a qué se atiende ($W_q,W_k$) | numerador $S=V\cdot N$, vía $N$ | $\mu'/\lambda'$: la cultura moldea la subjetividad (memes como priors; Dawkins, 1976) | continuación ($\lvert\lambda\rvert$, esta sección) |
 | **Acción** — cambiar el mundo | las condiciones | denominador $C$ | $\gamma$: el entorno reacciona al esfuerzo | de-meta ($1-\gamma$, §3) |
+
+El anclaje de la columna central pide una precisión, porque la partición $S/C$ **no** se
+alinea con percepción/acción tan limpiamente como sugiere leer sólo "numerador" y
+"denominador". Por la Definición 2, $W_q$ y $W_k$ entran en $\alpha$, y $\alpha$ está en
+**las dos** mitades —en $S$ y en $Z(C)$—; el único parámetro exclusivo del numerador es
+$W_v$, y la Observación 5 prueba que es exactamente el que la percepción **no puede mover**.
+El contraste que sí es exacto, y el que la tabla usa, es el de la Observación 5bis: la
+percepción reescribe el **enrutamiento** ($W_q,W_k$: a qué se atiende), y el **paso de
+valor** ($W_v$: qué se hace con lo atendido) queda fuera de su alcance. Son dos ejes
+distintos —enrutamiento/valor y numerador/denominador— y no hay que superponerlos.
 
 Ninguna ruta es un escape libre: el entorno alcanza a $C$ reaccionando ($\gamma$) y
 alcanza a $S$ por transmisión cultural (la norma $\mu'$ se instala como priors y compite
@@ -859,7 +881,9 @@ atención *sea* el significado: la forma sola no da el significado (Bender y Kol
 9. **La Reina Roja rotacional ya tiene maquinaria externa, no explotada** (no
     desarrollado). La descomposición $J=S_J+A$ (Proposición 7) coincide con la de Balduzzi
     et al. (2018) —cuyo *Symplectic Gradient Adjustment* estabiliza el régimen rotacional
-    $A\neq0$ diagnosticado aquí sin remedio (Apéndice H.1)— y el juego lento de reglas es,
+    $A\neq0$ diagnosticado aquí sin remedio (Apéndice H.1); con la salvedad, no menor, de que
+    esa partición depende de las unidades (Proposición 7(iii-bis)) y por lo tanto también el
+    objeto sobre el que SGA actúa— y el juego lento de reglas es,
     salvo notación, la ecuación canónica de la dinámica adaptativa (Dieckmann y Law, 1996),
     cuyo *branching* evolutivo carece de columna propia en la clasificación del Apéndice E
     (Apéndice H.2). Ninguna de las dos conexiones se desarrolla aquí.
@@ -1116,7 +1140,8 @@ resultado —cada una se queda en la observación, ninguna se prueba aquí—:
     vez de divergir, y los dos regímenes de fallo que la Definición 9 y la Proposición 9
     ya caracterizan en forma cerrada corresponden a los dos modos de fallo que esa
     literatura describe sólo cualitativamente: persecución ($\gamma>1$, Definición 4) y
-    Reina Roja rotacional ($A\neq0$, Definición 9, análogo formal del *value drift*
+    Reina Roja rotacional ($A\neq0$ como nombre abreviado; el criterio exacto y libre de
+     unidades es el espectral de la Definición 9, Proposición 7(iii-bis) — análogo formal del *value drift*
     oscilatorio que Bostrom y Omohundro discuten sin condición de borde exacta). Esta
     correspondencia —el trilema convergente/cíclico/escape del caso LQ, la independencia
     de las dos Reinas Rojas y la no-identificabilidad de $\gamma$, todas bajo vocabulario
@@ -1264,10 +1289,19 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 110 teorías, 25441 líneas, 0
-`Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, no compilables bajo
-el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que este proyecto no
-carga en WASM.
+Verificación formal en Coq (WASM): 143 teorías, 30502 líneas, 0
+`Admitted`. Aparte, un segundo bloque en mathcomp nativo (31 teorías, 6179 líneas, no
+compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
+este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de
+confianza**, y conviene decir qué queda fuera de ese conteo: el bundle contiene **dos**
+`Axiom` con contenido, ambos declarados: `non_identifiability` en `ZeroKnowledgeProofSystem.v`,
+que asume la no-identificabilidad del circuito y del que su teorema adjunto es corolario
+inmediato —no sostiene ningún resultado numerado de este paper—, y `opial_convergence` en
+`BaillonHaddadSatiatedConvergence.v`, que es el teorema de Opial **importado**, el mismo que
+las filas de las Observaciones 11/11bis ya declaran como hipótesis externa (estaba escrito
+como `Hypothesis` a nivel superior, que es un axioma local con otro nombre; se hizo
+explícito). Más **67 archivos** que importan hechos externos como `Hypothesis` explícita, cada uno declarado en su fila cuando el resultado
+depende de él (cocoercividad de Baillon–Haddad, Opial, $P\succ0$ del Teorema 1).
 
 **Esta sección es una partición sobre los resultados numerados del paper: cada Definición,
 Proposición, Lema, Corolario y Observación aparece en exactamente una fila de la tabla,
@@ -1279,11 +1313,11 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Definición 10 (valencia multivector) | ⊢ | — |
 | Definición 11 (acoplamiento de Clifford) | ⊢ | base que ya usan Corolario 3 y Proposición 14/15 |
 | Observaciones 1, 2, 3, 4, 5, 5bis, 5ter, 7, 9, 14 | ⊢ | — (5ter: la diagonalización exacta del bloque de auto-destilación —diferencia geométrica, invariante conservado, espectro $\{1,1-(\lambda'+\beta)\}$— con la tricotomía del eje) |
-| Observaciones 11, 11bis | ⊢ | con tres hechos estándar importados como hipótesis explícitas, mismo estatus que $P\succ0$ en la fila del Teorema 1: cocoercividad de Baillon–Haddad, convergencia de Opial, y la existencia del minimizador único (consecuencia estándar de convexidad estricta + coercividad, las dos hipótesis geométricas del propio enunciado). Lo probado aquí es la reducción cocoercividad $\Rightarrow$ no-expansividad y el ensamblaje de convergencia |
+| Observaciones 11, 11bis | ◐ | **marca alineada 2026-09-05**: la fila decía ⊢ y a la vez que su estatus era el **mismo** que el de $P\succ0$ en la fila del Teorema 1, que va ◐ precisamente por ese eslabón importado; con criterio uniforme, importar un hecho como hipótesis explícita es ◐. Lo demostrado aquí es todo salvo esos tres eslabones, y son tres hechos estándar importados como hipótesis explícitas: cocoercividad de Baillon–Haddad, convergencia de Opial, y la existencia del minimizador único (consecuencia estándar de convexidad estricta + coercividad, las dos hipótesis geométricas del propio enunciado). Lo probado aquí es la reducción cocoercividad $\Rightarrow$ no-expansividad y el ensamblaje de convergencia |
 | Proposición 2 | ⊢ | — |
 | Proposición 3(i, iii–iv) | ⊢ | ambas ramas de (i) —$ac\ge0$ con autovalores reales, $ac<0$ sin ellos— mecanizadas, no sólo (iii–iv) |
-| Proposición 7 | ⊢ | descomposición y cotas de Bendixson, $J=S_J+A$, dimensión general |
-| Proposición 8 | ⊢ | independencia de las dos Reina Roja, caso LQ |
+| Proposición 7 | ⊢ | descomposición y cotas de Bendixson, $J=S_J+A$, dimensión general; el inciso **(iii-bis)** (unidades) también: que la partición no sea invariante bajo similaridad diagonal y que exista un cambio de unidades que simetrice $J$ **si y sólo si** $bc>0$, con testigo explícito, y que la cota de (i) optimizada sobre unidades sea **exacta** en ese régimen — mecanizado en $m=2$, que es donde viven la Proposición 12 y el Corolario 4; la optimización general-$n$ es un problema de optimización, no una identidad, y queda ∅ |
+| Proposición 8 | ⊢ | independencia de las dos Reina Roja, caso LQ; y la **razón** de esa independencia: el eje de **signo** es de orden —`secant_product_negative` da el criterio entero para un par persecución-huida arbitrario con sólo monotonía estricta, sin derivadas ni constantes— y el de **magnitud** es métrico, luego ninguno puede implicar al otro. El **origen** del signo (`pursuit_flight_opposite_signs`) y la generalidad de la condición (`rotation_requires_opposite_signs`, vía la identidad de anillo que iguala el criterio de antisimetría con el de discriminante) también mecanizados. **∅**: pasar de la versión de secantes a las entradas del Jacobiano pide diferenciabilidad, y en ese límite el signo puede degenerar a cero |
 | Proposición 11 | ⊢ | bivector Reina Roja en dimensión general — misma base que 7 |
 | Proposición 12 | ⊢ | criterio exacto $m=2$: $\det J=\det S_J+\|B_A\|^2$ |
 | Proposición 14 | ⊢ | los cinco incisos, incluido (iv) —autovalores de una matriz antisimétrica en la métrica de $S_J$, dimensión general, cerrado vía el teorema espectral real clásico más un teorema combinatorio nuevo de emparejamiento de autovalores conjugados— |
@@ -1319,6 +1353,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Proposición 4 | ∅ | criterio lineal en dimensión $n$ general: necesita normas de operador que este proyecto no mecanizó para ese enunciado |
 | Proposición 6 | ∅ | primer orden, necesario-no-suficiente |
 | Proposición 10 | ∅ | test de dos niveles por sondeo eje a eje; ningún archivo construye el estimador de diferencias finitas que describe |
+| Observación 16 (covarianza en forma cerrada sobre claves de cubo) | ∅ | identidad exacta, verificada numéricamente a precisión de máquina ($n=3,4,5$, varias $T$, varios $i^\star$), no mecanizada: el $n$ general topa con la misma laguna de Fourier-Walsh finito que bloquea el $n$ general de la Proposición 21; una instancia concreta es alcanzable reusando la factorización de `Proposicion21iInstanciaRegla30.v` |
 | Proposiciones 13, 16, 17, 18 | ∅ | 13 (imposibilidad del caos acotado escalar) necesita Poincaré–Bendixson, teorema de topología planar no disponible en `Coq.Reals` y no mecanizado en este proyecto; 16/17/18 son la bisimulación de Kantorovich, su extensión a trayectorias, y la generalización sin ortonormalidad vía autodominancia de Gram — 17 reusa la cota de la propia demostración de 16 sin mecanizar, 18 añade un argumento de primer-tiempo-de-divergencia tampoco mecanizado |
 | Lema 2 | ∅ | regularidad del equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en este proyecto |
 | Observación 6 | ∅ | no-identificabilidad de $A$ a reglas quietas: análogo matricial de la Observación 2, nunca construido |
@@ -1537,6 +1572,12 @@ resultado nuevo cada vez, el mismo argumento a distinta escala:
 > u$ viven en el mismo espacio ($\Gamma$ cuadrada), $\Gamma=S+A$ por la parte (d) del
 > Principio (Proposición 7) —la misma dicotomía contracción/rotación aplicada al esfuerzo
 > en vez de al juego de reglas.
+> **Qué se generaliza y qué no.** Lo que pasa al caso vectorial es el **Jacobiano** y su
+> partición $S+A$, no un margen escalar: la lectura informal de $\mathcal{L}=1-\gamma$ como
+> *«progreso neto por unidad de esfuerzo»* exige además una norma sobre $\vec v$ —decidir
+> qué cuenta como *una unidad* de esfuerzo cuando el esfuerzo tiene $n$ componentes—, y este
+> paper **no elige ninguna**. No hace falta: la generalización que el marco usa es
+> espectral/estructural, y el espectro no depende de la norma.
 > *(Acompaña, no reemplaza, a la Proposición 2: el caso escalar sigue siendo exacto y más
 > simple para la instancia que motiva el marco. Formalizado en Coq: partes (b),
 > (c) y (d) del Principio, incluida la identidad TFC vectorial de arriba —
@@ -1657,7 +1698,11 @@ re-probado aquí, como el resto de las lecturas de esta tabla.
 > (§2.2), y la Observación 5 (Apéndice K) prueba que el flujo de reglas lento tampoco lo toca
 > ($\nabla_{W_v}\mathcal{F}=0$). El término de transmisión es, por lo tanto, **idénticamente
 > cero** en las dos escalas de tiempo que este paper desarrolla: todo el cambio de $S$ es
-> **selección pura**, y su tasa —la respuesta de $b$ al movimiento de la necesidad
+> **selección pura**. (La Observación 5 prueba $\nabla_{W_v}\mathcal{F}=0$ para **lo que sea
+> que ocupe la ranura de valor**, porque $Z$ no la contiene; leerlo como "el repertorio de
+> **virtudes** es fijo" usa además que las virtudes son lo que ocupa esa ranura, cosa que da
+> la Proposición 1 —la salida del autómata es la salida de la regla— y no la Observación 5
+> sola.) y su tasa —la respuesta de $b$ al movimiento de la necesidad
 > $N=W_qp$— es exactamente la covarianza de fluctuación-disipación de más arriba,
 > $\partial b/\partial N=(1/T)\,\mathrm{Cov}_w(V,C)$. El único canal que sí activa la
 > transmisión —agregar o quitar un token del repertorio $\{V_a\}$ mismo— se trata como
@@ -2272,7 +2317,7 @@ no un análogo).** La Proposición 7 descompone el Jacobiano del juego lento en 
 simétrica $S_J$ y antisimétrica $A$. Balduzzi et al. (2018) descomponen el campo de un
 juego diferenciable en parte **potencial** (con función objetivo, converge por
 *best-response*) y parte **hamiltoniana** (conservativa, cicla): término a término, es la
-misma descomposición. Consecuencia no explotada: su **Symplectic Gradient Adjustment** (**SGA: Ajuste de Gradiente Simpléctico**) estabiliza el régimen rotacional $A\neq0$ que la Definición 9 (Reina Roja rotacional) diagnostica sin ofrecer remedio; el estabilizador **consensus optimization**
+misma descomposición. Consecuencia no explotada: su **Symplectic Gradient Adjustment** (**SGA: Ajuste de Gradiente Simpléctico**) estabiliza el régimen rotacional $A\neq0$ que la Definición 9 (Reina Roja rotacional) diagnostica sin ofrecer remedio —con la salvedad de la Proposición 7(iii-bis): la partición $S_J+A$ sobre la que SGA opera depende de las unidades, y en el régimen $bc>0$ un cambio de unidades le quita el objeto sobre el que actúa; el régimen donde la rotación es irremovible, y donde por lo tanto la conexión con SGA es robusta, es $bc<0$—; el estabilizador **consensus optimization**
 (Mescheder, Nowozin y Geiger, 2017) es, algebraicamente, agregar una parte simétrica
 $S_J\succ0$ — la misma cura que la Proposición 12 describe ($A\neq0$ es la parte
 antisimétrica de $J=S_J+A$, Lema 3, Apéndice L, $\mathfrak{so}(m)\cong\Lambda^2$), y en el caso LQ **sí mueve el
@@ -2817,7 +2862,25 @@ $$|1-\lambda'| + \eta\big(\|D_pb^P\| + \|D_Eb^P\|\big) < 1, \qquad
 |1-\mu'| + \eta\big(\|D_pb^E\| + \|D_Eb^E\|\big) < 1,$$
 entonces el par $(p,E)$ contrae en norma del máximo y admite a lo sumo un punto fijo
 conjunto —las piezas de unicidad y de radio espectral de (H1), esta vez sobre el mapa
-acoplado y no sobre el subsistema reducido—. Lo que falta para que eso sea (H1) es
+acoplado y no sobre el subsistema reducido—.
+
+Conviene decir qué mide esa condición, porque sobre la familia de claves del puente
+AC↔atención (los vértices normalizados de $\{-1,+1\}^n$, Proposición 1/F.6) se puede
+identificar exactamente. Ahí la *softmax* factoriza por coordenada, de modo que la media de
+cada coordenada es un $\tanh$ de su propio campo; luego **cualquier** transporte lineal
+$V=MC$ da una **suma** de $\tanh$ —$b_1=\tfrac{m_1}{s}\tanh a_1+\tfrac{m_2}{s}\tanh a_2$—
+sin que haya que suponerlo: la forma separable es lo que la estructura de producto obliga.
+Y entonces la ganancia cruzada **es** el término fuera de la diagonal del transporte,
+acotada por $|m_2|/s$: con $m_2=0$ la constante cruzada no es chica sino **cero** —la
+conducta de una coordenada no depende en absoluto de la otra— y el problema acoplado
+degenera en dos problemas de un jugador, donde la condición *small-gain* se cumple sola.
+Todo su contenido vive, por lo tanto, en $m_2\neq0$, y lo que mide es **cuánta
+off-diagonal de transporte tolera el par**. *(Alcance: es la familia de claves de cubo con
+transporte **lineal**, $n=2$ coordenadas; un transporte no lineal no tiene por qué dar una
+suma de $\tanh$, y esta partición por coordenadas no se compone con el reparto $1/R$ en
+regiones —son dos instancias del mismo modelo, no una composición—.)*
+
+Lo que falta para que eso sea (H1) es
 explícito y no menor. Las copias EMA $p',E'$ quedan congeladas —dos de las cuatro
 componentes de $x$—, y descongelarlas no es cuestión de agrandar la matriz de ganancias:
 la actualización EMA es una combinación convexa, de modo que su fila suma exactamente uno,
@@ -3228,6 +3291,18 @@ juego de gradientes no lo alcanza desde casi ninguna dirección.
 > un autovalor real cruzando $0$, nunca por rotación; recíprocamente, todo autovalor con
 > $\mathrm{Im}\,\lambda \neq 0$ —el modo rotante— **exige** $A \neq 0$, y su velocidad de
 > rotación está acotada por $\|A\|_2$;
+> **(iii-bis)** *(unidades)* la partición $J=S_J+A$ **no es invariante** bajo un cambio de
+> unidades por jugador (una similaridad diagonal $J\mapsto DJD^{-1}$, que deja el espectro
+> intacto): en $m=2$ existe un cambio de unidades que vuelve $J$ simétrica **si y sólo si**
+> $bc>0$ —con $b=1,c=4$ la matriz es antisimétrica como está escrita y simétrica al medir un
+> jugador en mitades—, mientras que con $bc<0$ ninguno lo consigue. Luego «$A\neq0$» es una
+> **etiqueta relativa a las unidades**, y el diagnóstico invariante de rotación es el de la
+> Definición 9, por el espectro. Eso tiene una contrapartida útil: como $\mathrm{Re}\,\lambda$
+> no depende de las unidades y $\lambda_{\max}(S_J)$ sí, la cota de **(i)** vale
+> simultáneamente en todas y puede **minimizarse** sobre ellas; en $m=2$ el mínimo se alcanza y,
+> cuando $bc>0$, la cota optimizada **es exactamente** el autovalor. La holgura que queda en el
+> caso $bc<0$ no es un defecto de la desigualdad: es la parte rotacional que ninguna elección de
+> unidades puede tocar.
 > **(iv)** $\mathrm{tr}(J) = \mathrm{tr}(S_J)$; si $\mathrm{tr}(S_J) < 0$, algún autovalor
 > tiene parte real negativa y $\theta^*$ es inestable (Teorema 1(ii)): un certificado
 > computable de no-convergencia.
@@ -3277,6 +3352,33 @@ afirma como teorema.
 > la Definición 9. Existen instancias del marco que satisfacen RR1 sin RR2, y viceversa:
 > ninguna implica la otra.
 > *(Demostración: Apéndice K.24.)*
+
+**Por qué son independientes, y no sólo que lo sean.** La Proposición 8 exhibe la
+independencia con instancias; el motivo es estructural, y separa las dos condiciones por
+**tipo matemático**. La condición de signo —la que la rotación requiere— es **de orden**:
+con velocidades $\mathrm{vel}_P=f(e-p)$ y $\mathrm{vel}_E=g(e-p)$ para $f,g$
+**cualesquiera** estrictamente crecientes, el criterio entero sale en forma de **secantes**,
+sin derivadas, sin linealidad y sin constantes. La condición de magnitud es **métrica**:
+constantes de Lipschitz, razones, normas. Ninguna puede implicar a la otra porque no viven
+en la misma estructura —y la Proposición 7(iii-bis) lo dice un piso más abajo: la de signo
+es un **invariante** frente a cambios de unidades y la de magnitud no lo es—.
+
+**De dónde sale el signo.** De la geometría de persecución-huida, y sin maquinaria: los dos
+jugadores responden a la **misma** brecha $(e-p)$ —el perseguidor la cierra, el que huye la
+abre—, y como $p$ entra **restando**, la respuesta cruzada del segundo lleva el signo dado
+vuelta; el producto de las dos ganancias cruzadas es negativo. Eso da contenido a RR1 como
+**origen** del signo que RR2 requiere, sin volverlas dependientes: por lo anterior, una es
+de orden y la otra métrica.
+
+**Y la condición de signo es general, no sólo bilateral.** Más abajo, el Corolario 1 da el
+caso bilateral —$\gamma<0$ vuelve imaginarios los autovalores $\pm\sqrt{ac}$—; el enunciado
+general es que **todo** régimen rotacional tiene las entradas fuera de la diagonal de signo
+opuesto, porque la identidad de anillo
+$(a-d)^2+4bc=(a+d)^2-4(ad-bc)$ hace que el criterio de antisimetría **sea** la condición de
+discriminante. *(Alcance: el criterio por discriminante es sobre un Jacobiano; lo probado
+en forma de secantes es la versión sin derivadas, y pasar de una a otra pide
+diferenciabilidad —en ese límite la monotonía estricta da $b\ge0\ge c$ no necesariamente
+estricto, de modo que el signo puede degenerar a cero. Verificación mecánica: §6.4.)*
 
 **El mismo patrón, dos escalas.** El paralelo de la nota de arriba es más preciso que
 "ambas reaccionan al empuje propio": el Corolario 1 (§4.2) muestra que, exactamente
@@ -3677,9 +3779,17 @@ puede promover de local a global?**
 <!-- id: 6e5dc71d-f2bd-46be-93c4-9b933466d7ec -->
 > **Observación 7 (criterio exacto de (H1) para $R=2$, más fuerte que "abierta").** Para
 > $R=2$ regiones con claves fijas $C_\pm=\pm1$ y virtudes $V_+,V_-\in\mathbb{R}$
-> generales, (H1) —existencia y estabilidad local del punto fijo— se resuelve por
-> completo: se cumple si y sólo si $|V_++V_-|<|V_+-V_-|$ (existencia), $V_+<V_-$
-> (dirección de realimentación negativa) y $\eta$ menor que un umbral explícito. Cuando
+> generales, (H1) se resuelve por completo: se cumple si y sólo si
+> $|V_++V_-|<|V_+-V_-|$ (existencia), $V_+<V_-$
+> (dirección de realimentación negativa) y $\eta$ menor que un umbral explícito. Las
+> **tres** piezas que (H1) pide están, y no sólo la local: sobre la rama $V_+<V_-$ la
+> conducta $b(p)=\tfrac{V_++V_-}2+\tfrac{V_+-V_-}2\tanh(p/T)$ es **estrictamente
+> decreciente**, de donde el punto fijo es **único** y
+> $(p-p^*)\,b(p)<0$ para todo $p\neq p^*$ — la derivada de $\tfrac12(p-p^*)^2$ a lo largo
+> de $\dot p=b(p)$ es negativa en **toda** la recta, no en un entorno, luego $p^*$ es
+> **globalmente** asintóticamente estable, que es la forma en que (H1) se enuncia (segundo
+> aviso). El umbral en $\eta$ es lo que traslada esto de la EDO al mapa, controlando el
+> sobrepaso. Cuando
 > $V_+>V_-$ —incluida la única instancia resuelta en forma cerrada en este paper
 > (Apéndice C, $V_+=1,V_-=-1$)— el punto fijo **repele**, para todo $\eta,T>0$: (H1) no
 > es sólo una conjetura sin probar ahí, es **falsa**. *(Verificación: Apéndice K.23.)*
@@ -3813,9 +3923,11 @@ $V\ge0$, presupuesto finito exacto $4\rho(1-\rho)\sum_{t\le N}d_{t+1}^2\le V(d_1
 (identidad, no sólo cota), y contracción uniforme de dos pasos
 $V_{t+2}\le(1-2\rho^4(1-\rho))V_t$ —tasa geométrica por pares de pasos, no por paso.
 **Alcance honesto**: reducción LQ de un solo canal, no la Observación 11 general en
-$R,d$ cualesquiera; el certificado en forma cerrada es $k=1$, la general-$k$ sigue
-abierta; la re-derivación de cocoercividad no lineal para el mapa aumentado retardado
-sigue abierta.
+$R,d$ cualesquiera; el decremento exacto y el presupuesto telescopado están
+mecanizados en forma cerrada para **todo** $k\ge1$, pero la definitud $V_k\ge0$ —y con
+ella la forma incondicional del presupuesto finito, más la contracción de dos pasos—
+sólo está probada para $k=1$; la re-derivación de cocoercividad no lineal para el mapa
+aumentado retardado sigue abierta.
 *(Verificación mecánica: §6.4.)*
 
 <!-- id: f89d6e5e-403f-47da-b7c0-df343d4ccde9 -->
@@ -5129,7 +5241,7 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 26. Carse, J. P. (1986). *Finite and Infinite Games*. Nueva York: The Free Press. ISBN 978-1-4767-3171-1
 27. Carter, I. (1999). *A Measure of Freedom*. Oxford: Oxford University Press. ISBN 0-19-829453-0. doi:10.1093/0198294530.001.0001
 28. Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
-29. Chen, Z. (2026). On the interpolation effect of score smoothing in diffusion models. *arXiv preprint*. arXiv:2502.19499
+29. Chen, Z. (2026). On the interpolation effect of score smoothing in diffusion models. *Proceedings of the 14th International Conference on Learning Representations (ICLR 2026)*. arXiv:2502.19499
 30. Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
 31. Culik, K., II y Yu, S. (1988). Undecidability of CA classification schemes. *Complex Systems*, 2(2), 177–190.
 32. Dahlquist, G. (1958). Stability and error bounds in the numerical integration of ordinary differential equations. Tesis doctoral, Uppsala.

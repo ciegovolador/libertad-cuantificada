@@ -277,8 +277,10 @@
       "number": "7",
       "title": "descomposición y cotas de Bendixson",
       "coq": [
+        "BendixsonBoundOptimalGauge.v",
         "BendixsonGeneralDim.v",
         "BivectorLagrange.v",
+        "PotentialRotationalIsGaugeDependent.v",
         "SlowRuleGameLQ.v"
       ]
     },
@@ -297,7 +299,10 @@
       "number": "8",
       "title": "las dos Reina Roja son formalmente independientes",
       "coq": [
-        "RedQueenIndependence.v"
+        "MonotonePursuitSigns.v",
+        "PursuitGivesOppositeSigns.v",
+        "RedQueenIndependence.v",
+        "RotationRequiresOppositeSigns.v"
       ]
     },
     {
@@ -366,6 +371,7 @@
         "FluctuationDissipation.v",
         "HopfieldInstabilityCounterexampleN3.v",
         "HopfieldResidualInstability.v",
+        "Observacion7GlobalStability.v",
         "OperatorNormAttention.v",
         "PopoviciuVarianceBound.v",
         "PsdRepeller.v"

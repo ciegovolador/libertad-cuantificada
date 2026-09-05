@@ -49,6 +49,8 @@
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)
 
+Require Import Libertad.AttentionWeightedContainment.
+Require Import Reals Lra.
 Require Import Libertad.PositionalFreedomZeroSum.
 Open Scope R_scope.
 

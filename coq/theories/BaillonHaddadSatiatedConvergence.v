@@ -140,7 +140,11 @@ Fixpoint km_iter (b : Vec -> Vec) (alpha : R) (p0 : Vec) (t : nat) : Vec :=
 Definition km_converges_to (n : nat) (b : Vec -> Vec) (alpha : R) (p0 xstar : Vec) : Prop :=
   Un_cv (fun t => dist2 n (km_iter b alpha p0 t) xstar) 0.
 
-Hypothesis opial_convergence :
+(* Rocq 9 rechaza `Hypothesis` fuera de seccion; su propio mensaje dice que ahi se
+   comporta como `#[local] Axiom`. Se escribe asi, explicito: es el teorema de Opial
+   IMPORTADO, que el paper ya declara como hipotesis externa. El cambio es semantica
+   identica y hace visible lo que era un axioma disfrazado de hipotesis. *)
+#[local] Axiom opial_convergence :
   forall (n : nat) (K : Vec -> Prop) (b : Vec -> Vec) (alpha : R) (p0 : Vec),
     0 < alpha < 1 -> K p0 -> maps_into K b -> nonexpansive n K b ->
     (exists xstar, K xstar /\ b xstar = xstar) ->
