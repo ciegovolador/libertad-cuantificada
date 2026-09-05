@@ -3131,6 +3131,34 @@ cuarto aviso de K.4 se reescribió: sigue diciendo que el cierre está **abierto
 no presenta el small-gain como no intentado. Detalle en
 `sources/small-gain-mapa-acoplado-2026-09-03.md`.
 
+## El umbral de asimetría es 2·media geométrica — DONE (2026-09-04)
+
+`AsymmetryThresholdIsGeometricMean.v` (3 resultados). Contesta la pregunta que la entrada de
+abajo dejó bien planteada — $a\ne d$ es necesario, **¿cuánta** asimetría? — y sigue siendo eje
+**ruler-independent**, o sea sin deuda sobre §15 (4septies).
+
+$$\lvert a-d\rvert\ \ge\ 2\sqrt{g_P\,g_E}$$
+
+**dos veces la media geométrica** de las dos brechas de saturación
+(`geometric_mean_threshold_blocks`, con la manipulación de `sqrt` cerrada vía `Rsqr_incr_1` +
+`sqrt_sqrt`).
+
+**Lo que habilita**: la media geométrica está **dominada por el factor más chico**.
+`blocking_is_monotone_in_gaps` — bajar **cualquiera** de las dos brechas facilita el freno; y
+`one_rigid_player_blocks_always` — **un solo** jugador perfectamente rígido hace valer el
+bloqueo con **cualquier** separación diagonal, incluso **nula**.
+
+> **Para frenar una persecución no hace falta tocar a los dos.** Alcanza con volver rígido a
+> **uno**, y la asimetría requerida cae como la **raíz** de su brecha.
+
+**Primer criterio de INTERVENCIÓN cuantitativo del arco** — todo lo anterior era estructural
+(qué pasa), esto es operativo (qué hacer).
+
+**Paralelo anotado y NO compuesto**: eje de **magnitud** → el techo lo pone el miembro más
+**frágil** (`joint_ceiling_is_min`); eje de **signo** → la pareja se congela por el más
+**rígido**. Mismo patrón «manda un solo miembro», **ejes distintos**. Se anota como
+observación; componerlos sería exactamente el error que el inventario de pesos previene.
+
 ## Los pares simétricos siempre rotan — chequeo de vacuidad sobre la ronda anterior — DONE (2026-09-04)
 
 `SymmetricPairsAlwaysRotate.v` (3 resultados). **Chequeo de vacuidad sobre el resultado de la

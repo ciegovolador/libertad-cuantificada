@@ -1307,6 +1307,33 @@ saturado queda **quieto y agarrado** a la vez.
 sobre la **misma no linealidad $\tanh$**, no sobre dos familias de pesos distintas. No hay nada
 que puentear — es el mismo objeto de los dos lados.
 
+**(4septdecies) EL UMBRAL DE ASIMETRÍA, CUANTIFICADO — y el primer criterio de intervención.**
+(4sexdecies) dejó que $a\ne d$ es **necesario** para que la saturación frene. ¿Cuánta
+asimetría? Exactamente
+
+$$\lvert a-d\rvert \;\ge\; 2\sqrt{g_P\,g_E}$$
+
+—**dos veces la media geométrica** de las dos brechas de saturación
+(`geometric_mean_threshold_blocks`). Sigue siendo trabajo del eje ruler-independent.
+
+**Y lo que eso habilita es lo interesante**: la media geométrica está **dominada por el factor
+más chico**. Luego `blocking_is_monotone_in_gaps` —bajar **cualquiera** de las dos brechas
+facilita el freno— y, en el límite, `one_rigid_player_blocks_always`: **un solo** jugador
+perfectamente rígido hace que el bloqueo valga con **cualquier** separación diagonal, incluso
+**nula**.
+
+> **Para frenar una persecución no hace falta tocar a los dos.** Alcanza con volver rígido a
+> **uno**, y la asimetría requerida cae como la **raíz** de su brecha.
+
+Es el **primer criterio de intervención cuantitativo** del arco — todo lo demás era
+estructural.
+
+**Paralelo que conviene notar sin componerlo**: en el eje de **magnitud**,
+`joint_ceiling_is_min` daba que el techo de la pareja lo pone su miembro **más frágil**. Acá,
+en el eje de **signo**, la pareja se congela por su miembro **más rígido**. Los dos son «manda
+un solo miembro», pero son **ejes distintos** y **no se componen** — es una observación, no un
+resultado.
+
 **(5) Lo que esto NO es.** Todo el arco es **escalar**, con *teachers* congelados, y la
 conducta con forma `tanh` viene de la familia de **claves-cubo**. Son teoremas sobre una
 familia, no sobre el modelo general. Nada de esto está en `manuscript/paper.md`: incorporarlo

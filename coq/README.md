@@ -249,6 +249,8 @@ coq/
 │   │                      # perseguirse: compromiso = quieto y agarrado
 │   ├── SymmetricPairsAlwaysRotate.v # ...pero SOLO con asimetria diagonal:
 │   │                      # entre iguales la saturacion no frena nada
+│   ├── AsymmetryThresholdIsGeometricMean.v # |a-d| >= 2*sqrt(gP*gE); basta
+│   │                      # volver rigido a UN jugador para poder frenar
 │   │                      # decrece estrictamente en modulo
 │   ├── TanhBoundGlobalContraction.v # tanh(x)<=x via MVT; contraccion
 │   │                      # global |F(p)|<|p| con paso acotado
