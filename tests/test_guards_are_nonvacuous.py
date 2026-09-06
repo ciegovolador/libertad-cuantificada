@@ -210,12 +210,17 @@ def dup_tree(tmp_path, monkeypatch):
     """Two modules that both define `shared`, duly acknowledged."""
     theories = tmp_path / "coq" / "theories"
     theories.mkdir(parents=True)
+    # The duplicate scan also reads ROOT/coq/theories_native, so ROOT must be
+    # redirected too -- otherwise the synthetic tree silently mixes with the real
+    # one. Caught by this very test when the scan was widened (2026-09-06).
+    (tmp_path / "coq" / "theories_native").mkdir(parents=True)
     (theories / "A.v").write_text("Definition shared : nat := 0.\n")
     (theories / "B.v").write_text("Definition shared : nat := 1.\n")
     registry = tmp_path / "coq" / "known-duplicate-names.txt"
     registry.write_text("# acknowledged\nshared: A, B\n")
 
     mod = _load_collisions()
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
     monkeypatch.setattr(mod, "THEORIES", theories)
     monkeypatch.setattr(mod, "DUPLICATES_REGISTRY", registry)
     return mod, theories, registry

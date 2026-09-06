@@ -29,8 +29,12 @@ jobs:
       - name: Install uv
         run: pip install uv
 
+      # CI was failing here on EVERY run, since before 2026-09-06: `uv pip install
+      # -p .venv` requires the venv to exist and nothing created it. The whole
+      # pipeline was red and unnoticed, which is why "wire the guards into CI"
+      # was worth nothing until this line was fixed.
       - name: Install dependencies
-        run: uv pip install -p .venv -e ".[dev]"
+        run: uv venv .venv && uv pip install -p .venv -e ".[dev]"
 
       # Bookkeeping guards: cheap, no toolchain, and they gate everything else.
       # Run BEFORE lint so a registration/coverage/collection hole fails fast and
@@ -114,8 +118,12 @@ jobs:
       - name: Install uv
         run: pip install uv
 
+      # CI was failing here on EVERY run, since before 2026-09-06: `uv pip install
+      # -p .venv` requires the venv to exist and nothing created it. The whole
+      # pipeline was red and unnoticed, which is why "wire the guards into CI"
+      # was worth nothing until this line was fixed.
       - name: Install dependencies
-        run: uv pip install -p .venv -e ".[dev]"
+        run: uv venv .venv && uv pip install -p .venv -e ".[dev]"
 
       - name: Install Node deps
         run: npm ci
@@ -193,7 +201,10 @@ jobs:
         uses: coq-community/docker-coq-action@v1
         with:
           opam_file: ''
-          coq_version: '9.1'
+          # `coq_version: 9.1` produced "No such image: rocq/rocq-prover:9.1"
+          # -- that tag does not exist. Verified against Docker Hub: 9.0 and 9.2
+          # do. Pinned to a tag confirmed to exist rather than guessed.
+          custom_image: 'rocq/rocq-prover:9.2'
           custom_script: |
             startGroup "install python deps"
               sudo apt-get update -y && sudo apt-get install -y python3-pip

@@ -64,8 +64,13 @@ DUPLICATES_REGISTRY = ROOT / "coq" / "known-duplicate-names.txt"
 # `known-stdlib-collisions.txt` used to leave the resolution check with an empty
 # tracked list -- i.e. passing while checking nothing. Both registries are now
 # required to exist.
+# Was Definition|Fixpoint|Record|Inductive, which left 85 duplicated
+# Lemma/Theorem names completely unguarded -- in the same commit that broadened
+# the OTHER scanner. Two scanners that disagree is how a gap hides.
 _TOPLEVEL = re.compile(
-    r"^(?:Definition|Fixpoint|Record|Inductive)\s+([A-Za-z_][A-Za-z0-9_']*)", re.M
+    r"^(?:Definition|Fixpoint|Record|Inductive|Lemma|Theorem|Corollary)"
+    r"\s+([A-Za-z_][A-Za-z0-9_']*)",
+    re.M,
 )
 
 
@@ -80,19 +85,27 @@ def _coqc() -> str | None:
 _MISSING = _coqc() is None
 _REQUIRED = os.environ.get("LIBERTAD_REQUIRE_COQ", "") not in ("", "0", "false")
 
-if _MISSING and _REQUIRED:
-    pytestmark = []  # nothing skipped: the missing toolchain IS the failure
 
-    def test_toolchain_is_present_because_it_was_required():
+# Skip when the toolchain is absent, FAIL when it is absent and the run declared
+# itself authoritative. One code path: no separate marker test, and no chance of
+# the real tests running with `_coqc()` = None and burying the message under a
+# TypeError (which is what CI showed on 2026-09-06).
+pytestmark = pytest.mark.skipif(
+    _MISSING and not _REQUIRED,
+    reason="native coqc not available; set LIBERTAD_REQUIRE_COQ=1 to make this a failure",
+)
+
+
+def _require_toolchain() -> None:
+    if _MISSING:
         pytest.fail(
-            "LIBERTAD_REQUIRE_COQ=1 but native coqc is unavailable, so this guard "
-            "would have silently passed without checking anything."
+            "LIBERTAD_REQUIRE_COQ=1 but native coqc is unavailable, so this guard would "
+            "have silently passed without checking anything. Install the toolchain or "
+            "unset LIBERTAD_REQUIRE_COQ -- do not read a skip as a pass."
         )
-else:
-    pytestmark = pytest.mark.skipif(
-        _MISSING,
-        reason="native coqc not available; set LIBERTAD_REQUIRE_COQ=1 to make this a failure",
-    )
+
+
+
 
 
 def _project_names() -> list[str]:
@@ -168,6 +181,7 @@ def _stdlib_collisions(names: list[str]) -> set[str]:
 
 
 def test_no_unacknowledged_stdlib_name_collisions():
+    _require_toolchain()
     names = _project_names()
     assert names, "found no project identifiers; did the declaration regex break?"
 
@@ -189,6 +203,7 @@ def test_no_unacknowledged_stdlib_name_collisions():
 
 
 def test_registry_has_no_stale_entries():
+    _require_toolchain()
     """A registry of names that no longer collide is a list nobody is reading."""
     names = _project_names()
     collisions = _stdlib_collisions(names)
@@ -268,6 +283,7 @@ def _resolutions() -> list[tuple[str, str, str]]:
 
 
 def test_colliding_names_resolve_to_the_project_not_the_stdlib():
+    _require_toolchain()
     wrong = [
         f"{f}: `{n}` resolves to {r}"
         for f, n, r in _resolutions()
@@ -295,8 +311,13 @@ def _duplicate_definitions() -> dict[str, list[str]]:
     """Top-level names this project defines in more than one module."""
     from collections import defaultdict
 
+    # theories_native/ (31 files) sat outside every guard. The duplicate scan is
+    # pure text, so it covers both trees; the stdlib-collision scan cannot, since
+    # those files need a mathcomp toolchain this project does not install.
+    native = ROOT / "coq" / "theories_native"
+    sources = sorted(THEORIES.glob("*.v")) + sorted(native.glob("*.v"))
     owner: dict[str, set[str]] = defaultdict(set)
-    for path in sorted(THEORIES.glob("*.v")):
+    for path in sources:
         code = _strip_for_decls(path.read_text(encoding="utf-8"))
         for name in _TOPLEVEL.findall(code):
             owner[name].add(path.stem)

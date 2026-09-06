@@ -63,6 +63,7 @@ def _coqc() -> str | None:
     return str(candidate) if candidate.is_file() else None
 
 
+
 def _ordered_theories() -> list[str]:
     """_CoqProject lists theories in dependency order; respect it."""
     if not COQPROJECT.is_file():
@@ -84,23 +85,30 @@ def _ordered_theories() -> list[str]:
 _MISSING = _coqc() is None
 _REQUIRED = os.environ.get("LIBERTAD_REQUIRE_COQ", "") not in ("", "0", "false")
 
-if _MISSING and _REQUIRED:
-    pytestmark = []  # nothing skipped: the missing toolchain IS the failure
 
-    def test_toolchain_is_present_because_it_was_required():
+# Skip when the toolchain is absent, FAIL when it is absent and the run declared
+# itself authoritative. One code path: no separate marker test, and no chance of
+# the real tests running with `_coqc()` = None and burying the message under a
+# TypeError (which is what CI showed on 2026-09-06).
+pytestmark = pytest.mark.skipif(
+    _MISSING and not _REQUIRED,
+    reason="native coqc not available; set LIBERTAD_REQUIRE_COQ=1 to make this a failure",
+)
+
+
+def _require_toolchain() -> None:
+    if _MISSING:
         pytest.fail(
             "LIBERTAD_REQUIRE_COQ=1 but native coqc is unavailable, so this guard would "
             "have silently passed without checking anything. Install the toolchain or "
             "unset LIBERTAD_REQUIRE_COQ -- do not read a skip as a pass."
         )
-else:
-    pytestmark = pytest.mark.skipif(
-        _MISSING,
-        reason="native coqc not available; set LIBERTAD_REQUIRE_COQ=1 to make this a failure",
-    )
+
+
 
 
 def test_every_theory_is_self_contained():
+    _require_toolchain()
     coqc = _coqc()
     env = dict(os.environ)
     env["PATH"] = f"{_OPAM_BIN}{os.pathsep}{env.get('PATH', '')}"
