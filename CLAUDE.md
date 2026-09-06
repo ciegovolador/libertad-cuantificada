@@ -153,6 +153,26 @@ la ausencia del toolchain pasa a ser **fallo**, no salteo. Usarla siempre que se
 **confiar** en el resultado (release, pre-merge, cierre de sesion). Sin la variable el
 comportamiento es el de antes.
 
+**Colisiones con la stdlib**: `coq/known-stdlib-collisions.txt` +
+`tests/test_stdlib_name_collisions.py`. Diez identificadores del proyecto tambien existen en
+la stdlib de Coq (`C1 E1 F V ceiling disc sqr_pos sum sum_plus transp`). `disc` ya causo el
+dano: bajo `check.sh` resolvia al del proyecto y bajo `coqc` al de la stdlib — **otro objeto
+matematico segun el toolchain**. Ese se atrapo solo porque los tipos no coincidian; **una
+colision con firma compatible compilaria limpio en las dos rutas y demostraria otra cosa, sin
+error en ningun lado**. Como el caso peligroso es indetectable a posteriori, la guarda ataca
+antes: enumera todo identificador de nivel superior, le pide a Coq `Locate` con **solo** la
+stdlib cargada, y exige que toda colision este reconocida a proposito en el registro. Una
+colision nueva llega como test rojo con una decision que tomar —renombrar, o reconocerla e
+importar el modulo que la define **despues** de `Reals` para que sombree— en vez de llegar
+sin que nadie la vea. Tambien falla si el registro tiene entradas obsoletas, para que no se
+vuelva folklore.
+
+**Build en frio**: en la corrida autoritativa (`LIBERTAD_REQUIRE_COQ=1`)
+`test_coq_native_build.py` borra los `.vo` antes de compilar. `coqc` enlaza los `.vo` que
+encuentra, asi que un archivo puede pasar contra una dependencia compilada **vieja** y fallar
+desde un clon limpio — que es el estado en el que un lector empieza. Por defecto queda
+incremental (rapido); en autoritativa se verifica el build desde cero.
+
 ### Coq verification table
 
 The detailed Coq verification table (formerly §6.4 of paper.md) now lives in

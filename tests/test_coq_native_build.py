@@ -105,6 +105,17 @@ def test_every_theory_is_self_contained():
     env = dict(os.environ)
     env["PATH"] = f"{_OPAM_BIN}{os.pathsep}{env.get('PATH', '')}"
 
+    # STALE .vo MASKING. coqc links dependencies' existing .vo files, so a file
+    # can compile against an OUTDATED compiled dependency and pass here while
+    # failing from a cold clone -- which is the state a reader actually starts
+    # in. In the authoritative run, wipe the build artefacts first so what is
+    # verified is a build from scratch. Left incremental by default because a
+    # cold build is minutes, and the fast path still catches most drift.
+    if _REQUIRED:
+        for pattern in ("*.vo", "*.vok", "*.vos", "*.glob"):
+            for stale in (COQ_DIR / "theories").glob(pattern):
+                stale.unlink()
+
     failures: list[str] = []
     for theory in _ordered_theories():
         result = subprocess.run(

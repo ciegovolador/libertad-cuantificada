@@ -80,6 +80,11 @@ jobs:
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
           -k "not test_anchor_drift_paper_html_ids_match_route"
 
+      # Cheap and toolchain-free? No -- needs coqc, so it skips in CI like the
+      # others. Listed explicitly so the authoritative local run covers it.
+      - name: Stdlib name-collision registry (skips without coqc)
+        run: .venv/bin/pytest -v ../tests/test_stdlib_name_collisions.py
+
       - name: Report which guards did NOT run here
         if: always()
         run: |
