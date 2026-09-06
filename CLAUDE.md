@@ -162,7 +162,7 @@ colision con firma compatible compilaria limpio en las dos rutas y demostraria o
 error en ningun lado**. Como el caso peligroso es indetectable a posteriori, la guarda ataca
 antes: enumera todo identificador de nivel superior, le pide a Coq `Locate` con **solo** la
 stdlib cargada, y exige que toda colision este reconocida a proposito en el registro. Una
-colision nueva llega como test rojo con una decision que tomar —renombrar, o reconocerla e
+colision nueva llega como test rojo con una decision que tomar. **Y el caso peligroso ya no es indetectable**: `test_colliding_names_resolve_to_the_project_not_the_stdlib` le pregunta a Coq, para cada archivo y en **su propio entorno**, a que resuelve cada nombre en colision, y exige `Libertad.*`. Mira la **resolucion**, no si tipa — asi que atrapa el caso de firma compatible, que compila limpio y demostraria otra cosa. Verificado no vacuo con un archivo que **compila sin errores** usando el `disc` de la stdlib. Alcance: nombres de 3+ caracteres; `V`/`F`/`C1`/`E1` quedan fuera porque son binders locales y `Locate` al final del archivo no ve el scope de dentro de una prueba —renombrar, o reconocerla e
 importar el modulo que la define **despues** de `Reals` para que sombree— en vez de llegar
 sin que nadie la vea. Tambien falla si el registro tiene entradas obsoletas, para que no se
 vuelva folklore.

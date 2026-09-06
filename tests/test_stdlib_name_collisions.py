@@ -160,3 +160,86 @@ def test_registry_has_no_stale_entries():
         f"Delete them so the registry stays a live list rather than folklore:\n  "
         + "\n  ".join(stale)
     )
+
+
+# --- and the hazard the registry alone cannot close --------------------------
+# Acknowledging a collision keeps it visible; it does not stop a file from
+# silently picking the WRONG one. For names long enough to be real identifiers
+# (rather than proof-local binders like V or F), we can settle it exactly: ask
+# Coq what the name resolves to in that file's own environment, and demand the
+# project's definition. That closes the type-compatible case -- the one that
+# compiles clean under both toolchains and proves something else -- because the
+# check looks at resolution, not at whether it typechecks.
+
+_MIN_TRACKED_LEN = 3  # V/F/C1/E1 are overwhelmingly local binders; see docstring
+
+
+def _strip_comments(text: str) -> str:
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        if text.startswith("(*", i):
+            depth += 1
+            i += 2
+            continue
+        if text.startswith("*)", i) and depth:
+            depth -= 1
+            i += 2
+            continue
+        if not depth:
+            out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def _resolutions() -> list[tuple[str, str, str]]:
+    """(file, name, what it resolves to) for real CODE uses of tracked names."""
+    tracked = [n for n in sorted(_acknowledged()) if len(n) >= _MIN_TRACKED_LEN]
+    env = dict(os.environ)
+    env["PATH"] = f"{_OPAM_BIN}{os.pathsep}{env.get('PATH', '')}"
+    coq_dir = ROOT / "coq"
+    found: list[tuple[str, str, str]] = []
+    for path in sorted(THEORIES.glob("*.v")):
+        body = path.read_text(encoding="utf-8")
+        code = _strip_comments(body)
+        used = [
+            n for n in tracked
+            if re.search(r"(?<![A-Za-z0-9_'])" + re.escape(n) + r"(?![A-Za-z0-9_'])", code)
+        ]
+        if not used:
+            continue
+        probe = THEORIES / f"_probe_{path.name}"
+        probe.write_text(body + "\n" + "".join(f"Locate {n}.\n" for n in used))
+        try:
+            result = subprocess.run(
+                [_coqc(), "-q", "-Q", "theories", "Libertad",
+                 str(probe.relative_to(coq_dir))],
+                capture_output=True, text=True, timeout=600, env=env, cwd=coq_dir,
+            )
+            out = result.stdout + result.stderr
+            for name in used:
+                m = re.search(
+                    rf"^(?:Constant|Inductive|Notation)\s+(\S*\b{re.escape(name)})\b",
+                    out, re.M,
+                )
+                found.append((path.name, name, m.group(1) if m else "UNRESOLVED"))
+        finally:
+            for junk in THEORIES.glob(f"_probe_{path.stem}.*"):
+                junk.unlink()
+    return found
+
+
+def test_colliding_names_resolve_to_the_project_not_the_stdlib():
+    wrong = [
+        f"{f}: `{n}` resolves to {r}"
+        for f, n, r in _resolutions()
+        if not r.startswith("Libertad.")
+    ]
+    assert not wrong, (
+        f"{len(wrong)} use(s) of a colliding identifier resolve OUTSIDE the project:\n  "
+        + "\n  ".join(wrong)
+        + "\n\nThis is the `disc` failure exactly: the file means the project's "
+        "definition and gets the standard library's. It was visible in 2026-09-05 only "
+        "because the types differed; when they match it compiles clean and proves "
+        "something else. Import the defining module AFTER `Reals` so the project "
+        "definition shadows."
+    )
