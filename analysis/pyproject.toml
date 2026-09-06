@@ -80,12 +80,14 @@ check_untyped_defs = true
 no_implicit_optional = true
 strict = true
 ignore_missing_imports = true
+# mypy's `exclude` takes REGEXES, not glob patterns. `*/.venv/*` is an invalid
+# regex ("nothing to repeat"), so mypy aborted with exit 2 on every run -- never
+# noticed because CI died earlier, at `uv pip install`. Rewritten as regexes.
 exclude = [
-    ".venv",
-    "*/.venv/*",
-    "*/build_*.py",
-    "*/build_all.py",
-    "*/publish_web.py",
+    "(^|/)\\.venv/",
+    "(^|/)build_[^/]*\\.py$",
+    "(^|/)build_all\\.py$",
+    "(^|/)publish_web\\.py$",
 ]
 
 [[tool.mypy.overrides]]
