@@ -141,6 +141,20 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium --with-deps
 
+      # build_all.sh needs pandoc (and typst for the PDF path). Neither is on the
+      # runner, so the job failed at "required dependency 'pandoc' not found" --
+      # invisible until now because this job sat `skipped` behind a red
+      # lint-and-test. Install what the script declares it needs.
+      - name: Install pandoc/typst for the document pipeline
+        run: |
+          set -eux
+          sudo apt-get update -y
+          sudo apt-get install -y pandoc
+          curl -fsSL https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz \
+            | sudo tar -xJ --strip-components=1 -C /usr/local/bin typst-x86_64-unknown-linux-musl/typst
+          pandoc --version | head -1
+          typst --version
+
       - name: Build all artifacts
         run: ./build_all.sh
 
