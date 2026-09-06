@@ -53,7 +53,10 @@ jobs:
         # earlier (at `uv pip install`). Reported, not blocking: mass-rewriting
         # someone else's scripts is a scope decision, not a CI fix. tests/ IS
         # gated, below.
-        run: .venv/bin/ruff check . || true
+        run: |
+          set -o pipefail
+          .venv/bin/ruff check . --output-format=concise | tee /tmp/ruff.txt || true
+          echo "RUFF_COUNT=$(grep -c ':' /tmp/ruff.txt || echo 0)" >> "$GITHUB_ENV"
       - name: Ruff (blocking, on tests/)
         run: .venv/bin/ruff check ../tests && .venv/bin/ruff format --check ../tests
 
@@ -61,7 +64,10 @@ jobs:
       # exited 2 on every run and its 167 pre-existing findings across 19 research
       # scripts were never seen. Config fixed; findings reported, not blocking.
       - name: Run mypy (reported, not blocking -- pre-existing debt)
-        run: .venv/bin/mypy . || true
+        run: |
+          .venv/bin/mypy . > /tmp/mypy.txt 2>&1 || true
+          tail -1 /tmp/mypy.txt
+          echo "MYPY_COUNT=$(grep -c '^[^ ].*: error:' /tmp/mypy.txt || echo 0)" >> "$GITHUB_ENV"
 
       - name: Run pytest
         # ../tests: analysis/pyproject.toml's testpaths=["tests"] pointed at a
@@ -92,7 +98,17 @@ jobs:
         # that explicit in the log rather than leaving 144 silent "s" characters.
         run: >
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
+          --junitxml=/tmp/pytest.xml
           -k "not test_anchor_drift_paper_html_ids_match_route"
+
+      # Green reached partly by turning failures into skips, and by making the
+      # lint/type gates non-blocking, buys a tick that verifies less than the red
+      # one appeared to. Budgets put a ceiling on the debt instead of a blindfold:
+      # any INCREASE fails, the accepted amount does not.
+      - name: CI budgets (skips, ruff, mypy may not grow)
+        run: >
+          python3 ../tests/check_ci_budgets.py --junit /tmp/pytest.xml
+          --ruff "${RUFF_COUNT:-0}" --mypy "${MYPY_COUNT:-0}"
 
       # Cheap and toolchain-free? No -- needs coqc, so it skips in CI like the
       # others. Listed explicitly so the authoritative local run covers it.
@@ -150,7 +166,11 @@ jobs:
           set -eux
           sudo apt-get update -y
           sudo apt-get install -y pandoc
-          curl -fsSL https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz \
+          # `latest` means an upstream release breaks this build at a moment
+          # unrelated to any change here -- the most confusing failure there is.
+          # The Coq image was already pinned; these now are too.
+          TYPST_VERSION=v0.12.0
+          curl -fsSL "https://github.com/typst/typst/releases/download/${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
             | sudo tar -xJ --strip-components=1 -C /usr/local/bin typst-x86_64-unknown-linux-musl/typst
           pandoc --version | head -1
           typst --version
