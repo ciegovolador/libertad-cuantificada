@@ -155,8 +155,14 @@ jobs:
           pandoc --version | head -1
           typst --version
 
-      - name: Build all artifacts
-        run: ./build_all.sh
+      # `--html-only`: CLAUDE.md states the PDF is an ON-DEMAND artifact and that
+      # build_pdf.py should not be run unless explicitly asked, so CI has no
+      # business regenerating it. Building it also failed on a real
+      # incompatibility -- Ubuntu's pandoc emits a different table-wrapping shape
+      # than the author's, which build_pdf_typst.py detects and refuses. Fixing
+      # that is a decision about the PDF pipeline, not about CI.
+      - name: Build all artifacts (web; PDF is on-demand per CLAUDE.md)
+        run: ./build_all.sh --html-only
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
