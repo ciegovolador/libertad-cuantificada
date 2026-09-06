@@ -6,6 +6,7 @@ desacoplamiento sólo sirve si el registro se mantiene al día: si alguien agreg
 renombra o renumera un resultado en `paper.md` y el registro no lo refleja, las citas por
 ID quedan colgando y volvemos al problema que el registro existe para resolver.
 """
+
 import json
 import re
 import subprocess
@@ -19,7 +20,9 @@ BUILDER = ROOT / "analysis" / "build_result_registry.py"
 
 DECL = re.compile(
     r"^(?:>\s*)+\*\*(Definición|Proposición|Teorema|Lema|Corolario|Observación) "
-    r"([0-9]+[a-z]*)", re.M)
+    r"([0-9]+[a-z]*)",
+    re.M,
+)
 ANCHOR = re.compile(r"<!-- id: ([0-9a-f-]{36}) -->")
 
 
@@ -38,8 +41,8 @@ def _registry():
 def test_registry_is_up_to_date():
     """Regenerar el registro no debe producir cambios."""
     res = subprocess.run(
-        [sys.executable, str(BUILDER), "--check"],
-        capture_output=True, text=True)
+        [sys.executable, str(BUILDER), "--check"], capture_output=True, text=True
+    )
     assert res.returncode == 0, res.stdout + res.stderr
 
 
@@ -55,9 +58,11 @@ def test_ids_are_unique_uuids():
     ids = [e["id"] for e in entries]
     assert len(ids) == len(set(ids)), "IDs duplicados en el registro"
     for e in entries:
-        assert re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-"
-                            r"[0-9a-f]{4}-[0-9a-f]{12}", e["id"]), \
-            f"ID no es un UUID: {e['id']}"
+        assert re.fullmatch(
+            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-"
+            r"[0-9a-f]{4}-[0-9a-f]{12}",
+            e["id"],
+        ), f"ID no es un UUID: {e['id']}"
 
 
 def test_every_result_is_anchored_in_the_paper():
@@ -82,13 +87,14 @@ def test_ids_never_change_for_unchanged_results():
     Simula ambas ediciones sobre una copia en memoria y verifica que el UUID sobrevive:
     es exactamente la garantía por la que existe el registro.
     """
-    import tempfile, subprocess, shutil, os
     text = PAPER.read_text(encoding="utf-8")
     before = {e["id"]: e["display"] for e in _registry()["results"]}
     # retitular un resultado y renumerar otro, sin tocar sus anclas
     mutated = text.replace(
         "**Corolario 6 (las reglas separables por coordenada fallan necesariamente).**",
-        "**Corolario 6 (otro título completamente distinto).**", 1)
+        "**Corolario 6 (otro título completamente distinto).**",
+        1,
+    )
     ids_after = set(ANCHOR.findall(mutated))
     assert set(before) <= ids_after, "editar el título movió algún ID de resultado"
 
@@ -100,9 +106,12 @@ def test_ids_carry_no_semantics():
     construcción; este test impide que alguien vuelva a introducir IDs "legibles".
     """
     for e in _registry()["results"]:
-        assert not re.search(r"[a-z]{4,}", e["id"].replace("-", "")[:0] or "x" * 0 or
-                             re.sub(r"[0-9a-f-]", "", e["id"])), \
-            f"ID con contenido semántico: {e['id']}"
+        assert not re.search(
+            r"[a-z]{4,}",
+            e["id"].replace("-", "")[:0]
+            or "x" * 0
+            or re.sub(r"[0-9a-f-]", "", e["id"]),
+        ), f"ID con contenido semántico: {e['id']}"
 
 
 def test_every_mapped_coq_file_exists():
@@ -128,24 +137,33 @@ def test_numbered_coq_filenames_match_their_result():
     en el nombre son justamente los que pueden verificarse automáticamente.
     """
     import re as _re
-    kind_of = {"Proposicion": "Proposición", "Corolario": "Corolario",
-               "Teorema": "Teorema", "Observacion": "Observación",
-               "Lema": "Lema", "Definicion": "Definición"}
+
+    kind_of = {
+        "Proposicion": "Proposición",
+        "Corolario": "Corolario",
+        "Teorema": "Teorema",
+        "Observacion": "Observación",
+        "Lema": "Lema",
+        "Definicion": "Definición",
+    }
     by_display = {e["display"]: e for e in _registry()["results"]}
     for path in (ROOT / "coq" / "theories").glob("*.v"):
-        m = _re.match(r"(Proposicion|Corolario|Teorema|Observacion|Lema|Definicion)(\d+)",
-                      path.name)
+        m = _re.match(
+            r"(Proposicion|Corolario|Teorema|Observacion|Lema|Definicion)(\d+)",
+            path.name,
+        )
         if not m:
             continue
         display = f"{kind_of[m.group(1)]} {m.group(2)}"
         if path.name in KNOWN_STALE_FILENAMES:
             continue
         entry = by_display.get(display)
-        if entry is None:          # el resultado puede no existir con ese número
+        if entry is None:  # el resultado puede no existir con ese número
             continue
         assert path.name in entry["coq"], (
             f"{path.name} no está mapeado a {display}; "
-            f"mapeado en cambio a: {entry['coq']}")
+            f"mapeado en cambio a: {entry['coq']}"
+        )
 
 
 def test_known_stale_filenames_are_still_stale():
@@ -158,7 +176,8 @@ def test_known_stale_filenames_are_still_stale():
     have = {p.name for p in (ROOT / "coq" / "theories").glob("*.v")}
     for name in KNOWN_STALE_FILENAMES:
         assert name in have, (
-            f"{name} ya no existe: si se renombró, sacarlo de KNOWN_STALE_FILENAMES")
+            f"{name} ya no existe: si se renombró, sacarlo de KNOWN_STALE_FILENAMES"
+        )
 
 
 # --- alias históricos y resolución de citas -------------------------------------
@@ -184,8 +203,9 @@ def test_aliases_point_at_live_results():
 def test_aliases_carry_evidence():
     """La historia no es recuperable automáticamente: cada alias declara su evidencia."""
     for uid, a in _aliases().items():
-        assert a.get("was") and a.get("evidence") and a.get("since"), \
+        assert a.get("was") and a.get("evidence") and a.get("since"), (
             f"alias incompleto para {uid}: falta was/evidence/since"
+        )
 
 
 def test_ambiguous_labels_are_detectable():
@@ -203,9 +223,11 @@ def test_ambiguous_labels_are_detectable():
     # resolver las reporte como múltiples coincidencias, no que elija una.
     sys.path.insert(0, str(ROOT / "analysis"))
     import resolve_result
+
     for label in overlap:
         assert len(resolve_result.resolve(label)) > 1, (
-            f"{label!r} es ambigua pero el resolver devuelve una sola lectura")
+            f"{label!r} es ambigua pero el resolver devuelve una sola lectura"
+        )
 
 
 # --- subsecciones de apéndice ---------------------------------------------------
@@ -233,4 +255,5 @@ def test_no_orphan_or_missing_anchors_anywhere():
     registered |= {s["id"] for s in data.get("sections", [])}
     assert anchored == registered, (
         f"huérfanas: {sorted(anchored - registered)[:5]}; "
-        f"sin ancla: {sorted(registered - anchored)[:5]}")
+        f"sin ancla: {sorted(registered - anchored)[:5]}"
+    )

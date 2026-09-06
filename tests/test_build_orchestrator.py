@@ -6,9 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
-import build_orchestrator
-import lab_theme
-import nav_map
+import build_orchestrator  # noqa: E402 (sys.path must be set first)
+import nav_map  # noqa: E402 (sys.path must be set first)
 
 
 def test_all_six_phases_present():
@@ -72,9 +71,7 @@ def test_nav_map_all_lab_slugs_have_builders():
         expected = SLUG_TO_BUILDER.get(slug)
         assert expected, f"No builder mapping for slug '{slug}'"
         path = build_orchestrator.ANALYSIS_DIR / f"{expected}.py"
-        assert path.exists(), (
-            f"Builder for '{slug}' not found: expected {expected}.py"
-        )
+        assert path.exists(), f"Builder for '{slug}' not found: expected {expected}.py"
 
 
 def test_check_dependencies_returns_true():

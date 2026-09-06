@@ -29,6 +29,7 @@ instead of arriving unnoticed.
 Also fails on a STALE registry entry, so the list cannot quietly rot into a
 list of names nobody has checked in a year.
 """
+
 import os
 import re
 import shutil
@@ -103,9 +104,6 @@ def _require_toolchain() -> None:
             "have silently passed without checking anything. Install the toolchain or "
             "unset LIBERTAD_REQUIRE_COQ -- do not read a skip as a pass."
         )
-
-
-
 
 
 def _project_names() -> list[str]:
@@ -256,8 +254,11 @@ def _resolutions() -> list[tuple[str, str, str]]:
         body = path.read_text(encoding="utf-8")
         code = _strip_comments(body)
         used = [
-            n for n in tracked
-            if re.search(r"(?<![A-Za-z0-9_'])" + re.escape(n) + r"(?![A-Za-z0-9_'])", code)
+            n
+            for n in tracked
+            if re.search(
+                r"(?<![A-Za-z0-9_'])" + re.escape(n) + r"(?![A-Za-z0-9_'])", code
+            )
         ]
         if not used:
             continue
@@ -265,15 +266,26 @@ def _resolutions() -> list[tuple[str, str, str]]:
         probe.write_text(body + "\n" + "".join(f"Locate {n}.\n" for n in used))
         try:
             result = subprocess.run(
-                [_coqc(), "-q", "-Q", "theories", "Libertad",
-                 str(probe.relative_to(coq_dir))],
-                capture_output=True, text=True, timeout=600, env=env, cwd=coq_dir,
+                [
+                    _coqc(),
+                    "-q",
+                    "-Q",
+                    "theories",
+                    "Libertad",
+                    str(probe.relative_to(coq_dir)),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=600,
+                env=env,
+                cwd=coq_dir,
             )
             out = result.stdout + result.stderr
             for name in used:
                 m = re.search(
                     rf"^(?:Constant|Inductive|Notation)\s+(\S*\b{re.escape(name)})\b",
-                    out, re.M,
+                    out,
+                    re.M,
                 )
                 found.append((path.name, name, m.group(1) if m else "UNRESOLVED"))
         finally:
@@ -356,7 +368,8 @@ def test_no_unacknowledged_duplicate_definitions():
                 )
     assert not problems, (
         f"{len(problems)} duplicate-definition change(s) not acknowledged in "
-        f"{DUPLICATES_REGISTRY.name}:\n  " + "\n  ".join(problems)
+        f"{DUPLICATES_REGISTRY.name}:\n  "
+        + "\n  ".join(problems)
         + "\n\nRename it (right answer whenever the two meanings differ -- see C1), or "
         "acknowledge it after checking that no single file imports two definers."
     )

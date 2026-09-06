@@ -25,6 +25,7 @@ touches the real repository, so a crashed run cannot leave it damaged -- which
 matters, because the hand-injection method used earlier mutated real files and
 relied on the process surviving to restore them.
 """
+
 import importlib.util
 from pathlib import Path
 
@@ -59,7 +60,9 @@ def tree(tmp_path, monkeypatch):
     (tests_dir / "test_ok.py").write_text("def test_ok():\n    assert True\n")
 
     coqproject = coq / "_CoqProject"
-    coqproject.write_text("-Q theories Libertad\n-theories/Plain.v\n-theories/WithAxiom.v\n")
+    coqproject.write_text(
+        "-Q theories Libertad\n-theories/Plain.v\n-theories/WithAxiom.v\n"
+    )
 
     summary = coq / "TEST_SUMMARY.md"
     summary.write_text(
@@ -81,13 +84,23 @@ def tree(tmp_path, monkeypatch):
 
     guards = _load_guards()
     for name, value in {
-        "ROOT": tmp_path, "COQ_DIR": coq, "THEORIES": theories,
-        "THEORIES_NATIVE": native, "COQPROJECT": coqproject,
-        "TEST_SUMMARY": summary, "TESTS_DIR": tests_dir, "PAPER": paper,
+        "ROOT": tmp_path,
+        "COQ_DIR": coq,
+        "THEORIES": theories,
+        "THEORIES_NATIVE": native,
+        "COQPROJECT": coqproject,
+        "TEST_SUMMARY": summary,
+        "TESTS_DIR": tests_dir,
+        "PAPER": paper,
     }.items():
         monkeypatch.setattr(guards, name, value)
-    return guards, {"coqproject": coqproject, "summary": summary,
-                    "paper": paper, "theories": theories, "tests_dir": tests_dir}
+    return guards, {
+        "coqproject": coqproject,
+        "summary": summary,
+        "paper": paper,
+        "theories": theories,
+        "tests_dir": tests_dir,
+    }
 
 
 ALL_GUARDS = [
@@ -114,7 +127,9 @@ MUTATIONS = [
     (
         "a theory exists but is not in _CoqProject",
         "test_every_theory_is_registered_in_coqproject",
-        lambda f: f["coqproject"].write_text("-Q theories Libertad\n-theories/Plain.v\n"),
+        lambda f: f["coqproject"].write_text(
+            "-Q theories Libertad\n-theories/Plain.v\n"
+        ),
     ),
     (
         "_CoqProject names a file that does not exist",
@@ -169,9 +184,9 @@ MUTATIONS = [
         "an axiom-bearing file's row stops disclosing the axiom",
         "test_axiom_bearing_files_disclose_it_in_test_summary",
         lambda f: f["summary"].write_text(
-            f["summary"].read_text().replace(
-                "carries an `Axiom` named assumed_fact", "some ZKP thing"
-            )
+            f["summary"]
+            .read_text()
+            .replace("carries an `Axiom` named assumed_fact", "some ZKP thing")
         ),
     ),
 ]

@@ -42,6 +42,7 @@ Two things were wrong here and both are fixed below:
      above left nothing to diagnose -- a second 28-minute run was needed just to
      learn they were spurious. Failures now carry the tail of the raw output.
 """
+
 import os
 import shutil
 import subprocess
@@ -100,7 +101,8 @@ def _compile_errors(theory_file):
     )
     raw = result.stdout.splitlines() + result.stderr.splitlines()
     errors = [
-        line for line in raw
+        line
+        for line in raw
         if "[Error]" in line or "error resolving dependencies" in line
     ]
     return errors, raw

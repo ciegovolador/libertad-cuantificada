@@ -3,7 +3,7 @@
 
 Usage: python tests/fix_remaining.py
 """
-import re
+
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / "artifacts" / "web"
@@ -12,13 +12,19 @@ WEB = Path(__file__).resolve().parent.parent / "artifacts" / "web"
 def fix_template_markers():
     """Remove unexpanded template markers from HTML files."""
     markers = [
-        "<!--NAV_HEAD_JS-->", "<!--FONT_LINKS-->", "<!--NAV-->",
-        "<!--NAV_CSS-->", "<!--THEME-->", "<!--NAV_JS_TAIL-->",
+        "<!--NAV_HEAD_JS-->",
+        "<!--FONT_LINKS-->",
+        "<!--NAV-->",
+        "<!--NAV_CSS-->",
+        "<!--THEME-->",
+        "<!--NAV_JS_TAIL-->",
         "<!--FOOTER-->",
     ]
     files = [
-        "levenshtein-lab.html", "attention-lab.html",
-        "shannon-lab.html", "tabla-periodica.html",
+        "levenshtein-lab.html",
+        "attention-lab.html",
+        "shannon-lab.html",
+        "tabla-periodica.html",
     ]
     for name in files:
         path = WEB / name

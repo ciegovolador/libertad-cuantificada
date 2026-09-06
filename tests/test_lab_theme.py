@@ -5,6 +5,7 @@ Scoped to this DESIGN.md-application change only (see plan-eng-review,
 matching the project's prior no-tests convention for build scripts in
 general. This is the one deliberate exception, per explicit user choice.
 """
+
 import sys
 from pathlib import Path
 
@@ -14,10 +15,14 @@ sys.path.insert(0, str(ROOT / "analysis"))
 import lab_theme  # noqa: E402
 
 REQUIRED_VARS = [
-    "--accent", "--accent-soft",
-    "--ochre", "--ochre-soft",
-    "--wichi", "--wichi-soft",
-    "--font-display", "--font-body",
+    "--accent",
+    "--accent-soft",
+    "--ochre",
+    "--ochre-soft",
+    "--wichi",
+    "--wichi-soft",
+    "--font-display",
+    "--font-body",
 ]
 
 LAB_MODULES = [
@@ -39,7 +44,14 @@ def test_theme_has_dark_mode_pairs():
     # New format uses @media (prefers-color-scheme: dark) with :root:not([data-theme="light"])
     dark_block = lab_theme.CSS_THEME.split("@media (prefers-color-scheme: dark)")[1]
     dark_block = dark_block.split("@media")[0]
-    for var in ["--accent", "--ochre", "--wichi", "--verdict-converge", "--verdict-cycle", "--verdict-escape"]:
+    for var in [
+        "--accent",
+        "--ochre",
+        "--wichi",
+        "--verdict-converge",
+        "--verdict-cycle",
+        "--verdict-escape",
+    ]:
         assert var in dark_block, f"{var} missing from dark-mode :root block"
 
 
@@ -50,6 +62,7 @@ def test_font_links_reference_fraunces_and_dm_sans():
 
 def _render(module_name: str) -> str:
     import importlib
+
     mod = importlib.import_module(module_name)
     return mod.render()
 
@@ -65,7 +78,9 @@ def test_all_labs_use_shared_theme_and_new_fonts():
     assert "#2f5d8a" in lab_theme.CSS_THEME, "missing wichí hex in CSS_THEME"
     for name in LAB_MODULES:
         html = _render(name)
-        assert "<!--FONT_LINKS-->" not in html, f"{name}: FONT_LINKS placeholder not substituted"
+        assert "<!--FONT_LINKS-->" not in html, (
+            f"{name}: FONT_LINKS placeholder not substituted"
+        )
         assert "/*THEME*/" not in html, f"{name}: THEME placeholder not substituted"
         assert "Fraunces" in html, f"{name}: missing Fraunces font link"
         assert "DM+Sans" in html, f"{name}: missing DM Sans font link"
@@ -82,9 +97,13 @@ def test_verdict_classes_use_css_vars_not_hardcoded_hex():
     for name in ["build_meta_lab", "build_reglas_lab"]:
         html = _render(name)
         for hex_code in hardcoded:
-            assert hex_code not in html, f"{name}: hardcoded verdict color {hex_code} still present"
+            assert hex_code not in html, (
+                f"{name}: hardcoded verdict color {hex_code} still present"
+            )
 
 
 def test_dead_ayuda_verdict_class_removed():
     html = _render("build_meta_lab")
-    assert "verdict.ayuda" not in html, "dead .verdict.ayuda class should have been deleted"
+    assert "verdict.ayuda" not in html, (
+        "dead .verdict.ayuda class should have been deleted"
+    )

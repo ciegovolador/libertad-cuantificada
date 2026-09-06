@@ -40,6 +40,7 @@ artifact), so this test skips when coqc is unavailable -- BUT a skip must never
 be mistaken for a pass. Set `LIBERTAD_REQUIRE_COQ=1` and a missing toolchain
 becomes a FAILURE instead, which is what any run you intend to trust should do.
 """
+
 import os
 import shutil
 import subprocess
@@ -61,7 +62,6 @@ def _coqc() -> str | None:
         return found
     candidate = _OPAM_BIN / "coqc"
     return str(candidate) if candidate.is_file() else None
-
 
 
 def _ordered_theories() -> list[str]:
@@ -103,8 +103,6 @@ def _require_toolchain() -> None:
             "have silently passed without checking anything. Install the toolchain or "
             "unset LIBERTAD_REQUIRE_COQ -- do not read a skip as a pass."
         )
-
-
 
 
 def test_every_theory_is_self_contained():

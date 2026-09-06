@@ -7,12 +7,12 @@ Each test follows Given/When/Then structure:
 
 Labs tested: sc-lab, reglas-lab, meta-lab, continuacion-lab, ac-blando-lab
 """
+
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-import pytest
 import pytest
 
 # Unguarded, this import aborts pytest COLLECTION wherever playwright is
@@ -58,7 +58,8 @@ def set_slider(p: Page, slider_id: str, value: float):
 
 
 def get_verdict_class(p: Page, container_id: str) -> str:
-    return p.evaluate("""(id) => {
+    return p.evaluate(
+        """(id) => {
         const c = document.getElementById(id);
         if (!c) return '';
         const v = c.classList.contains('verdict') ? c : c.querySelector('.verdict');
@@ -67,20 +68,27 @@ def get_verdict_class(p: Page, container_id: str) -> str:
             if (v.classList.contains(cls)) return cls;
         }
         return v.className;
-    }""", container_id)
+    }""",
+        container_id,
+    )
 
 
 def get_verdict_text(p: Page, container_id: str) -> str:
-    return p.evaluate("""(id) => {
+    return p.evaluate(
+        """(id) => {
         const c = document.getElementById(id);
         if (!c) return '';
         const v = c.querySelector('.verdict');
         return v ? v.textContent.trim() : c.textContent.trim();
-    }""", container_id)
+    }""",
+        container_id,
+    )
 
 
 def get_text(p: Page, el_id: str) -> str:
-    return p.evaluate("(id) => (document.getElementById(id) || {}).textContent || ''", el_id)
+    return p.evaluate(
+        "(id) => (document.getElementById(id) || {}).textContent || ''", el_id
+    )
 
 
 # ---- Base class with shared fixture ------------------------------------
@@ -103,6 +111,7 @@ class BaseLabTest:
 
 class TestScGammaTricotomy(BaseLabTest):
     """γ < 0.98 → converge (Zenón), γ ≈ 1 → cycle (Cinta), γ > 1.02 → escape (Reina Roja)."""
+
     BASE = "/sc-lab.html"
 
     def test_given_sc_lab_when_gamma_0_5_then_converge(self, lab_page: Page):
@@ -134,6 +143,7 @@ class TestScGammaTricotomy(BaseLabTest):
 
 class TestReglasDeltaTricotomy(BaseLabTest):
     """δ = c₀ − a₀: δ < 2 → converge, δ ≈ 2 → cycle, δ > 2 → escape."""
+
     BASE = "/reglas-lab.html"
 
     def test_given_reglas_when_delta_under_2_then_converge(self, lab_page: Page):
@@ -165,6 +175,7 @@ class TestReglasDeltaTricotomy(BaseLabTest):
 
 class TestMetaGammaTricotomy(BaseLabTest):
     """γ < 0.98 → gap closes (ds/dt < 0), γ > 1.02 → gap grows (ds/dt > 0)."""
+
     BASE = "/meta-lab.html"
 
     @pytest.fixture
@@ -193,6 +204,7 @@ class TestMetaGammaTricotomy(BaseLabTest):
 
 class TestContinuacionBilateral(BaseLabTest):
     """γ ∈ [0,1) → contrae, γ = 1 → filo, γ < -1 → escape oscilatorio."""
+
     BASE = "/continuacion-lab.html"
 
     @pytest.fixture
@@ -203,7 +215,9 @@ class TestContinuacionBilateral(BaseLabTest):
             lab_page.wait_for_timeout(100)
         return lab_page
 
-    def test_given_continuacion_when_gamma_under_1_then_contract(self, lab_bilateral: Page):
+    def test_given_continuacion_when_gamma_under_1_then_contract(
+        self, lab_bilateral: Page
+    ):
         set_slider(lab_bilateral, "bl-gamma", 0.5)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
@@ -215,12 +229,15 @@ class TestContinuacionBilateral(BaseLabTest):
         regime = get_text(lab_bilateral, "bl-regime")
         assert "filo" in regime.lower(), f"Expected 'filo', got '{regime}'"
 
-    def test_given_continuacion_when_gamma_under_neg1_then_oscillatory_escape(self, lab_bilateral: Page):
+    def test_given_continuacion_when_gamma_under_neg1_then_oscillatory_escape(
+        self, lab_bilateral: Page
+    ):
         set_slider(lab_bilateral, "bl-gamma", -1.5)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
-        assert "escapa" in regime.lower() or "oscilación creciente" in regime.lower(), \
+        assert "escapa" in regime.lower() or "oscilación creciente" in regime.lower(), (
             f"Expected 'escape' or oscillation, got '{regime}'"
+        )
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -230,6 +247,7 @@ class TestContinuacionBilateral(BaseLabTest):
 
 class TestAcBlandoLowT(BaseLabTest):
     """At T≈0, soft CA output matches hard CA exactly. At high T, divergence > 0."""
+
     BASE = "/ac-blando-lab.html"
 
     def test_given_ac_blando_when_T_low_then_divergence_zero(self, lab_page: Page):
@@ -264,9 +282,12 @@ class TestAcBlandoLowT(BaseLabTest):
 
 class TestShannonCapacity(BaseLabTest):
     """Blahut-Arimoto: capacity C > 0 for non-trivial channel, C ≤ log₂(4) = 2."""
+
     BASE = "/shannon-lab.html"
 
-    def test_given_shannon_when_ba_run_then_capacity_positive_and_bounded(self, lab_page: Page):
+    def test_given_shannon_when_ba_run_then_capacity_positive_and_bounded(
+        self, lab_page: Page
+    ):
         msgs = []
         lab_page.on("console", lambda msg: msgs.append(f"[{msg.type}] {msg.text}"))
         lab_page.wait_for_timeout(300)
@@ -277,7 +298,9 @@ class TestShannonCapacity(BaseLabTest):
         lab_page.wait_for_timeout(300)
         cap_text = get_text(lab_page, "capacity-value").strip()
         init_defined = lab_page.evaluate("typeof init")
-        btn_count = lab_page.evaluate("document.querySelectorAll('#capacity-btn').length")
+        btn_count = lab_page.evaluate(
+            "document.querySelectorAll('#capacity-btn').length"
+        )
         assert cap_text != "—", (
             f"capacity-value still placeholder; "
             f"init={init_defined} cap-btns={btn_count} "

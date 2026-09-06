@@ -20,6 +20,7 @@ existing one — e.g. "Observación 10" citing the wrong Observación 10-shaped
 hole). That class isn't mechanizable and stays a periodic human/agent
 reading pass.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -37,14 +38,22 @@ TABLE_MD = ROOT / "sources" / "coq-verification-table.md"
 # en-dash ranges ("10–13") in a way paper.md's own headings never do. LABEL_RE
 # alone (paper.md's exact "Singular N" format) undercounts table coverage.
 _CANON = {
-    "Definición": "Definición", "Definiciones": "Definición",
-    "Observación": "Observación", "Observaciones": "Observación",
-    "Obs.": "Observación", "Obs": "Observación",
-    "Proposición": "Proposición", "Proposiciones": "Proposición",
-    "Teorema": "Teorema", "Teoremas": "Teorema",
-    "Lema": "Lema", "Lemas": "Lema",
-    "Corolario": "Corolario", "Corolarios": "Corolario",
-    "Hecho": "Hecho", "Hechos": "Hecho",
+    "Definición": "Definición",
+    "Definiciones": "Definición",
+    "Observación": "Observación",
+    "Observaciones": "Observación",
+    "Obs.": "Observación",
+    "Obs": "Observación",
+    "Proposición": "Proposición",
+    "Proposiciones": "Proposición",
+    "Teorema": "Teorema",
+    "Teoremas": "Teorema",
+    "Lema": "Lema",
+    "Lemas": "Lema",
+    "Corolario": "Corolario",
+    "Corolarios": "Corolario",
+    "Hecho": "Hecho",
+    "Hechos": "Hecho",
 }
 GROUP_RE = re.compile(
     r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)"
@@ -102,8 +111,7 @@ _EXCLUDED_CATEGORIES = {"Definición", "Hecho"}
 def test_every_paper_result_has_a_coq_table_row():
     paper_labels = _labels_in_text(PAPER_MD.read_text(encoding="utf-8"))
     paper_labels = {
-        label for label in paper_labels
-        if label.split()[0] not in _EXCLUDED_CATEGORIES
+        label for label in paper_labels if label.split()[0] not in _EXCLUDED_CATEGORIES
     }
     table_labels = _table_row_subjects(TABLE_MD.read_text(encoding="utf-8"))
 
@@ -136,11 +144,29 @@ APX_SUBSECTION_RE = re.compile(r"Apéndice\s+([A-Z])\.(\d+)\b")
 # 2026-08-07") keeps old numbers on purpose. Only a BARE citation, with none
 # of these markers within a short window after it, counts as still-broken.
 _ANNOTATION_MARKERS = (
-    "corregid", "antes apéndice", "antes apendice", "§6.2", "ya no exist",
-    "relocaliz", "movid", "renumera", "fusionad", "poda de apéndice",
-    "poda de apendice", "ahora apéndice", "ahora apendice", "hoy apéndice",
-    "hoy apendice", "no longer exist", "relocated", "merged into", "note added",
-    "obsoleto tras", "obsoleta tras", "número obsoleto", "numero obsoleto",
+    "corregid",
+    "antes apéndice",
+    "antes apendice",
+    "§6.2",
+    "ya no exist",
+    "relocaliz",
+    "movid",
+    "renumera",
+    "fusionad",
+    "poda de apéndice",
+    "poda de apendice",
+    "ahora apéndice",
+    "ahora apendice",
+    "hoy apéndice",
+    "hoy apendice",
+    "no longer exist",
+    "relocated",
+    "merged into",
+    "note added",
+    "obsoleto tras",
+    "obsoleta tras",
+    "número obsoleto",
+    "numero obsoleto",
 )
 _ANNOTATION_WINDOW = 120
 
@@ -152,8 +178,14 @@ def _valid_apx_subsections(paper_text: str) -> set[str]:
     # Two heading styles coexist: "### G.1 ..." (markdown headers, most
     # appendices) and "**H.1 (...)** " (bold-prose leads, Apéndice H) — a
     # subsection only counts nonexistent if it matches NEITHER.
-    valid = {f"{m.group(1)}.{m.group(2)}" for m in re.finditer(r"^### ([A-Z])\.(\d+)\b", paper_text, re.MULTILINE)}
-    valid |= {f"{m.group(1)}.{m.group(2)}" for m in re.finditer(r"^\*\*([A-Z])\.(\d+)[\s'(]", paper_text, re.MULTILINE)}
+    valid = {
+        f"{m.group(1)}.{m.group(2)}"
+        for m in re.finditer(r"^### ([A-Z])\.(\d+)\b", paper_text, re.MULTILINE)
+    }
+    valid |= {
+        f"{m.group(1)}.{m.group(2)}"
+        for m in re.finditer(r"^\*\*([A-Z])\.(\d+)[\s'(]", paper_text, re.MULTILINE)
+    }
     return valid
 
 
@@ -164,7 +196,9 @@ def _cited_apx_subsections(text: str) -> set[str]:
     lower = text.lower()
     cited = set()
     for m in APX_SUBSECTION_RE.finditer(text):
-        window = lower[max(0, m.start() - _ANNOTATION_WINDOW):m.end() + _ANNOTATION_WINDOW]
+        window = lower[
+            max(0, m.start() - _ANNOTATION_WINDOW) : m.end() + _ANNOTATION_WINDOW
+        ]
         if any(marker in window for marker in _ANNOTATION_MARKERS):
             continue
         cited.add(f"{m.group(1)}.{m.group(2)}")
@@ -181,6 +215,7 @@ def _aliased_apx_subsections() -> set[str]:
     test acepta esas citas en vez de exigir una anotación manual al lado de cada una.
     """
     import json
+
     path = PAPER_MD.parent / "result-aliases.json"
     if not path.exists():
         return set()
@@ -215,9 +250,13 @@ def test_every_cited_apendice_subsection_exists():
 # numbered result stated in the paper must appear in at least one §6.4 row.
 
 _KIND_SINGULAR = {
-    "Definiciones": "Definición", "Proposiciones": "Proposición",
-    "Teoremas": "Teorema", "Lemas": "Lema", "Corolarios": "Corolario",
-    "Observaciones": "Observación", "Hechos": "Hecho",
+    "Definiciones": "Definición",
+    "Proposiciones": "Proposición",
+    "Teoremas": "Teorema",
+    "Lemas": "Lema",
+    "Corolarios": "Corolario",
+    "Observaciones": "Observación",
+    "Hechos": "Hecho",
 }
 _KINDS = sorted({*_CANON, *_KIND_SINGULAR}, key=len, reverse=True)
 # a number token may carry a suffix (5bis, 11bis, 2ter) and/or part specs ("3(i, iii–iv)")
@@ -235,8 +274,9 @@ _EXEMPT_KINDS = {"Hecho"}
 def _paper_64_rows(text: str) -> list[str]:
     lines = text.splitlines()
     start = next(
-        i for i, l in enumerate(lines)
-        if "partición sobre los resultados numerados" in l
+        i
+        for i, ln in enumerate(lines)
+        if "partición sobre los resultados numerados" in ln
     )
     rows = []
     for line in lines[start:]:

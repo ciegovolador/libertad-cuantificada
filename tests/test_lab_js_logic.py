@@ -3,8 +3,8 @@
 Extracts and evaluates key JS functions from each lab page
 to verify they produce correct results.
 """
+
 import re
-import sys
 import math
 from pathlib import Path
 
@@ -24,18 +24,20 @@ def _read(name):
 def extract_function(html, func_name):
     """Extract a function definition from HTML by name."""
     pattern = re.compile(
-        r"(?:function\s+)?" + re.escape(func_name) +
-        r"\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{(.*?)\n\}",
-        re.DOTALL
+        r"(?:function\s+)?"
+        + re.escape(func_name)
+        + r"\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{(.*?)\n\}",
+        re.DOTALL,
     )
     m = pattern.search(html)
     if m:
         return m.group(0)
     # Try without newline before }
     pattern2 = re.compile(
-        r"(?:function\s+)?" + re.escape(func_name) +
-        r"\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{(.*?)\}",
-        re.DOTALL
+        r"(?:function\s+)?"
+        + re.escape(func_name)
+        + r"\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{(.*?)\}",
+        re.DOTALL,
     )
     m2 = pattern2.search(html)
     return m2.group(0) if m2 else None
@@ -47,8 +49,7 @@ def extract_function(html, func_name):
 def find_functions(html):
     """Return dict of name -> first line of function body."""
     funcs = re.findall(
-        r"(?:function\s+)?(\w+)\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{",
-        html
+        r"(?:function\s+)?(\w+)\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{", html
     )
     return funcs
 
@@ -158,7 +159,9 @@ class TestLevenshtein:
         assert levenshtein(s, s) == 0
 
     def test_ca_rules_all_same(self):
-        s = list("0000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000")
+        s = list(
+            "0000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000"
+        )
         assert levenshtein(s, s) == 0
 
 
@@ -219,7 +222,7 @@ class TestSoftmax:
     def test_all_same(self):
         result = softmax([1.0, 1.0, 1.0])
         assert abs(sum(result) - 1.0) < 1e-10
-        assert all(abs(v - 1/3) < 1e-10 for v in result)
+        assert all(abs(v - 1 / 3) < 1e-10 for v in result)
 
     def test_one_dominant(self):
         result = softmax([10.0, 0.0, 0.0])
@@ -244,27 +247,33 @@ class TestSoftmax:
 
 
 class TestVerdictFor:
-    @pytest.mark.parametrize("g,expected", [
-        (0.5, "converge"),
-        (0.0, "converge"),
-        (-0.5, "converge"),
-        (0.97, "converge"),
-        (0.98, "cycle"),    # edge: exactly at boundary
-        (1.0, "cycle"),
-        (1.02, "cycle"),
-        (1.5, "escape"),
-        (2.0, "escape"),
-    ])
+    @pytest.mark.parametrize(
+        "g,expected",
+        [
+            (0.5, "converge"),
+            (0.0, "converge"),
+            (-0.5, "converge"),
+            (0.97, "converge"),
+            (0.98, "cycle"),  # edge: exactly at boundary
+            (1.0, "cycle"),
+            (1.02, "cycle"),
+            (1.5, "escape"),
+            (2.0, "escape"),
+        ],
+    )
     def test_sc_verdict(self, g, expected):
         assert verdict_for_sc(g) == expected
 
-    @pytest.mark.parametrize("g,expected", [
-        (0.5, "converge"),
-        (0.0, "converge"),
-        (1.0, "cycle"),
-        (1.5, "escape"),
-        (-1.0, "converge"),  # negative gamma still < 0.98
-    ])
+    @pytest.mark.parametrize(
+        "g,expected",
+        [
+            (0.5, "converge"),
+            (0.0, "converge"),
+            (1.0, "cycle"),
+            (1.5, "escape"),
+            (-1.0, "converge"),  # negative gamma still < 0.98
+        ],
+    )
     def test_meta_verdict(self, g, expected):
         assert verdict_for_meta(g) == expected
 
@@ -273,16 +282,19 @@ class TestVerdictFor:
 
 
 class TestSlowGameRegime:
-    @pytest.mark.parametrize("delta,expected", [
-        (0.0, "converge"),
-        (1.0, "converge"),
-        (1.5, "converge"),
-        (1.97, "converge"),
-        (1.98, "cycle"),   # edge
-        (2.0, "cycle"),
-        (2.02, "cycle"),
-        (2.5, "escape"),
-        (3.0, "escape"),
-    ])
+    @pytest.mark.parametrize(
+        "delta,expected",
+        [
+            (0.0, "converge"),
+            (1.0, "converge"),
+            (1.5, "converge"),
+            (1.97, "converge"),
+            (1.98, "cycle"),  # edge
+            (2.0, "cycle"),
+            (2.02, "cycle"),
+            (2.5, "escape"),
+            (3.0, "escape"),
+        ],
+    )
     def test_regime(self, delta, expected):
         assert regime_for_delta(delta) == expected

@@ -31,6 +31,7 @@ These are cheap checks. That is the point: the expensive guards
 (`test_coq_check.py`, `test_coq_native_build.py`) are worthless if a trivial
 bookkeeping slip means they never execute or never see a file.
 """
+
 import importlib.util
 from pathlib import Path
 
@@ -51,7 +52,7 @@ def _theory_files() -> set[str]:
 def _registered() -> set[str]:
     lines = COQPROJECT.read_text(encoding="utf-8").splitlines()
     return {
-        line[len("-theories/"):].strip()
+        line[len("-theories/") :].strip()
         for line in lines
         if line.startswith("-theories/")
     }
@@ -84,7 +85,8 @@ def test_every_theory_is_documented_in_test_summary():
     undocumented = sorted(n for n in _theory_files() if f"`{n}`" not in summary)
     assert not undocumented, (
         f"{len(undocumented)} theory file(s) have no row in coq/TEST_SUMMARY.md, which "
-        f"presents itself as a per-file coverage report:\n  " + "\n  ".join(undocumented)
+        f"presents itself as a per-file coverage report:\n  "
+        + "\n  ".join(undocumented)
     )
 
 
@@ -115,7 +117,8 @@ def test_every_test_module_is_importable():
     assert not broken, (
         f"{len(broken)} test module(s) fail to import. Pytest aborts COLLECTION on "
         f"these, so the ENTIRE suite silently stops running -- guard optional heavy "
-        f"dependencies with `pytest.importorskip(...)` instead:\n  " + "\n  ".join(broken)
+        f"dependencies with `pytest.importorskip(...)` instead:\n  "
+        + "\n  ".join(broken)
     )
 
 
@@ -138,6 +141,7 @@ def _count_lines(directory: Path) -> int:
 
 def _real_admitted() -> list[str]:
     import re as _re
+
     out = []
     for d in (THEORIES, THEORIES_NATIVE):
         for p in sorted(d.glob("*.v")):
@@ -148,6 +152,7 @@ def _real_admitted() -> list[str]:
 
 def _real_axioms() -> list[str]:
     import re as _re
+
     out = []
     for d in (THEORIES, THEORIES_NATIVE):
         for p in sorted(d.glob("*.v")):
@@ -166,6 +171,7 @@ def _real_axioms() -> list[str]:
 
 def test_paper_coq_counts_match_the_tree():
     import re as _re
+
     paper = PAPER.read_text(encoding="utf-8")
 
     m = _re.search(r"Coq \(WASM\):\s*(\d+)\s*teorías,\s*([\d]+)\s*líneas", paper)
@@ -180,7 +186,10 @@ def test_paper_coq_counts_match_the_tree():
     n = _re.search(r"mathcomp nativo \((\d+)\s*teorías,\s*([\d]+)\s*líneas", paper)
     assert n, "could not locate §6.4's native-block count sentence; fix the pattern."
     if THEORIES_NATIVE.is_dir():
-        real_n, real_nl = len(list(THEORIES_NATIVE.glob("*.v"))), _count_lines(THEORIES_NATIVE)
+        real_n, real_nl = (
+            len(list(THEORIES_NATIVE.glob("*.v"))),
+            _count_lines(THEORIES_NATIVE),
+        )
         assert (int(n.group(1)), int(n.group(2))) == (real_n, real_nl), (
             f"§6.4 says {n.group(1)} teorías / {n.group(2)} líneas (nativo); the tree "
             f"has {real_n} / {real_nl}."
@@ -200,6 +209,7 @@ def test_paper_admitted_claim_is_true():
 def test_paper_axiom_count_matches_the_tree():
     """§6.4 names how many substantive `Axiom`s the bundle carries. Hold it."""
     import re as _re
+
     paper = PAPER.read_text(encoding="utf-8")
     # A guard that returns when its pattern misses is a guard that disappears
     # the moment someone rewords the prose -- demonstrated 2026-09-05 by
@@ -234,7 +244,11 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
     for entry in _real_axioms():
         fname, axiom = entry.split(":", 1)
         row = next(
-            (ln for ln in summary.splitlines() if ln.strip().startswith(f"| `{fname}`")),
+            (
+                ln
+                for ln in summary.splitlines()
+                if ln.strip().startswith(f"| `{fname}`")
+            ),
             None,
         )
         if row is None:
@@ -250,6 +264,6 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
             undisclosed.append(f"{fname} (row never mentions the `{axiom}` axiom)")
     assert not undisclosed, (
         f"{len(undisclosed)} file(s) declare an `Axiom` that their coq/TEST_SUMMARY.md "
-        f"row does not disclose. \"0 Admitted\" is not the measure of trust; an "
+        f'row does not disclose. "0 Admitted" is not the measure of trust; an '
         f"undisclosed axiom is:\n  " + "\n  ".join(undisclosed)
     )

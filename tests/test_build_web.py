@@ -9,6 +9,7 @@ These tests cover the core HTML transformation pipeline:
 - inject_paper_lab_chips()
 - build_sidebar()
 """
+
 import sys
 from pathlib import Path
 
@@ -29,7 +30,10 @@ class TestSlugify:
         assert shared_utils.slugify("Hello World") == "hello-world"
 
     def test_unicode(self):
-        assert shared_utils.slugify("2.1 El campo y la conducta") == "21-el-campo-y-la-conducta"
+        assert (
+            shared_utils.slugify("2.1 El campo y la conducta")
+            == "21-el-campo-y-la-conducta"
+        )
 
     def test_special_chars(self):
         # Unicode word chars are preserved; only punctuation stripped
@@ -47,14 +51,16 @@ class TestRetagHeaders:
     """Test retag_headers: math-safe ID assignment on final HTML."""
 
     def test_numbered_header(self):
-        html = '<h2>2.1 El campo y la conducta</h2>'
+        html = "<h2>2.1 El campo y la conducta</h2>"
         out, flat_toc, sec_map, apx_map = build_web.retag_headers(html)
         assert 'id="21-el-campo-y-la-conducta"' in out
-        assert flat_toc == [(0, "21-el-campo-y-la-conducta", "2.1 El campo y la conducta")]
+        assert flat_toc == [
+            (0, "21-el-campo-y-la-conducta", "2.1 El campo y la conducta")
+        ]
         assert sec_map == {"2.1": "21-el-campo-y-la-conducta"}
 
     def test_unnumbered_header(self):
-        html = '<h2>Introducción</h2>'
+        html = "<h2>Introducción</h2>"
         out, flat_toc, sec_map, apx_map = build_web.retag_headers(html)
         assert 'id="introducción"' in out
         assert flat_toc == [(0, "introducción", "Introducción")]
@@ -72,7 +78,7 @@ class TestRetagHeaders:
         # F.1 pattern is for proof entries in Apéndice F, gets f- slug
         # but apx_map is only populated for "Apéndice X" headers
         # num_match only matches digit-leading numbers, so F.1 gets no sec_map entry
-        html = '<h2>F.1 Observación 1</h2>'
+        html = "<h2>F.1 Observación 1</h2>"
         out, _, sec_map, apx_map = build_web.retag_headers(html)
         assert 'id="f-f-1"' in out
         # This is a proof entry, not an Apéndice header, so no apx_map entry
@@ -81,7 +87,7 @@ class TestRetagHeaders:
         assert sec_map == {}
 
     def test_apendice_general(self):
-        html = '<h2>Apéndice H</h2>'
+        html = "<h2>Apéndice H</h2>"
         out, _, _, apx_map = build_web.retag_headers(html)
         assert apx_map == {"H": "apéndice-h"}
 
@@ -90,15 +96,15 @@ class TestTagTheoremBlocks:
     """Test tag_theorem_blocks: anchors for Definición/Proposición/etc."""
 
     def test_proposicion(self):
-        html = '<blockquote><p><strong>Proposición 8</strong> algo</p></blockquote>'
+        html = "<blockquote><p><strong>Proposición 8</strong> algo</p></blockquote>"
         out, label_ids = build_web.tag_theorem_blocks(html)
         assert 'id="prop-8"' in out
         assert label_ids["Proposición 8"] == "prop-8"
 
     def test_multiple(self):
         html = (
-            '<blockquote><p><strong>Definición 1</strong></p></blockquote>'
-            '<blockquote><p><strong>Lema 2</strong></p></blockquote>'
+            "<blockquote><p><strong>Definición 1</strong></p></blockquote>"
+            "<blockquote><p><strong>Lema 2</strong></p></blockquote>"
         )
         out, label_ids = build_web.tag_theorem_blocks(html)
         assert 'id="def-1"' in out
@@ -110,18 +116,20 @@ class TestLinkDemostracionPointers:
     """Test link_demostracion_pointers: (Demostración: Apéndice F.9.) -> jump link."""
 
     def test_basic(self):
-        html = '(Demostración: Apéndice F.9.)'
+        html = "(Demostración: Apéndice F.9.)"
         out = build_web.link_demostracion_pointers(html)
-        assert '<a class="proof-jump" href="#f-f-9">Demostración: Apéndice F.9</a>' in out
+        assert (
+            '<a class="proof-jump" href="#f-f-9">Demostración: Apéndice F.9</a>' in out
+        )
 
     def test_verificacion(self):
-        html = '(Verificación: Apéndice F.1.)'
+        html = "(Verificación: Apéndice F.1.)"
         out = build_web.link_demostracion_pointers(html)
         assert 'href="#f-f-1"' in out
-        assert 'Verificación: Apéndice F.1</a>' in out
+        assert "Verificación: Apéndice F.1</a>" in out
 
     def test_formalizacion(self):
-        html = '(Formalización: Apéndice F.2.)'
+        html = "(Formalización: Apéndice F.2.)"
         out = build_web.link_demostracion_pointers(html)
         assert 'href="#f-f-2"' in out
 
@@ -131,29 +139,29 @@ class TestAutolinkXrefs:
 
     def test_label_xref(self):
         label_ids = {"Proposición 8": "prop-8"}
-        html = 'Como dice la Proposición 8, ...'
+        html = "Como dice la Proposición 8, ..."
         out = build_web.autolink_xrefs(html, label_ids, {}, {})
         assert '<a class="xref" href="#prop-8">Proposición 8</a>' in out
 
     def test_section_xref(self):
         sec_map = {"2.1": "sec-2-1"}
-        html = 'En la §2.1 vimos que...'
+        html = "En la §2.1 vimos que..."
         out = build_web.autolink_xrefs(html, {}, sec_map, {})
         assert '<a class="xref" href="#sec-2-1">§2.1</a>' in out
 
     def test_apendice_xref(self):
         apx_map = {"H": "apendice-h"}
-        html = 'Ver Apéndice H para más detalles.'
+        html = "Ver Apéndice H para más detalles."
         out = build_web.autolink_xrefs(html, {}, {}, apx_map)
         assert '<a class="xref" href="#apendice-h">Apéndice H</a>' in out
 
     def test_skips_inside_blockquote(self):
         """Xrefs inside blockquotes (proofs/statements) should NOT be linked."""
         label_ids = {"Proposición 8": "prop-8"}
-        html = '<blockquote><p>Ver Proposición 8</p></blockquote>Fuera Proposición 8'
+        html = "<blockquote><p>Ver Proposición 8</p></blockquote>Fuera Proposición 8"
         out = build_web.autolink_xrefs(html, label_ids, {}, {})
         # Inside blockquote: no link
-        assert 'Ver Proposición 8</p>' in out
+        assert "Ver Proposición 8</p>" in out
         # Outside: linked
         assert '<a class="xref" href="#prop-8">Proposición 8</a>' in out
 
@@ -165,7 +173,7 @@ class TestInjectPaperLabChips:
         # The function uses nav_map.entry_for and nav_map.PAPER_LAB_CHIPS
         html = '<h2 id="21-el-campo-y-la-conducta">2.1 El campo y la conducta</h2>'
         out = build_web.inject_paper_lab_chips(html)
-        assert '▶ probalo en el lab' in out
+        assert "▶ probalo en el lab" in out
         assert 'href="campo-lab.html"' in out
 
     def test_no_chip_for_unknown(self):
@@ -184,10 +192,10 @@ class TestBuildSidebar:
             (2, "sec-1-1-1", "Sub-sub 1.1.1"),  # depth > 1, should be skipped
         ]
         out = build_web.build_sidebar(flat_toc)
-        assert 'toc-l1' in out
-        assert 'toc-l2' in out
+        assert "toc-l1" in out
+        assert "toc-l2" in out
         # depth 2 should not appear
-        assert 'sec-1-1-1' not in out
+        assert "sec-1-1-1" not in out
 
 
 class TestNavMapIntegration:
@@ -195,7 +203,7 @@ class TestNavMapIntegration:
 
     def test_all_paper_anchors_exist_in_nav_map(self):
         """Every PAPER_LAB_CHIPS key should have a corresponding entry in nav_map.ROUTE.
-        
+
         Note: Multiple paper sections can map to the same lab (e.g., §4.1-4.4 all map
         to continuacion-lab). We verify the target lab exists in nav_map.
         """
@@ -207,8 +215,9 @@ class TestNavMapIntegration:
     def test_anchor_drift_detection(self):
         """Reuse shared_utils validation logic."""
         from shared_utils import validate_paper_anchors
+
         errors = validate_paper_anchors(nav_map.ROUTE, ROOT / "manuscript" / "paper.md")
-        assert not errors, f"Anchor drift detected:\n" + "\n".join(errors)
+        assert not errors, "Anchor drift detected:\n" + "\n".join(errors)
 
 
 class TestBuildWebPipeline:
@@ -216,8 +225,7 @@ class TestBuildWebPipeline:
 
     def test_build_web_pipeline_integration(self):
         """Test the complete build_web.py pipeline from markdown to HTML."""
-        import markdown
-        
+
         # Sample markdown with various features
         md = """---
 title: "Test Paper"
@@ -250,7 +258,7 @@ Appendix content.
         body_html = build_web.autolink_xrefs(body_html, label_ids, sec_map, apx_map)
         body_html = build_web.inject_paper_lab_chips(body_html)
         sidebar = build_web.build_sidebar(flat_toc)
-        
+
         # Verify key outputs
         assert 'id="21-el-campo-y-la-conducta"' in body_html
         assert 'id="22-dos-jugadores"' in body_html
@@ -259,11 +267,11 @@ Appendix content.
         assert '<a class="xref" href="#21-el-campo-y-la-conducta">§2.1</a>' in body_html
         assert 'href="#apéndice-a"' in body_html  # Note: accented á
         assert 'href="#f-f-1"' in body_html
-        assert '▶ probalo en el lab' in body_html
+        assert "▶ probalo en el lab" in body_html
         assert 'href="campo-lab.html"' in body_html
-        assert 'toc-l1' in sidebar
-        assert '21-el-campo-y-la-conducta' in sidebar
-        
+        assert "toc-l1" in sidebar
+        assert "21-el-campo-y-la-conducta" in sidebar
+
     def test_build_web_output_structure(self):
         """Verify the pipeline produces expected HTML structure."""
         md = """---
@@ -278,7 +286,7 @@ Content.
 """
         meta, body_html = build_web.build_body_html(md)
         body_html, flat_toc, sec_map, apx_map = build_web.retag_headers(body_html)
-        
+
         # Should have proper heading IDs
         assert 'id="21-sección-1"' in body_html
         assert len(flat_toc) >= 1

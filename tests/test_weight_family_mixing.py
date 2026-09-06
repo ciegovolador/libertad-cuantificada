@@ -20,6 +20,7 @@ A theorem statement mentioning markers of BOTH `attention/region` and
 statement is genuinely intended, add its name to ALLOWED below with a comment
 saying why the composition is legitimate.
 """
+
 import re
 from pathlib import Path
 
@@ -28,7 +29,13 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 THEORIES = sorted((ROOT / "coq" / "theories").glob("*.v"))
 
-ATTENTION_REGION = (r"\bbunif\b", r"\bRreg\b", r"\bbw\b", r"\bcoh_gain\b", r"\bloc_gain\b")
+ATTENTION_REGION = (
+    r"\bbunif\b",
+    r"\bRreg\b",
+    r"\bbw\b",
+    r"\bcoh_gain\b",
+    r"\bloc_gain\b",
+)
 TRANSPORT = (r"\bbsep\b", r"\bb_gen\b", r"\browgain\b")
 
 # name -> reason it is allowed to mention both
@@ -51,7 +58,10 @@ def _families(text: str) -> set[str]:
 
 def test_detector_fires_on_a_synthetic_mix():
     """The guard is only worth having if it actually detects a mix."""
-    assert _families("bunif Wv n e = bsep b1 b2 s p e") == {"attention/region", "transport"}
+    assert _families("bunif Wv n e = bsep b1 b2 s p e") == {
+        "attention/region",
+        "transport",
+    }
 
 
 @pytest.mark.parametrize("theory_file", THEORIES, ids=lambda p: p.name)
