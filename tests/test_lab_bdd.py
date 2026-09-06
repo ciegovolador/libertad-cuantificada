@@ -13,6 +13,13 @@ import time
 from pathlib import Path
 
 import pytest
+import pytest
+
+# Unguarded, this import aborts pytest COLLECTION wherever playwright is
+# absent (all of CI), taking the entire suite down with it -- the exact
+# failure test_guards_are_healthy.py exists to catch. Guarded, the module
+# simply skips.
+pytest.importorskip("playwright")
 from playwright.sync_api import Page
 
 ROOT = Path(__file__).resolve().parent.parent

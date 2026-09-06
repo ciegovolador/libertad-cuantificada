@@ -206,10 +206,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # `sh -e` aborted on `. /home/coq/.profile` (exit 2) before reaching coqc.
+      # Do not source anything -- just put opam's bin on PATH, which is all that
+      # was ever needed.
       - name: Prove the toolchain is really here
+        shell: bash
         run: |
           set -eux
-          . /home/coq/.profile 2>/dev/null || true
           export PATH="/home/coq/.opam/default/bin:$PATH"
           which coqc
           coqc --version
@@ -221,6 +224,7 @@ jobs:
           pip3 install --break-system-packages pytest
 
       - name: Coq guards (self-containment, collisions, duplicates)
+        shell: bash
         run: |
           export PATH="/home/coq/.opam/default/bin:$PATH"
           LIBERTAD_REQUIRE_COQ=1 python3 -m pytest -v \
