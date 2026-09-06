@@ -48,10 +48,24 @@ _OPAM_BIN = Path.home() / ".opam" / "libertad-coq" / "bin"
 # is reachable from these.
 _STDLIB_IMPORTS = "Require Import Reals Lra Lia List.\n"
 
+# Was Definition|Lemma|Theorem|Corollary|Fixpoint|Record|Inductive, which left
+# Notation/Class/Instance/Ltac/Let invisible to the collision scan -- and a
+# NOTATION collision is among the nastiest, since it changes parsing silently.
 _DECL = re.compile(
-    r"^(?:Definition|Lemma|Theorem|Corollary|Fixpoint|Record|Inductive)"
+    r"^(?:Definition|Lemma|Theorem|Corollary|Fixpoint|Record|Inductive"
+    r"|Class|Instance|Ltac|Let)"
     r"\s+([A-Za-z_][A-Za-z0-9_']*)",
     re.M,
+)
+
+DUPLICATES_REGISTRY = ROOT / "coq" / "known-duplicate-names.txt"
+
+# A registry file that vanishes must not take its guard down with it. Deleting
+# `known-stdlib-collisions.txt` used to leave the resolution check with an empty
+# tracked list -- i.e. passing while checking nothing. Both registries are now
+# required to exist.
+_TOPLEVEL = re.compile(
+    r"^(?:Definition|Fixpoint|Record|Inductive)\s+([A-Za-z_][A-Za-z0-9_']*)", re.M
 )
 
 
@@ -88,9 +102,34 @@ def _project_names() -> list[str]:
     return sorted(names)
 
 
+def _read_registry_lines(path: Path) -> list[str]:
+    assert path.is_file(), (
+        f"{path.name} is missing. It is not optional: without it the collision guards "
+        f"have nothing to track and would pass while checking nothing."
+    )
+    return [
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+
+
+def _read_registry(path: Path) -> set[str]:
+    assert path.is_file(), (
+        f"{path.name} is missing. It is not optional: without it the collision guards "
+        f"have nothing to track and would pass while checking nothing."
+    )
+    return {
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+
+
 def _acknowledged() -> set[str]:
-    if not REGISTRY.is_file():
-        return set()
+    assert REGISTRY.is_file(), (
+        f"{REGISTRY.name} is missing; the guard would pass vacuously without it."
+    )
     return {
         line.strip()
         for line in REGISTRY.read_text(encoding="utf-8").splitlines()
@@ -242,4 +281,71 @@ def test_colliding_names_resolve_to_the_project_not_the_stdlib():
         "because the types differed; when they match it compiles clean and proves "
         "something else. Import the defining module AFTER `Reals` so the project "
         "definition shadows."
+    )
+
+
+# --- the OTHER collision: the project against itself -------------------------
+
+
+def _strip_for_decls(text: str) -> str:
+    return _strip_comments(text)
+
+
+def _duplicate_definitions() -> dict[str, list[str]]:
+    """Top-level names this project defines in more than one module."""
+    from collections import defaultdict
+
+    owner: dict[str, set[str]] = defaultdict(set)
+    for path in sorted(THEORIES.glob("*.v")):
+        code = _strip_for_decls(path.read_text(encoding="utf-8"))
+        for name in _TOPLEVEL.findall(code):
+            owner[name].add(path.stem)
+    return {n: sorted(v) for n, v in owner.items() if len(v) > 1}
+
+
+def _acknowledged_duplicates() -> dict[str, list[str]]:
+    """name -> acknowledged owner modules (the owners are part of the record)."""
+    out: dict[str, list[str]] = {}
+    for line in _read_registry_lines(DUPLICATES_REGISTRY):
+        name, _, owners = line.partition(":")
+        out[name.strip()] = sorted(o.strip() for o in owners.split(",") if o.strip())
+    return out
+
+
+def test_no_unacknowledged_duplicate_definitions():
+    """`C1` is 0 in one module, 1 in another and -1 in a third.
+
+    A file importing two definers silently gets whichever was imported last.
+    Same shape as the `disc` incident, except the wrong definition comes from
+    INSIDE the project -- so the stdlib registry cannot see it, and native coqc
+    stays quiet whenever the types happen to agree.
+    """
+    dupes = _duplicate_definitions()
+    acknowledged = _acknowledged_duplicates()
+    problems = []
+    for name, owners in sorted(dupes.items()):
+        if name not in acknowledged:
+            problems.append(f"NEW duplicate {name}: {', '.join(owners)}")
+        elif owners != acknowledged[name]:
+            gained = sorted(set(owners) - set(acknowledged[name]))
+            if gained:
+                problems.append(
+                    f"{name} gained definer(s) {', '.join(gained)} "
+                    f"(acknowledged: {', '.join(acknowledged[name])})"
+                )
+    assert not problems, (
+        f"{len(problems)} duplicate-definition change(s) not acknowledged in "
+        f"{DUPLICATES_REGISTRY.name}:\n  " + "\n  ".join(problems)
+        + "\n\nRename it (right answer whenever the two meanings differ -- see C1), or "
+        "acknowledge it after checking that no single file imports two definers."
+    )
+
+
+def test_duplicate_registry_has_no_stale_entries():
+    dupes = _duplicate_definitions()
+    stale = sorted(set(_acknowledged_duplicates()) - set(dupes))
+    assert not stale, (
+        f"{len(stale)} name(s) in {DUPLICATES_REGISTRY.name} no longer duplicate. "
+        f"Remove them so the registry stays live rather than folklore:\n  "
+        + "\n  ".join(stale)
     )

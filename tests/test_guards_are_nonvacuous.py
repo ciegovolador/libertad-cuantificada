@@ -187,3 +187,73 @@ def test_guard_fails_when_its_defect_is_present(tree, description, guard_name, m
     mutate(files)
     with pytest.raises(AssertionError):
         getattr(guards, guard_name)()
+
+
+# --- the collision guards get the same treatment ------------------------------
+# Extending the mutation approach to the guards that matter, not just the cheap
+# ones. The duplicate-name checks are pure Python, so they can be mutated here
+# without a Coq toolchain; the resolution check needs coqc and is exercised in
+# its own module.
+
+COLLISIONS = ROOT / "tests" / "test_stdlib_name_collisions.py"
+
+
+def _load_collisions():
+    spec = importlib.util.spec_from_file_location("_collisions_under_test", COLLISIONS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def dup_tree(tmp_path, monkeypatch):
+    """Two modules that both define `shared`, duly acknowledged."""
+    theories = tmp_path / "coq" / "theories"
+    theories.mkdir(parents=True)
+    (theories / "A.v").write_text("Definition shared : nat := 0.\n")
+    (theories / "B.v").write_text("Definition shared : nat := 1.\n")
+    registry = tmp_path / "coq" / "known-duplicate-names.txt"
+    registry.write_text("# acknowledged\nshared: A, B\n")
+
+    mod = _load_collisions()
+    monkeypatch.setattr(mod, "THEORIES", theories)
+    monkeypatch.setattr(mod, "DUPLICATES_REGISTRY", registry)
+    return mod, theories, registry
+
+
+def test_duplicate_guard_is_green_on_an_acknowledged_tree(dup_tree):
+    mod, _, _ = dup_tree
+    mod.test_no_unacknowledged_duplicate_definitions()
+    mod.test_duplicate_registry_has_no_stale_entries()
+
+
+def test_duplicate_guard_catches_a_brand_new_duplicate(dup_tree):
+    mod, theories, _ = dup_tree
+    (theories / "C.v").write_text("Definition fresh : nat := 0.\n")
+    (theories / "D.v").write_text("Definition fresh : nat := 1.\n")
+    with pytest.raises(AssertionError):
+        mod.test_no_unacknowledged_duplicate_definitions()
+
+
+def test_duplicate_guard_catches_a_new_owner_of_a_known_name(dup_tree):
+    """The case that slipped through on the first attempt: the NAME was already
+    acknowledged, so a third module defining it passed in silence."""
+    mod, theories, _ = dup_tree
+    (theories / "C.v").write_text("Definition shared : nat := 2.\n")
+    with pytest.raises(AssertionError):
+        mod.test_no_unacknowledged_duplicate_definitions()
+
+
+def test_duplicate_guard_catches_a_stale_registry_entry(dup_tree):
+    mod, _, registry = dup_tree
+    registry.write_text(registry.read_text() + "gone_away: A, B\n")
+    with pytest.raises(AssertionError):
+        mod.test_duplicate_registry_has_no_stale_entries()
+
+
+def test_registries_fail_closed_when_deleted(dup_tree):
+    """A missing registry must not leave its guard with nothing to check."""
+    mod, _, registry = dup_tree
+    registry.unlink()
+    with pytest.raises(AssertionError):
+        mod.test_no_unacknowledged_duplicate_definitions()

@@ -1,0 +1,108 @@
+# Top-level identifiers this project defines in MORE THAN ONE module.
+#
+# Why this file exists (2026-09-06). Chasing the stdlib-collision hazard turned
+# up a second one nobody had named: `C1` is defined as 0 in one module, 1 in
+# another and -1 in a third. A file importing two of them silently gets the
+# last one imported. Same failure shape as the `disc` incident, but the wrong
+# definition comes from INSIDE the project, so the stdlib registry cannot see
+# it and native `coqc` will not complain when the types agree.
+#
+# Much of this duplication is DELIBERATE: the vector primitives (`vadd`,
+# `vsub`, `vscal`, `nsq`, `dist2`, ...) are re-derived locally on purpose,
+# precisely to avoid importing a module whose `Vec`/`dotp` would collide. So
+# the rule is not "never duplicate" -- it is "never duplicate by accident".
+#
+# tests/test_stdlib_name_collisions.py fails on any name NOT listed here, and
+# on any listed name that no longer duplicates. If a new one appears, decide:
+#   * rename it (safest, and the right answer for anything meaning two
+#     different things -- see C1), or
+#   * add it here, having checked that no single file imports two definers.
+#
+# Format: `name: module1, module2, ...` -- the OWNERS are part of the record.
+# Acknowledging only the name let a NEW module start defining an already-known
+# name in silence (demonstrated 2026-09-06 with `detJ`). A change to the owner
+# set is a decision to review, so it fails until re-acknowledged.
+#
+# Acknowledged as of 2026-09-06:
+A12: AntisymmetricFD_Bivector, LinearAttention, SlowRuleGameLQ
+A21: LinearAttention, SlowRuleGameLQ
+C0: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance, ZeroDiagonalFisherDegeneracy
+C1: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance, ZeroDiagonalFisherDegeneracy
+C2: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance, ZeroDiagonalFisherDegeneracy
+ClassificationCell: Classification, PeriodicTable
+Cplx: RouthHurwitzLQ, SatiatedDelayedGeneralK
+Ctilde: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+D: LinearAttention, RecursiveSelfImprovement
+Destiny: Classification, PeriodicTable
+Dlq: LinearAttention, RedQueenIndependence, SlowRuleGameLQ
+Dval: RSIRegimeVerificationCircuit, RecursiveSelfImprovement
+EpistemicStatus: Classification, PeriodicTable
+F: BaillonHaddadSatiatedConvergence, FixedPointUniquenessOrbit, SatiatedBranchExpansive
+J11: LQPotentialRotational, LinearAttention, SlowRuleGameLQ
+J12: LQPotentialRotational, LinearAttention, SlowRuleGameLQ
+J21: LQPotentialRotational, LinearAttention, SlowRuleGameLQ
+J22: LQPotentialRotational, LinearAttention, SlowRuleGameLQ
+Kconst: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+Num: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance
+RSIRegime: RSIRegimeVerificationCircuit, RecursiveSelfImprovement
+RuleType: Classification, PeriodicTable
+S: BaillonHaddadSatiatedConvergence, SatiatedCocoercivityDischarge
+S11: LinearAttention, SlowRuleGameLQ
+S12: LinearAttention, SlowRuleGameLQ
+Susc: FluctuationDissipation, FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+Tt: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance
+V: LyapunovQuadraticDerivative, PlayerAgencyTwoChannels
+V0: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance, ZeroDiagonalFisherDegeneracy
+V1: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance, ZeroDiagonalFisherDegeneracy
+V2: AttentionFixedPointMultiplicityN3, DiffusionDenoiser, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance, ZeroDiagonalFisherDegeneracy
+Vbar: AttentionNonExpansivePaperThreshold, PriceAttention
+Vec: BaillonHaddadSatiatedConvergence, KrasnoselskiiMannConvergence, RankOnePrimitives, SatiatedMonotoneGradientDischarge
+Zn: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance
+Zpart: AntisymmetricFD_Bivector, FieldTheory, FluctuationDissipation, Observacion5GradWvZero
+Zpartvec: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+admissible: RSIRegimeVerificationCircuit, RecursiveSelfImprovement, RedQueenIndependence
+along: FluctuationDissipationGeneralDim, PerturbationMeasurementAxisProbe
+alpha: AntisymmetricFD_Bivector, FluctuationDissipation, Observacion5GradWvZero
+alphavec: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+antisymM: BivectorE2GeneralDim, BivectorLagrange
+bN3: AttentionFixedPointMultiplicityN3, HopfieldInstabilityCounterexampleN3
+battn: AttentionNonExpansive, RelaxationContraction, TwoPlayerZeroDiagonalInstance, ZeroDiagonalAttentionInstance
+behavior: FieldTheory, FluctuationDissipation
+behaviorvec: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+dbattn: AttentionNonExpansive, RelaxationContraction
+delta: BivectorLagrange, RankOnePrimitives, UniformDecreaseRate
+detJ: BivectorLagrange, LQPotentialRotational, LinearAttention, RecursiveSelfImprovement, SlowRuleGameLQ
+detJval: RSIRegimeVerificationCircuit, RecursiveSelfImprovement
+disc: RotationRequiresOppositeSigns, RouthHurwitzLQ
+dist2: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence, SatiatedBranchExpansive, SatiatedCocoercivityDischarge
+dot: PsdRepeller, SatiatedConvexity
+dotp: BaillonHaddadSatiatedConvergence, BendixsonGeneralDim, KrasnoselskiiMannConvergence, SatiatedMonotoneGradientDischarge
+dotv: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection, MonotoneForcesGradientTied
+e2: BivectorE2GeneralDim, RankOnePrimitives
+expw: AntisymmetricFD_Bivector, FieldTheory, FluctuationDissipation
+expwvec: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+g: PerturbationMeasurementSegmentTFC, TanhBoundGlobalContraction
+km_converges_to: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence
+km_iter: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence
+madd: BivectorE2GeneralDim, BivectorLagrange
+maps_into: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence
+margin: PerturbationMeasurementVectorGamma, Pursuit
+mmul: AttentionNonExpansiveGeneralDim, BivectorE2GeneralDim, RankOnePrimitives
+mscale: AttentionNonExpansiveGeneralDim, BivectorLagrange, RankOnePrimitives
+mv: BendixsonGeneralDim, FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
+nonexpansive: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence
+nsq: BaillonHaddadSatiatedConvergence, BendixsonGeneralDim, KrasnoselskiiMannConvergence, PsdRepeller, SatiatedBranchExpansive, SatiatedCocoercivityDischarge
+orbit: Bisimulation, FixedPointUniquenessOrbit
+phi: LinearAttention, SatiatedDescentLemma
+quad_lb: LyapunovRayleighSandwich, PerturbationMeasurementVectorGamma
+quad_ub: LyapunovRayleighSandwich, PerturbationMeasurementVectorGamma
+step: DelayLyapunovGeneralKCore, PsdRepeller
+trJ: BivectorLagrange, LQPotentialRotational, LinearAttention, RecursiveSelfImprovement, SlowRuleGameLQ
+trJval: RSIRegimeVerificationCircuit, RecursiveSelfImprovement
+transp: BendixsonGeneralDim, RankOnePrimitives
+vadd: BaillonHaddadSatiatedConvergence, BanachContractionDecay, DampedWiringKMConvergence, KrasnoselskiiMannConvergence, SatiatedBranchExpansive
+vscal: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence, SatiatedBranchExpansive, SatiatedDescentLemma
+vsub: BaillonHaddadSatiatedConvergence, BanachContractionDecay, DampedWiringKMConvergence, JacobianSegmentIntegralBound, KrasnoselskiiMannConvergence, SatiatedMonotoneGradientDischarge
+wcov: PopoviciuVarianceBound, SatiatedConvexity
+weight: AntisymmetricFD_Bivector, FieldTheory, FluctuationDissipation
+weightvec: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection

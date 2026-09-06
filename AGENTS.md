@@ -173,6 +173,18 @@ encuentra, asi que un archivo puede pasar contra una dependencia compilada **vie
 desde un clon limpio — que es el estado en el que un lector empieza. Por defecto queda
 incremental (rapido); en autoritativa se verifica el build desde cero.
 
+**Colisiones dentro del proyecto**: `coq/known-duplicate-names.txt` — **82** identificadores
+de nivel superior estan definidos en mas de un modulo. `C1` vale **0** en un modulo, **1** en
+otro y **-1** en un tercero; un archivo que importe dos se queda con el ultimo, en silencio.
+Misma forma que el incidente `disc`, pero la definicion equivocada viene de **adentro**, asi
+que el registro de la stdlib no la ve y `coqc` no protesta cuando los tipos coinciden. Buena
+parte de la duplicacion es **deliberada** (los primitivos vectoriales `vadd`/`vsub`/`nsq`/…
+se re-derivan localmente justo para no importar un modulo cuyo `Vec`/`dotp` colisionaria), asi
+que la regla no es «nunca duplicar» sino **«nunca duplicar por accidente»**. El registro guarda
+**nombre + duenos**: reconocer solo el nombre dejaba que un modulo nuevo empezara a definir un
+nombre ya conocido sin que nadie se enterara (demostrado con `detJ`), asi que un cambio en el
+conjunto de duenos falla hasta re-reconocerse.
+
 ### Coq verification table
 
 The detailed Coq verification table (formerly §6.4 of paper.md) now lives in

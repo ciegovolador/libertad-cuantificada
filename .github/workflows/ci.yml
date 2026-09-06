@@ -178,3 +178,29 @@ jobs:
           python publish_web.py --allow-dirty --message "deploy: ${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The Coq guards need a real toolchain. Without this job they SKIP in CI --
+  # 144 silent "s" characters that pytest reports as success, which is the
+  # "vacuous guard reads as safety" failure at suite scale. LIBERTAD_REQUIRE_COQ=1
+  # makes a missing toolchain a FAILURE, so this job cannot quietly become a
+  # no-op the way the skip-based setup did.
+  coq-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rocq/Coq
+        uses: coq-community/docker-coq-action@v1
+        with:
+          opam_file: ''
+          coq_version: '9.1'
+          custom_script: |
+            startGroup "install python deps"
+              sudo apt-get update -y && sudo apt-get install -y python3-pip
+              pip3 install --break-system-packages pytest
+            endGroup
+            startGroup "self-containment, name collisions, duplicate definitions"
+              LIBERTAD_REQUIRE_COQ=1 python3 -m pytest -v \
+                tests/test_coq_native_build.py \
+                tests/test_stdlib_name_collisions.py
+            endGroup
