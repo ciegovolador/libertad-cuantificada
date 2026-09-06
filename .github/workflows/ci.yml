@@ -194,24 +194,35 @@ jobs:
   # no-op the way the skip-based setup did.
   coq-guards:
     runs-on: ubuntu-latest
+    # docker-coq-action failed twice with "No such image" on tags that Docker Hub
+    # DOES list (9.1, then 9.2). Verifying that a tag is listed is not the same as
+    # verifying this action can pull it -- so drop the action and use a plain
+    # container with a tag confirmed to exist, where failures are readable shell
+    # errors. The `coqc --version` step below is the verification standard: if it
+    # does not print a version, nothing downstream is trustworthy.
+    container:
+      image: coqorg/coq:8.19-native-flambda
+      options: --user root
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Rocq/Coq
-        uses: coq-community/docker-coq-action@v1
-        with:
-          opam_file: ''
-          # `coq_version: 9.1` produced "No such image: rocq/rocq-prover:9.1"
-          # -- that tag does not exist. Verified against Docker Hub: 9.0 and 9.2
-          # do. Pinned to a tag confirmed to exist rather than guessed.
-          custom_image: 'rocq/rocq-prover:9.2'
-          custom_script: |
-            startGroup "install python deps"
-              sudo apt-get update -y && sudo apt-get install -y python3-pip
-              pip3 install --break-system-packages pytest
-            endGroup
-            startGroup "self-containment, name collisions, duplicate definitions"
-              LIBERTAD_REQUIRE_COQ=1 python3 -m pytest -v \
-                tests/test_coq_native_build.py \
-                tests/test_stdlib_name_collisions.py
-            endGroup
+      - name: Prove the toolchain is really here
+        run: |
+          set -eux
+          . /home/coq/.profile 2>/dev/null || true
+          export PATH="/home/coq/.opam/default/bin:$PATH"
+          which coqc
+          coqc --version
+
+      - name: Install pytest
+        run: |
+          apt-get update -y
+          apt-get install -y python3-pip
+          pip3 install --break-system-packages pytest
+
+      - name: Coq guards (self-containment, collisions, duplicates)
+        run: |
+          export PATH="/home/coq/.opam/default/bin:$PATH"
+          LIBERTAD_REQUIRE_COQ=1 python3 -m pytest -v \
+            tests/test_coq_native_build.py \
+            tests/test_stdlib_name_collisions.py
