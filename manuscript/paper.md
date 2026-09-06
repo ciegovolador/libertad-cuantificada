@@ -1341,7 +1341,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Observación 10 | ◐ | el álgebra ⊢; sólo la realizabilidad combinatoria sigue ∅ |
 | Apéndice K.3 | ◐ | el combinador genérico de punto fijo más convergencia, la no-expansividad en dimensión general —forma abstracta del umbral, con una cota de norma de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$ concretos— y también el umbral **literal** en dimensión general (la instanciación concreta con $W_q,W_k,W_v,R_E$) están ⊢; la cota de contracción $c<1$ explícita del régimen estricto —cota puntual del Jacobiano más el paso de valor-medio vectorial que la produce— y el ensamblaje final de Banach (existencia+unicidad+convergencia geométrica desde una constante de contracción, sobre $\mathbb R^n$ vía la completitud de `Coq.Reals`) están ⊢; en ambos regímenes, estricto y no estricto, sólo la derivación de la cota de Jacobiano diferenciando la propia *softmax* —en vez de tomar $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue ∅; el caso $R=2$ con contracción de Banach explícita está ⊢ completo |
 | Apéndice K.14 | ◐ | el núcleo cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están ⊢; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada como hipótesis, su conclusión, no su derivación— sigue ∅ |
-| Proposición 21 | ◐ | la mitad de positividad de (ii), $\rho^s>0$ para todo $T>0$, está ⊢ en general $n,T$, reutilizando la positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido, está ⊢ para la instancia concreta Regla 30, $T=2$ —probada, no asumida, identidad puramente algebraica sin desigualdad numérica—; el caso general $n$ de (i), y (iii) en su forma general, siguen ∅ |
+| Proposición 21 | ◐ | la mitad de positividad de (ii), $\rho^s>0$ para todo $T>0$, está ⊢ en general $n,T$, reutilizando la positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido, está ⊢ para la instancia concreta Regla 30, $T=2$ —probada, no asumida, identidad puramente algebraica sin desigualdad numérica—; el caso general $n$ de (i), y (iii) en su forma general, siguen ∅ **Añadido 2026-09-06**: la lectura de **medida producto** sobre claves de cubo que explica la factorización de (i) —los pesos *softmax* factorizan por coordenada, luego el núcleo de ruido factoriza— está mecanizada para $n=2$ en `ProductMeasureCubeKeysN2.v` (`Z2_factors`, `weight_pp_factors`, `mean_coord1_is_tanh`, `behaviour_coord1_closed_form`, `behaviour_coord1_decoupled`): la capa de atención sobre esta familia **es** una capa $\tanh$, y con transporte diagonal se desacopla. El $n$ general pide el producto indexado que este bundle no tiene —misma laguna declarada que el $n$ general de (i)/(iii)—, y la herencia de la inestabilidad de la Observación 7 al caso diagonal **no** se afirma: está comprobada numéricamente sobre el Jacobiano, no demostrada (Apéndice F.6). |
 | Corolario 6 | ◐ | la instancia concreta Regla 30, $T=2$ está ⊢, ahora libre de hipótesis —el cambio de signo del valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue ∅, misma laguna que (i)/(iii) |
 | Definición 5 (libertad-de-continuación, caso ideal) | ∅ | fórmula cerrada, no una proposición verificable en sí |
 | Definición 6 (destinos cualitativos) | ∅ | taxonomía de seis casos, no formalizable como enunciado en `Coq.Reals` |
@@ -2188,6 +2188,38 @@ $3.34\times$ para el Juego de la Vida —una diferencia de escala de vecindario 
 sin que el conservadurismo de $T^\star$ se dispare ni se anule.
 
 *(Metodología completa, ambos scripts y los tres artefactos JSON: Material suplementario.)*
+
+**Sobre esta familia, la capa de atención *es* una capa tanh.** Las claves del cubo tienen
+una propiedad que la subsección anterior no usa y que conviene dejar dicha, porque explica
+en una línea varios hechos que hasta acá aparecían sueltos. Con $C_j=s(j)/\sqrt n$,
+$s(j)\in\{-1,+1\}^n$, y consulta $N$ **cualquiera** —no sólo un vértice—, los pesos
+*softmax* **factorizan** por coordenada:
+$$w(N)=\prod_{l=1}^{n}P(s_l=\pm1),\qquad \mathbb E[s_l]=\tanh\!\Big(\frac{N_l}{T\sqrt n}\Big),$$
+es decir que bajo $w$ las $n$ coordenadas del vecindario son **independientes**. De ahí
+$\mathbb E_w[C]=\tanh(N/(T\sqrt n))/\sqrt n$, la covarianza
+$\mathrm{Cov}_w(C,C)=\mathrm{diag}\big((1-\tanh^2(N_l/(T\sqrt n)))/n\big)$ es **diagonal**,
+y para transporte **lineal** $V=MC$ la conducta queda en forma cerrada,
+$$b(N)=\frac{1}{\sqrt n}\,M\,\tanh\!\Big(\frac{N}{T\sqrt n}\Big).$$
+
+Tres cosas se siguen, y ninguna es nueva como hecho —lo nuevo es que dejan de ser
+coincidencias—. **Primera**: la factorización por coordenada del núcleo de ruido que la
+Proposición 21(i) usa **es** esta independencia, leída en la base de Fourier-Walsh.
+**Segunda**: los vértices son especiales porque ahí todos los $|N_l|$ coinciden, de modo
+que la diagonal de la covarianza se vuelve **escalar** —fuera de los vértices sigue siendo
+diagonal, pero ya no escalar, y las equivalencias limpias que eso permite dejan de valer—.
+**Tercera**: con $M$ **diagonal** el sistema se **desacopla**, porque $b_l$ depende sólo de
+$N_l$; la capa rápida son entonces $n$ copias independientes del sistema $R=2$ de la
+Observación 7, cuya forma cerrada
+$b(p)=\tfrac{V_++V_-}{2}+\tfrac{V_+-V_-}{2}\tanh(p/T)$ es el caso $n=1$ de la de arriba.
+Es la misma fórmula a $R=2^n$.
+
+*(Alcance: transporte **lineal** —uno no lineal no tiene por qué dar una suma de
+$\tanh$—; para $V$ arbitraria sin atadura a $C$ el enunciado aplicable es la Observación
+16. Verificado a precisión de máquina para $n=3,4,5,6$, varias $T$ y consultas arbitrarias
+—incluidas muy fuera del cubo—; el caso $n=2$ está mecanizado (§6.4). **No** se afirma acá
+lo que ese desacoplamiento sugiere sobre heredar la inestabilidad de la Observación 7 al
+caso diagonal: eso está argumentado y comprobado numéricamente sobre el Jacobiano, no
+demostrado.)*
 
 ## Apéndice G. Demostraciones (§2–§4)
 

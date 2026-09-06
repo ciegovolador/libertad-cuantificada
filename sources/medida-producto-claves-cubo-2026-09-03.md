@@ -87,7 +87,16 @@ arbitraria vale la Observación 16. La herencia de la inestabilidad de la Observ
 caso diagonal está **argumentada y verificada numéricamente en el Jacobiano, no
 demostrada**. No mecanizado.
 
-## 7. Integración propuesta
+## 7. Integración propuesta — APLICADA (2026-09-06)
+
+**Hecha.** La forma cerrada de $b$ y la lectura de medida producto están en el
+**Apéndice F.6**, con las tres consecuencias (explica la factorización de la Proposición
+21(i); explica por qué los vértices son especiales; con $M$ diagonal el sistema son $n$
+copias de la Observación 7, o sea su fórmula a $R=2^n$) y con el alcance declarado en el
+propio párrafo: transporte **lineal**, verificación a precisión de máquina $n=3..6$, y
+**sin** afirmar la herencia de inestabilidad, que sigue argumentada y no demostrada. La
+mecanización $n=2$ quedó registrada en la fila de la Proposición 21 de §6.4. Texto original
+de la propuesta, abajo.
 
 Fuerte candidato, pero **no aplicado, pendiente de autorización**: la forma cerrada de
 $b$ y la lectura de medida producto merecen ir en Apéndice F.6 o L.4 —donde vive la
