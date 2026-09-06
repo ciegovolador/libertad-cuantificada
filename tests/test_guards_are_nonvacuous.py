@@ -60,9 +60,7 @@ def tree(tmp_path, monkeypatch):
     (tests_dir / "test_ok.py").write_text("def test_ok():\n    assert True\n")
 
     coqproject = coq / "_CoqProject"
-    coqproject.write_text(
-        "-Q theories Libertad\n-theories/Plain.v\n-theories/WithAxiom.v\n"
-    )
+    coqproject.write_text("-Q theories Libertad\n-theories/Plain.v\n-theories/WithAxiom.v\n")
 
     summary = coq / "TEST_SUMMARY.md"
     summary.write_text(
@@ -127,16 +125,12 @@ MUTATIONS = [
     (
         "a theory exists but is not in _CoqProject",
         "test_every_theory_is_registered_in_coqproject",
-        lambda f: f["coqproject"].write_text(
-            "-Q theories Libertad\n-theories/Plain.v\n"
-        ),
+        lambda f: f["coqproject"].write_text("-Q theories Libertad\n-theories/Plain.v\n"),
     ),
     (
         "_CoqProject names a file that does not exist",
         "test_coqproject_has_no_phantom_entries",
-        lambda f: f["coqproject"].write_text(
-            f["coqproject"].read_text() + "-theories/Ghost.v\n"
-        ),
+        lambda f: f["coqproject"].write_text(f["coqproject"].read_text() + "-theories/Ghost.v\n"),
     ),
     (
         "a theory has no row in TEST_SUMMARY",
@@ -155,16 +149,12 @@ MUTATIONS = [
     (
         "the paper's line count drifts from the tree",
         "test_paper_coq_counts_match_the_tree",
-        lambda f: f["paper"].write_text(
-            f["paper"].read_text().replace("2 teorías", "7 teorías")
-        ),
+        lambda f: f["paper"].write_text(f["paper"].read_text().replace("2 teorías", "7 teorías")),
     ),
     (
         "a theory contains Admitted while the paper claims zero",
         "test_paper_admitted_claim_is_true",
-        lambda f: (f["theories"] / "Plain.v").write_text(
-            "Lemma triv : True.\nProof.\nAdmitted.\n"
-        ),
+        lambda f: (f["theories"] / "Plain.v").write_text("Lemma triv : True.\nProof.\nAdmitted.\n"),
     ),
     (
         "an Axiom is added but the paper's count is not updated",

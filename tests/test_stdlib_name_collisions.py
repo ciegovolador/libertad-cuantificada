@@ -172,9 +172,7 @@ def _stdlib_collisions(names: list[str]) -> set[str]:
     return {
         n
         for n in names
-        if re.search(
-            rf"^(?:Constant|Inductive|Notation)\s+\S*\b{re.escape(n)}\b", output, re.M
-        )
+        if re.search(rf"^(?:Constant|Inductive|Notation)\s+\S*\b{re.escape(n)}\b", output, re.M)
     }
 
 
@@ -256,9 +254,7 @@ def _resolutions() -> list[tuple[str, str, str]]:
         used = [
             n
             for n in tracked
-            if re.search(
-                r"(?<![A-Za-z0-9_'])" + re.escape(n) + r"(?![A-Za-z0-9_'])", code
-            )
+            if re.search(r"(?<![A-Za-z0-9_'])" + re.escape(n) + r"(?![A-Za-z0-9_'])", code)
         ]
         if not used:
             continue
@@ -297,9 +293,7 @@ def _resolutions() -> list[tuple[str, str, str]]:
 def test_colliding_names_resolve_to_the_project_not_the_stdlib():
     _require_toolchain()
     wrong = [
-        f"{f}: `{n}` resolves to {r}"
-        for f, n, r in _resolutions()
-        if not r.startswith("Libertad.")
+        f"{f}: `{n}` resolves to {r}" for f, n, r in _resolutions() if not r.startswith("Libertad.")
     ]
     assert not wrong, (
         f"{len(wrong)} use(s) of a colliding identifier resolve OUTSIDE the project:\n  "
@@ -380,6 +374,5 @@ def test_duplicate_registry_has_no_stale_entries():
     stale = sorted(set(_acknowledged_duplicates()) - set(dupes))
     assert not stale, (
         f"{len(stale)} name(s) in {DUPLICATES_REGISTRY.name} no longer duplicate. "
-        f"Remove them so the registry stays live rather than folklore:\n  "
-        + "\n  ".join(stale)
+        f"Remove them so the registry stays live rather than folklore:\n  " + "\n  ".join(stale)
     )

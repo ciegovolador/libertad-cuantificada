@@ -40,9 +40,7 @@ def _registry():
 
 def test_registry_is_up_to_date():
     """Regenerar el registro no debe producir cambios."""
-    res = subprocess.run(
-        [sys.executable, str(BUILDER), "--check"], capture_output=True, text=True
-    )
+    res = subprocess.run([sys.executable, str(BUILDER), "--check"], capture_output=True, text=True)
     assert res.returncode == 0, res.stdout + res.stderr
 
 
@@ -108,15 +106,13 @@ def test_ids_carry_no_semantics():
     for e in _registry()["results"]:
         assert not re.search(
             r"[a-z]{4,}",
-            e["id"].replace("-", "")[:0]
-            or "x" * 0
-            or re.sub(r"[0-9a-f-]", "", e["id"]),
+            e["id"].replace("-", "")[:0] or "x" * 0 or re.sub(r"[0-9a-f-]", "", e["id"]),
         ), f"ID con contenido semántico: {e['id']}"
 
 
 def test_every_mapped_coq_file_exists():
     """El registro no puede apuntar a archivos .v inexistentes."""
-    have = set(p.name for p in (ROOT / "coq" / "theories").glob("*.v"))
+    have = {p.name for p in (ROOT / "coq" / "theories").glob("*.v")}
     native = ROOT / "coq" / "theories_native"
     if native.is_dir():
         have |= {p.name for p in native.glob("*.v")}
@@ -161,8 +157,7 @@ def test_numbered_coq_filenames_match_their_result():
         if entry is None:  # el resultado puede no existir con ese número
             continue
         assert path.name in entry["coq"], (
-            f"{path.name} no está mapeado a {display}; "
-            f"mapeado en cambio a: {entry['coq']}"
+            f"{path.name} no está mapeado a {display}; mapeado en cambio a: {entry['coq']}"
         )
 
 

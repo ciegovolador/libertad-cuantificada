@@ -78,9 +78,7 @@ def test_all_labs_use_shared_theme_and_new_fonts():
     assert "#2f5d8a" in lab_theme.CSS_THEME, "missing wichí hex in CSS_THEME"
     for name in LAB_MODULES:
         html = _render(name)
-        assert "<!--FONT_LINKS-->" not in html, (
-            f"{name}: FONT_LINKS placeholder not substituted"
-        )
+        assert "<!--FONT_LINKS-->" not in html, f"{name}: FONT_LINKS placeholder not substituted"
         assert "/*THEME*/" not in html, f"{name}: THEME placeholder not substituted"
         assert "Fraunces" in html, f"{name}: missing Fraunces font link"
         assert "DM+Sans" in html, f"{name}: missing DM Sans font link"
@@ -97,13 +95,9 @@ def test_verdict_classes_use_css_vars_not_hardcoded_hex():
     for name in ["build_meta_lab", "build_reglas_lab"]:
         html = _render(name)
         for hex_code in hardcoded:
-            assert hex_code not in html, (
-                f"{name}: hardcoded verdict color {hex_code} still present"
-            )
+            assert hex_code not in html, f"{name}: hardcoded verdict color {hex_code} still present"
 
 
 def test_dead_ayuda_verdict_class_removed():
     html = _render("build_meta_lab")
-    assert "verdict.ayuda" not in html, (
-        "dead .verdict.ayuda class should have been deleted"
-    )
+    assert "verdict.ayuda" not in html, "dead .verdict.ayuda class should have been deleted"

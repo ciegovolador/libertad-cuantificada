@@ -86,9 +86,7 @@ def get_verdict_text(p: Page, container_id: str) -> str:
 
 
 def get_text(p: Page, el_id: str) -> str:
-    return p.evaluate(
-        "(id) => (document.getElementById(id) || {}).textContent || ''", el_id
-    )
+    return p.evaluate("(id) => (document.getElementById(id) || {}).textContent || ''", el_id)
 
 
 # ---- Base class with shared fixture ------------------------------------
@@ -215,9 +213,7 @@ class TestContinuacionBilateral(BaseLabTest):
             lab_page.wait_for_timeout(100)
         return lab_page
 
-    def test_given_continuacion_when_gamma_under_1_then_contract(
-        self, lab_bilateral: Page
-    ):
+    def test_given_continuacion_when_gamma_under_1_then_contract(self, lab_bilateral: Page):
         set_slider(lab_bilateral, "bl-gamma", 0.5)
         lab_bilateral.wait_for_timeout(100)
         regime = get_text(lab_bilateral, "bl-regime")
@@ -250,7 +246,7 @@ class TestAcBlandoLowT(BaseLabTest):
 
     BASE = "/ac-blando-lab.html"
 
-    def test_given_ac_blando_when_T_low_then_divergence_zero(self, lab_page: Page):
+    def test_given_ac_blando_when_T_low_then_divergence_zero(self, lab_page: Page):  # noqa: N802 (BDD name; T is the paper's temperature)
         preset = lab_page.locator("[data-rule='90']")
         if preset.is_visible():
             preset.click()
@@ -262,7 +258,7 @@ class TestAcBlandoLowT(BaseLabTest):
         div = float(get_text(lab_page, "ro-div").strip())
         assert div < 0.01, f"Expected divergence ≈0 at T=0.01, got {div}"
 
-    def test_given_ac_blando_when_T_high_then_divergence_positive(self, lab_page: Page):
+    def test_given_ac_blando_when_T_high_then_divergence_positive(self, lab_page: Page):  # noqa: N802 (BDD name; T is the paper's temperature)
         preset = lab_page.locator("[data-rule='90']")
         if preset.is_visible():
             preset.click()
@@ -285,9 +281,7 @@ class TestShannonCapacity(BaseLabTest):
 
     BASE = "/shannon-lab.html"
 
-    def test_given_shannon_when_ba_run_then_capacity_positive_and_bounded(
-        self, lab_page: Page
-    ):
+    def test_given_shannon_when_ba_run_then_capacity_positive_and_bounded(self, lab_page: Page):
         msgs = []
         lab_page.on("console", lambda msg: msgs.append(f"[{msg.type}] {msg.text}"))
         lab_page.wait_for_timeout(300)
@@ -298,9 +292,7 @@ class TestShannonCapacity(BaseLabTest):
         lab_page.wait_for_timeout(300)
         cap_text = get_text(lab_page, "capacity-value").strip()
         init_defined = lab_page.evaluate("typeof init")
-        btn_count = lab_page.evaluate(
-            "document.querySelectorAll('#capacity-btn').length"
-        )
+        btn_count = lab_page.evaluate("document.querySelectorAll('#capacity-btn').length")
         assert cap_text != "—", (
             f"capacity-value still placeholder; "
             f"init={init_defined} cap-btns={btn_count} "

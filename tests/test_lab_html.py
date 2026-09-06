@@ -128,9 +128,7 @@ def test_has_nav_dots(name):
 def test_has_theme_restore_js(name):
     """The theme-restore IIFE must be present inline in <head>."""
     html = _read(name)
-    assert "localStorage.getItem('libertad-theme')" in html, (
-        f"{name} missing theme restore script"
-    )
+    assert "localStorage.getItem('libertad-theme')" in html, f"{name} missing theme restore script"
 
 
 @pytest.mark.parametrize("name", NAV_PAGES)
@@ -148,9 +146,7 @@ class TestIndexPage:
     def test_stops_is_array_of_objects(self):
         """STOPS must be an array of objects with slug/num/title, not tuples."""
         html = _read("index.html")
-        assert "{slug:" in html, (
-            "STOPS should use object literals, not parenthesized tuples"
-        )
+        assert "{slug:" in html, "STOPS should use object literals, not parenthesized tuples"
         for slug in [
             "campo-lab",
             "sc-lab",
@@ -283,9 +279,7 @@ def test_verdict_uses_valid_css_classes(slug):
     for cls in ["converge", "cycle", "escape"]:
         assert cls in verdict_block, f"{slug} verdictFor missing CSS class '{cls}'"
     for bad in ["'conv'", "'ciclo'", "'cinta'", "'reina'", "'zenon'"]:
-        assert bad not in verdict_block, (
-            f"{slug} verdictFor still uses wrong class {bad}"
-        )
+        assert bad not in verdict_block, f"{slug} verdictFor still uses wrong class {bad}"
 
 
 # ---- Index STOPS data consistency -----------------------------------------

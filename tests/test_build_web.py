@@ -30,10 +30,7 @@ class TestSlugify:
         assert shared_utils.slugify("Hello World") == "hello-world"
 
     def test_unicode(self):
-        assert (
-            shared_utils.slugify("2.1 El campo y la conducta")
-            == "21-el-campo-y-la-conducta"
-        )
+        assert shared_utils.slugify("2.1 El campo y la conducta") == "21-el-campo-y-la-conducta"
 
     def test_special_chars(self):
         # Unicode word chars are preserved; only punctuation stripped
@@ -54,9 +51,7 @@ class TestRetagHeaders:
         html = "<h2>2.1 El campo y la conducta</h2>"
         out, flat_toc, sec_map, apx_map = build_web.retag_headers(html)
         assert 'id="21-el-campo-y-la-conducta"' in out
-        assert flat_toc == [
-            (0, "21-el-campo-y-la-conducta", "2.1 El campo y la conducta")
-        ]
+        assert flat_toc == [(0, "21-el-campo-y-la-conducta", "2.1 El campo y la conducta")]
         assert sec_map == {"2.1": "21-el-campo-y-la-conducta"}
 
     def test_unnumbered_header(self):
@@ -118,9 +113,7 @@ class TestLinkDemostracionPointers:
     def test_basic(self):
         html = "(Demostración: Apéndice F.9.)"
         out = build_web.link_demostracion_pointers(html)
-        assert (
-            '<a class="proof-jump" href="#f-f-9">Demostración: Apéndice F.9</a>' in out
-        )
+        assert '<a class="proof-jump" href="#f-f-9">Demostración: Apéndice F.9</a>' in out
 
     def test_verificacion(self):
         html = "(Verificación: Apéndice F.1.)"
@@ -207,7 +200,7 @@ class TestNavMapIntegration:
         Note: Multiple paper sections can map to the same lab (e.g., §4.1-4.4 all map
         to continuacion-lab). We verify the target lab exists in nav_map.
         """
-        for anchor, slug in nav_map.PAPER_LAB_CHIPS.items():
+        for _anchor, slug in nav_map.PAPER_LAB_CHIPS.items():
             entry = nav_map.entry_for(slug)
             # Verify the target lab exists and has a valid paper_anchor
             assert entry["paper_anchor"], f"{slug}: empty paper_anchor"

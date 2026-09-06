@@ -164,9 +164,7 @@ def test_all_labs_theme_restore_is_in_head_not_body_script():
     for slug in LAB_SLUGS:
         html = _render(slug)
         head_end = html.index("</head>")
-        assert "libertad-theme" in html[:head_end], (
-            f"{slug}: no theme restore in <head>"
-        )
+        assert "libertad-theme" in html[:head_end], f"{slug}: no theme restore in <head>"
         body_script_start = html.index("<script>", head_end)
         # the body's own script should only WRITE theme (on click), not
         # read-and-restore it a second time
@@ -253,9 +251,7 @@ def test_portada_grid_has_one_card_per_route_entry():
     import build_portada
 
     html = build_portada.render()
-    assert (
-        html.count('class="card"') == len(nav_map.ROUTE) - 1
-    )  # portada has no self-card
+    assert html.count('class="card"') == len(nav_map.ROUTE) - 1  # portada has no self-card
 
 
 def test_portada_cards_have_no_nested_anchors():

@@ -4,8 +4,8 @@ Extracts and evaluates key JS functions from each lab page
 to verify they produce correct results.
 """
 
-import re
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -48,9 +48,7 @@ def extract_function(html, func_name):
 
 def find_functions(html):
     """Return dict of name -> first line of function body."""
-    funcs = re.findall(
-        r"(?:function\s+)?(\w+)\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{", html
-    )
+    funcs = re.findall(r"(?:function\s+)?(\w+)\s*(?:=\s*)?(?:function\s*)?\([^)]*\)\s*\{", html)
     return funcs
 
 
@@ -88,11 +86,11 @@ def hash_row(r):
     return h
 
 
-def softmax(values, T=1.0):
+def softmax(values, T=1.0):  # noqa: N803 (T is the temperature of Definicion 1)
     """Replicate JS softmax."""
     m = max(values)
     exps = [math.exp((v - m) / T) for v in values]
-    Z = sum(exps)
+    Z = sum(exps)  # noqa: N806 (Z is the partition function of Definicion 1)
     return [e / Z for e in exps]
 
 

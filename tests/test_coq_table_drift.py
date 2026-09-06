@@ -55,9 +55,7 @@ _CANON = {
     "Hecho": "Hecho",
     "Hechos": "Hecho",
 }
-GROUP_RE = re.compile(
-    r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)"
-)
+GROUP_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)")
 
 
 def _labels_in_text(text: str) -> set[str]:
@@ -110,9 +108,7 @@ _EXCLUDED_CATEGORIES = {"Definición", "Hecho"}
 
 def test_every_paper_result_has_a_coq_table_row():
     paper_labels = _labels_in_text(PAPER_MD.read_text(encoding="utf-8"))
-    paper_labels = {
-        label for label in paper_labels if label.split()[0] not in _EXCLUDED_CATEGORIES
-    }
+    paper_labels = {label for label in paper_labels if label.split()[0] not in _EXCLUDED_CATEGORIES}
     table_labels = _table_row_subjects(TABLE_MD.read_text(encoding="utf-8"))
 
     missing = sorted(
@@ -196,9 +192,7 @@ def _cited_apx_subsections(text: str) -> set[str]:
     lower = text.lower()
     cited = set()
     for m in APX_SUBSECTION_RE.finditer(text):
-        window = lower[
-            max(0, m.start() - _ANNOTATION_WINDOW) : m.end() + _ANNOTATION_WINDOW
-        ]
+        window = lower[max(0, m.start() - _ANNOTATION_WINDOW) : m.end() + _ANNOTATION_WINDOW]
         if any(marker in window for marker in _ANNOTATION_MARKERS):
             continue
         cited.add(f"{m.group(1)}.{m.group(2)}")
@@ -274,9 +268,7 @@ _EXEMPT_KINDS = {"Hecho"}
 def _paper_64_rows(text: str) -> list[str]:
     lines = text.splitlines()
     start = next(
-        i
-        for i, ln in enumerate(lines)
-        if "partición sobre los resultados numerados" in ln
+        i for i, ln in enumerate(lines) if "partición sobre los resultados numerados" in ln
     )
     rows = []
     for line in lines[start:]:

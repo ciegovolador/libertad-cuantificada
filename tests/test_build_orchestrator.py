@@ -52,7 +52,7 @@ def test_nav_map_all_lab_slugs_have_builders():
     Uses an explicit slug→builder mapping because naming conventions
     differ (e.g., 'tabla-periodica' → 'build_tabla.py', not 'build_tabla_periodica.py').
     """
-    SLUG_TO_BUILDER = {
+    SLUG_TO_BUILDER = {  # noqa: N806 (mirrors the module constant under test)
         "campo-lab": "build_campo_lab",
         "sc-lab": "build_sc_lab",
         "meta-lab": "build_meta_lab",

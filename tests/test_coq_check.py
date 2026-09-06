@@ -100,11 +100,7 @@ def _compile_errors(theory_file):
         timeout=120,
     )
     raw = result.stdout.splitlines() + result.stderr.splitlines()
-    errors = [
-        line
-        for line in raw
-        if "[Error]" in line or "error resolving dependencies" in line
-    ]
+    errors = [line for line in raw if "[Error]" in line or "error resolving dependencies" in line]
     return errors, raw
 
 
@@ -127,9 +123,7 @@ def test_theory_compiles(theory_file):
         # errors but are cascades of the load failure. Retry. A retry that comes
         # back with no transient marker breaks out and fails, so a genuine
         # regression is never retried away.
-        transient = any(
-            marker in line for line in errors for marker in TRANSIENT_MARKERS
-        )
+        transient = any(marker in line for line in errors for marker in TRANSIENT_MARKERS)
         saw_transient = saw_transient or transient
         if not transient:
             break
