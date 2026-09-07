@@ -4,11 +4,11 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 
 ## Laboratorio del campo
 
-**URL directa:** [https://libertad.lat/campo-lab.html](https://libertad.lat/campo-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/campo-lab.html](https://ciegovolador.github.io/libertad/campo-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/campo-lab.html" width="700" height="550" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/campo-lab.html" width="700" height="550" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -20,7 +20,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-campo-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('campo-lab');
 </script>
 ```
@@ -28,18 +28,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de S/C — cuánto querés, cuánto podés
 
-**URL directa:** [https://libertad.lat/sc-lab.html](https://libertad.lat/sc-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/sc-lab.html](https://ciegovolador.github.io/libertad/sc-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/sc-lab.html" width="700" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/sc-lab.html" width="700" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -51,7 +51,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-sc-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('sc-lab');
 </script>
 ```
@@ -59,18 +59,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de persecución
 
-**URL directa:** [https://libertad.lat/meta-lab.html](https://libertad.lat/meta-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/meta-lab.html](https://ciegovolador.github.io/libertad/meta-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/meta-lab.html" width="700" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/meta-lab.html" width="700" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -82,7 +82,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-meta-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('meta-lab');
 </script>
 ```
@@ -90,18 +90,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de continuación
 
-**URL directa:** [https://libertad.lat/continuacion-lab.html](https://libertad.lat/continuacion-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/continuacion-lab.html](https://ciegovolador.github.io/libertad/continuacion-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/continuacion-lab.html" width="750" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/continuacion-lab.html" width="750" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -113,7 +113,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-continuacion-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('continuacion-lab');
 </script>
 ```
@@ -121,18 +121,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio del juego lento
 
-**URL directa:** [https://libertad.lat/reglas-lab.html](https://libertad.lat/reglas-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/reglas-lab.html](https://ciegovolador.github.io/libertad/reglas-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/reglas-lab.html" width="750" height="650" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/reglas-lab.html" width="750" height="650" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -144,7 +144,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-reglas-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('reglas-lab');
 </script>
 ```
@@ -152,18 +152,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de autómatas celulares
 
-**URL directa:** [https://libertad.lat/ac-lab.html](https://libertad.lat/ac-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/ac-lab.html](https://ciegovolador.github.io/libertad/ac-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/ac-lab.html" width="800" height="650" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/ac-lab.html" width="800" height="650" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -175,7 +175,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-ac-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('ac-lab');
 </script>
 ```
@@ -183,18 +183,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio del AC blando
 
-**URL directa:** [https://libertad.lat/ac-blando-lab.html](https://libertad.lat/ac-blando-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/ac-blando-lab.html](https://ciegovolador.github.io/libertad/ac-blando-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/ac-blando-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/ac-blando-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -206,7 +206,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-ac-blando-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('ac-blando-lab');
 </script>
 ```
@@ -214,18 +214,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de Levenshtein + ECI
 
-**URL directa:** [https://libertad.lat/levenshtein-lab.html](https://libertad.lat/levenshtein-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/levenshtein-lab.html](https://ciegovolador.github.io/libertad/levenshtein-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/levenshtein-lab.html" width="850" height="700" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/levenshtein-lab.html" width="850" height="700" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -237,7 +237,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-levenshtein-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('levenshtein-lab');
 </script>
 ```
@@ -245,18 +245,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de Atención Encoder-Decoder
 
-**URL directa:** [https://libertad.lat/attention-lab.html](https://libertad.lat/attention-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/attention-lab.html](https://ciegovolador.github.io/libertad/attention-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/attention-lab.html" width="900" height="700" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/attention-lab.html" width="900" height="700" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -268,7 +268,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-attention-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('attention-lab');
 </script>
 ```
@@ -276,18 +276,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio del juego lento — la identidad que se transmite
 
-**URL directa:** [https://libertad.lat/lewin-lab.html](https://libertad.lat/lewin-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/lewin-lab.html](https://ciegovolador.github.io/libertad/lewin-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/lewin-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/lewin-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -299,7 +299,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-lewin-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('lewin-lab');
 </script>
 ```
@@ -307,18 +307,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Laboratorio de Shannon — capacidad de canal
 
-**URL directa:** [https://libertad.lat/shannon-lab.html](https://libertad.lat/shannon-lab.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/shannon-lab.html](https://ciegovolador.github.io/libertad/shannon-lab.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/shannon-lab.html" width="800" height="650" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/shannon-lab.html" width="800" height="650" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -330,7 +330,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-shannon-lab>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('shannon-lab');
 </script>
 ```
@@ -338,18 +338,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Tabla periódica de sistemas acoplados por reglas
 
-**URL directa:** [https://libertad.lat/tabla-periodica.html](https://libertad.lat/tabla-periodica.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/tabla-periodica.html](https://ciegovolador.github.io/libertad/tabla-periodica.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/tabla-periodica.html" width="900" height="750" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/tabla-periodica.html" width="900" height="750" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -361,7 +361,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-tabla-periodica>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('tabla-periodica');
 </script>
 ```
@@ -369,18 +369,18 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
 
 ## Mapa conceptual
 
-**URL directa:** [https://libertad.lat/mapa-conceptual.html](https://libertad.lat/mapa-conceptual.html)
+**URL directa:** [https://ciegovolador.github.io/libertad/mapa-conceptual.html](https://ciegovolador.github.io/libertad/mapa-conceptual.html)
 
 ### Iframe (funciona en todas partes)
 ```html
-<iframe src="https://libertad.lat/mapa-conceptual.html" width="850" height="700" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+<iframe src="https://ciegovolador.github.io/libertad/mapa-conceptual.html" width="850" height="700" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
 ```
 
 ### Web Component (Shadow DOM)
@@ -392,7 +392,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 </libertad-mapa-conceptual>
 
 <script type="module">
-  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  import { defineLibertadLab } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
   defineLibertadLab('mapa-conceptual');
 </script>
 ```
@@ -400,7 +400,7 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > Incluye este script una vez por página para web components:
 > ```html
 > <script type="module">
->   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   import { defineAllLibertadLabs } from 'https://ciegovolador.github.io/libertad/shared/components/LibertadLabElement.js';
 >   defineAllLibertadLabs();
 > </script>
 > ```
@@ -412,29 +412,29 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 
 ### Laboratorio de autómatas celulares
 
-- [Regla 30 (caos)](https://libertad.lat/ac-lab.html?rule=30) — `rule=30`
-- [Regla 90 (Sierpiński)](https://libertad.lat/ac-lab.html?rule=90) — `rule=90`
-- [Regla 110 (universal)](https://libertad.lat/ac-lab.html?rule=110) — `rule=110`
-- [Regla 150 (aditiva)](https://libertad.lat/ac-lab.html?rule=150) — `rule=150`
+- [Regla 30 (caos)](https://ciegovolador.github.io/libertad/ac-lab.html?rule=30) — `rule=30`
+- [Regla 90 (Sierpiński)](https://ciegovolador.github.io/libertad/ac-lab.html?rule=90) — `rule=90`
+- [Regla 110 (universal)](https://ciegovolador.github.io/libertad/ac-lab.html?rule=110) — `rule=110`
+- [Regla 150 (aditiva)](https://ciegovolador.github.io/libertad/ac-lab.html?rule=150) — `rule=150`
 
 ### Laboratorio del campo
 
-- [Bajo T (colapso)](https://libertad.lat/campo-lab.html?temperature=0.1) — `temperature=0.1`
-- [T=1 (equilibrio)](https://libertad.lat/campo-lab.html?temperature=1) — `temperature=1`
-- [Alto T (difuso)](https://libertad.lat/campo-lab.html?temperature=4) — `temperature=4`
+- [Bajo T (colapso)](https://ciegovolador.github.io/libertad/campo-lab.html?temperature=0.1) — `temperature=0.1`
+- [T=1 (equilibrio)](https://ciegovolador.github.io/libertad/campo-lab.html?temperature=1) — `temperature=1`
+- [Alto T (difuso)](https://ciegovolador.github.io/libertad/campo-lab.html?temperature=4) — `temperature=4`
 
 ### Laboratorio de persecución
 
-- [Zenón (γ<1)](https://libertad.lat/meta-lab.html?gamma=0.5) — `gamma=0.5`
-- [Cinta (γ=1)](https://libertad.lat/meta-lab.html?gamma=1) — `gamma=1`
-- [Reina Roja (γ>1)](https://libertad.lat/meta-lab.html?gamma=1.5) — `gamma=1.5`
+- [Zenón (γ<1)](https://ciegovolador.github.io/libertad/meta-lab.html?gamma=0.5) — `gamma=0.5`
+- [Cinta (γ=1)](https://ciegovolador.github.io/libertad/meta-lab.html?gamma=1) — `gamma=1`
+- [Reina Roja (γ>1)](https://ciegovolador.github.io/libertad/meta-lab.html?gamma=1.5) — `gamma=1.5`
 
 ### Laboratorio de continuación
 
-- [Autovector |λ|<1](https://libertad.lat/continuacion-lab.html?tab=eig) — `tab=eig`
-- [Bilateral γ=0.5](https://libertad.lat/continuacion-lab.html?tab=bilateral&gamma=0.5) — `tab=bilateral&gamma=0.5`
+- [Autovector |λ|<1](https://ciegovolador.github.io/libertad/continuacion-lab.html?tab=eig) — `tab=eig`
+- [Bilateral γ=0.5](https://ciegovolador.github.io/libertad/continuacion-lab.html?tab=bilateral&gamma=0.5) — `tab=bilateral&gamma=0.5`
 
 ### Laboratorio de Shannon — capacidad de canal
 
-- [Canal binario simétrico](https://libertad.lat/shannon-lab.html?channel=bsc&p=0.1) — `channel=bsc&p=0.1`
-- [Canal Z](https://libertad.lat/shannon-lab.html?channel=z&p=0.3) — `channel=z&p=0.3`
+- [Canal binario simétrico](https://ciegovolador.github.io/libertad/shannon-lab.html?channel=bsc&p=0.1) — `channel=bsc&p=0.1`
+- [Canal Z](https://ciegovolador.github.io/libertad/shannon-lab.html?channel=z&p=0.3) — `channel=z&p=0.3`

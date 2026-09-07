@@ -11,7 +11,10 @@ Usage:
 """
 
 import json
+import os
+import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import lab_theme
@@ -21,7 +24,34 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "artifacts" / "web" / "embed"
 SHARED_COMPONENTS = ROOT / "analysis" / "shared" / "components"
 
-BASE_URL = "https://libertad.lat"
+
+def _origin_remote() -> str | None:
+    """Best-effort https origin of the gh-pages deploy target, e.g.
+    https://github.com/ciegovolador/libertad.git -> (owner, repo)."""
+    try:
+        url = subprocess.run(
+            ["git", "remote", "get-url", "origin"],
+            capture_output=True, text=True, cwd=ROOT,
+        ).stdout.strip()
+    except Exception:
+        return None
+    if not url:
+        return None
+    url = url.replace("git@github.com:", "https://github.com/").replace(".git", "")
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)", url)
+    if not m:
+        return None
+    owner, repo = m.group(1), m.group(2)
+    return f"https://{owner}.github.io/{repo}"
+
+
+# Canonical embed base URL — the site publishes to GitHub Pages behind a
+# custom domain. Overridable with LIBERTAD_BASE_URL; falls back to the
+# repo's GitHub Pages origin. (The previous hardcoded https://libertad.lat
+# 404'd on every lab page.)
+BASE_URL = os.environ.get("LIBERTAD_BASE_URL") or _origin_remote() or "https://libertad.lat"
+if BASE_URL.endswith("/"):
+    BASE_URL = BASE_URL.rstrip("/")
 
 PRESETS: dict[str, list[dict]] = {
     "ac-lab": [
@@ -94,6 +124,13 @@ def iframe_snippet(slug: str, w: int, h: int) -> str:
         f'style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);">'
         f"</iframe>"
     )
+
+
+def preview_src(slug: str) -> str:
+    """Same-origin URL for the gallery's live preview pane — works served from
+    any origin (localhost dev, GitHub Pages, custom domain) regardless of the
+    canonical BASE_URL, and never depends on the deploy target being alive."""
+    return f"{slug}.html"
 
 
 def markdown_block(slug: str, title: str, w: int, h: int) -> str:
@@ -194,12 +231,12 @@ def build_embed():
     <button class="tab active" data-tab="iframe">Iframe</button>
     <button class="tab" data-tab="webcomp">Web Component</button>
   </div>
-  <div class="preview">{iframe}</div>
+  <div class="preview"><iframe src="{preview_src(slug)}" width="{w}" height="{h}" frameborder="0" scrolling="no" allow="fullscreen" style="border:none;background:var(--panel,white);"></iframe></div>
   <pre class="code iframe active">{html_escape(iframe)}</pre>
   <pre class="code webcomp">{html_escape(webcomp_src)}</pre>
   <div class="meta">
     <span>{w}\u00d7{h}</span>
-    <a href="{BASE_URL}/{slug}.html" target="_blank">Abrir directo \u2197</a>
+    <a href="{preview_src(slug)}" target="_blank">Abrir directo \u2197</a>
   </div>
 </div>""")
 
@@ -246,7 +283,7 @@ h1 {{ font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }}
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 {lab_theme.NAV_HTML("coq")}
 <div class="wrap" id="contenido" tabindex="-1">
-<h1>Incrusar los laboratorios</h1>
+<h1>Incrustar los laboratorios</h1>
 <p class="sub">Copi\u00e1 y peg\u00e1 estos snippets en cualquier p\u00e1gina HTML para incrustar los laboratorios interactivos de Libertad. Todos los embeds funcionan con iframe cl\u00e1sico y como Web Component con Shadow DOM.</p>
 {"".join(cards_html)}
 </div>
