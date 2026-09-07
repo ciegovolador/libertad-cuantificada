@@ -390,7 +390,7 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
       <button class="solo-btn" data-which="e22">Cerca del filo</button>
     </div>
   </div>
-  <canvas id="ev-canvas" width="560" height="440"></canvas>
+  <canvas id="ev-canvas" width="560" height="440" role="img" aria-label="Retrato de fase iterativo de la evolución unidimensional (λ₁ λ₂)</canvas>
   <div class="readout">
     <div>λ₁, λ₂ <b id="ev-eigen">—</b></div>
     <div>régimen <b id="ev-regime">—</b></div>
@@ -408,7 +408,7 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
     <button class="act" id="bl-run">Correr</button>
     <button class="act secondary" id="bl-reset">Reiniciar</button>
   </div>
-  <canvas id="bl-canvas" width="560" height="440"></canvas>
+  <canvas id="bl-canvas" width="560" height="440" role="img" aria-label="Dinámica iterada de la órbita bilateral según γ (corolario 1)"></canvas>
   <div class="readout">
     <div>módulo √|γ| <b id="bl-mod">—</b></div>
     <div>régimen <b id="bl-regime">—</b></div>

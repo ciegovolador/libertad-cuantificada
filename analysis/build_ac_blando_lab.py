@@ -233,11 +233,11 @@ LAB_BODY = r"""
     <div class="cols">
       <div class="col">
         <h3>AC duro (T=0 exacto)</h3>
-        <canvas id="hard-canvas" width="440" height="360"></canvas>
+        <canvas id="hard-canvas" width="440" height="360" role="img" aria-label="Autómata celular duro, temperatura exacta T=0"></canvas>
       </div>
       <div class="col">
         <h3>AC blando (temperatura T)</h3>
-        <canvas id="soft-canvas" width="440" height="360"></canvas>
+        <canvas id="soft-canvas" width="440" height="360" role="img" aria-label="Autómata celular blando, con temperatura T que suaviza las transiciones"></canvas>
       </div>
     </div>
     <div class="readout">

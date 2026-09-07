@@ -152,9 +152,10 @@ def substitute_array(html: str, var_name: str, data) -> str:
 
 
 BODY = r"""<div class="wrap">
+  <h1>Mapa conceptual — la libertad como acoplamiento</h1>
   <p class="eli5">52 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar.</p>
   <p class="sub">Nodos = ideas (libertad, γ, λ, atención…), aristas = proposiciones del paper (⊢ demostrado, ~ conjetura). Clic en un nodo muestra su nota.</p>
-  <canvas id="canvas"></canvas>
+<canvas id="canvas" role="img" aria-label="Mapa conceptual interactivo: 52 conceptos y sus proposiciones conectadas por flechas" width="100%" height="90vh"></canvas>
   <script>
     var nodes = [
     ];
@@ -288,7 +289,7 @@ MINIMAL_TEMPLATE = """<!DOCTYPE html>
 <body>
 <!--NAV-->
 <p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
-<canvas id="canvas"></canvas>
+<canvas id="canvas" role="img" aria-label="Mapa conceptual interactivo: 52 conceptos y sus proposiciones conectadas por flechas"></canvas>
 <script>
   var nodes = [
   ];

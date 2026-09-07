@@ -494,7 +494,7 @@ LAB_BODY = r"""
         <button class="preset" data-gamma="1">Cinta (γ=1)</button>
         <button class="preset" data-gamma="1.5">Reina Roja (γ>1)</button>
       </div>
-      <canvas id="gamma-canvas" width="700" height="260"></canvas>
+      <canvas id="gamma-canvas" width="700" height="260" role="img" aria-label="Curva del margen ℒ según γ: Zenón cierra, cinta cautiva, reina roja escapa"></canvas>
       <div id="gamma-verdict"></div>
     </div>
   </section>
@@ -506,11 +506,11 @@ LAB_BODY = r"""
     corriendo lado a lado sobre el mismo tablero.</p>
     <div class="mini-pair">
       <div>
-        <canvas id="mini-90" width="360" height="140"></canvas>
+        <canvas id="mini-90" width="360" height="140" class="w-full" role="img" aria-label="Autómata celular regla 90, franja fractal sobre un tablero pequeño"></canvas>
         <p class="note" style="text-align:center">Regla 90 · fractal</p>
       </div>
       <div>
-        <canvas id="mini-30" width="360" height="140"></canvas>
+        <canvas id="mini-30" width="360" height="140" class="w-full" role="img" aria-label="Autómata celular regla 30, caos acotado sobre un tablero pequeño"></canvas>
         <p class="note" style="text-align:center">Regla 30 · caos-acotado</p>
       </div>
     </div>
@@ -557,7 +557,7 @@ LAB_BODY = r"""
         <button class="act secondary" id="sandbox-target-set">Fijar fila actual como objetivo</button>
         <button class="act secondary" id="sandbox-target-clear">Borrar objetivo</button>
       </div>
-      <canvas id="sandbox-canvas" width="800" height="420"></canvas>
+      <canvas id="sandbox-canvas" width="800" height="420" role="img" aria-label="Arenero bidimensional: la persona se mueve según el grafo de competencia S sobre la forma C"></canvas>
       <div id="sandbox-verdict"></div>
       <p class="note" id="sandbox-target-readout"></p>
     </div>

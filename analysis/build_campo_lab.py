@@ -240,7 +240,7 @@ de los valores V<sub>i</sub>.</p>
       <button class="act" id="step-btn">Dar un paso</button>
       <button class="act secondary" id="reset-btn">Reiniciar</button>
     </div>
-    <canvas id="campo" width="560" height="480"></canvas>
+    <canvas id="campo" width="560" height="480" role="img" aria-label="Tablero del campo: la bolita (persona) se mueve por la dirección de conducta b en un campo de seis competidores"></canvas>
     <p class="note">Click y arrastrá cualquier punto. "Paso" mueve la persona en la dirección
     de b — con T bajo colapsa hacia la región más afín (argmax); con T alto reparte el paso
     entre varias.</p>

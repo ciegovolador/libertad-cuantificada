@@ -348,6 +348,7 @@ LAB_JS = r"""
 """
 
 LAB_BODY = r"""
+  <h1>Laboratorio de AC — autómatas celulares elementales 1D y Juego de la Vida</h1>
   <div class="tabs">
     <button class="tab-btn active" data-tab="ac1d">AC elemental 1D</button>
     <button class="tab-btn" data-tab="life">Juego de la Vida</button>
@@ -381,7 +382,7 @@ LAB_BODY = r"""
       <button class="preset" data-rule="108">108</button>
       <button class="preset" data-rule="150">150</button>
     </div>
-    <canvas id="ac1d-canvas" width="1000" height="480"></canvas>
+    <canvas id="ac1d-canvas" width="1000" height="480" role="img" aria-label="Tablero del autómata celular elemental 1D, reglas de Wolfram"></canvas>
     <p class="note">Click en "Correr" pinta fila a fila. La fila actual usa el color de acento.
     "Combinar" alterna entre dos reglas para ver complejidad combinatoria (Ap. J.8).</p>
     <p id="ac1d-shape-readout" class="readout"></p>
@@ -411,7 +412,7 @@ LAB_BODY = r"""
       <button class="preset" data-pattern="ggg">Cañón de Gosper</button>
       <button class="preset" data-pattern="random">sopa aleatoria</button>
     </div>
-    <canvas id="life-canvas" width="600" height="600"></canvas>
+    <canvas id="life-canvas" width="600" height="600" role="img" aria-label="Tablero del Juego de la Vida de Conway"></canvas>
     <p class="note">Click y arrastrá para dibujar. "Paso" avanza una generación. Velocidad controla fps.</p>
     <p id="life-shape-readout" class="readout"></p>
     <p class="note">complejidad = celdas distintas de la forma inicial; optionalidad = formas distintas visitadas.

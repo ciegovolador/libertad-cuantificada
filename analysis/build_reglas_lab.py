@@ -287,7 +287,7 @@ la frontera c₀−a₀=2 es exacta (no aproximada).</p>
   </div>
   <div class="grid">
     <div>
-      <canvas id="phase" width="560" height="440"></canvas>
+      <canvas id="phase" width="560" height="440" role="img" aria-label="Plano de fase θ: la órbita sigue θ̇ = −Jθ, con autodirecciones simétricas de S_J en naranja"></canvas>
       <div class="readout">
         <div>tr J <b id="ro-tr">—</b></div>
         <div>det J <b id="ro-det">—</b></div>
@@ -301,7 +301,7 @@ la frontera c₀−a₀=2 es exacta (no aproximada).</p>
       <div id="verdict" class="verdict converge">Convergente: la trayectoria converge al origen.</div>
     </div>
     <div>
-      <canvas id="fast-canvas" width="280" height="280"></canvas>
+      <canvas id="fast-canvas" width="280" height="280" role="img" aria-label="Capa rápida x*(θ) reequilibrando en cada θ de la órbita lenta"></canvas>
       <p class="note">Capa rápida x*(θ) reequilibrando en cada θ de la órbita lenta.</p>
     </div>
   </div>

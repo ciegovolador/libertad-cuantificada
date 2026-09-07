@@ -239,7 +239,7 @@ HTML = r"""<!doctype html>
 
       <div class="card heatmap-wrap">
         <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Matriz de distancias (Heatmap)</h3>
-        <canvas class="heatmap-canvas" id="dist-heatmap" width="500" height="400"></canvas>
+        <canvas class="heatmap-canvas" id="dist-heatmap" width="500" height="400" role="img" aria-label="Matriz de distancias de Levenshtein: color por distancia normalizada entre secuencias"></canvas>
         <p class="note">Filas/columnas = secuencias. Color = distancia de Levenshtein normalizada. Diagonal = 0 (misma secuencia).</p>
       </div>
 

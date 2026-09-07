@@ -450,7 +450,7 @@ LAB_BODY = r"""
         <button class="preset" data-gamma="1.5">Reina Roja (γ>1) · escapa</button>
         <button class="preset" data-gamma="-0.5">Ayuda (γ<0) · el entorno cede</button>
       </div>
-      <canvas id="canvas" width="900" height="360"></canvas>
+      <canvas id="canvas" width="900" height="360" role="img" aria-label="Gráfico de brecha s(t): trayectoria temporal de la libertad común bajo presets Zenón, cinta, reina roja y ayuda"></canvas>
       <div class="readout">
         <div>brecha s(t) <b id="ro-s">—</b></div>
         <div>ds/dt actual <b id="ro-dsdt">—</b></div>
@@ -515,7 +515,7 @@ LAB_BODY = r"""
         <label>v₂ = (segundo punto, par general) <input type="range" id="v2x" min="-1.5" max="1.5" step="0.05" value="1.1">
           <input type="range" id="v2y" min="-1.5" max="1.5" step="0.05" value="-0.7"></label>
       </div>
-      <canvas id="vec-canvas" width="560" height="420"></canvas>
+      <canvas id="vec-canvas" width="560" height="420" role="img" aria-label="Campo vectorial u(v) en la grilla, con los dos puntos v₀ y v₂ sobre el plano de esfuerzo"></canvas>
       <p class="note">Campo <var>u(v)</var> muestreado en grilla (flechas), <var>v₀</var>
       (<span style="color:var(--accent)">●</span>) y <var>v₂</var>
       (<span style="color:var(--wichi)">●</span>) sobre el plano de esfuerzo.</p>
