@@ -105,8 +105,7 @@ export class TourEngine {
   }
 
   complete() {
-    this._clearAutoAdvance();
-    this.onComplete();
+    this.end();
   }
 
   // Private methods
@@ -177,6 +176,8 @@ export class TourEngine {
     this.tooltip.querySelector('.tour-prev').disabled = this.currentStep === 0;
     const isLast = this.currentStep === this.steps.length - 1;
     this.tooltip.querySelector('.tour-next').textContent = isLast ? 'Finalizar' : 'Siguiente →';
+    this.tooltip.querySelector('.tour-next').disabled = false;
+    this.tooltip.querySelector('.tour-skip').textContent = 'Saltar tour';
 
     // Position tooltip
     this._positionTooltip(step.position || 'bottom');
@@ -361,26 +362,48 @@ export class TourEngine {
 /** Auto-start a first-visit tour for a lab. Fires once per lab (per course
  *  lesson), building steps from the page structure: eli5/canvas, the primary
  *  run control, the readout/verdict, and the "siguiente en la ruta" link.
- *  Returns the TourEngine instance or null if not started. */
+ *  Returns the TourEngine instance or null if not started.
+ *
+ *  Storage split: the *done* marker (`libertad-tour-lab-<slug>-done`) is
+ *  written only on complete/skip; the *position* blob
+ *  (`libertad-tour-lab-<slug>`) is written on every step by _savePosition.
+ *  A page return from an unfinished tour restarts once and shows the inline
+ *  resume prompt at the last visited step. */
 TourEngine.maybeAutoStartForLab = function(slug, extraSteps) {
   try {
     if (!slug) return null;
-    var done = localStorage.getItem('libertad-tour-lab-' + slug);
-    if (done) return null;
+    var DONE_KEY = 'libertad-tour-lab-' + slug + '-done';
+    var POS_KEY = 'libertad-tour-lab-' + slug;
+    if (localStorage.getItem(DONE_KEY)) return null;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
     var steps = TourEngine._labSteps(slug);
     if (extraSteps && extraSteps.length) steps = steps.concat(extraSteps);
     if (!steps.length) return null;
     var tour = new TourEngine({tourId: 'lab-' + slug,
       onComplete: function () {
-        try { localStorage.setItem('libertad-tour-lab-' + slug, '1'); } catch (e) {}
+        try {
+          localStorage.setItem(DONE_KEY, '1');
+          localStorage.removeItem(POS_KEY);
+        } catch (e) {}
       },
       onSkip: function () {
-        try { localStorage.setItem('libertad-tour-lab-' + slug, '1'); } catch (e) {}
+        try {
+          localStorage.setItem(DONE_KEY, '1');
+          localStorage.removeItem(POS_KEY);
+        } catch (e) {}
       }
     });
     tour.load({steps: steps});
-    setTimeout(function() { tour.start(0); }, 900);
+    // Capture the saved position *before* start() overwrites it (the first
+    // rendered step calls _savePosition).
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(POS_KEY)); } catch (e) {}
+    setTimeout(function() {
+      tour.start(0);
+      if (saved && typeof saved.step === 'number' && saved.step >= 0 && saved.step < steps.length) {
+        tour._renderResumePrompt(saved.step);
+      }
+    }, 900);
     return tour;
   } catch (e) { return null; }
 };
