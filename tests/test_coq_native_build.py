@@ -51,6 +51,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 COQ_DIR = ROOT / "coq"
 COQPROJECT = COQ_DIR / "_CoqProject"
+COQPROJECT_NATIVE = COQ_DIR / "_CoqProject.native"
 
 # opam switches are not usually on PATH for a bare pytest run.
 _OPAM_BIN = Path.home() / ".opam" / "libertad-coq" / "bin"
@@ -72,6 +73,22 @@ def _ordered_theories() -> list[str]:
         line[1:].strip()
         for line in COQPROJECT.read_text(encoding="utf-8").splitlines()
         if line.startswith("-theories/")
+    ]
+
+
+def _ordered_native() -> list[str]:
+    """The mathcomp block, in DEPENDENCY order, from coq/_CoqProject.native.
+
+    These files require each other as `Libertad.X` -- the same logical prefix
+    the WASM tree uses -- so they need `-Q theories_native Libertad` and a
+    topological order, not an alphabetical one.
+    """
+    if not COQPROJECT_NATIVE.is_file():
+        return []
+    return [
+        line[1:].strip()
+        for line in COQPROJECT_NATIVE.read_text(encoding="utf-8").splitlines()
+        if line.startswith("-theories_native/")
     ]
 
 
@@ -149,4 +166,63 @@ def test_every_theory_is_self_contained():
         f"the standard library also defines (e.g. `disc`) will silently resolve to the "
         f"WRONG definition rather than erroring, so import the defining module AFTER "
         f"`Reals` so the project definition shadows:\n  " + "\n  ".join(failures)
+    )
+
+
+def test_every_native_theory_compiles():
+    """The 31 mathcomp theories must compile too.
+
+    WHY THIS EXISTS (added 2026-09-06, found by an independent audit). Until
+    today NO compiler ran on `coq/theories_native/` in any guard: the directory
+    appears nowhere in `_CoqProject`, so `_ordered_theories()` above never saw
+    it, and `check.sh` cannot load mathcomp by construction. Only text scans
+    (line counts, axiom census, duplicate names) touched it.
+
+    That is not cosmetic. §6.4 cites this block in its headline sentence and
+    several of its files carry `⊢` marks -- Proposición 14(iv), the mathcomp
+    route for Observación 10 (`SymmetricRankOneSpan.v`), and Teorema 1's
+    certificate (`SlowGameStability.v`). A `⊢` with no compiler behind it is
+    exactly what this project says it does not tolerate, and 5 of the 31 files
+    had no `.vo` at all when the hole was found.
+
+    The justification previously written into the sibling guard -- that these
+    files "need a mathcomp toolchain this project does not install" -- was
+    FALSE: mathcomp lives in the same opam switch `_OPAM_BIN` already finds.
+    A real gap was being excused by a wrong premise.
+    """
+    _require_toolchain()
+    coqc = _coqc()
+    env = dict(os.environ)
+    env["PATH"] = f"{_OPAM_BIN}{os.pathsep}{env.get('PATH', '')}"
+
+    native = _ordered_native()
+    assert native, "coq/_CoqProject.native is missing or lists no theory."
+
+    if _REQUIRED:
+        for pattern in ("*.vo", "*.vok", "*.vos", "*.glob"):
+            for stale in (COQ_DIR / "theories_native").glob(pattern):
+                stale.unlink()
+
+    failures: list[str] = []
+    for theory in native:
+        result = subprocess.run(
+            [coqc, "-Q", "theories_native", "Libertad", theory],
+            cwd=COQ_DIR,
+            capture_output=True,
+            text=True,
+            timeout=900,
+            env=env,
+        )
+        if result.returncode == 0:
+            continue
+        errors = [
+            line
+            for line in (result.stdout + result.stderr).splitlines()
+            if line.startswith("Error")
+        ]
+        failures.append(f"{theory}: {errors[0] if errors else '(see output)'}")
+
+    assert not failures, (
+        f"{len(failures)} native mathcomp theory file(s) do not compile:\n  "
+        + "\n  ".join(failures)
     )

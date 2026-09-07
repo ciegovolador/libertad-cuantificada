@@ -317,9 +317,15 @@ def _duplicate_definitions() -> dict[str, list[str]]:
     """Top-level names this project defines in more than one module."""
     from collections import defaultdict
 
-    # theories_native/ (31 files) sat outside every guard. The duplicate scan is
-    # pure text, so it covers both trees; the stdlib-collision scan cannot, since
-    # those files need a mathcomp toolchain this project does not install.
+    # theories_native/ (31 files) sat outside every guard until 2026-09-06. The
+    # duplicate scan is pure text, so it covers both trees. The stdlib-collision
+    # scan still does not -- but NOT for the reason previously written here
+    # ("a mathcomp toolchain this project does not install"): mathcomp IS
+    # installed, in the same opam switch `test_coq_native_build.py` already
+    # finds. A real gap was being excused by a false premise. Compilation of the
+    # native block is now covered by `test_every_native_theory_compiles`; what
+    # remains genuinely open here is running `Locate` against a mathcomp-loaded
+    # environment, which is a different job from compiling.
     native = ROOT / "coq" / "theories_native"
     sources = sorted(THEORIES.glob("*.v")) + sorted(native.glob("*.v"))
     owner: dict[str, set[str]] = defaultdict(set)

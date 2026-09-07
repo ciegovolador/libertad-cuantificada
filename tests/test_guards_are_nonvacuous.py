@@ -171,6 +171,31 @@ MUTATIONS = [
         ),
     ),
     (
+        "a top-level `Hypothesis` is added -- an axiom under another name",
+        "test_paper_axiom_count_matches_the_tree",
+        lambda f: (f["theories"] / "Plain.v").write_text(
+            "Lemma triv : True.\nProof. exact I. Qed.\n"
+            "Hypothesis smuggled_fact : True.\n"
+        ),
+    ),
+    (
+        "an in-SECTION Hypothesis must NOT be flagged (it is legitimate)",
+        "test_axiom_bearing_files_disclose_it_in_test_summary",
+        # This mutation must leave the census unchanged; it goes red only via the
+        # unrelated disclosure guard, proving the depth counter does not over-fire.
+        lambda f: (
+            (f["theories"] / "Plain.v").write_text(
+                "Section S.\nHypothesis legit : True.\n"
+                "Lemma triv : legit = legit.\nProof. reflexivity. Qed.\nEnd S.\n"
+            ),
+            f["summary"].write_text(
+                f["summary"].read_text().replace(
+                    "carries an `Axiom` named assumed_fact", "some ZKP thing"
+                )
+            ),
+        )[0],
+    ),
+    (
         "an axiom-bearing file's row stops disclosing the axiom",
         "test_axiom_bearing_files_disclose_it_in_test_summary",
         lambda f: f["summary"].write_text(
@@ -267,3 +292,71 @@ def test_registries_fail_closed_when_deleted(dup_tree):
     registry.unlink()
     with pytest.raises(AssertionError):
         mod.test_no_unacknowledged_duplicate_definitions()
+
+
+# --- the CI budget script gets the same treatment ------------------------------
+# It grew a FLOOR on collected tests, and a floor is exactly the kind of check
+# that is easy to write and easy to write wrong. The disguise it exists to catch
+# was demonstrated live: `pytest --timeout=3000` without that plugin prints a
+# usage error and exits 0, so a run that executed nothing reports success. The
+# pre-existing skip ceiling cannot see that -- zero tests collected means zero
+# skipped, comfortably under the cap.
+
+import json
+import subprocess
+import sys
+
+BUDGET_SCRIPT = ROOT / "tests" / "check_ci_budgets.py"
+
+
+def _junit(path: Path, *, tests: int, skipped: int) -> Path:
+    path.write_text(
+        f'<?xml version="1.0" encoding="utf-8"?>\n'
+        f'<testsuites><testsuite name="pytest" tests="{tests}" '
+        f'skipped="{skipped}" failures="0" errors="0"/></testsuites>\n',
+        encoding="utf-8",
+    )
+    return path
+
+
+def _run_budgets(junit: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(BUDGET_SCRIPT), "--junit", str(junit)],
+        capture_output=True,
+        text=True,
+    )
+
+
+def _budgets() -> dict:
+    return json.loads((ROOT / "ci-budgets.json").read_text(encoding="utf-8"))
+
+
+def test_budget_script_is_green_on_a_healthy_report(tmp_path):
+    b = _budgets()
+    junit = _junit(tmp_path / "ok.xml", tests=b["min_collected_tests"], skipped=0)
+    assert _run_budgets(junit).returncode == 0
+
+
+def test_budget_script_catches_a_collapsed_suite(tmp_path):
+    """The case the skip ceiling structurally cannot see: almost nothing ran,
+    so almost nothing skipped, and the ceiling is satisfied."""
+    junit = _junit(tmp_path / "collapsed.xml", tests=3, skipped=0)
+    result = _run_budgets(junit)
+    assert result.returncode != 0
+    assert "collected" in (result.stdout + result.stderr)
+
+
+def test_budget_script_still_catches_a_skip_blowout(tmp_path):
+    """The floor must not have displaced the ceiling it was added beside."""
+    b = _budgets()
+    junit = _junit(
+        tmp_path / "skips.xml",
+        tests=b["min_collected_tests"],
+        skipped=b["max_skipped_tests"] + 1,
+    )
+    assert _run_budgets(junit).returncode != 0
+
+
+def test_budget_script_fails_closed_on_a_missing_report(tmp_path):
+    """No report at all is the loudest version of "the suite did not run"."""
+    assert _run_budgets(tmp_path / "does_not_exist.xml").returncode != 0

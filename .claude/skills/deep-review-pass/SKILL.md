@@ -52,3 +52,22 @@ description: Spawn or run a high-effort structural/style review of the paper —
    the relevant skill file**, not just into this one paper fix — this project's own
    instruction, verbatim, after catching a repeat offense: "add the issue and prescription
    to the process skill and styleguide to avoid it happening again."
+9. **A "missing proof pointer" finding is usually a detector artefact — check what KIND of
+   pointer the result carries before reporting it.** This project's numbered results point at
+   proofs in two different shapes: prose ("*(Demostración: Apéndice G.n.)*") and mechanical
+   ("verificado mecánicamente en Coq... ver §6.4"). A grep built for the first reports the
+   second as missing. Real example (2026-09-06): an audit flagged Observación 10 as "a
+   biconditional with no proof", and it was in fact fully mechanized with 0 `Admitted` — its
+   §6.4 row already said so. The genuine gap was one step *inside* it that the paper itself
+   declared ∅, which was smaller, real, and closeable. Verify the finding before ranking it,
+   or the punch list attacks the wrong thing.
+10. **After any restructure, run a loss audit — and NOT with a line-level diff.** Moving text
+   reflows it, so `git diff` deletions are mostly noise (one such check produced 95 false
+   positives against 1 real loss). Split the OLD text into sentences, normalize the NEW
+   document into one word stream, and for each old sentence ask whether any ~8-word window
+   of it survives anywhere. Sort the survivors-less candidates into: reformulated / duplicate
+   removed once / redundant with a destination that already says it / **real loss** / **false
+   claim that left with the pruning**. Only the fourth needs action; the fifth is a gain. The
+   real loss is typically a **dependency** claim ("X before Y because if X falls it breaks
+   Y") hidden among ordering rationale — it goes to the dependent site, never back into the
+   index (STYLE_GUIDE §XVIII).

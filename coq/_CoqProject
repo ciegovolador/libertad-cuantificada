@@ -45,6 +45,7 @@
 -theories/AntisymmetricFD_Bivector.v
 -theories/BendixsonGeneralDim.v
 -theories/CliffordActionGeneralM.v
+-theories/CubicRealRootExists.v
 -theories/BivectorE2GeneralDim.v
 -theories/Corolario4TreeM2.v
 -theories/GronwallExponentialDecay.v
@@ -98,6 +99,7 @@
 -theories/RankOnePrimitives.v
 -theories/DisonanciaRankChain.v
 -theories/GradientTiedReadUniqueness.v
+-theories/TwoRegionRealizesRankOne.v
 -theories/SatiatedConvexity.v
 -theories/PsdRepeller.v
 -theories/BaillonHaddadSatiatedConvergence.v

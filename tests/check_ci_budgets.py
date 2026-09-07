@@ -41,11 +41,23 @@ def main() -> int:
         skipped = int(suite.get("skipped", 0))
         total = int(suite.get("tests", 0))
         cap = budgets["max_skipped_tests"]
-        print(f"tests: {total} collected, {skipped} skipped (budget {cap})")
+        floor = budgets["min_collected_tests"]
+        print(f"tests: {total} collected (floor {floor}), {skipped} skipped (budget {cap})")
         if skipped > cap:
             problems.append(
                 f"skipped tests {skipped} > budget {cap}. Something that used to run "
                 f"now silently does not. Fix it, or raise the budget on purpose."
+            )
+        # The skip ceiling above catches "it ran and opted out". It cannot catch
+        # "it was never collected": drop the suite to 3 tests and the skip count
+        # drops with it, so the ceiling passes on a run that verified nothing.
+        # Demonstrated live, not hypothetically -- `pytest --timeout=3000` with no
+        # such plugin prints a usage error and EXITS 0.
+        if total < floor:
+            problems.append(
+                f"only {total} tests collected, floor is {floor}. A suite that did not "
+                f"run cannot pass: check for a collection error, a bad flag, or a -k "
+                f"expression that matched almost nothing."
             )
 
     for name, got, key in (

@@ -637,7 +637,7 @@
       "kind": "Observación",
       "display": "Observación 14",
       "number": "14",
-      "title": "independencia genérica de $\\langle\\kappa\\rangle_0$ y $\\gamma$",
+      "title": "independencia estructural de $\\langle\\kappa\\rangle_0$ y $\\gamma$",
       "coq": [
         "Observacion14GenericIndependence.v"
       ]
@@ -663,7 +663,7 @@
       ]
     }
   ],
-  "sections_count": 62,
+  "sections_count": 63,
   "sections": [
     {
       "id": "e6b97a10-1dbd-4782-931c-105661bbea16",
@@ -811,6 +811,13 @@
       "display": "G.11",
       "number": "G.11",
       "title": "Proposición 1 (el AC clásico es atención a temperatura cero)"
+    },
+    {
+      "id": "d90f744d-89a5-4f32-9847-c23a70fb29f9",
+      "kind": "subsección",
+      "display": "G.12",
+      "number": "G.12",
+      "title": "Observación 10, paso de realizabilidad (las covarianzas realizables abarcan $\\mathrm{Sym}(d)$)"
     },
     {
       "id": "5c7455bb-d94e-4228-a756-ed2883b8b757",

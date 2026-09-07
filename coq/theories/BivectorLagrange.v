@@ -645,7 +645,12 @@ Proof. reflexivity. Qed.
 
 (* (a) the rotational part never destabilizes at m=2: at fixed S_J,
    increasing |omega| only increases det J. *)
-Theorem rotational_part_never_destabilizes (Hge : omega * omega >= 0) : detJ >= detSJ.
+(* NAME SCOPE, m = 2 ONLY. The slogan "the rotational part never
+   destabilizes" is FALSE in general -- this same project refutes it at
+   m >= 3 (refutation_example1_decreasing). What is true, and all that is
+   claimed here, is the m=2 determinant inequality det J >= det S_J. The
+   dimension is in the name so a reader scanning names is not misled. *)
+Theorem rotational_part_never_lowers_det_m2 (Hge : omega * omega >= 0) : detJ >= detSJ.
 Proof. rewrite det_splits_symmetric_plus_omega_sq. lra. Qed.
 
 (* (b) gyroscopic stabilization: a saddle (det S_J < 0) with

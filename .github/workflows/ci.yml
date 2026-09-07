@@ -56,7 +56,7 @@ jobs:
         run: |
           set -o pipefail
           .venv/bin/ruff check . --output-format=concise | tee /tmp/ruff.txt || true
-          echo "RUFF_COUNT=$(grep -c ':' /tmp/ruff.txt || echo 0)" >> "$GITHUB_ENV"
+          echo "RUFF_COUNT=$(grep -c ':' /tmp/ruff.txt || true)" >> "$GITHUB_ENV"
       - name: Ruff (blocking, on tests/)
         run: .venv/bin/ruff check ../tests && .venv/bin/ruff format --check ../tests
 
@@ -67,7 +67,7 @@ jobs:
         run: |
           .venv/bin/mypy . > /tmp/mypy.txt 2>&1 || true
           tail -1 /tmp/mypy.txt
-          echo "MYPY_COUNT=$(grep -c '^[^ ].*: error:' /tmp/mypy.txt || echo 0)" >> "$GITHUB_ENV"
+          echo "MYPY_COUNT=$(grep -c '^[^ ].*: error:' /tmp/mypy.txt || true)" >> "$GITHUB_ENV"
 
       - name: Run pytest
         # ../tests: analysis/pyproject.toml's testpaths=["tests"] pointed at a

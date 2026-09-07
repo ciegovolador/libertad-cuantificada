@@ -583,5 +583,67 @@ hipótesis pendientes" adyacente al nombre de una arquitectura o método importa
 (`grep -niE '"lineal"|linear|exp\(|softmax'` cerca de esas palabras) es candidata a
 recomputar a mano antes de confiar en ella.
 
+## XVIII. Un Índice Interno Es Una Segunda Copia (Y Las Segundas Copias Se Pudren)
+
+Una sección del paper que describe otras secciones del paper —un "mapa de lectura", un
+índice comentado de apéndices, un recuento de lo ya visto— guarda la misma información dos
+veces. La copia que el lector consulta se actualiza; la copia del índice no. Es el mismo
+mecanismo de §XV (mecanismo compartido enterrado) y §XVI (renumerar contra el mapeo
+anterior), aplicado a la estructura del documento en vez de a un número o a una definición.
+
+**El incidente que fijó esta regla.** §6.3 "Mapa de lectura" tenía 85 líneas describiendo
+los trece apéndices, uno por uno. Al auditarlo:
+
+*   **Los trece apéndices ya abrían declarando qué son y con qué estatus.** El índice
+    describía cosas que se describen solas.
+*   Donde el índice y el apéndice decían lo mismo, **el apéndice lo decía mejor**: la
+    apertura del Apéndice G enumera sus cuatro excepciones con más precisión que la viñeta
+    que las resumía.
+*   Y donde divergían, **el índice estaba mal**: afirmaba que el Apéndice L es "el más largo
+    del paper". Medido, K = 1.653 líneas y L = 686 — y §1 dice, correctamente, que K es "el
+    aparato más largo". El índice contradecía al cuerpo *y* a los hechos, en silencio,
+    porque nadie recomputa una afirmación de tamaño al crecer un apéndice.
+
+**Regla.** Antes de escribir —o de conservar— una sección que describe otras: comprobar si
+el destino se describe solo. Si lo hace, el índice sobra. Si no lo hace, **el arreglo es que
+el destino se presente**, no que un índice lo presente desde lejos. Un mapa de lectura dentro
+del propio paper es un síntoma de que el orden no se explica solo; un editor pide
+reestructurar hasta que el mapa sobre, no que el mapa mejore.
+
+**La excepción que sí hay que rescatar.** Un índice a veces esconde, entre justificaciones
+de orden, una afirmación de **dependencia** —"esto va antes que aquello porque si cae, se
+lleva puesto a aquello"—. Eso no es gusto editorial: es estructura del argumento, no vive en
+ningún otro lado, y al borrar el índice se pierde. Va **al sitio dependiente**, donde muerde,
+no de vuelta al índice. (Aquí: que la Reina Roja rotacional de L.2 descansa sobre el Apéndice
+K se movió a la apertura de L.2.)
+
+**Cómo auditar la pérdida al borrar, porque el método obvio no sirve.** Comparar línea por
+línea contra `git HEAD` **no mide pérdida de información**: al mover y reflowear texto casi
+toda línea cambia, y el ruido tapa la señal (un intento así dio 95 falsos positivos sobre
+200 líneas borradas). El método válido es **por unidad de sentido contra el documento entero
+normalizado**:
+
+1.  Partir el texto **viejo** en frases (no en líneas).
+2.  Normalizar el texto **nuevo** entero a un solo flujo de palabras.
+3.  Para cada frase vieja, buscar si **alguna ventana de ~8 palabras suyas** aparece en el
+    flujo nuevo. Si ninguna aparece, es candidata a pérdida.
+4.  Revisar los candidatos a mano y clasificarlos: reformulado / duplicado eliminado una vez
+    / redundante con el destino / **pérdida real** / afirmación falsa que se fue con la
+    poda.
+
+Sólo la cuarta categoría exige acción, y la quinta es ganancia. Este método convirtió 2.512
+unidades y 51 candidatos en **una** pérdida real, localizada y reubicada.
+
+**Correrlo también sobre las propias reescrituras, no sólo sobre las podas.** Una reescritura
+de prosa borra tanto como una poda, y más calladamente. En la misma sesión, al bajar la
+densidad de incisos de §4.4 y §3.2, la reescritura se construyó a partir de lo que un
+`sed -n 'N,N+kp'` había impreso — y ese rango **truncaba el párrafo**, así que el reemplazo se
+llevó la cola: cuatro afirmaciones, entre ellas la precisión de que *life2vec* muestra que el
+marco es **entrenable** sobre datos reales, no que "predecir hasta la muerte" sea literalmente
+su objetivo de entrenamiento. La truncadura es invisible: la salida termina a mitad de frase y
+parece un corte de línea. Regla doble: leer el párrafo hasta su **límite real** (la línea en
+blanco), y pasar la auditoría de pérdida después de **cada** reescritura, no sólo después de
+cada borrado.
+
 ---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*

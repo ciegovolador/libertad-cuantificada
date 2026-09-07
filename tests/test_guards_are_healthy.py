@@ -75,10 +75,53 @@ def test_coqproject_has_no_phantom_entries():
     )
 
 
+def _documented_files() -> set[str]:
+    """Filenames that OWN a row, not filenames merely mentioned somewhere.
+
+    A substring search over the whole file passes a theory whose name appears
+    only inside ANOTHER file's prose cell. That is not documentation, and it was
+    live: `HopfieldResidualInstability.v` and `PopoviciuVarianceBound.v` had no
+    row of their own and the guard reported green, while the former backs an
+    `⊢` mark in the paper. Same defect this module's own axiom-disclosure guard
+    was already fixed for -- one twin repaired, the other left alone.
+    """
+    out = set()
+    for line in TEST_SUMMARY.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("| `") and stripped.count("`") >= 2:
+            out.add(stripped.split("`")[1])
+    return out
+
+
+def test_every_native_theory_is_registered():
+    """The mathcomp block needs the same bookkeeping guard as the WASM one.
+
+    `_CoqProject.native` is what makes `test_every_native_theory_compiles` see a
+    file. A native theory missing from it is compiled by nothing -- which is the
+    state the whole directory was in until 2026-09-06.
+    """
+    native_dir = COQ_DIR / "theories_native"
+    project = COQ_DIR / "_CoqProject.native"
+    on_disk = {p.name for p in native_dir.glob("*.v")}
+    registered = {
+        line[len("-theories_native/") :].strip()
+        for line in project.read_text(encoding="utf-8").splitlines()
+        if line.startswith("-theories_native/")
+    }
+    missing, phantom = sorted(on_disk - registered), sorted(registered - on_disk)
+    assert not missing, (
+        f"{len(missing)} native theory file(s) are NOT in coq/_CoqProject.native, so no "
+        f"compiler sees them:\n  " + "\n  ".join(missing)
+    )
+    assert not phantom, (
+        f"{len(phantom)} entr(ies) in coq/_CoqProject.native have no file:\n  "
+        + "\n  ".join(phantom)
+    )
+
+
 def test_every_theory_is_documented_in_test_summary():
     """TEST_SUMMARY.md calls itself a per-file coverage report; hold it to that."""
-    summary = TEST_SUMMARY.read_text(encoding="utf-8")
-    undocumented = sorted(n for n in _theory_files() if f"`{n}`" not in summary)
+    undocumented = sorted(_theory_files() - _documented_files())
     assert not undocumented, (
         f"{len(undocumented)} theory file(s) have no row in coq/TEST_SUMMARY.md, which "
         f"presents itself as a per-file coverage report:\n  " + "\n  ".join(undocumented)
@@ -152,13 +195,36 @@ def _real_axioms() -> list[str]:
             # Anchored `^Axiom` was defeated by two spaces of indentation
             # (demonstrated 2026-09-05). Also catch attributes, plural vernacs,
             # and the other ways to assert something without proving it.
+            text = p.read_text(encoding="utf-8")
             for m in _re.finditer(
                 r"^[ \t]*(?:#\[[^\]]*\]\s*)?"
                 r"(?:Axiom|Axioms|Conjecture|Parameter|Parameters)\s+(\w+)",
-                p.read_text(encoding="utf-8"),
+                text,
                 _re.M,
             ):
                 out.append(f"{p.name}:{m.group(1)}")
+            # `Hypothesis` / `Variable` / `Context` at section depth 0 is an axiom
+            # under another name -- and that is not hypothetical: `opial_convergence`
+            # WAS written as a top-level `Hypothesis` and was found by hand, not by
+            # this census. Rocq 9.1.1 makes it a hard error, but CI runs Coq 8.19
+            # where it is only a warning, so the verdict would depend on which
+            # machine ran it. Count section depth so the (legitimate, ubiquitous)
+            # in-section declarations are not flagged.
+            depth = 0
+            for line in text.splitlines():
+                stripped = line.strip()
+                if _re.match(r"^(Section|Module)\s+\w+", stripped):
+                    depth += 1
+                elif _re.match(r"^End\s+\w+\s*\.", stripped):
+                    depth = max(0, depth - 1)
+                elif depth == 0:
+                    m = _re.match(
+                        r"^(?:#\[[^\]]*\]\s*)?"
+                        r"(?:Hypothesis|Hypotheses|Variable|Variables|Context)\s+(\w+)",
+                        stripped,
+                    )
+                    if m:
+                        out.append(f"{p.name}:{m.group(1)} (top-level declaration)")
     return out
 
 
@@ -190,13 +256,28 @@ def test_paper_coq_counts_match_the_tree():
 
 
 def test_paper_admitted_claim_is_true():
+    """Same shape as the axiom-count guard: an unparseable claim is a BROKEN
+    guard, not a satisfied one.
+
+    The previous version was `if "0 \u0060Admitted\u0060" in paper: assert ...`, so any
+    reword ("cero `Admitted`") or a rewrap that indents the continuation line
+    silenced it completely -- with a real `Admitted.` in the tree it passed.
+    That is exactly the failure the axiom-count guard below was fixed for on
+    2026-09-05; the lesson was applied there and not here.
+    """
+    import re as _re
+
     paper = PAPER.read_text(encoding="utf-8")
+    m = _re.search(r"(0|cero)\s*`Admitted`", paper)
+    assert m, (
+        "could not locate the paper's `Admitted` claim. If the wording changed, update "
+        "this pattern -- do NOT let the check vanish silently."
+    )
     admitted = _real_admitted()
-    if "0 `Admitted`" in paper or "0\n`Admitted`" in paper:
-        assert not admitted, (
-            "the paper claims 0 `Admitted`, but these files contain one:\n  "
-            + "\n  ".join(admitted)
-        )
+    assert not admitted, (
+        "the paper claims 0 `Admitted`, but these files contain one:\n  "
+        + "\n  ".join(admitted)
+    )
 
 
 def test_paper_axiom_count_matches_the_tree():

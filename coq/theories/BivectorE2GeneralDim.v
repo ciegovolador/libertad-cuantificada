@@ -34,6 +34,7 @@
 Require Import Reals Lra Lia Arith.
 Require Import Libertad.BendixsonGeneralDim.
 Require Import Libertad.RouthHurwitzLQ.
+Require Import Libertad.CubicRealRootExists.
 Open Scope R_scope.
 
 (* ============================================================ *)
@@ -369,3 +370,30 @@ Proof.
 Qed.
 
 End CubicRouthHurwitz.
+
+(* ============================================================ *)
+(* Part 5: discharging the hypothesized root.                    *)
+(*                                                               *)
+(* The section above proves the criterion GIVEN a real root r,   *)
+(* and its own comment excused the gap: IVT guarantees one       *)
+(* exists, so existence was taken as hypothesis, not re-derived. *)
+(* Meanwhile the paper marked Proposicion 14 fully mechanized,   *)
+(* while the SAME table had just fixed the rule that importing a *)
+(* fact as an explicit hypothesis is only partial. Two criteria, *)
+(* one table. IVT is in Coq.Reals, so the gap is closed here     *)
+(* rather than declared: CubicRealRootExists.v supplies r, and   *)
+(* the statement below carries no root hypothesis at all.        *)
+(* ============================================================ *)
+
+Theorem cubic_all_roots_positive_real_part_unconditional
+    (T E D : R) (HT : T > 0) (HD : D > 0) (HTED : T * E > D) :
+  exists r : R,
+    D = r * r * r - T * r * r + E * r
+    /\ r > 0
+    /\ Cre (root1 (T - r) (E + r * r - r * T)) > 0
+    /\ Cre (root2 (T - r) (E + r * r - r * T)) > 0.
+Proof.
+  destruct (cubic_has_real_root T E D) as [r Hr].
+  exists r. split; [exact Hr |].
+  exact (cubic_all_roots_positive_real_part T E D r Hr HT HD HTED).
+Qed.
