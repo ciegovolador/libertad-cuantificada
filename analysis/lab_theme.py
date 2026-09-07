@@ -233,7 +233,12 @@ NAV_JS_TAIL: Final = r"""<script>
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
       seen[document.body.dataset.navSlug] = true;
       localStorage.setItem('libertad-visitado', JSON.stringify(seen));
-      localStorage.setItem('libertad-ruta', document.body.dataset.navSlug);
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
       var totalDots = 0, visitedCount = 0;
       document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
         totalDots++;
