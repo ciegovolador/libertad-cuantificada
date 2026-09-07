@@ -221,6 +221,14 @@ def main() -> int:
     # index.html = the featured theory
     shutil.copy2(OUT_DIR / f"{FEATURED[:-2]}.html", OUT_DIR / "index.html")
 
+    # site.css — the Coq pages link it, but it must be *inside* the output dir
+    # (the coq/ tree is served standalone, per ../AGENTS.md). Sync it.
+    site_css = ROOT / "artifacts" / "web" / "site.css"
+    if site_css.exists():
+        shutil.copy2(site_css, OUT_DIR / "site.css")
+    else:
+        print("warning: no site.css to copy into coq output", file=sys.stderr)
+
     print(f"wrote {OUT_DIR} ({len(ALL_THEORIES)} teorías + index -> {FEATURED[:-2]}.html)")
     return 0
 
