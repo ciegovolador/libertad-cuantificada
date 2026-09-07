@@ -245,6 +245,41 @@ def test_lab_has_canvas(slug, expected_id):
     assert f'id="{expected_id}"' in html, f"{slug} missing canvas {expected_id}"
 
 
+MAPA_ENGINE_IDS = [
+    "id=\"graph\"",
+    "class=\"canvas-shell\"",
+    "id=\"tooltip\"",
+    "id=\"detail\"",
+    "id=\"detail-heading\"",
+    "id=\"legend-status\"",
+    "id=\"tabs-cluster\"",
+    "id=\"btn-reset\"",
+]
+
+
+def test_mapa_conceptual_has_working_engine():
+    """The interactive map must ship its engine *and* the data wired into its
+    declarators. Two silent-failure modes burned us (2026-09-07):
+    1. a rebuild that dropped the engine entirely left a dead 100x90 canvas;
+    2. a bad regex substitution ate the `var nodes =` declarator, so the IIFE
+       threw `ReferenceError: nodes is not defined` before any legend/draw code
+       ran -- valid-looking HTML, invisible breakage with no console signal.
+    These asserts fail loudly instead.
+    """
+    html = _read("mapa-conceptual.html")
+    # engine must be present (marker comment survives from analysis/mapa_engine.js)
+    assert "graph setup" in html, "mapa-conceptual.html lost its engine"
+    # data must be wired into the engine's own declarators (not a separate global)
+    assert re.search(r"var nodes = \[", html), "engine missing `var nodes =` declarator"
+    assert re.search(r"var edges = \[", html), "engine missing `var edges =` declarator"
+    for needle in MAPA_ENGINE_IDS:
+        assert needle in html, f"mapa-conceptual.html missing {needle}"
+    # status colors come via CSS-var aliases; without them the halo gradient
+    # throws `addColorStop` with 'var(--accent-core)55' (cosmetic but noisy)
+    assert "--accent-core" in html, "mapa-conceptual.html missing --accent-core alias"
+    assert "--proven" in html, "mapa-conceptual.html missing --proven alias"
+
+
 RUN_BUTTON_TEXTS: dict[str, str] = {
     "campo-lab.html": "Dar un paso",
     "sc-lab.html": "Correr",
