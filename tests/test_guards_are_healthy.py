@@ -33,8 +33,10 @@ bookkeeping slip means they never execute or never see a file.
 """
 
 import importlib.util
+import sys
 from pathlib import Path
 
+import pytest
 from _pytest.outcomes import Skipped as _Skipped
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -336,4 +338,40 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
         f"{len(undisclosed)} file(s) declare an `Axiom` that their coq/TEST_SUMMARY.md "
         f'row does not disclose. "0 Admitted" is not the measure of trust; an '
         f"undisclosed axiom is:\n  " + "\n  ".join(undisclosed)
+    )
+
+
+def test_service_worker_is_current_with_the_assets_it_caches():
+    """`artifacts/web/sw.js` must match what `analysis/build_sw.py` would emit.
+
+    WHY THIS EXISTS. The SW caches static assets cache-first, and its cache
+    name is keyed by SW_VERSION. A hand-maintained literal version (the old
+    `SW_VERSION = 4`) could not detect that TourEngine.js or site.css changed:
+    the SW kept serving the stale cached copy to returning visitors even while
+    the server had the fixed files. Found live on 2026-09-07: a fresh
+    TourEngine.js on disk, but the browser ran the old one. The service worker
+    is a *regenerated artifact* (gitignored, deployed by `publish_web.py`), and
+    like every regenerated artifact it must be derivable from source: this
+    guard runs `build_sw.py` and fails when the emitted SW differs from what
+    was already on disk, no matter how long ago someone edited a cached asset.
+    """
+    sys.path.insert(0, str(ROOT / "analysis"))
+    try:
+        import build_sw
+    except ImportError:  # pragma: no cover
+        pytest.skip("analysis/build_sw.py not importable")
+    finally:
+        sys.path.pop(0)
+
+    # Capture what is on disk BEFORE regenerating, then compare the regenerated
+    # output against it. (Comparing after build_sw.build() writes would compare
+    # the file to itself — vacuous, and caught exactly this way on 2026-09-07.)
+    on_disk = build_sw.OUT.read_text(encoding="utf-8")
+    build_sw.build()
+    regenerated = build_sw.OUT.read_text(encoding="utf-8")
+    assert on_disk == regenerated, (
+        "artifacts/web/sw.js is stale. Run `python analysis/build_sw.py` (or "
+        "`build_all.sh`), so SW_VERSION tracks the content of the cached "
+        "assets. A stale SW serves the previous TourEngine.js / site.css to "
+        "returning visitors while the server holds the fixed files."
     )

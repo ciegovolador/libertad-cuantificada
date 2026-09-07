@@ -34,8 +34,9 @@ PHASES: Final = [
         "name": "Phase 2: Shared Components",
         "builders": [
             "build_lab_components.py",  # copies shared/components/ to each lab's output
+            "build_sw.py",              # entities service worker with content-hash version
         ],
-        "description": "Copies shared JS components (SequenceEditor, Heatmap, etc.) to lab output dirs.",
+        "description": "Copies shared JS components (SequenceEditor, Heatmap, etc.) to lab output dirs and regenerates sw.js.",
     },
     {
         "name": "Phase 3: Labs (10 builders)",
