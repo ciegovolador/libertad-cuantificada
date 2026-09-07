@@ -70,7 +70,7 @@ HTML = r"""<!doctype html>
   .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape-text); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape-text); }
   a { color: var(--accent); }
   .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
-  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
   .panel { display: none; }
   .panel.active { display: block; }
@@ -106,7 +106,7 @@ HTML = r"""<!doctype html>
         <label>Temperatura <input type="number" id="enc-temp" min="0.1" max="5" step="0.1" value="1.0"></label>
       </div>
       <div class="heatmap-wrap">
-        <canvas class="heatmap-canvas" id="enc-heatmap" width="480" height="480"></canvas>
+        <canvas class="heatmap-canvas" id="enc-heatmap" width="480" height="480" role="img" aria-label="Mapa de atención del encoder: pesos softmax entre posiciones query y key"></canvas>
         <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
       </div>
     </div>
@@ -118,7 +118,7 @@ HTML = r"""<!doctype html>
         <label>Heads <input type="number" id="cross-heads" min="1" max="8" value="4"></label>
       </div>
       <div class="heatmap-wrap">
-        <canvas class="heatmap-canvas" id="cross-heatmap" width="480" height="360"></canvas>
+        <canvas class="heatmap-canvas" id="cross-heatmap" width="480" height="360" role="img" aria-label="Mapa de atención cruzada entre posiciones del decoder y del encoder"></canvas>
         <div class="heatmap-labels"><span>Decoder queries</span><span>Encoder keys</span></div>
       </div>
     </div>
@@ -130,7 +130,7 @@ HTML = r"""<!doctype html>
         <label>Temperatura <input type="number" id="dec-temp" min="0.1" max="5" step="0.1" value="1.0"></label>
       </div>
       <div class="heatmap-wrap">
-        <canvas class="heatmap-canvas" id="dec-heatmap" width="480" height="480"></canvas>
+        <canvas class="heatmap-canvas" id="dec-heatmap" width="480" height="480" role="img" aria-label="Mapa de atención del decoder: pesos softmax con enmascaramiento causal"></canvas>
         <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
       </div>
     </div>
