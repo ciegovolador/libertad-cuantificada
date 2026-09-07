@@ -152,7 +152,8 @@ def substitute_array(html: str, var_name: str, data) -> str:
 
 
 BODY = r"""<div class="wrap">
-  <p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
+  <p class="eli5">52 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar.</p>
+  <p class="sub">Nodos = ideas (libertad, γ, λ, atención…), aristas = proposiciones del paper (⊢ demostrado, ~ conjetura). Clic en un nodo muestra su nota.</p>
   <canvas id="canvas"></canvas>
   <script>
     var nodes = [
@@ -174,7 +175,6 @@ def main() -> int:
         OUT.write_text(MINIMAL_TEMPLATE, encoding="utf-8")
 
     md_text = SRC.read_text(encoding="utf-8")
-    html = OUT.read_text(encoding="utf-8")
 
     nodes = parse_nodes(md_text)
     edges = parse_edges(md_text)
@@ -236,16 +236,23 @@ def main() -> int:
             file=sys.stderr,
         )
 
-    # Substitute the nodes/edges arrays in the template
-    html = substitute_array(html, "nodes", nodes)
-    html = substitute_array(html, "edges", edges)
-
-    # Extract the body content from the substituted html
-    body_match = re.search(r'<body[^>]*>(.*?)</body>', html, re.DOTALL)
-    if body_match:
-        body_content = body_match.group(1)
-    else:
-        body_content = BODY
+    # Build body_content idempotently from BODY constant (not from existing file)
+    # to avoid double-wrapping on repeated builds. Previous file content is ignored
+    # except for nodes/edges which are regenerated from MAPA_CONCEPTUAL.md.
+    body_content = BODY
+    # Substitute nodes/edges directly into BODY
+    body_content = re.sub(
+        r'var nodes = \[.*?\]',
+        f'var nodes = {json.dumps(nodes, ensure_ascii=False, indent=4)}',
+        body_content,
+        flags=re.DOTALL,
+    )
+    body_content = re.sub(
+        r'var edges = \[.*?\]',
+        f'var edges = {json.dumps(edges, ensure_ascii=False, indent=4)}',
+        body_content,
+        flags=re.DOTALL,
+    )
 
     # Use template_base for the outer shell (theme, nav, fonts)
     html = template_base.render_reference_page(
@@ -253,9 +260,9 @@ def main() -> int:
         description="Mapa conceptual interactivo de libertad cuantificada: cómo se conectan los conceptos del paper.",
         body_html=body_content,
         slug="mapa-conceptual",
-        head_css="""<style>
+        head_css="""
   #canvas { display: block; width: 100%; height: 90vh; touch-action: none; }
-</style>""",
+""",
     )
 
     OUT.write_text(html, encoding="utf-8")

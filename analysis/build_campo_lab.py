@@ -53,6 +53,11 @@ LAB_CSS = r"""
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.02rem; }
   a { color: var(--accent); }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
 """
 
 LAB_JS = r"""
@@ -162,6 +167,19 @@ LAB_JS = r"""
   });
   document.getElementById('reset-btn').addEventListener('click', reset);
 
+  // tab switching for Montessori isolation: Básico shows T only; Avanzado adds η
+  document.querySelectorAll('.tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      // show/hide eta field
+      var etaLabel = document.querySelector('#panel-'+btn.dataset.tab + ' label[style*="display:none"]');
+      if (etaLabel) etaLabel.style.display = btn.dataset.tab === 'avanzado' ? 'block' : 'none';
+    });
+  });
+
   // drag handling
   var dragging = null;
   function hitTest(px, py) {
@@ -218,7 +236,7 @@ de los valores V<sub>i</sub>.</p>
     <div class="controls">
       <label>Temperatura T <input type="range" id="t-slider" min="0.05" max="4" step="0.05" value="1"></label>
       <span id="t-val" class="note" style="margin:0"></span>
-      <label>η — tamaño del paso <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
+      <label style="display:none;">η — tamaño del paso <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
       <button class="act" id="step-btn">Dar un paso</button>
       <button class="act secondary" id="reset-btn">Reiniciar</button>
     </div>
@@ -265,7 +283,7 @@ def render() -> str:
         + (next_link + " · " if next_link else "")
         + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
         + '<a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
+        + " · v4 e090223</p>"
     )
 
     return template_base.render_lab_page(

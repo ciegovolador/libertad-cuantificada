@@ -64,6 +64,9 @@ LAB_CSS = r"""
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.05rem; }
   .ratio { font-family: var(--font-display); font-size: 2rem; text-align: center; margin: .6rem 0; }
+  .solo-tabs { display: flex; gap: .5rem; margin-top: .6rem; }
+  .solo-btn { padding: .4em .8em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .85rem; }
+  .solo-btn.active { background: var(--panel); color: var(--ink); }
   .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
   .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
   .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
@@ -100,14 +103,46 @@ LAB_JS = r"""
     var sSlider = document.getElementById('s-slider'), sNum = document.getElementById('s-num');
     var cSlider = document.getElementById('c-slider'), cNum = document.getElementById('c-num');
     var out = document.getElementById('sc-ratio');
+    var soloBtnS = document.getElementById('solo-s');
+    var soloBtnC = document.getElementById('solo-c');
+    var sFixed = 50, cFixed = 50; // fixed values for solo mode
     function update() {
-      var s = parseFloat(sSlider.value), c = Math.max(1, parseFloat(cSlider.value));
-      out.textContent = (s / c).toFixed(2);
+      var s = parseFloat(sSlider.value);
+      var c = parseFloat(cSlider.value);
+      // if in S-solo mode, C is fixed; if in C-solo mode, S is fixed
+      var sVal = soloBtnS.classList.contains('active') ? sFixed : s;
+      var cVal = soloBtnC.classList.contains('active') ? cFixed : c;
+      out.textContent = (sVal / cVal).toFixed(2);
     }
-    sSlider.addEventListener('input', function () { sNum.value = sSlider.value; update(); });
-    sNum.addEventListener('input', function () { sSlider.value = sNum.value; update(); });
-    cSlider.addEventListener('input', function () { cNum.value = cSlider.value; update(); });
-    cNum.addEventListener('input', function () { cSlider.value = cNum.value; update(); });
+    sSlider.addEventListener('input', function () {
+      sNum.value = sSlider.value;
+      if (!soloBtnS.classList.contains('active')) update();
+    });
+    cSlider.addEventListener('input', function () {
+      cNum.value = cSlider.value;
+      if (!soloBtnC.classList.contains('active')) update();
+    });
+    sNum.addEventListener('input', function () {
+      sSlider.value = sNum.value;
+      if (!soloBtnC.classList.contains('active')) update();
+    });
+    cNum.addEventListener('input', function () {
+      cSlider.value = cNum.value;
+      if (!soloBtnS.classList.contains('active')) update();
+    });
+    // Solo buttons
+    soloBtnS.addEventListener('click', function () {
+      document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      update();
+    });
+    soloBtnC.addEventListener('click', function () {
+      document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      update();
+    });
+    // init: show S solo by default
+    soloBtnS.classList.add('active');
     update();
   })();
 
@@ -405,9 +440,7 @@ LAB_BODY = r"""
   Apéndice I). Bajá con scroll: cada escena agrega una pieza.</p>
 
   <section id="scene-0">
-    <p class="eli5">Dos tipos de libertad deciden si alguien alcanza lo que quiere, queda
-    atrapado en un ciclo, o se le escapa para siempre — y las podés ver actuar en una fila
-    de casillas prendidas y apagadas.</p>
+    <p class="eli5">Una fila de casillitas prendidas y apagadas puede perseguir, empatar o escapar — como vos corriendo atrás de una pelota. Esos tres destinos son dos tipos de libertad que vas a ver en la Escena 2.</p>
   </section>
 
   <section id="scene-1">
@@ -431,6 +464,10 @@ LAB_BODY = r"""
         </div>
         <div class="note">Capacidad material: cuánto podés efectivamente mover.</div>
       </div>
+    </div>
+    <div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem;">
+      <button class="solo-btn active" id="solo-s">S solo</button>
+      <button class="solo-btn" id="solo-c">C solo</button>
     </div>
     <div class="card" style="margin-top:1rem">
       <div class="ratio">S/C = <span id="sc-ratio">1.00</span></div>
@@ -535,7 +572,7 @@ LAB_BODY = r"""
     <p class="sub">Esto es lo que sentís cuando no sabés si vas a lograr lo que querés: no
     alcanza con mirar cuánto querés (S) ni cuánto podés (C) por separado — importa cómo
     reacciona el mundo cuando empujás, y esa reacción es lo que este laboratorio te dejó ver
-    en vivo.</p>
+    en vivo. · v4</p>
   </section>
 </div>
 """

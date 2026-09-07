@@ -25,7 +25,7 @@
     --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32;
     --verdict-converge-soft:#e8f5e8;
     --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
-    --verdict-escape:#e0a08a; --verdict-escape-soft:#f4e6e1;
+    --verdict-escape:#e0a08a; --verdict-escape-text:#8a3b2f; --verdict-escape-soft:#f4e6e1;
     --font-display: 'Fraunces', Georgia, serif;
     --font-body: 'DM Sans', -apple-system, sans-serif;
   }
@@ -38,7 +38,7 @@
       --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
       --verdict-converge-soft:#1a3a1a;
       --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
-      --verdict-escape:#e0a08a; --verdict-escape-soft:#3a2620;
+      --verdict-escape:#e0a08a; --verdict-escape-text:#e0a08a; --verdict-escape-soft:#3a2620;
     }
   }
   .skip-link { position: absolute; left: -9999px; top: 0; background: var(--panel);
@@ -80,6 +80,14 @@
     #site-nav .progress-text { display: inline; color: var(--muted); font-size: .78rem;
       white-space: nowrap; }
   }
+  /* Coarse pointers (touch/tablet): the rail is a big-tap surface. */
+  @media (pointer: coarse) {
+    #site-nav { height: 64px; gap: .4rem; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav #theme-toggle { min-height: 56px; min-width: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+  }
 body { padding: 1.5rem 1.25rem 4rem; }
 .wrap { max-width: 960px; margin: 0 auto; }
 h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
@@ -103,7 +111,7 @@ h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
 </head>
 <body data-nav-slug="embed">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">0/12</span><span class="dots"></span><span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">0/13</span><span class="dots"></span><span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav>
 <div class="wrap" id="contenido" tabindex="-1">
 <h1>Incrusar los laboratorios</h1>
 <p class="sub">Copiá y pegá estos snippets en cualquier página HTML para incrustar los laboratorios interactivos de Libertad. Todos los embeds funcionan con iframe clásico y como Web Component con Shadow DOM.</p>
@@ -260,6 +268,23 @@ h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
     <span>900×700</span>
     <a href="https://libertad.lat/attention-lab.html" target="_blank">Abrir directo ↗</a>
   </div>
+</div><div class="card" data-slug="lewin-lab">
+  <h2>Laboratorio del juego lento — la identidad que se transmite</h2>
+  <div class="tabs">
+    <button class="tab active" data-tab="iframe">Iframe</button>
+    <button class="tab" data-tab="webcomp">Web Component</button>
+  </div>
+  <div class="preview"><iframe src="https://libertad.lat/lewin-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe></div>
+  <pre class="code iframe active">&lt;iframe src="https://libertad.lat/lewin-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"&gt;&lt;/iframe&gt;</pre>
+  <pre class="code webcomp">&lt;libertad-lewin-lab
+  width="800"
+  height="600"
+  theme="auto"&gt;
+&lt;/libertad-lewin-lab&gt;</pre>
+  <div class="meta">
+    <span>800×600</span>
+    <a href="https://libertad.lat/lewin-lab.html" target="_blank">Abrir directo ↗</a>
+  </div>
 </div><div class="card" data-slug="shannon-lab">
   <h2>Laboratorio de Shannon — capacidad de canal</h2>
   <div class="tabs">
@@ -314,7 +339,7 @@ h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
 </div>
 </div>
 <script>
-
+<script>
   (function () {
     try {
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
@@ -341,17 +366,21 @@ h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
       navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
     }
   })();
-  // First-visit tour auto-start (only when no labs visited yet)
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
   (function () {
     try {
-      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
-      delete seen.portada;
-      if (Object.keys(seen).length > 0) return;
+      var slug = document.body && document.body.dataset.navSlug;
       import('./shared/components/TourEngine.js').then(function (m) {
-        m.TourEngine.maybeAutoStart();
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
       }).catch(function () {});
     } catch (e) {}
-  })();;
+  })();
+</script>;
 document.querySelectorAll('.card').forEach(function(card) {
   card.querySelectorAll('.tab').forEach(function(tab) {
     tab.addEventListener('click', function() {

@@ -41,7 +41,7 @@ ELI5_MAP = {
         "Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró."
     ),
     "mapa-conceptual": (
-        "52 ideas conectadas por 69 flechas: arrastrá, filtrá, tocá un nodo para ver su definición exacta."
+        "52 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar."
     ),
     "coq": (
         "Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso."
@@ -50,7 +50,7 @@ ELI5_MAP = {
         "Distancia de Levenshtein entre sistemas: dos cadenas y el costo mínimo de transformar una en otra."
     ),
     "attention-lab": (
-        "Un canal saturado de información obliga a un agente a elegir qué ignorar: la atención como cuello de botella de la libertad."
+        "Tenés que traducir una frase larguísima pero solo podés recordar 3 palabras: ¿cuáles elegís mirar? El brillo = cuánto pesa cada palabra."
     ),
     "lewin-lab": (
         "Tu identidad (λ′) se transmite al entorno y se satura en una curva-S frente a la norma (μ′): socialización, equilibrio o liderazgo, medidos en |λ| = γ̂ = λ′ − μ′."
@@ -157,7 +157,7 @@ def render() -> str:
         body_html=f"""
 <main id="contenido" tabindex="-1">
 <div class="welcome-banner" id="welcome-banner">
-  <button class="close-welcome" id="close-welcome" aria-label="Cerrar">&times;</button>
+  <button class="close-welcome" id="close-welcome" aria-label="Cerrar bienvenida">× <span style="font-size:.85rem; margin-left:.3em;">Entendido</span></button>
   <h2>Bienvenido</h2>
   <p>Esta es una exploración interactiva — podés seguir la ruta guiada de laboratorios o ir directo al mapa completo.</p>
   <a href="campo-lab.html" class="cta">Empezar la ruta &rarr;</a>
@@ -225,15 +225,20 @@ def render() -> str:
     font-weight: 500; }
   .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5; }
   .welcome-banner .close-welcome { position: absolute; top: .5rem; right: .6rem; background: none;
-    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .2rem; line-height: 1; }
+    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .6rem .8rem; line-height: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .welcome-banner .close-welcome:hover { color: var(--ink); }
   .welcome-banner .cta { font-size: .9rem; padding: .45em 1em; }
 
   .foot { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-size: .82rem; color: var(--muted); }
   .foot a { color: var(--accent); }
 """,
-        body_js=r"""
+        body_js=r"""<script>
 (function() {
+  // STOPS data for continue banner — must be before first use (hoisting)
+  var STOPS = [
+    """ + stops_str + """
+  ];
+
   // Theme restore (must run before paint)
   var t = localStorage.getItem('libertad-theme');
   if (t) document.documentElement.setAttribute('data-theme', t);
@@ -279,13 +284,8 @@ def render() -> str:
     seen['portada'] = true;
     localStorage.setItem('libertad-visitado', JSON.stringify(seen));
   });
-
-  // STOPS data for continue banner
-  var STOPS = [
-    """ + stops_str + """
-  ];
 })();
-""",
+</script>""",
     )
 
 

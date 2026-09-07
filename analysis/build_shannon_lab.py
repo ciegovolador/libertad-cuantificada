@@ -16,7 +16,7 @@ import template_base
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "shannon-lab.html"
 
-CSS = """<style>
+CSS = """
   body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1000px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
@@ -24,6 +24,11 @@ CSS = """<style>
   .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
     color: var(--ink); background: var(--accent-soft); border-radius: 8px;
     padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
   .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; margin-bottom: 1rem; }
@@ -44,16 +49,22 @@ CSS = """<style>
   a { color: var(--accent); }
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
   .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape-text); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape-text); }
-</style>"""
+"""
 
 BODY = r"""<div class="wrap" tabindex="-1">
   <h1>Laboratorio de Shannon — capacidad de canal y entropía</h1>
   <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
-  <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1.</p>
+  <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1. · v4</p>
   <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: la identificación de la atención como canal de comunicación es una analogía propuesta, no un resultado probado del paper.
   <div class="warning-banner">⚠ Este laboratorio explora analogías con la teoría de Shannon. La identificación H(w) = entropía de la atención (§2.1) está fundamentada; la capacidad de canal de la atención es una analogía propuesta.
+  <div class="tabs" style="display:flex; gap:.5rem; margin-bottom:1rem;">
+    <button class="tab-btn active" data-tab="canal">Canal</button>
+    <button class="tab-btn" data-tab="conexion">Conexión atención</button>
+    <button class="tab-btn" data-tab="blahut">Blahut-Arimoto</button>
+    <button class="tab-btn" data-tab="analogy">Analogía</button>
+  </div>
   <div class="grid">
-    <div class="panel">
+    <div class="panel active" id="panel-canal">
       <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Canal discreto sin memoria</h3>
       <div class="controls">
         <label>Alfabeto entrada (|X|) <input type="number" id="in-size" min="2" max="8" value="4"></label>
@@ -71,7 +82,7 @@ BODY = r"""<div class="wrap" tabindex="-1">
       <div class="result-item"><span class="result-label">Capacidad de canal C</span><span class="result-value" id="capacity-value">—</span></div>
       <div class="result-item"><span class="result-label">Distribución óptima p*(x)</span><span class="result-value" id="optimal-dist">—</span></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="panel-conexion">
       <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Conexión con atención: H(w) como entropía</h3>
       <div class="controls">
         <label>Heads <input type="number" id="attn-heads" min="1" max="12" value="4"></label>
@@ -88,7 +99,7 @@ BODY = r"""<div class="wrap" tabindex="-1">
       <div class="result-item"><span class="result-label">Máx entropía log(heads)</span><span class="result-value" id="max-entropy">—</span></div>
       <div class="result-item"><span class="result-label">Relación H/Hmax</span><span class="result-value" id="entropy-ratio">—</span></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="panel-blahut">
       <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Blahut-Arimoto: capacidad iterativa</h3>
       <div class="controls">
         <label>Iteraciones máx <input type="number" id="ba-iter" min="10" max="5000" value="200"></label>
@@ -98,7 +109,7 @@ BODY = r"""<div class="wrap" tabindex="-1">
       </div>
       <div class="channel-matrix" id="ba-log" style="max-height:200px; overflow:auto;"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="panel-analogy">
       <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Canal de atención como analogía</h3>
       <div class="controls">
         <label>Heads <input type="number" id="analogy-heads" min="2" max="16" value="8"></label>
@@ -497,6 +508,14 @@ function init() {
   });
 }
 
+document.querySelectorAll('.tabs button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
 document.addEventListener('DOMContentLoaded', init);
 </script>"""
 

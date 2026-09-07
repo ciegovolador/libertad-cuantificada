@@ -71,3 +71,12 @@ description: Spawn or run a high-effort structural/style review of the paper —
    real loss is typically a **dependency** claim ("X before Y because if X falls it breaks
    Y") hidden among ordering rationale — it goes to the dependent site, never back into the
    index (STYLE_GUIDE §XVIII).
+11. **Validate every detector against a hand-read sample BEFORE its output enters a finding.**
+   A count is evidence about text, not about defects, and the step between the two is where
+   audits go wrong silently. Three findings in one 2026-09-06 pass were artifacts, each with
+   a correct number and a false reading: a grep for prose proof-pointers that could not see
+   *verification* pointers; a hedge-detector that counted "trivial" in its ordinary
+   mathematical sense ("caso trivial", "trayectoria no trivial") as hand-waving; and a
+   paragraph splitter that merged consecutive markdown list items and reported 1.000-word
+   "walls" where the per-item median was 113. Two of the three had already been built into
+   structural recommendations before anyone read the underlying text.

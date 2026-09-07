@@ -47,7 +47,7 @@ HTML = r"""<!doctype html>
   .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
   input[type=number] { width: 4.5em; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
   select { padding: .3em .5em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
-  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent); color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent); color: #fff; cursor: pointer; font-size: .88rem; min-width: 44px; }
   button.act.secondary { background: var(--code-bg); color: var(--ink); }
   button.act:hover { opacity: .88; }
   .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .82rem; }
@@ -55,7 +55,7 @@ HTML = r"""<!doctype html>
   .attention-panel { margin-bottom: 1.5rem; }
   .attention-panel h3 { margin: 0 0 .6rem; font-size: 1rem; color: var(--ink); }
   .heatmap-wrap { position: relative; }
-  .heatmap-canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); display: block; }
+  .heatmap-canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); display: block; touch-action: none; }
   .heatmap-labels { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-top: .4rem; }
   .controls-row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: .8rem; }
   .step-controls { display: flex; gap: .4rem; }
@@ -69,6 +69,11 @@ HTML = r"""<!doctype html>
   .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
   .warning-banner { background: var(--verdict-escape-soft); border: 1px solid var(--verdict-escape-text); border-radius: 6px; padding: .6rem 1rem; margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-escape-text); }
   a { color: var(--accent); }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
   @media (max-width: 640px) {
     body { padding: 1.25rem .75rem 3.5rem; }
     h1 { font-size: 1.3rem; }
@@ -87,8 +92,13 @@ HTML = r"""<!doctype html>
   <p class="sub">Basado en <strong>Definición 1</strong> y <strong>Observación 1</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
   <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: este lab muestra la arquitectura; la instancia softmax del juego lento (§4.5.10, Problema 5.1a) queda abierta.
   <div class="warning-banner">⚠ Este laboratorio muestra la arquitectura encoder-decoder. La identidad conducta=atención (§2.1) está demostrada; la instancia softmax del juego lento (§4.5.10) queda abierta.
+  <div class="tabs" style="display:flex; gap:.5rem; margin-bottom:1rem;">
+    <button class="tab-btn active" data-tab="enc">Encoder</button>
+    <button class="tab-btn" data-tab="cross">Cross</button>
+    <button class="tab-btn" data-tab="dec">Decoder</button>
+  </div>
   <div class="grid">
-    <div class="panel attention-panel">
+    <div class="panel active" id="panel-enc">
       <h3>Encoder Self-Attention</h3>
       <div class="controls-row">
         <label>Longitud <input type="number" id="enc-len" min="4" max="32" value="8"></label>
@@ -100,7 +110,7 @@ HTML = r"""<!doctype html>
         <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
       </div>
     </div>
-    <div class="panel attention-panel">
+    <div class="panel" id="panel-cross">
       <h3>Cross-Attention (Encoder → Decoder)</h3>
       <div class="controls-row">
         <label>Decoder len <input type="number" id="cross-dec-len" min="4" max="24" value="6"></label>
@@ -112,7 +122,7 @@ HTML = r"""<!doctype html>
         <div class="heatmap-labels"><span>Decoder queries</span><span>Encoder keys</span></div>
       </div>
     </div>
-    <div class="panel attention-panel">
+    <div class="panel" id="panel-dec">
       <h3>Decoder Self-Attention (causal)</h3>
       <div class="controls-row">
         <label>Decoder len <input type="number" id="dec-len" min="4" max="24" value="6"></label>
@@ -212,8 +222,17 @@ HTML = r"""<!doctype html>
   obs.observe(target, { childList: true, subtree: true, characterData: true });
 })();
 document.addEventListener('DOMContentLoaded', function() {
+  // Tab switching for attention panels (Montessori isolation: one heatmap at a time)
+  document.querySelectorAll('.tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
   console.log('Attention lab loaded');
- });
+   });
 </script>
 <!--FOOTER-->
 </body></html>
@@ -227,13 +246,20 @@ def render() -> str:
     next_e = nav_map.next_slug("attention-lab")
     prev_link = f'<a href="{prev_e}.html">← {nav_map.entry_for(prev_e)["title"]}</a>' if prev_e else ""
     next_link = f'<a href="{next_e}.html">Siguiente en la ruta → {nav_map.entry_for(next_e)["title"]}</a>' if next_e else ""
+    VERSION = Path('artifacts/VERSION').read_text().strip() if Path('artifacts/VERSION').exists() else '0'
+    import subprocess
+    try:
+        HASH = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD']).decode().strip()
+    except:
+        HASH = 'unknown'
     footer = (
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
         + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
+        + '<a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a> · '
+        + f'v{VERSION} {HASH}'
+        + " · v4 e090223</p>"
     )
 
     return (

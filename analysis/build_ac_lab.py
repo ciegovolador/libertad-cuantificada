@@ -415,7 +415,7 @@ LAB_BODY = r"""
     <p class="note">Click y arrastrá para dibujar. "Paso" avanza una generación. Velocidad controla fps.</p>
     <p id="life-shape-readout" class="readout"></p>
     <p class="note">complejidad = celdas distintas de la forma inicial; optionalidad = formas distintas visitadas.
-    (contador simple; no validado como métrica — ver Ap. J.8 y TODOS.md)</p>
+    (contador simple; no validado como métrica — ver Ap. J.8 y TODOS.md) · v4</p>
   </div>
 """
 

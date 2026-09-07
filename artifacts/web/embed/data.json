@@ -158,6 +158,15 @@
     "presets": []
   },
   {
+    "slug": "lewin-lab",
+    "title": "Laboratorio del juego lento — la identidad que se transmite",
+    "url": "https://libertad.lat/lewin-lab.html",
+    "iframe": "<iframe src=\"https://libertad.lat/lewin-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 600,
+    "presets": []
+  },
+  {
     "slug": "shannon-lab",
     "title": "Laboratorio de Shannon — capacidad de canal",
     "url": "https://libertad.lat/shannon-lab.html",

@@ -281,6 +281,37 @@ Copia y pega estos snippets para incrustar cualquier laboratorio en tu sitio.
 > </script>
 > ```
 
+## Laboratorio del juego lento — la identidad que se transmite
+
+**URL directa:** [https://libertad.lat/lewin-lab.html](https://libertad.lat/lewin-lab.html)
+
+### Iframe (funciona en todas partes)
+```html
+<iframe src="https://libertad.lat/lewin-lab.html" width="800" height="600" frameborder="0" scrolling="no" allow="fullscreen" style="border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);"></iframe>
+```
+
+### Web Component (Shadow DOM)
+```html
+<libertad-lewin-lab
+  width="800"
+  height="600"
+  theme="auto">
+</libertad-lewin-lab>
+
+<script type="module">
+  import { defineLibertadLab } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+  defineLibertadLab('lewin-lab');
+</script>
+```
+
+> Incluye este script una vez por página para web components:
+> ```html
+> <script type="module">
+>   import { defineAllLibertadLabs } from 'https://libertad.lat/shared/components/LibertadLabElement.js';
+>   defineAllLibertadLabs();
+> </script>
+> ```
+
 ## Laboratorio de Shannon — capacidad de canal
 
 **URL directa:** [https://libertad.lat/shannon-lab.html](https://libertad.lat/shannon-lab.html)

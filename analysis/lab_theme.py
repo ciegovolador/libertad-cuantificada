@@ -227,7 +227,7 @@ def NAV_HTML(current_slug: str) -> str:  # noqa: N802
 # page visited in localStorage and paints the rail's visited/current dots.
 # Also registers a service worker for offline support (when served over HTTP/HTTPS;
 # file:// protocol doesn't support service workers due to browser security).
-NAV_JS_TAIL: Final = r"""
+NAV_JS_TAIL: Final = r"""<script>
   (function () {
     try {
       var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
@@ -267,4 +267,5 @@ NAV_JS_TAIL: Final = r"""
         }
       }).catch(function () {});
     } catch (e) {}
-  })();"""
+  })();
+</script>"""

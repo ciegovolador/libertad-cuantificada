@@ -186,6 +186,11 @@ LAB_JS = r"""
   });
   tSlider.addEventListener('input', updateReadout);
   roundBox.addEventListener('change', reset);
+  document.getElementById('t-zero-btn').addEventListener('click', function () {
+    tSlider.value = '0.01';
+    updateReadout();
+    reset();
+  });
   document.querySelectorAll('.preset').forEach(function (btn) {
     btn.addEventListener('click', function () {
       ruleNum.value = btn.dataset.rule; ruleSlider.value = btn.dataset.rule; reset();
@@ -213,6 +218,7 @@ LAB_BODY = r"""
       <input type="range" id="rule-slider" min="0" max="255" value="110">
       <label>T <input type="range" id="t-slider" min="0.01" max="2" step="0.01" value="0.5"></label>
       <span id="t-val" class="note" style="margin:0"></span>
+      <button class="act secondary" id="t-zero-btn" title="Baja T al mínimo para ver el puente T→0 (duro)">Ver a T→0 (duro)</button>
       <label><input type="checkbox" id="round-box"> redondear salida (Prop. 14)</label>
       <button class="act" id="run-btn">Correr</button>
       <button class="act secondary" id="reset-btn">Reiniciar</button>
@@ -248,7 +254,7 @@ LAB_BODY = r"""
 
   <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
   "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
-  pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados.</p>
+  pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados. · v4</p>
 """
 
 

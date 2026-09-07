@@ -250,7 +250,7 @@ LAB_JS = r"""
       '<div>ds/dt en v₂ <b>' + ds2.toFixed(3) + '</b></div>' +
       '<div>γ̂ estimado <b>' + gammaHat.toFixed(2) + '</b> (real: ' + gamma().toFixed(2) + ')</div>' +
       '</div>' +
-      '<div class="verdict ' + vd.cls + '">' + vd.text + '</div>';
+      '<div class="verdict ' + vd.cls + '" aria-live="polite">' + vd.text + '</div>';
   });
 
   reset();
@@ -537,7 +537,7 @@ LAB_BODY = r"""
   <p class="sub">La versión escalar de este mismo sondeo (pestaña anterior) es exacta con
   cualquier par de niveles porque ahí sólo hay una dirección posible. En dos dimensiones,
   la dirección importa: el mismo par de sondeos que alcanza en un eje deja de alcanzar
-  apenas se sale de él.</p>
+  apenas se sale de él. · v4</p>
   </div>
 """
 

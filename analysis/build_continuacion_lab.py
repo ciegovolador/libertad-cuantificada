@@ -54,6 +54,9 @@ LAB_CSS = r"""
   .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
     color: var(--ink); cursor: pointer; font-size: .82rem; }
   .preset:hover { background: var(--accent-soft); }
+  .solo-tabs { display: flex; gap: .5rem; margin-top: .6rem; }
+  .solo-btn { padding: .4em .8em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .85rem; }
+  .solo-btn.active { background: var(--panel); color: var(--ink); }
   canvas { width: 100%; max-width: 560px; border: 1px solid var(--rule); border-radius: 6px;
     background: var(--code-bg); touch-action: none; display: block; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
@@ -181,6 +184,43 @@ LAB_JS = r"""
       ctx.fillStyle = cssVar('--accent');
       ctx.beginPath(); ctx.arc(cx + p[0]*scale, cy - p[1]*scale, 2, 0, Math.PI*2); ctx.fill();
     });
+    drawMini();
+  }
+
+  // Mini p → E·p — toddler-readable: two arrows, same origin
+  var miniCanvas = document.getElementById('mini-pq');
+  var miniCtx = miniCanvas ? miniCanvas.getContext('2d') : null;
+  function drawMini() {
+    if (!miniCtx || !miniCanvas) return;
+    var w = miniCanvas.width, h = miniCanvas.height;
+    miniCtx.fillStyle = cssVar('--code-bg'); miniCtx.fillRect(0, 0, w, h);
+    miniCtx.strokeStyle = cssVar('--rule'); miniCtx.strokeRect(0, 0, w, h);
+    var cx = w * 0.25, cy = h/2;
+    var cx2 = w * 0.75;
+    // Fixed p for demo: unit vector 45°
+    var px = 0.7, py = 0.7;
+    var m = E();
+    var qx = m[0][0]*px + m[0][1]*py;
+    var qy = m[1][0]*px + m[1][1]*py;
+    var sc = 38;
+    // p arrow (rust)
+    miniCtx.strokeStyle = cssVar('--accent'); miniCtx.lineWidth = 3;
+    miniCtx.beginPath(); miniCtx.moveTo(cx, cy); miniCtx.lineTo(cx + px*sc, cy - py*sc); miniCtx.stroke();
+    miniCtx.fillStyle = cssVar('--accent'); miniCtx.beginPath(); miniCtx.arc(cx + px*sc, cy - py*sc, 4, 0, Math.PI*2); miniCtx.fill();
+    miniCtx.fillStyle = cssVar('--ink'); miniCtx.font = '11px sans-serif'; miniCtx.fillText('p', cx + px*sc + 6, cy - py*sc - 6);
+    // q arrow (wichi)
+    miniCtx.strokeStyle = cssVar('--wichi'); miniCtx.lineWidth = 3;
+    miniCtx.beginPath(); miniCtx.moveTo(cx2, cy); miniCtx.lineTo(cx2 + qx*sc, cy - qy*sc); miniCtx.stroke();
+    miniCtx.fillStyle = cssVar('--wichi'); miniCtx.beginPath(); miniCtx.arc(cx2 + qx*sc, cy - qy*sc, 4, 0, Math.PI*2); miniCtx.fill();
+    miniCtx.fillStyle = cssVar('--ink'); miniCtx.fillText('E·p', cx2 + qx*sc + 6, cy - qy*sc - 6);
+    // scale readout
+    var lam = Math.hypot(qx,qy) / Math.hypot(px,py);
+    var ang = Math.atan2(py,px) - Math.atan2(qy,qx);
+    var deg = Math.abs(ang * 180 / Math.PI);
+    var ml = document.getElementById('mini-lam');
+    var md = document.getElementById('mini-dir');
+    if (ml) ml.textContent = lam.toFixed(2) + (lam < 0.95 ? ' — se achica' : lam <= 1.05 ? ' — igual' : ' — se agranda');
+    if (md) md.textContent = deg < 12 ? 'misma dirección' : deg > 35 ? 'gira' : 'casi misma dirección';
   }
 
   var lastFrame = 0;
@@ -282,6 +322,22 @@ LAB_JS = r"""
     if (timer2) { cancelAnimationFrame(timer2); timer2 = null; }
     resetBl();
   });
+  // solo toggle for matrix isolation (Montessori: one difficulty at a time)
+  // when a solo button is active, enable its input and disable the other 3
+  document.querySelectorAll('.solo-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      // disable all 4 inputs
+      document.getElementById('e11').disabled=true;
+      document.getElementById('e12').disabled=true;
+      document.getElementById('e21').disabled=true;
+      document.getElementById('e22').disabled=true;
+      // enable the one matching data-which
+      var w = this.dataset.which;
+      if (w) document.getElementById(w).disabled=false;
+    });
+  });
   gSlider.addEventListener('input', drawBl);
   v0.addEventListener('input', resetBl);
   u0.addEventListener('input', resetBl);
@@ -306,12 +362,18 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
 <div class="panel active" id="panel-autovector">
   <p class="note">Estos cuatro números son "el mundo": cómo empuja lo tuyo hacia lo tuyo y
   hacia lo del otro, en cada paso. No hace falta entenderlos uno por uno — probá los presets
-  de abajo y mirá qué le pasa a la nube de puntos.</p>
-  <div class="controls">
-    <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1"></label>
-    <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1"></label>
-    <label>E₂₁ <input type="number" id="e21" value="0.3" step="0.1"></label>
-    <label>E₂₂ <input type="number" id="e22" value="0.4" step="0.1"></label>
+  de abajo y mirá qué le pasa a la nube de puntos. La tarjetita de abajo te muestra “vos → lo que el mundo te devuelve” con dos flechas.</p>
+  <div class="card" style="margin-top:.6rem; background: var(--code-bg);">
+    <h3 style="margin:0 0 .4em;font-size:.95rem; font-family:var(--font-display);">Vos → el mundo te devuelve</h3>
+    <canvas id="mini-pq" width="320" height="120" role="img" aria-label="Flecha roja sos vos (p), flecha azul es lo que el mundo te devuelve (E por p), factor |λ| como escala"></canvas>
+    <p class="note" style="margin:.4rem 0 0;">Flecha <span style="color:var(--accent)">roja sos vos (p)</span>, flecha <span style="color:var(--wichi)">azul es E·p</span>. Si van en misma dirección y miden igual, |λ|=1 — te preserva. Si la azul se achica, te absorbe; si se agranda, te amplifica.</p>
+    <div class="readout" style="margin-top:.4rem;"><div>Escala |λ| aprox <b id="mini-lam">—</b></div><div>Dirección <b id="mini-dir">—</b></div></div>
+  </div>
+  <div class="controls" style="margin-top:.8rem;">
+    <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1" aria-label="E11"></label>
+    <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1" aria-label="E12"></label>
+    <label>E₂₁ <input type="number" id="e21" value="0.3" step="0.1" aria-label="E21"></label>
+    <label>E₂₂ <input type="number" id="e22" value="0.4" step="0.1" aria-label="E22"></label>
     <button class="act" id="ev-run">Correr</button>
     <button class="act secondary" id="ev-reset">Reiniciar</button>
   </div>
@@ -321,6 +383,12 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
     <button class="preset" data-e11="0" data-e12="-1" data-e21="1" data-e22="0">Rotación neutra (|λ|=1)</button>
     <button class="preset" data-e11="1.2" data-e12="0.1" data-e21="0.1" data-e22="1.1">Amplificación (|λ|>1)</button>
     <button class="preset" data-e11="0.9" data-e12="0.4" data-e21="-0.2" data-e22="0.7">Cerca del filo</button>
+    <div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem; margin-bottom:0;">
+      <button class="solo-btn active" data-which="e11">Absorción</button>
+      <button class="solo-btn" data-which="e12">Rotación</button>
+      <button class="solo-btn" data-which="e21">Amplificación</button>
+      <button class="solo-btn" data-which="e22">Cerca del filo</button>
+    </div>
   </div>
   <canvas id="ev-canvas" width="560" height="440"></canvas>
   <div class="readout">

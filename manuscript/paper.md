@@ -110,49 +110,18 @@ Gram, es la Proposición 16, y no está mecanizada. Sobre *life2vec*, §4.4 prec
 entrena y qué no: un *encoder* no autoregresivo, con la mortalidad como tarea posterior
 y no como objetivo generativo.
 
-**El estatus de (H1).** El Teorema 1 es **condicional a (H1)–(H4)** —el umbral
-rápido-lento, Lipschitz global de los campos rápido y lento, pasos decrecientes, y
-acotación casi segura, en ese orden— sobre la EDO (**ecuación diferencial ordinaria**)
-límite del juego lento. Para la instancia *softmax* real motivadora, cuya recursión
-aditiva original usa pasos constantes, ese puente discreto→EDO ya está probado (Apéndice
-K.14) allí donde (H1) vale localmente; lo que sigue sin resolver ahí es (H1) mismo. La
-descomposición simétrica/antisimétrica convierte la "Reina Roja a nivel de reglas" en un
-enunciado preciso (Proposición 7).
-
-Tres regímenes cierran **(H1) de un jugador**, y son de naturaleza distinta: dos son
-**subconjuntos** de la instancia *softmax* real, el tercero un **modelo distinto**, una
-instancia del marco lineal-cuadrático (LQ) que no es un subconjunto de la atención. Antes
-del detalle, el aviso que los tres comparten: (H1) se enuncia sobre el mapa acoplado de dos
-jugadores (Definición 7), y ninguno de los tres trata ese mapa. Los tres tratan el subsistema
-reducido, con el entorno congelado (Apéndice K.4, aviso del mapa acoplado).
-
-**El núcleo linealizado** —y conviene decir cuál, porque es el «modelo distinto» de los
-tres: atención **bilineal cruda**, sin *softmax* y sin mapa de rasgos, **no** la atención
-lineal con núcleo de la literatura, que sigue del lado abierto (Apéndice K.2)— lo cierra
-**incondicionalmente** (Apéndice K.10, Apéndice K.2),
-reduciéndose exactamente al caso LQ **resuelto en forma cerrada** de la Proposición 9:
-convergencia, ciclo exacto y escape, con un Nash diferencial estricto del juego reducido
-—genuino, no sólo análogo— dinámicamente inalcanzable fuera del régimen convergente.
-
-**El cableado amortiguado**, con el mismo núcleo *softmax* real, lo cierra
-**condicionalmente** a la temperatura ($T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$, Apéndice K.3).
-
-**La rama saciada del campo** ($V_i=cW_q^\top C_i$, $c<0$, Observación 10) lo cierra
-**condicionalmente** a dos cosas. Al paso $0<\eta<\eta^*$, que es la cota de tamaño de paso
-estándar del descenso de gradiente y no una restricción de arquitectura. Y a dos hipótesis
-geométricas: coercividad ($0\in\mathrm{int}\,\mathrm{conv}\{C_i\}$) y generación afín
-($\{C_i\}$ genera $\mathbb R^d$ con $W_q$ invertible, $R\ge d+1$). Vale para la Definición 1
-exactamente como está escrita, porque ahí la recursión **es**, literalmente, un paso de
-descenso de gradiente convexo (Observación 11, Apéndice K.13); y se extiende más allá de esa
-línea exacta, a un entorno abierto genuinamente monótono-no-gradiente a su alrededor
-(Observación 11bis, Apéndice K.13).
-
-Para el campo **libre** —$V$ sin esa atadura a $C$, lejos de ese entorno— (H1) sigue
-siendo el **problema abierto** que motivó todo el marco, y además **falsa en un entorno
-abierto**, no sólo en un punto: no únicamente en el único caso resuelto en forma cerrada
-de esa instancia (Observación 7) sino en toda una bola de parámetros a su alrededor
-(Observación 8; Apéndice K.13 da el estado exacto de cada hipótesis, con progreso
-parcial en la Observación 9).
+**El estatus de (H1), en corto.** El Teorema 1 es **condicional a (H1)–(H4)**: umbral
+rápido-lento, Lipschitz global de los campos rápido y lento, pasos decrecientes, y acotación
+casi segura, sobre la EDO (**ecuación diferencial ordinaria**) límite del juego lento. Tres
+regímenes cierran **(H1) de un jugador** —el núcleo linealizado, incondicionalmente; el
+cableado amortiguado, condicional a la temperatura; la rama saciada del campo, condicional
+al paso y a dos hipótesis geométricas—, y conviene decir de entrada qué **no** cierran:
+(H1) se enuncia sobre el mapa acoplado de dos jugadores (Definición 7) y **ninguno de los
+tres trata ese mapa**, sólo el subsistema reducido con el entorno congelado. Para el campo
+**libre** —$V$ sin atadura a $C$— (H1) sigue siendo el **problema abierto** que motivó todo
+el marco, y además es **falsa en un entorno abierto**, no sólo en un punto. El desglose por
+régimen, con sus condiciones exactas y su estado de mecanización, está en §5 y en §6.4; el
+aparato, en el Apéndice K.
 
 **Un tercer hilo, propuesto y no derivado.** Un apéndice generaliza la valencia a un
 multivector de Clifford —su grado 2, el "conflicto" que el escalar descarta, es salvo

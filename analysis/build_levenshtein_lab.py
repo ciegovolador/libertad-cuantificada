@@ -110,15 +110,15 @@ HTML = r"""<!doctype html>
   .controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
   .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
   input[type=number], input[type=text], select { padding: .3em .5em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
-  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent); color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent); color: #fff; cursor: pointer; font-size: .88rem; min-width: 44px; }
   button.act.secondary { background: var(--code-bg); color: var(--ink); }
   button.act:hover { opacity: .88; }
-  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .82rem; min-width: 44px; min-height: 44px; }
   .preset:hover { background: var(--accent-soft); }
   .seq-row { margin-bottom: .8rem; }
   .seq-label { font-weight: 600; font-size: .85rem; color: var(--muted); margin-bottom: .4rem; display: flex; justify-content: space-between; align-items: center; }
   .seq-tokens { display: flex; flex-wrap: wrap; gap: .2rem; min-height: 2.2rem; }
-  .seq-token { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; font-size: .85rem; cursor: pointer; transition: all .15s; }
+  .seq-token { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; font-size: .85rem; cursor: pointer; transition: all .15s; min-width: 44px; min-height: 44px; }
   .seq-token:hover { background: var(--accent-soft); border-color: var(--accent); }
   .seq-token.ref { background: var(--wichi-soft); border-color: var(--wichi); }
   .seq-actions { display: flex; gap: .4rem; margin-top: .4rem; flex-wrap: wrap; }
@@ -128,6 +128,16 @@ HTML = r"""<!doctype html>
   .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .8rem; margin-top: 1rem; }
   .result-item { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px; padding: .8rem 1rem; }
   .result-label { display: block; font-size: .78rem; color: var(--muted); margin-bottom: .3rem; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
   .result-value { font-family: var(--font-display); font-size: 1.2rem; color: var(--ink); }
   .result-value.warning { color: var(--ochre); }
   .result-value.danger { color: var(--accent); }
@@ -152,7 +162,7 @@ HTML = r"""<!doctype html>
 <!--NAV-->
 <div class="wrap" id="contenido" tabindex="-1">
   <h1>Laboratorio de Levenshtein + Complejidad Económica</h1>
-  <p class="eli5">Edita secuencias de "tokens" (letras, bases, símbolos) y mira en vivo cuánto cuesta transformar una en otra (distancia de Levenshtein) y qué tan complejas son juntas (índice ECI).</p>
+  <p class="eli5">Dos collares de cuentas: ¿cuántas cuentas tenés que cambiar, sacar o agregar para que uno quede igual al otro? Ese número es la distancia. Jugá con los collares y mirá el número cambiar.</p>
   <p class="sub">Fundamentado en <strong>Apéndice J.8/J.9</strong>: Levenshtein como candidato para métrica de bisimulación a T>0 y para alcanzabilidad (I.4); ECI (Hidalgo-Hausmann) como grounding empírico del sustrato C. <span class="warning-banner">⚠ Esto es una <em>propuesta ilustrativa</em>, no un resultado probado: J.8/J.9 son conjeturas abiertas (ver paper).</span></p>
 
   <div class="layout">
@@ -662,6 +672,14 @@ function generateEmbedCode() {
 function copyIframe() { const {iframe} = generateEmbedCode(); navigator.clipboard.writeText(iframe); alert('¡Iframe copiado!'); }
 function copyWebComponent() { const {webComponent} = generateEmbedCode(); navigator.clipboard.writeText(webComponent); alert('¡Web Component copiado!'); }
 
+document.querySelectorAll('.tabs button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
 document.addEventListener('DOMContentLoaded', init);
 </script>
 <!--FOOTER-->
@@ -681,7 +699,7 @@ def render() -> str:
         + (next_link + " · " if next_link else "")
         + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
         + '<a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
+        + " · v4 e090223</p>"
     )
 
     return (

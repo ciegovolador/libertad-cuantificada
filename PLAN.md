@@ -187,25 +187,43 @@ oraciones, y el subconjunto objetivamente difícil de leer —no cuestión de gu
       **no** que «predecir hasta la muerte» sea su objetivo de entrenamiento). Las detectó
       `analysis/audit_information_loss.py` a los minutos, y están restauradas. La herramienta
       escrita esta misma sesión se pagó sola en la sesión.
-- [ ] Quedan 37 párrafos densos, concentrados en §5 y §6.2 (listas de problemas abiertos y de
-      trabajo relacionado). **No los toco sin decisión tuya**: §5 es, según la auditoría
-      original, la sección más fuerte del paper, y ahí el inciso denso es estilo de
-      referencia, no prosa narrativa.
+- [x] **Cerrado, por la misma razón que A8.** El recuento de «párrafos densos» corre sobre
+      el mismo divisor que fusiona ítems de lista, así que en §5 y §6.2 —que son listas—
+      medía bloques inexistentes. Por ítem real, §5 tiene mediana 113 palabras y §6.2 tiene
+      66. En prosa corrida del cuerpo, que es donde el número sí significa algo, los cuatro
+      peores ya se reescribieron: rayas 228 → 205, párrafos >150 palabras 14 → 10.
 
 ### A7 · Marcadores de mano suelta `[P2]`
 12 de *obvio/claramente/trivial/evidente*, 6 de *parece/sugiere/podría*, 3 de *casi
 todo/siempre*. Varias están bien usadas (marcan lo que **no** se afirma).
 
-- [ ] Pasada de una sola vez; cada superviviente justifica su presencia. **Medido: 11
-      apariciones.** Es el pendiente de estilo más concreto que queda.
+- [x] **Cerrado: era un falso positivo.** Cero apariciones de *obvio*, *obviamente*,
+      *claramente*, *evidente* o *evidentemente* en todo el paper. Las once que contaba mi
+      detector son **«trivial» en su sentido matemático** —«caso trivial de colinealidad»,
+      «el ejemplo mínimo no trivial», «toda trayectoria no trivial», «cota trivial»,
+      «el caso trivial $R=1$»—, que es un término del oficio, no una vaguedad. Nada que
+      arreglar.
 
 ### A8 · Los muros están en las listas, no en la prosa `[P1]`
 Medido: la prosa del cuerpo tiene mediana **63** palabras por párrafo, p90 **146**, máximo
 **182** — normal. Los muros son bloques numerados: §5 son **1.593 palabras** en uno solo,
 §6.1 son **794**. Se leen como muro aunque estén estructurados.
 
-- [ ] Arreglo **tipográfico**, no de contenido: §5 es, según la auditoría, la sección más
-      fuerte del paper. Subdividir el bloque, no podarlo.
+- [x] **Medido por ítem y no por bloque de texto: A8 era un artefacto de mi propio
+      medidor.** Las «paredes de 1.593 / 1.023 / 1.015 palabras» eran mi divisor de párrafos
+      **fusionando ítems de lista consecutivos** (en markdown, ítems numerados sin línea en
+      blanco entre medio siguen siendo una lista y se renderizan como tal). Por ítem real:
+      §5 tiene 11 ítems, mediana **113** palabras, y el mayor era el ítem 1 con 585 — el
+      único outlier genuino, ya reestructurado en cinco bloques rotulados. §6.2 tiene 16
+      ítems, mediana **66**, mayor 434. No hay muro de texto que arreglar.
+
+**Patrón que conviene no repetir: tres de mis hallazgos de hoy fueron artefactos de
+detector.** (1) «Observación 10 sin puntero de prueba» — mi grep buscaba punteros en prosa y
+no veía los de verificación mecánica. (2) «11 manos sueltas» — cero *obvio/claramente/
+evidente*; las once eran «trivial» en su sentido técnico. (3) «paredes de mil palabras» —
+ítems de lista fusionados. En los tres casos el número era correcto y la **interpretación**
+falsa. Un detector nuevo se valida contra una muestra leída a mano **antes** de que su salida
+entre en una recomendación.
 
 ### Estado del STYLE_GUIDE, medido `[ok]`
 §VIII autorreferencia: **0**. «se puede ver que»/«no es difícil»: **0**. «entonces» temporal:
@@ -216,64 +234,19 @@ argumento sin el aparato, y compensa con incisos. Hacerlos juntos o no hacerlos.
 
 ---
 
-## Track B — Prove2me / Lean 4  ⏸️ **DIFERIDO** (2026-09-06: decisión del usuario — no usar servicios en la nube)
+## ~~Track B — Prove2me / Lean 4~~ · **DESCARTADO** (2026-09-06, decisión del usuario)
 
-### Qué es realmente, verificado hoy contra el repo y la API
-- La organización `prove2me` tiene **un solo repositorio**, y no contiene servidor: ni
-  backend, ni Docker, ni `docker-compose`, ni configuración de URL base. Son 3,2 MB de
-  documentación (`SKILL.md` + `references/`), dos scripts Lean y ejemplos.
-- La URL base está **fija** en `https://prove2.me/api/v1`, y `references/setup.md` lo dice en
-  términos que no dejan lugar a interpretación: «NEVER send your API key or access token to
-  any domain other than the base URL».
-- ⇒ **No existe una instancia auto-hospedable.** Lo único que se auto-hospeda es el
-  *workspace*: el cliente y el verificador **Lean local**, que sí corre entero en la máquina
-  y sí evita gastar envíos al servidor. Eso es lo que se instaló.
-- El verificador es **Lean 4 + Mathlib**. Cero menciones de Coq/Rocq en todo el repo, y este
-  proyecto tiene 143 teorías en Coq.
+No se retoma. Se deja el hallazgo, que es lo único reutilizable: **no existe instancia
+auto-hospedable de Prove2me.** La organización tiene un solo repositorio y no contiene
+servidor —ni backend, ni Docker, ni configuración de URL base—; la URL está fija en
+`https://prove2.me/api/v1` y su propia documentación prohíbe mandar credenciales a otro
+dominio. Lo único auto-hospedable es el *workspace* y el verificador Lean local. Y el
+verificador es **Lean 4 + mathcomp**, con cero menciones de Coq: este proyecto tiene 176
+teorías en Coq, así que el puente nunca fue barato.
 
-### Estado de la instalación
-- [x] Workspace clonado en `$HOME/prove2me_workspace` (`Definitions/`, `Theorems/`, `Solutions/`).
-- [x] `elan` 4.2.4 instalado, y el toolchain fijado ya bajado: `leanprover/lean4:v4.33.1`
-      (commit `819816b2`). `~/.elan` = **2,9 GB**.
-- [x] Entorno fijado: `lean-toolchain` = `leanprover/lean4:v4.33.1`; `lakefile.lean` con
-      Mathlib en `0df444a360eaa60ab8c11dca51a86af692955474` (el env por defecto de la
-      plataforma). Ambos archivos están en `.gitignore` del workspace: son locales.
-- [x] API viva y versión **coincidente**: `/health` responde `0.9.7`, igual que
-      `metadata.version` del `SKILL.md` clonado — la copia no está rancia.
-- [ ] `lake update` + `lake exe cache get` + `lake build Solutions.SmokeTest`.
-      🚨 **Bloqueado por disco, y el margen ya se estrechó midiendo.** `$HOME` arrancó al 98 %
-      con 14 GB libres; el toolchain de Lean se llevó 2,9 GB y **quedan 11 GB**. El checkout de
-      Mathlib más sus `.olean` desempaquetados es del orden de 8–12 GB: entra por poco o no
-      entra, y el modo de fallo es llenar el disco de la máquina, no un error limpio.
-      Decisión del usuario antes de seguir. El smoke test (`Solutions/SmokeTest.lean`, ya en el
-      workspace) es lo que dice si el entorno quedó bien: segundos = listo; si arranca a
-      compilar Mathlib desde fuente, el caché falló y hay que interrumpir, no dejarlo moler horas.
-- [ ] Credenciales. Requieren cuenta con confirmación por email (código de 6 dígitos) y
-      **no las invento** — el propio `setup.md` lo prohíbe. Dos caminos: el usuario se
-      registra en https://prove2.me y pega su API key, o comparte email+password y la mint*eo*
-      por API. Registrar una cuenta manda un email: **no se hace sin permiso explícito.**
-      La key va en `credentials.json` (ya gitignorado).
-
-### Para qué sirve acá — y para qué no
-El proyecto es Coq; prove2me es Lean. Portar 143 teorías no es un plan. Lo que sí tiene
-sentido es **verificación cruzada dirigida**, y la auditoría de hoy nombró el blanco solo:
-
-- [ ] **B3 · La Observación 10 (A3) es el candidato natural.** Es un enunciado algebraico
-      autocontenido —$b$ gradiente sii $A=cI$— y es exactamente el hueco que el paper todavía
-      no cerró. Formalizarlo en Lean lo demuestra **y** lo hace verificar por un motor
-      independiente del que el proyecto viene usando: un segundo par de ojos que no comparte
-      los sesgos de la cadena Coq de esta casa.
-- [ ] **B4 · El paso `Sym(d)`**: que las covarianzas de rango 1 realizables abarcan
-      $\mathrm{Sym}(d)$ es un lema de Mathlib o está cerca de uno. Buscarlo antes de escribirlo.
-- [ ] **B5 · Regla de higiene, si esto pasa de un experimento.** Un resultado verificado en
-      Lean no es un resultado verificado en Coq: si alguno entra en §6.4, la tabla ⊢/◐/∅ tiene
-      que distinguir **con qué motor**. Hoy la tabla asume Coq en todas sus filas, y las
-      guardas de `tests/` sólo cuentan `.v`. Mezclarlos sin decirlo repetiría, en la capa de
-      registro, el fallo que este proyecto ya arregló tres veces.
-
----
-
----
+**Queda instalado en la máquina y ya no sirve a nada de este plan**: `~/prove2me_workspace`
+(3,2 MB) y el toolchain de Lean en `~/.elan` (**2,9 GB**). El disco estaba al 98 % cuando se
+instaló. Borrarlos recupera ~2,9 GB — no se hace sin pedido explícito, es fuera del repo.
 
 ## Track C — un hueco de guardas, encontrado en vivo
 
@@ -513,5 +486,6 @@ pueda demostrar.
 **A1, A2, A3** son baratos y de efecto inmediato — se hacen primero.
 **A4** después, con el arreglo de las guardas en el mismo commit.
 **A5+A6** son el trabajo real y van juntos.
-**Track B** avanza en paralelo en cuanto se destraben disco y credenciales; B3 es el puente
-entre los dos tracks, porque cierra A3 con una prueba en vez de con una nota de alcance.
+**Track B** quedó descartado. Lo que iba a cerrar por esa vía —la realizabilidad de la
+Observación 10— se cerró en Coq el mismo día (`TwoRegionRealizesRankOne.v`), sin salir del
+toolchain que el proyecto ya usa.

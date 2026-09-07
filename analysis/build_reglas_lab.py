@@ -127,6 +127,8 @@ LAB_JS = r"""
   function drawAll() {
     a0Val.textContent = 'a₀=' + a0().toFixed(2);
     c0Val.textContent = 'c₀=' + c0().toFixed(2);
+    a0Slider.setAttribute('aria-valuetext', a0().toFixed(2) + (a0() > 0.5 ? ' — copia mucho' : a0() < -0.5 ? ' — copia al revés' : ' — copia poco'));
+    c0Slider.setAttribute('aria-valuetext', c0().toFixed(2) + (c0() > 1.5 ? ' — copia muchísimo, gira' : c0() < -0.5 ? ' — copia al revés' : ' — copia poco'));
     document.getElementById('ro-tr').textContent = trJ().toFixed(3);
     document.getElementById('ro-det').textContent = detJ().toFixed(3);
     document.getElementById('ro-A').textContent = AJ().toFixed(3);
@@ -265,12 +267,13 @@ Este laboratorio te deja sentir el límite exacto entre esos tres destinos.</p>
 <p class="sub">§4.5, Proposición 8, Observación 7, Lema 2. Juego LQ de dos tiempos:
 capa rápida fija θ, capa lenta ve θ̇ = −Jθ. Sliders a₀, c₀ (|a₀c₀|<1) recorren el plano;
 la frontera c₀−a₀=2 es exacta (no aproximada).</p>
+<p class="note" style="background:var(--code-bg); padding:.6em .8em; border-radius:6px; margin:.6rem 0 .8rem;">Imaginá dos amigos que copian lo que hace el otro. Si uno copia poco y el otro mucho, se calman y llegan a un acuerdo. Si los dos copian demasiado, giran en ronda sin parar. Eso es <code>a₀</code> y <code>c₀</code>: cuánto copia cada uno.</p>
 
 <div class="card">
   <div class="controls">
-    <label>a₀ <input type="range" id="a0-slider" min="-0.99" max="0.99" step="0.01" value="0.2"></label>
+    <label>a₀ — cuánto copia el jugador P <input type="range" id="a0-slider" min="-0.99" max="0.99" step="0.01" value="0.2" aria-label="a0, cuánto copia P" aria-valuetext="0.2"></label>
     <span id="a0-val" class="note" style="margin:0"></span>
-    <label>c₀ <input type="range" id="c0-slider" min="-3" max="3" step="0.01" value="0.4"></label>
+    <label>c₀ — cuánto copia el entorno E <input type="range" id="c0-slider" min="-3" max="3" step="0.01" value="0.4" aria-label="c0, cuánto copia E" aria-valuetext="0.4"></label>
     <span id="c0-val" class="note" style="margin:0"></span>
     <button class="act" id="run-btn">Correr</button>
     <button class="act secondary" id="reset-btn">Reiniciar</button>
@@ -312,7 +315,7 @@ la frontera c₀−a₀=2 es exacta (no aproximada).</p>
 <p class="sub">Esto es lo que sentís cuando dos partes ajustan mutuamente sin ver la regla completa:
 a un solo nivel de empuje todo se siente igual, pero al sondear (empujar distinto) el límite
 entre sincronía, ciclo y fuga se vuelve tangible — y la parte antisimétrica A, que no se ve
-en reposo, es lo que hace que el mundo gire.</p>
+en reposo, es lo que hace que el mundo gire. · v4</p>
 """
 
 

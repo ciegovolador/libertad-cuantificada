@@ -113,7 +113,7 @@ def table_html(title: str, tag: str, intro: str, rows: list, notes: dict) -> str
     )
 
 
-HEAD_CSS = """<style>
+HEAD_CSS = """
   :root {
     --line:#e4e3dc; --surface:#ffffff;
     --proven-bg:#e6f4ea; --proven-bd:#2e7d32; --proven-tx:#1b5e20;
@@ -178,7 +178,7 @@ HEAD_CSS = """<style>
                max-width: 42ch; margin: .4em 0 0; }
   #theme-toggle { position: fixed; top: 1rem; right: 1rem; border-radius: 8px; border: 1px solid var(--line);
                      background: var(--surface); color: var(--ink); cursor: pointer; padding: .4em .6em; }
-</style>"""
+"""
 
 
 def main() -> int:
