@@ -191,3 +191,30 @@ The detailed Coq verification table (formerly §6.4 of paper.md) now lives in
 `sources/coq-verification-table.md`. Per STYLE_GUIDE.md §VIII (no internal file
 paths in finished prose), §6.4 carries only the compact symbol summary (⊢/◐/∅)
 itself — no path to the source file in the paper's own text.
+
+## Web preview server
+
+Serving the site (`artifacts/web/`) is done with `analysis/serve_web.sh`, never
+a hand-rolled one-liner:
+
+```bash
+analysis/serve_web.sh start [PORT]     # default 3000; kill-first, detached
+analysis/serve_web.sh status [PORT]
+analysis/serve_web.sh restart [PORT]   # stop + start
+analysis/serve_web.sh stop [PORT]
+```
+
+`PORT` may also be given as an env var. Logs → `/tmp/libertad-web-<PORT>.log`,
+pidfile → `/tmp/libertad-web-<PORT>.pid`.
+
+Why it exists (incident 2026-09-07): the dev server was once started ad-hoc as
+`setsid python3 -m http.server 3000 ... & echo $! > /tmp/opencode/http3000.pid`.
+Two compounding bugs followed: `$!` records the PID of the `setsid` *wrapper*,
+which exits immediately, so the pidfile pointed at a dead process while the real
+listener kept the port; and swapping the one-liner later dropped the
+`pkill`-first step that used to precede it. Result: a later
+`python3 -m http.server 3000` failed with "Address already in use" by a server
+whose PID nobody had recorded — and `kill $(cat pidfile)` couldn't find it.
+`serve_web.sh` resolves the actual listening PID via `ss`, always resets before
+start, and writes a pidfile that matches the listener. Never start the server
+with bare `setsid`/`nohup` + `$!`; use the script.
