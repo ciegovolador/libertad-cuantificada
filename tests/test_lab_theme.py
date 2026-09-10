@@ -173,6 +173,28 @@ def test_site_css_matches_css_theme_token_sets():
         )
 
 
+def test_site_css_nav_block_mirrors_nav_css():
+    """The shared nav rail (lab_theme.NAV_CSS) must be present VERBATIM in both
+    mirror files (artifacts/web/site.css and its coq copy). Reference pages
+    (mapa-conceptual.html, tabla-periodica.html) carry no inline nav CSS — their
+    rail is served only by site.css — so a stale mirror silently reverts the
+    Exposición rail register (48px bar, round dots, code-bg toggle, no 44px
+    floor) across every lab + reference page while tests stay green
+    (2026-09-10; same failure family as the dark-accent incident). Any edit to
+    NAV_CSS must land here in the same pass.
+    """
+    nav = lab_theme.NAV_CSS
+    nav_section = nav[nav.index(".skip-link"): nav.index("/* Tour engine UI")].rstrip()
+    for rel in ("artifacts/web/site.css", "artifacts/web/coq/site.css"):
+        css = (ROOT / rel).read_text(encoding="utf-8")
+        assert nav_section in css, (
+            f"{rel} drifted from lab_theme.NAV_CSS. The nav rail is mirrored "
+            f"here for reference pages; after any edit to NAV_CSS, copy its "
+            f"nav section (skip-link → coarse-pointer block) into {rel} in the "
+            f"same pass."
+        )
+
+
 def _luminance(hex_color: str) -> float:
     hex_color = hex_color.lstrip("#")
     if len(hex_color) != 6:
