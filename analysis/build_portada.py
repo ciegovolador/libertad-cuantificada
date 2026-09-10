@@ -239,7 +239,7 @@ def render() -> str:
   .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5;
     max-width: 52ch; }
   .welcome-banner .close-welcome { position: absolute; top: .5rem; right: .6rem; background: none;
-    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .6rem .8rem; line-height: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .6rem .8rem; line-height: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-body); }
   .welcome-banner .close-welcome:hover { color: var(--ink); }
   .welcome-banner .cta { font-size: .9rem; padding: .45em 1em; }
 
