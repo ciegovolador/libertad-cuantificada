@@ -244,9 +244,11 @@ dominio. Lo único auto-hospedable es el *workspace* y el verificador Lean local
 verificador es **Lean 4 + mathcomp**, con cero menciones de Coq: este proyecto tiene 176
 teorías en Coq, así que el puente nunca fue barato.
 
-**Queda instalado en la máquina y ya no sirve a nada de este plan**: `~/prove2me_workspace`
-(3,2 MB) y el toolchain de Lean en `~/.elan` (**2,9 GB**). El disco estaba al 98 % cuando se
-instaló. Borrarlos recupera ~2,9 GB — no se hace sin pedido explícito, es fuera del repo.
+**Desinstalado 2026-09-10, a pedido del usuario.** Se borraron `~/.elan` (2,9 GB según `du`)
+y `~/prove2me_workspace`, y se quitó de `~/.profile` la línea de PATH que había agregado el
+instalador — dejar un PATH colgando a un directorio inexistente es basura silenciosa.
+Libre: 9G → 11G. Verificado antes de borrar que la instalación era enteramente de esta
+sesión (creada el 2026-09-06, sin ningún otro proyecto Lean en el sistema).
 
 ## Track C — un hueco de guardas, encontrado en vivo
 
@@ -459,10 +461,18 @@ prosa >150 palabras de 14 a 10, con p90 de 165 a 154. Pero **la cuarta capa de r
 puse yo**, y si sobra es una decisión de estructura de apertura, no un solapamiento que se
 pueda demostrar.
 
-- [ ] **Abierto, y es de criterio**: ¿debe existir §1.1? Su contenido vino del resumen. La
-      construcción en cuatro capas es un mapa estándar y útil; el bloque «El estatus de
-      (H1)» es más discutible, porque §5 y §6.4 también lo llevan. No lo decido solo: ya
-      reestructuré la apertura una vez hoy.
+- [x] **Resuelto midiendo las partes en vez de opinar del bloque.** §1.1 eran 894 palabras,
+      y **el 52 % (464) era el desglose de (H1)** — qué régimen cierra qué, bajo qué
+      condición, con qué puntero de apéndice: exactamente para lo que existen §5 ítem 1 y
+      §6.4. La construcción en cuatro capas (248 palabras) es un mapa estándar y se queda.
+- [x] Bloque de (H1) **464 → 164 palabras**, conservando el aviso al frente —que es la mayor
+      cautela del paper y esconderla sería deshonesto— y mandando el desglose a §5/§6.4.
+      Verifiqué los **16** reclamos uno por uno **antes** de cortar: los dieciséis viven
+      fuera de §1.1. §1.1 = 61 líneas / 618 palabras (era 91 / 894); cuerpo 1.277 líneas.
+- [x] **Y me comí mi propio arreglo R3 al comprimir**: la versión corta decía «el núcleo
+      linealizado, incondicionalmente» sin decir cuál es, que es justo el overclaim que R3
+      había cerrado esta mañana. Repuesto en diez palabras — atención **bilineal cruda**, no
+      la atención lineal con núcleo de la literatura.
 - [x] **Higiene, hecha entera**: el `|| echo 0` del CI (escribía dos líneas en
       `$GITHUB_ENV` sin hallazgos, en ruff y en mypy); el censo de axiomas ahora ve
       `Hypothesis`/`Variable`/`Context` a profundidad de sección 0 —el defecto que

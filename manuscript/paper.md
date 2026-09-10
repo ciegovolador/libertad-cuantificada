@@ -113,9 +113,10 @@ y no como objetivo generativo.
 **El estatus de (H1), en corto.** El Teorema 1 es **condicional a (H1)–(H4)**: umbral
 rápido-lento, Lipschitz global de los campos rápido y lento, pasos decrecientes, y acotación
 casi segura, sobre la EDO (**ecuación diferencial ordinaria**) límite del juego lento. Tres
-regímenes cierran **(H1) de un jugador** —el núcleo linealizado, incondicionalmente; el
-cableado amortiguado, condicional a la temperatura; la rama saciada del campo, condicional
-al paso y a dos hipótesis geométricas—, y conviene decir de entrada qué **no** cierran:
+regímenes cierran **(H1) de un jugador** —el núcleo linealizado, que es atención
+**bilineal cruda** y no la atención lineal con núcleo de la literatura, incondicionalmente;
+el cableado amortiguado, condicional a la temperatura; la rama saciada del campo,
+condicional al paso y a dos hipótesis geométricas—, y conviene decir de entrada qué **no** cierran:
 (H1) se enuncia sobre el mapa acoplado de dos jugadores (Definición 7) y **ninguno de los
 tres trata ese mapa**, sólo el subsistema reducido con el entorno congelado. Para el campo
 **libre** —$V$ sin atadura a $C$— (H1) sigue siendo el **problema abierto** que motivó todo
