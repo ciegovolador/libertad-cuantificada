@@ -129,7 +129,7 @@ REGISTER_CSS: Final = r"""  .wrap { max-width: 1120px; margin: 0 auto; padding: 
     margin: 2.2rem 0 .9rem; }
   .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
   .wrap p.note a { color: var(--accent); text-decoration: underline;
-    text-underline-offset: .15em; }
+    text-underline-offset: .15em; padding-block: .25em; }
   @media (max-width: 720px) {
     .wrap { padding: 2rem 1rem 4rem; }
     .wrap > h1 { font-size: 1.7rem; }
@@ -226,7 +226,7 @@ NAV_CSS: Final = r"""  .skip-link { position: absolute; left: -9999px; top: 0; b
     gap: .7rem; height: 44px; padding: 0 clamp(1rem, 4vw, 2.5rem); background: var(--bg);
     border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
   #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
-    text-decoration: none; white-space: nowrap; }
+    text-decoration: none; white-space: nowrap; padding: .4em 0; }
   #site-nav .nav-track { display: flex; flex: 1; justify-content: center; align-items: center;
     position: relative; }
   #site-nav .dots { display: flex; align-items: center; gap: .3em; }
@@ -249,7 +249,7 @@ NAV_CSS: Final = r"""  .skip-link { position: absolute; left: -9999px; top: 0; b
     background: transparent; color: var(--ink); cursor: pointer; padding: .35em .7em;
     font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em;
     text-transform: uppercase; }
-  #site-nav #theme-toggle, #site-nav .arrow { min-height: 36px; min-width: 36px;
+  #site-nav #theme-toggle, #site-nav .arrow { min-height: 44px; min-width: 44px;
     display: inline-flex; align-items: center; justify-content: center; }
   @media (max-width: 600px) {
     #site-nav .dots a:not(.current) { display: none; }
