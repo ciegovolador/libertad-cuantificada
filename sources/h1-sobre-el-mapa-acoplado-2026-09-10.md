@@ -1,9 +1,14 @@
 # (H1) sobre el mapa acoplado: la cadena completa
 
-Fecha: 2026-09-10. Estado: **(H1) cerrada sobre el mapa acoplado de dos jugadores** bajo la
-condición *small-gain* global, con las mitades rápidas de (H2) y (H4) de regalo; el umbral de
-temperatura del Apéndice K.3 compone hacia ella, y la amortiguación resulta **necesaria para
-esa vía** (no para (H1)). Y sobre la mitad **lenta**: **(H4) es falsa** para la energía libre
+Fecha: 2026-09-10. Estado —**corregido el 2026-09-10 tras revisión independiente**, el
+titular original decía «(H1) cerrada sobre el mapa acoplado» y era una sobre-declaración—:
+**una de las tres cláusulas de (H1), sobre un subsistema reducido de dos jugadores** bajo la
+condición *small-gain* global, con la existencia del punto fijo supuesta y el paso mapa→EDO
+pendiente; las mitades rápidas de (H2) y (H4) salen de regalo. El umbral de temperatura del
+Apéndice K.3 **no** compone hacia ella: lo mecanizado es la aritmética que va de cuatro
+sensibilidades acotadas a la desigualdad *small-gain*, y que K.3 produzca esas cuatro cotas
+—en particular las **cruzadas**, que ningún teorema de K.3 toca— está sin mecanizar. La
+amortiguación resulta **necesaria para esa vía** (no para (H1)). Y sobre la mitad **lenta**: **(H4) es falsa** para la energía libre
 tal como está escrita, con reparación exacta y cotizada por el *weight decay*. **Ocho archivos
 Coq nuevos**, 0 `Admitted`, `coqc` nativo y `check.sh` en cero los ocho.
 
@@ -72,7 +77,7 @@ Que una sola desigualdad cubra las tres mitades rápidas no es accidente de la d
 las tres preguntan lo mismo —si el acoplamiento devuelve menos de lo que recibe— medido de
 tres maneras.
 
-### 3. El umbral de temperatura compone hacia ella (tercer orden)
+### 3. El umbral de temperatura NO compone hacia ella (tercer orden, titular corregido)
 
 El paper guardaba en cajones distintos:
 
@@ -89,7 +94,11 @@ La composición es aritmética (`TemperatureImpliesSmallGain.v`): con las cuatro
 bajo $C/T$ y rigideces $\lambda',\mu'\in(0,1]$,
 $$T > \frac{2\eta\,C}{\min(\lambda',\mu')}$$
 da **las dos** desigualdades *small-gain*. **El régimen amortiguado sube de un jugador a dos
-sin hipótesis nueva — sólo pidiendo más temperatura.**
+sin hipótesis nueva — sólo pidiendo más temperatura.** *(Corregido el 2026-09-10: lo
+mecanizado es la implicación aritmética a partir de cuatro sensibilidades acotadas por
+hipótesis, más amortiguación estricta; el puente desde el umbral de K.3 hasta esas cotas
+—sobre todo las cruzadas— sigue ∅, y `attention_nonexpansive_paper` no se aplica en el
+archivo.)*
 
 Todo se escribió en forma **multiplicada, sin división**: `lra` no encontraba testigo con las
 divisiones, y es el estilo que el resto del proyecto usa por esta misma razón.

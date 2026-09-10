@@ -647,3 +647,37 @@ cada borrado.
 
 ---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*
+---
+
+## XIX. Una Retractación Que Llega a Un Solo Documento No Es Una Retractación
+
+El 2026-09-10 una revisión independiente encontró dieciséis incoherencias en el proyecto.
+**Seis de las ocho más importantes eran el mismo mecanismo**, y no era un error de
+matemática: una corrección de alcance —bajar una afirmación de «cerrado» a «una de tres
+cláusulas, sobre un objeto más chico»— se aplicaba a `manuscript/paper.md` y a la cabecera
+del `.v`, y `sources/coq-verification-table.md` más la nota `sources/*.md` que originó el
+resultado se quedaban con la versión vieja, más optimista.
+
+Es peor que dejar la prosa vieja en un solo lugar. Un lector que quiera **chequear** una
+marca ⊢/◐/∅ va justamente a la tabla detallada, que es donde sobrevivía el sobre-anuncio;
+la corrección quedaba en el documento que el escéptico no usa para verificar.
+
+**Regla.** Una retractación se aplica a la **superficie completa** de la afirmación, y la
+superficie se enumera antes de editar, no después: el paper, la tabla detallada, la nota de
+`sources/` que la introdujo, la cabecera del `.v`, y `NUCLEO.md` si la nombra. Un `grep` de
+la frase original por todo el repo es el paso mínimo, y es barato.
+
+**Y el titular cuenta como afirmación.** Tres de los seis casos eran filas o secciones cuyo
+**cuerpo** ya decía la verdad mientras el **titular en negrita** seguía anunciando la versión
+fuerte: «El umbral de temperatura compone hacia *small-gain*» encabezando un párrafo que
+explica por qué no compone; «(i)-(v) todos, incluido (iv), cerrado en su totalidad»
+encabezando una celda que más abajo enumera qué le falta a (iv). El titular es lo único que
+se lee al escanear.
+
+**Guarda mecánica**: `tests/test_coq_table_drift.py::test_detailed_table_never_claims_more_than_the_paper`
+compara los glifos de §6.4 con los de la tabla detallada y falla si la tabla declara **más**.
+La asimetría es a propósito: que la tabla sea más conservadora que el paper es legítimo (es
+per-archivo y puede cubrir parte de un resultado); lo contrario es el sobre-anuncio. La
+guarda se verificó no vacua inyectando el defecto, y en su primera corrida encontró un caso
+que **ninguno de los dos revisores independientes había reportado** (la Proposición 5, ⊢ en
+la tabla y ◐ en el paper porque su parte (a) no está mecanizada).

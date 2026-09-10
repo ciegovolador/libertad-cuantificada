@@ -345,3 +345,127 @@ def test_every_theory_cited_in_the_paper_has_a_detailed_row():
         f"{len(missing)} teoría(s) que el paper cita por nombre no tienen fila en "
         f"sources/coq-verification-table.md:\n  " + "\n  ".join(missing)
     )
+
+
+# ---------------------------------------------------------------------------
+# Cross-table verdict agreement (2026-09-10)
+# ---------------------------------------------------------------------------
+#
+# POR QUÉ ESTA GUARDA. Una revisión independiente encontró dieciséis
+# incoherencias en el proyecto y **seis de las ocho más importantes eran el
+# mismo mecanismo**: una corrección de alcance se aplicaba a `manuscript/paper.md`
+# —y a la cabecera del `.v`— y `sources/coq-verification-table.md` se quedaba
+# con la versión vieja, más optimista. Casos reales de ese día: el Corolario 1
+# marcado ⊢ en la tabla y ◐ en §6.4; la Proposición 14 anunciada en la tabla
+# como «(i)-(v) todos, incluido (iv), cerrado en su totalidad» mientras §6.4 la
+# marca ◐ —y mientras el propio cuerpo de esa fila decía más abajo qué le falta
+# a (iv)—.
+#
+# La dirección importa. Que la tabla detallada sea **más conservadora** que el
+# paper no es un defecto: la tabla es per-archivo y puede estar describiendo un
+# archivo que cubre parte del resultado. Lo que nunca puede pasar es lo
+# contrario: **la tabla declarando más que el paper**. Ese es el sobre-anuncio,
+# y es exactamente lo que un lector usa la tabla para chequear. Así que la
+# comprobación es asimétrica a propósito.
+_VERDICT_RANK = {"∅": 0, "◐": 1, "⊢": 2}
+
+# El sujeto de una fila es lo que su primera columna nombra **al principio**,
+# no cualquier resultado que la prosa mencione de paso: la fila de (H1) sobre el
+# mapa acoplado cita la Definición 7 sin ser una fila sobre la Definición 7.
+_SUBJECT_RUN_RE = re.compile(
+    r"^\W*(?:" + "|".join(re.escape(k) for k in _KINDS) + r")\b[^:—|]*"
+)
+
+
+def _leading_verdict(cell: str) -> str | None:
+    """El primer glifo de veredicto de una celda, o None si no declara ninguno."""
+    for ch in cell:
+        if ch in _VERDICT_RANK:
+            return ch
+    return None
+
+
+def _subject_labels(col1: str) -> set[str]:
+    """Etiquetas del sujeto de la fila, con su especificación de partes.
+
+    La parte se conserva a propósito: §6.4 marca ∅ la «Proposición 3(ii)» y la
+    tabla marca ⊢ la «Proposición 3(i,iii–iv)». Son incisos distintos del mismo
+    enunciado y compararlos daría un falso positivo, no un sobre-anuncio.
+    """
+    run = _SUBJECT_RUN_RE.match(col1.strip())
+    if not run:
+        return set()
+    labels: set[str] = set()
+    for m in _NUMS_RE.finditer(run.group(0)):
+        kind = _KIND_SINGULAR.get(m.group(1), _CANON.get(m.group(1), m.group(1)))
+        for token in re.split(r"\s*(?:,|y|–|-)\s*", m.group(2)):
+            tok = _TOKEN_RE.match(token.strip())
+            if not tok:
+                continue
+            part = re.search(r"\([^)]*\)", token)
+            labels.add(f"{kind} {tok.group(1)}{tok.group(2)}{part.group(0) if part else ''}")
+    return labels
+
+
+def _paper_64_verdicts(text: str) -> dict[str, str]:
+    """label -> glifo, para las filas de §6.4 que nombran UN solo resultado.
+
+    Las filas que agrupan varios ("Proposiciones 13, 16, 17, 18") se saltean: su
+    glifo es del grupo, y atribuírselo a cada miembro inventaría veredictos que
+    el paper no da.
+    """
+    out: dict[str, str] = {}
+    for row in _paper_64_rows(text):
+        cols = row.split("|")
+        if len(cols) < 3:
+            continue
+        labels = _subject_labels(cols[1])
+        verdict = _leading_verdict(cols[2])
+        if verdict and len(labels) == 1:
+            out[labels.pop()] = verdict
+    return out
+
+
+def _table_verdicts(table_text: str) -> dict[str, list[tuple[int, str]]]:
+    """label -> [(nº de línea, glifo)] de las filas de la tabla detallada.
+
+    El veredicto es el primer glifo de la **tercera** columna, que es donde esa
+    tabla lo pone.
+    """
+    out: dict[str, list[tuple[int, str]]] = {}
+    for lineno, line in enumerate(table_text.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped.startswith("|") or "---" in stripped:
+            continue
+        cols = stripped.split("|")
+        if len(cols) < 4:
+            continue
+        verdict = _leading_verdict(cols[3])
+        if verdict is None:
+            continue
+        for label in _subject_labels(cols[1]):
+            out.setdefault(label, []).append((lineno, verdict))
+    return out
+
+
+def test_detailed_table_never_claims_more_than_the_paper():
+    paper_verdicts = _paper_64_verdicts(PAPER_MD.read_text(encoding="utf-8"))
+    table_verdicts = _table_verdicts(TABLE_MD.read_text(encoding="utf-8"))
+
+    overclaims = []
+    for label, paper_glyph in sorted(paper_verdicts.items()):
+        for lineno, table_glyph in table_verdicts.get(label, []):
+            if _VERDICT_RANK[table_glyph] > _VERDICT_RANK[paper_glyph]:
+                overclaims.append(
+                    f"{label}: §6.4 dice {paper_glyph}, "
+                    f"coq-verification-table.md:{lineno} dice {table_glyph}"
+                )
+
+    assert not overclaims, (
+        f"{len(overclaims)} fila(s) de sources/coq-verification-table.md declaran MÁS "
+        f"que §6.4 sobre el mismo resultado. Es el patrón que la revisión "
+        f"independiente del 2026-09-10 encontró seis veces: la corrección de alcance "
+        f"llegó al paper y no a la tabla. Si el paper es el conservador correcto, "
+        f"bajá el glifo de la tabla; si la tabla tiene razón, subí el del paper y "
+        f"decí por qué:\n  " + "\n  ".join(overclaims)
+    )

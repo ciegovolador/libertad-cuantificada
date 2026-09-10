@@ -198,6 +198,7 @@
       "title": "juego lento de reglas",
       "coq": [
         "ConstantStepTrackingLemma.v",
+        "CoupledSmallGainGlobalDecay.v",
         "TwoTimescaleTracking.v"
       ]
     },
@@ -429,7 +430,8 @@
       "title": "la rama saciada de Observación 10 cierra (H1",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
-        "SatiatedConvexity.v"
+        "SatiatedConvexity.v",
+        "ZeroKnowledgeProofSystem.v"
       ]
     },
     {

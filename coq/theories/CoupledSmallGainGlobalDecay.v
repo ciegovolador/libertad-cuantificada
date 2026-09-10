@@ -213,3 +213,92 @@ Proof.
 Qed.
 
 End CoupledInstance.
+
+(**********************************************************************)
+(* 7. LA INSTANCIACION DE VERDAD.                                      *)
+(*                                                                     *)
+(* La Seccion 6 de arriba especializa el TIPO de estado (R*R) y la      *)
+(* DISTANCIA (dinf), pero deja el mapa como `Variable P E` con la       *)
+(* contraccion como `Hypothesis`. Un revisor independiente lo marco, y  *)
+(* tiene razon: eso no es instanciar contra el par acoplado real, es    *)
+(* volver a suponer lo que hay que usar. La tabla de verificacion       *)
+(* afirmaba «instanciados contra el par real, sin lo cual serian        *)
+(* teoremas abstractos» y era literalmente falso.                       *)
+(*                                                                     *)
+(* Aca se hace: se toman mapP y mapE de CoupledSmallGain.v -- las       *)
+(* actualizaciones CONCRETAS, con lambda', mu', el paso y las conductas *)
+(* -- y se les enchufa la contraccion que ese mismo archivo ya probo.   *)
+(**********************************************************************)
+
+Section RealCoupledPair.
+
+Variables lam mu eta : R.
+Variables pbar ebar : R.
+Variable bP bE : R -> R -> R.
+Variables Lpp Lpe Lep Lee : R.
+
+Hypothesis Heta : 0 <= eta.
+Hypothesis HLpp : 0 <= Lpp.  Hypothesis HLpe : 0 <= Lpe.
+Hypothesis HLep : 0 <= Lep.  Hypothesis HLee : 0 <= Lee.
+Hypothesis HbP : forall p e p' e',
+  Rabs (bP p e - bP p' e') <= Lpp * Rabs (p - p') + Lpe * Rabs (e - e').
+Hypothesis HbE : forall p e p' e',
+  Rabs (bE p e - bE p' e') <= Lep * Rabs (p - p') + Lee * Rabs (e - e').
+Hypothesis Hsg_P : Rabs (1 - lam) + eta * (Lpp + Lpe) < 1.
+Hypothesis Hsg_E : Rabs (1 - mu) + eta * (Lep + Lee) < 1.
+
+(* El factor de contraccion que CoupledSmallGain.v produce. *)
+Definition qreal : R :=
+  Rmax (Rabs (1 - lam) + eta * Lpp + (eta * Lpe))
+       (eta * Lep + (Rabs (1 - mu) + eta * Lee)).
+
+(* Los mapas CONCRETOS, no variables. *)
+Definition rpairP (p e : R) : R := mapP lam eta pbar bP p e.
+Definition rpairE (p e : R) : R := mapE mu eta ebar bE p e.
+
+Definition rstep (x : R * R) : R * R := (rpairP (fst x) (snd x), rpairE (fst x) (snd x)).
+Definition rdist (x y : R * R) : R := dinf (fst x) (snd x) (fst y) (snd y).
+
+Lemma rdist_nonneg (x y : R * R) : 0 <= rdist x y.
+Proof. unfold rdist. apply dinf_nonneg. Qed.
+
+Lemma rstep_contracts (x y : R * R) : rdist (rstep x) (rstep y) <= qreal * rdist x y.
+Proof.
+  unfold rdist, rstep, rpairP, rpairE, qreal. simpl.
+  apply (coupled_small_gain_contraction lam mu eta pbar ebar bP bE
+           Lpp Lpe Lep Lee Heta HLpp HLpe HLep HLee HbP HbE).
+Qed.
+
+Lemma qreal_nonneg : 0 <= qreal.
+Proof.
+  unfold qreal. eapply Rle_trans; [| apply Rmax_l].
+  pose proof (Rabs_pos (1 - lam)). nra.
+Qed.
+
+Lemma qreal_lt_1 : qreal < 1.
+Proof.
+  unfold qreal. apply Rmax_lub_lt; nra.
+Qed.
+
+(* (H1), pieza de convergencia, sobre el par CONCRETO -- ya sin
+   `Hypothesis` sobre el mapa. El punto fijo sigue entrando como dato:
+   su EXISTENCIA no se prueba aca (Banach sobre (R*R, dinf) la daria, y
+   es trabajo aparte), asi que el enunciado dice "dado un punto fijo",
+   que es lo que se probo y no mas. *)
+Theorem real_pair_converges_globally
+  (xstar : R * R) (Hfix : rstep xstar = xstar) (x0 : R * R) :
+  Un_cv (fun k => rdist (sg_orbit (R * R) rstep x0 k) xstar) 0.
+Proof.
+  apply (globally_asymptotically_stable (R * R) rstep rdist qreal
+           qreal_nonneg qreal_lt_1 rdist_nonneg rstep_contracts xstar Hfix).
+Qed.
+
+Theorem real_pair_geometric_rate
+  (xstar : R * R) (Hfix : rstep xstar = xstar) (x0 : R * R) (k : nat) :
+  rdist (sg_orbit (R * R) rstep x0 k) xstar <= qreal ^ k * rdist x0 xstar.
+Proof.
+  apply (global_geometric_decay (R * R) rstep rdist qreal
+           qreal_nonneg rstep_contracts xstar Hfix).
+Qed.
+
+End RealCoupledPair.
