@@ -491,6 +491,53 @@ pueda demostrar.
       nada sobre rango uno). `cubic_all_roots_positive_real_part` deja de sobrevender solo:
       ahora la existencia de la raíz está demostrada, así que «todas las raíces» es exacto.
 
+---
+
+## Track F — (H1) sobre el mapa acoplado, y la refutación de (H4) lenta
+
+Arco del 2026-09-10, disparado por dos referee reports independientes. Derivación completa en
+`sources/h1-sobre-el-mapa-acoplado-2026-09-10.md`. **Siete archivos Coq nuevos**, 0
+`Admitted`, verdes bajo `coqc` nativo y `check.sh`.
+
+**No fue un objetivo elegido: salió de un arreglo aburrido.** El referee encontró que la
+Proposición 4 tomaba el Jacobiano del bloque de la persona y lo llamaba «el del mapa
+acoplado». Corregirlo hizo que la condición *small-gain* hablara del objeto correcto por
+primera vez. Vale registrarlo porque contradice dónde uno espera que estén los hallazgos:
+**la corrección de forma destrabó el contenido.**
+
+- [x] **El mapa $F$ escrito completo** en §2.2 — tenía cuatro componentes y dos ecuaciones;
+      la ecuación faltante ya existía, enterrada en una Observación del apéndice que además
+      admitía la falta entre guiones.
+- [x] **(H1) sobre el mapa acoplado, cerrada** bajo *small-gain* global. La contracción y la
+      unicidad estaban desde antes; **nadie había iterado la contracción**, que es lo que
+      convierte «se encoge» en «converge desde cualquier punto».
+- [x] **La misma desigualdad paga (H2) y (H4) rápidas** — la segunda por derivación: como
+      $q^k\le1$, **no hace falta converger para estar acotado, basta no alejarse**.
+- [x] **Tercer orden**: el umbral de temperatura de K.3 **implica** *small-gain*, porque la
+      norma que acota **es** $\|D_pb\|$ por fluctuación-disipación. K.3 sube de un jugador a
+      dos sin hipótesis nueva.
+- [x] **La amortiguación es necesaria para esa vía** (no para (H1)): con $\lambda'=0$ la
+      desigualdad es imposible. Leída al derecho: **paso × sensibilidad < rigidez de
+      identidad**.
+- [x] **(H4) lenta: refutada, no abierta.** $\mathcal F=-\ln Z$ no tiene fondo a lo largo del
+      rayo de escala. *Si el entorno es en promedio atractivo, el jugador afila su atención
+      sin límite.* Sube de «conjeturada» a **falsa** para la instancia real.
+- [x] **Y su reparación, con umbral explícito**: el *weight decay* vuelve la energía coerciva.
+      Deja de ser higiene de entrenamiento y pasa a ser **la condición que hace legítima la
+      reducción a dos escalas** — sin él, el Teorema 1 no se vuelve falso, **deja de hablar
+      del sistema que se corre**.
+- [x] Registrado en las **tres** capas: `TEST_SUMMARY.md`, `sources/coq-verification-table.md`
+      y el documento de trabajo. El usuario preguntó si estaba en `sources/` y **no lo
+      estaba** — faltaban cinco de seis filas y el documento del arco entero.
+- [x] Guarda nueva: **todo `.v` que el paper cite por nombre debe tener fila en la tabla
+      detallada** (`test_coq_table_drift.py`). Encontró `ZeroKnowledgeProofSystem.v`, que
+      carga el único `Axiom` del bundle. Probada no vacía por mutación.
+
+### Lo que queda, y ya no es una lista
+- [ ] **La mitad lenta de (H2)** — Lipschitz global del campo lento. Es lo único que queda
+      abierto sobre este mapa, y **no es bookkeeping ni una prueba a la que le falten tres
+      líneas**: es investigación abierta, sin plan de ataque conocido.
+
 ## Orden recomendado
 *(Histórico: A1–A6 y R1–R6 están cerrados. El orden vigente está arriba de todo.)*
 **A1, A2, A3** son baratos y de efecto inmediato — se hacen primero.

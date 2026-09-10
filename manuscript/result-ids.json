@@ -134,7 +134,9 @@
       "display": "Proposición 4",
       "number": "4",
       "title": "continuación, nivel lineal",
-      "coq": []
+      "coq": [
+        "SelfDistillationNeutralMode.v"
+      ]
     },
     {
       "id": "4b07ec5c-e9ee-4b60-aea4-33aa18e942ca",
@@ -280,6 +282,7 @@
         "BendixsonBoundOptimalGauge.v",
         "BendixsonGeneralDim.v",
         "BivectorLagrange.v",
+        "DiagonalGaugeSymmetrization.v",
         "PotentialRotationalIsGaugeDependent.v",
         "SlowRuleGameLQ.v"
       ]
@@ -525,7 +528,8 @@
       "title": "el bivector a dimensión general",
       "coq": [
         "BivectorDiscreteSchurCohn.v",
-        "BivectorE2GeneralDim.v"
+        "BivectorE2GeneralDim.v",
+        "CubicRealRootExists.v"
       ]
     },
     {

@@ -144,3 +144,9 @@
 -theories/PotentialRotationalIsGaugeDependent.v
 -theories/BendixsonBoundOptimalGauge.v
 -theories/BothFreedomsAreGaugeInvariant.v
+-theories/SelfDistillationNeutralMode.v
+-theories/CoupledSmallGainGlobalDecay.v
+-theories/DiagonalGaugeSymmetrization.v
+-theories/TemperatureImpliesSmallGain.v
+-theories/FreeEnergyUnboundedBelow.v
+-theories/WeightDecayBuysRuleMargin.v

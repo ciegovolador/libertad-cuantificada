@@ -185,6 +185,35 @@ que la regla no es «nunca duplicar» sino **«nunca duplicar por accidente»**.
 nombre ya conocido sin que nadie se enterara (demostrado con `detJ`), asi que un cambio en el
 conjunto de duenos falla hasta re-reconocerse.
 
+### Dos hábitos de Coq que costaron horas
+
+**`Error: No such goal.` no es un lema que falta: es que la táctica anterior ya cerró el
+objetivo.** Causas vistas todas en un mismo archivo (2026-09-10): `rewrite H1, H2.` reduce a
+`x = x` y cierra por su reflexividad interna, dejando sin nada al `ring` que sigue; `field`
+a veces descarga su propia condición lateral y a veces no, según el lema; y —la más
+traicionera— **`lra`/`nra` usan hipótesis del contexto en silencio**, de modo que un objetivo
+que parecía inalcanzable se cierra solo y rompe el paso siguiente.
+
+*Hábito*: cerrar una rama con **una cadena** (`repeat split; try lra; try nra`) en vez de con
+una secuencia de oraciones. Una cadena no puede dejar un paso colgado, y es robusta a que una
+táctica resulte más fuerte de lo previsto, que es la variable real. *Cuando igual pasa*:
+bisecar el archivo —escribir la primera mitad en un `.v` temporal **dentro de
+`coq/theories/`** para que resuelva el `-Q`— y compilar; tres compilaciones lo localizan y
+adivinar no, porque el error no nombra línea.
+
+**Mecanizar una afirmación es una prueba de la afirmación, no sólo de la mecanización.** Si
+una prueba no cierra, releer el enunciado antes de reescribir el script. El caso que fijó la
+regla: el paper afirmaba «existe un cambio de unidades que simetriza $J$ **syss** $bc>0$» y
+§6.4 lo marcaba ⊢; al ir a verificar la marca, **ningún archivo lo enunciaba**, y al
+mecanizarlo no cerraba —porque es **falso** en $b=c=0$, donde $J$ ya es simétrica—. La
+resistencia a mecanizar era evidencia sobre la matemática.
+
+**Y cuando una cautela resulta necesaria, poner su contraejemplo DENTRO del archivo.** Una
+disyunción que sólo vive en prosa se lee como cautela decorativa y una limpieza futura la
+poda. `DiagonalGaugeSymmetrization.v` lleva `old_biconditional_is_false`, que exhibe el caso
+que rompe la versión vieja: ahora podar la disyunción **rompe la compilación**. Hacerlo
+siempre que una condición de alcance cargue peso y no sea obvia.
+
 ### Coq verification table
 
 The detailed Coq verification table (formerly §6.4 of paper.md) now lives in

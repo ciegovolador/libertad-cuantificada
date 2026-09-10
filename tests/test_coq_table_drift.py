@@ -317,3 +317,31 @@ def test_paper_64_table_lists_every_numbered_result():
         f"§6.4 verification table, which declares itself a partition over exactly "
         f"these ('declarado como tal, no omitido'):\n  " + "\n  ".join(missing)
     )
+
+
+def test_every_theory_cited_in_the_paper_has_a_detailed_row():
+    """Un `.v` que el paper nombra debe tener fila en la tabla detallada.
+
+    POR QUÉ ESTA GUARDA (2026-09-10). `sources/coq-verification-table.md` es
+    per-RESULTADO, no per-archivo: de 149 teorías, 20 son infraestructura que
+    legítimamente no aparece ahí, y exigir cobertura total daría 20 falsos
+    positivos. Pero un archivo que el paper **cita por su nombre** es otra cosa:
+    el lector que lo busque en la tabla detallada tiene que encontrarlo. Se
+    encontró así el caso de `ZeroKnowledgeProofSystem.v`, que el paper nombra en
+    §6.4 como portador del único `Axiom` de contenido del bundle y que no tenía
+    fila.
+
+    Es la misma forma que el hueco de cobertura de `TEST_SUMMARY.md` —un archivo
+    citado por algo que nadie documenta— una capa más arriba.
+    """
+    table = TABLE_MD.read_text(encoding="utf-8")
+    paper = PAPER_MD.read_text(encoding="utf-8")
+    missing = sorted(
+        p.stem
+        for p in (ROOT / "coq" / "theories").glob("*.v")
+        if f"{p.stem}.v" in paper and p.stem not in table
+    )
+    assert not missing, (
+        f"{len(missing)} teoría(s) que el paper cita por nombre no tienen fila en "
+        f"sources/coq-verification-table.md:\n  " + "\n  ".join(missing)
+    )
