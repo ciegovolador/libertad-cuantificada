@@ -151,7 +151,7 @@ STATION_CSS: Final = r"""  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--
   .panel { display: none; border: 0; border-radius: 0; background: transparent;
     padding: .2rem 0 1.6rem; box-shadow: none; }
   .panel.active { display: block; }
-  .solo-tabs { gap: .4rem; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
   .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
     border-radius: 2px; color: var(--ink); }
   .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
