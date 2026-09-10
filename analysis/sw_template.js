@@ -70,7 +70,8 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first for HTML (pages get regenerated), cache-first for assets.
+// Fetch: network-first for HTML (pages get regenerated) and for css/js
+// (themed assets must never be pinned old from a stale cache).
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
@@ -103,22 +104,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Assets (css/js): network-first for themed assets. A stale SW must never
+  // pin an old site.css from cache — freshness beats cache latency here.
+  // Cache successful network responses for offline; when offline, fall back
+  // to the cache (the request URL, then the same path without query params).
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
+    fetch(event.request).then((networkResponse) => {
+      if (networkResponse.ok) {
+        const responseClone = networkResponse.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, responseClone);
+        });
       }
-
-      return fetch(event.request).then((networkResponse) => {
-        // Cache successful responses
-        if (networkResponse.ok) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+      return networkResponse;
+    }).catch(() =>
+      caches.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
         }
-        return networkResponse;
-      });
-    })
+        const plain = new URL(event.request.url);
+        plain.search = '';
+        return caches.match(String(plain)).then((plainCached) => plainCached);
+      })
+    )
   );
 });

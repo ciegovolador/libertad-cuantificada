@@ -81,12 +81,14 @@ HTML = r"""<!doctype html>
     input[type=range] { width: 100%; }
     .readout { grid-template-columns: repeat(2, 1fr); }
   }
+/*__REGISTER_CSS__*/
 </style>
 </head>
 <body data-nav-slug="attention-lab">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <!--NAV-->
 <div class="wrap" id="contenido" tabindex="-1">
+  <!--KICKER-->
   <h1>Laboratorio de Atención Encoder-Decoder</h1>
   <p class="eli5">El encoder procesa la entrada y el decoder genera la salida paso a paso usa lo que el encoder vio — así es como el traductor o el generador de texto decide qué escribir a continuación.
   <p class="sub">Basado en <strong>Definición 1</strong> y <strong>Observación 1</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
@@ -264,6 +266,9 @@ def render() -> str:
 
     return (
         HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+        .replace("/*__REGISTER_CSS__*/", lab_theme.REGISTER_CSS + lab_theme.STATION_CSS)
+        .replace('href="site.css"', 'href="' + lab_theme.site_css_href() + '"')
+        .replace("<!--KICKER-->", template_base.register_kicker("attention-lab"))
         .replace("/*THEME*/", lab_theme.CSS_THEME)
         .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
         .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)

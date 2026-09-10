@@ -63,6 +63,12 @@ kill_listener() {
       kill $old 2>/dev/null || true
       echo "serve_web: killed previous listener(s) on :$PORT: $old (ss could not see a pid)"
     fi
+  elif command -v fuser >/dev/null 2>&1; then
+    local n
+    n="$(fuser -k "$PORT"/tcp 2>/dev/null || true)"
+    if [[ -n "$n" ]]; then
+      echo "serve_web: killed listener(s) on :$PORT via fuser (ss/lsof could not see a pid)"
+    fi
   fi
   # Bound wait for the socket to actually leave the kernel (bounded, 5s max).
   for _ in $(seq 1 25); do

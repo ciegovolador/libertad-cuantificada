@@ -10,6 +10,7 @@ These tests cover the core HTML transformation pipeline:
 - build_sidebar()
 """
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
+import build_sw  # noqa: E402
 import build_web  # noqa: E402
 import nav_map  # noqa: E402
 import shared_utils  # noqa: E402
@@ -284,6 +286,62 @@ Content.
         assert 'id="21-sección-1"' in body_html
         assert len(flat_toc) >= 1
         assert sec_map  # Should have section mappings
+
+
+def test_sw_version_matches_current_assets():
+    """artifacts/web/sw.js is a generated artifact whose SW_VERSION is a
+    content hash over STATIC_ASSETS (analysis/build_sw.py). The SW serves
+    site.css and other assets cache-first and only purges the stale cache on
+    activation of a newer version — so a sw.js carried forward without
+    regeneration pins every lab page to whatever site.css was cached the day
+    it was last built (incident 2026-09-09: portada showed the new theme,
+    every lab showed the old one, because sw.js held an outdated SW_VERSION).
+    Run `python analysis/build_sw.py` after touching any cached asset.
+    """
+    import re as _re
+
+    assets = build_sw._listed_assets()
+    assert "./site.css" in assets, "site.css must be in STATIC_ASSETS for the theme to reach labs"
+    current = build_sw._content_hash(assets)
+    sw_js = (ROOT / "artifacts" / "web" / "sw.js").read_text(encoding="utf-8")
+    match = _re.search(r'const SW_VERSION = "([0-9a-f]+)";', sw_js)
+    assert match, "SW_VERSION not found in artifacts/web/sw.js"
+    assert match.group(1) == current, (
+        f"sw.js is stale: SW_VERSION={match.group(1)} but current asset hash "
+        f"is {current}. The service worker serves site.css cache-first; "
+        "regenerate it with `python analysis/build_sw.py` or every lab page "
+        "keeps the old theme."
+    )
+
+
+def test_sw_js_is_valid_javascript():
+    """A content hash of malformed shape slips past test_sw_version_matches
+    _current_assets (which only compares the hex string), yet a ServiceWorker
+    whose script fails to evaluate never installs — no cache, no offline, and
+    no cache-bust invalidation, silently. This is the 2026-09-09 incident where
+    build_sw.py emitted `const SW_VERSION = <hex>;` as a bare identifier: node
+    --check is the cheap authoritative check that the worker can actually load.
+    """
+    import subprocess
+
+    sw_js = ROOT / "artifacts" / "web" / "sw.js"
+    # Captured from `const SW_VERSION = "<hex>";` so the unborn-identifier
+    # form (this test's target) is caught by shape, not coincidence.
+    head = sw_js.read_text(encoding="utf-8").splitlines()[:15]
+    assert any(line.startswith('const SW_VERSION = "') for line in head), (
+        "SW_VERSION must be injected as a quoted string (const SW_VERSION = "
+        '"<hash>";)... unquoted, it is a bare identifier and the worker dies '
+        "at evaluation time"
+    )
+    if not shutil.which("node"):
+        return  # shape guard stands in when node is absent
+    result = subprocess.run(
+        ["node", "--check", str(sw_js)], capture_output=True, text=True
+    )
+    assert result.returncode == 0, (
+        f"artifacts/web/sw.js failed node --check (invalid JS, so the worker "
+        f"can never install):\n{result.stderr}"
+    )
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ TEMPLATE = ROOT / "analysis" / "sw_template.js"
 OUT = WEB_DIR / "sw.js"
 
 VERSION_PLACEHOLDER = "/*__SW_VERSION__*/"
-VERSION_HOLDER = "const SW_VERSION = "
+VERSION_HOLDER = "const SW_VERSION = \""
 
 _ASSET_RE = re.compile(r"^\s*'\./", re.MULTILINE)
 
@@ -63,7 +63,7 @@ def build() -> Path:
         )
     source = source.replace(
         VERSION_PLACEHOLDER,
-        f"{VERSION_HOLDER}{version};",
+        f'{VERSION_HOLDER}{version}";',
         1,
     )
     OUT.write_text(source, encoding="utf-8")

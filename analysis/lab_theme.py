@@ -26,8 +26,25 @@ from typing import Final
 
 import nav_map
 from typing import Final
+from hashlib import sha256
+from pathlib import Path
 
-SITE_CSS_LINK: Final = '<link rel="stylesheet" href="site.css">'
+
+def site_css_href() -> str:
+    """site.css href carrying a content hash (site.css?v=<sha>). The service
+    worker matches cache keys on the full URL, so a stale SW's cached copy of
+    './site.css' MISSES this key and falls through to the network: a cached
+    old theme can never pin a lab page, no matter how inert the SW is."""
+    css = Path(__file__).resolve().parent.parent / "artifacts" / "web" / "site.css"
+    try:
+        h = sha256(css.read_bytes()).hexdigest()[:10]
+    except OSError:
+        h = "0000000000"
+    return f"site.css?v={h}"
+
+
+def site_css_link() -> str:
+    return f'<link rel="stylesheet" href="{site_css_href()}">'
 
 
 FONT_LINKS: Final = (
@@ -35,14 +52,18 @@ FONT_LINKS: Final = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     '<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;'
-    '0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" '
+    '0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700'
+    '&family=JetBrains+Mono:wght@400;500&display=swap" '
     'rel="stylesheet">'
 )
 
 CSS_THEME: Final = r"""  :root {
     --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
-    --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
-    --ochre:#c9962e; --ochre-soft:#f7ecd4;
+    --accent:#8a3b2f; --accent-soft:#f4e6e1; --accent-text:#fff; --code-bg:#f1efe9;
+    --primary:#8a3b2f; --primary-ink:#fff; --primary-soft:#f4e6e1;
+    --secondary:#6b4a2f; --secondary-ink:#fff; --secondary-soft:#f2ece4;
+    --tertiary:#5a6b3d; --tertiary-ink:#fff; --tertiary-soft:#eef1e6;
+    --ochre:#c9962e; --ochre-soft:#f7ecd4; --ochre-text:#7d6118;
     --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
     --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32;
     --verdict-converge-soft:#e8f5e8;
@@ -50,18 +71,134 @@ CSS_THEME: Final = r"""  :root {
     --verdict-escape:#e0a08a; --verdict-escape-text:#8a3b2f; --verdict-escape-soft:#f4e6e1;
     --font-display: 'Fraunces', Georgia, serif;
     --font-body: 'DM Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+    --accent:#a8b78c; --accent-soft:#252e1e; --accent-text:#141c0e; --code-bg:#211f1a;
+    --primary:#a8b78c; --primary-ink:#141c0e; --primary-soft:#252e1e;
+    --secondary:#e0a08a; --secondary-ink:#2b120e; --secondary-soft:#3a2620;
+    --tertiary:#c9a17e; --tertiary-ink:#241a10; --tertiary-soft:#31281f;
+    --ochre:#e0bb6a; --ochre-soft:#3a3016; --ochre-text:#e0bb6a;
+    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+    --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
+    --verdict-converge-soft:#1a3a1a;
+    --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
+    --verdict-escape:#e0a08a; --verdict-escape-text:#e0a08a; --verdict-escape-soft:#3a2620;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-      --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
-      --ochre:#e0bb6a; --ochre-soft:#3a3016;
+      --accent:#a8b78c; --accent-soft:#252e1e; --accent-text:#141c0e; --code-bg:#211f1a;
+    --primary:#a8b78c; --primary-ink:#141c0e; --primary-soft:#252e1e;
+    --secondary:#e0a08a; --secondary-ink:#2b120e; --secondary-soft:#3a2620;
+    --tertiary:#c9a17e; --tertiary-ink:#241a10; --tertiary-soft:#31281f;
+--ochre:#e0bb6a; --ochre-soft:#3a3016; --ochre-text:#e0bb6a;
       --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
       --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
       --verdict-converge-soft:#1a3a1a;
       --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
       --verdict-escape:#e0a08a; --verdict-escape-text:#e0a08a; --verdict-escape-soft:#3a2620;
     }
+  }"""
+
+# Exposición register — the shared *scaffold* layer for lab/reference pages
+# (the portada carries its own register markup in build_portada.py). Injected
+# by template_base.render_lab_page / render_reference_page AFTER each lab's
+# head_css and after MOBILE_CSS, so at equal specificity these rules win the
+# cascade and every stop reads as the same exhibition-poster register: mono
+# kicker under an accent rule, Fraunces display title, muted lead + citation,
+# one column width. Approved register: K2 light / K3 dark (2026-09-08).
+REGISTER_CSS: Final = r"""  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 3px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 500; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink); }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }"""
+
+# Station register — the Exposición skin for the labs' shared component
+# vocabulary. Appended AFTER per-lab inline CSS (and after REGISTER_CSS) so
+# equal-specificity rules here win the cascade: boxes, pills and 8px+ radii
+# become hairline editorial chrome, data becomes mono, color keeps its token
+# meaning (verdicts, accents). Single source: edit here, not per-lab CSS.
+STATION_CSS: Final = r"""  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; }
+  canvas { border-radius: 2px; border: 1px solid var(--rule); background: var(--panel); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
   }"""
 
 # Inline <head> script, before any CSS/body content — restores data-theme
@@ -76,52 +213,93 @@ NAV_HEAD_JS: Final = (
 )
 
 NAV_CSS: Final = r"""  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--panel);
-    color: var(--ink); padding: .5em .9em; border-radius: 0 0 8px 0; text-decoration: none;
+    color: var(--ink); padding: .5em .9em; border-radius: 0 0 2px 0; text-decoration: none;
     z-index: 100; }
   .skip-link:focus { left: 0; }
+  /* Masthead rail: the Exposición register reads the stops as a numbered
+     index, so the rail is editorial chrome — page-bg strip, hairline rule,
+     square index ticks, no progress gizmos. DOM/markup untouched (tests
+     demand .dots a/.current/.visited/.arrow/#theme-toggle). */
   #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
-    gap: .6rem; height: 48px; padding: 0 1rem; background: var(--panel);
+    gap: .7rem; height: 44px; padding: 0 clamp(1rem, 4vw, 2.5rem); background: var(--bg);
     border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
   #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
     text-decoration: none; white-space: nowrap; }
-  /* Dots: compact for 12+ stops. 7px dots, .25em gaps. */
   #site-nav .nav-track { display: flex; flex: 1; justify-content: center; align-items: center;
     position: relative; }
-  #site-nav .dots { display: flex; align-items: center; gap: .25em; }
-  #site-nav .dots a { width: 7px; height: 7px; border-radius: 999px; background: var(--rule);
+  #site-nav .dots { display: flex; align-items: center; gap: .3em; }
+  #site-nav .dots a { width: 4px; height: 4px; border-radius: 1px; background: var(--rule);
     display: inline-block; text-decoration: none; transition: transform .15s, background .15s; }
   #site-nav .dots a:hover { transform: scale(1.4); }
   #site-nav .dots a.visited { background: var(--ochre); }
-  #site-nav .dots a.current { background: var(--accent); width: 10px; height: 10px;
-    transform: scale(1.2); }
-  /* Progress bar underneath dots */
-  #site-nav .progress-bar { position: absolute; bottom: -3px; left: 10%; right: 10%;
-    height: 2px; background: var(--rule); border-radius: 1px; overflow: hidden; }
+  #site-nav .dots a.current { background: var(--accent); width: 7px; height: 7px;
+    transform: scale(1.1); }
+  #site-nav .progress-bar { position: absolute; bottom: -2px; left: 10%; right: 10%;
+    height: 1px; background: var(--rule); overflow: hidden; }
   #site-nav .progress-bar .fill { height: 100%; background: var(--accent);
-    transition: width .3s ease; border-radius: 1px; }
+    transition: width .3s ease; }
   #site-nav .progress-text { display: none; }
-  #site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 6px;
+  #site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 2px;
     white-space: nowrap; }
-  #site-nav .arrow:hover { background: var(--code-bg); }
+  #site-nav .arrow:hover { background: var(--accent-soft); }
   #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
-  #site-nav #theme-toggle { border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--code-bg); color: var(--ink); cursor: pointer; padding: .35em .6em; }
-  #site-nav #theme-toggle, #site-nav .arrow { min-height: 44px; min-width: 44px;
+  #site-nav #theme-toggle { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; color: var(--ink); cursor: pointer; padding: .35em .7em;
+    font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em;
+    text-transform: uppercase; }
+  #site-nav #theme-toggle, #site-nav .arrow { min-height: 36px; min-width: 36px;
     display: inline-flex; align-items: center; justify-content: center; }
   @media (max-width: 600px) {
     #site-nav .dots a:not(.current) { display: none; }
     #site-nav .progress-bar { display: none; }
-    #site-nav .progress-text { display: inline; color: var(--muted); font-size: .78rem;
-      white-space: nowrap; }
+    #site-nav .progress-text { display: inline; color: var(--muted); font-size: .7rem;
+      font-family: var(--font-mono); letter-spacing: .08em; white-space: nowrap; }
   }
   /* Coarse pointers (touch/tablet): the rail is a big-tap surface. */
   @media (pointer: coarse) {
     #site-nav { height: 64px; gap: .4rem; }
     #site-nav .arrow { min-width: 56px; min-height: 56px; }
     #site-nav #theme-toggle { min-height: 56px; min-width: 56px; }
-    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a { width: 12px; height: 12px; border-radius: 2px; }
     #site-nav .dots a.current { width: 16px; height: 16px; }
-  }"""
+  }
+  /* Tour engine UI (runtime nodes from shared/components/TourEngine.js). Without
+     this block the first-visit tour renders unstyled on every page. Fixed
+     positioning keeps the highlight out of document flow — its +8px halo would
+     otherwise widen the document and cause horizontal scroll on mobile. */
+  .tour-highlight { position: fixed; z-index: 1000; pointer-events: none;
+    border: 2px solid var(--accent); border-radius: 2px;
+    box-shadow: 0 0 0 9999px rgba(16, 16, 16, .32); }
+  .tour-tooltip { position: fixed; z-index: 1001; max-width: 22rem;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--rule);
+    border-radius: 2px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+    font-family: var(--font-body); font-size: .9rem; line-height: 1.5; }
+  .tour-tooltip-header { display: flex; justify-content: space-between;
+    align-items: center; padding: .7rem .9rem .2rem; }
+  .tour-step-counter { font-family: var(--font-mono); font-size: .68rem;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .tour-close { background: none; border: none; color: var(--muted);
+    font-size: 1.05rem; cursor: pointer; padding: .2rem .35rem; }
+  .tour-close:hover { color: var(--ink); }
+  .tour-tooltip-body { padding: 0 .9rem; }
+  .tour-tooltip-body p { margin: .25rem 0 .5rem; }
+  .tour-dots { display: flex; align-items: center; justify-content: center;
+    gap: .3rem; padding: .35rem 0 .1rem; }
+  .tour-dot { width: 7px; height: 7px; border-radius: 50%;
+    background: var(--rule); }
+  .tour-dot.done { background: var(--ochre); }
+  .tour-dot.current { background: var(--accent); transform: scale(1.3); }
+  .tour-tooltip-footer { display: flex; align-items: center; gap: .4rem;
+    padding: .35rem .9rem .7rem; }
+  .tour-tooltip-footer button { border: 1px solid var(--rule);
+    background: var(--code-bg); color: var(--ink); border-radius: 2px;
+    font-family: var(--font-body); font-size: .8rem; padding: .35em .75em;
+    cursor: pointer; }
+  .tour-tooltip-footer button:hover { background: var(--panel); }
+  .tour-tooltip-footer button:disabled { opacity: .45; cursor: default; }
+  .tour-tooltip-footer .tour-next:not(:disabled) { border-color: var(--primary);
+    color: var(--primary); font-weight: 600; }
+  .tour-tooltip-footer .tour-skip { margin-left: auto; }"""
 
 
 def _dot_html(stops: list[nav_map.NavEntry], current_slug: str | None = None) -> str:

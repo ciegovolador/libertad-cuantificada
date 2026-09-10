@@ -139,7 +139,7 @@ HTML = r"""<!doctype html>
   .panel { display: none; }
   .panel.active { display: block; }
   .result-value { font-family: var(--font-display); font-size: 1.2rem; color: var(--ink); }
-  .result-value.warning { color: var(--ochre); }
+  .result-value.warning { color: var(--ochre-text); }
   .result-value.danger { color: var(--accent); }
   .heatmap-wrap { margin-top: 1rem; }
   .heatmap-canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
@@ -155,12 +155,14 @@ HTML = r"""<!doctype html>
     input[type=range] { width: 100%; }
     .readout { grid-template-columns: repeat(2, 1fr); }
   }
+/*__REGISTER_CSS__*/
 </style>
 </head>
 <body data-nav-slug="levenshtein-lab">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <!--NAV-->
 <div class="wrap" id="contenido" tabindex="-1">
+  <!--KICKER-->
   <h1>Laboratorio de Levenshtein + Complejidad Económica</h1>
   <p class="eli5">Dos collares de cuentas: ¿cuántas cuentas tenés que cambiar, sacar o agregar para que uno quede igual al otro? Ese número es la distancia. Jugá con los collares y mirá el número cambiar.</p>
   <p class="sub">Fundamentado en <strong>Apéndice J.8/J.9</strong>: Levenshtein como candidato para métrica de bisimulación a T>0 y para alcanzabilidad (I.4); ECI (Hidalgo-Hausmann) como grounding empírico del sustrato C. <span class="warning-banner">⚠ Esto es una <em>propuesta ilustrativa</em>, no un resultado probado: J.8/J.9 son conjeturas abiertas (ver paper).</span></p>
@@ -704,6 +706,9 @@ def render() -> str:
 
     return (
         HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
+        .replace("/*__REGISTER_CSS__*/", lab_theme.REGISTER_CSS + lab_theme.STATION_CSS)
+        .replace('href="site.css"', 'href="' + lab_theme.site_css_href() + '"')
+        .replace("<!--KICKER-->", template_base.register_kicker("levenshtein-lab"))
         .replace("/*THEME*/", lab_theme.CSS_THEME)
         .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
         .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)

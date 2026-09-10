@@ -218,3 +218,49 @@ whose PID nobody had recorded — and `kill $(cat pidfile)` couldn't find it.
 `serve_web.sh` resolves the actual listening PID via `ss`, always resets before
 start, and writes a pidfile that matches the listener. Never start the server
 with bare `setsid`/`nohup` + `$!`; use the script.
+
+## Web theme & regeneration discipline
+
+- **One theme source**: `analysis/lab_theme.py` (tokens in `CSS_THEME`, nav+tour,
+  `REGISTER_CSS`, `STATION_CSS`). Pages never carry theme decisions — `template_base`
+  injects `REGISTER_CSS` + `STATION_CSS` on every lab/reference page; `site.css`
+  mirrors only the token/nav set (parity-guarded by `tests/test_lab_theme.py`).
+- **If a lab "looks old"**, in order: (1) `sha256sum` the served `site.css` + page
+  vs the files in `artifacts/web/` — both `http.3000`/`:3100` must match disk;
+  (2) confirm the service worker actually **installs**: a dead SW (see the
+  2026-09-07/09-10 incident note) serves nothing and looks identical to the right
+  state on disk — `node --check artifacts/web/sw.js` + its guard cover this;
+  otherwise close **all** `localhost:3000` tabs or DevTools → Application →
+  Unregister (the SW self-heals within one reload, `self.skipWaiting()` +
+  `clients.claim()` already in the template); (3) then fix the layer in
+  `lab_theme.py`, **never** paste a per-page theme override into a lab build
+  script. Past the guards: token **sets** in sync ≠ token **usage** — a design
+  change that re-roles a color must be checked against the variables the lab
+  chrome actually consumes (`--accent`, not the portada-only `--primary`); the
+  recurring "labs look old" reports of 09-07→09-10 trace to both failure modes.
+- **Regenerate the SW last**, after any change to a cached asset:
+  `python3 analysis/build_sw.py`. `SW_VERSION` is a content hash of the 24
+  `STATIC_ASSETS`; the guard `test_sw_version_matches_current_assets` fails the
+  suite if the SW falls out of date. **Themed assets are network-first with
+  offline cache fallback** (never cache-first): a stale SW cannot pin an old
+  theme. `site.css` is linked as `site.css?v=<content-hash>` (`lab_theme`
+  `site_css_href`), so even an inert SW cache key misses the new URL and the
+  browser fetches the current css. And `test_sw_js_is_valid_javascript` asserts
+  the built `sw.js` parses (`node --check` + quoted-`SW_VERSION` shape), so a
+  malformed injection fails the suite instead of a silently dead worker.
+- `STATION_CSS` is the Exposición skin for the shared lab component vocabulary
+  (tabs/panels/readouts/tables/controls/chips/verdict/canvas). If a component
+  still looks pre-register, add/override its selector **here**, not per-lab.
+- 2026-09-09 (twice-reported "labs look old"): the real gaps were a stale `sw.js`
+  pinning pre-migration `site.css` cache-first, and the register being portada-only.
+  Both are structural now: SW hash guard + centralized register/station layers.
+- 2026-09-10 (root cause of the recurring "labs look old"): two compounding
+  failures, neither visible to the suites of the day. (a) `build_sw.py` injected
+  the content hash **unquoted** since the hash-versioning landed 09-07 —
+  `const SW_VERSION = 21c2d19622;` is invalid JS, so `register()` died with
+  "script evaluation failed" and the SW never existed; the hash guard compared
+  strings, never parseability. (b) The K3 dark lead (monte green on `--primary`)
+  reached only the portada — lab chrome runs on `--accent`, which stayed barro in
+  dark. Fixes: `build_sw.py` quotes the hash (+ `test_sw_js_is_valid_javascript`);
+  dark `--accent` follows the K3 primary (`#a8b78c`/`#252e1e`/`#141c0e`) in
+  `lab_theme.CSS_THEME` + mirrored `site.css`/`coq/site.css`.

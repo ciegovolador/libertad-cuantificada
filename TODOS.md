@@ -1,5 +1,25 @@
 # TODOs
 
+## 2026-09-09 (CLOSED): ochre caption contrast — `--ochre-text` token, guarded
+
+The 2026-09-09 portada audit deferred `--ochre` running at caption size
+(`.card-ref .meta`, `.card-num::after`, levenshtein `.result-value.warning`,
+tour step dots; ~2.5-2.8:1 on light). Closed as a palette-level pass:
+- New `--ochre-text` token (light `#7d6118` = 5.6:1 on `--bg` / 5.84 on `--panel`,
+  dark `#e0bb6a` = same as `--ochre`, already 10:1) in all three theme blocks
+  (`lab_theme.CSS_THEME` + mirrored in `site.css`/`coq/site.css`).
+- The three caption/text sites switched to `var(--ochre-text)`; `--ochre` keeps
+  its canvas/fill/data meaning untouched (dots, strokes, `--heuristic`, swatches).
+- New guard `test_text_role_tokens_meet_wcag_aa_on_light_bg` in
+  `tests/test_lab_theme.py` locks the whole `-text` class (ochre + both verdicts)
+  at ≥4.5:1 on light `--bg`; verified non-vacuous both ways (token swap to base
+  ochre fails; removed/forgotten mirrors fail the existing parity test).
+- Swiss-cheese leftovers: base `--ochre` fills on light (nav dots, tour dots)
+  sit at ~2.5:1, under the 3:1 non-text bar — kept for now as they read as
+  decorative dots and the audit scoped only small text; revisit if a real
+  non-text AA pass is wanted. `--ochre-soft` pills with base-ochre text would
+  also be sub-AA (2.27:1) — no such site exists in shipped pages.
+
 ## 2026-08-31 (round-3 findings, batch 3, Tier 3): five smaller fixes, one false positive ruled out
 
 Continuing after "what does this enable? keep working":

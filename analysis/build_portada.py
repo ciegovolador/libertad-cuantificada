@@ -69,32 +69,21 @@ def extract_eli5(slug: str) -> str:
 def render() -> str:
     # Build cards for all route entries except portada itself
     cards = []
+    nums = [f"{i:02d}" for i in range(1, 15)]
     num_map = {
-        "campo-lab": "①",
-        "sc-lab": "②",
-        "meta-lab": "③",
-        "continuacion-lab": "④",
-        "reglas-lab": "⑤",
-        "ac-lab": "⑥",
-        "ac-blando-lab": "⑦",
-        "levenshtein-lab": "⑧",
-        "attention-lab": "⑨",
-        "lewin-lab": "⑩",
-        "shannon-lab": "⑪",
-        "tabla-periodica": "⑫",
-        "mapa-conceptual": "⑬",
-        "coq": "⑭",
+        slug: num
+        for slug, num in zip(
+            [e["slug"] for e in template_base.nav_map.ROUTE if e["slug"] != "portada"],
+            nums,
+        )
     }
     for entry in template_base.nav_map.ROUTE:
         slug = entry["slug"]
         if slug == "portada":
             continue
         num = num_map.get(slug, "•")
-        advanced = slug in ("tabla-periodica", "mapa-conceptual")
-        coq_warning = slug == "coq"
-
-        advanced_pill = '<span class="pill adv">avanzado</span>' if advanced else ""
-        coq_warn = '<span class="pill warn">⚠ necesita http://</span>' if coq_warning else ""
+        if slug == "coq":
+            num = "✓"
         paper_section_map = {
             "campo-lab": "§2.1–2.2",
             "sc-lab": "§2.2–3",
@@ -111,16 +100,21 @@ def render() -> str:
             "mapa-conceptual": "todo",
             "coq": "Ap. F",
         }
+        meta = "avanzado" if slug in ("tabla-periodica", "mapa-conceptual") else ""
+        if slug == "coq":
+            meta = "necesita http://"
+        section = paper_section_map.get(slug, "")
+        if section and meta:
+            ref = f'<small class="card-ref"><span class="meta">{meta}</span> · {section}</small>'
+        elif section:
+            ref = f'<small class="card-ref">{section}</small>'
+        else:
+            ref = f'<small class="card-ref"><span class="meta">{meta}</span></small>' if meta else ""
         href = "coq/index.html" if slug == "coq" else f"{slug}.html"
-        extra = ""
-        if advanced:
-            extra = f' <span class="badge">avanzado</span>'
-        if coq_warning:
-            extra = ' <span class="badge">requiere http://</span>'
         cards.append(f"""
         <a class="card" href="{href}" data-slug="{slug}">
-          <span class="card-num">{num}{extra}</span>
-          <h3>{entry['title']}</h3>
+          <span class="card-num">{num}</span>
+          <h3>{entry['title']}</h3>{ref}
           <p class="eli5">{ELI5_MAP.get(slug, '')}</p>
         </a>""")
 
@@ -143,94 +137,118 @@ def render() -> str:
 
     # Primary CTA + two secondary links in secondary-links div
     doors = """
-    <div class="hero-actions">
       <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">
         <a href="paper.html">Leer el paper</a>
         <a href="mapa-conceptual.html">Ir al mapa</a>
-      </div>
-    </div>"""
+      </div>"""
 
     return template_base.render_portada_page(
         title="Libertad cuantificada — portada",
         description="Libertad cuantificada: una exploración interactiva de la libertad como acoplamiento dinámico, con laboratorios, el paper completo y una tabla periódica de sistemas.",
         body_html=f"""
 <main id="contenido" tabindex="-1">
-<div class="welcome-banner" id="welcome-banner">
-  <button class="close-welcome" id="close-welcome" aria-label="Cerrar bienvenida">× <span style="font-size:.85rem; margin-left:.3em;">Entendido</span></button>
-  <h2>Bienvenido</h2>
-  <p>Esta es una exploración interactiva — podés seguir la ruta guiada de laboratorios o ir directo al mapa completo.</p>
-  <a href="campo-lab.html" class="cta">Empezar la ruta &rarr;</a>
-</div>
-<div class="hero">
-  <h1>Libertad cuantificada</h1>
-  <p class="tagline">¿Qué significa ser libre, en números? Dos medidas: ¿puedo cambiar el mundo? y ¿puedo seguir siendo yo mientras lo intento?</p>
+<div class="wrap">
+  <div class="welcome-banner" id="welcome-banner">
+    <button class="close-welcome" id="close-welcome" aria-label="Cerrar bienvenida">Entendido</button>
+    <h2>Bienvenido</h2>
+    <p>Esta es una exploración interactiva — podés seguir la ruta guiada de laboratorios o ir directo al mapa completo.</p>
+    <a href="campo-lab.html" class="cta">Empezar la ruta &rarr;</a>
+  </div>
+  <p class="kicker">la libertad como acoplamiento</p>
+  <div class="masthead">
+    <h1>Libertad <span class="tag">cuantificada</span></h1>
+    <div class="plate">
+      <p>¿Qué significa ser libre, en números?<br>Dos medidas:</p>
+      <p><span class="accent-chip" style="background: var(--primary)"></span>¿puedo cambiar el mundo?</p>
+      <p><span class="accent-chip" style="background: var(--secondary)"></span>¿puedo seguir siendo yo mientras lo intento?</p>
+    </div>
+  </div>
   {continue_banner}
-  {doors}
+  <hr class="rule">
+  <p class="index-title">Trece paradas · índice</p>
+  <div class="index">
+    {''.join(cards)}
+  </div>
+  <div class="hero-actions">{doors}</div>
 </div>
-<h2 class="grid-title" id="grid">Las trece paradas</h2>
-<div class="grid">
-  {''.join(cards)}
-</div>
-<p class="foot">
-  <a href="coq/index.html">Coq interactivo</a> · necesitás http://
-</p>
 </main>
 """,
         head_css=r"""
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body); line-height:1.5; padding-bottom:4rem; }
-  .hero { max-width: 1040px; margin: 0 auto; padding: 3.5rem 1.25rem 2rem; }
-  .hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4.5vw, 2.6rem);
-    line-height: 1.15; margin: 0 0 .5em; max-width: 16ch; }
-  .hero .tagline { color: var(--muted); font-size: 1.05rem; max-width: 52ch; margin: 0 0 1.6rem; line-height: 1.6; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem; }
-  .cta { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
-    font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
-    padding: .7em 1.3em; border-radius: 8px; }
+    font-family:var(--font-body); line-height:1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  body[data-nav-slug="portada"] #site-nav .nav-track,
+  body[data-nav-slug="portada"] #site-nav .arrow { display: none; }
+  body[data-nav-slug="portada"] #site-nav { justify-content: space-between; }
+  .kicker { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--secondary); margin: 0 0 1rem; }
+  .masthead { border-top: 3px solid var(--primary); padding-top: 1.6rem;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+  .masthead h1 { font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; margin: 0 0 1.2rem; max-width: 14ch; }
+  .masthead h1 .tag { color: var(--primary); }
+  .plate { flex: 0 0 300px; border-left: 1px solid var(--rule); padding-left: 1.4rem;
+    font-size: .95rem; color: var(--muted); }
+  .plate p { margin: 0 0 1rem; }
+  .accent-chip { display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    margin-right: .5rem; vertical-align: -2px; }
+  .rule { border: 0; border-top: 1px solid var(--rule); margin: 2.6rem 0; }
+  .index-title { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 1.6rem; }
+  .index { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; }
+  .card { display: grid; grid-template-columns: 3.5rem 1fr auto; grid-template-areas:
+    "num title ref" ". eli5 eli5"; gap: .1rem .6rem; align-items: baseline;
+    padding: .9rem 0; border-bottom: 1px solid var(--rule); text-decoration: none;
+    color: var(--ink); }
+  .card:hover { color: var(--tertiary); }
+  .card:hover .card-num, .card:hover .card-ref { color: var(--tertiary); }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card-num { grid-area: num; font-family: var(--font-mono); font-size: .72rem;
+    color: var(--primary); }
+  .card h3 { grid-area: title; font-family: var(--font-display); font-weight: 500;
+    font-size: 1.18rem; margin: 0; }
+  .card-ref { grid-area: ref; font-size: .8rem; color: var(--muted); justify-self: end; }
+  .card-ref .meta { color: var(--ochre-text); }
+  .card .eli5 { grid-area: eli5; color: var(--muted); font-size: .85rem; margin: .2rem 0 0; }
+  .card.visited .card-num::after { content: " · visto"; color: var(--ochre-text); font-weight: 400; }
+
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem;
+    margin-top: 2.8rem; }
+  .cta { display: inline-block; background: var(--primary); color: var(--primary-ink);
+    text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    padding: .8em 1.8em; border-radius: 2px; }
   .cta:hover { opacity: .9; }
   .secondary-links { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }
   .secondary-links a { color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
     padding-bottom: .1em; }
-  .secondary-links a:hover { border-color: var(--accent); color: var(--accent); }
-  .grid-title { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-family: var(--font-display);
-    font-size: 1.1rem; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px;
-    max-width: 1040px; margin: 1rem auto 0; padding: 0 1.25rem;
-    background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
-  .card { padding: 1.1rem 1.2rem; text-decoration: none; color: var(--ink); display: flex;
-    flex-direction: column; gap: .25rem; background: var(--bg); }
-  .card:hover { background: var(--panel); }
-  .card-num { font-family: var(--font-display); color: var(--accent); font-size: .82rem;
-    font-weight: 600; letter-spacing: .03em; }
-  .card h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 500; margin: 0; }
-  .card .eli5 { color: var(--muted); font-size: .85rem; margin: .15em 0 0; line-height: 1.5; }
-  .card .badge { font-size: .7rem; color: var(--ochre); font-weight: 600;
-    text-transform: uppercase; letter-spacing: .04em; }
-  .card.visited { background: var(--accent-soft); }
-  .card.visited .card-num::after { content: " · visto"; color: var(--ochre); font-weight: 400; }
+  .secondary-links a:hover { border-color: var(--secondary); color: var(--secondary); }
 
   .continue-banner { display: flex; align-items: center; justify-content: center; gap: 1rem;
-    padding: .75rem 1.25rem; background: var(--accent-soft); border: 1px solid var(--accent);
-    border-radius: 8px; margin-bottom: 2rem; font-family: var(--font-display); font-size: .9rem;
-    max-width: 1040px; margin-left: auto; margin-right: auto; }
+    padding: .75rem 1.25rem; background: var(--primary-soft); border: 1px solid var(--primary);
+    border-radius: 2px; margin: 2rem 0; font-family: var(--font-display); font-size: .9rem; }
   .continue-banner #continue-text { color: var(--ink); }
   .continue-banner .cta { font-size: .9rem; padding: .45em 1em; }
 
-  .welcome-banner { display: none; position: relative; max-width: 1040px; margin: 0 auto 1.5rem;
-    padding: 1.25rem 1.5rem; background: var(--accent-soft); border: 1px solid var(--accent);
-    border-radius: 8px; }
-  .welcome-banner h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 .35rem;
-    font-weight: 500; }
-  .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5; }
+  .welcome-banner { display: none; position: relative; margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem; background: var(--primary-soft); border: 1px solid var(--primary);
+    border-radius: 2px; }
+  .welcome-banner h2 { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--secondary); margin: 0 0 .5rem; font-weight: 400; }
+  .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5;
+    max-width: 52ch; }
   .welcome-banner .close-welcome { position: absolute; top: .5rem; right: .6rem; background: none;
     border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .6rem .8rem; line-height: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .welcome-banner .close-welcome:hover { color: var(--ink); }
   .welcome-banner .cta { font-size: .9rem; padding: .45em 1em; }
 
-  .foot { max-width: 1040px; margin: 2rem auto 0; padding: 0 1.25rem; font-size: .82rem; color: var(--muted); }
-  .foot a { color: var(--accent); }
+  @media (max-width: 720px) {
+    .masthead { flex-direction: column; gap: 1rem; }
+    .plate { flex: none; border-left: 0; padding-left: 0; }
+    .index { grid-template-columns: 1fr; }
+    .card { grid-template-columns: 2.6rem 1fr auto; }
+  }
 """,
         body_js=r"""<script>
 (function() {

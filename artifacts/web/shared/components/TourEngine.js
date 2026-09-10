@@ -278,11 +278,15 @@ export class TourEngine {
     }
 
     const rect = this.currentTarget.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const top = Math.max(0, rect.top - 4);
+    const left = Math.max(0, rect.left - 4);
     this.highlight.style.display = 'block';
-    this.highlight.style.top = `${rect.top - 4}px`;
-    this.highlight.style.left = `${rect.left - 4}px`;
-    this.highlight.style.width = `${rect.width + 8}px`;
-    this.highlight.style.height = `${rect.height + 8}px`;
+    this.highlight.style.top = `${top}px`;
+    this.highlight.style.left = `${left}px`;
+    this.highlight.style.width = `${Math.min(rect.width + 8, vw - left)}px`;
+    this.highlight.style.height = `${Math.min(rect.height + 8, vh - top)}px`;
   }
 
   _maybeAutoAdvance() {

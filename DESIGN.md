@@ -49,8 +49,11 @@ and book use it richly, per the palette below).
   "Segoe UI",Roboto,Helvetica,Arial,sans-serif` stack in the lab HTML files. That
   stack is a real slop signal (system-ui as primary = "gave up on typography");
   DM Sans is warm, geometric-but-not-cold, pairs cleanly with Fraunces.
+- **Mono/Kicker:** JetBrains Mono — used for exhibition-register labels: the portada's
+  kicker (`LA LIBERTAD COMO ACOPLAMIENTO`), the index title (`TRECE PARADAS · ÍNDICE`),
+  and the stop numerals (`01..13`). Uppercase, `.18em` letter-spacing, `.72rem`.
 - **Loading:** Google Fonts — `Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;
-  0,9..144,700;1,9..144,500` + `DM+Sans:wght@400;500;700`.
+  0,9..144,700;1,9..144,500` + `DM+Sans:wght@400;500;700` + `JetBrains+Mono:wght@400;500`.
 - **Scale:** hero 2.2–2.6rem, section h2 1.5–1.6rem, body 1rem/1.6 line-height, small
   print/notes 0.82–0.85rem — matches what the labs already use structurally; only
   the font-family changes, not the scale.
@@ -60,9 +63,12 @@ and book use it richly, per the palette below).
   each with a meaning, not decoration.
 - **Crudo (base):** `#fbfaf7` light / `#15130f` dark — already shipped across all
   labs, unchanged. Reads as raw chaguar fiber.
-- **Rust — primary accent:** `#8a3b2f` light / `#e0a08a` dark — already shipped as the
+- **Rust — primary accent:** `#8a3b2f` light / `#e0a08a` dark — historically the
   single accent in all labs. Reads as natural bark dye. Use for: primary buttons,
-  links, the "escape / Reina Roja" regime indicator.
+  links, the "escape / Reina Roja" regime indicator. (2026-09-10: in dark mode the
+  labs' *interactive* accent — buttons, kicker rule, active tabs — now follows the
+  K3 lead and becomes monte green; barro `#e0a08a` is still what the escape/Regina
+  Roja *regime indicator* (`--verdict-escape`) reads. Light `--accent` stays rust.)
 - **Ochre — secondary accent:** `#c9962e` light / `#e0bb6a` dark. Reads as
   palo-santo yellow. Use for: warning-adjacent states, secondary emphasis, and
   cycle-threshold markers (e.g. the dashed canvas lines in `reglas-lab.html` and
@@ -79,11 +85,39 @@ and book use it richly, per the palette below).
 - **Soft variants:** each accent gets a `-soft` background pairing (e.g. `--rust-soft:
   #f4e6e1` light / `#3a2620` dark) for pill/badge backgrounds — pattern already
   established in `meta-lab.html`'s `.verdict` classes, extend it to all 3 accents.
+- **Role tokens (editorial layer, 2026-09-08):** on top of the semantic accent
+  tokens sit three *role* tokens — `--primary` / `--secondary` / `--tertiary`, each
+  with `-ink` (text-on-solid) and `-soft` (background) variants — explicitly
+  **swappable per theme**: roles carry the meaning, colors carry the dyestuff. The
+  user-approved light/dark mapping (K2 claro / K3 oscuro, Exposición register):
+  - **Light (K2):** `--primary` = barro rust `#8a3b2f` · `--secondary` = corteza brown
+    `#6b4a2f` · `--tertiary` = monte green `#5a6b3d`.
+  - **Dark (K3):** `--primary` = monte green `#a8b78c` · `--secondary` = barro
+    `#e0a08a` · `--tertiary` = corteza brown `#c9a17e`.
+  Each role's `-ink` is white in light mode (`#fff`) and its warm-dark complement in
+  dark mode (`#141c0e`/`#2b120e`/`#241a10`); `-soft` pairs per accepted wireframe
+  swatch (light: `#f4e6e1`/`#f2ece4`/`#eef1e6`; dark: `#252e1e`/`#3a2620`/`#31281f`).
+  Importantly, **dark mode may assign a different color to a role than light does** —
+  the K3 dark lead being monte green (not rust) is deliberate and approved. The
+semantic tokens (`--accent`, `--ochre`, `--wichi`, verdicts) keep their regime
+   meanings: the mapping (rust=escape/Reina Roja, wichí-blue=ciclo, verdict-green=stable,
+   ochre=warning) still governs every qualitative indicator, so `--verdict-escape` and
+   the other regime registers keep their colors in both themes. Only the *interactive*
+   role relocates: in light, `--accent` is rust `#8a3b2f`; in dark it takes the K3 lead
+   and becomes monte green `#a8b78c` (2026-09-10, user pass "dark mode with green in
+   all labs") — lab kicker rules, active tabs, and primary buttons lead green in dark
+   while escape still reads barro. Role tokens drive the *editorial* surface the same
+   way — portada CTA, kicker, stop index numbers — so dark "leads" with a different
+   dyestuff than light, in labs and portada alike. Colors
+   sourced from the lab project's own Chaco palette language (barro/corteza/monte),
+   matching the existing crudo/bark-dye grounding; no invented values.
 - **Neutrals:** `--ink` (#1a1a1a / #eae6dd), `--muted` (#6b6255 / #a39c8c), `--rule`
   (#e3e1da / #332f27), `--code-bg`/`--panel` — all already shipped, unchanged.
 - **Dark mode:** existing `[data-theme="dark"]` CSS-variable pattern from
   `ac-lab.html`, unchanged — desaturate/lighten rust and extend the same treatment to
-  ochre and wichí-blue (values above already computed for dark).
+  ochre and wichí-blue (values above already computed for dark). The labs' interactive
+  accent is the single exception: monte green in dark since 2026-09-10 (see role-token
+  note above).
 
 **Why the regime colors, concretely:** the labs color-code qualitative regimes
 (convergente/ciclo/escape in `reglas-lab.html` and `continuacion-lab.html`;
@@ -98,6 +132,13 @@ Accessibility note (2026-07-31): `#6ec66e` fails WCAG AA as text on its light so
 background (`#e8f5e8`, 1.84:1), so verdict *text* uses a darker green `--verdict-converge-text`
 (`#2e7d32` in light mode, 4.56:1; `#6ec66e` in dark mode, 8.74:1). The bright green stays
 as the accent for non-text marks (dots, bars).
+
+Same pattern extended to ochre (2026-09-09): `--ochre` (`#c9962e` light) also doubles as a
+canvas/data color everywhere, but the 2026-09-09 portada audit measured it at 2.8:1 on
+caption text (`.card-ref .meta`, `.card-num::after` "visto", levenshtein `.result-value.warning`)
+— so text now uses `--ochre-text` (`#7d6118` light, 5.6:1 on `--bg`; `#e0bb6a` in dark, same as
+`--ochre`, already 10:1). `--ochre` itself is untouched as fill/stroke/warning. Guarded by
+`test_text_role_tokens_meet_wcag_aa_on_light_bg` (all `-text` role tokens ≥4.5:1 on light `--bg`).
 
 ## Texture
 - **Treatment:** optional, very-low-opacity (~3%) diagonal cross-hatch on `--panel`
@@ -148,3 +189,7 @@ as the accent for non-text marks (dots, bars).
 | 2026-07-31 | Animating labs (meta, reglas, continuacion, ac, ac-blando) honor `prefers-reduced-motion: reduce` by stepping synchronously to the final state | WCAG 2.3.3: animation can trigger vestibular harm; the content result (the figure) is still delivered, only the tween is skipped |
 | 2026-07-31 | Narrow screens get a responsive baseline: body padding, `h1` scale, `.tabs` wrap, full-width range sliders, 2-col `.readout` under 640px | `input[type=range]` and tab rows were the worst offenders on mobile; wrap beats horizontal scroll for both |
 | 2026-08-28 | Verdict text gets `--verdict-escape-text` (`#8a3b2f` light / `#e0a08a` dark) for WCAG AA — the same fix already applied to converge-green in 2026-07-31, missed for escape | Web polish audit found `.verdict.escape`/`.warning-banner`/`.seq-btn.danger:hover` all used `--verdict-escape` directly as text/border color: `#e0a08a` on its own `-soft` background is 1.80:1 in light mode (fails both the 4.5:1 text and 3:1 non-text thresholds); `#8a3b2f` gives 6.28:1. Dark mode was already fine (6.47:1), so `--verdict-escape-text` just equals `--verdict-escape` there. Fixed in `site.css` (all 3 root blocks) and every lab/`index.html` still carrying its own embedded copy of the tokens (`index.html` doesn't `<link>` `site.css` — duplicates the variables locally) |
+| 2026-09-08 | Portada moves to **Exposición register** with **role tokens** (`--primary`/`--secondary`/`--tertiary` + `-ink`/`-soft`) that are swappable per theme: light K2 = barro/corteza/monte, dark K3 = monte/barro/corteza — dark may pick a different color per role than light | Design-shotgun (HTML-wireframe fallback; design binary needs OpenAI key that isn't configured) → user approved K2 light + K3 dark; requirement was "primary/secondary as role names, colors interchangeable", plus explicit dark-mode mandate. Role layer sits on top of the untouched semantic tokens (`--accent`/`--ochre`/`--wichi`/verdicts) so regime mapping and F1–F7 contrast fixes survive; labs keep meaning-true regime colors, the portada "leads" with a different dyestuff per theme |
+| 2026-09-09 | Portada interior rebuilt to the **full Exposición register** from the approved K2/K3 wireframe — not just the palette: mono kicker (`LA LIBERTAD COMO ACOPLAMIENTO`, JetBrains Mono, uppercase `.18em`), 3px `--primary` masthead border-top, side `.plate` with the two measures as accent chips, `.rule` divider, mono index title (`TRECE PARADAS · ÍNDICE`), stop numerals renumbered `01..13` (+ `✓` Coq) in mono `--primary`, Fraunces card titles, sharpen CTA radius to 2px; `--font-mono` token added to the shared theme + `--font-mono` fiber | User: "implement the whole new theme not just color palette." The wireframe's swatch-row (token legend) is a design artifact, deliberately omitted from the shipped page — the plate carries the meaning, not the token dump. Regime mapping untouched; labs unchanged |
+| 2026-09-09 | Ochre caption text moves to `--ochre-text` (`#7d6118` light, 5.6:1 on `--bg`; `#e0bb6a` dark) — `--ochre` (`#c9962e`) stays as fill/stroke/canvas color | Closure of the portada audit's deferred a11y finding: base ochre at caption size is 2.8:1 on light; same `-text`-variant pattern as `--verdict-*-text`. Guarded by `test_text_role_tokens_meet_wcag_aa_on_light_bg`, verified non-vacuous |
+| 2026-09-10 | Labs' dark `--accent` follows the K3 lead: monte green `#a8b78c` (soft `#252e1e`, text `#141c0e`) in both dark blocks of `lab_theme.CSS_THEME`, mirrored to `site.css`/`coq/site.css` — kicker rule, active tabs, primary buttons turn green in dark across all labs | User: "I want to see the new dark mode with green in all labs." Root cause: the K3 green role token (`--primary`) was portada-only — lab chrome runs on `--accent`, which stayed barro `#e0a08a` in dark. Light `--accent` (rust) and the regime/verdict colors unchanged; `--accent-text` `#141c0e` on green passes AA. Paper keeps its own typesetting |

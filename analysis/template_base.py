@@ -173,7 +173,7 @@ def render_page(
     nav_html = lab_theme.NAV_HTML(current_slug) if include_nav else ""
 
     # Build the site.css link
-    site_css_link = lab_theme.SITE_CSS_LINK if include_site_css else ""
+    site_css_link = lab_theme.site_css_link() if include_site_css else ""
 
     # When site.css is linked it owns the theme + nav tokens (single source).
     # Only self-contained pages (no site.css link) inline them.
@@ -243,7 +243,7 @@ def render_lab_page(
     footer_html: str = "",
     description: str = "",
 ) -> str:
-    """Convenience wrapper for lab pages with standard footer.
+    """Convenience wrapper for lab pages with the Exposición register scaffold.
 
     Args:
         title: Page title.
@@ -253,6 +253,11 @@ def render_lab_page(
         body_js: Additional JS for end of <body>.
         footer_html: Footer content (prev/next/glossary links).
         description: Page meta/OG description.
+
+    Register scaffold (K2/K3, 2026-09-08): a mono kicker (`la libertad como
+    acoplamiento · parada NN de 13`) is prepended to the body and REGISTER_CSS
+    is appended after MOBILE_CSS so the shared exhibition-poster typography
+    wins the cascade over each lab's own head_css.
     """
     entry = nav_map.entry_for(slug)
     nxt = nav_map.next_slug(slug)
@@ -275,13 +280,17 @@ def render_lab_page(
             + "</p>"
         )
 
-    full_body = f'<div class="wrap" id="contenido" tabindex="-1">{body_html}{footer_html}</div>'
+    kicker = register_kicker(slug)
+
+    full_body = (
+        f'<div class="wrap" id="contenido" tabindex="-1">{kicker}{body_html}{footer_html}</div>'
+    )
 
     return render_page(
         title=title,
         body_html=full_body,
         current_slug=slug,
-        head_css=head_css + LAB_ICON_CSS + MOBILE_CSS,
+        head_css=head_css + LAB_ICON_CSS + MOBILE_CSS + lab_theme.REGISTER_CSS + lab_theme.STATION_CSS,
         body_js=CANVAS_GUARD_JS + body_js,
         include_nav=True,
         include_site_css=True,
@@ -319,7 +328,7 @@ def render_portada_page(
     body_js: str = "",
     description: str = "",
 ) -> str:
-    """Render the portada/index.html page (special nav without rail dots)."""
+    """Render the portada/index.html page (cover nav: dots/progress hidden via CSS)."""
     return render_page(
         title=title,
         body_html=body_html,
@@ -353,6 +362,20 @@ def render_coq_page(
     )
 
 
+def register_kicker(slug: str) -> str:
+    """Exposición-register kicker line for a lab/secondary stop: the same
+    binder claim the portada leads with, plus the stop's numbered position."""
+    stops = nav_map.RAIL_STOPS
+    try:
+        n = [s["slug"] for s in stops].index(slug) + 1
+    except ValueError:
+        return ""
+    return (
+        f'<p class="lab-kicker">la libertad como acoplamiento · '
+        f'parada <span class="stop-n">{n:02d}</span> de {len(stops)}</p>'
+    )
+
+
 def render_reference_page(
     title: str,
     body_html: str,
@@ -383,13 +406,17 @@ def render_reference_page(
         + "</p>"
     )
 
-    full_body = f'<div class="wrap" id="contenido" tabindex="-1">{body_html}{footer_html}</div>'
+    kicker = register_kicker(slug)
+
+    full_body = (
+        f'<div class="wrap" id="contenido" tabindex="-1">{kicker}{body_html}{footer_html}</div>'
+    )
 
     return render_page(
         title=title,
         body_html=full_body,
         current_slug=slug,
-        head_css=head_css + LAB_ICON_CSS + MOBILE_CSS,
+        head_css=head_css + LAB_ICON_CSS + MOBILE_CSS + lab_theme.REGISTER_CSS + lab_theme.STATION_CSS,
         body_js=CANVAS_GUARD_JS + body_js,
         include_nav=True,
         include_site_css=True,
