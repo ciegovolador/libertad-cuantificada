@@ -128,6 +128,8 @@ REGISTER_CSS: Final = r"""  .wrap { max-width: 1120px; margin: 0 auto; padding: 
   .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
     margin: 2.2rem 0 .9rem; }
   .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; }
   @media (max-width: 720px) {
     .wrap { padding: 2rem 1rem 4rem; }
     .wrap > h1 { font-size: 1.7rem; }
