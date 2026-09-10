@@ -224,7 +224,11 @@ with bare `setsid`/`nohup` + `$!`; use the script.
 - **One theme source**: `analysis/lab_theme.py` (tokens in `CSS_THEME`, nav+tour,
   `REGISTER_CSS`, `STATION_CSS`). Pages never carry theme decisions — `template_base`
   injects `REGISTER_CSS` + `STATION_CSS` on every lab/reference page; `site.css`
-  mirrors only the token/nav set (parity-guarded by `tests/test_lab_theme.py`).
+  mirrors only the token/nav set (parity-guarded by `tests/test_lab_theme.py`;
+  the nav rail section must also live VERBATIM in both mirror files —
+  `test_site_css_nav_block_mirrors_nav_css`, added 2026-09-10 after the mirror
+  drifted to a pre-Exposición 48px/round-dot rail that silently won the cascade
+  on labs and reference pages alike).
 - **If a lab "looks old"**, in order: (1) `sha256sum` the served `site.css` + page
   vs the files in `artifacts/web/` — both `http.3000`/`:3100` must match disk;
   (2) confirm the service worker actually **installs**: a dead SW (see the

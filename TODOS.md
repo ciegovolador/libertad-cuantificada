@@ -4455,3 +4455,14 @@ proyecto ya trabajó en §1.2 (Gap 1). Si esa cota entra en la región small-gai
 mapa acoplado cae para la instancia real. Categoría (a). Después: descongelar las EMA
 (la matriz de ganancias pasa de $2\times2$ a $4\times4$, el núcleo abstracto no se
 reescribe) y el caso vectorial por norma inducida.
+
+## 2026-09-10 — design-audit localhost (gstack)
+Ran /design-review (Exposición register, light+dark) against DESIGN.md. Fixed and
+committed: FINDING-001 default-blue .note links on mapa/tabla (e4c9dc1),
+FINDING-002 44px touch floor NAV_CSS + ≥24px link hit areas (57319ab),
+FINDING-004 stale site.css/coq nav mirror re-synced from NAV_CSS + new guard
+test_site_css_nav_block_mirrors_nav_css (853c1b2), FINDING-005 portada
+close-welcome Arial leak (f7a0716), FINDING-006 .solo-tabs wrap at 375 (50ece92).
+Open (low): portada dot anchors UA-blue on empty text; portada ~1s font parse.
+Report + baseline + screenshots:
+~/.gstack/projects/libertad/designs/design-audit-20260910/.
