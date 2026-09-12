@@ -173,3 +173,4 @@
 -theories/SharedIdentityCriticalTemperature.v
 -theories/JacobianBoundsOnBallGiveMonotoneCocoercive.v
 -theories/SegmentAverageFromJacobian.v
+-theories/GoalFreedomMeetsContinuation.v

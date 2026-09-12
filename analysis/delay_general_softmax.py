@@ -798,6 +798,50 @@ def closed_form_ball_certificate(d: int, r: int, seed: int, lipschitz_factor: fl
     return out
 
 
+def susceptibility(d: int, r: int, seed: int, eta: float = 0.05, force: float = 1e-3,
+                   directions: int = 6, iters: int = 60000) -> dict[str, float]:
+    """GoalFreedomMeetsContinuation.v, measured.  Push player P's field by a constant
+    force f (G_P -> G_P - f), iterate to the new joint equilibrium, and read the
+    susceptibility chi = |dx*| / |f| (goal-freedom: how far a unit effort moves the
+    world) against the continuation margin: the theorem gives chi <= 1/mu, and for
+    a symmetric Jacobian 1/mu = eta / (1 - rho_slow) with rho_slow the slowest
+    multiplier of J = I - eta DG.  Measured: the bound is tight (chi mu -> 1 along the
+    slow mode) -- gamma_max (1 - |lambda|_slow) = eta."""
+    cp, ce = make_banks(d, r, seed)
+    x0 = fixed_point(cp, ce, d)
+    a, b = blocks(x0, cp, ce, d, eta)
+    j = a + b
+    m = (np.eye(2 * d) - j) / eta
+    mu = float(np.linalg.eigvalsh((m + m.T) / 2).min())
+    rho_slow = float(max(np.linalg.eigvals(j).real))
+    rng = np.random.default_rng(seed + 77)
+    chi_full, chi_e = 0.0, 0.0
+    for _ in range(directions):
+        f = rng.normal(size=d)
+        f *= force / np.linalg.norm(f)
+        y = x0.copy()
+        for _ in range(iters):
+            g = pseudo_gradient(y, cp, ce, d)
+            g[:d] -= f
+            y = y - eta * g
+        dx = y - x0
+        chi_full = max(chi_full, float(np.linalg.norm(dx) / force))
+        chi_e = max(chi_e, float(np.linalg.norm(dx[d:]) / force))
+    # the slow-mode push on the JOINT field saturates the bound: f along the mu-eigenvector
+    # of sym DG (both players), with a smaller force so the linear response dominates
+    v = np.linalg.eigh((m + m.T) / 2)[1][:, 0]
+    small = force / 10
+    fj = v * small
+    y = x0.copy()
+    for _ in range(iters):
+        y = y - eta * (pseudo_gradient(y, cp, ce, d) - fj)
+    chi_slow = float(np.linalg.norm(y - x0) / small)
+    return {"d": d, "regions": r, "seed": seed, "eta": eta, "mu": mu, "rho_slow": rho_slow,
+            "one_over_mu": 1 / mu, "eta_over_one_minus_rho_slow": eta / (1 - rho_slow),
+            "chi_random_max": chi_full, "chi_E_random_max": chi_e, "chi_slow_mode": chi_slow,
+            "chi_slow_mode_times_mu": chi_slow * mu}
+
+
 def rotation_detector(
     d: int = 3, r: int = 5, seed: int = 1, thetas=(0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 1.0)
 ) -> list[dict]:
@@ -876,7 +920,8 @@ def main() -> int:
                         "universal_amplitude": universal_amplitude(),
                         "random_block_survey": random_block_survey(),
                         "jacobian_ball_certificates": [jacobian_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
-                        "closed_form_certificates": [closed_form_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)]}, indent=2) + "\n"
+                        "closed_form_certificates": [closed_form_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
+                        "susceptibility": [susceptibility(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)]}, indent=2) + "\n"
         )
     return 0
 

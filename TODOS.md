@@ -4778,3 +4778,8 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
 - **2026-09-12 — «do coq»**: `SegmentAverageFromJacobian.v` (39 Qed): el TFC vectorial que el
   eslabón asumía, probado desde la regla de la cadena para DG. Cadena (H1) local: teorema
   módulo la fórmula de DG del softmax y L_DG ≤ 16R_c³ (a mano). Conteos 174/37159.
+
+- **2026-09-12 tarde — auditoría de segundo orden**: (1) `GoalFreedomMeetsContinuation.v`
+  (4 Qed) + `susceptibility` 24/24: γ_max(1−|λ|_lenta)=η, las dos libertades ligadas por el
+  paso; (2) `test_jacobian_formula_matches_finite_differences`; (3) §5 1(b) actualizado
+  ((H1) global falsa / local teorema para dos jugadores). Conteos 175/37245. Plan §13.7.

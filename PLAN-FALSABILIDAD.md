@@ -710,3 +710,19 @@ instancias centradas más, $d$ hasta 8; refutador: amplitud fuera de $[0.6,0.7]$
   lineal (variedad inestable) — prosa estándar, no bloqueante.
 - **Similar-issues (revisado)**: ningún otro sitio del paper afirma unicidad global para la rama
   saciada de dos jugadores; el único texto a corregir sigue siendo la fila (H1) de K.4 (P0).
+
+### 13.7 Añadido (2026-09-12, tarde): las dos libertades se encuentran; regla de la cadena verificada
+- **Hallazgo**: γ_max·(1−|λ|_lenta) = η en el juego saciado de dos jugadores (⊢ desigualdad,
+  medido saturado 24/24). Responde a la apuesta débil «ejes independientes» con una relación
+  exacta en la única instancia donde ambos ejes son computables. **P0 prosa (visto bueno)**:
+  frase en §4.4 tras la restricción falsable, fila en §5 con refutador («una instancia con
+  χ > 1/μ o χμ lejos de 1 en el modo lento»), ajuste en §6.1. Texto en el source.
+- **Raíz corregida**: la fórmula del Jacobiano (el único hecho a mano de la cadena) ahora está
+  fijada contra diferencias finitas centradas en puntos genéricos, no sólo en el punto fijo
+  (`test_jacobian_formula_matches_finite_differences`).
+- **Pregunta abierta nueva**: ¿vale γ_max(1−|λ|)=η en el Lewin-former (instrumento de J), donde
+  γ y |λ| se miden por separado? Es la prueba cruzada natural: empujar p, leer la respuesta
+  de u, comparar con η/(1−multiplicador lento). Un día de instrumento.
+- **Criterio de parada, explícito**: no más plomería de derivadas en Coq (regla de la cadena
+  de exp, tercer cumulante): rendimiento marginal ~0 para publicabilidad. Lo que sigue es
+  prosa (P0 de arriba) y la decisión de estructura.

@@ -890,11 +890,13 @@ otros entrenaron.
    cableado amortiguado (Apéndice K.3) no muestra una transición análoga en la recursión
    sin amortiguar.
 
-   **(b) (H1) global, (H2) y (H4) para la instancia *softmax* libre — abierto.** Resuelto
-   para la rama **saciada** vía operadores monótonos (Observación 11, Apéndice K.13), con
-   la contraparte de que es **falsa en un entorno abierto** fuera de esa rama (Observación
-   8, Apéndice K.13); queda el campo genuinamente libre, y queda calcular $J$ en un
-   estacionario del juego de atención real. *Prescripción:* atacar el campo libre con
+   **(b) (H1) global, (H2) y (H4) para la instancia *softmax* libre — (H1) global falsa, (H1)
+   local teorema.** Para **un** jugador saciado (H1) está resuelta vía operadores monótonos
+   (Observación 11, Apéndice K.13); para **dos** jugadores saciados la versión global es falsa
+   —multiestabilidad en un abierto de parámetros, pares espejo forzados por encima de $T_c$—
+   y la local es teorema en la cuenca del equilibrio calculado (K.4, cuarto aviso); fuera de la
+   rama saciada es **falsa en un entorno abierto** (Observación 8, Apéndice K.13). Queda el
+   campo genuinamente libre, y queda calcular $J$ en un estacionario del juego de atención real. *Prescripción:* atacar el campo libre con
    teoría de operadores monótonos y métricas de Wasserstein — ya hecho para la rama
    saciada, y desde ahí extendido a un entorno abierto genuinamente monótono-no-gradiente
    de esa rama (Observación 11bis, Apéndice K.13); sigue abierto lejos de ese entorno.
@@ -1343,7 +1345,7 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 174 teorías, 37159 líneas, 0
+Verificación formal en Coq (WASM): 175 teorías, 37245 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (37 teorías, 7037 líneas, no
 compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de

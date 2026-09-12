@@ -417,3 +417,50 @@ def test_jacobian_ball_and_closed_form_certificates():
     assert all(r["ball_radius"] > 0 and r["mu_ball"] >= r["mu_centre"] / 2 - 1e-12 for r in cf)
     fresh = D.closed_form_ball_certificate(2, 4, 0)
     assert fresh["certificate_holds"] and fresh["eta_fraction_of_eta_0"] == 0.25
+
+
+def test_jacobian_formula_matches_finite_differences():
+    """The one hand-derived fact left in the (H1)-local chain is the Jacobian field
+    DG of the explicit softmax game (blocks(): own covariance H = Cov_w(C, C) and
+    cross w_e (I + (e - b) p^T)).  This pins it against a central finite difference
+    of step() at random points -- not at the fixed point, where b = 0 hides the
+    (e - b) p^T term -- in every dimension the instances use."""
+    for d, r, seed in ((2, 4, 1), (3, 5, 2), (4, 7, 0), (6, 9, 3)):
+        cp, ce = D.make_banks(d, r, seed)
+        rng = np.random.default_rng(seed + 9)
+        eta = 0.3
+        for _ in range(3):
+            x = rng.normal(size=2 * d) * 0.7
+            a, b = D.blocks(x, cp, ce, d, eta)
+            j = a + b
+            h = 1e-6
+            num = np.zeros((2 * d, 2 * d))
+            for k in range(2 * d):
+                dx = np.zeros(2 * d)
+                dx[k] = h
+                xp, xm = x + dx, x - dx
+                fp = np.concatenate(D.step(xp[:d], xp[d:], xp[d:], xp[:d], cp, ce, eta))
+                fm = np.concatenate(D.step(xm[:d], xm[d:], xm[d:], xm[:d], cp, ce, eta))
+                num[:, k] = (fp - fm) / (2 * h)
+            assert np.abs(num - j).max() < 1e-6 * max(1.0, np.abs(j).max()), (d, r, seed)
+
+
+def test_goal_freedom_times_continuation_margin_is_the_step():
+    """GoalFreedomMeetsContinuation.v: the susceptibility of the joint equilibrium to a
+    constant push is at most 1/mu (theorem), 1/mu = eta/(1 - rho_slow) for the
+    symmetric Jacobian, and a push along the slow mode SATURATES it: chi mu = 1 to
+    0.5 % in 24/24.  So gamma_max (1 - |lambda|_slow) = eta: the two freedoms are
+    tied by the step inside the game.  A push on one player alone stays below the
+    bound and moves the other player by at most 0.22/mu."""
+    import json
+
+    rows = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))["susceptibility"]
+    assert len(rows) == 24
+    for r in rows:
+        assert r["chi_random_max"] * r["mu"] <= 1 + 1e-3
+        assert r["chi_E_random_max"] * r["mu"] <= 0.25
+        assert abs(r["one_over_mu"] / r["eta_over_one_minus_rho_slow"] - 1) < 1e-3
+        assert 0.995 < r["chi_slow_mode_times_mu"] < 1.005
+    fresh = D.susceptibility(2, 4, 0)
+    stored = rows[0]
+    assert abs(fresh["chi_slow_mode_times_mu"] - stored["chi_slow_mode_times_mu"]) < 1e-9
