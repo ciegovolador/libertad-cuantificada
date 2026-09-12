@@ -67,7 +67,7 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    first one is merely adequate and a different one is exact. Concretely: derivatives,
    fluctuation-response, ODEs, and variance identities are the continuous route; edit
    distance/graph paths, transition systems, and vertex-to-vertex jumps under $T\to0$
-   softmax-to-argmax collapse (Proposición 5) are the discrete route — this paper has
+   softmax-to-argmax collapse (Proposición 1, "el AC clásico es atención a temperatura cero" — not Proposición 5, which is the perturbation-measurement principle; grep the statement before citing a number) are the discrete route — this paper has
    machinery for both, and a candidate that looks weak or approximate in one can be exact
    in the other. (Found this way: the first pass on "how does subjectivity $S$ change"
    centered on the continuous fluctuation-dissipation identity `∂b/∂N=(1/T)Cov_w(V,C)` and
