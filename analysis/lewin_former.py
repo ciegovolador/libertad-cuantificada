@@ -115,6 +115,15 @@ class SweepConfig:
     lambda_identity: float = 1.0  # lambda': identity (identity transmission gain)
     mu_norm: float = 1.0  # mu': environment norm (adoption decay / pull)
     seed: int = 0
+    # 2026-09-12: the recorded instrument (False) lets the culture components
+    # orthogonal to P's identity persist untouched, so its fixed point is a
+    # (d-1)-dimensional near-manifold (15 of 32 eigenvalues within 1e-7 of 1) and
+    # (H1-loc) fails for it.  With True the norm mu' also dissolves that transverse
+    # culture (e_perp' = (1 - eta mu') e_perp), the fixed point is isolated and the
+    # spectral readings are made on a proper (H1-loc) object.  Off by default so
+    # Ap. J's recorded numbers stay reproducible; the v3 sweep lives in
+    # artifacts/lewin_sweep_v3_*.json.
+    transverse_decay: bool = False
 
 
 @dataclass
@@ -225,6 +234,10 @@ class LewinFormer(nn.Module):
         # The earlier clamp froze u at its seed instead, which made the
         # collapsed regime unmeasurable (RateIsNotAMultiplier.v).
         du = d_adopt * id_p
+        if self.cfg.transverse_decay:
+            # the norm dissolves the culture that is not P's identity: no conserved
+            # transverse directions, an isolated fixed point (v3 instrument)
+            du = du - self.cfg.mu_norm * (e - u_e * id_p)
         # environment-norm: E's established culture pulls P back (socializing force)
         dp = self.cfg.mu_norm * (e - p)
         p_new = p + self.cfg.eta * (b_p + dp)
@@ -377,7 +390,10 @@ class LewinFormer(nn.Module):
             sat_o = (1.0 - u_o).clamp(min=0.0)
             d_adopt = cfg.lambda_identity * mag_o * u_o * sat_o - cfg.mu_norm * u_o
             p_new = p + cfg.eta * (b_p + cfg.mu_norm * (eo - p))
-            e_new = e + cfg.eta * d_adopt * id_o
+            du_o = d_adopt * id_o
+            if cfg.transverse_decay:
+                du_o = du_o - cfg.mu_norm * (e - (e * id_o).sum() * id_o)
+            e_new = e + cfg.eta * du_o
             return torch.cat([p_new, e_new])
 
         a = torch.autograd.functional.jacobian(lambda c: f(c, state), state)

@@ -842,6 +842,34 @@ def susceptibility(d: int, r: int, seed: int, eta: float = 0.05, force: float = 
             "chi_slow_mode_times_mu": chi_slow * mu}
 
 
+def rotation_costs_freedom(d: int, r: int, seed: int, thetas=(0.0, 0.05, 0.1, 0.2, 0.4, 0.8)) -> dict[str, object]:
+    """GoalFreedomMeetsContinuation.v, RedQueen section, measured: add theta * K (K a
+    unit-norm random antisymmetric matrix, Proposicion 7's rotational Red Queen) to
+    the pseudo-gradient's Jacobian at the fixed point.  The monotonicity margin mu
+    (lambda_min of the symmetric part) is untouched, and the maximal linear
+    susceptibility ||M^-1|| falls below 1/mu: rotation costs goal-freedom and buys
+    no continuation.  The isotropic law 1/sqrt(1 + (theta/mu)^2) is the lower
+    envelope."""
+    cp, ce = make_banks(d, r, seed)
+    x = fixed_point(cp, ce, d)
+    a, b = blocks(x, cp, ce, d, 1.0)
+    m = np.eye(2 * d) - (a + b)
+    sym = (m + m.T) / 2
+    mu = float(np.linalg.eigvalsh(sym).min())
+    rng = np.random.default_rng(seed)
+    k = rng.normal(size=(2 * d, 2 * d))
+    k = (k - k.T) / 2
+    k /= np.linalg.norm(k, 2)
+    rows = []
+    for theta in thetas:
+        mt = m + theta * k
+        rows.append({"theta": theta,
+                     "chi_max_times_mu": float(np.linalg.norm(np.linalg.inv(mt), 2) * mu),
+                     "mu_ratio": float(np.linalg.eigvalsh((mt + mt.T) / 2).min() / mu),
+                     "isotropic_envelope": float(1 / np.sqrt(1 + (theta / mu) ** 2))})
+    return {"d": d, "regions": r, "seed": seed, "mu": mu, "rows": rows}
+
+
 def rotation_detector(
     d: int = 3, r: int = 5, seed: int = 1, thetas=(0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 1.0)
 ) -> list[dict]:
@@ -921,7 +949,8 @@ def main() -> int:
                         "random_block_survey": random_block_survey(),
                         "jacobian_ball_certificates": [jacobian_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
                         "closed_form_certificates": [closed_form_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
-                        "susceptibility": [susceptibility(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)]}, indent=2) + "\n"
+                        "susceptibility": [susceptibility(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
+                        "rotation_costs_freedom": [rotation_costs_freedom(d, r, seed) for d, r, seed in ((2, 4, 1), (3, 5, 2), (4, 7, 0), (6, 9, 3))]}, indent=2) + "\n"
         )
     return 0
 

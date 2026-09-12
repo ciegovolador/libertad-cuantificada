@@ -84,3 +84,58 @@ Proof.
 Qed.
 
 End Susceptibility.
+
+(* ------------------------------------------------------------------ *)
+(* THE RED QUEEN COSTS GOAL-FREEDOM AND BUYS NO CONTINUATION           *)
+(* (2026-09-12).  Adding an antisymmetric part K (Proposicion 7's       *)
+(* rotational Red Queen) to the Jacobian leaves the monotonicity margin *)
+(* mu untouched (the quadratic form of K vanishes) while the maximal    *)
+(* susceptibility drops below 1/mu: in the isotropic 2x2 case           *)
+(* M = mu I + theta J2 it is exactly 1/sqrt(mu^2 + theta^2).  Measured   *)
+(* on the softmax instances with a unit antisymmetric K added: chi mu   *)
+(* falls from 1 to 0.10-0.38 at theta = 0.8 while mu is unchanged       *)
+(* (rotation_costs_freedom in artifacts/delay_general_softmax.json).    *)
+(* ------------------------------------------------------------------ *)
+
+Section RedQueen.
+
+Variable n : nat.
+Variable S K : nat -> nat -> R.
+Hypothesis K_anti : forall d, dotp n d (mv n K d) = 0.
+
+(* the margin does not see the rotation *)
+Lemma rotation_keeps_the_margin (d : nat -> R) :
+  dotp n d (fun i => mv n S d i + mv n K d i) = dotp n d (mv n S d).
+Proof.
+  unfold dotp.
+  transitivity (sum_f_R0 (fun i => d i * mv n S d i + d i * mv n K d i) n).
+  - apply sum_f_R0_ext. intros i _. ring.
+  - rewrite sum_f_R0_plus. assert (H := K_anti d). unfold dotp in H. rewrite H. ring.
+Qed.
+
+End RedQueen.
+
+(* the isotropic 2x2 law: (mu I + theta J2) x = f  =>  (mu^2 + theta^2) |x|^2 = |f|^2 *)
+Theorem rotation_costs_goal_freedom_2d (mu theta x1 x2 f1 f2 : R) :
+  mu * x1 + theta * x2 = f1 -> - theta * x1 + mu * x2 = f2 ->
+  (mu * mu + theta * theta) * (x1 * x1 + x2 * x2) = f1 * f1 + f2 * f2.
+Proof. intros H1 H2. rewrite <- H1, <- H2. ring. Qed.
+
+(* so the susceptibility 1/sqrt(mu^2 + theta^2) is strictly below 1/mu as soon as
+   theta <> 0, while the margin mu is unchanged: rotation costs goal-freedom and
+   buys no continuation *)
+Corollary rotation_strictly_lowers_susceptibility (mu theta x1 x2 f1 f2 : R) :
+  0 < mu -> theta <> 0 -> 0 < f1 * f1 + f2 * f2 ->
+  mu * x1 + theta * x2 = f1 -> - theta * x1 + mu * x2 = f2 ->
+  mu * mu * (x1 * x1 + x2 * x2) < f1 * f1 + f2 * f2.
+Proof.
+  intros Hmu Hth Hf H1 H2.
+  rewrite <- (rotation_costs_goal_freedom_2d mu theta x1 x2 f1 f2 H1 H2).
+  assert (Hx : 0 < x1 * x1 + x2 * x2).
+  { assert (Hnn : 0 <= x1 * x1 + x2 * x2) by nra.
+    destruct Hnn as [H | H]; [exact H |].
+    exfalso. assert (Hx1 : x1 = 0) by nra. assert (Hx2 : x2 = 0) by nra.
+    subst. lra. }
+  assert (Ht : 0 < theta * theta) by (destruct (Rdichotomy _ _ Hth); nra).
+  nra.
+Qed.

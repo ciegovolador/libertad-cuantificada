@@ -33,12 +33,12 @@ _SYS = Path(__file__).parent
 sys.path.insert(0, str(_SYS))
 
 
-def build_sweep(axis: str) -> list[SweepConfig]:
+def build_sweep(axis: str, transverse_decay: bool = False) -> list[SweepConfig]:
     if axis == "lam":
         # identity swept across the transmission frontier at fixed norm.  With
         # g=||b|| ~0.55 the frontier R0 = g*lambda'/mu' = 1 sits at lambda' ~0.9.
         return [
-            SweepConfig(lambda_identity=lam, mu_norm=0.5, seed=0)
+            SweepConfig(lambda_identity=lam, mu_norm=0.5, seed=0, transverse_decay=transverse_decay)
             for lam in (0.5, 0.7, 0.9, 1.0, 1.2, 1.5, 3.0)
         ]
     # environment-norm swept against a fixed strong identity.  With g ~0.55,
@@ -48,7 +48,7 @@ def build_sweep(axis: str) -> list[SweepConfig]:
     # pulls P back (dp = mu'*(e-p) = 0), so P drifts forever, the adoption
     # never settles, and R0 is undefined.
     return [
-        SweepConfig(lambda_identity=3.0, mu_norm=mu, seed=0)
+        SweepConfig(lambda_identity=3.0, mu_norm=mu, seed=0, transverse_decay=transverse_decay)
         for mu in (0.5, 1.0, 1.4, 1.65, 1.9, 2.2, 2.6)
     ]
 
@@ -87,12 +87,13 @@ def main() -> int:
         help="sweep identity lambda' or environment norm mu' (default: lam)",
     )
     parser.add_argument("--nsteps", type=int, default=2000, help="steps per run")
+    parser.add_argument("--v3", action="store_true", help="transverse culture decay (isolated fixed point; 2026-09-12)")
     parser.add_argument(
         "--out", type=Path, default=None, help="write results (newline-delimited JSON)"
     )
     args = parser.parse_args()
 
-    cfg = build_sweep(args.axis)
+    cfg = build_sweep(args.axis, transverse_decay=args.v3)
     results = sweep(cfg, nsteps=args.nsteps)
     summary = summarize(results)
     if args.out is not None:

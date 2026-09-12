@@ -6344,5 +6344,183 @@
       "chi_slow_mode": 23.339406125381586,
       "chi_slow_mode_times_mu": 1.0002544055897276
     }
+  ],
+  "rotation_costs_freedom": [
+    {
+      "d": 2,
+      "regions": 4,
+      "seed": 1,
+      "mu": 0.03746004656062811,
+      "rows": [
+        {
+          "theta": 0.0,
+          "chi_max_times_mu": 0.9999865677235924,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 1.0
+        },
+        {
+          "theta": 0.05,
+          "chi_max_times_mu": 0.9517763732894133,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 0.5995906413333082
+        },
+        {
+          "theta": 0.1,
+          "chi_max_times_mu": 0.8341376290934736,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 0.3507954026548628
+        },
+        {
+          "theta": 0.2,
+          "chi_max_times_mu": 0.5652037179524783,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 0.18409884747843938
+        },
+        {
+          "theta": 0.4,
+          "chi_max_times_mu": 0.2661777215827654,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 0.09324212622708193
+        },
+        {
+          "theta": 0.8,
+          "chi_max_times_mu": 0.1489291979802478,
+          "mu_ratio": 1.0000000000000016,
+          "isotropic_envelope": 0.046773808477178117
+        }
+      ]
+    },
+    {
+      "d": 3,
+      "regions": 5,
+      "seed": 2,
+      "mu": 0.021388360364747196,
+      "rows": [
+        {
+          "theta": 0.0,
+          "chi_max_times_mu": 0.9999996394820896,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 1.0
+        },
+        {
+          "theta": 0.05,
+          "chi_max_times_mu": 0.911573825671242,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 0.3932945326909214
+        },
+        {
+          "theta": 0.1,
+          "chi_max_times_mu": 0.728808891090634,
+          "mu_ratio": 1.0000000000000022,
+          "isotropic_envelope": 0.20915311931553904
+        },
+        {
+          "theta": 0.2,
+          "chi_max_times_mu": 0.43463822169453403,
+          "mu_ratio": 1.0000000000000062,
+          "isotropic_envelope": 0.10633547503275055
+        },
+        {
+          "theta": 0.4,
+          "chi_max_times_mu": 0.21093967698610622,
+          "mu_ratio": 1.0000000000000033,
+          "isotropic_envelope": 0.05339462411518281
+        },
+        {
+          "theta": 0.8,
+          "chi_max_times_mu": 0.10430850699921464,
+          "mu_ratio": 1.0000000000000082,
+          "isotropic_envelope": 0.02672590053496161
+        }
+      ]
+    },
+    {
+      "d": 4,
+      "regions": 7,
+      "seed": 0,
+      "mu": 0.06222840476419064,
+      "rows": [
+        {
+          "theta": 0.0,
+          "chi_max_times_mu": 0.9999996065019041,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 1.0
+        },
+        {
+          "theta": 0.05,
+          "chi_max_times_mu": 0.9867083287949412,
+          "mu_ratio": 1.000000000000005,
+          "isotropic_envelope": 0.7795393222596592
+        },
+        {
+          "theta": 0.1,
+          "chi_max_times_mu": 0.9502017631051608,
+          "mu_ratio": 1.000000000000005,
+          "isotropic_envelope": 0.5283397274731001
+        },
+        {
+          "theta": 0.2,
+          "chi_max_times_mu": 0.8405494844172752,
+          "mu_ratio": 1.0000000000000075,
+          "isotropic_envelope": 0.29709346464209924
+        },
+        {
+          "theta": 0.4,
+          "chi_max_times_mu": 0.6276302177625486,
+          "mu_ratio": 1.000000000000017,
+          "isotropic_envelope": 0.15372191807828323
+        },
+        {
+          "theta": 0.8,
+          "chi_max_times_mu": 0.37874328915702776,
+          "mu_ratio": 1.0000000000000155,
+          "isotropic_envelope": 0.07755124457929143
+        }
+      ]
+    },
+    {
+      "d": 6,
+      "regions": 9,
+      "seed": 3,
+      "mu": 0.028147538266667667,
+      "rows": [
+        {
+          "theta": 0.0,
+          "chi_max_times_mu": 0.9999970221264133,
+          "mu_ratio": 1.0,
+          "isotropic_envelope": 1.0
+        },
+        {
+          "theta": 0.05,
+          "chi_max_times_mu": 0.9425456672927228,
+          "mu_ratio": 1.0000000000000007,
+          "isotropic_envelope": 0.49055959930288584
+        },
+        {
+          "theta": 0.1,
+          "chi_max_times_mu": 0.8089091911411805,
+          "mu_ratio": 0.9999999999999973,
+          "isotropic_envelope": 0.2709466198254259
+        },
+        {
+          "theta": 0.2,
+          "chi_max_times_mu": 0.5466201633748475,
+          "mu_ratio": 0.9999999999999901,
+          "isotropic_envelope": 0.13936425817423856
+        },
+        {
+          "theta": 0.4,
+          "chi_max_times_mu": 0.3561166025834276,
+          "mu_ratio": 0.9999999999999998,
+          "isotropic_envelope": 0.07019526472587327
+        },
+        {
+          "theta": 0.8,
+          "chi_max_times_mu": 0.24482640247075085,
+          "mu_ratio": 0.9999999999999895,
+          "isotropic_envelope": 0.03516266486689245
+        }
+      ]
+    }
   ]
 }

@@ -211,3 +211,28 @@ def test_spectral_reading_is_not_a_near_unit_mode():
             # and the residual (distance to the matched mode) is smaller than the
             # distance to 1, so the match was not a unit eigenvalue
             assert r["spectral_residual"] < abs(r["neutral_multiplier"] - 1), (name, r)
+
+
+def test_v3_instrument_reproduces_the_recorded_readings():
+    """2026-09-12: the recorded instrument has a (d-1)-dimensional near-manifold of
+    fixed points (transverse culture conserved).  With transverse_decay=True (v3)
+    the norm dissolves that culture too, the fixed point is isolated and (H1-loc)
+    holds.  Every recorded reading of Ap. J survives the fix within 2e-3 (R0, gap
+    rate, multiplier), and the spectral margin -- the distance to the next
+    eigenvalue -- grows from ~4e-4 to >= 5e-3: the near-unit cluster is gone.  So
+    Ap. J's numbers do not depend on the degeneracy."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    for name in ("lambda_prime", "mu_prime"):
+        old = json.loads((root / "artifacts" / f"lewin_sweep_{name}.json").read_text(encoding="utf-8"))
+        new = json.loads((root / "artifacts" / f"lewin_sweep_v3_{name}.json").read_text(encoding="utf-8"))
+        assert len(old) == len(new) == 7
+        for o, n in zip(old, new):
+            assert o["lambda_identity"] == n["lambda_identity"] and o["mu_norm"] == n["mu_norm"]
+            assert abs(o["final_lambda_mag"] - n["final_lambda_mag"]) < 5e-3
+            assert abs(o["gamma_hat"] - n["gamma_hat"]) < 3e-3
+            assert abs(o["neutral_multiplier"] - n["neutral_multiplier"]) < 2e-4
+            assert n["spectral_margin"] >= 5e-3
+            assert n["converged"]

@@ -82,3 +82,23 @@ es propiedad de los juegos **monótonos** (tipo gradiente, $\kappa\ll L$), no de
 acoplado. Predicción falsable refinada: el cociente vale 1 syss el Jacobiano es (casi) normal
 y sin direcciones casi conservadas; con rotación o con casi-variedad, no. La fila de §5 debe
 llevar este alcance.
+
+## 7. La Reina Roja rotacional cuesta libertad-de-meta (misma tarde)
+
+**Teorema** (`GoalFreedomMeetsContinuation.v`, sección `RedQueen`): añadir una parte
+antisimétrica $K$ al Jacobiano no toca el margen de monotonía ($\langle d,(S+K)d\rangle=\langle d,Sd\rangle$,
+`rotation_keeps_the_margin`), y la cota $\chi\le1/\mu$ sigue valiendo (`susceptibility_bounded_by_monotonicity`
+no pide simetría) pero deja de ser ajustada: en el caso isótropo $2\times2$, $M=\mu I+\theta J_2$,
+$(\mu^2+\theta^2)\|x\|^2=\|f\|^2$ exactamente (`rotation_costs_goal_freedom_2d`), luego
+$\chi=1/\sqrt{\mu^2+\theta^2}<1/\mu$ en cuanto $\theta\ne0$ (`rotation_strictly_lowers_susceptibility`).
+**Medido** (`rotation_costs_freedom`, 4 instancias, $\theta\in[0,0.8]$ con $K$ antisimétrica unitaria):
+$\chi\mu$ cae de $1$ a $0.10$–$0.38$, estrictamente decreciente, con $\mu$ intacta a $10^{-15}$, y
+la ley isótropa como envolvente inferior.
+
+**Lectura**: en un juego de potencial las dos libertades son un solo número ($\gamma_{\max}(1-|\lambda|)=\eta$);
+la **rotación** —la Reina Roja de la Proposición 7/8— es exactamente lo que las separa:
+quita libertad-de-meta sin dar continuación. Y explica el instrumento de Ap. J (v3, monótono,
+$\kappa/L\approx0.3$–$0.4$): la cota vale, el producto no satura.
+**3.er orden**: Corolario 1 («más ayuda compra meta y cuesta continuación») + Prop. 8 (las dos
+Reina Roja independientes) + esta relación = una sola frase: *la ayuda mueve el margen $\mu$;
+la rotación mueve sólo $\gamma$*.

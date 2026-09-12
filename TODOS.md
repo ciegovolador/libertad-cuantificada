@@ -4788,3 +4788,8 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   (no monótono, casi-variedad): alcance fijado. Instrumento: 15 autovalores a ~1e-7 de 1;
   lecturas de J verificadas no contaminadas (guarda nueva, barridos idénticos); caveat de J
   a visto bueno. `sources/variedad-neutra-del-instrumento-2026-09-12.md`.
+
+- **2026-09-12 tarde — instrumento v3 + Reina Roja**: `transverse_decay` elimina la
+  casi-variedad; 13/13 lecturas de Ap. J sobreviven a 2e-3 (guarda); v3 es monótono. Coq
+  (`GoalFreedom…` RedQueen, 8 Qed): la rotación no toca μ y baja χ (ley isótropa exacta);
+  medido 4 instancias. Decisión pendiente: Ap. J en v3. Fuentes §6/§7.

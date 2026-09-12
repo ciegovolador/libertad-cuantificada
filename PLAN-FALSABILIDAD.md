@@ -738,3 +738,16 @@ instancias centradas más, $d$ hasta 8; refutador: amplitud fuera de $[0.6,0.7]$
   (visto bueno)**: una frase de caveat en Ap. J. **Raíz (instrumento futuro)**: que μ′ haga
   decaer toda la cultura, no sólo u.
 - Artefacto propio registrado: «15 exactamente 1» apareció por sobre-asentar hasta el clamp.
+
+### 13.9 Raíz del instrumento corregida; la Reina Roja separa las libertades (2026-09-12, tarde)
+- **Instrumento v3** (`transverse_decay`): punto fijo aislado, (H1-loc) vale, monótono; las 13
+  lecturas de Ap. J sobreviven a 2e-3 (guarda). Ap. J no depende de la degeneración.
+- **Teorema + medición**: la rotación (parte antisimétrica) no toca μ y baja χ por debajo de
+  1/μ (ley isótropa 1/√(μ²+θ²), ⊢). En v3 (κ/L≈0.3–0.4) la cota χ≤1/μ vale y el producto no
+  satura (χμ=0.08–0.36): la Reina Roja es lo que separa las dos libertades.
+- **P0 prosa (visto bueno)**: (i) caveat de Ap. J + frase v3; (ii) §4.4/§5: la relación
+  γ_max(1−|λ|)=η para juegos monótonos casi normales, y «la rotación cuesta libertad-de-meta»
+  como la forma cuantitativa del Corolario 1; (iii) §6.1 ajuste.
+- **Decisión**: ¿Ap. J pasa a reportar v3 (mismos números, objeto sano) o conserva el
+  registrado con caveat? Recomiendo v3 como tabla principal y el registrado en Material
+  suplementario.

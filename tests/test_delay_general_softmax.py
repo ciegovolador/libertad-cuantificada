@@ -464,3 +464,24 @@ def test_goal_freedom_times_continuation_margin_is_the_step():
     fresh = D.susceptibility(2, 4, 0)
     stored = rows[0]
     assert abs(fresh["chi_slow_mode_times_mu"] - stored["chi_slow_mode_times_mu"]) < 1e-9
+
+
+def test_rotation_costs_goal_freedom_and_buys_no_continuation():
+    """GoalFreedomMeetsContinuation.v (RedQueen): adding theta * K antisymmetric to
+    the Jacobian leaves mu unchanged (rotation_keeps_the_margin) and lowers the
+    maximal susceptibility strictly below 1/mu for theta > 0, monotonically, with
+    the isotropic law 1/sqrt(1 + (theta/mu)^2) as lower envelope."""
+    import json
+
+    blocks_ = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))["rotation_costs_freedom"]
+    assert len(blocks_) == 4
+    for b in blocks_:
+        rows = b["rows"]
+        assert abs(rows[0]["chi_max_times_mu"] - 1) < 1e-3  # kappa ~ 1 % already costs 1e-5
+        vals = [r["chi_max_times_mu"] for r in rows]
+        assert all(y < x for x, y in zip(vals, vals[1:]))          # strictly decreasing in theta
+        assert all(abs(r["mu_ratio"] - 1) < 1e-6 for r in rows)     # margin untouched
+        assert all(r["chi_max_times_mu"] >= r["isotropic_envelope"] for r in rows if r["theta"] > 0)  # the game has kappa ~ 1 % of its own
+        assert rows[-1]["chi_max_times_mu"] < 0.4
+    fresh = D.rotation_costs_freedom(2, 4, 1)
+    assert abs(fresh["rows"][-1]["chi_max_times_mu"] - blocks_[0]["rows"][-1]["chi_max_times_mu"]) < 1e-9

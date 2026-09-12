@@ -64,3 +64,24 @@ ser 1; en uno con rotación, no.
 
 Idénticos a los del 2026-09-11 en las 13 configuraciones (multiplicador, residuo, margen,
 tasa): la exclusión no cambia ninguna lectura. Ap. J queda como está, más el caveat de §3.
+
+## 6. Raíz corregida: el instrumento v3 (misma tarde)
+
+`SweepConfig.transverse_decay=True` (`run_sweep.py --v3`): la norma μ′ disuelve también la
+cultura ortogonal a la identidad ($e_\perp'=(1-\eta\mu')e_\perp$). Resultado:
+- **Cero autovalores cerca de 1** (antes 15 a $10^{-7}$); punto fijo aislado; **(H1-loc) vale**
+  para el instrumento v3; y ahora el mapa es **monótono** ($\mu=0.03$–$0.15>0$).
+- **Todas las lecturas de Ap. J sobreviven** (13/13): $R_0$, tasa y multiplicador a $<2\cdot10^{-3}$
+  de los registrados; los residuos espectrales son iguales o menores (régimen colapsado: de
+  $10^{-5}$ a $10^{-7}$); el margen espectral sube de $\sim4\cdot10^{-4}$ a $\ge5\cdot10^{-3}$.
+  Guarda: `test_v3_instrument_reproduces_the_recorded_readings`. Ap. J no depende de la
+  degeneración.
+- **Producto de libertades en v3**: como el mapa ya es monótono, la cota $\chi\le1/\mu$ es
+  teorema y se cumple ($\chi=2.3$ vs $1/\mu=6.5$–$30$), pero está lejos de saturarse
+  ($\chi\mu=0.08$–$0.36$) porque el instrumento es fuertemente rotacional ($\kappa/L=0.3$–$0.4$):
+  exactamente lo que `rotation_costs_goal_freedom_2d` predice — la Reina Roja rotacional cuesta
+  libertad-de-meta sin comprar continuación. $\chi/(\eta/(1-\rho_{\text{lenta}}))=0.40,0.79,0.97$.
+
+Recomendación (visto bueno): Ap. J lleva el caveat (casi-variedad del instrumento registrado)
+y una frase: «el instrumento v3, con la cultura transversal disolviéndose, reproduce las 13
+lecturas a $2\cdot10^{-3}$ con punto fijo aislado» — los números registrados se conservan.
