@@ -47,3 +47,6 @@
 -theories_native/SymmetricRankOneSpan.v
 -theories_native/SymmetricRealEigenvalues.v
 -theories_native/TwoTimescaleTracking.v
+-theories_native/DelayFlipBlocks.v
+-theories_native/DelaySymmetricBlocksSafe.v
+-theories_native/DelayBendixsonMargin.v
