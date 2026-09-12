@@ -58,9 +58,10 @@ Apéndices C, D, E, H, I, M, L.1–L.2, K.9 «cadena proverbial», K.11, todas l
 intuitiva», el vocabulario «libertad» → «dos márgenes de estabilidad».
 
 **Lo que le falta para sumisión (bloqueantes):**
-1. Eslabón Jacobiano→bola (valor medio) o ε-red rigurosa para μ,β — convierte el certificado
-   numérico en teorema por instancia. Un día de Coq sobre Reals / o el argumento de
-   cubrimiento con la Lipschitz global de $G$.
+1. ~~Eslabón Jacobiano→bola~~ **Reducido el 2026-09-12** (`JacobianBoundsOnBallGiveMonotoneCocoercive.v`):
+   queda escribir en el paper los dos hechos de análisis que el archivo toma como hipótesis —el
+   promedio de segmento del Jacobiano (TFC) y $L_{DG}\le16R_c^3$ (tercer cumulante)— con su
+   derivación de una página; el certificado cierra 24/24 sin muestreo en la bola.
 2. Enunciar la instancia softmax de dos jugadores **dentro** del paper como objeto principal
    (hoy vive en K.13 y en el script).
 3. Derivación de la ley de amplitud $a^2\approx1-\sigma_{\min}^2/T^2$ (reducción 1-D) o

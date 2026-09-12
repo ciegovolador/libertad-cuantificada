@@ -171,3 +171,4 @@
 -theories/SharedRepertoireSwapSymmetry.v
 -theories/SymmetricExpansionIsInstability.v
 -theories/SharedIdentityCriticalTemperature.v
+-theories/JacobianBoundsOnBallGiveMonotoneCocoercive.v

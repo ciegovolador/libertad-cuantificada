@@ -4758,3 +4758,9 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   otra sesión, `reviews/`, sus nativos sin registrar. **División en dos papers: diferida**,
   plan detallado en `sources/plan-division-en-dos-papers-2026-09-12.md` (contenido de cada
   uno, cortes, bloqueantes, procedimiento, tres decisiones pendientes).
+
+- **2026-09-12 — eslabón Jacobiano→bola**: `JacobianBoundsOnBallGiveMonotoneCocoercive.v` (5 Qed):
+  cotas de DG en la bola ⇒ monotonía, cocoercividad (β = 1/(√L+κ/√μ)², sin muestreo) ⇒ (H1)
+  local, módulo `segment_average` (TFC). Medido 24/24 (muestreado) y 24/24 en forma cerrada
+  (L_DG ≤ 16R_c³, sin muestreo en la bola). Conteos 173/36617. Paper 1 del plan de división:
+  bloqueante 1 reducido a dos hechos de análisis de libro.

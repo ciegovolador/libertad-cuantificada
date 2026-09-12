@@ -174,3 +174,34 @@ no de la teoría: la desigualdad del valor medio que lleva las cotas puntuales d
 cotas sobre la bola ($\mu$ y $L$ mínimos/máximos sobre $B(\hat x,r)$; $\mu$ en particular
 puede acotarse por $\mu(\hat x)-L_J r$ con $L_J$ la constante de Lipschitz del Jacobiano, que
 sigue estimada). Todo lo demás es teorema.
+
+## 10. El eslabón Jacobiano→bola, reducido y cerrado numéricamente (2026-09-12)
+
+**Coq** — `JacobianBoundsOnBallGiveMonotoneCocoercive.v` (5 Qed, `check.sh` 0, nativo 0). Una
+sola hipótesis analítica, `segment_average`: para cada par $x,y$ en la bola existe
+$\bar M=\bar S+\bar K$ con $\bar S$ simétrica, $\mu I\preceq\bar S\preceq LI$, $\bar K$
+antisimétrica con $\|\bar K\|\le\kappa$, y $Gx-Gy=\bar M(x-y)$ — es el promedio
+$\int_0^1DG(y+t(x-y))\,dt$ del teorema fundamental del cálculo vectorial, enunciado sin
+integrales (las partes simétrica y antisimétrica promedian por separado y las cotas son
+convexas). Con eso: `monotone_on_ball`, `cocoercive_on_ball` con
+$\beta=1/(\sqrt L+\kappa/\sqrt\mu)^2$ (Baillon–Haddad perturbado aplicado a $\bar M$) y
+`jacobian_bounds_give_local_H1` (cotas del Jacobiano en la bola + $\eta<2\beta$ + residuo ⇒
+punto fijo único en la bola). **$\beta$ deja de ser un número muestreado.**
+
+**Medido** (`jacobian_ball_certificates`, 24/24): $\beta$ derivada de las cotas del
+Jacobiano por debajo de la $\beta$ de función muestreada (consistencia), y la cota de
+continuidad $\mu_{\text{bola}}\ge\mu(\hat x)-L_Jr$ con margen.
+
+**Sin muestrear nada en la bola** (`closed_form_certificates`): sólo el centro
+($\mu,L,\kappa$ de $DG$ en $\hat x$, autovalores exactos) y una constante de Lipschitz de
+$DG$ en forma cerrada, $L_{DG}\le16R_c^3$ con $R_c$ el mayor radio de región sobre la bola
+—la cota de tercer cumulante de log-sum-exp con regiones en una bola de radio $R_c$ es
+$8R_c^3$ ($\|X-m\|\le2R_c$); la región del otro y el bloque cruzado se presupuestan con otro
+factor 2; medida con ~100× de holgura ($L_{DG}/R_c^3\le0.16$)—. Radio $r=\mu/(2L_{DG})$
+(así $\mu_{\text{bola}}\ge\mu/2$), $\beta$ del teorema, condición de paso y de residuo: **24/24**
+(23 a $\eta_0/2$, uno a $\eta_0/4$).
+
+**Estado exacto de lo que queda ∅**: (i) el promedio de segmento (TFC vectorial para $G$),
+(ii) la derivación de $L_{DG}\le16R_c^3$ (a mano: tercer cumulante + término cruzado). Ninguno
+de los dos es investigación; ambos son análisis de libro sobre el softmax explícito. Todo lo
+demás —de las cotas puntuales al punto fijo único con cuenca— es teorema en Coq.

@@ -708,6 +708,96 @@ def universal_amplitude(cases=None, fracs=(0.95, 0.90), eta: float = 0.05, iters
     return rows
 
 
+def jacobian_ball_certificate(d: int, r: int, seed: int, eta: float | None = None,
+                              radius: float | None = None, samples: int = 200) -> dict[str, float]:
+    """JacobianBoundsOnBallGiveMonotoneCocoercive.v, measured.  On the ball B(x_hat, rad):
+    pointwise Jacobian bounds mu_ball = min lambda_min(sym DG), L_ball = max lambda_max
+    (sym DG), kappa_ball = max |antisym DG| over random points (an estimate; the ball
+    minimum is approached, not bounded).  The file then GIVES beta_link =
+    1/(sqrt L + kappa/sqrt mu)^2 as a theorem (modulo the segment average), so beta is
+    no longer sampled: it is compared with the sampled function-level beta of
+    monotone_certificate, which must be >= beta_link.  Consistency of the continuity
+    route: mu_ball >= mu(x_hat) - L_J rad with L_J the (estimated) Lipschitz constant
+    of DG from banach_certificate."""
+    cp, ce = make_banks(d, r, seed)
+    x = fixed_point(cp, ce, d)
+    if eta is None:
+        eta = bisect_threshold(x, cp, ce, d, 0) / 2
+    bc = banach_certificate(d, r, seed, eta)
+    if radius is None:
+        radius = bc["ball_radius"]
+    rng = np.random.default_rng(seed + 4000)
+    mus, ls, ks = [], [], []
+    for _ in range(samples + 1):
+        v = rng.normal(size=2 * d)
+        v *= (rng.uniform(0, 1) if _ else 0.0) * radius / np.linalg.norm(v)
+        a, b = blocks(x + v, cp, ce, d, eta)
+        m = (np.eye(2 * d) - (a + b)) / eta
+        sym, anti = (m + m.T) / 2, (m - m.T) / 2
+        ev = np.linalg.eigvalsh(sym)
+        mus.append(float(ev.min()))
+        ls.append(float(ev.max()))
+        ks.append(float(np.linalg.norm(anti, 2)))
+    mu_c, mu_ball, l_ball, k_ball = mus[0], min(mus), max(ls), max(ks)
+    beta_link = 1 / (np.sqrt(l_ball) + k_ball / np.sqrt(mu_ball)) ** 2
+    mono = monotone_certificate(d, r, seed, eta, radius)
+    q = 1 - 2 * eta * mu_ball + eta * eta * mu_ball / beta_link
+    c = float(np.sqrt(max(q, 0.0)))
+    return {
+        "d": d, "regions": r, "seed": seed, "eta": float(eta), "ball_radius": float(radius),
+        "mu_at_centre": mu_c, "mu_ball": mu_ball, "L_ball": l_ball, "kappa_ball": k_ball,
+        "beta_link_from_jacobian": float(beta_link),
+        "beta_sampled_function_level": mono["beta_estimate"],
+        "beta_link_below_sampled": bool(beta_link <= mono["beta_estimate"] + 1e-9),
+        "mu_ball_vs_continuity_bound": mu_ball - (mu_c - bc["lipschitz_of_jacobian_estimate"] * radius),
+        "step_condition_eta_lt_2beta_link": bool(eta < 2 * beta_link),
+        "mu_beta_le_one": bool(mu_ball * beta_link <= 1),
+        "contraction_factor_c": c,
+        "residual_condition_holds": bool(bc["residual_at_centre"] <= (1 - c) * radius),
+    }
+
+
+def closed_form_ball_certificate(d: int, r: int, seed: int, lipschitz_factor: float = 16.0) -> dict[str, float]:
+    """The certificate with NO sampling on the ball.  Only the centre is computed
+    (mu, L, kappa of DG at x_hat, exact eigenvalues); the ball bounds come from a
+    closed-form Lipschitz constant of DG, L_DG <= lipschitz_factor * R_c^3 with R_c the
+    largest region norm on the ball (the third-cumulant bound of log-sum-exp with
+    regions in a ball of radius R_c is 8 R_c^3; the partner region and the cross
+    block are budgeted with another factor 2 -- a hand bound, measured to hold with
+    ~100x slack: L_DG / R_c^3 <= 0.16 in the 24 instances).  Radius
+    rad = mu / (2 L_DG) keeps mu_ball >= mu/2; then beta_link, the step condition and
+    the residual condition are checked at eta = eta_0/2 and, failing that, eta_0/4."""
+    cp, ce = make_banks(d, r, seed)
+    x = fixed_point(cp, ce, d)
+    p, e = x[:d], x[d:]
+    eta0 = bisect_threshold(x, cp, ce, d, 0)
+    a, b = blocks(x, cp, ce, d, 1.0)
+    m = np.eye(2 * d) - (a + b)  # DG at the centre (eta = 1)
+    sym, anti = (m + m.T) / 2, (m - m.T) / 2
+    ev = np.linalg.eigvalsh(sym)
+    mu, lam, kappa = float(ev.min()), float(ev.max()), float(np.linalg.norm(anti, 2))
+    rc = max(np.linalg.norm(cp, axis=1).max(), np.linalg.norm(ce, axis=1).max(),
+             np.linalg.norm(p) + 1, np.linalg.norm(e) + 1)
+    l_dg = lipschitz_factor * rc ** 3
+    rad = mu / (2 * l_dg)
+    mu_b, l_b, k_b = mu - l_dg * rad, lam + l_dg * rad, kappa + l_dg * rad
+    beta = 1 / (np.sqrt(l_b) + k_b / np.sqrt(mu_b)) ** 2
+    res = float(np.linalg.norm(pseudo_gradient(x, cp, ce, d)))  # |F x_hat - x_hat| / eta
+    out = {"d": d, "regions": r, "seed": seed, "R_c": float(rc), "L_DG_closed_form": float(l_dg),
+           "ball_radius": float(rad), "mu_centre": mu, "mu_ball": float(mu_b), "L_ball": float(l_b),
+           "kappa_ball": float(k_b), "beta_link": float(beta), "gradient_norm_at_centre": res}
+    for frac in (0.5, 0.25, 0.125):
+        eta = frac * eta0
+        q = 1 - 2 * eta * mu_b + eta * eta * mu_b / beta
+        c = float(np.sqrt(max(q, 0.0)))
+        holds = (eta < 2 * beta) and (mu_b * beta <= 1) and (eta * res <= (1 - c) * rad)
+        out.update({"eta": float(eta), "eta_fraction_of_eta_0": frac, "contraction_factor_c": c,
+                    "certificate_holds": bool(holds)})
+        if holds:
+            break
+    return out
+
+
 def rotation_detector(
     d: int = 3, r: int = 5, seed: int = 1, thetas=(0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 1.0)
 ) -> list[dict]:
@@ -784,7 +874,9 @@ def main() -> int:
                         "multistability": [multistability(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
                         "critical_temperature": [critical_temperature(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(3)],
                         "universal_amplitude": universal_amplitude(),
-                        "random_block_survey": random_block_survey()}, indent=2) + "\n"
+                        "random_block_survey": random_block_survey(),
+                        "jacobian_ball_certificates": [jacobian_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
+                        "closed_form_certificates": [closed_form_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)]}, indent=2) + "\n"
         )
     return 0
 

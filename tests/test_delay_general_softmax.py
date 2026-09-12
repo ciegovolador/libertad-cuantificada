@@ -390,3 +390,30 @@ def test_paper_ratios_match_the_artifact():
     assert (below, below_bad, above, above_bad) == (288, 0, 119, 0)              # "0 de 288 … 0 de 119"
     mono = art["monotone_certificates"]
     assert 0.9 < min(r["eta_0_over_2beta"] for r in mono) and max(r["eta_0_over_2beta"] for r in mono) < 1.1  # "η₀ = 2β a 10 %"
+
+
+def test_jacobian_ball_and_closed_form_certificates():
+    """JacobianBoundsOnBallGiveMonotoneCocoercive.v: with mu, L, kappa of DG bounded on
+    the ball, beta = 1/(sqrt L + kappa/sqrt mu)^2 is a theorem (modulo the segment
+    average), so beta is no longer sampled.  Two certificates per instance: sampled
+    ball bounds (beta_link must lie below the sampled function-level beta; the
+    continuity bound mu_ball >= mu(x_hat) - L_J rad must hold), and the closed-form
+    one where nothing on the ball is sampled (L_DG <= 16 R_c^3, rad = mu / 2 L_DG):
+    it holds in all 24 instances at eta = eta_0/2 except one, which closes at
+    eta_0/4."""
+    import json
+
+    art = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))
+    jb = art["jacobian_ball_certificates"]
+    assert len(jb) == 24
+    for r in jb:
+        assert r["beta_link_below_sampled"]
+        assert r["mu_ball_vs_continuity_bound"] >= 0
+        assert r["step_condition_eta_lt_2beta_link"] and r["residual_condition_holds"] and r["mu_beta_le_one"]
+        assert 0 < r["mu_ball"] <= r["mu_at_centre"] + 1e-12
+    cf = art["closed_form_certificates"]
+    assert len(cf) == 24 and all(r["certificate_holds"] for r in cf)
+    assert sum(r["eta_fraction_of_eta_0"] == 0.5 for r in cf) >= 22
+    assert all(r["ball_radius"] > 0 and r["mu_ball"] >= r["mu_centre"] / 2 - 1e-12 for r in cf)
+    fresh = D.closed_form_ball_certificate(2, 4, 0)
+    assert fresh["certificate_holds"] and fresh["eta_fraction_of_eta_0"] == 0.25
