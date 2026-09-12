@@ -4466,3 +4466,289 @@ close-welcome Arial leak (f7a0716), FINDING-006 .solo-tabs wrap at 375 (50ece92)
 Open (low): portada dot anchors UA-blue on empty text; portada ~1s font parse.
 Report + baseline + screenshots:
 ~/.gstack/projects/libertad/designs/design-audit-20260910/.
+
+## 2026-09-11 — la lectura cae sobre el espectro (pregunta abierta 2 del plan de falsabilidad)
+`GapObservableClosesTheTwoFreedoms.v` dice que una tasa de brecha es un autovalor del mapa
+acoplado; el instrumento reparado (P1.1) lo permite chequear contra sí mismo. Hecho:
+`LewinFormer.coupled_jacobian`/`gap_functional`, `tests/test_gamma_hat_on_coupled_spectrum.py`
+(20 tests, veredicto a priori, control negativo con el instrumento ciego, no vacuo:
+lectura ×1.1 rompe 8/13). Medido: $1-\eta\hat\gamma$ cae sobre un autovalor del Jacobiano
+medido con desvío de tasa 0.2–0.3 % a norma baja (0.4–12 % en las tablas de Apéndice J,
+máximo sobre la curva $g\lambda'=2\mu'$ donde adopción y socialización tienen la misma
+tasa); residuo lineal en $\eta$; seis semillas; el instrumento ciego falla por
+$6\times10^{-3}$–$8\times10^{-2}$. Propagado: §1, §4.4 («declarada, no derivada» →
+derivada bajo alineación y medida), §4.6, §6.4 (+2 filas), Apéndice J (fórmula
+$g\lambda'-\mu'$, tablas regeneradas con $g$/residuo/desvío/margen, barrido 2
+re-especificado a $\lambda'=3.0$), tabla detallada (+2 filas), lab web (deslizador $g$,
+preset «instrumento ciego»), ROADMAP. Fuente: `sources/gamma-cae-sobre-el-espectro-2026-09-11.md`.
+**Pendiente**: dimensión general del teorema (`theories_native/`); $\Lambda=0$ sigue fuera del
+puente. (`coqc` nativo existe en `~/.opam/libertad-coq/bin`, fuera del PATH: la corrida
+autoritativa `LIBERTAD_REQUIRE_COQ=1` sí es posible acá.)
+
+## 2026-09-11 — P1.2: el retardo y el eje de signo
+La transferencia de K.13 («el retardo sólo enlentece») al juego *softmax* saciado de dos
+jugadores **vale** (24 instancias, $k\le10$, `analysis/delay_general_softmax.py`), contra mi
+predicción a priori. Razón: `coq/theories/DelaySignAxis.v` (22 `Qed`) — el modo de volteo no
+ve el retardo; con acoplamiento de mismo signo ($bc>0$, el saciado) nada cruza para ningún
+$k$ (cota triangular); con signo opuesto ($bc<0$, Reina Roja rotacional) el retardo sí
+desestabiliza, contraejemplo exacto adentro. Propagado: K.13, §6.4 (fila + conteo 154/33007),
+Prop. 7(iii-bis), tabla detallada, TEST_SUMMARY, _CoqProject, `tests/test_delay_general_softmax.py`.
+Fuente: `sources/retardo-eje-de-signo-2026-09-11.md`. $a_1\ne a_2$ cerrado en la misma sesión
+(`delay_never_destabilizes_same_sign_general`, 41 `Qed` en total). **Abierto**: $d>1$ con
+mismo signo (medido, no probado).
+
+## 2026-09-11 — auditoría: una tasa no es un multiplicador (problema similar a P0.1, encontrado)
+El test espectral validó el multiplicador `1−η·γ̂` — y eso dice que `γ̂=gλ'−μ'` es una TASA:
+su cruce del círculo unitario está en tasa `=0`, no en `=1`. La «frontera |λ|=1» de §4.6/
+Apéndice J estaba en el lugar equivocado (unidades; se mueve con el reloj). Frontera real:
+`R₀=gλ'/μ'=1` (transcrítica; forma S/C). `coq/theories/RateIsNotAMultiplier.v` (17 res.,
+0 Admitted, WASM+registrado). Instrumento corregido (`R₀`, multiplicador neutro MEDIDO como
+autovalor —residuo 1e-5, cruza 1 donde R₀ cruza 1—, cultura que se disuelve, barridos que
+cruzan R₀=1; el clamp viejo congelaba la cultura). Tests 15+20 en verde; lab web actualizado;
+NUCLEO §5 actualizado (3 bullets). **El instrumento no mide γ=u'(v)** (nunca varía v).
+**PENDIENTE (visto bueno)**: propagar al paper — §4.6, Apéndice J (tercera reescritura del
+día: cambian las fases), §1, §4.4 (una frase), §6.4 fila del instrumento, tabla de apuestas.
+Plan exacto en `sources/tasa-no-es-multiplicador-2026-09-11.md` §5.
+
+## 2026-09-11 — LifeGPT como instrumento («focus on lifegpt»)
+Pesos públicos de LifeGPT (Berkovich & Buehler 2025; 12 capas, 8 cabezas, d=256, RPE, bytes;
+x-transformers==1.27.21 instalado en el venv; clon en `LIFEGPT_DIR`, 809 MB, fuera del repo)
+cargados y verificados (100 % de exactitud). `analysis/lifegpt_probe.py` →
+`artifacts/lifegpt_probe.json`; `tests/test_lifegpt_probe.py` (6; salteo sin checkpoint,
+`LIBERTAD_REQUIRE_LIFEGPT=1` lo vuelve fallo). Hallazgo: Definición 1 realizada NUEVE veces
+(una región por cabeza, casi dura 0.8–0.99, independiente del estado, pasado causal del lado
+del prompt y futuro del lado de la salida), regla en el MLP — no la construcción de la Prop.
+1 ni cabezas contadoras (predicción a priori fallida). Temperatura: 0.998/1.000/0.999/0.936/
+0.730/0.670 para T=0.5/1/1.25/1.5/2/3 → lectura T→0 de la Prop. 1 sobre un sistema ajeno.
+Paper: §2.3 (frase de LifeGPT) y §5 (fila nueva de apuestas) aplicados; Apéndice F opcional.
+**Siguiente**: apuestas 3–7 (c_V, Obs. 8, (H4), weight decay) sobre LifeGPT, cabeza por cabeza.
+
+## 2026-09-11 — LifeGPT, segunda pasada: temperatura de fusión (teorema → curva)
+`coq/theories/SoftmaxGatherMargin.v` (6 Qed, WASM+registrado): cota `w_t ≥ 1/(1+m e^{−Δ/T})`,
+enfriar nunca daña, `w_t ≥ ½` hasta `T_m = Δ/ln m`, copia salvo `(1−w_t)D`. Medido en LifeGPT
+(celdas interiores): `T_m` por cabeza 1.25–2.3 = la ventana del colapso de exactitud (0.999/
+0.936/0.730 en T=1.25/1.5/2). Borde toroidal: las cabezas leen el desplazamiento plano
+(peso ≈0 sobre el vecino envuelto); el borde se resuelve por otra ruta, no identificada.
+Corregida una atribución: el T→0 es la Proposición 1 (no la 5, que es medición por
+perturbación) — en paper, sources, script, plan. §6.4 fila de Prop. 1: ∅ → ◐ (el puente
+sigue ∅; el margen a T>0 ⊢). Conteo 156 teorías. `test_lifegpt_probe.py`: 7.
+**Abierto**: (1) la ruta del borde toroidal; (2) el MLP como portador de la regla (ablación
+del MLP); (3) apuestas 3–7 sobre LifeGPT; (4) LifeGPT es un jugador: la Def. 7 acoplada no
+tiene sistema externo todavía.
+
+## 2026-09-11 — LifeGPT, tercera pasada: MLP y el tercer régimen
+Ablación de MLP: los 12 → 0.675; cada uno solo ≥0.976; mitades 0.84/0.76 — la regla vive en
+los MLP, colectiva y redundante. `coq/theories/NearHardHeadCovarianceBound.v` (8 Qed, importa
+`SoftmaxGatherMargin.v`): $|\mathrm{Cov}_w(v,k)|\le(1-w_t)(2-w_t)D_vD_k$, 0 exacto en $w_t=1$.
+Medido: cociente ≤0.34 en 96 cabezas, parte simétrica indefinida (+3.4/−3.5) — ni saciado ni
+reforzado: **tercer régimen** (campo posicional), primer dato de un sistema real sobre la
+cláusula del campo libre de (H1). Paper: Obs. 11 (frase del tercer régimen), §2.3 (MLP),
+§6.4 conteo 157. Tests `test_lifegpt_probe.py`: 9. **Abierto**: versión vectorial de la cota;
+el signo del MLP; el borde toroidal; dos jugadores.
+
+## 2026-09-11 — cierre: retardo en bloques (nativo) y plan persistido
+`coq/theories_native/DelayFlipBlocks.v` (mathcomp, 13 Qed, coqc nativo 0): el modo de volteo
+no ve el retardo para cualquier dimensión y cualquier partición bipartita ($S=\mathrm{diag}(s)$,
+$S(A+B)S=A-B$, $\det(c-(A+B))=\det(c-(A-B))$). Cierra la mitad «mismo umbral» en $d>1$ que
+sólo estaba medida. Instrumento: `LewinFormer.coupled_blocks/delayed_spectrum` +
+`test_observation_delay_does_not_move_the_frontier` (la frontera $R_0=1$ no se mueve con
+$k\le4$; modo de adopción invariante a $10^{-4}$). §6.4: bloque nativo 32 teorías. Plan de
+acción detallado persistido en `PLAN-FALSABILIDAD.md` §10 (P0 corrida completa + auditoría de
+pérdida + commits por arco; P1 vía toroidal, cota vectorial, «nada cruza antes» en bloques,
+signo del MLP, apuestas 3–7; P2 dos jugadores externos, dos AC acoplados, Λ, dimensión general
+del teorema de la brecha; P3 exposición + reglas para skills).
+
+## 2026-09-11 — P0.2 auditoría de pérdida por oración (hecha)
+§4.6, Apéndice J, §2.3 (LifeGPT) y Obs. 11 contra HEAD: las únicas oraciones sin sucesor
+cercano son las retractadas a propósito (fórmula $\lambda'-\mu'$, números de las tablas viejas,
+frontera en $\lambda'=\mu'$) y dos reformulaciones con sucesor (clasificación en fases,
+frase de LifeGPT). Obs. 11: 14/14 con sucesor. Sin pérdida accidental.
+
+## 2026-09-11 — P1.1 vía toroidal (medida, a medias)
+Las cabezas de recolección son cabezas de desplazamiento de SECUENCIA (≥96 % en un solo
+offset: 0, ±1, ±31, 32, 33, 63). Envolvimiento por columnas gratis (±31/±33 son los vecinos
+envueltos); por filas (±992) sólo parcialmente cubierto por cabezas duras: 784/1024 celdas con
+los 8 vecinos toroidales cubiertos a peso >0.3, fallos en filas 0/31. El resto llega por rutas
+blandas no identificadas. Lección: regla totalística ⇒ basta el multiconjunto por celda, no la
+identidad del vecino. `toroidal_coverage` + test (10 en `test_lifegpt_probe.py`).
+
+## 2026-09-11 — P1.4 signo del MLP en LifeGPT (medido)
+Sub-mapa por token $h\mapsto h+\mathrm{FF}(\mathrm{LN}(h))$: $\rho$ medio 1.08–1.29 (capas 0–10),
+1.69 (capa 11); parte simétrica indefinida en todas. Atención neutra + MLP expansivo: la regla
+se computa por expansión hacia un vértice (repulsor de Obs. 7/8 como decisión). Sólo en
+sources (§2(j)); no en el paper hasta componer las 12 capas.
+
+## 2026-09-11 — P1.5 la bola de Obs. 8 en LifeGPT (medido)
+0/96 cabezas con $V\approx cC$ ($R^2\le0.08$); 94/96 con $V\approx AC$ general ($R^2\ge0.9$).
+Premisa de Obs. 8 ausente: fila de la tabla de apuestas actualizada («premisa ausente»).
+
+## 2026-09-11 — corrida autoritativa en verde
+`LIBERTAD_REQUIRE_COQ=1 pytest tests/` serializada: **709 passed, 2 skipped, exit 0** (37 min):
+157 teorías WASM por `check.sh`, build nativo en frío de las 157 + 32 mathcomp (incluye
+`DelayFlipBlocks.v`), colisiones stdlib, drift de tablas, guardas de guardas, instrumento,
+retardo, espectro. Los 2 salteos son el módulo LifeGPT sin `LIFEGPT_DIR` (con él: 10/10).
+Estado: 45 archivos sin commit, listos para commit por arco con visto bueno.
+
+## 2026-09-11 — P1.3 ⊢: bloques simétricos nunca se desestabilizan por retardo
+`coq/theories_native/DelaySymmetricBlocksSafe.v` (mathcomp, 17 Qed, nativo 0; registrado en
+`_CoqProject.native`, tabla detallada, K.13, §6.4 fila K.13, conteo 33 teorías nativas).
+Reducción de Rayleigh: la forma $vMv^*$ es real para $M$ simétrica ⇒ el modo retardado da la
+ecuación escalar $\lambda^{k+1}d=\lambda^kq_A+q_B$ con $|q_A|+|q_B|<d$ ⇒ $|\lambda|<1$.
+Guardas verdes tras renombrar `qform`→`cqform` (colisión con `BendixsonGeneralDim`, atrapada
+por el registro de duplicados). Con esto las dos mitades de «el retardo sólo enlentece» están
+⊢ en cualquier dimensión: volteo (cualquier signo, `DelayFlipBlocks.v`) y «nada cruza antes»
+(simétrico). Lo que queda ∅: no simétrico (donde SÍ desestabiliza: 26/400) y no lineal.
+
+## 2026-09-11 — margen de Bendixson para el retardo (⊢ nativo)
+`coq/theories_native/DelayBendixsonMargin.v` (3 Qed; importa `DelaySymmetricBlocksSafe.v`):
+$\rho+\kappa_A+\kappa_B<1$ ⇒ ningún modo retardado alcanza el círculo. Suficiente, no
+necesario (barrido: 0/207 bajo 1; 3 %→98 % sobre 1). Registrado: `_CoqProject.native`, tabla
+detallada, K.13, Prop. 7(iii-bis), §6.4 (fila K.13 + conteo 34). Nueva predicción externa: la
+latencia como detector de rotación (desestabiliza ⇒ $\kappa\ge1-\rho$). **Pendiente**: rerun
+autoritativo tras este archivo (el que corre ahora lo incluye sólo si el test nativo empezó
+después de registrarlo).
+
+## 2026-09-11 — cierre de la tarde: cota vectorial ⊢ y corrida autoritativa
+`coq/theories/NearHardHeadCovarianceBoundVec.v` (WASM, `check.sh` 0; nativo 0 en copia
+aislada): toda contracción unitaria de $\mathrm{Cov}_w(v,k)$ obedece la cota escalar (bilinealidad
++ Cauchy–Schwarz de `BendixsonGeneralDim.v`). `vdiff`→`vkeydiff` por el registro de duplicados.
+§6.4: 158 teorías WASM, 34 nativas. Corrida autoritativa (46 min): 708 passed, 2 skipped, y el
+único rojo fue el conteo de §6.4 (archivo añadido a mitad de la corrida) — corregido; guardas
+verdes después. Pendiente: rerun autoritativo limpio antes de commitear.
+
+## 2026-09-11 — noche: dos causas raíz mecanizadas y plan §11
+(1) La transferencia del retardo al juego softmax está EXPLICADA: ρ+κ<1 en las 24 instancias
+(κ≤0.01), guardado por `test_softmax_game_sits_inside_the_bendixson_margin`; K.13 lo dice.
+(2) LifeGPT: `coq/theories/ContentBlindHeadCannotComputeLife.v` (8 res., nativo 0 en copia
+aislada; WASM pendiente): recolección ciega ⇒ afín; la Vida no es afín en el conteo ⇒ la regla
+va después (MLP). §2.3 y §6.4 (fila Prop. 1) actualizados; 159 teorías WASM. Plan §11
+persistido (P0 corrida limpia + check WASM + commits; P1 condición exacta de retardo,
+latencia como detector, vía toroidal, composición 12 capas, cabeza dependiente del contenido;
+P2 dos jugadores externos, retardo no lineal, dos AC, dimensión general; P3 resultado
+numerado del eje de signo).
+
+## 2026-09-11 — noche: pérdida de información (chequeada) y detector de rotación
+Chequeo de estaleza tras los tres teoremas nativos: `DelaySignAxis.v` (cabecera),
+`TEST_SUMMARY.md` (fila DelaySignAxis) y NUCLEO (bullet del retardo) decían «medido, no
+probado» para $d>1$ — corregidos. Detector de rotación en silico (`rotation_detector` + test
+`test_latency_reveals_rotation`): $k=0$ estable ∀θ, retardado inestable desde ρ+κ≈1.24; K.13
+lo dice; `sources/retardo-eje-de-signo-2026-09-11.md` §11.
+
+## 2026-09-11 — noche: la cabeza dependiente del contenido tampoco (⊢)
+`coq/theories/SingleSoftmaxHeadCannotComputeLife.v` (5 res., nativo 0 en copia aislada; WASM
+pendiente): una sola cabeza softmax con claves/valores por estado da una función de Möbius
+monótona del conteo; 0,1,0 no es monótona. Con `ContentBlindHeadCannotComputeLife.v`: ninguna
+cabeza sola es la Vida sin la configuración en la consulta (el φ de Prop. 1). §2.3, §6.4
+(fila Prop. 1), tablas, sources actualizados; 160 teorías WASM. Plan §11 P1.5: cerrado.
+**Pendiente**: `check.sh` + colisiones stdlib para los 3 WASM nuevos (`gather`, `life_dead`,
+`head_out`…) cuando la suite libere la caché; rerun autoritativo final.
+
+## 2026-09-11 — revisión de publicabilidad: verificada, respondida, P0-2 cerrado en Coq
+`reviews/deep-review-publishability-2026-09-11.md` verificada hallazgo por hallazgo en
+`sources/accion-sobre-deep-review-publishability-2026-09-11.md`: P0-1 confirmado (Teorema 1
+condicional a (H1); D1: A=prosa 2 h / B=instancia softmax de F 1–2 semanas — el andamiaje
+numérico de B es `delay_general_softmax.py` con κ medida); P0-2 confirmado y **cerrado**:
+`coq/theories/CliffordModelCl20.v` (modelo Cl(2,0), 18 hipótesis descargadas,
+`lema3_action_Cl20`); P0-3 no-op (la guarda de conteos ya existe; la deriva era mi cadencia);
+P0-4 confirmado (prosa); P1-4 con corrección (β=τ=0.05, no 0.5). **Calibración**: la tarde
+derivó hacia resultados reales pero fuera del camino crítico; el camino crítico es Fase 0
+(1 h de prosa, visto bueno) + D1. Pendiente: check WASM + colisiones de los 4 WASM nuevos.
+
+## 2026-09-11 13:39 — sesión concurrente editando paper.md (aviso)
+`manuscript/paper.md` cambió a las 13:38 desde otra sesión: apareció `### B.4 La brecha como
+observable del espectro — sólo si alineada` (la Fase 2/P1-1 de la revisión) y los títulos
+«si alineado» (P0-4). Dos guardas rojas por eso: `test_result_registry` (B.4 sin ancla:
+correr `analysis/build_result_registry.py` — lo haga quien termine la edición) y, en la
+corrida, un drift transitorio de la tabla. Mis 7 referencias a archivos nuevos siguen en el
+paper. **Detengo mis ediciones de prosa** para no colisionar; copia de seguridad de todo lo
+no commiteado en el scratchpad de la sesión (`backup-1339/`, 2.1 MB). Corrida autoritativa
+de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped.
+
+- **2026-09-11 14:55 — revisión Opus de los cambios de la otra sesión** (registro completo en
+  `sources/accion-sobre-deep-review-publishability-2026-09-11.md` §4). Cinco ítems bien
+  (P0-1-A, P1-8, P1-7, P1-6, P1-3). **Corregido ya**: β=0.5→τ=0.05 (§2.2); «5 semillas ±0.02»
+  fabricado → tres sorteos, media 0.97, DE 0.04 (F.6.1); «≥0.999»→«≥0.998» (§2.3, F.6.1);
+  sobre-afirmación «no existe u» → un testigo (mis filas en `TEST_SUMMARY.md` y tabla
+  detallada). **Hecho a causa raíz (17:30, ver §5 del mismo doc)**: iff «para todo» mecanizado + contraejemplo γ=4 dentro del archivo + guarda números↔artefactos; los tres títulos y §4.5/§5 corregidos. Antes decía — los tres títulos «γ∈spec(J)» dicen la cantidad
+  equivocada (es la tasa propia de la brecha; Prop. 3(iv) da |λ|=√|γ|); «vacío para el campo
+  libre» en §4.5; «necesaria… ninguna función» en §4.4/B.4. **D-level**: B.4 único numerado
+  en Ap. B y traga ~100 líneas; P1-1 duplicado no movido; fila de apuestas §5 contradice su
+  preámbulo; B.4 sin ancla `<!-- id: -->` (2 guardas rojas); §VIII en F.6.1; pieza/cláusula;
+  «0.4–6 %» vs «0.4–12 %»; conteos §6.4 (36 nativas).
+
+- **2026-09-11 19:00 — D1 recalibrada por medición**: el *small-gain* por bloques (ruta B-(ii),
+  `CoupledSmallGainVector.v` de la otra sesión) falla en 20/24 instancias softmax donde el
+  mapa conjunto SÍ contrae en norma euclídea; la cantidad correcta es sym+antisym<1 (K.13).
+  Nuevo: `EuclideanContractionWithoutBlockSmallGain.v` (testigo), `BanachOnInvariantBall.v`
+  (existencia sobre bola, certificado a posteriori, 16 Qed), `banach_certificate` 24/24,
+  2 tests. Queda un eslabón acotado: constante de Lipschitz demostrada del Jacobiano softmax
+  sobre la bola (valor medio). Fuente: `sources/small-gain-es-la-norma-equivocada-2026-09-11.md`.
+  §6.4 fila Teorema 1 actualizada; conteos 165/35080. Fallos de guardas restantes = archivos
+  sin registrar de la otra sesión (CoupledSmallGainVector/Instance, Proposicion14ivClosed,
+  ZZZCliffordGeneralM).
+
+- **2026-09-11 noche tardía — una hipótesis, la norma correcta**: `MonotoneGameClosesH1OnBall.v`
+  (17 Qed): μ-monotonía + β-cocoercividad en la bola ⇒ contracción, existencia, (H2) rápida,
+  tasa EDO. Forma Lipschitz inútil (0/24), cocoerciva 24/24; η₀=2β a 10 %. Tercera instancia
+  del artefacto de norma: fila EMA contrae en euclídea (`ema_row_contracts_in_euclidean_norm`).
+  Plan detallado: `PLAN-FALSABILIDAD.md` §12 (P0 prosa K.4/§1.1/K.13 a visto bueno; P1 sistema
+  de 4 componentes, cota analítica de μ,β; P2 tablas). Conteos 166/35425.
+
+- **2026-09-11 noche — P1-a (copias EMA)**: `EmaObservationNeverDestabilizes.v` (7 Qed): canal
+  escalar Schur-estable ∀τ bajo |a|+|b|<1. Medido 144/144 estable, umbral ≥ instantáneo
+  (1.00–1.18). Predicción de contracción con un peso por bloque: 132/144 — refutada en 12,
+  rescates peores (P₀⊕wP₀ 35, P bloque-diagonal 115, coordenadas de error 105). Fila de
+  Teorema 1 carencia (i) actualizada. Conteos 167/35549. `sources/small-gain-…` §7.
+
+- **2026-09-11 noche — P1-b (cocoercividad acotada)**: `PerturbedBaillonHaddad.v` (13 Qed):
+  β ≥ 1/(√L+κ/√μ)² — Baillon-Haddad perturbado, general-dim, sin espectral. Medido 24/24, ajuste
+  ≥0.94; explica β=1/L y η₀=2/L. Fila Teorema 1 y §6.4 actualizadas (168/35767). Queda un
+  eslabón de vector-cálculo (valor medio Jacobiano→bola). `sources/small-gain-…` §8.
+
+- **2026-09-11 noche — hallazgo: repertorio compartido rompe la simetría**:
+  `SharedRepertoireSymmetryBreaking.v` (11 Qed): con C_P=C_E el equilibrio simétrico es silla si
+  w_e>λ_min(H); parte antisimétrica del Jacobiano en todo punto fijo = ½(w_e^P−w_p^E)(I+epᵀ)
+  (potencial syss Z_P=Z_E). Medido 48/48 coherente (`symmetry_breaking`), K identidad a 3e-11.
+  Fuente `sources/repertorio-compartido-rompe-la-simetria-2026-09-11.md`; propuesta de
+  integración (§5 fila + K.13 párrafo) a visto bueno. Conteos 169/35964.
+
+- **2026-09-11 noche — bifurcación**: `pitchfork_scan`: horquilla supercrítica en la fuerza del
+  repertorio, exponente 0.54, umbral λ_min(H)=w_e≈1/(R+1): calientes se diferencian, fríos
+  conforman. Predicción para §5 (T_c del par, ‖p−e‖∝√(T−T_c)) en
+  `sources/repertorio-compartido-rompe-la-simetria-2026-09-11.md` §6. Test añadido.
+
+- **2026-09-11 cierre de la noche**: (H1) global falsa en el juego saciado (multiestabilidad
+  7/24 + espejo forzado ⊢ `SharedRepertoireSwapSymmetry.v`); (H1) local teorema. Plan §13 en
+  `PLAN-FALSABILIDAD.md` (P0 prosa a visto bueno: fila (H1) K.4, cuarto aviso, §1.1, K.13, §5;
+  P1 Coq: modo expansivo⇒inestabilidad nativo, EMA bloques simétricos, ε-red para μ,β).
+  Conteos 170/36063. Guardas verdes salvo archivos sin registrar de la otra sesión.
+
+- **2026-09-11 noche — T_c = σ_min(C)**: `SharedIdentityCriticalTemperature.v` (11 Qed):
+  banco centrado ⇒ origen punto fijo, forma transversal (1/N)(Σ⟨c_k,v⟩²/T²−‖v‖²) ⇒ silla syss
+  σ_min(C)<T. Medido 12/12 a 1e-6; amplitud universal 0.64 a 0.95 s_c. Conteos 171/36246.
+  Propuesta §5 en `sources/repertorio-compartido-…` §8 (visto bueno).
+
+- **2026-09-11 noche — cierre**: `SymmetricExpansionIsInstability.v` (log-convexidad, 6 Qed) +
+  `linearized_blowup_above_critical_temperature`; amplitud universal confirmada en 24 instancias
+  más (a² ≈ 1 − σ_min²/T²), test endurecido. Conteos 172/36472. Plan §13.6.
+
+- **2026-09-11 noche — prosa aplicada (visto bueno)**: §1.1, K.4 (cuarto aviso, pasaje EMA, fila
+  (H1)), K.13, §5 fila nueva, §6.4 Teorema 1 recortada. Auditoría de pérdida: 29 candidatos, 2
+  restaurados. Backup pre-pasada en scratchpad (`paper_before_prose.md`). Queda: commit por
+  arcos (a pedido) y corrida autoritativa.
+
+- **2026-09-12 — auditoría completa** (`sources/auditoria-completa-2026-09-12.md`): tres
+  revisores + corrida autoritativa (750/7, los 7 de bookkeeping). Veredicto árbitro top:
+  reject → dos papers en inglés; el cambio que más sube: Teorema 1 bajo (H1-loc) sin
+  (H2)–(H4) (decisión D1′). Ejecutado: 20+ contradicciones (λ′ doble, (H4) seis estados,
+  instrumento J, 7/24, cabeceras Coq, tablas, NUCLEO, PLAN), tres números ahora
+  regenerables, guarda de cocientes nueva. Pendiente: D1′, estructura, dos apuestas.
+
+- **2026-09-12 — D1′ aplicado**: (H1) puntual + (H1-loc) en K.4; Lema 2 y Teorema 1
+  reenunciados bajo (H1-loc); (H1) global + (H2)–(H4) al puente Hecho 5 (corolario explícito
+  tras el teorema); §1.1, §4.5, Alcance, §6.4 alineados. Pérdida 0. Siguiente paso: las dos
+  apuestas débiles de §5, luego la decisión de estructura.
+
+- **2026-09-12 — paso 2**: tres apuestas de §5 reformuladas (weight decay definicional →
+  optimizador real; independencia «demostrada» → por no especificación; retardo y signo con su
+  alcance y 113/400). Siguiente: decisión de estructura (dos papers) y commit por arcos.
