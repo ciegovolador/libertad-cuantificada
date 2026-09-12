@@ -172,3 +172,4 @@
 -theories/SymmetricExpansionIsInstability.v
 -theories/SharedIdentityCriticalTemperature.v
 -theories/JacobianBoundsOnBallGiveMonotoneCocoercive.v
+-theories/SegmentAverageFromJacobian.v

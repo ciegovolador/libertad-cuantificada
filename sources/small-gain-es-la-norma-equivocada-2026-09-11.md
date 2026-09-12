@@ -205,3 +205,24 @@ factor 2; medida con ~100× de holgura ($L_{DG}/R_c^3\le0.16$)—. Radio $r=\mu/
 (ii) la derivación de $L_{DG}\le16R_c^3$ (a mano: tercer cumulante + término cruzado). Ninguno
 de los dos es investigación; ambos son análisis de libro sobre el softmax explícito. Todo lo
 demás —de las cotas puntuales al punto fijo único con cuenca— es teorema en Coq.
+
+## 11. El promedio de segmento, mecanizado (2026-09-12, «do coq»)
+
+`SegmentAverageFromJacobian.v` (39 Qed, `check.sh` 0, nativo 0, sin axiomas) prueba la
+hipótesis `segment_average` del eslabón desde datos de derivada: regla de la cadena para el
+campo Jacobiano dado (`Hchain`: $t\mapsto G(y+td)_i$ derivable con derivada
+$\sum_jDG(y+td)_{ij}d_j$), continuidad de $DG$ a lo largo de segmentos, extensionalidad de $G$
+(hipótesis, no funext) y las cotas puntuales de $\mathrm{sym}/\mathrm{antisym}\,DG$ en la bola.
+Ruta: integral de Riemann de `Coq.Reals` —$\bar M_{ij}=\int_0^1DG_{ij}$, `FTC_Riemann` sobre un
+`C1_fun` cuya derivada es la fórmula por conversión, linealidad sobre sumas finitas por
+inducción con `RiemannInt_P13`, convexidad de la bola (identidad exacta), monotonía de la
+integral (`RiemannInt_P19`) para las formas bilineales, y el truco $w:=\bar Kv$ para la cota de
+operador—. Lecciones de `Coq.Reals`: `derive f (fun t => exist _ (v t) (H t))` es
+definicionalmente $v$, lo que evita `derive_pt_eq`; los términos de integrabilidad se
+intercambian con `RiemannInt_P5`; `rewrite <- sum_f_R0_zero_const` reescribe todos los ceros
+(usar `transitivity`).
+
+**Estado exacto de la cadena (H1) local ahora**: teorema en Coq de punta a punta desde
+(i) el campo Jacobiano $DG$ del softmax explícito con su regla de la cadena y continuidad
+[a mano; el script lo usa y lo verifica por diferencias finitas], (ii) $L_{DG}\le16R_c^3$
+[a mano, medido con 100× de holgura], (iii) el centro calculado con su residuo. Nada más.

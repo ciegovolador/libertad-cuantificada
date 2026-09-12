@@ -4774,3 +4774,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   simétricos Schur-estables ∀τ en dimensión general — carencia (i) cerrada; K.8/K.10 rutas y
   K.2 «(H1)–(H4)» corregidos. Conteos 173/36659 WASM, 37/7037 nativo. Lección: mathcomp
   `ring` debe importarse después de `Reals`.
+
+- **2026-09-12 — «do coq»**: `SegmentAverageFromJacobian.v` (39 Qed): el TFC vectorial que el
+  eslabón asumía, probado desde la regla de la cadena para DG. Cadena (H1) local: teorema
+  módulo la fórmula de DG del softmax y L_DG ≤ 16R_c³ (a mano). Conteos 174/37159.
