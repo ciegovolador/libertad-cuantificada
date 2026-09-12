@@ -4752,3 +4752,9 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
 - **2026-09-12 — paso 2**: tres apuestas de §5 reformuladas (weight decay definicional →
   optimizador real; independencia «demostrada» → por no especificación; retardo y signo con su
   alcance y 113/400). Siguiente: decisión de estructura (dos papers) y commit por arcos.
+
+- **2026-09-12 — commits por arcos hechos** (e344896, 768edd9, 3dba888, 9b2349b, ce6b3f5; sin
+  push). Quedan fuera a propósito: cambios de diseño web y AGENTS/CLAUDE/DESIGN/ROADMAP de la
+  otra sesión, `reviews/`, sus nativos sin registrar. **División en dos papers: diferida**,
+  plan detallado en `sources/plan-division-en-dos-papers-2026-09-12.md` (contenido de cada
+  uno, cortes, bloqueantes, procedimiento, tres decisiones pendientes).
