@@ -4783,3 +4783,8 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   (4 Qed) + `susceptibility` 24/24: γ_max(1−|λ|_lenta)=η, las dos libertades ligadas por el
   paso; (2) `test_jacobian_formula_matches_finite_differences`; (3) §5 1(b) actualizado
   ((H1) global falsa / local teorema para dos jugadores). Conteos 175/37245. Plan §13.7.
+
+- **2026-09-12 tarde — prueba cruzada**: el producto de libertades no vale en el Lewin-former
+  (no monótono, casi-variedad): alcance fijado. Instrumento: 15 autovalores a ~1e-7 de 1;
+  lecturas de J verificadas no contaminadas (guarda nueva, barridos idénticos); caveat de J
+  a visto bueno. `sources/variedad-neutra-del-instrumento-2026-09-12.md`.

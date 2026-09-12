@@ -71,3 +71,14 @@ saciada de dos jugadores las dos libertades quedan ligadas por el paso: $\gamma_
 **add** — §5: fila con refutador: «una instancia del juego con susceptibilidad $>1/\mu$, o con
 $\chi\mu$ lejos de 1 en el modo lento». **replace** — §6.1 «independientes por no
 especificación»: añadir «y ligadas por el paso donde ambas son computables».
+
+## 6. Prueba cruzada en el instrumento de Ap. J (misma tarde) — alcance del teorema
+
+Hecha. El Lewin-former **no** cumple las hipótesis (no es monótono: $\kappa/L=0.29$–$0.44$; su
+punto fijo es una casi-variedad, `sources/variedad-neutra-del-instrumento-2026-09-12.md`) y el
+producto **no** vale ahí: $\chi/(\eta/(1-\rho_{\text{lenta}}))=0.40,0.78,1.06$ en λ′=1.2, 1.5, 3.0.
+No refuta el teorema —sus hipótesis fallan— y fija su alcance: $\gamma_{\max}(1-|\lambda|_{\text{lenta}})=\eta$
+es propiedad de los juegos **monótonos** (tipo gradiente, $\kappa\ll L$), no de cualquier mapa
+acoplado. Predicción falsable refinada: el cociente vale 1 syss el Jacobiano es (casi) normal
+y sin direcciones casi conservadas; con rotación o con casi-variedad, no. La fila de §5 debe
+llevar este alcance.

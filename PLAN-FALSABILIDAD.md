@@ -726,3 +726,15 @@ instancias centradas más, $d$ hasta 8; refutador: amplitud fuera de $[0.6,0.7]$
 - **Criterio de parada, explícito**: no más plomería de derivadas en Coq (regla de la cadena
   de exp, tercer cumulante): rendimiento marginal ~0 para publicabilidad. Lo que sigue es
   prosa (P0 de arriba) y la decisión de estructura.
+
+### 13.8 Prueba cruzada hecha, y un artefacto propio (2026-09-12, tarde)
+- γ_max(1−|λ|)=η **no vale** en el Lewin-former (0.4–1.06): alcance = juegos monótonos. La fila
+  propuesta de §5 lleva ese alcance y el refutador refinado (cociente 1 syss Jacobiano casi
+  normal sin casi-variedad).
+- El instrumento tiene 15 autovalores a ~1e-7 de 1 (cultura ortogonal casi conservada): las
+  lecturas de Ap. J **no** estaban contaminadas (13/13 verificado, guarda nueva
+  `test_spectral_reading_is_not_a_near_unit_mode`, barridos regenerados idénticos), pero
+  «el punto fijo» es una casi-variedad y (H1-loc) no vale para el instrumento. **P0 prosa
+  (visto bueno)**: una frase de caveat en Ap. J. **Raíz (instrumento futuro)**: que μ′ haga
+  decaer toda la cultura, no sólo u.
+- Artefacto propio registrado: «15 exactamente 1» apareció por sobre-asentar hasta el clamp.

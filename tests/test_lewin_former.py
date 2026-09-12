@@ -189,3 +189,25 @@ def test_observation_delay_does_not_move_the_frontier(lam, mu):
         assert abs(ev).max().item() < 1 + 1e-4
         modes.append(ev[(ev - pred).abs().argmin()].real.item())
     assert max(modes) - min(modes) < 1e-3
+
+
+def test_spectral_reading_is_not_a_near_unit_mode():
+    """The runtime map has d-1 near-unit eigenvalues (the culture components
+    orthogonal to the identity, ~1e-7 from 1).  The spectral-consistency reading
+    picks the eigenvalue nearest the predicted multiplier, so it is only meaningful
+    when the prediction is far from that cluster.  In every recorded sweep row the
+    measured multiplier sits at least 4e-4 from 1 -- three orders of magnitude
+    beyond the cluster -- so the reading is the transmission mode, not a conserved
+    direction.  (2026-09-12: the cluster was found while cross-testing the freedom
+    product; the recorded readings were unaffected.)"""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    for name in ("lewin_sweep_lambda_prime.json", "lewin_sweep_mu_prime.json"):
+        rows = json.loads((root / "artifacts" / name).read_text(encoding="utf-8"))
+        for r in rows:
+            assert abs(r["neutral_multiplier"] - 1) > 1e-5, (name, r)
+            # and the residual (distance to the matched mode) is smaller than the
+            # distance to 1, so the match was not a unit eigenvalue
+            assert r["spectral_residual"] < abs(r["neutral_multiplier"] - 1), (name, r)

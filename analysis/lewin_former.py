@@ -312,12 +312,33 @@ class LewinFormer(nn.Module):
         _, rate, _ = self.settled_transmission(state)
         return rate
 
+    @staticmethod
+    def nontrivial_eigs(jac: torch.Tensor) -> torch.Tensor:
+        """Eigenvalues of the runtime Jacobian WITHOUT the trivial unit ones.
+
+        The culture state e only moves along P's identity direction, so its d-1
+        orthogonal components are conserved by E's own update and enter P only
+        through the weak norm pull eta*mu'(e - p): the runtime map has d-1
+        NEAR-unit eigenvalues (|ev - 1| ~ 1e-7 at the settled states of Ap. J, 15 of
+        32 at d=16), and past the saturation clamp (u = cap) they become exactly 1.
+        Found 2026-09-12 while cross-testing the freedom product.  The eigenvalue
+        selection below matched the genuine transmission mode in every recorded
+        configuration (|pred - 1| >= 4e-4 >> 1e-7; test_spectral_reading_is_not_a_
+        near_unit_mode), but the cluster is the second-nearest neighbour near
+        R0 = 1, so exact-unit eigenvalues are excluded here and the caveat is
+        stated in Ap. J: the instrument's fixed point is a near-manifold, its linear
+        response along those directions is not meaningful, and (H1-loc) does not
+        hold for it."""
+        eigs = torch.linalg.eigvals(jac)
+        keep = (eigs - 1.0).abs() > 1e-9
+        return eigs[keep] if bool(keep.any()) else eigs
+
     def neutral_multiplier(self, state: torch.Tensor | None = None) -> float:
-        """MEASURED continuation multiplier: the eigenvalue of the coupled
-        Jacobian at the neutral state nearest the predicted 1 + eta*rate.
+        """MEASURED continuation multiplier: the non-trivial eigenvalue of the
+        coupled Jacobian at the neutral state nearest the predicted 1 + eta*rate.
         |neutral_multiplier| > 1 iff P's identity grows in E's culture."""
         rate = self.gamma_hat(state)
-        eigs = torch.linalg.eigvals(self.coupled_jacobian(self.neutral_state(state)))
+        eigs = self.nontrivial_eigs(self.coupled_jacobian(self.neutral_state(state)))
         i = (eigs - (1.0 + self.cfg.eta * rate)).abs().argmin()
         return eigs[i].real.item()
 
@@ -471,7 +492,7 @@ class LewinFormer(nn.Module):
         # predicted multiplier 1 - eta*rate (settled, if culture established;
         # 1 + eta*rate if it collapsed) must be a coupled eigenvalue
         field_mag = self.person.field(self.person_p).norm().item()
-        eigs = torch.linalg.eigvals(self.coupled_jacobian())
+        eigs = self.nontrivial_eigs(self.coupled_jacobian())
         pred = 1.0 - cfg.eta * gamma if lambda_mag > 1.0 else 1.0 + cfg.eta * gamma
         dist = (eigs - pred).abs().sort().values
         lam0 = self.neutral_multiplier()
