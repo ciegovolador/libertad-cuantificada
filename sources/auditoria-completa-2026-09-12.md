@@ -160,3 +160,19 @@ desambiguados en K.4; fila nueva de §5 «multiestabilidad» con refutador.
   con rotación dentro de un jugador el retardo sí desestabiliza (113/400) salvo dentro del
   margen ρ+κ<1; tres refutadores.
 Auditoría de pérdida: 3 candidatos, los tres reemplazos. Guardas verdes.
+
+## 8. P1 y P2 ejecutados (2026-09-12)
+
+- **P1 — EMA en dimensión general** (`coq/theories_native/EmaSymmetricBlocksSafe.v`, 5 Qed,
+  nativo 0): con $A,B$ simétricas y rango numérico de $A\pm B$ en $(-1,1)$, el modo con copia
+  EMA es Schur-estable para todo $\tau\in(0,1]$ — reducción de Rayleigh a la cuadrática de
+  Jury (`quadratic_root_in_disk`: Vieta con la conjugada si $l\notin\mathbb R$, factorización
+  si $l\in\mathbb R$). Carencia (i) de Teorema 1 cerrada en dimensión general (idealización
+  simétrica; el juego medido es casi simétrico). Fila de §6.4 y K.4 actualizadas; conteos
+  nativos 37/7037. Lección de toolchain registrada: `From mathcomp Require Import lra ring`
+  después de `Require Import Reals`, o `ring` es el de la stdlib y falla sobre $\mathbb C$.
+- **P2 — rutas de K.8/K.10** (auditor 2, #10/#11): «tres rutas con mecanismos mutuamente
+  distintos» → dos mecanismos (núcleo linealizado ≡ LQ; cableado amortiguado) + la rama
+  saciada; K.2 «cierra (H1)–(H4) sin hipótesis pendientes» → (H1)–(H3) sin hipótesis, (H4)
+  salvo escape, $S_J\succ0$ comprobable; mismo ajuste en K.10.
+Auditoría de pérdida acumulada desde la pasada de apuestas: 7 candidatos, todos reemplazos.

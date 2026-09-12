@@ -4769,3 +4769,8 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   a²=1−(T_c/T)², error ≤6 % en 60 amplitudes; la reducción 1-D naive es peor): `sources/
   repertorio-compartido-…` §10. `mu_beta_le_one_of_nondegenerate` en `MonotoneGame…` (μβ≤1
   derivada). Conteos 173/36659.
+
+- **2026-09-12 — P1+P2**: `EmaSymmetricBlocksSafe.v` (nativo, 5 Qed): copias EMA con bloques
+  simétricos Schur-estables ∀τ en dimensión general — carencia (i) cerrada; K.8/K.10 rutas y
+  K.2 «(H1)–(H4)» corregidos. Conteos 173/36659 WASM, 37/7037 nativo. Lección: mathcomp
+  `ring` debe importarse después de `Reals`.

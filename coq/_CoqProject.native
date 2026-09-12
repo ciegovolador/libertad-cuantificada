@@ -50,3 +50,4 @@
 -theories_native/DelayFlipBlocks.v
 -theories_native/DelaySymmetricBlocksSafe.v
 -theories_native/DelayBendixsonMargin.v
+-theories_native/EmaSymmetricBlocksSafe.v

@@ -1344,7 +1344,7 @@ aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas
 no coinciden celda a celda.
 
 Verificación formal en Coq (WASM): 173 teorías, 36659 líneas, 0
-`Admitted`. Aparte, un segundo bloque en mathcomp nativo (36 teorías, 6799 líneas, no
+`Admitted`. Aparte, un segundo bloque en mathcomp nativo (37 teorías, 7037 líneas, no
 compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de
 confianza**, y conviene decir qué queda fuera de ese conteo: el bundle contiene **dos**
@@ -1387,7 +1387,7 @@ o queda fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitid
 | Corolario 5 | ⊢ | caso trivial de colinealidad de Proposición 20 |
 | Lema 1 y 3 | ⊢ | caso general |
 | Desigualdad de Gibbs / filtro KL-óptimo (Apéndice C) | ⊢ | caso $R=2$ |
-| Teorema 1 | ◐ | **Enunciado bajo (H1-loc) —rama local de equilibrios rápidos—; (H1) global y (H2)–(H4) sólo en el puente iterado→EDO. Sobre (H1): local, teorema; global, falsa — ver K.4, cuarto aviso.** La vía *small-gain* (`CoupledSmallGain.v`, `CoupledSmallGainGlobalDecay.v`, `real_pair_converges_globally`; testigo no degenerado sobre claves-cubo en `CoupledSmallGainInstance.v`, margen $0.88$) da contracción, unicidad, convergencia geométrica y —por $q^k\le1$— la mitad rápida de (H4), bajo una condición que es suficiente, nunca necesaria, y que la instancia *softmax* saciada **viola** (24/24 contrae en norma euclídea, 4/24 cumple la desigualdad por bloques; `EuclideanContractionWithoutBlockSmallGain.v`). En norma euclídea, con **una** hipótesis sobre el pseudo-gradiente —$\mu$-monotonía y $\beta$-cocoercividad en una bola alrededor de un equilibrio calculado— se cierran de una vez las tres carencias que esta fila listaba: existencia y unicidad en la bola por Banach con certificado a posteriori (`BanachOnInvariantBall.v`), contracción con factor $1-2\eta\mu+\eta^2\mu/\beta$ para $\eta<2\beta$, la mitad rápida de (H2) con constante $1/\mu$, la mitad rápida de (H4) porque la bola es invariante, y la tasa $2\mu$ de la EDO (`MonotoneGameClosesH1OnBall.v`); $\beta\ge1/(\sqrt L+\kappa/\sqrt\mu)^2$ acotada desde el Jacobiano (`PerturbedBaillonHaddad.v`, ajuste 94–100 %); las copias EMA en movimiento no desestabilizan el canal escalar para ningún $\tau$ (`EmaObservationNeverDestabilizes.v`, medido 144/144). Y (H1) **global** es falsa en la familia: multiestabilidad en 7/24 instancias con repertorios **distintos**, y pares espejo forzados por la simetría de intercambio con repertorio compartido en cuanto $T>\sigma_{\min}(C)$ (`SharedRepertoireSwapSymmetry.v`, `SharedIdentityCriticalTemperature.v`, `SymmetricExpansionIsInstability.v`). El eslabón Jacobiano→bola está reducido a un solo hecho analítico: con las cotas puntuales de $DG$ en la bola, `JacobianBoundsOnBallGiveMonotoneCocoercive.v` da monotonía, cocoercividad ($\beta$ ya no se muestrea) y el punto fijo, módulo el promedio de segmento del Jacobiano (teorema fundamental del cálculo vectorial); y con una constante de Lipschitz de $DG$ en forma cerrada ($L_{DG}\le16R_c^3$, cota de tercer cumulante) el certificado cierra en las 24 instancias **sin muestrear nada en la bola**. **∅ lo que queda**: el promedio de segmento y la derivación de esa constante; dimensión general con bloques simétricos para las copias EMA; y el paso linealizado→no lineal de la inestabilidad. De las mitades **lentas**: (H2) sigue **∅**, y (H4) lenta es **⊢ sin piso** —`FreeEnergyUnboundedBelow.v`: la energía libre no está acotada por abajo en la instancia de dos logits (la divergencia de $\|\theta_k\|$ queda observada, no probada), y `regularized_energy_coercive` muestra que el *weight decay* la vuelve a acotar—. (H3) es diseño del *schedule*. El núcleo algebraico, el certificado de estabilidad y el de inestabilidad están ⊢, y el decaimiento exponencial está probado para la EDO lineal y la no lineal (esta última bajo dominación del resto por el término cuadrático); ∅ la existencia de $P\succ0$ (hecho estándar de control, mismo estatus que Hecho 5/Borkar) y la derivación de esa cota de dominación |
+| Teorema 1 | ◐ | **Enunciado bajo (H1-loc) —rama local de equilibrios rápidos—; (H1) global y (H2)–(H4) sólo en el puente iterado→EDO. Sobre (H1): local, teorema; global, falsa — ver K.4, cuarto aviso.** La vía *small-gain* (`CoupledSmallGain.v`, `CoupledSmallGainGlobalDecay.v`, `real_pair_converges_globally`; testigo no degenerado sobre claves-cubo en `CoupledSmallGainInstance.v`, margen $0.88$) da contracción, unicidad, convergencia geométrica y —por $q^k\le1$— la mitad rápida de (H4), bajo una condición que es suficiente, nunca necesaria, y que la instancia *softmax* saciada **viola** (24/24 contrae en norma euclídea, 4/24 cumple la desigualdad por bloques; `EuclideanContractionWithoutBlockSmallGain.v`). En norma euclídea, con **una** hipótesis sobre el pseudo-gradiente —$\mu$-monotonía y $\beta$-cocoercividad en una bola alrededor de un equilibrio calculado— se cierran de una vez las tres carencias que esta fila listaba: existencia y unicidad en la bola por Banach con certificado a posteriori (`BanachOnInvariantBall.v`), contracción con factor $1-2\eta\mu+\eta^2\mu/\beta$ para $\eta<2\beta$, la mitad rápida de (H2) con constante $1/\mu$, la mitad rápida de (H4) porque la bola es invariante, y la tasa $2\mu$ de la EDO (`MonotoneGameClosesH1OnBall.v`); $\beta\ge1/(\sqrt L+\kappa/\sqrt\mu)^2$ acotada desde el Jacobiano (`PerturbedBaillonHaddad.v`, ajuste 94–100 %); las copias EMA en movimiento no desestabilizan el canal escalar para ningún $\tau$ (`EmaObservationNeverDestabilizes.v`, medido 144/144). Y (H1) **global** es falsa en la familia: multiestabilidad en 7/24 instancias con repertorios **distintos**, y pares espejo forzados por la simetría de intercambio con repertorio compartido en cuanto $T>\sigma_{\min}(C)$ (`SharedRepertoireSwapSymmetry.v`, `SharedIdentityCriticalTemperature.v`, `SymmetricExpansionIsInstability.v`). El eslabón Jacobiano→bola está reducido a un solo hecho analítico: con las cotas puntuales de $DG$ en la bola, `JacobianBoundsOnBallGiveMonotoneCocoercive.v` da monotonía, cocoercividad ($\beta$ ya no se muestrea) y el punto fijo, módulo el promedio de segmento del Jacobiano (teorema fundamental del cálculo vectorial); y con una constante de Lipschitz de $DG$ en forma cerrada ($L_{DG}\le16R_c^3$, cota de tercer cumulante) el certificado cierra en las 24 instancias **sin muestrear nada en la bola**. Las copias EMA en dimensión general con bloques simétricos también están ⊢ (`EmaSymmetricBlocksSafe.v`, nativo: la misma reducción de Rayleigh de K.13 lleva el modo con copia EMA a la cuadrática escalar de Jury, para todo $\tau\in(0,1]$). **∅ lo que queda**: el promedio de segmento y la derivación de esa constante; y el paso linealizado→no lineal de la inestabilidad. De las mitades **lentas**: (H2) sigue **∅**, y (H4) lenta es **⊢ sin piso** —`FreeEnergyUnboundedBelow.v`: la energía libre no está acotada por abajo en la instancia de dos logits (la divergencia de $\|\theta_k\|$ queda observada, no probada), y `regularized_energy_coercive` muestra que el *weight decay* la vuelve a acotar—. (H3) es diseño del *schedule*. El núcleo algebraico, el certificado de estabilidad y el de inestabilidad están ⊢, y el decaimiento exponencial está probado para la EDO lineal y la no lineal (esta última bajo dominación del resto por el término cuadrático); ∅ la existencia de $P\succ0$ (hecho estándar de control, mismo estatus que Hecho 5/Borkar) y la derivación de esa cota de dominación |
 | Corolario 1 | ◐ | el eje $\gamma$, con signo: la comparación de magnitud $\sqrt{|\gamma|}\lessgtr1$ está ⊢ para los seis rangos de $\gamma$; la clasificación dinámica completa por destino —escape, rotación neutra, contracción, filo, sin punto fijo único— es Proposición 3(ii) especializada a $a=1$, y esa proposición sigue ∅ |
 | Proposición 5 | ◐ | partes (b), (c) y (d) del Principio de medición por perturbación ⊢; parte (a), no identificabilidad en reposo, sin mecanizar a propósito: observación algebraica de una línea sin contenido mecanizable propio más allá de lo que (b)–(d) ya cubren |
 | Proposición 9 | ◐ | (v) ⊢. (ii) ⊢ la aritmética de traza y determinante sobre la $J$ **en forma cerrada** —$J_{11}\dots J_{22}$ se toman como definición, no se derivan del punto fijo rápido, así que la derivación es definicional—. (iv): ⊢ sólo los signos espectrales de los tres regímenes (y `regime_escape` prueba $\operatorname{tr}J<0$, no que ambos autovalores tengan parte real negativa); ∅ la clasificación de trayectorias —espiral contra nodo, órbitas elípticas cerradas de período $2\pi/\omega$, divergencia—. (iii) **∅**: el valor $1$ de los dos Hessianos entra por inspección y Coq sólo registra $1>0$; el propio archivo lo dice en un comentario desde julio de 2026. (i) y (vi) ∅ |
@@ -3178,7 +3178,8 @@ Jacobiano, $\beta\ge1/(\sqrt L+\kappa/\sqrt\mu)^2$ con $L$ la parte simétrica y
 antisimétrica (Baillon–Haddad perturbado; $\kappa<1\,\%$ de $L$ en las 24 instancias, por lo
 que $\beta=1/L$ a 2 % y el umbral $\eta_0$ de K.13 es $2/L$). Las copias EMA en movimiento
 tampoco desestabilizan: en el canal escalar la matriz $\bigl(\begin{smallmatrix}a&b\\\tau&1-\tau\end{smallmatrix}\bigr)$
-es Schur-estable para todo $\tau\in(0,1]$ bajo el mismo margen $|a|+|b|<1$ del retardo, y el
+es Schur-estable para todo $\tau\in(0,1]$ bajo el mismo margen $|a|+|b|<1$ del retardo —y en dimensión general con bloques
+simétricos, por la misma reducción de Rayleigh que K.13 usa para el retardo—, y el
 sistema de cuatro componentes medido es estable en 144 de 144 casos con umbral nunca inferior
 al instantáneo. Todo esto está mecanizado (§6.4, Teorema 1).
 
@@ -3187,8 +3188,8 @@ alrededor del equilibrio observado— es teorema para el par, con $\mu$ y $\beta
 estimados por muestreo y $\beta$ acotado.** El paso del Jacobiano puntual a la bola está reducido a
 su único hecho analítico —el promedio del Jacobiano a lo largo del segmento— y, con una
 constante de Lipschitz de $DG$ en forma cerrada, el certificado cierra en las 24 instancias
-sin muestrear en la bola (§6.4); queda la dimensión general con bloques simétricos para las
-copias EMA. Y (H1) **global** no se cierra porque es falsa: el Apéndice K.13 muestra
+sin muestrear en la bola (§6.4); y las copias EMA en dimensión general con bloques
+simétricos son Schur-estables para todo $\tau$ bajo el margen del retardo (§6.4). Y (H1) **global** no se cierra porque es falsa: el Apéndice K.13 muestra
 multiestabilidad en la rama saciada de dos jugadores.
 
 **Y esa misma desigualdad paga más de lo que se le pidió.** El Hecho 5 no exige sólo (H1):
@@ -3489,8 +3490,10 @@ Sustituir el *softmax* por una atención **bilineal pura** —sin mapa de rasgos
 siquiera el $\phi$ del *kernel trick* de Performer/Linear Transformer (Katharopoulos et
 al., 2020), que motiva la idea general de relajar el núcleo pero cuya energía libre real
 no es cuadrática (ver la nota de alcance más abajo)— con una energía libre
-**cuadrática** cierra las brechas de (H1)–(H4) y definitud positiva de $S_J$ como
-teoremas, sin hipótesis pendientes; los pasos constantes ya no son una brecha
+**cuadrática** cierra las brechas de (H1)–(H3) como teoremas sin hipótesis pendientes, (H4)
+como teorema en los regímenes convergente y de ciclo —el de escape no es acotado por
+diseño, ver la tabla— y la definitud positiva de $S_J$ como condición **comprobable**
+(Sylvester), no como teorema; los pasos constantes ya no son una brecha
 regimen-específica —el Apéndice K.14 la cierra en general, condicional a (H1) local—,
 pero aquí sale gratis, sin siquiera esa condición:
 
@@ -3866,22 +3869,18 @@ del plano meta/continuación en cada caso; no son la misma falla leída dos vece
 fallas distintas que comparten sólo el mecanismo (acoplamiento antisimétrico) y la
 metáfora (Van Valen, 1973).
 
-Tres rutas **independientes** cierran **(H1) de un jugador** (K.4, aviso del mapa acoplado —
-ninguna de las tres trata el mapa acoplado $F$ de Definición 7), no una secuencia donde
-cada una reemplaza a
-la anterior: el caso LQ que sigue (Apéndice K.9) la cierra dando las reglas como término
-independiente de un juego afín ya resuelto, forma cerrada exacta —y es, de las tres, la
-única con dos jugadores co-evolucionando de verdad, aunque sin los términos EMA $p',E'$—;
-y dos regímenes más de
-Apéndice K.10 —núcleo linealizado (Apéndice K.2), cableado amortiguado (Apéndice K.3)—
-cierran (H1) de un jugador, ambos sobre el subsistema de un jugador (Definición 1,
-entorno congelado): K.2 compra un teorema incondicional pero para un **modelo distinto**
-—atención bilineal pura, no un subconjunto de la *softmax* real—; K.3 compra un
-teorema condicional sobre $T$, éste sí **sobre la instancia *softmax* real** (K.10 trata
-además un tercer régimen, la rama saciada de Observación 10/11, Apéndice K.13 — no
-contado aquí entre "las tres rutas" de este párrafo, que enumera K.9/K.2/K.3
-específicamente por compartir mecanismos mutuamente distintos, no por agotar cada camino
-que cierra (H1) de un jugador en este documento). Las tres rutas de este párrafo se
+Dos mecanismos **independientes** cierran **(H1) de un jugador** (K.4, aviso del mapa acoplado —
+ninguno trata el mapa acoplado $F$ de Definición 7), no una secuencia donde cada uno
+reemplaza al anterior. El primero es el **núcleo linealizado** (Apéndice K.2), cuyo juego
+lento es exactamente el caso LQ de la Proposición 9 (Apéndice K.9, que lo resuelve en forma
+cerrada dando las reglas como término independiente de un juego afín —el único con dos
+jugadores co-evolucionando de verdad, aunque sin los términos EMA $p',E'$—): compra un
+teorema incondicional pero para un **modelo distinto** —atención bilineal pura, no un
+subconjunto de la *softmax* real—. El segundo es el **cableado amortiguado** (Apéndice K.3),
+sobre el subsistema de un jugador (Definición 1, entorno congelado): compra un teorema
+condicional sobre $T$, éste sí **sobre la instancia *softmax* real**. (K.10 trata además un
+tercero, la rama saciada de Observación 10/11, Apéndice K.13, de mecanismo distinto —
+operadores monótonos—.) Los dos mecanismos de este párrafo se
 verifican mecánicamente en los casos que §6.4 documenta: el núcleo linealizado (K.2) completo; LQ
 parcial —incisos (ii)–(v) de la Proposición 9 mecanizados, (i) y (vi) no—; el cableado
 amortiguado (K.3) completo para el umbral estricto (Lema de Banach, §6.4), parcial para
@@ -4057,7 +4056,7 @@ compra teoremas **incondicionales**, pero para
 un *modelo distinto* (el caso LQ, Proposición 9 —la excepción que sí tiene dos jugadores
 co-evolucionando, aunque sin los términos EMA—), no un subconjunto de la instancia
 softmax: energía libre cuadrática, Hessiano constante en vez de dependiente del estado, y
-(H1)–(H4) de un jugador resueltas sin hipótesis pendientes (Apéndice K.2). Relajar en cambio el
+(H1)–(H3) de un jugador resueltas sin hipótesis pendientes y (H4) salvo en el régimen de escape (Apéndice K.2). Relajar en cambio el
 **cableado** de la capa rápida a un promedio amortiguado tipo Krasnoselskii-Mann/PageRank,
 con el núcleo *softmax* real intacto, compra un teorema **condicional** sobre
 $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ (umbral suficiente, probado **no ajustado**: Apéndice
