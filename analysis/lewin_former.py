@@ -24,16 +24,17 @@ Framework mapping (NUCLEO.md + paper):
       and how actively E's norm dissolves the adopted identity.
     - Leadership = P's identity transmits into E and SATURATES in a bounded
       logistic S-curve (a finite carrying capacity) -- the growth is NOT an
-      explosion.  The realized gain at the fixed point is |lambda| = lambda'-mu'
-      (the identity must beat the norm); it is positive / culture is established
-      iff lambda' > mu'.
-    - Socialization = the identity fades: the realized transmission rate
-      |lambda| = lambda'-mu' stays below the unit frontier, so E's adopted
-      culture collapses to 0 and P is absorbed into E's norm.
-    - The measured |lambda| (= gamma = du/dv) is that realized identity-
-      transmission rate, and the unit crossing |lambda|=1 is the socialization
-      <-> leadership frontier -- matching the paper's gamma=1 <=> |lambda|=1
-      unification.
+      explosion.  Culture is established iff g*lambda' > mu' with g = ||b_P||
+      the field magnitude: the dimensionless gain R0 = g*lambda'/mu' > 1.
+    - Socialization = the identity fades: R0 < 1, E's adopted culture
+      dissolves to 0 and P is absorbed into E's norm.
+    - The measured |lambda| is the continuation multiplier of P's identity in
+      E's culture at the neutral state, 1 + eta*(g*lambda' - mu'), an
+      eigenvalue of the coupled Jacobian; it crosses the unit circle exactly at
+      R0 = 1 (transcritical), which is the paper's |lambda| = 1 frontier.  The
+      gap RATE g*lambda' - mu' is what §4.4's theorem constrains (its
+      multipliers 1 -+ eta*rate are coupled eigenvalues); gamma = u'(v) itself
+      is not measured here (v is never varied).
 
 Runs on CPU, torch-only, no external training dependency.
 """
@@ -126,6 +127,19 @@ class RunResult:
     phase: str
     converged: bool
     config: SweepConfig = field(default_factory=lambda: SweepConfig())
+    # value-channel magnitude g = ||b_p|| at the settled state: the reading is
+    # g*lambda'*adopt ~ g*lambda' - mu' (mag_fixed_gain)
+    field_mag: float = float("nan")
+    # measured continuation multiplier at the neutral state (eigenvalue of the
+    # coupled Jacobian nearest 1 + eta*rate) and its mirror defect against the
+    # settled-state multiplier: (lambda_0 + lambda_*) - 2 (RateIsNotAMultiplier.v)
+    neutral_multiplier: float = float("nan")
+    mirror_defect: float = float("nan")
+    # spectral consistency (GapObservableClosesTheTwoFreedoms.v): distance from
+    # the predicted multiplier 1 - eta*gamma to the nearest eigenvalue of the
+    # measured coupled Jacobian, and to the second nearest (identification margin)
+    spectral_residual: float = float("nan")
+    spectral_margin: float = float("nan")
 
 
 class LewinFormer(nn.Module):
@@ -148,12 +162,8 @@ class LewinFormer(nn.Module):
     def __init__(self, cfg: SweepConfig):
         super().__init__()
         self.cfg = cfg
-        self.person = LewinPlayer(
-            d=cfg.d, nregions=cfg.nregions, temp=cfg.temp, seed=cfg.seed
-        )
-        self.env = LewinPlayer(
-            d=cfg.d, nregions=cfg.nregions, temp=cfg.temp, seed=cfg.seed + 1
-        )
+        self.person = LewinPlayer(d=cfg.d, nregions=cfg.nregions, temp=cfg.temp, seed=cfg.seed)
+        self.env = LewinPlayer(d=cfg.d, nregions=cfg.nregions, temp=cfg.temp, seed=cfg.seed + 1)
         # runtime state of P (identity) and E (culture); set by run()
         self.person_p: torch.Tensor = torch.zeros(cfg.d)
         self.env_p: torch.Tensor = torch.zeros(cfg.d)
@@ -168,6 +178,7 @@ class LewinFormer(nn.Module):
         the environment (how much of the identity E has embodied).
 
             b_p  = P.field(p)                P's own identity action
+            g    = ||b_p||                   field magnitude (where W_v lives)
             id_p = b_p normalized            P's identity direction
             u_e  = e projected on id_p       current adopted culture
 
@@ -177,17 +188,26 @@ class LewinFormer(nn.Module):
         fades: the environment norm mu' actively dissolves the adopted identity,
         so it collapses to 0 and P is pulled into E's absorbing norm.
 
-            d(u_e)/dt = lambda'*u_e*(1 - u_e/cap)  -  mu'*u_e
-                      = u_e*( lambda' - mu'  -  lambda'*u_e/cap )
-            fixed point  u_e* = cap*(1 - mu'/lambda')   (positive iff lambda'>mu')
+            d(u_e)/dt = lambda'*g*u_e*(1 - u_e/cap)  -  mu'*u_e
+                      = u_e*( g*lambda' - mu'  -  g*lambda'*u_e/cap )
+            fixed point  u_e* = cap*(1 - mu'/(g*lambda'))   (positive iff g*lambda' > mu')
 
-        So the realized transmission gain is |lambda| ~ lambda' - mu', and it is
-        established iff identity beats the norm.  The unit crossing of that
-        gain is the socialization <-> leadership frontier.
+        The culture is established iff the identity beats the norm weighted by
+        the field magnitude, g*lambda' > mu' -- a transcritical bifurcation at
+        the RATIO R0 := g*lambda'/mu' = 1.  The gap rate g*lambda' - mu' is the
+        slope at the neutral state u=0 (and its negative at u*), so the two
+        Euler multipliers 1 +- eta*(g*lambda'-mu') mirror around 1
+        (RateIsNotAMultiplier.v).
+        The magnitude g = ||b_p|| is where W_v lives, so the reading now moves
+        with the value channel; with the direction-only coupling (g forced to 1)
+        the reading degenerates to lambda' - mu' regardless of the field
+        (DirectionOnlyCouplingIsBlind.v: mag_fixed_gain).  The unit crossing of
+        that gain is the socialization <-> leadership frontier.
         """
         cap = 1.0
         b_p = self.person.field(p)
-        id_p = F.normalize(b_p, dim=0)
+        mag = b_p.norm().clamp(min=1e-6)
+        id_p = b_p / mag
         # signed culture magnitude along the identity direction
         u_e = (e * id_p).sum()
         # logistic S-curve adoption with decay; bounded on [0, cap]
@@ -195,10 +215,16 @@ class LewinFormer(nn.Module):
         sat = (1.0 - (adopt / cap)).clamp(min=0.0)
         # transmission: P's identity feeds culture logistically, but the
         # environment-NORM mu' actively dissolves the adopted identity
-        # (competition identity vs norm).  Fixed point: adopt* = 1 - mu'/lambda'
-        # (positive iff lambda' > mu'); the identity must beat the norm.
-        d_adopt = self.cfg.lambda_identity * adopt * sat - self.cfg.mu_norm * adopt
-        du = d_adopt.clamp(min=0.0) * id_p
+        # (competition identity vs norm).  Fixed point: adopt* = 1 - mu'/(g*lam')
+        # (positive iff g*lam' > mu'); the identity must beat the norm, weighted
+        # by the field magnitude g=||b_p|| -- the value channel now participates.
+        d_adopt = self.cfg.lambda_identity * mag * adopt * sat - self.cfg.mu_norm * adopt
+        # NOT clamped: when the norm wins (g*lam' < mu') the adopted culture
+        # must actually dissolve toward 0 (socialization), and the neutral
+        # state u=0 is then stable with multiplier 1 + eta*(g*lam' - mu') < 1.
+        # The earlier clamp froze u at its seed instead, which made the
+        # collapsed regime unmeasurable (RateIsNotAMultiplier.v).
+        du = d_adopt * id_p
         # environment-norm: E's established culture pulls P back (socializing force)
         dp = self.cfg.mu_norm * (e - p)
         p_new = p + self.cfg.eta * (b_p + dp)
@@ -220,29 +246,45 @@ class LewinFormer(nn.Module):
             self.env_p = state[self.cfg.d :]
 
     # -- instrument -----------------------------------------------------------------
-    def settled_transmission(
-        self, state: torch.Tensor | None = None
-    ) -> tuple[float, float, float]:
-        """Identity transmissibility |lambda|, gamma, and adopted culture at the
-        settled state.
+    def neutral_state(self, state: torch.Tensor | None = None) -> torch.Tensor:
+        """The joint state with P as given and E holding no culture along P's
+        identity direction (a tiny seed keeps the clamp differentiable)."""
+        if state is None:
+            state = torch.cat([self.person_p, self.env_p])
+        half = state.shape[0] // 2
+        p = state[:half]
+        b_p = self.person.field(p)
+        id_p = b_p / b_p.norm().clamp(min=1e-6)
+        return torch.cat([p, 1e-4 * id_p]).detach()
 
-        The S-curve is a logistic adoption of P's identity into E's culture,
-        competing against the environment norm.  Its FATE is decided by the
-        realized transmission rate crossing 1 (the logistic / Verhulst
-        bifurcation), which is exactly the paper's |lambda|=1 <=> gamma=1
-        frontier:
+    def settled_transmission(self, state: torch.Tensor | None = None) -> tuple[float, float, float]:
+        """Continuation gain of P's identity in E's culture.
+
+        Returns (R0, rate, adopted):
 
             adopt = culture embodied along P's identity direction
-            |lambda| = gamma = lambda' * adopt
-                     ~ lambda' - mu'         (at the fixed point, culture
-                                              established iff lambda' > mu')
+            g     = ||b_p||                           value-channel magnitude
+            rate  = g*lambda' - mu'                   slope of the adoption
+                                                      logistic at u=0 (the GAP
+                                                      RATE of §4.4's theorem)
+            R0    = g*lambda' / mu'                   dimensionless gain; the
+                                                      transcritical frontier is
+                                                      R0 = 1 (culture established
+                                                      iff R0 > 1, u* = 1 - 1/R0)
 
-        |lambda| > 1  : supercritical -> P's identity transmits and SATURATES in
-                        an S-curve to the ceiling (leadership; bounded, not an
-                        explosion).
-        |lambda| < 1  : subcritical -> the identity fades / is absorbed into E's
-                        norm (socialization).
-        Adoption u is kept on [0, cap]; returns (|lambda|, gamma, adopted_culture).
+        R0 is the paper's |lambda| in the only sense that survives a change of
+        clock: the Euler multiplier at the neutral state is 1 + eta*rate, which
+        crosses the unit circle exactly at R0 = 1, whereas "rate = 1" moves with
+        the time unit (RateIsNotAMultiplier.v).  R0 is the S/C form of
+        Definicion 2: identity transmission over norm.
+
+        The factor g = ||b_p|| (where W_v lives) makes the reading move with
+        the value channel (DirectionOnlyCouplingIsBlind.v, mag_fixed_gain);
+        the direction-only coupling reads lambda' - mu' for ANY field.
+
+        gamma = u'(v) is NOT measured by this instrument: v is never varied
+        (NUCLEO §6, no-introspection).  What the spectral test measures is that
+        the gap rate is a point of the coupled spectrum.
         """
         if state is None:
             state = torch.cat([self.person_p, self.env_p])
@@ -250,20 +292,105 @@ class LewinFormer(nn.Module):
         p = state[:half]
         e = state[half:]
         b_p = self.person.field(p)
-        id_p = F.normalize(b_p, dim=0)
+        mag = b_p.norm().clamp(min=1e-6).item()
+        id_p = b_p / max(b_p.norm().item(), 1e-6)
         adopted = (e * id_p).sum().clamp(min=0.0).item()
-        lam = self.cfg.lambda_identity * max(adopted, 0.0)
-        return lam, lam, adopted
+        rate = mag * self.cfg.lambda_identity - self.cfg.mu_norm
+        r0 = mag * self.cfg.lambda_identity / max(self.cfg.mu_norm, 1e-9)
+        return r0, rate, adopted
 
     def lambda_mag(self, state: torch.Tensor | None = None) -> float:
-        lam, _, _ = self.settled_transmission(state)
-        return lam
+        """Dimensionless continuation gain R0 = g*lambda'/mu' (frontier at 1)."""
+        r0, _, _ = self.settled_transmission(state)
+        return r0
 
     def gamma_hat(self, state: torch.Tensor | None = None) -> float:
-        # gamma = du/dv and |lambda| are the same unit-gain crossing (paper: the
-        # two freedoms are one dynamical object; gamma=1 <=> |lambda|=1).
-        _, gamma, _ = self.settled_transmission(state)
-        return gamma
+        """The gap rate g*lambda' - mu' -- the rate of the gap's own dynamics
+        (GapObservableClosesTheTwoFreedoms.v), whose Euler multipliers
+        1 -+ eta*rate are eigenvalues of the coupled Jacobian at the settled
+        and neutral states.  Not u'(v)."""
+        _, rate, _ = self.settled_transmission(state)
+        return rate
+
+    def neutral_multiplier(self, state: torch.Tensor | None = None) -> float:
+        """MEASURED continuation multiplier: the eigenvalue of the coupled
+        Jacobian at the neutral state nearest the predicted 1 + eta*rate.
+        |neutral_multiplier| > 1 iff P's identity grows in E's culture."""
+        rate = self.gamma_hat(state)
+        eigs = torch.linalg.eigvals(self.coupled_jacobian(self.neutral_state(state)))
+        i = (eigs - (1.0 + self.cfg.eta * rate)).abs().argmin()
+        return eigs[i].real.item()
+
+    def coupled_jacobian(self, state: torch.Tensor | None = None) -> torch.Tensor:
+        """Jacobian of the coupled runtime map at ``state`` (default: the
+        current (P,E) state).  Its eigenvalues are the measured spectrum the
+        reading of ``settled_transmission`` must land on
+        (GapObservableClosesTheTwoFreedoms.v: a gap rate is always a coupled
+        eigenvalue)."""
+        if state is None:
+            state = torch.cat([self.person_p, self.env_p])
+        return torch.autograd.functional.jacobian(self.coupled_field, state.detach().clone())
+
+    def coupled_blocks(
+        self, state: torch.Tensor | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Own-state block A and observed-other block B of the runtime map,
+        i.e. the split x_{t+1} = A x_t + B x_{t-k} that an observation delay k
+        induces (DelaySignAxis.v).  P uses the OBSERVED e for its norm pull and
+        for the culture it adopts; E uses the OBSERVED p for the identity it
+        adopts."""
+        if state is None:
+            state = torch.cat([self.person_p, self.env_p])
+        state = state.detach().clone()
+        d = self.cfg.d
+        cfg = self.cfg
+
+        def f(cur: torch.Tensor, obs: torch.Tensor) -> torch.Tensor:
+            p, e = cur[:d], cur[d:]
+            po, eo = obs[:d], obs[d:]
+            b_p = self.person.field(p)
+            b_po = self.person.field(po)
+            mag_o = b_po.norm().clamp(min=1e-6)
+            id_o = b_po / mag_o
+            u_o = (e * id_o).sum().clamp(min=0.0)
+            sat_o = (1.0 - u_o).clamp(min=0.0)
+            d_adopt = cfg.lambda_identity * mag_o * u_o * sat_o - cfg.mu_norm * u_o
+            p_new = p + cfg.eta * (b_p + cfg.mu_norm * (eo - p))
+            e_new = e + cfg.eta * d_adopt * id_o
+            return torch.cat([p_new, e_new])
+
+        a = torch.autograd.functional.jacobian(lambda c: f(c, state), state)
+        b = torch.autograd.functional.jacobian(lambda o: f(state, o), state)
+        return a, b
+
+    def delayed_spectrum(self, k: int, state: torch.Tensor | None = None) -> torch.Tensor:
+        """Eigenvalues of the companion matrix of x_{t+1} = A x_t + B x_{t-k}."""
+        a, b = self.coupled_blocks(state)
+        n = a.shape[0]
+        if k == 0:
+            return torch.linalg.eigvals(a + b)
+        m = torch.zeros(n * (k + 1), n * (k + 1))
+        m[:n, :n] = a
+        m[:n, n * k :] = b
+        m[n:, :-n] = torch.eye(n * k)
+        return torch.linalg.eigvals(m)
+
+    def gap_functional(self, state: torch.Tensor | None = None) -> torch.Tensor:
+        """Gradient of the gap observable (adopted culture along P's identity
+        direction) with respect to the joint state.  This is the ``h`` of
+        GapObservableClosesTheTwoFreedoms.v: the gap has its own rate iff ``h``
+        is a left eigenvector of ``coupled_jacobian``."""
+        if state is None:
+            state = torch.cat([self.person_p, self.env_p])
+        s = state.detach().clone().requires_grad_(True)
+        half = s.shape[0] // 2
+        p = s[:half]
+        e = s[half:]
+        b_p = self.person.field(p)
+        id_p = b_p / b_p.norm().clamp(min=1e-6)
+        adopted = (e * id_p).sum()
+        (h,) = torch.autograd.grad(adopted, s)
+        return h
 
     # -- training (self-distillation with lambda'/mu') --------------------------
     def train_loop(self) -> tuple[list[float], list[float]]:
@@ -290,9 +417,7 @@ class LewinFormer(nn.Module):
             b_e = self.env.field(e)
             # person loss: pursue goal, but don't dissolve (identity via +
             # lambda' * distance to own EMA prior)
-            loss_p = F.mse_loss(b_p, p_goal) + cfg.lambda_identity * F.mse_loss(
-                p, p_ema
-            )
+            loss_p = F.mse_loss(b_p, p_goal) + cfg.lambda_identity * F.mse_loss(p, p_ema)
             # env loss: oppose person (adversarial), hold to its own identity via
             # mu' * distance to its EMA prior (the environment norm).
             loss_e = F.mse_loss(b_e, e_goal - p) + cfg.mu_norm * F.mse_loss(e, e_ema)
@@ -331,9 +456,7 @@ class LewinFormer(nn.Module):
             with torch.no_grad():
                 pstar_ema = (1 - 0.01) * pstar_ema + 0.01 * self.person_p
                 dp_norms.append((self.person_p - pstar_ema).norm().item())
-                entropies.append(
-                    self.person.attention_entropy(self.person_p.detach()).item()
-                )
+                entropies.append(self.person.attention_entropy(self.person_p.detach()).item())
                 adopted_traj.append((self.env_p * id_p).sum().clamp(min=0.0).item())
         # 3) measure the instrument at the settled (S-curve ceiling) state
         lambda_mag = self.lambda_mag()
@@ -344,12 +467,36 @@ class LewinFormer(nn.Module):
         tail_span = max(8, nsteps // 10)
         tail = adopted_traj[-tail_span:]
         converged = (max(tail) - min(tail)) < 1e-2
+        # 4) the reading against the measured spectrum of the same map: the
+        # predicted multiplier 1 - eta*rate (settled, if culture established;
+        # 1 + eta*rate if it collapsed) must be a coupled eigenvalue
+        field_mag = self.person.field(self.person_p).norm().item()
+        eigs = torch.linalg.eigvals(self.coupled_jacobian())
+        pred = 1.0 - cfg.eta * gamma if lambda_mag > 1.0 else 1.0 + cfg.eta * gamma
+        dist = (eigs - pred).abs().sort().values
+        lam0 = self.neutral_multiplier()
+        lam_star = eigs[(eigs - pred).abs().argmin()].real.item()
+        mirror = (lam0 + lam_star) - 2.0 if lambda_mag > 1.0 else float("nan")
         return RunResult(
-            dp_norms, entropies, divergences, gamma, lambda_mag, phase, converged, cfg
+            dp_norms,
+            entropies,
+            divergences,
+            gamma,
+            lambda_mag,
+            phase,
+            converged,
+            cfg,
+            field_mag=field_mag,
+            neutral_multiplier=lam0,
+            mirror_defect=mirror,
+            spectral_residual=dist[0].item(),
+            spectral_margin=dist[1].item(),
         )
 
     @staticmethod
     def classify(lambda_mag: float, gamma_hat: float) -> str:
+        # thresholds on the dimensionless gain R0 = g*lam'/mu'; the dynamical
+        # frontier is R0 = 1 (transcritical), the band is a reading convention
         if lambda_mag < 0.85:
             return "socialization"
         if lambda_mag > 1.15:

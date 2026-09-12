@@ -55,7 +55,7 @@ $$d_\infty(x_k,x^\star) \le q^k\,d_\infty(x_0,x^\star)$$
 y convergencia desde **cualquier** estado inicial. Se enunció genérico sobre una distancia
 con la propiedad de contracción —compone con la max-norm del par y con la euclídea de
 `BanachContractionDecay.v` por igual— y después se **instanció** contra el par acoplado real
-(`coupled_globally_asymptotically_stable`). Sin la instanciación sería un teorema abstracto y
+(`coupled_globally_asymptotically_stable` (versión abstracta; la instanciada contra el par real es `real_pair_converges_globally`, `CoupledSmallGainGlobalDecay.v`) ``). Sin la instanciación sería un teorema abstracto y
 no una clausura de nada.
 
 ### 2. La misma desigualdad paga (H2) y (H4) rápidas
