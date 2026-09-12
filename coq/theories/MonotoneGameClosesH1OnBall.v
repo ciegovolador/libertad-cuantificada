@@ -312,3 +312,45 @@ Proof.
 Qed.
 
 End ParameterLipschitz.
+
+(* ------------------------------------------------------------------ *)
+(* The audit of 2026-09-12 noted that mu_beta_le_one is assumed where  *)
+(* it can be derived: monotonicity, cocoercivity and Cauchy-Schwarz at *)
+(* ANY pair whose images differ force mu * beta <= 1.  So the Section  *)
+(* hypothesis is not an extra assumption on the game -- it only rules  *)
+(* out the degenerate case in which G is constant on the ball.         *)
+(* ------------------------------------------------------------------ *)
+
+Section MuBetaDerived.
+
+Variable n : nat.
+Variable G : (nat -> R) -> (nat -> R).
+Variable mu beta : R.
+Hypothesis mu_pos : 0 < mu.
+Hypothesis beta_pos : 0 < beta.
+
+Theorem mu_beta_le_one_of_nondegenerate (x y : nat -> R) :
+  mu * nsq n (vsub x y) <= dotp n (vsub (G x) (G y)) (vsub x y) ->
+  beta * nsq n (vsub (G x) (G y)) <= dotp n (vsub (G x) (G y)) (vsub x y) ->
+  0 < nsq n (vsub (G x) (G y)) ->
+  mu * beta <= 1.
+Proof.
+  intros Hm Hc Hg.
+  set (P := dotp n (vsub (G x) (G y)) (vsub x y)) in *.
+  set (D := nsq n (vsub x y)) in *. set (Gg := nsq n (vsub (G x) (G y))) in *.
+  assert (Hcs := cauchy_schwarz n (vsub (G x) (G y)) (vsub x y)). fold P Gg D in Hcs.
+  assert (HD := nsq_nonneg n (vsub x y)). fold D in HD.
+  (* P > 0 from cocoercivity and Gg > 0; then mu D <= P and beta Gg <= P give
+     mu beta D Gg <= P^2 <= Gg D, and D > 0 since P > 0 forces D > 0 *)
+  assert (HP : 0 < P) by nra.
+  assert (HDpos : 0 < D).
+  { destruct HD as [HD | HD]; [exact HD |]. exfalso. rewrite <- HD in Hcs. nra. }
+  assert (Hprod : mu * beta * (D * Gg) <= P * P).
+  { replace (mu * beta * (D * Gg)) with ((mu * D) * (beta * Gg)) by ring.
+    apply Rmult_le_compat; try nra. }
+  assert (Hpos : 0 < D * Gg) by (apply Rmult_lt_0_compat; assumption).
+  apply Rmult_le_reg_r with (D * Gg); [exact Hpos |].
+  rewrite Rmult_1_l. apply Rle_trans with (P * P); [exact Hprod | lra].
+Qed.
+
+End MuBetaDerived.

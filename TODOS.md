@@ -4764,3 +4764,8 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   local, módulo `segment_average` (TFC). Medido 24/24 (muestreado) y 24/24 en forma cerrada
   (L_DG ≤ 16R_c³, sin muestreo en la bola). Conteos 173/36617. Paper 1 del plan de división:
   bloqueante 1 reducido a dos hechos de análisis de libro.
+
+- **2026-09-12 — ley de amplitud derivada a primer orden** (⟨p,e⟩=−a² apaga el peso del otro;
+  a²=1−(T_c/T)², error ≤6 % en 60 amplitudes; la reducción 1-D naive es peor): `sources/
+  repertorio-compartido-…` §10. `mu_beta_le_one_of_nondegenerate` en `MonotoneGame…` (μβ≤1
+  derivada). Conteos 173/36659.

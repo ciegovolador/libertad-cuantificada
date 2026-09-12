@@ -701,6 +701,10 @@ instancias centradas más, $d$ hasta 8; refutador: amplitud fuera de $[0.6,0.7]$
   $f=\sigma_{\min}/T$. Ley empírica $a^2\approx1-\sigma_{\min}^2/T^2$. **P1 (derivación, medio día)**:
   reducción 1-D a lo largo de la dirección singular mínima; predicción: el coeficiente cúbico lo
   fija el otro-como-región, no el banco. Test ya en la suite (rango $[1.95,2.15]$).
+  **HECHO (2026-09-12, primer orden)**: el logit del otro, $\langle p,e\rangle=-a^2$, apaga su peso en
+  $a^2$ y el banco restaura con $s^2\sigma_{\min}^2a$ ⇒ $a^2=1-(T_c/T)^2$; error ≤3.3 % (f=0.95),
+  ≤6 % (0.90); el orden siguiente depende del banco. La reducción 1-D naive es peor (38 %).
+  Ver `sources/repertorio-compartido-…` §10.
 - **Coq**: `SymmetricExpansionIsInstability.v` (6 Qed) + `linearized_blowup_above_critical_temperature`
   cierran «modo expansivo ⇒ inestabilidad» sin teorema espectral. ∅ restante: linealizado ⇒ no
   lineal (variedad inestable) — prosa estándar, no bloqueante.

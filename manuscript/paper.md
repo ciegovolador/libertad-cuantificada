@@ -1343,7 +1343,7 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 173 teorías, 36617 líneas, 0
+Verificación formal en Coq (WASM): 173 teorías, 36659 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (36 teorías, 6799 líneas, no
 compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de

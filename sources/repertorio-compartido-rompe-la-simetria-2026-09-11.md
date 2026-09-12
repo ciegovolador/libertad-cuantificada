@@ -185,3 +185,32 @@ $\|p-e\|/\sqrt{1-f^2}$ fuera de $[1.95,2.15]$ a $f=0.95$ (el test lo fija).
 de $\|A^kv\|$ para $A$ autoadjunto, sin teorema espectral) y
 `linearized_blowup_above_critical_temperature`: por encima de $T_c$ los iterados
 linealizados a lo largo de $v$ crecen como $r^k$, $r>1$. Sólo queda «linealizado ⇒ no lineal».
+
+## 10. La ley de amplitud, derivada a primer orden (2026-09-12)
+
+**Por qué $a^2\approx1-(T_c/T)^2$ y por qué es universal.** Banco centrado escalado por
+$s=1/T$, dirección singular mínima $u$ (unitaria), punto fijo asimétrico $p\approx au$,
+$e\approx-au$ (el espejo de `SharedRepertoireSwapSymmetry.v`). La condición de punto fijo de
+$P$ a lo largo de $u$ es
+$$s\sum_k w_k\,c_k^u\;+\;w_e\,e^u=0,\qquad c_k^u:=\langle c_k,u\rangle,\quad e^u=-a,$$
+con $w_k\propto e^{a s c_k^u}$ y $w_e\propto e^{\langle p,e\rangle}=e^{-a^2}$. A primer orden en
+$a$ y con $Z\approx N$: $w_k\approx\tfrac1N(1+a s c_k^u)$ y, como el banco está centrado,
+$s\sum_k w_kc_k^u\approx\tfrac{s^2a}{N}\sum_k(c_k^u)^2=\tfrac{s^2\sigma_{\min}^2}{N}\,a$; y
+$w_e\approx\tfrac1N(1-a^2)$. El balance da
+$$s^2\sigma_{\min}^2\,a=(1-a^2)\,a\quad\Longrightarrow\quad a^2=1-s^2\sigma_{\min}^2=1-\Big(\frac{T_c}{T}\Big)^2 .$$
+**La universalidad viene de que el logit del otro-como-región, $\langle p,e\rangle=-a^2$, no
+depende del banco**: el otro se «apaga» a sí mismo exactamente en $a^2$, y el banco centrado
+sólo aporta el término restaurador $s^2\sigma_{\min}^2a$. A $a=0$ el balance es el criterio
+$T_c=\sigma_{\min}(C)$ (consistente con `SharedIdentityCriticalTemperature.v`).
+
+**Verificación** (60 amplitudes medidas, $f=\sigma_{\min}/T\in\{0.95,0.90\}$, $d\le8$):
+$\sqrt{1-f^2}$ reproduce $a=\|p-e\|/2$ con error $\le3.3\,\%$ en $f=0.95$ y $\le6\,\%$ en
+$f=0.90$ — la corrección siguiente escala como $(1-f^2)^2$ y **depende del banco** (tercer
+momento $\sum_k(c_k^u)^3$ y la componente del punto fijo ortogonal a $u$). Dato instructivo:
+la reducción 1-D «exacta» que conserva los pesos exponenciales del banco a lo largo de $u$
+pero fuerza el punto fijo sobre la recta $(u,-u)$ es **peor** (error hasta 38 %): el punto
+fijo real se sale de la recta y el sistema completo compensa el término cúbico del banco.
+La ley correcta es la de primer orden, no la reducción naive.
+
+Estado: derivación a mano (una expansión a primer orden), medición 60/60; no mecanizada — el
+contenido es analítico (expansión de exponenciales), no algebraico.
