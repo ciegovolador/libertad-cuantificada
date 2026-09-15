@@ -249,9 +249,7 @@ de los valores V<sub>i</sub>.</p>
     <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w<sub>i</sub> (softmax)</h3>
     <div class="weights" id="weights"></div>
     <div class="readout">
-      <div title="La suma que reparte la atención entre todas las regiones — más alto, más 'competencia' por la persona.">Competencia (Z) <b id="ro-z">—</b></div>
       <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">Atención repartida (H) <b id="ro-h">—</b></div>
-      <div title="El largo de la flecha dorada — cuánto se va a mover la persona en el próximo paso.">Empuje (‖b‖) <b id="ro-b">—</b></div>
     </div>
     <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
     colapsada en una región, log R = uniforme.</p>

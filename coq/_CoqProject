@@ -3,6 +3,7 @@
 -theories/Pursuit.v
 -theories/Continuation.v
 -theories/RouthHurwitzLQ.v
+-theories/HopfKappa0Crossing.v
 -theories/SlowRuleGameLQ.v
 -theories/Classification.v
 -theories/PeriodicTable.v
@@ -174,3 +175,4 @@
 -theories/JacobianBoundsOnBallGiveMonotoneCocoercive.v
 -theories/SegmentAverageFromJacobian.v
 -theories/GoalFreedomMeetsContinuation.v
+-theories/Prop3iiBilateralFixedPoint.v

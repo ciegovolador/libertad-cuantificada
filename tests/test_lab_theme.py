@@ -160,8 +160,16 @@ def test_site_css_matches_css_theme_token_sets():
         return token_map(text[begin:finish])
 
     for label, start, boundaries in [
-        ("light :root", ":root {", (':root[data-theme="dark"]', "@media (prefers-color-scheme: dark)")),
-        ('dark :root[data-theme="dark"]', ':root[data-theme="dark"] {', ("@media (prefers-color-scheme: dark)",)),
+        (
+            "light :root",
+            ":root {",
+            (':root[data-theme="dark"]', "@media (prefers-color-scheme: dark)"),
+        ),
+        (
+            'dark :root[data-theme="dark"]',
+            ':root[data-theme="dark"] {',
+            ("@media (prefers-color-scheme: dark)",),
+        ),
         ("dark media query", "@media (prefers-color-scheme: dark)", ()),
     ]:
         theme_block = block_tokens(lab_theme.CSS_THEME, start, boundaries)
@@ -184,7 +192,7 @@ def test_site_css_nav_block_mirrors_nav_css():
     NAV_CSS must land here in the same pass.
     """
     nav = lab_theme.NAV_CSS
-    nav_section = nav[nav.index(".skip-link"): nav.index("/* Tour engine UI")].rstrip()
+    nav_section = nav[nav.index(".skip-link") : nav.index("/* Tour engine UI")].rstrip()
     for rel in ("artifacts/web/site.css", "artifacts/web/coq/site.css"):
         css = (ROOT / rel).read_text(encoding="utf-8")
         assert nav_section in css, (
@@ -228,9 +236,7 @@ TEXT_ROLE_TOKENS_AA_ON_LIGHT_BG = {
 def _light_block_tokens() -> dict[str, str]:
     begin = lab_theme.CSS_THEME.index(":root {")
     end = lab_theme.CSS_THEME.index(':root[data-theme="dark"]')
-    return dict(
-        re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", lab_theme.CSS_THEME[begin:end])
-    )
+    return dict(re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", lab_theme.CSS_THEME[begin:end]))
 
 
 def test_text_role_tokens_meet_wcag_aa_on_light_bg():

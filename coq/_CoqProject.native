@@ -51,3 +51,9 @@
 -theories_native/DelaySymmetricBlocksSafe.v
 -theories_native/DelayBendixsonMargin.v
 -theories_native/EmaSymmetricBlocksSafe.v
+# 2026-09-14: Proposicion14ivClosed cierra la Proposición 14(iv) en forma cerrada
+# (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba; ZZZ es un
+# scaffold de hand-derivation para la construcción Cl(m) de m general (compila
+# vacío; papel: 1 de las teorías del bloque nativo).
+-theories_native/Proposicion14ivClosed.v
+-theories_native/ZZZCliffordGeneralM.v

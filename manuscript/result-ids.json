@@ -115,7 +115,8 @@
       "number": "3",
       "title": "caso lineal bilateral, pendientes reales",
       "coq": [
-        "Continuation.v"
+        "Continuation.v",
+        "Prop3iiBilateralFixedPoint.v"
       ]
     },
     {
@@ -261,11 +262,19 @@
       "kind": "Teorema",
       "display": "Teorema 1",
       "number": "1",
-      "title": "estabilidad local del juego lento",
+      "title": "estabilidad local del juego lento — bajo (H1-loc",
       "coq": [
+        "BanachOnInvariantBall.v",
+        "CoupledSmallGainInstance.v",
+        "DelaySymmetricBlocksSafe.v",
+        "EmaObservationNeverDestabilizes.v",
+        "EuclideanContractionWithoutBlockSmallGain.v",
         "GronwallExponentialDecay.v",
         "LyapunovQuadraticDerivative.v",
         "LyapunovRayleighSandwich.v",
+        "MonotoneGameClosesH1OnBall.v",
+        "PerturbedBaillonHaddad.v",
+        "SeparabilityFromCubeKeys.v",
         "SlowGameStability.v",
         "SlowRuleGameLQ.v",
         "Teorema1InstabilityGrowth.v",
@@ -467,7 +476,8 @@
       "coq": [
         "AntisymmetricFD_Bivector.v",
         "BivectorLagrange.v",
-        "CliffordActionGeneralM.v"
+        "CliffordActionGeneralM.v",
+        "CliffordModelCl20.v"
       ]
     },
     {
@@ -531,7 +541,8 @@
       "coq": [
         "BivectorDiscreteSchurCohn.v",
         "BivectorE2GeneralDim.v",
-        "CubicRealRootExists.v"
+        "CubicRealRootExists.v",
+        "Proposicion14ivClosed.v"
       ]
     },
     {
@@ -539,7 +550,7 @@
       "kind": "Proposición",
       "display": "Proposición 15",
       "number": "15",
-      "title": "el conflicto en el puente AC↔atención: nulo en el acierto, unitario en todo error",
+      "title": "el conflicto en el puente AC→atención: nulo en el acierto, unitario en todo error",
       "coq": [
         "BivectorLagrange.v"
       ]
@@ -616,7 +627,9 @@
       "display": "Definición 11",
       "number": "11",
       "title": "acoplamiento de Clifford",
-      "coq": []
+      "coq": [
+        "CliffordModelCl20.v"
+      ]
     },
     {
       "id": "1b4ff5d7-6283-49c5-880e-dc7b9a1373ef",
@@ -669,8 +682,15 @@
       ]
     }
   ],
-  "sections_count": 63,
+  "sections_count": 64,
   "sections": [
+    {
+      "id": "a7d06025-c873-4899-bb0a-258f4afb6e8b",
+      "kind": "subsección",
+      "display": "B.4",
+      "number": "B.4",
+      "title": "La brecha como observable del espectro — sólo si alineada"
+    },
     {
       "id": "e6b97a10-1dbd-4782-931c-105661bbea16",
       "kind": "subsección",
@@ -956,7 +976,7 @@
       "kind": "subsección",
       "display": "K.11",
       "number": "K.11",
-      "title": "La Reina Roja tampoco se siente: se mide"
+      "title": "La Reina Roja tampoco se siente: se mide por protocolo"
     },
     {
       "id": "c0a27da0-fb2e-43d7-a842-7c6a9484b984",

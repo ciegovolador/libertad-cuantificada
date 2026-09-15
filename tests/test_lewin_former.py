@@ -226,10 +226,14 @@ def test_v3_instrument_reproduces_the_recorded_readings():
 
     root = Path(__file__).resolve().parent.parent
     for name in ("lambda_prime", "mu_prime"):
-        old = json.loads((root / "artifacts" / f"lewin_sweep_{name}.json").read_text(encoding="utf-8"))
-        new = json.loads((root / "artifacts" / f"lewin_sweep_v3_{name}.json").read_text(encoding="utf-8"))
+        old = json.loads(
+            (root / "artifacts" / f"lewin_sweep_{name}.json").read_text(encoding="utf-8")
+        )
+        new = json.loads(
+            (root / "artifacts" / f"lewin_sweep_v3_{name}.json").read_text(encoding="utf-8")
+        )
         assert len(old) == len(new) == 7
-        for o, n in zip(old, new):
+        for o, n in zip(old, new, strict=True):
             assert o["lambda_identity"] == n["lambda_identity"] and o["mu_norm"] == n["mu_norm"]
             assert abs(o["final_lambda_mag"] - n["final_lambda_mag"]) < 5e-3
             assert abs(o["gamma_hat"] - n["gamma_hat"]) < 3e-3

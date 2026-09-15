@@ -322,6 +322,15 @@ LAB_JS = r"""
     if (timer2) { cancelAnimationFrame(timer2); timer2 = null; }
     resetBl();
   });
+  // preset buttons set the matrix values
+  document.querySelectorAll('.preset').forEach(function(btn){
+    btn.addEventListener('click', function() {
+      document.getElementById('e11').value = btn.dataset.e11;
+      document.getElementById('e12').value = btn.dataset.e12;
+      document.getElementById('e21').value = btn.dataset.e21;
+      document.getElementById('e22').value = btn.dataset.e22;
+    });
+  });
   // solo toggle for matrix isolation (Montessori: one difficulty at a time)
   // when a solo button is active, enable its input and disable the other 3
   document.querySelectorAll('.solo-btn').forEach(function(btn){
@@ -377,19 +386,15 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
     <button class="act" id="ev-run">Correr</button>
     <button class="act secondary" id="ev-reset">Reiniciar</button>
   </div>
-  <div class="controls">
+<div class="controls">
     <span class="note" style="margin:0">Presets:</span>
     <button class="preset" data-e11="0.6" data-e12="0.2" data-e21="0.3" data-e22="0.4">Absorción (|λ|<1)</button>
     <button class="preset" data-e11="0" data-e12="-1" data-e21="1" data-e22="0">Rotación neutra (|λ|=1)</button>
-    <button class="preset" data-e11="1.2" data-e12="0.1" data-e21="0.1" data-e22="1.1">Amplificación (|λ|>1)</button>
-    <button class="preset" data-e11="0.9" data-e12="0.4" data-e21="-0.2" data-e22="0.7">Cerca del filo</button>
     <div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem; margin-bottom:0;">
       <button class="solo-btn active" data-which="e11">Absorción</button>
       <button class="solo-btn" data-which="e12">Rotación</button>
-      <button class="solo-btn" data-which="e21">Amplificación</button>
-      <button class="solo-btn" data-which="e22">Cerca del filo</button>
     </div>
-  </div>
+</div>
   <canvas id="ev-canvas" width="560" height="440" role="img" aria-label="Retrato de fase iterativo de la evolución unidimensional (λ₁ λ₂)</canvas>
   <div class="readout">
     <div>λ₁, λ₂ <b id="ev-eigen">—</b></div>

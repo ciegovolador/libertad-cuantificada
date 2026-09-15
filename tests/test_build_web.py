@@ -335,9 +335,7 @@ def test_sw_js_is_valid_javascript():
     )
     if not shutil.which("node"):
         return  # shape guard stands in when node is absent
-    result = subprocess.run(
-        ["node", "--check", str(sw_js)], capture_output=True, text=True
-    )
+    result = subprocess.run(["node", "--check", str(sw_js)], capture_output=True, text=True)
     assert result.returncode == 0, (
         f"artifacts/web/sw.js failed node --check (invalid JS, so the worker "
         f"can never install):\n{result.stderr}"

@@ -372,9 +372,7 @@ _VERDICT_RANK = {"∅": 0, "◐": 1, "⊢": 2}
 # El sujeto de una fila es lo que su primera columna nombra **al principio**,
 # no cualquier resultado que la prosa mencione de paso: la fila de (H1) sobre el
 # mapa acoplado cita la Definición 7 sin ser una fila sobre la Definición 7.
-_SUBJECT_RUN_RE = re.compile(
-    r"^\W*(?:" + "|".join(re.escape(k) for k in _KINDS) + r")\b[^:—|]*"
-)
+_SUBJECT_RUN_RE = re.compile(r"^\W*(?:" + "|".join(re.escape(k) for k in _KINDS) + r")\b[^:—|]*")
 
 
 def _leading_verdict(cell: str) -> str | None:

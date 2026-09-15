@@ -140,12 +140,16 @@ caption text (`.card-ref .meta`, `.card-num::after` "visto", levenshtein `.resul
 `--ochre`, already 10:1). `--ochre` itself is untouched as fill/stroke/warning. Guarded by
 `test_text_role_tokens_meet_wcag_aa_on_light_bg` (all `-text` role tokens ≥4.5:1 on light `--bg`).
 
-## Texture
+## Texture (aspirational — not yet implemented)
 - **Treatment:** optional, very-low-opacity (~3%) diagonal cross-hatch on `--panel`
   backgrounds, evoking woven chaguar fiber — never literal/costume-y, never on body
   text backgrounds (readability first).
 - **Where:** large panel/card backgrounds only (e.g. a lab's main content card), not
   small UI elements, not text containers.
+- **Status:** no builder (`lab_theme.py`, any `build_*_lab.py`) currently applies a
+  texture. If implemented, the CSS belongs in `REGISTER_CSS` (shared panel scope) and
+  the guard `test_site_css_matches_css_theme_token_sets` would catch token drift but
+  not the texture's visual presence — a manual visual check would be needed.
 
 ## Spacing
 - **Base unit:** 4px (matches existing lab CSS: `.6rem`/`.8rem`/`1.2rem` gaps).
@@ -173,6 +177,48 @@ caption text (`.card-ref .meta`, `.card-num::after` "visto", levenshtein `.resul
 - Layout/spacing/motion — unchanged from what's already shipped; only typography and
   the 3-accent color system are new.
 
+## Guard Coverage
+Every invariant rule above has at least one automated test. When a future edit breaks
+a rule, the relevant test fails — don't re-litigate the design principle, fix the code.
+
+| Design rule | Guard test | What it catches |
+|---|---|---|
+| CSS_THEME token sets (light + dark) must ship in every lab and portada | `test_site_css_matches_css_theme_token_sets` | A builder dropped a token, or a lab forgot to link `site.css` |
+| `site.css` nav rail is a verbatim copy of `lab_theme.NAV_CSS` | `test_site_css_nav_block_mirrors_nav_css` | Mirror drift — the most frequent historical failure mode (FINDING-004, 2026-09-10) |
+| Fraunces + DM Sans font links present in every lab | `test_font_links_reference_fraunces_and_dm_sans` | A builder regressed to `-apple-system` or dropped the Google Fonts link |
+| All labs use shared theme variables (no hardcoded hex for accent/verdict) | `test_all_labs_use_shared_theme_and_new_fonts` + `test_verdict_classes_use_css_vars_not_hardcoded_hex` | A lab hardcodes `#8a3b2f` instead of `var(--accent)`, breaking theme switches |
+| `-text` role tokens ≥ 4.5:1 on light `--bg` | `test_text_role_tokens_meet_wcag_aa_on_light_bg` | Ochre/verdict text regresses below WCAG AA contrast |
+| SW_VERSION is a quoted JS string literal | `test_sw_js_is_valid_javascript` | `build_sw.py` injects an unquoted hash → invalid JS → SW never installs |
+| All 24 STATIC_ASSETS hashes match SW_VERSION | `test_sw_version_matches_current_assets` | A cached asset changed but SW wasn't regenerated |
+| Nav route has exactly 7 stops, all unique, all with paper anchors | `test_route_has_seven_rail_stops_in_lab_order` + `test_route_slugs_unique` + `test_every_entry_has_nonempty_paper_anchor` | A stop was added/dropped/reordered without updating the nav |
+
+**What's NOT guarded automatically:** the texture (aspirational), the portada's visual
+layout (regenerated from `build_portada.py` + `lab_theme.py`, not snapshot-tested), and
+font-rendering fidelity (depends on the reader's OS/browser). These need manual visual
+checks during audits.
+
+## Locked vs. Evolving
+Some DESIGN.md rules are **invariant** — they define the identity and must not be
+changed without explicit user approval. Others are **evolving** — they reflect the
+current implementation and may shift as the project grows.
+
+### Invariant (locked — do not change without user approval)
+- **Two-register principle:** paper untouched; labs + book get the design system.
+- **Chaco / wichí-qom sourcing:** palette grounded in real textile tradition, not invented.
+- **3-accent system:** rust = escape/Reina Roja, wichí-blue = ciclo, ochre = warning/secondary.
+- **Regime-color mapping:** each qualitative destiny in Corolario 1 / Definición 9 keeps its own accent, consistently, across every lab.
+- **Exposición register:** mono kicker, role tokens (`--primary`/`--secondary`/`--tertiary`), side plate, `.rule` divider, stop numerals `01..13` + `✓` Coq — the portada's editorial vocabulary.
+- **44px touch target floor:** `button.act`, `.preset`, `.seq-btn`, `.step-btn`, `#theme-toggle`, nav `.arrow` — WCAG 2.5.5/2.5.8 reachability.
+- **`site.css` is a hand-maintained mirror** of `lab_theme.py` tokens + nav; never let it drift (the mirror guard catches this).
+
+### Evolving (may shift — guard catches drift)
+- Specific hex values for accents/role tokens (they've changed 4 times already).
+- Dark `--accent` mapping (currently monte green per K3; may re-map if a new theme register is approved).
+- Role-token `-ink`/`-soft` background values (tuned for contrast as the palette evolves).
+- The SW's `STATIC_ASSETS` list (grows as labs are added).
+- Nav stop count (currently 7; grows with new labs).
+- Typography scale values (hero/rem sizes, line-height) — font families are locked, scale is not.
+
 ## Decisions Log
 | Date | Decision | Rationale |
 |------|----------|-----------|
@@ -193,3 +239,4 @@ caption text (`.card-ref .meta`, `.card-num::after` "visto", levenshtein `.resul
 | 2026-09-09 | Portada interior rebuilt to the **full Exposición register** from the approved K2/K3 wireframe — not just the palette: mono kicker (`LA LIBERTAD COMO ACOPLAMIENTO`, JetBrains Mono, uppercase `.18em`), 3px `--primary` masthead border-top, side `.plate` with the two measures as accent chips, `.rule` divider, mono index title (`TRECE PARADAS · ÍNDICE`), stop numerals renumbered `01..13` (+ `✓` Coq) in mono `--primary`, Fraunces card titles, sharpen CTA radius to 2px; `--font-mono` token added to the shared theme + `--font-mono` fiber | User: "implement the whole new theme not just color palette." The wireframe's swatch-row (token legend) is a design artifact, deliberately omitted from the shipped page — the plate carries the meaning, not the token dump. Regime mapping untouched; labs unchanged |
 | 2026-09-09 | Ochre caption text moves to `--ochre-text` (`#7d6118` light, 5.6:1 on `--bg`; `#e0bb6a` dark) — `--ochre` (`#c9962e`) stays as fill/stroke/canvas color | Closure of the portada audit's deferred a11y finding: base ochre at caption size is 2.8:1 on light; same `-text`-variant pattern as `--verdict-*-text`. Guarded by `test_text_role_tokens_meet_wcag_aa_on_light_bg`, verified non-vacuous |
 | 2026-09-10 | Labs' dark `--accent` follows the K3 lead: monte green `#a8b78c` (soft `#252e1e`, text `#141c0e`) in both dark blocks of `lab_theme.CSS_THEME`, mirrored to `site.css`/`coq/site.css` — kicker rule, active tabs, primary buttons turn green in dark across all labs | User: "I want to see the new dark mode with green in all labs." Root cause: the K3 green role token (`--primary`) was portada-only — lab chrome runs on `--accent`, which stayed barro `#e0a08a` in dark. Light `--accent` (rust) and the regime/verdict colors unchanged; `--accent-text` `#141c0e` on green passes AA. Paper keeps its own typesetting |
+| 2026-09-10 | **Design audit** (localhost, light + dark): 6 findings fixed — [HIGH] default-browser-blue `.note` links on mapa + tabla (`a { color: var(--accent) }` now in REGISTER_CSS); [MED] sub-44px touch targets (`#theme-toggle`, `.arrow`, `.note a` get min-height/padding); [HIGH] stale `site.css` nav mirror silently winning cascade (rewritten verbatim from NAV_CSS + `test_site_css_nav_block_mirrors_nav_css` guard); [LOW] portada `.close-welcome` UA-default font; [LOW] `.solo-tabs` 2px overflow at 375px (`flex-wrap: wrap`). 2 low items left open (cosmetic) | Found via /design-review audit (gstack `browse` at 1440×900 + 375/768 responsive). Root causes traced to shared layers, not per-lab patches: `REGISTER_CSS` lacked anchor styling, `NAV_CSS` lacked touch-target floor, and the mirror (`site.css`) was hand-maintained without a parity guard. All fixes landed in shared layers + guards so the pattern can't recur. Score: 9.0/10 design, 0/10 AI slop |

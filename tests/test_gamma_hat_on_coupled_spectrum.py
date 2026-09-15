@@ -98,10 +98,10 @@ def test_gap_functional_is_a_left_eigenvector(lam, mu):
     # gap observable h satisfies h J ~ (1 - eta*gamma) h.  First-order in the
     # cross-coupling (an eigenvector residual), so looser than the eigenvalue.
     m, cfg = settle(lam, mu)
-    J = m.coupled_jacobian()
+    jac = m.coupled_jacobian()
     h = m.gap_functional()
     pred = 1.0 - cfg.eta * m.gamma_hat()
-    assert ((h @ J - pred * h).norm() / h.norm()).item() < 1e-2
+    assert ((h @ jac - pred * h).norm() / h.norm()).item() < 1e-2
 
 
 def test_residual_is_the_cross_coupling():

@@ -15,7 +15,6 @@ Verified non-vacuous by injecting each old falsehood back into a copy of the sen
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import statistics
@@ -55,7 +54,13 @@ def _check_sweep_sentence(text: str, cfg: dict) -> None:
     m = SWEEP_SENTENCE.search(text)
     assert m, "§2.2 no longer states the sweep parameters in the guarded form"
     got = {k: float(v) for k, v in m.groupdict().items()}
-    want = {"tau": cfg["tau"], "eta": cfg["eta"], "T": cfg["temp"], "d": cfg["d"], "R": cfg["nregions"]}
+    want = {
+        "tau": cfg["tau"],
+        "eta": cfg["eta"],
+        "T": cfg["temp"],
+        "d": cfg["d"],
+        "R": cfg["nregions"],
+    }
     assert got == want, f"§2.2 sweep parameters {got} != SweepConfig defaults {want}"
 
 
@@ -76,10 +81,14 @@ RANDOM_ROW = re.compile(
     r"\| 17 cabezas al azar \| \$(?P<lo>[0-9.]+)\$–\$(?P<hi>[0-9.]+)\$ \| "
     r"(?P<n>\w+) sorteos \(.*?\): media \$(?P<mean>[0-9.]+)\$, DE \$(?P<sd>[0-9.]+)\$ \|"
 )
-COOL_ROW = re.compile(r"\| \$\\le(?P<T>[0-9.]+)\$ \| \$\\ge(?P<acc>[0-9.]+)\$ \| enfriar no daña \|")
+COOL_ROW = re.compile(
+    r"\| \$\\le(?P<T>[0-9.]+)\$ \| \$\\ge(?P<acc>[0-9.]+)\$ \| enfriar no daña \|"
+)
 COOL_BODY = re.compile(r"enfriar \(\$T\\le(?P<T>[0-9.]+)\$, \$\\ge(?P<acc>[0-9.]+)\$\) no daña")
 PLATEAU = re.compile(r"calentar \(\$T\\ge(?P<T>[0-9.]+)\$, meseta \$(?P<acc>[0-9.]+)\$\)")
-GATHER_ROW = re.compile(r"\| 17 cabezas específicas \(las de recolección\) \| \$(?P<acc>[0-9.]+)\$ \|")
+GATHER_ROW = re.compile(
+    r"\| 17 cabezas específicas \(las de recolección\) \| \$(?P<acc>[0-9.]+)\$ \|"
+)
 MLP_ROW = re.compile(r"\| 12 MLP \| \$(?P<acc>[0-9.]+)\$ \|")
 WORST_MLP_ROW = re.compile(r"\| Peor MLP solo \| \$(?P<acc>[0-9.]+)\$ \|")
 
@@ -116,7 +125,7 @@ def _check_lifegpt(text: str, art: dict) -> None:
     for rx in (COOL_ROW, COOL_BODY):
         m = rx.search(text)
         assert m, f"cooling claim not found for {rx.pattern[:30]}"
-        T, acc = float(m["T"]), float(m["acc"])
+        T, acc = float(m["T"]), float(m["acc"])  # noqa: N806
         cold = [v for t, v in temps.items() if t <= T]
         assert cold, f"no measured temperature <= {T}"
         # the stated lower bound must hold, and be the tightest 3-decimal bound
@@ -124,11 +133,15 @@ def _check_lifegpt(text: str, art: dict) -> None:
         assert min(cold) < acc + 0.001, f"claimed >= {acc} is looser than measured {min(cold)}"
     m = PLATEAU.search(text)
     assert m, "plateau claim not found"
-    T, acc = float(m["T"]), float(m["acc"])
+    T, acc = float(m["T"]), float(m["acc"])  # noqa: N806
     hot = [v for t, v in temps.items() if t >= T]
-    assert hot and acc == round(min(hot), 2), f"plateau {acc} vs measured min {min(hot)} at T >= {T}"
+    assert hot and acc == round(min(hot), 2), (
+        f"plateau {acc} vs measured min {min(hot)} at T >= {T}"
+    )
     # the protocol sentence must not invent training seeds for a borrowed checkpoint
-    assert not re.search(r"\d+ semillas", text), "paper claims N seeds; the probe uses public checkpoints"
+    assert not re.search(r"\d+ semillas", text), (
+        "paper claims N seeds; the probe uses public checkpoints"
+    )
 
 
 def test_lifegpt_numbers_match_the_probe_artifact():

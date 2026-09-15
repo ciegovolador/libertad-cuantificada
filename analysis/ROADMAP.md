@@ -53,8 +53,10 @@ Dos `nn.Module`, loop adversarial alternado, dos teachers EMA.
   (`build_lewin_lab.py` → `artifacts/web/lewin-lab.html`, un rail stop en `nav_map.py`,
   registrado en `build_portada.py` y el orquestador), que reimplementa la EDO escalar en
   JS a la vez que cruza cada punto contra la referencia real del barrido. En el lab: tres
-  regímenes (socialización/equilibrio/liderazgo) leídos de `|λ|=γ̂=λ'−μ'`, curva-S
-  acotada, y diagrama de fases `λ'×μ'` con la diagonal `u*=0` y el frente `|λ|=1`.
+  regímenes (socialización/equilibrio/liderazgo) leídos de `|λ|=γ̂=g·λ'−μ'` (con
+  `g=‖b_P‖` la magnitud del campo, deslizador propio; `g≡1` es el instrumento ciego,
+  corregido 2026-09-11), curva-S acotada, y diagrama de fases `λ'×μ'` con la diagonal
+  `u*=0` y el frente `|λ|=1`, ambos móviles con `g`.
 
 ## 2. Identidad y espectro (caso autovector vs. general)
 

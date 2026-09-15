@@ -33,7 +33,9 @@ def _offenders(text: str) -> list[tuple[int, str]]:
 
 def test_no_bracket_delimited_math_in_table_cells():
     bad = _offenders(PAPER.read_text(encoding="utf-8"))
-    assert not bad, f"math spans in table cells ending/starting with a bracket break the Typst build: {bad}"
+    assert not bad, (
+        f"math spans in table cells ending/starting with a bracket break the Typst build: {bad}"
+    )
 
 
 def test_lint_is_not_vacuous():

@@ -116,11 +116,11 @@ LAB_JS = r"""
     }
     sSlider.addEventListener('input', function () {
       sNum.value = sSlider.value;
-      if (!soloBtnS.classList.contains('active')) update();
+      if (!soloBtnC.classList.contains('active')) update();
     });
     cSlider.addEventListener('input', function () {
       cNum.value = cSlider.value;
-      if (!soloBtnC.classList.contains('active')) update();
+      if (!soloBtnS.classList.contains('active')) update();
     });
     sNum.addEventListener('input', function () {
       sSlider.value = sNum.value;
@@ -134,15 +134,26 @@ LAB_JS = r"""
     soloBtnS.addEventListener('click', function () {
       document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
       this.classList.add('active');
+      // Hide C input when S solo is active
+      cSlider.style.display = 'none';
+      cNum.style.display = 'none';
+      document.querySelector('#solo-c').parentElement.style.display = 'none';
       update();
     });
     soloBtnC.addEventListener('click', function () {
       document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
       this.classList.add('active');
+      // Show C input when C solo is active
+      cSlider.style.display = '';
+      cNum.style.display = '';
+      document.querySelector('#solo-c').parentElement.style.display = '';
       update();
     });
     // init: show S solo by default
     soloBtnS.classList.add('active');
+    cSlider.style.display = 'none';
+    cNum.style.display = 'none';
+    document.querySelector('#solo-c').parentElement.style.display = 'none';
     update();
   })();
 
@@ -465,18 +476,17 @@ LAB_BODY = r"""
         <div class="note">Capacidad material: cuánto podés efectivamente mover.</div>
       </div>
     </div>
-    <div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem;">
+<div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem;">
       <button class="solo-btn active" id="solo-s">S solo</button>
       <button class="solo-btn" id="solo-c">C solo</button>
     </div>
     <div class="card" style="margin-top:1rem">
       <div class="ratio">S/C = <span id="sc-ratio">1.00</span></div>
-      <p class="note" style="text-align:center">Esta razón sola no determina el destino —
-      hace falta ver cómo reacciona el otro jugador (Escena 2).</p>
+      <p class="note" style="text-align:center">Razón S/C con C fijada en 50. Luego podrás ver C solo.</p>
     </div>
-  </section>
+</section>
 
-  <section id="scene-2">
+<section id="scene-2">
     <h2>Escena 2 · Los tres destinos</h2>
     <p class="sub">Libertad-de-meta (§3, Definición 4, Figura 1). La persona invierte esfuerzo
     <var>v</var>; el entorno reacciona con <var>u(v) = c + γv</var>. Si γ<1, la brecha se

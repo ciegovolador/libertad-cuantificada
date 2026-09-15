@@ -18,7 +18,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
-import delay_general_softmax as D  # noqa: E402
+import delay_general_softmax as D  # noqa: E402, N812
 
 
 @pytest.mark.parametrize("d,r,seed", [(2, 4, 0), (3, 5, 1), (4, 7, 2)])
@@ -177,7 +177,10 @@ def test_banach_certificate_holds_for_every_instance():
     fresh = D.banach_certificate(2, 4, 3)
     stored = next(r for r in rows if (r["d"], r["regions"], r["seed"]) == (2, 4, 3))
     assert abs(fresh["jacobian_norm_at_centre"] - stored["jacobian_norm_at_centre"]) < 1e-9
-    assert abs(fresh["lipschitz_of_jacobian_estimate"] - stored["lipschitz_of_jacobian_estimate"]) < 1e-9
+    assert (
+        abs(fresh["lipschitz_of_jacobian_estimate"] - stored["lipschitz_of_jacobian_estimate"])
+        < 1e-9
+    )
 
 
 def test_cocoercive_certificate_holds_and_lipschitz_form_does_not():
@@ -202,7 +205,11 @@ def test_cocoercive_certificate_holds_and_lipschitz_form_does_not():
         assert 0 < r["contraction_factor_c"] < 1
         assert r["residual_at_centre"] <= (1 - r["contraction_factor_c"]) * r["ball_radius"]
         assert 0.85 < r["eta_0_over_2beta"] < 1.1
-        q = 1 - 2 * r["eta"] * r["mu_estimate"] + r["eta"] ** 2 * r["mu_estimate"] / r["beta_estimate"]
+        q = (
+            1
+            - 2 * r["eta"] * r["mu_estimate"]
+            + r["eta"] ** 2 * r["mu_estimate"] / r["beta_estimate"]
+        )
         assert abs(r["contraction_factor_c"] ** 2 - q) < 1e-12
     fresh = D.monotone_certificate(4, 7, 2)
     stored = next(r for r in rows if (r["d"], r["regions"], r["seed"]) == (4, 7, 2))
@@ -228,7 +235,6 @@ def test_ema_observation_never_destabilizes_and_the_weighted_norm_prediction():
     assert all(r["spectral_radius"] < 1 for r in rows)
     assert all(r["eta_threshold_ratio_ext_over_instant"] >= 1 - 1e-6 for r in rows)
     assert max(r["eta_threshold_ratio_ext_over_instant"] for r in rows) < 1.3
-    half = [r for r in rows if abs(r["eta"] / (r["eta"] * 2) - 0.5) < 1e-12]
     contracting = sum(r["best_block_weighted_norm"] < 1 for r in rows)
     assert 120 <= contracting < 144, contracting  # the prediction is mostly right, not always
     # the scalar-channel theorem's hypothesis, checked on the Coq witness numbers
@@ -236,7 +242,12 @@ def test_ema_observation_never_destabilizes_and_the_weighted_norm_prediction():
     m = np.array([[a, b], [tau, 1 - tau]])
     assert abs(a) + abs(b) < 1 and max(abs(np.linalg.eigvals(m))) < 1
     fresh = D.ema_extended_certificate(2, 4, 0, 0.05, 0.5)
-    stored = next(r for r in rows if (r["d"], r["regions"], r["seed"], r["tau"]) == (2, 4, 0, 0.05) and abs(r["eta"] - fresh["eta"]) < 1e-9)
+    stored = next(
+        r
+        for r in rows
+        if (r["d"], r["regions"], r["seed"], r["tau"]) == (2, 4, 0, 0.05)
+        and abs(r["eta"] - fresh["eta"]) < 1e-9
+    )
     assert abs(fresh["spectral_radius"] - stored["spectral_radius"]) < 1e-9
 
 
@@ -259,7 +270,10 @@ def test_perturbed_baillon_haddad_bound_holds_and_is_tight():
         assert 0 < r["mu_local"] < r["L_local"]
     fresh = D.cocoercivity_bound(6, 9, 3)
     stored = next(r for r in rows if (r["d"], r["regions"], r["seed"]) == (6, 9, 3))
-    assert abs(fresh["perturbed_baillon_haddad_bound"] - stored["perturbed_baillon_haddad_bound"]) < 1e-9
+    assert (
+        abs(fresh["perturbed_baillon_haddad_bound"] - stored["perturbed_baillon_haddad_bound"])
+        < 1e-9
+    )
 
 
 def test_shared_repertoire_breaks_symmetry_when_attention_exceeds_flattest_variance():
@@ -284,7 +298,9 @@ def test_shared_repertoire_breaks_symmetry_when_attention_exceeds_flattest_varia
             assert r["spectral_radius_eta_0_02"] > 1
         else:
             assert r["spectral_radius_eta_0_02"] < 1 and r["final_asymmetry"] < 1e-2
-        assert r["final_gradient_norm"] < 1e-4  # one slow escape (transverse -0.011) is still settling at 3e4 steps
+        assert (
+            r["final_gradient_norm"] < 1e-4
+        )  # one slow escape (transverse -0.011) is still settling at 3e4 steps
     broke = sum(r["final_asymmetry"] > 1e-2 for r in saddles)
     assert broke >= len(saddles) - 1
     fresh = D.symmetry_breaking(2, 4, 0)
@@ -310,7 +326,7 @@ def test_symmetry_breaking_is_a_supercritical_pitchfork_in_repertoire_strength()
         assert abs(t["attention_on_partner"] - 1 / (pf["regions"] + 1)) < 0.01
     # monotone: stronger repertoire -> more stable transverse mode
     tm = [t["lambda_min_transverse"] for t in rows]
-    assert all(b > a for a, b in zip(tm, tm[1:]))
+    assert all(b > a for a, b in zip(tm, tm[1:], strict=False))
     assert 0.4 < pf["pitchfork_exponent"] < 0.7, pf["pitchfork_exponent"]
     assert pf["n_fit_points"] >= 3
 
@@ -346,12 +362,15 @@ def test_critical_temperature_is_the_smallest_singular_value_of_the_repertoire()
     rows = json.loads(art.read_text(encoding="utf-8"))["critical_temperature"]
     assert len(rows) == 12
     for r in rows:
-        assert abs(r["predicted_critical_strength"] - r["bisected_critical_strength"]) < 1e-6 * r["predicted_critical_strength"]
+        assert (
+            abs(r["predicted_critical_strength"] - r["bisected_critical_strength"])
+            < 1e-6 * r["predicted_critical_strength"]
+        )
         assert r["origin_gradient_norm"] < 1e-12
         assert r["asymmetry_at_0_95_critical"] > 0.1
         # universal amplitude: |p - e| = A sqrt(1 - (s/s_c)^2) with A ~ 2.0-2.1, i.e.
         # half-split a = |p - e|/2 obeys a^2 ~ 1 - sigma_min^2 / T^2, independent of d, R, bank
-        assert 1.95 < r["asymmetry_at_0_95_critical"] / (1 - 0.95 ** 2) ** 0.5 < 2.15
+        assert 1.95 < r["asymmetry_at_0_95_critical"] / (1 - 0.95**2) ** 0.5 < 2.15
     fresh = D.critical_temperature(2, 4, 2)
     assert abs(fresh["sigma_min"] - rows[2]["sigma_min"]) < 1e-12
 
@@ -362,34 +381,57 @@ def test_paper_ratios_match_the_artifact():
     found three numbers with no artifact behind them; they now have one)."""
     import json
 
-    art = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))
+    art = json.loads(
+        (ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8")
+    )
     nc = art["norm_comparison"]
-    assert sum(r["euclidean_norm"] < 1 for r in nc) == 24                      # "24 de 24"
-    assert sum(r["block_small_gain"] < 1 for r in nc) == 4                      # "4 de 24"
+    assert sum(r["euclidean_norm"] < 1 for r in nc) == 24  # "24 de 24"
+    assert sum(r["block_small_gain"] < 1 for r in nc) == 4  # "4 de 24"
     own = [1 - r["eta"] * r["lambda_min_own_hessian_P"] for r in nc]
-    assert 0.55 < min(own) and max(own) < 1                                     # "de 0.58 a 0.99"
-    assert all(r["spectral_radius"] < 1 for r in art["ema_extended"]) and len(art["ema_extended"]) == 144
-    assert sum(r["n_fixed_points_found"] > 1 for r in art["multistability"]) == 7  # "siete de veinticuatro"
+    assert 0.55 < min(own) and max(own) < 1  # "de 0.58 a 0.99"
+    assert (
+        all(r["spectral_radius"] < 1 for r in art["ema_extended"])
+        and len(art["ema_extended"]) == 144
+    )
+    assert (
+        sum(r["n_fixed_points_found"] > 1 for r in art["multistability"]) == 7
+    )  # "siete de veinticuatro"
     sb = art["symmetry_breaking"]
     assert sum(r["saddle"] for r in sb) == 42 and len(sb) == 48
     ct, ua = art["critical_temperature"], art["universal_amplitude"]
-    assert len(ct) + len(ua) == 36                                              # "universal en 36 instancias"
-    amps = [r["asymmetry_at_0_95_critical"] / (1 - 0.95 ** 2) ** 0.5 for r in ct] + [r["amplitude_at_0.95"] for r in ua]
+    assert len(ct) + len(ua) == 36  # "universal en 36 instancias"
+    amps = [r["asymmetry_at_0_95_critical"] / (1 - 0.95**2) ** 0.5 for r in ct] + [
+        r["amplitude_at_0.95"] for r in ua
+    ]
     assert 1.95 < min(amps) and max(amps) < 2.15
     cb = art["cocoercivity_bounds"]
-    assert min(r["tightness"] for r in cb) > 0.93                                # "94–100 %"
-    assert max(r["antisymmetric_part_structural_residual"] for r in cb) < 1e-9  # "K = ½(w_e^P − w_p^E)(I+epᵀ)"
-    assert max(abs(r["beta_local_exact"] / r["one_over_L"] - 1) for r in cb) < 0.02  # "β = 1/L a 2 %"
+    assert min(r["tightness"] for r in cb) > 0.93  # "94–100 %"
+    assert (
+        max(r["antisymmetric_part_structural_residual"] for r in cb) < 1e-9
+    )  # "K = ½(w_e^P − w_p^E)(I+epᵀ)"
+    assert (
+        max(abs(r["beta_local_exact"] / r["one_over_L"] - 1) for r in cb) < 0.02
+    )  # "β = 1/L a 2 %"
     rb = art["random_block_survey"]
-    assert rb["large"]["symmetric_destabilized"] == 0 and rb["moderate"]["symmetric_destabilized"] == 0
-    assert rb["large"]["general_destabilized"] == 113                           # "113 de 400"
+    assert (
+        rb["large"]["symmetric_destabilized"] == 0 and rb["moderate"]["symmetric_destabilized"] == 0
+    )
+    assert rb["large"]["general_destabilized"] == 113  # "113 de 400"
     below = rb["large"]["below_margin_total"] + rb["moderate"]["below_margin_total"]
-    below_bad = rb["large"]["below_margin_destabilized"] + rb["moderate"]["below_margin_destabilized"]
+    below_bad = (
+        rb["large"]["below_margin_destabilized"] + rb["moderate"]["below_margin_destabilized"]
+    )
     above = rb["large"]["margin_1_to_1_25_total"] + rb["moderate"]["margin_1_to_1_25_total"]
-    above_bad = rb["large"]["margin_1_to_1_25_destabilized"] + rb["moderate"]["margin_1_to_1_25_destabilized"]
-    assert (below, below_bad, above, above_bad) == (288, 0, 119, 0)              # "0 de 288 … 0 de 119"
+    above_bad = (
+        rb["large"]["margin_1_to_1_25_destabilized"]
+        + rb["moderate"]["margin_1_to_1_25_destabilized"]
+    )
+    assert (below, below_bad, above, above_bad) == (288, 0, 119, 0)  # "0 de 288 … 0 de 119"
     mono = art["monotone_certificates"]
-    assert 0.9 < min(r["eta_0_over_2beta"] for r in mono) and max(r["eta_0_over_2beta"] for r in mono) < 1.1  # "η₀ = 2β a 10 %"
+    assert (
+        0.9 < min(r["eta_0_over_2beta"] for r in mono)
+        and max(r["eta_0_over_2beta"] for r in mono) < 1.1
+    )  # "η₀ = 2β a 10 %"
 
 
 def test_jacobian_ball_and_closed_form_certificates():
@@ -403,13 +445,19 @@ def test_jacobian_ball_and_closed_form_certificates():
     eta_0/4."""
     import json
 
-    art = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))
+    art = json.loads(
+        (ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8")
+    )
     jb = art["jacobian_ball_certificates"]
     assert len(jb) == 24
     for r in jb:
         assert r["beta_link_below_sampled"]
         assert r["mu_ball_vs_continuity_bound"] >= 0
-        assert r["step_condition_eta_lt_2beta_link"] and r["residual_condition_holds"] and r["mu_beta_le_one"]
+        assert (
+            r["step_condition_eta_lt_2beta_link"]
+            and r["residual_condition_holds"]
+            and r["mu_beta_le_one"]
+        )
         assert 0 < r["mu_ball"] <= r["mu_at_centre"] + 1e-12
     cf = art["closed_form_certificates"]
     assert len(cf) == 24 and all(r["certificate_holds"] for r in cf)
@@ -454,7 +502,9 @@ def test_goal_freedom_times_continuation_margin_is_the_step():
     bound and moves the other player by at most 0.22/mu."""
     import json
 
-    rows = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))["susceptibility"]
+    rows = json.loads(
+        (ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8")
+    )["susceptibility"]
     assert len(rows) == 24
     for r in rows:
         assert r["chi_random_max"] * r["mu"] <= 1 + 1e-3
@@ -473,15 +523,24 @@ def test_rotation_costs_goal_freedom_and_buys_no_continuation():
     the isotropic law 1/sqrt(1 + (theta/mu)^2) as lower envelope."""
     import json
 
-    blocks_ = json.loads((ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8"))["rotation_costs_freedom"]
+    blocks_ = json.loads(
+        (ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8")
+    )["rotation_costs_freedom"]
     assert len(blocks_) == 4
     for b in blocks_:
         rows = b["rows"]
         assert abs(rows[0]["chi_max_times_mu"] - 1) < 1e-3  # kappa ~ 1 % already costs 1e-5
         vals = [r["chi_max_times_mu"] for r in rows]
-        assert all(y < x for x, y in zip(vals, vals[1:]))          # strictly decreasing in theta
-        assert all(abs(r["mu_ratio"] - 1) < 1e-6 for r in rows)     # margin untouched
-        assert all(r["chi_max_times_mu"] >= r["isotropic_envelope"] for r in rows if r["theta"] > 0)  # the game has kappa ~ 1 % of its own
+        assert all(
+            y < x for x, y in zip(vals, vals[1:], strict=False)
+        )  # strictly decreasing in theta
+        assert all(abs(r["mu_ratio"] - 1) < 1e-6 for r in rows)  # margin untouched
+        assert all(
+            r["chi_max_times_mu"] >= r["isotropic_envelope"] for r in rows if r["theta"] > 0
+        )  # the game has kappa ~ 1 % of its own
         assert rows[-1]["chi_max_times_mu"] < 0.4
     fresh = D.rotation_costs_freedom(2, 4, 1)
-    assert abs(fresh["rows"][-1]["chi_max_times_mu"] - blocks_[0]["rows"][-1]["chi_max_times_mu"]) < 1e-9
+    assert (
+        abs(fresh["rows"][-1]["chi_max_times_mu"] - blocks_[0]["rows"][-1]["chi_max_times_mu"])
+        < 1e-9
+    )

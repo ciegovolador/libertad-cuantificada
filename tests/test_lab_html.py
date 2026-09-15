@@ -246,14 +246,14 @@ def test_lab_has_canvas(slug, expected_id):
 
 
 MAPA_ENGINE_IDS = [
-    "id=\"graph\"",
-    "class=\"canvas-shell\"",
-    "id=\"tooltip\"",
-    "id=\"detail\"",
-    "id=\"detail-heading\"",
-    "id=\"legend-status\"",
-    "id=\"tabs-cluster\"",
-    "id=\"btn-reset\"",
+    'id="graph"',
+    'class="canvas-shell"',
+    'id="tooltip"',
+    'id="detail"',
+    'id="detail-heading"',
+    'id="legend-status"',
+    'id="tabs-cluster"',
+    'id="btn-reset"',
 ]
 
 

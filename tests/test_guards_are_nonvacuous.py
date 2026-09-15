@@ -174,8 +174,7 @@ MUTATIONS = [
         "a top-level `Hypothesis` is added -- an axiom under another name",
         "test_paper_axiom_count_matches_the_tree",
         lambda f: (f["theories"] / "Plain.v").write_text(
-            "Lemma triv : True.\nProof. exact I. Qed.\n"
-            "Hypothesis smuggled_fact : True.\n"
+            "Lemma triv : True.\nProof. exact I. Qed.\nHypothesis smuggled_fact : True.\n"
         ),
     ),
     (
@@ -189,9 +188,9 @@ MUTATIONS = [
                 "Lemma triv : legit = legit.\nProof. reflexivity. Qed.\nEnd S.\n"
             ),
             f["summary"].write_text(
-                f["summary"].read_text().replace(
-                    "carries an `Axiom` named assumed_fact", "some ZKP thing"
-                )
+                f["summary"]
+                .read_text()
+                .replace("carries an `Axiom` named assumed_fact", "some ZKP thing")
             ),
         )[0],
     ),
@@ -302,9 +301,9 @@ def test_registries_fail_closed_when_deleted(dup_tree):
 # pre-existing skip ceiling cannot see that -- zero tests collected means zero
 # skipped, comfortably under the cap.
 
-import json
-import subprocess
-import sys
+import json  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
 
 BUDGET_SCRIPT = ROOT / "tests" / "check_ci_budgets.py"
 

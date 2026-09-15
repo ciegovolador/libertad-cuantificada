@@ -45,8 +45,8 @@ HTML = r"""<!doctype html>
   .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
   .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
   .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
-  input[type=number] { width: 4.5em; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
-  select { padding: .3em .5em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
+  input[type=number] { width: 4.5em; min-width: 44px; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
+  select { min-width: 44px; padding: .3em .5em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
   button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent); color: #fff; cursor: pointer; font-size: .88rem; min-width: 44px; }
   button.act.secondary { background: var(--code-bg); color: var(--ink); }
   button.act:hover { opacity: .88; }
@@ -59,7 +59,7 @@ HTML = r"""<!doctype html>
   .heatmap-labels { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-top: .4rem; }
   .controls-row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-bottom: .8rem; }
   .step-controls { display: flex; gap: .4rem; }
-  .step-btn { padding: .3em .7em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .8rem; }
+  .step-btn { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--ink); cursor: pointer; font-size: .88rem; min-width: 44px; min-height: 44px; }
   .step-btn:hover { background: var(--accent-soft); }
   .step-btn:disabled { opacity: .4; cursor: not-allowed; }
   .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; margin-top: 1rem; }

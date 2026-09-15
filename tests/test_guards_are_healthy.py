@@ -277,8 +277,7 @@ def test_paper_admitted_claim_is_true():
     )
     admitted = _real_admitted()
     assert not admitted, (
-        "the paper claims 0 `Admitted`, but these files contain one:\n  "
-        + "\n  ".join(admitted)
+        "the paper claims 0 `Admitted`, but these files contain one:\n  " + "\n  ".join(admitted)
     )
 
 

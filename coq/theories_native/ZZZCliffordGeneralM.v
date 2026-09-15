@@ -1,0 +1,28 @@
+(**********************************************************************)
+(* Hand derivation for Cl(m,0) general-m model                         *)
+(* Basis: subsets I ⊆ {0..m-1} as m.-tuple bool (or seq bool).          *)
+(* Represent Cl(m) as {ffun 'I_(2^m) -> R} or {ffun (m.-tuple bool) -> R} *)
+(* But 2^m grows fast; for Coq we can use finType (m.-tuple bool) as    *)
+(* basis index, product: e_I * e_J = sgn(I,J) * e_{I Δ J} where sgn =    *)
+(* (-1)^{|{(i,j): i∈I, j∈J, i>j}|} and e_i^2=1, e_i e_j = -e_j e_i.      *)
+(* For m=1, this gives basis {∅, {0}} ≅ {1, e1} with e1^2=1, matches    *)
+(* Cl20. For m=2, basis {∅,{0},{1},{0,1}} ≅ {1,e1,e2,e12} with e12=e1*e2, *)
+(* e1*e2 = -e2*e1, e12^2=-1, matches Cl20 extended.                      *)
+(* Product coordinatewise: (f*g)(K) = Σ_{I Δ J = K} sgn(I,J) f(I) g(J).  *)
+(* Need to verify ring axioms: add is pointwise, mul is associative via  *)
+(* sign associativity: sgn(I,J) sgn(IΔJ,K)=sgn(J,K) sgn(I,JΔK). This is  *)
+(* the standard Clifford algebra construction; associativity follows from  *)
+(* sign being a 2-cocycle of (Z2)^m with values ±1.                   *)
+(* For general m, we can define Cl(m) as ffun of 'I_m -> bool (m.-tuple) *)
+(* to R, with the above product. This is well-scoped but needs finType  *)
+(* infrastructure for (m.-tuple bool) as finType, and sign computation  *)
+(* via count of inversions. This is a 1-day construction, not a patch.  *)
+(* Scratch: start with m.-tuple bool finType, define sgn, prove e_i^2=1 *)
+(* and e_i e_j = -e_j e_i for i≠j, then extend to general basis.        *)
+(**********************************************************************)
+From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq choice.
+From mathcomp Require Import fintype finfun tuple bigop order.
+From mathcomp Require Import ssralg ssrnum matrix.
+
+(* Placeholder: define Cl(m) for general m as ffun (m.-tuple bool) -> R *)
+(* This scratch is for hand-derivation verification, not yet compiled.    *)

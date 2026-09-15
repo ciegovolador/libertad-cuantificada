@@ -49,6 +49,7 @@ ALL_THEORIES = [
     "Pursuit.v",
     "Continuation.v",
     "RouthHurwitzLQ.v",
+    "HopfKappa0Crossing.v",
     "SlowRuleGameLQ.v",
     "Bisimulation.v",
     "Classification.v",
@@ -77,6 +78,7 @@ HAS_DEPS = {
     "SlowRuleGameLQ.v", "ZeroKnowledgeProofSystem.v",
     "GradientTiedReadUniqueness.v", "DisonanciaRankChain.v",
     "PsdRepeller.v", "SatiatedConvexity.v",
+    "HopfKappa0Crossing.v",
 }
 # "LinearAttention.v" removed 2026-08-21 (deep audit I.6): dead entry — the
 # file is never in ALL_THEORIES, so this dependency flag was never read.

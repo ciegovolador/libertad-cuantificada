@@ -84,6 +84,15 @@ jobs:
         #    job does, later, separately) — structurally can't pass here, not a
         #    staleness issue. Would need moving to the `build` job to be
         #    meaningful.
+        #  - test_service_worker_is_current_with_the_assets_it_caches,
+        #    test_sw_version_matches_current_assets,
+        #    test_sw_js_is_valid_javascript: all read artifacts/web/sw.js — a
+        #    *.js file that .gitignore excludes and only the `build` job's
+        #    build_all.sh generates (via build_orchestrator -> build_sw.py).
+        #    Same structural class as the anchor-drift exclusion; same remedy:
+        #    they run as a dedicated step in the `build` job, where
+        #    build_all.sh has just produced sw.js and a stale-or-missing file
+        #    is a real regression.
         # The other 4 tests excluded here on 2026-08-19 (test_anchor_drift_detection,
         # test_all_labs_have_nav_before_wrap_div, test_theory_compiles[LayerNormBound.v],
         # test_all_labs_use_shared_theme_and_new_fonts) were genuine bugs, all fixed
@@ -99,7 +108,10 @@ jobs:
         run: >
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
           --junitxml=/tmp/pytest.xml
-          -k "not test_anchor_drift_paper_html_ids_match_route"
+          -k "not test_anchor_drift_paper_html_ids_match_route
+          and not test_service_worker_is_current_with_the_assets_it_caches
+          and not test_sw_version_matches_current_assets
+          and not test_sw_js_is_valid_javascript"
 
       # Green reached partly by turning failures into skips, and by making the
       # lint/type gates non-blocking, buys a tick that verifies less than the red
@@ -184,6 +196,16 @@ jobs:
       - name: Build all artifacts (web; PDF is on-demand per CLAUDE.md)
         run: ./build_all.sh --html-only
 
+      # The SW drift guards are excluded from lint-and-test (no sw.js there);
+      # this is where they become meaningful: build_all.sh just regenerated
+      # sw.js, so a stale or missing file after a real build fails here.
+      - name: Service-worker drift guards (after a real build)
+        run: >
+          .venv/bin/pytest -q
+          ../tests/test_guards_are_healthy.py::test_service_worker_is_current_with_the_assets_it_caches
+          ../tests/test_build_web.py::test_sw_version_matches_current_assets
+          ../tests/test_build_web.py::test_sw_js_is_valid_javascript
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -250,8 +272,17 @@ jobs:
     # container with a tag confirmed to exist, where failures are readable shell
     # errors. The `coqc --version` step below is the verification standard: if it
     # does not print a version, nothing downstream is trustworthy.
+    #
+    # The toolchain MUST match the author's native stack, not just "some Coq":
+    # tests/test_coq_native_build.py compiles `coq/theories_native/` which Require
+    # mathcomp (`From mathcomp Require Import ssralg ...`, `mathcomp.real_closed`,
+    # `mathcomp.reals_stdlib`). The previous image (coqorg/coq:8.19-native-flambda,
+    # Coq 8.19 without mathcomp) compiled none of them; the author's opam switch
+    # `libertad-coq` is Rocq Prover 9.1.1 + rocq-mathcomp 2.6.0 / real-closed
+    # 2.0.6 / reals-stdlib 1.16.0, so CI must be that exact stack. `coqc --version`
+    # each run before trusting anything.
     container:
-      image: coqorg/coq:8.19-native-flambda
+      image: rocq/rocq-prover:9.1.1-native-flambda
       options: --user root
     steps:
       - uses: actions/checkout@v4
@@ -270,6 +301,30 @@ jobs:
           export PATH="$COQBIN:$PATH"
           which coqc
           coqc --version
+
+      # The native block needs mathcomp compiled into the SAME switch that owns
+      # coqc (coqc finds library load paths from the switch it was installed
+      # into, not from PATH). Discover OPAMROOT/switch from COQBIN instead of
+      # assuming names; pin the exact versions from switch `libertad-coq`.
+      # Pinned: rocq-mathcomp-(ssreflect,algebra,field,...) 2.6.0, real-closed
+      # 2.0.6, reals-stdlib 1.16.0. `opam install field + real-closed +
+      # reals-stdlib` pulls the rest transitively. N.B. the tests prepend
+      # $HOME/.opam/libertad-coq/bin to PATH (test_coq_native_build.py:129) —
+      # harmless if absent; coqc still resolves via COQBIN.
+      - name: Install MathComp stack (matches author switch libertad-coq)
+        shell: bash
+        run: |
+          set -eux
+          export OPAMROOT="$(dirname "$(dirname "$COQBIN")")"
+          SWITCH="$(basename "$(dirname "$COQBIN")")"
+          echo "OPAMROOT=$OPAMROOT switch=$SWITCH"
+          command -v opam
+          eval "$(opam env --root="$OPAMROOT" --switch="$SWITCH" --set-switch)"
+          opam update
+          opam install --disable-sandboxing -y \
+            rocq-mathcomp-field.2.6.0 \
+            rocq-mathcomp-real-closed.2.0.6 \
+            rocq-mathcomp-reals-stdlib.1.16.0
 
       - name: Install pytest
         run: |

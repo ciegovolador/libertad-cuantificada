@@ -31,3 +31,9 @@ sqr_pos
 sum
 sum_plus
 transp
+# `continuity_scal` (2026-09-14): `Coq.Reals.Ranalysis1` también lo define. La
+# re-derivación es deliberada y de significado idéntico (multiplicar por escalar
+# conserva continuidad), para autocontención WASM de `SegmentAverageFromJacobian.v`;
+# único usuario es el propio archivo, que importa `Reals` antes de definirlo, así el
+# sombreo vale igual bajo `check.sh` (inlined) y bajo `coqc` (enlazado `.vo`).
+continuity_scal

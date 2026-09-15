@@ -4793,3 +4793,30 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   casi-variedad; 13/13 lecturas de Ap. J sobreviven a 2e-3 (guarda); v3 es monótono. Coq
   (`GoalFreedom…` RedQueen, 8 Qed): la rotación no toca μ y baja χ (ley isótropa exacta);
   medido 4 instancias. Decisión pendiente: Ap. J en v3. Fuentes §6/§7.
+
+- **2026-09-14 — Proposición 3(ii) CERRADA y guardas de Coq en verde**: `Prop3iiBilateralFixedPoint.v`
+  (antes `ZZZProp3iiScratch.v`, 34 Lemma/Theorem, 34 `Qed`, 0 `Admitted`, 572 líneas) mecaniza
+  el punto fijo bilateral del mapa lento-rápido: `frontier_existence_iff` (los equilibrios del
+  mapa están sobre la frontera; dirección 2 vía testigo $(0,k_u)$, sin derivar $c k_v+k_u$),
+  `not_converge_from_off_line` (la órbita de `T` en `p=a p_+ k_v` **no** converge en la
+  frontera, `Rabs_pos` + `lra`), `ut_two_step` (mismo `change`+`ring` que arregló `simpl` de
+  jsCoq sobre el fixpoint mutuo). Verificado en las DOS toolchains: `./coq/check.sh` (jsCoq)
+  y `coqc` 9.1.1 nativo vía la build autoritativa. Registrado: `_CoqProject` (línea 177),
+  fila en `TEST_SUMMARY.md`, fila 18 de la tabla de verificación (∅→⊢, testigos/oráculos
+  `pow_lt_1_zero`/`Pow_x_infinity`), §6.4 del paper (conteos 176/37872; Proposición 3(ii)
+  ∅→⊢ 2026-09-14; Corolario 1: la cláusula «sigue ∅»→«ya es ⊢», línea del punto fijo
+  `p_v=a·p_u+k_v` syss `a k_u+k_v=0`, testigo `(0,k_u)`; el glifo de Corolario 1 queda ◐ a
+  revisión aparte, anotado en tabla y plan). `sources/series-plan.md` P1 marcado CERRADO.
+  **Fallos de guardas preexistentes arreglados (los que TODOS.md anotaba el 2026-09-11)**: los
+  cuatro quedan en verde — `Proposicion14ivClosed.v` (cierre 14(iv), `Qed`, fue la "brecha de
+  23 archivos nativos") y `ZZZCliffordGeneralM.v` (scaffold de hand-derivation Cl(m), compila
+  vacío; es 1 de las 37 teorías que el paper ya cuenta) registrados en `_CoqProject.native`;
+  filas de TEST_SUMMARY para `CoupledSmallGainInstance.v` (testigo factible 0.12 de small-gain
+  sobre claves-cubo, `cross_gain_nonzero`) y `CoupledSmallGainVector.v` (small-gain vectorial,
+  `dotp`/`nsq`/`nrm` re-derivadas) — ambos `check.sh` código 0; `continuity_scal` reconocido en
+  `known-stdlib-collisions.txt` (re-derivación deliberada, único usuario = su propio archivo,
+  `Reals` importado antes); `dotp`/`nsq`/`nrm`/`nrm_nonneg` con dueño `CoupledSmallGainVector`
+  en `known-duplicate-names.txt`. Verificación: guardas (healthy + stdlib) 15 passed, tabla de
+  deriva 5 passed, build nativa autoritativa (`LIBERTAD_REQUIRE_COQ=1`) 2 passed en 12:35 —
+  176 WASM + 38 nativas desde frío. Conteos del paper verificados contra el árbol. Nada
+  commiteado.

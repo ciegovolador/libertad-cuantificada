@@ -40,9 +40,7 @@ if not _available():
         pytest.fail(
             "LIBERTAD_REQUIRE_LIFEGPT=1 but the LifeGPT checkpoint or x-transformers is missing"
         )
-    pytest.skip(
-        "LifeGPT checkpoint / x-transformers not available", allow_module_level=True
-    )
+    pytest.skip("LifeGPT checkpoint / x-transformers not available", allow_module_level=True)
 
 import lifegpt_probe as lp  # noqa: E402
 
@@ -80,11 +78,7 @@ def test_gather_heads_are_near_hard_and_state_independent(probe):
     for lay in range(12):
         for h in range(8):
             o = int(out_mass[lay, h].argmax())
-            if (
-                lp.OFFSETS[o] in lp.MOORE
-                and lp.OFFSETS[o] != (0, 0)
-                and out_mass[lay, h, o] > 0.75
-            ):
+            if lp.OFFSETS[o] in lp.MOORE and lp.OFFSETS[o] != (0, 0) and out_mass[lay, h, o] > 0.75:
                 hard += 1
                 # weight on a live neighbour ~ weight on a dead one: position, not content
                 assert abs(live_w[lay, h] - dead_w[lay, h]) < 0.03
@@ -130,9 +124,7 @@ def test_gather_heads_are_causally_necessary(probe):
                 gather.append({"layer": lay, "head": h, "offset": list(lp.OFFSETS[o])})
             o2 = int(in_mass[lay, h].argmax())
             if in_mass[lay, h, o2] > 0.4:
-                gather.append(
-                    {"layer": lay, "head": h, "offset": list(lp.CAUSAL_PAST[o2])}
-                )
+                gather.append({"layer": lay, "head": h, "offset": list(lp.CAUSAL_PAST[o2])})
     res = lp.knockout_ablation(net, gs, gather, trials=2)
     assert res["gather_heads_knocked_out"] < 0.7
     assert min(res["random_non_gather_heads_knocked_out"]) > 0.85
@@ -190,8 +182,7 @@ def test_near_hard_heads_obey_the_covariance_bound(probe):
     assert res["gather_heads"]["max_bound_ratio"] <= 1.0
     assert res["other_heads"]["max_bound_ratio"] <= 1.0
     assert (
-        res["gather_heads"]["mean_max_eig_sym"] > 0
-        and res["gather_heads"]["mean_min_eig_sym"] < 0
+        res["gather_heads"]["mean_max_eig_sym"] > 0 and res["gather_heads"]["mean_min_eig_sym"] < 0
     )
     # the hardest heads respond least: covariance grows with 1 - w_max
     rows = sorted(res["per_gather_head"], key=lambda r: r["one_minus_wmax"])

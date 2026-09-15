@@ -110,13 +110,14 @@ CSS_THEME: Final = r"""  :root {
 # kicker under an accent rule, Fraunces display title, muted lead + citation,
 # one column width. Approved register: K2 light / K3 dark (2026-09-08).
 REGISTER_CSS: Final = r"""  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
-  .lab-kicker { margin: 0 0 2rem; border-top: 3px solid var(--accent);
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
     padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
     letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
   .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
-  .wrap > h1 { font-family: var(--font-display); font-weight: 500; line-height: 1.05;
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
     font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
-    max-width: 24ch; color: var(--ink); }
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
   .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
     max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
     box-shadow: none; border: 0; padding: 0; border-radius: 0; }
@@ -161,7 +162,13 @@ STATION_CSS: Final = r"""  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--
   .controls label { color: var(--muted); }
   input[type=number], input[type=text], select { border-radius: 2px;
     border: 1px solid var(--rule); background: transparent; }
-  input[type=range] { accent-color: var(--accent); }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
   button.act { border-radius: 2px; border: 0; background: var(--accent);
     color: var(--accent-text); }
   button.act.secondary { background: transparent; border: 1px solid var(--rule);
@@ -192,8 +199,9 @@ STATION_CSS: Final = r"""  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--
   .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
     background: transparent; }
   .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
-    line-height: 1.55; }
-  canvas { border-radius: 2px; border: 1px solid var(--rule); background: var(--panel); }
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
   .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
     color: var(--muted); }
   .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
@@ -201,7 +209,11 @@ STATION_CSS: Final = r"""  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--
   @media (max-width: 720px) {
     .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
     .readout { grid-template-columns: 1fr; }
-  }"""
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }"""
 
 # Inline <head> script, before any CSS/body content — restores data-theme
 # from localStorage BEFORE first paint. Fixes the FOUC flash (D1): the
