@@ -376,15 +376,19 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          # opam 2.3 refuses a root whose recorded user != the invoking uid, and
-          # this job runs the container as root (apt-get needs it). The opam
-          # root belongs to image user `rocq`, so run opam AS rocq via sudo when
-          # available; fall back to opam-as-root only if sudo is absent.
+          # opam 2.3 rejects `opam --root R --switch S update` ("too many
+          # arguments"), and `sudo` resets the environment for its child, so the
+          # switch travels as OPAMSWITCH through `env`. The job runs the
+          # container as root (apt-get needs it), while the opam root belongs to
+          # image user `rocq`; run opam AS rocq when sudo is available.
           if command -v sudo >/dev/null 2>&1; then
-            OPAM="sudo -u rocq opam --root $OPAMROOT --switch $SWITCH"
+            OPAM="sudo -u rocq -- env OPAMSWITCH=$SWITCH opam --root $OPAMROOT"
           else
-            OPAM="opam --root $OPAMROOT --switch $SWITCH"
+            OPAM="opam --root $OPAMROOT"
           fi
+          # The three pins live on the Coq opam-released repo (author switch
+          # libertad-coq: coq-released + default).
+          $OPAM repo add coq-released https://coq.inria.fr/opam/released || true
           $OPAM update
           $OPAM install --disable-sandboxing -y \
             rocq-mathcomp-field.2.6.0 \
