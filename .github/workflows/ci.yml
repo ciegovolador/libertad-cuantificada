@@ -395,7 +395,7 @@ jobs:
           # libertad-coq: coq-released + default).
           RUN_OPAM repository add coq-released https://coq.inria.fr/opam/released || true
           RUN_OPAM update
-          RUN_OPAM install --disable-sandboxing -y \
+          RUN_OPAM install -y \
             rocq-mathcomp-field.2.6.0 \
             rocq-mathcomp-real-closed.2.0.6 \
             rocq-mathcomp-reals-stdlib.1.16.0
