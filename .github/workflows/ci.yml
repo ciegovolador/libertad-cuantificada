@@ -54,13 +54,18 @@ jobs:
       # build_sw.py is stdlib-only, so regenerate both here; the comparisons are
       # then real (regen vs committed assets) and `sw.js`/`coq/site.css` become
       # normal checked-out files for the subsequent un-excluded tests in this run.
+      # ORDER MATTERS: `coq/site.css` is listed in analysis/sw_template.js
+      # STATIC_ASSETS, so it must exist BEFORE build_sw.py runs; otherwise the
+      # bootstrap SW hashes it as <missing> and the service-worker guard (which
+      # rebuilds with the file present) reports a stale SW. Found 2026-09-15 in
+      # CI: bootstrap wrote SW_VERSION=690fa9c300, guard's rebuild a54071266f.
       - name: Bootstrap generated web assets (sw.js, coq/site.css)
         run: |
           set -e
-          python3 build_sw.py
-          test -s ../artifacts/web/sw.js
           mkdir -p ../artifacts/web/coq
           cp ../artifacts/web/site.css ../artifacts/web/coq/site.css
+          python3 build_sw.py
+          test -s ../artifacts/web/sw.js
           test -s ../artifacts/web/coq/site.css
       - name: Guard the guards (registration, coverage, collectability, counts)
         run: >
@@ -326,36 +331,37 @@ jobs:
       # -Q / -R / -o / -q options (refman, "Batch compilation (rocq compile)").
       # The shim bakes in the absolute rocq path so later steps do not need the
       # switch bin on PATH.
+      # `opam switch list` exits 2 here even after chown: opam 2.3 validates the
+      # root's recorded user against the invoking uid, and this job runs the
+      # container as root (apt-get needs it; --user root). Discovery therefore
+      # uses the filesystem instead: the image has exactly one switch and its
+      # layout (layer-scanned) is always $OPAMROOT/$SWITCH/bin/rocq. The `coqc`
+      # shim below bakes in rocq's absolute path so later steps do not need the
+      # switch bin on PATH.
       - name: Prove the toolchain is really here
         shell: bash
         run: |
           set -euxo pipefail
           OPAMROOT=/home/rocq/.opam
           test -d "$OPAMROOT"
-          # opam refuses roots it does not own, and this job runs the container
-          # as root (apt-get needs it). The container is throwaway, so just
-          # take ownership before letting opam touch anything.
-          chown -R root:root "$OPAMROOT"
-          SWITCH="$(opam --root "$OPAMROOT" switch list --short 2>/dev/null | head -1)"
-          : "${SWITCH:?no opam switch found for $OPAMROOT}"
-          ROCBIN="$OPAMROOT/$SWITCH/bin"
-          test -x "$ROCBIN/rocq" || { echo "no rocq under $ROCBIN"; exit 1; }
+          RCBIN="$(dirname "$(find "$OPAMROOT" -type f -name rocq -path "$OPAMROOT/*/bin/rocq" 2>/dev/null | head -1)")"
+          test -x "$RCBIN/rocq" || { echo "no rocq under $OPAMROOT:"; find "$OPAMROOT" -maxdepth 3 -name rocq; exit 1; }
+          SWITCH="$(basename "$(dirname "$RCBIN")")"
           mkdir -p /opt/coqwrap
           cat > /opt/coqwrap/coqc <<EOF
           #!/bin/sh
-          exec '$ROCBIN/rocq' compile "\$@"
+          exec "$RCBIN/rocq" compile "\$@"
           EOF
           chmod +x /opt/coqwrap/coqc
           echo "OPAMROOT=$OPAMROOT" >> "$GITHUB_ENV"
           echo "SWITCH=$SWITCH" >> "$GITHUB_ENV"
-          echo "ROCBIN=$ROCBIN" >> "$GITHUB_ENV"
+          echo "ROCBIN=$RCBIN" >> "$GITHUB_ENV"
           echo "COQBIN=/opt/coqwrap" >> "$GITHUB_ENV"
-          echo "PATH=/opt/coqwrap:$ROCBIN:$PATH" >> "$GITHUB_ENV"
-          export PATH="/opt/coqwrap:$ROCBIN:$PATH"
+          echo "PATH=/opt/coqwrap:$RCBIN:$PATH" >> "$GITHUB_ENV"
+          export PATH="/opt/coqwrap:$RCBIN:$PATH"
           which coqc
           coqc --version || rocq --version
-          opam --version
-          opam --root "$OPAMROOT" switch list --short
+          echo "switch: $SWITCH"
 
       # The native block needs mathcomp compiled into the SAME switch that owns
       # rocq (the switch finds its library load paths from its own install dir,
@@ -370,8 +376,17 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          opam --root "$OPAMROOT" --switch "$SWITCH" update
-          opam install --root "$OPAMROOT" --switch "$SWITCH" --disable-sandboxing -y \
+          # opam 2.3 refuses a root whose recorded user != the invoking uid, and
+          # this job runs the container as root (apt-get needs it). The opam
+          # root belongs to image user `rocq`, so run opam AS rocq via sudo when
+          # available; fall back to opam-as-root only if sudo is absent.
+          if command -v sudo >/dev/null 2>&1; then
+            OPAM="sudo -u rocq opam --root $OPAMROOT --switch $SWITCH"
+          else
+            OPAM="opam --root $OPAMROOT --switch $SWITCH"
+          fi
+          $OPAM update
+          $OPAM install --disable-sandboxing -y \
             rocq-mathcomp-field.2.6.0 \
             rocq-mathcomp-real-closed.2.0.6 \
             rocq-mathcomp-reals-stdlib.1.16.0
