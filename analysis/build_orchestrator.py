@@ -34,9 +34,8 @@ PHASES: Final = [
         "name": "Phase 2: Shared Components",
         "builders": [
             "build_lab_components.py",  # copies shared/components/ to each lab's output
-            "build_sw.py",              # entities service worker with content-hash version
         ],
-        "description": "Copies shared JS components (SequenceEditor, Heatmap, etc.) to lab output dirs and regenerates sw.js.",
+        "description": "Copies shared JS components (SequenceEditor, Heatmap, etc.) to lab output dirs.",
     },
     {
         "name": "Phase 3: Labs (10 builders)",
@@ -73,11 +72,12 @@ PHASES: Final = [
         "description": "Periodic table, concept map, Coq interactive. Need labs built first for cross-links.",
     },
     {
-        "name": "Phase 6: Portada (final)",
+        "name": "Phase 6: Portada + Service Worker (both final)",
         "builders": [
             "build_portada.py",       # final index.html with ELI5 extraction from all labs
+            "build_sw.py",            # MUST be last: its content-hash covers every asset it caches
         ],
-        "description": "Entry hub. Runs last — needs all lab HTML for extract_eli5().",
+        "description": "Entry hub. Runs last — needs all lab HTML for extract_eli5(). build_sw regenerates the service worker AFTER every hashed asset exists, or sw.js silently caches the pre-build state.",
     },
 ]
 

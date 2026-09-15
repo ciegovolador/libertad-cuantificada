@@ -109,20 +109,7 @@ else
   ok "artifacts/paper.pdf"
 fi
 
-# --- 5. Optional: Coq interactive web (heavy deps) BEFORE the web site ---------
-# Order matters: build_sw.py (inside the orchestrator phase below) hashes every
-# entry in sw_template.js STATIC_ASSETS, and ./coq/site.css is one of them.
-# If coq_web ran after the orchestrator, sw.js would hash coq/site.css as
-# <missing> and every later rebuild (CI drift guards, a second build_all.sh)
-# would compute a different SW_VERSION -- a "stale service worker" that is only
-# ever disagreeing with itself over ordering. Found 2026-09-15 in CI.
-if [ "$SKIP_COQ_WEB" -eq 0 ]; then
-  log "Coq interactivo: coq/theories/*.v -> artifacts/web/coq/ (jsCoq en el navegador)"
-  "$PY" analysis/build_coq_web.py
-  ok "artifacts/web/coq/"
-fi
-
-# --- 6. Web site (orchestrator: paper, shared components, 10 labs, 
+# --- 5. Web site (orchestrator: paper, shared components, 10 labs, 
 #                   sync/embed, reference pages, portada) -----------------------
 # Dependency order enforced inside build_orchestrator.py:
 #   web (paper.html, paper_anchors) -> labs -> portada -> reference pages
@@ -136,6 +123,16 @@ if [ -f artifacts/paper.pdf ]; then
   ok "artifacts/web/paper.pdf (copiado para la barra de navegación)"
 else
   warn "artifacts/paper.pdf not found (skipping copy to web/)"
+fi
+
+# --- 6. Optional: Coq interactive web (heavy deps) ----------------------------
+# Runs after the orchestrator: build_sw.py executes LAST inside it (Phase 6), so
+# sw.js already hashes ./coq/site.css and ./coq/index.html while present. This
+# re-run regenerates identical content, so SW_VERSION is unaffected.
+if [ "$SKIP_COQ_WEB" -eq 0 ]; then
+  log "Coq interactivo: coq/theories/*.v -> artifacts/web/coq/ (jsCoq en el navegador)"
+  "$PY" analysis/build_coq_web.py
+  ok "artifacts/web/coq/"
 fi
 
 # --- 6b. Build .coq-pkg if coqc available (enables cross-file Require Import) ---
