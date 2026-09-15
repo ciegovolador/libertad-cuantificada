@@ -94,6 +94,23 @@ hubiera escrito de una sola vez, por alguien que ya sabía adónde iba.
 *   **Sin narrar el proceso de edición.** Nunca describir, en el texto final, qué se movió, qué se reescribió, qué "se queda aquí en el lugar que ya tenía", o "en el sitio donde antes iba" algo. Esas frases hablan del archivo, no del tema. La convención editorial (p. ej. "el cuerpo afirma, el apéndice prueba") se explica en presente, como una regla del documento tal como es — nunca como el resultado de una reorganización que el lector debería reconstruir. Detector: "reubicad", "se movió", "reescrito/a", "en el lugar que ya tenía", "donde antes iba", "versión anterior/previa del documento".
 *   **Sin comparar con un borrador fantasma.** Nunca escribir como si el lector ya hubiera leído una versión previa del mismo párrafo ("hasta aquí, cierto y trivial", "el contenido nuevo está en...", "esto ya señalaba que..."). Si una idea es simple, se afirma como simple, sin el "hasta aquí" que presupone una comparación que el lector nunca vio. Detector: "hasta aquí", "el contenido nuevo", "ya señalaba", "como ya se dijo antes" — cualquiera de estos exige leer el párrafo completo para confirmar si describe matemática (válido) o versiones del texto (bug).
 *   **Sin metadatos de sesión.** Nunca dejar fechas de revisión, nombres de modelo/agente ("revisión fable", "referee 2026-07-07", "Claude Code"), ni checkpoints de auditoría dentro del texto final — esos viven en el control de versiones (`git log`), no en el documento. Detector: `grep -niE '2026-[0-9]{2}-[0-9]{2}|revisión (fable|opus)|referee|checkpoint|claude|sonnet|opus\b'`.
+*   **Regla del diagnóstico: si el arreglo necesita una nota que lo explique, el arreglo
+    está mal.** Es la señal más fiable de que se está tapando un síntoma en vez de
+    resolver la causa, y se detectó tres veces en una sola sesión (2026-09-02), siempre
+    con la misma forma: una nota que justifica una decisión editorial reciente. Los tres
+    casos, con su arreglo correcto:
+    - *Nota que explica una notación* («$\mathcal A$ no es el $A$ antisimétrico») $\Rightarrow$
+      la notación es mala. Elegir nombres que no puedan confundirse —aquí, la propia
+      convención de subíndices del paper: $A_{\text{fast}}$, no $\mathcal A$— y borrar la nota.
+    - *Nota que explica por qué una demostración anterior no servía* («no vale invocar
+      Clairaut acá porque…») $\Rightarrow$ o el enunciado es falso y se borra, o es
+      condicional y se enuncia condicional; en ningún caso se discute con el borrador
+      anterior dentro del texto final.
+    - *Nota que explica la numeración* $\Rightarrow$ renumerar, salvo que el número sea un
+      identificador estable (§XIII), y ahí la nota declara una clave, no narra una
+      historia.
+    En los tres casos el arreglo correcto **acorta** el texto. Si una corrección lo
+    alarga con prosa sobre la corrección misma, revisarla.
 *   **Prueba de coherencia (aplicar en cada auditoría, además de la de §VII):** leer el documento como si fuera la primera y única versión que existió alguna vez. Cualquier frase que sólo tiene sentido sabiendo que hubo una versión anterior —una cita a un archivo de notas, un número de sección que ya no está, una comparación "antes/ahora" del propio texto— se reescribe o se borra. Ninguna nota de proceso sobrevive a la sesión en la que se volvió irrelevante.
 
 ## IX. Una Advertencia, No Un Peldaño (Contra el Sprawl de Cautelas)
@@ -119,4 +136,548 @@ corresponde.
 *   **El lector no necesita saber que hubo una duda.** Frases del tipo "no es un mecanismo nuevo", "salvo isomorfismo", "nada de esto es una capa nueva" están bien **una vez**, al principio de la sección que lo declara — repetirlas en cada subsección subsiguiente de la misma sección es ruido, no rigor. Detector: dentro de un mismo `## Apéndice X` o `## N.`, contar repeticiones casi-literales de la misma frase declarativa; más de una es sospechoso.
 
 ---
+
+## X. Cerrar la Causa, No Sólo Nombrarla (Contra el Aviso como Sustituto del Arreglo)
+
+<!-- Nota para el usuario: esta sección se agrega después de la revisión de coherencia
+     de 2026-07-28, que marcó (H1) —la estabilidad global de la capa rápida, no
+     verificada para la atención softmax real— como el riesgo estructural más grave del
+     paper. El arreglo rápido disponible era un aviso de alcance al inicio de §4.5
+     ("el Teorema 1 no cubre todavía este caso"); el usuario frenó esa edición
+     específicamente para trabajar en cerrar (H1) en su lugar. No es una regla
+     preventiva especulativa: es la distinción que ese momento dejó clara entre
+     *nombrar* un hueco y *cerrarlo*. -->
+
+Cuando una auditoría, una revisión externa o el propio proceso de integración de
+fuentes encuentra un hueco real —una hipótesis no verificada, una prueba que falta, una
+condición como (H1) sin cerrar—, hay dos movimientos posibles: escribir un aviso que lo
+declara, o trabajar la causa hasta cerrarlo. El primero es más rápido y a veces es lo
+correcto (cuando cerrarlo de verdad está fuera del alcance de la sesión), pero no es el
+movimiento por defecto — es la salida de emergencia, no la primera opción.
+
+*   **Proponer el arreglo de la causa antes que el aviso.** Ante un hueco real, la
+    primera propuesta es cómo cerrarlo (una demostración, una instancia que sí lo
+    satisface, una generalización) — el aviso de alcance ("esto no cubre todavía el
+    caso X") se ofrece como *fallback*, explícitamente marcado como tal, no como la
+    solución. Si cerrar la causa excede la sesión actual, decirlo y preguntar, no
+    aplicar el aviso en silencio.
+*   **Un aviso que reemplaza un arreglo posible es deuda, no rigor.** La honestidad
+    epistémica de este proyecto (`⊢/~/≈/∅`) es una virtud cuando documenta un límite
+    genuino — no cuando documenta pereza. Antes de escribir "queda abierto" o "no se
+    prueba aquí", verificar que de verdad no hay un camino razonable para cerrarlo en
+    esta pasada; si lo hay, tomarlo.
+*   **Esto aplica más allá de la prosa del paper.** Un `Admitted` en Coq, un hallazgo de
+    review sin resolver, una hipótesis (H1)–(H4) sin verificar: la misma disciplina —
+    intentar la causa antes que la nota— rige para matemática, no sólo para texto.
+
+Detector: no es un patrón de grep limpio (esto es una decisión de proceso, no una
+frase repetida) — pero `grep -n "queda abierto\|no se prueba aquí\|sigue sin resolver\|conjetura de trabajo\|Aviso crítico"` da los candidatos a revisar a mano: para cada uno, preguntar si alguien intentó cerrarlo antes de escribir el aviso, o si el aviso fue la primera y única jugada.
+
+---
+
+## XI. Nombre en Español Llano, No Sólo Símbolo (Contra las Siglas Huérfanas)
+
+<!-- Nota para el usuario: esta sección se agrega después de una revisión de
+     manuscript/paper.md que encontró tres instancias reales: (H2), (H3), (H4)
+     usadas 47 veces combinadas sin que ninguna recibiera nunca un nombre en
+     español llano (a diferencia de (H1), que sí lo tiene: "el umbral
+     rápido-lento"); RR1/RR2 (Proposición 18, agregada esa misma sesión)
+     introducidas sin decir nunca qué abrevian las letras; TTT (Apéndice
+     H.12, también de esa sesión) usada sin desplegar "test-time training"
+     en ningún lugar del documento. No es una regla preventiva especulativa:
+     es la destilación de esos tres casos, encontrados y corregidos una vez,
+     para que no vuelvan a acumularse — dos de los tres eran del propio autor
+     de esta nota, en la sesión anterior. -->
+
+Un documento con muchas hipótesis, regímenes o abreviaturas numeradas (H1–H4, RR1/RR2,
+siglas del inglés técnico) acumula, sesión tras sesión, códigos que quien escribió el
+párrafo entiende perfectamente —los usó ayer— pero que un lector nuevo no puede
+reconstruir sin volver atrás. El síntoma no es "el símbolo existe" (símbolos matemáticos
+como $S_J$, $J_{PP}$, $\gamma$ ya tienen su lugar en el Apéndice A) — es "el símbolo se
+usa muchas veces sin que, en **ningún** punto del documento, aparezca junto a una glosa
+breve en español llano que un lector pueda memorizar".
+
+*   **Toda hipótesis, régimen o sigla que se repita más de una vez recibe, en su primera
+    aparición, un nombre corto en español llano** —no una definición matemática completa
+    (eso ya lo exige la Capa 0/§VII), sino algo memorable que sobreviva sin que el lector
+    vuelva atrás—. Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
+    `**(H2) Lipschitz global de $h,g$**` en su primera aparición (Hecho 5); igual para
+    (H3)/(H4); `RR1`/`RR2` pasaron a decir explícitamente "abreviatura de la Reina Roja
+    escalar / de reglas"; `TTT` pasó a desplegar "*test-time training* (TTT: reentrenar
+    el modelo con cada entrada, en el momento de usarlo)".
+*   **Reusar el nombre ya acuñado en otro lugar del documento, no inventar uno nuevo.** Si
+    una tabla o sección posterior ya tiene una descripción corta de la hipótesis (p. ej.
+    la tabla de §4.5.10 ya decía "Pasos decrecientes" para (H3)), esa es la que va en la
+    primera aparición — no una paráfrasis nueva que obligue al lector a notar que son la
+    misma cosa.
+*   **Una sigla del inglés técnico (TTT, GAN, SGA, RSI...) siempre se despliega en su
+    primera aparición en el cuerpo**, aun si también vive en el glosario de términos
+    externos (Apéndice I) — el glosario es de consulta, no lectura lineal (nota del propio
+    Apéndice A), así que no sustituye al despliegue local.
+*   **No hace falta nombrar símbolos matemáticos puros** ($\gamma$, $J$, $S_J$,
+    $\Lambda$...) que ya tienen su entrada en el Apéndice A — esta regla es sobre códigos
+    **conceptuales** (hipótesis, regímenes, abreviaturas), no sobre notación.
+*   **Una fila de tabla que ya trae un nombre corto en su propia columna no es un caso
+    huérfano** (p. ej. F1–F8 en la tabla de §6.2, cada una con su nombre en la misma
+    celda) — el detector de abajo produce falsos positivos ahí; verificar a mano antes de
+    "arreglar" algo que ya está bien.
+
+Detector: `grep -oE '\([A-Z]{1,3}[0-9]\)|\b[A-Z]{2,5}[0-9]?\b' <documento> | sort | uniq
+-c | sort -rn` — cualquier código usado 3 o más veces es candidato; leer su primera
+aparición y verificar si trae una glosa en español llano o sólo la definición
+matemática/import formal sin nombre.
+
+---
+
+## XII. Ejecutar una Auditoría No Es Aplicarla a Ciegas (Y Revisarla No Es Deshacerla)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-07-30, después de una pasada
+     de auditoría (encontrar duplicación de "Aviso de homónimo" §IX, narración de Coq
+     inline §VIII, colisión N/región-count) cuya EJECUCIÓN mecánica —reemplazos de texto
+     aplicados sin releer cada oración completa— dejó fragmentos gramaticalmente rotos
+     (un "Segundo:" sin su "Primero:", una oración con paréntesis sin cerrar, un
+     renombre de símbolo propagado a la caja principal de un teorema pero no a media
+     docena de apéndices que lo citan). Un reviewer posterior encontró esos fragmentos
+     rotos y, en vez de arreglar la gramática, **restauró el contenido verboso que la
+     auditoría había borrado a propósito** — deshaciendo una decisión correcta (§VIII,
+     §IX) por confundir "esto se ve roto" con "esto se borró de más". No es una regla
+     preventiva especulativa: es la distinción que esta sesión tuvo que aprender dos
+     veces, primero al ejecutar, después al revisar la ejecución. -->
+
+*   **Un reemplazo de texto no es una oración terminada.** Borrar o comprimir una frase
+    dentro de un párrafo más largo (un "Aviso de homónimo", una nota de verificación)
+    exige releer la oración **completa**, no sólo confirmar que el patrón buscado ya no
+    aparece. Los síntomas de un reemplazo mal cortado: un conector ("Segundo:", "por lo
+    tanto", "esto es") sin su contraparte ("Primero:") en el mismo párrafo; un paréntesis
+    o cursiva `*(...)*` que abre pero no cierra, o que cierra sin haber abierto; una
+    cláusula que terminaba una oración y ahora cuelga sin verbo tras el punto de corte.
+    Detector: tras cualquier pasada de reemplazos, releer cada párrafo tocado de punta a
+    punta — no sólo el `diff` de la línea cambiada — y contar paréntesis/cursivas
+    abiertas vs. cerradas en el rango tocado.
+*   **Antes de "restaurar" contenido borrado, verificar si el borrado era correcto.**
+    Si una auditoría o pasada de edición borró contenido y el resultado quedó roto, hay
+    dos causas posibles y son opuestas: (a) el borrado estaba mal y hay que deshacerlo,
+    o (b) el borrado estaba bien (aplicando §VIII o §IX) pero se ejecutó sin cuidar la
+    gramática del corte. Confundir (b) con (a) deshace una decisión de estilo correcta.
+    Antes de traer de vuelta una frase completa, comprobar contra §VIII/§IX si esa frase
+    tenía razón de sobrar en primer lugar (¿ya está esa información en Apéndice A? ¿es
+    una cita a un archivo interno, aunque no nombre el archivo?) — si sí, el arreglo
+    correcto es **completar el puntero breve**, no revivir el párrafo largo.
+*   **Narrar la cobertura interna de Coq (qué incisos, qué falta, "compila sin
+    `Admitted` para X pero no Y") es una cita a un archivo interno aunque no se nombre el
+    archivo** — viola §VIII igual que citar `coq/theories/Archivo.v` por su nombre. La
+    cobertura de verificación mecánica tiene un solo lugar en el documento final (§6.4,
+    la tabla ⊢/◐/∅) — el mismo principio de "un símbolo, una nota, un lugar" de §IX,
+    generalizado a estatus de verificación. Un enunciado en el cuerpo señala esa tabla
+    con `*(Verificación mecánica: §6.4.)*`, sin narrar el desglose ahí mismo.
+*   **Un renombre de símbolo se propaga a todo el documento o no se hace.** Renombrar un
+    símbolo colisionante (p. ej. por §IX) sólo en el enunciado principal de un Teorema o
+    Proposición, dejando el nombre viejo en los apéndices de demostración que lo citan,
+    es peor que no renombrar: ahora el documento tiene **dos** nombres para el mismo
+    objeto, repartidos según la sección, en vez de uno colisionante pero consistente.
+    Detector: tras cualquier renombre, `grep -c` del símbolo viejo en **todo** el
+    documento debe dar cero — no sólo cero en la sección donde se hizo el cambio.
+
+## XIII. Insertar Donde Conviene Hoy Rompe la Lectura de Mañana (Contra la Numeración por Conveniencia)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-07-30, tras una auditoría de
+     consolidación (`reviews/consolidation-audit-2026-07-30.md`) que encontró que el
+     propio texto tiene que **disculparse por su numeración** ("los enunciados se
+     numeran por contador global... no por orden de aparición", §4.5) y que esa misma
+     costumbre de insertar-donde-convenga produjo un caso concreto de dependencia hacia
+     adelante: el cuerpo usa "Proposición 12(i)" en §4.5.8 —para afirmar que $A$ no es
+     identificable— 1900 líneas antes de que la Proposición 12 se enuncie o pruebe en
+     el Apéndice L. Un lector de punta a punta llega a esa cita sin la menor idea de qué
+     es la Proposición 12. No es un caso aislado: la familia de sufijos `1bis`/`1ter`/
+     `3bis`/`7bis` y entradas de Apéndice G fuera de secuencia (`G.3bis` entre `G.4` y
+     `G.5`) son el mismo síntoma, repetido cada vez que un resultado nuevo se insertó
+     donde era cómodo escribirlo, no donde el lector lo necesitaba. -->
+
+*   **Un resultado nuevo no se numera "donde convenga hoy" — se coloca donde el lector
+    lo necesita, o se le da una cita autocontenida donde se lo usa.** Antes de agregar
+    una Proposición/Observación/Lema nueva a un apéndice porque es más fácil escribirlo
+    ahí, preguntar: **¿el cuerpo (§1–§7) va a citar este resultado antes de que el
+    lector llegue a ese apéndice?** Si la respuesta es sí, el resultado necesita, en el
+    punto de cita, un enunciado autocontenido de una línea (el hecho que el cuerpo
+    realmente usa, no el enunciado completo) con puntero a la prueba completa en el
+    apéndice — nunca sólo "Por la Proposición N" sin que N se haya visto todavía en
+    ningún orden de lectura razonable.
+*   **Sufijos `bis`/`ter` son una señal de alarma, no una solución.** Un `bis`/`ter`
+    aislado (una inserción, una vez) es aceptable — es exactamente lo que este mismo
+    proyecto usó para Observación 1ter (§4.5, sesión 2026-07-30) de forma correcta,
+    porque en ese caso no crea dependencia hacia adelante. Pero una familia creciente de
+    sufijos (`1bis`, `1ter`, `3bis`, `7bis`, `G.3bis`) es la marca de que el esquema de
+    numeración global dejó de ser abierto a la extensión sin modificación (violación de
+    OCP) — cuando eso pase, es momento de considerar una renumeración dedicada, no de
+    agregar el siguiente sufijo.
+*   **Si el texto tiene que explicarle al lector cómo está numerado, la numeración ya
+    falló.** Una nota como "los enunciados se numeran por contador global, no por orden
+    de aparición" es narrar el proceso de construcción del documento al lector (mismo
+    principio que §VIII) en vez de resolver el problema que esa nota describe.
+*   **Renumerar no es gratis aunque exista la tabla de redirecciones: crea ambigüedad.**
+    Desde 2026-09-03 cada resultado y subsección lleva un UUID anclado y las etiquetas
+    viejas se resuelven por `manuscript/result-aliases.json`, así que renumerar dejó de
+    romper citas. Pero el costo no es cero: una etiqueta que existe hoy **y** existió
+    antes con otro significado queda **ambigua**, y todo lector de un documento fechado
+    tiene que preguntarse de qué época es. La regla práctica es comparar dos números
+    antes de renumerar:
+    - **cuántas citas externas** quedan ambiguas (las que apuntan a etiquetas que
+      sobreviven con otro contenido), y
+    - **qué gana el lector** del paper.
+    Los dos casos reales, decididos así:
+    - *Apéndice H, renumerado.* Tenía siete huecos visibles (H.1, H.3, H.4, H.7…H.15) que
+      el lector lee como contenido faltante. Renumerar a H.1–H.8 dejó ambiguas cuatro
+      etiquetas con **18** citas externas en total. Se hizo, y la nota que excusaba los
+      huecos se borró.
+    - *Apéndice K, NO renumerado.* No tiene huecos: los 25 números están y son únicos.
+      Lo único no monótono es el orden de lectura (K.4 se lee primero, porque K.1–K.3
+      dependen de él). Rotarlo dejaría ambiguas K.1–K.4 con **147** citas externas —K.3
+      sola tiene 101— a cambio de borrar una nota de tres líneas. No se hace: es
+      exactamente el caso donde el número es un identificador con dependientes y la nota
+      declara una clave.
+    Si el balance vuelve a discutirse, está medido acá; no hace falta re-derivarlo.
+
+*   **Excepción, y la única: números que funcionan como identificadores estables.** Todo
+    lo de arriba es sobre numeración de **presentación** —la que el lector usa para
+    orientarse—, y ahí renumerar es el arreglo correcto. Pero en este proyecto algunos
+    números son **identificadores**, no ordinales: los nombres de archivo Coq los
+    codifican literalmente (`Proposicion21RuidoPositividad.v`,
+    `Corolario6InstanciaRegla30.v`, `Teorema1LocalStabilityAssembled.v`),
+    `sources/coq-verification-table.md` los usa como clave de fila, y los `sources/*.md`
+    fechados los citan como registro de un momento. Renumerar esos **no** es el arreglo
+    root-cause: desincroniza el paper de sus propios artefactos de verificación, y
+    falsifica registros históricos o los deja rotos. Un hueco en la numeración (una
+    entrada borrada en revisión) o un orden de lectura no monótono son el comportamiento
+    **correcto** de un sistema de identificadores estables — no se renumeran las entradas
+    de un registro porque una se dio de baja.
+    **Salvedad, y es distinta: un identificador que ya no identifica.** Lo de arriba
+    protege un número que **sigue apuntando a lo que decía**. Si el número quedó
+    *desincronizado* —un archivo llamado `Proposicion13*.v` que hoy prueba la Proposición
+    14—, no es un identificador estable sino una etiqueta rota, y conservarla no preserva
+    nada: engaña. Ahí el arreglo es renombrar **a un nombre de contenido, sin número**
+    (`BivectorE2GeneralDim.v`), no al número nuevo, que volvería a envejecer en la
+    siguiente renumeración. Hecho el 2026-09-03 con cuatro archivos que arrastraban
+    numeración anterior al 2026-08-07; los documentos fechados que los citan se dejaron
+    como estaban. La regla general sigue siendo: **no codificar números de display en
+    nombres de archivo**; los que ya existen se toleran mientras sigan siendo correctos.
+    **Cómo decidir, en una pregunta:** ¿algo fuera de `manuscript/paper.md` depende de
+    este número? Si no, renumerar. Si sí, el número se queda, y entonces —y sólo
+    entonces— una nota de una línea es legítima, porque no está narrando el proceso de
+    edición sino declarando que el número es una clave. Mantener la nota **mínima**: qué
+    es el número, no la historia de cómo llegó a serlo.
+    *(Añadido 2026-09-02: esta distinción faltaba y el punto se re-litigó tres veces en
+    una sola sesión —Apéndices H, K y M—, cada vez llegando a la misma conclusión desde
+    cero.)*
+*   **Antes de agregar contenido cross-cutting (una tabla de símbolos, una nota de
+    colisión, un glosario), comprobar si ya existe un hogar único para eso.** El mismo
+    tipo de duplicación que §IX ya nombra para notas de una frase también aplica a
+    estructuras completas: este proyecto llegó a tener dos tablas de símbolos casi
+    idénticas (Apéndice A y Apéndice J) porque cada una se agregó cuando convenía, sin
+    verificar si la otra ya cumplía la misma función. Detector: antes de crear una tabla
+    o glosario nuevo, `grep` el conjunto de símbolos/términos que va a cubrir contra los
+    apéndices de referencia existentes (A, I, J) — si el solape es alto, extender el
+    existente, no crear uno nuevo.
+
+## XIV. Una Revisión Limpia No Es Un Documento Limpio (No Confiar, Verificar)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-07-31, después de una cadena
+     de auditorías de contradicción/consolidación sobre el mismo documento en el mismo
+     día. El patrón observado, con evidencia concreta: una auditoría (segunda pasada)
+     encontró y corrigió 8 problemas; una tercera pasada, independiente, sobre el MISMO
+     texto ya "corregido", encontró 5 problemas mecánicos nuevos más varios menores —
+     todos causados o expuestos por la propia pasada de renumeración que una auditoría
+     previa ya había dado por buena. Peor: uno de los arreglos aplicados entre pasadas
+     —una traducción manual de números bajo presión de tiempo— introdujo un error real
+     que una auditoría *posterior*, independiente, tuvo que encontrar y revertir. Ninguna
+     pasada individual fue negligente; el patrón es estructural: cada revisión tiene
+     alcance y atención limitados, y "ya se revisó" no es lo mismo que "está limpio". -->
+
+*   **Pasar una auditoría no gradúa al documento — sólo agota la lista de esa auditoría
+    en particular.** Un documento que acaba de recibir una corrección (manual, mecánica,
+    o por agente) es, si acaso, **más sospechoso** en ese punto exacto, no menos: es
+    donde más cambió recientemente y donde una traducción, un `sed`, o un juicio rápido
+    tuvo más oportunidad de introducir algo nuevo. Tratar "recién revisado" como sinónimo
+    de "confiable" invierte la prioridad correcta.
+*   **Una corrección manual bajo presión (traducir un rango de números, reescribir una
+    cita, resolver una ambigüedad rápido) es exactamente el punto de mayor riesgo.** El
+    patrón de este proyecto: las correcciones mecánicas con verificación automática
+    (`grep -c` antes/después, `check.sh` para Coq) sostuvieron su corrección de punta a
+    punta; el único error real que sobrevivió una pasada completa vino de una traducción
+    **manual** de números hecha de memoria, sin ese mismo tipo de verificación cruzada.
+    Cuando la corrección no puede ser mecánica, verificarla contra una fuente
+    independiente (otro archivo, otra cita del mismo objeto, una relectura del contexto
+    completo) antes de confiar en ella — no basta con que "suene bien".
+*   **Cada pasada de revisión adicional, sobre el mismo texto, encuentra cosas reales que
+    las anteriores no vieron — esto no es ruido, es la firma de que el alcance de
+    atención de una sola pasada es finito.** No es evidencia de que las pasadas
+    anteriores fallaron: es evidencia de que "una revisión" y "el documento está limpio"
+    son afirmaciones de fuerza distinta, y sólo la segunda garantiza algo. Para un cambio
+    de alcance grande (una renumeración completa, una fusión de tablas, cualquier pasada
+    que toque decenas de sitios), presupuestar más de una ronda de verificación
+    independiente antes de declarar terminado — no como desconfianza en el trabajo
+    anterior, sino porque el propio patrón de este proyecto muestra que hace falta.
+*   **"No confiar, verificar" aplica también a la propia auditoría, no sólo al
+    documento.** Una auditoría externa puede estar basada en una numeración vieja, citar
+    una línea que ya se movió, o proponer un arreglo que en el estado *actual* del
+    documento apunta a otra cosa (caso real: una auditoría sugirió repuntar una cita a
+    "Proposición 15", correcto bajo la numeración de cuando se escribió la sugerencia,
+    pero bajo la numeración vigente esa etiqueta ya nombraba un resultado distinto).
+    Verificar cada hallazgo contra el texto *vivo* antes de aplicarlo — nunca aplicar el
+    texto de reemplazo de una auditoría al pie de la letra sin releer el destino.
+
+---
+
+## XV. Un Mecanismo Compartido Enterrado en una Nota No Es una Exposición Unificada
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-08-08. Incidente concreto:
+     Apéndice K.3 (régimen amortiguado) y Observación 11 (rama saciada) prueban (H1)
+     citando el mismo teorema importado (Opial, 1967) para el mismo propósito
+     —convergencia dado que el operador es no-expansivo—, con dos argumentos distintos
+     para establecer esa no-expansividad (K.3: temperatura suficientemente grande, vía
+     Popoviciu+Cauchy-Schwarz; Observación 11: convexidad, vía cocoercividad de
+     Baillon-Haddad). Se leyó inicialmente como maquinaria idéntica compartida
+     —Brouwer+Opial en ambos, sólo cambiando el argumento previo—, y esa lectura vivió
+     acá sin verificar durante varias sesiones. **Corrección (2026-09-01):** una
+     verificación completa de ambas demostraciones encontró que NO comparten Brouwer: el
+     dominio de Observación 11 es no acotado, así que Brouwer (que exige dominio acotado)
+     nunca se invoca ahí — sólo la mitad de convergencia de Opial se reutiliza,
+     genuinamente, vía una ruta distinta a la de K.3. La cita compartida (Opial 1967) era
+     real; la "misma maquinaria exacta" no lo era. El ejemplo sigue siendo la mejor
+     ilustración de la lección de abajo, ahora en su forma correcta: compartir una cita
+     es una señal para investigar, no una confirmación. -->
+
+*   **Cuando dos resultados numerados por separado invocan el mismo teorema importado con
+    la misma hipótesis estructural, sospechar que uno es corolario del otro, no un
+    resultado paralelo — pero "sospechar" es literal: es el inicio de la verificación,
+    no su conclusión.** La señal es específica, no genérica: ambos citan la misma pieza
+    externa (mismo autor, mismo año, mismo teorema) para el mismo propósito. Eso basta
+    para investigar; no basta para fusionar (ver el detector sintáctico y su límite,
+    abajo).
+*   **La prueba de que hay algo que consolidar es sintáctica antes que semántica, pero
+    sólo como punto de partida**: buscar la misma cita externa (autor+año del teorema
+    importado) apareciendo en dos demostraciones distintas del documento es un detector
+    barato, ejecutable con `grep -n "<Autor, Año>" manuscript/paper.md` — pero el
+    detector encuentra candidatos, no confirma mecanismo compartido (ver el incidente de
+    arriba: encontró a K.3/Observación 11 compartiendo la cita a Opial, y **no**
+    compartían Brouwer, la otra mitad de lo que parecía "la misma maquinaria").
+*   **No todo lo que comparte una cita comparte mecanismo — verificar antes de fusionar,
+    leyendo ambas demostraciones completas, no sólo comparando qué citan.** Dos
+    contraejemplos confirmados en este documento: Apéndice K.2 (núcleo lineal) también
+    cierra (H1), pero vía análisis espectral de un sistema afín, sin ninguna cita
+    compartida con K.3/Observación 11 —caso obvio, se descarta sin leer las
+    demostraciones—; y K.3/Observación 11 mismos, que sí comparten una cita (Opial) pero
+    **no** comparten la otra mitad del mecanismo (Brouwer, por la razón de dominio
+    acotado/no acotado explicada arriba) —caso no obvio, sólo se descarta leyendo ambas
+    demostraciones completas hasta el final—. El segundo caso es el que realmente importa
+    recordar: la fusión propuesta sobrevivió sin verificar durante semanas precisamente
+    porque el detector sintáctico (cita compartida) es real y el error estaba en no
+    verificar más allá de él.
+*   **Consolidar cambia el número/nombre de un resultado ya citado — tratar esa
+    renumeración con el mismo rigor de la §XIV/§XVI, no como edición de prosa.** Un
+    resultado destinado a convertirse en corolario típicamente ya tiene entradas de
+    tabla de verificación Coq, comentarios de encabezado en archivos `.v`, y menciones en
+    `NUCLEO.md`/`sources/bibliografia.md` que lo citan por su nombre/número actual — la
+    consolidación no es sólo "escribir un lema y mover texto", es una operación de
+    renumeración con el mismo radio de explosión que insertar una referencia nueva.
+
+## XVI. Renumerar Contra el Archivo, No Contra el Mapeo Anterior
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-08-08, tras un incidente
+     concreto en la misma sesión que ya documentaba la lección abstracta en §XIV pero no
+     impidió repetirla en una forma nueva. Al insertar 12 referencias nuevas en la lista
+     de 130 de `manuscript/paper.md` (orden alfabético estricto, así que casi todo el
+     resto se renumera), el texto nuevo citó "Borkar (2025)" sin agregarle entrada —cita
+     colgante, encontrada recién al grepear después—. Arreglarla exigió una SEGUNDA
+     inserción (130→142→143), y el parche se aplicó por ARITMÉTICA INCREMENTAL ("todo
+     número ≥18 sube en 1") sobre el mapeo ya calculado de la primera pasada, en vez de
+     recalcular contra el archivo ya modificado. Esa aritmética compuesta produjo DOS
+     números equivocados más (Neubert–Caswell, Van Hees) que sólo aparecieron al
+     recalcular desde cero contra el archivo real, no contra el mapeo previo. -->
+
+*   **Un mapeo de renumeración calculado una vez deja de ser válido en cuanto el archivo
+    cambia otra vez — no lo reutilices, ni siquiera "sólo para un ajuste chico".**
+    Cada inserción adicional en una lista numerada invalida cualquier mapeo
+    viejo→nuevo calculado antes de esa inserción. Componer aritmética sobre aritmética
+    ("ya sé que 80→86, y ahora todo lo que era ≥18 sube 1, así que 86→87") es exactamente
+    el tipo de "traducción manual de números... sin verificación cruzada" que la §XIV ya
+    identificó como el único tipo de arreglo que sobrevivió una pasada completa sin ser
+    detectado — la composición de dos aritméticas es la misma clase de riesgo dos veces,
+    no una vez.
+*   **Después de CUALQUIER renumeración, recalculá el mapeo completo leyendo el archivo
+    ya modificado directamente (nombre → número actual, por búsqueda exacta), nunca por
+    aritmética sobre el mapeo anterior.** Es el mismo costo computacional y elimina la
+    clase entera de error: `grep -n "^[0-9]*\. <Apellido>" archivo` da la verdad, una
+    suma de enteros hecha de memoria no.
+*   **Antes de dar por buena una referencia nueva insertada en prosa, greppeá esa cita
+    específica para confirmar que también tiene entrada en la lista de referencias —una
+    cita colgante (mencionada en el cuerpo, ausente de la lista) es el error más barato
+    de cometer al escribir texto nuevo con citas, y el más caro de encontrar tarde.**
+*   **Antes de renumerar, greppear el repositorio completo por el patrón de cita
+    ("referencia N", "\[N\]", etc.) para inventariar cada mención externa al número —no
+    sólo dentro de `manuscript/paper.md`.** Los archivos `sources/*.md` que documentan
+    "esto se citó como referencia N" quedan huérfanos si sólo se actualiza el paper.
+
+---
+
+## XVII. Citar el Mecanismo Correcto No Prueba la Propiedad Que Se le Atribuye
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-08-31, tras una revisión
+     ruthless (Opus, vía subagente) de `manuscript/paper.md` completo que encontró un
+     bloque de Apéndice K.2 afirmando que sustituir *softmax* por "atención lineal"
+     (Performer/Linear Transformer, Katharopoulos et al., 2020, mapa de rasgos real
+     $\phi(x)=\exp(x/\sqrt d)$) daba una energía libre CUADRÁTICA con Hessiano
+     CONSTANTE, cerrando (H1)–(H4) "como teoremas, sin hipótesis pendientes" — repetido,
+     textualmente casi idéntico, en el abstract, en el Alcance del Teorema 1 ("la
+     instancia protagonista, verificada de punta a punta"), y en tres lugares más. La
+     cita era la correcta (Katharopoulos et al. 2020 es de verdad el paper de atención
+     lineal) y el mapa de rasgos citado era el real de ese paper — pero la propiedad
+     afirmada (energía cuadrática, Hessiano constante) sólo es cierta para una
+     construcción DISTINTA (atención bilineal pura, sin mapa de rasgos, $b=Q(K^\top V)$),
+     nunca sustituida de vuelta en la fórmula. Verificado por cómputo directo:
+     $\mathcal F(\theta)=\tfrac12\|\phi(Q(\theta))-\text{target}\|^2$ con
+     $Q=W_q(\theta)p$ y $\phi$ no lineal es la norma al cuadrado de una EXPONENCIAL de
+     $\theta$ — nunca cuadrática, para ningún $\theta$ genérico. Una segunda pieza del
+     mismo incidente: la sección citaba verificación mecánica "completa" apoyándose en
+     `coq/theories/LinearAttention.v` — un archivo cuyo propio comentario de cabecera
+     dice que mecaniza "Proposicion 8 (persecución-evasión de reglas)", el juego LQ de
+     la Proposición 9, sin relación con el mapa de rasgos ni con ninguna propiedad de
+     K.2; el nombre del archivo coincidía con la afirmación, su contenido no. -->
+
+Un documento que cita una fuente externa real, con el mecanismo técnico real de esa
+fuente (un mapa de rasgos, una arquitectura, un teorema), puede aun así afirmar sobre
+ese mecanismo una propiedad que **no se sigue de él** — porque la propiedad en realidad
+pertenece a una construcción vecina, más simple, que nunca se sustituyó de vuelta en la
+fórmula final. La cita es correcta; el paso que falta es re-derivar la propiedad
+concreta a partir de la definición concreta, no asumir que "cité la fuente correcta"
+implica "la propiedad que quiero es cierta aquí."
+
+*   **Antes de afirmar una propiedad fuerte ("exacto", "cerrado", "sin aproximación",
+    "sin hipótesis pendientes") sobre un objeto compuesto (una energía, un Hessiano, un
+    Jacobiano), recomputar al menos un término directamente desde la definición dada dos
+    líneas antes — no desde la intuición de qué debería pasar con una construcción
+    "lineal".** Si la definición incluye una no-linealidad explícita (un mapa de rasgos
+    $\phi$ no afín, una exponencial, un logaritmo), una propiedad de linealidad/cuadraticidad
+    sobre el objeto compuesto necesita mostrarse, no heredarse del nombre de la sección.
+*   **"Lineal" en el nombre de una arquitectura (atención lineal, capa lineal, red
+    lineal) casi nunca significa "cada cantidad derivada de ella es lineal/cuadrática
+    exacta" — típicamente nombra una propiedad ESTRUCTURAL más estrecha (complejidad
+    computacional, ausencia de una normalización específica), no una propiedad
+    algebraica global.** Verificar cuál de las dos está en juego antes de heredar
+    adjetivos fuertes del nombre propio de la arquitectura citada.
+*   **Cuando un archivo Coq respalda una afirmación, leer su comentario de cabecera y
+    sus nombres de lema reales — nunca inferir el contenido del nombre del archivo.**
+    Un proyecto construido incrementalmente acumula archivos cuyo nombre quedó fijado
+    temprano y cuyo contenido real migró (aquí: `LinearAttention.v` mecaniza el juego LQ
+    de la Proposición 9, no atención lineal). El mismo detector de §XIV ("no confiar,
+    verificar") aplica a archivos `.v`, no sólo a texto.
+*   **Cuando la propiedad no se sostiene, la corrección se propaga a TODO sitio que la
+    citó, no sólo a la definición original.** Este incidente exigió corregir seis
+    lugares distintos (abstract, Alcance del Teorema 1, K.10, dos notas de sección, y la
+    nota de verificación mecánica de §6.4) porque cada uno repetía la misma afirmación
+    en sus propias palabras — mismo principio que §XV (mecanismo compartido) y §XVI
+    (renumeración), aplicado a una propiedad matemática en vez de a un número.
+
+Detector: no es un patrón de grep limpio (esto es una verificación matemática, no una
+frase repetida) — pero cualquier ocurrencia de "exacto"/"cerrado"/"sin aproximación"/"sin
+hipótesis pendientes" adyacente al nombre de una arquitectura o método importado
+(`grep -niE '"lineal"|linear|exp\(|softmax'` cerca de esas palabras) es candidata a
+recomputar a mano antes de confiar en ella.
+
+## XVIII. Un Índice Interno Es Una Segunda Copia (Y Las Segundas Copias Se Pudren)
+
+Una sección del paper que describe otras secciones del paper —un "mapa de lectura", un
+índice comentado de apéndices, un recuento de lo ya visto— guarda la misma información dos
+veces. La copia que el lector consulta se actualiza; la copia del índice no. Es el mismo
+mecanismo de §XV (mecanismo compartido enterrado) y §XVI (renumerar contra el mapeo
+anterior), aplicado a la estructura del documento en vez de a un número o a una definición.
+
+**El incidente que fijó esta regla.** §6.3 "Mapa de lectura" tenía 85 líneas describiendo
+los trece apéndices, uno por uno. Al auditarlo:
+
+*   **Los trece apéndices ya abrían declarando qué son y con qué estatus.** El índice
+    describía cosas que se describen solas.
+*   Donde el índice y el apéndice decían lo mismo, **el apéndice lo decía mejor**: la
+    apertura del Apéndice G enumera sus cuatro excepciones con más precisión que la viñeta
+    que las resumía.
+*   Y donde divergían, **el índice estaba mal**: afirmaba que el Apéndice L es "el más largo
+    del paper". Medido, K = 1.653 líneas y L = 686 — y §1 dice, correctamente, que K es "el
+    aparato más largo". El índice contradecía al cuerpo *y* a los hechos, en silencio,
+    porque nadie recomputa una afirmación de tamaño al crecer un apéndice.
+
+**Regla.** Antes de escribir —o de conservar— una sección que describe otras: comprobar si
+el destino se describe solo. Si lo hace, el índice sobra. Si no lo hace, **el arreglo es que
+el destino se presente**, no que un índice lo presente desde lejos. Un mapa de lectura dentro
+del propio paper es un síntoma de que el orden no se explica solo; un editor pide
+reestructurar hasta que el mapa sobre, no que el mapa mejore.
+
+**La excepción que sí hay que rescatar.** Un índice a veces esconde, entre justificaciones
+de orden, una afirmación de **dependencia** —"esto va antes que aquello porque si cae, se
+lleva puesto a aquello"—. Eso no es gusto editorial: es estructura del argumento, no vive en
+ningún otro lado, y al borrar el índice se pierde. Va **al sitio dependiente**, donde muerde,
+no de vuelta al índice. (Aquí: que la Reina Roja rotacional de L.2 descansa sobre el Apéndice
+K se movió a la apertura de L.2.)
+
+**Cómo auditar la pérdida al borrar, porque el método obvio no sirve.** Comparar línea por
+línea contra `git HEAD` **no mide pérdida de información**: al mover y reflowear texto casi
+toda línea cambia, y el ruido tapa la señal (un intento así dio 95 falsos positivos sobre
+200 líneas borradas). El método válido es **por unidad de sentido contra el documento entero
+normalizado**:
+
+1.  Partir el texto **viejo** en frases (no en líneas).
+2.  Normalizar el texto **nuevo** entero a un solo flujo de palabras.
+3.  Para cada frase vieja, buscar si **alguna ventana de ~8 palabras suyas** aparece en el
+    flujo nuevo. Si ninguna aparece, es candidata a pérdida.
+4.  Revisar los candidatos a mano y clasificarlos: reformulado / duplicado eliminado una vez
+    / redundante con el destino / **pérdida real** / afirmación falsa que se fue con la
+    poda.
+
+Sólo la cuarta categoría exige acción, y la quinta es ganancia. Este método convirtió 2.512
+unidades y 51 candidatos en **una** pérdida real, localizada y reubicada.
+
+**Correrlo también sobre las propias reescrituras, no sólo sobre las podas.** Una reescritura
+de prosa borra tanto como una poda, y más calladamente. En la misma sesión, al bajar la
+densidad de incisos de §4.4 y §3.2, la reescritura se construyó a partir de lo que un
+`sed -n 'N,N+kp'` había impreso — y ese rango **truncaba el párrafo**, así que el reemplazo se
+llevó la cola: cuatro afirmaciones, entre ellas la precisión de que *life2vec* muestra que el
+marco es **entrenable** sobre datos reales, no que "predecir hasta la muerte" sea literalmente
+su objetivo de entrenamiento. La truncadura es invisible: la salida termina a mitad de frase y
+parece un corte de línea. Regla doble: leer el párrafo hasta su **límite real** (la línea en
+blanco), y pasar la auditoría de pérdida después de **cada** reescritura, no sólo después de
+cada borrado.
+
+---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*
+---
+
+## XIX. Una Retractación Que Llega a Un Solo Documento No Es Una Retractación
+
+El 2026-09-10 una revisión independiente encontró dieciséis incoherencias en el proyecto.
+**Seis de las ocho más importantes eran el mismo mecanismo**, y no era un error de
+matemática: una corrección de alcance —bajar una afirmación de «cerrado» a «una de tres
+cláusulas, sobre un objeto más chico»— se aplicaba a `manuscript/paper.md` y a la cabecera
+del `.v`, y `sources/coq-verification-table.md` más la nota `sources/*.md` que originó el
+resultado se quedaban con la versión vieja, más optimista.
+
+Es peor que dejar la prosa vieja en un solo lugar. Un lector que quiera **chequear** una
+marca ⊢/◐/∅ va justamente a la tabla detallada, que es donde sobrevivía el sobre-anuncio;
+la corrección quedaba en el documento que el escéptico no usa para verificar.
+
+**Regla.** Una retractación se aplica a la **superficie completa** de la afirmación, y la
+superficie se enumera antes de editar, no después: el paper, la tabla detallada, la nota de
+`sources/` que la introdujo, la cabecera del `.v`, y `NUCLEO.md` si la nombra. Un `grep` de
+la frase original por todo el repo es el paso mínimo, y es barato.
+
+**Y el titular cuenta como afirmación.** Tres de los seis casos eran filas o secciones cuyo
+**cuerpo** ya decía la verdad mientras el **titular en negrita** seguía anunciando la versión
+fuerte: «El umbral de temperatura compone hacia *small-gain*» encabezando un párrafo que
+explica por qué no compone; «(i)-(v) todos, incluido (iv), cerrado en su totalidad»
+encabezando una celda que más abajo enumera qué le falta a (iv). El titular es lo único que
+se lee al escanear.
+
+**Guarda mecánica**: `tests/test_coq_table_drift.py::test_detailed_table_never_claims_more_than_the_paper`
+compara los glifos de §6.4 con los de la tabla detallada y falla si la tabla declara **más**.
+La asimetría es a propósito: que la tabla sea más conservadora que el paper es legítimo (es
+per-archivo y puede cubrir parte de un resultado); lo contrario es el sobre-anuncio. La
+guarda se verificó no vacua inyectando el defecto, y en su primera corrida encontró un caso
+que **ninguno de los dos revisores independientes había reportado** (la Proposición 5, ⊢ en
+la tabla y ◐ en el paper porque su parte (a) no está mecanizada).

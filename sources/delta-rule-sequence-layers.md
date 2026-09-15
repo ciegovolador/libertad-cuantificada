@@ -241,7 +241,8 @@ The original "project analog" column leaned on the rejected $b_t\leftrightarrow\
 mapping in every row and does not survive (§11.3). A second Opus pass found a
 type-correct replacement: both $b_t$ and $w_t$ are endogenous gates, and the paper
 already has an endogenous combinatorial-complexity object built from exactly this
-alphabet — the Levenshtein edit set {insert, delete, substitute, match} (Apéndice J.9,
+alphabet — the Levenshtein edit set {insert, delete, substitute, match} (Apéndice H.9,
+corrected 2026-08-19, was "J.9" — Apéndice J no longer exists, merged into H;
 `sources/meme-levistein-complexity.md`, `sources/complejidad-combinatoria.md` §8).
 
 **Algebraic check against the actual GDN-2 recurrence (§4 above) — the four-quadrant

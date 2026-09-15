@@ -19,32 +19,13 @@ Usage:
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "campo-lab.html"
 
-HTML = r"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Laboratorio del campo — la conducta es atención</title>
-<!--FONT_LINKS-->
-<style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --persona:#8a3b2f; --region:#3b6e8a; --b:#c99a3a; }
-  :root[data-theme="dark"] { --persona:#e0a08a; --region:#8ab8e0; --b:#e0c27a; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --persona:#e0a08a; --region:#8ab8e0; --b:#e0c27a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+LAB_CSS = r"""
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
@@ -72,61 +53,14 @@ HTML = r"""<!doctype html>
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.02rem; }
   a { color: var(--accent); }
-</style>
-</head>
-<body data-nav-slug="campo-lab">
-<!--NAV-->
-<div class="wrap">
-  <h1>Laboratorio del campo</h1>
-  <p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
-  fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
-  <span style="color:var(--persona)">●</span> sos vos; las bolitas
-  <span style="color:var(--region)">●</span> son las cosas que compiten por tu atención.</p>
-  <p class="note" style="max-width:70ch">Empezá acá: arrastrá la bolita
-  <span style="color:var(--persona)">●</span> (vos) más cerca de una de las
-  <span style="color:var(--region)">●</span> (una cosa que te llama la atención) y mirá cómo
-  cambian los pesos de la derecha — después probá "Dar un paso".</p>
-  <p class="sub">§2.1–2.2, Definiciones 1–2, Observación 1: la conducta <var>b = (V·N)/C</var>
-  es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
-  <span style="color:var(--persona)">●</span> y las regiones <span style="color:var(--region)">●</span>
-  — la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide
-  los pesos w<sub>i</sub> por softmax, y la conducta b (flecha dorada) es su promedio pesado
-  de los valores V<sub>i</sub>.</p>
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+"""
 
-  <div class="layout">
-    <div class="card">
-      <div class="controls">
-        <label>Temperatura T <input type="range" id="t-slider" min="0.05" max="4" step="0.05" value="1"></label>
-        <span id="t-val" class="note" style="margin:0"></span>
-        <label>η — tamaño del paso <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
-        <button class="act" id="step-btn">Dar un paso</button>
-        <button class="act secondary" id="reset-btn">Reiniciar</button>
-      </div>
-      <canvas id="campo" width="560" height="480"></canvas>
-      <p class="note">Click y arrastrá cualquier punto. "Paso" mueve la persona en la dirección
-      de b — con T bajo colapsa hacia la región más afín (argmax); con T alto reparte el paso
-      entre varias.</p>
-    </div>
-    <div class="side card">
-      <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w<sub>i</sub> (softmax)</h3>
-      <div class="weights" id="weights"></div>
-      <div class="readout">
-        <div title="La suma que reparte la atención entre todas las regiones — más alto, más 'competencia' por la persona.">Competencia (Z) <b id="ro-z">—</b></div>
-        <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">Atención repartida (H) <b id="ro-h">—</b></div>
-        <div title="El largo de la flecha dorada — cuánto se va a mover la persona en el próximo paso.">Empuje (‖b‖) <b id="ro-b">—</b></div>
-      </div>
-      <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
-      colapsada en una región, log R = uniforme.</p>
-    </div>
-  </div>
-
-  <p class="sub">Esto es lo que sentís cuando algo te llama la atención sin que lo decidas:
-  varias cosas compiten por vos, una "gana" más que las otras, y eso empuja lo que hacés
-  después — antes de que puedas ponerlo en palabras.</p>
-
-  <!--FOOTER-->
-</div>
-<script>
+LAB_JS = r"""
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -139,6 +73,7 @@ HTML = r"""<!doctype html>
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
   var canvas = document.getElementById('campo'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
   var tSlider = document.getElementById('t-slider'), tVal = document.getElementById('t-val');
   var etaSlider = document.getElementById('eta-slider');
   var scale = 55, ox = canvas.width / 2, oy = canvas.height / 2;
@@ -183,7 +118,7 @@ HTML = r"""<!doctype html>
     // regions, sized by weight
     regions.forEach(function (r, i) {
       var c = toCanvas(r.x, r.y);
-      ctx.fillStyle = cssVar('--region');
+      ctx.fillStyle = cssVar('--wichi');
       ctx.globalAlpha = 0.35 + 0.65 * info.w[i];
       ctx.beginPath(); ctx.arc(c[0], c[1], 8 + info.w[i] * 18, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
@@ -193,13 +128,13 @@ HTML = r"""<!doctype html>
 
     // persona
     var pc = toCanvas(persona.x, persona.y);
-    ctx.fillStyle = cssVar('--persona');
+    ctx.fillStyle = cssVar('--accent');
     ctx.beginPath(); ctx.arc(pc[0], pc[1], 9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = cssVar('--ink'); ctx.font = '12px sans-serif'; ctx.fillText('p', pc[0] + 12, pc[1] + 4);
 
     // b arrow from persona
     var bend = toCanvas(persona.x + info.b[0], persona.y + info.b[1]);
-    ctx.strokeStyle = cssVar('--b'); ctx.lineWidth = 2.4;
+    ctx.strokeStyle = cssVar('--ochre'); ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(bend[0], bend[1]); ctx.stroke();
     ctx.lineWidth = 1;
 
@@ -232,6 +167,19 @@ HTML = r"""<!doctype html>
   });
   document.getElementById('reset-btn').addEventListener('click', reset);
 
+  // tab switching for Montessori isolation: Básico shows T only; Avanzado adds η
+  document.querySelectorAll('.tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      // show/hide eta field
+      var etaLabel = document.querySelector('#panel-'+btn.dataset.tab + ' label[style*="display:none"]');
+      if (etaLabel) etaLabel.style.display = btn.dataset.tab === 'avanzado' ? 'block' : 'none';
+    });
+  });
+
   // drag handling
   var dragging = null;
   function hitTest(px, py) {
@@ -263,41 +211,87 @@ HTML = r"""<!doctype html>
   window.addEventListener('mouseup', function () { dragging = null; });
 
   reset();
-<!--NAV_JS_TAIL-->
 })();
-</script>
-</body>
-</html>
+"""
+
+LAB_BODY = r"""
+<h1>Laboratorio del campo</h1>
+<p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
+fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
+<span style="color:var(--accent)">●</span> sos vos; las bolitas
+<span style="color:var(--wichi)">●</span> son las cosas que compiten por tu atención.</p>
+<p class="note" style="max-width:70ch">Empezá acá: arrastrá la bolita
+<span style="color:var(--accent)">●</span> (vos) más cerca de una de las
+<span style="color:var(--wichi)">●</span> (una cosa que te llama la atención) y mirá cómo
+cambian los pesos de la derecha — después probá "Dar un paso".</p>
+<p class="sub">§2.1–2.2, Definiciones 1–2, Observación 1: la conducta <var>b = (V·N)/C</var>
+es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
+<span style="color:var(--accent)">●</span> y las regiones <span style="color:var(--wichi)">●</span>
+— la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide
+los pesos w<sub>i</sub> por softmax, y la conducta b (flecha dorada) es su promedio pesado
+de los valores V<sub>i</sub>.</p>
+
+<div class="layout">
+  <div class="card">
+    <div class="controls">
+      <label>Temperatura T <input type="range" id="t-slider" min="0.05" max="4" step="0.05" value="1"></label>
+      <span id="t-val" class="note" style="margin:0"></span>
+      <label style="display:none;">η — tamaño del paso <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
+      <button class="act" id="step-btn">Dar un paso</button>
+      <button class="act secondary" id="reset-btn">Reiniciar</button>
+    </div>
+    <canvas id="campo" width="560" height="480" role="img" aria-label="Tablero del campo: la bolita (persona) se mueve por la dirección de conducta b en un campo de seis competidores"></canvas>
+    <p class="note">Click y arrastrá cualquier punto. "Paso" mueve la persona en la dirección
+    de b — con T bajo colapsa hacia la región más afín (argmax); con T alto reparte el paso
+    entre varias.</p>
+  </div>
+  <div class="side card">
+    <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w<sub>i</sub> (softmax)</h3>
+    <div class="weights" id="weights"></div>
+    <div class="readout">
+      <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">Atención repartida (H) <b id="ro-h">—</b></div>
+    </div>
+    <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
+    colapsada en una región, log R = uniforme.</p>
+  </div>
+</div>
+
+<p class="sub">Esto es lo que sentís cuando algo te llama la atención sin que lo decidas:
+varias cosas compiten por vos, una "gana" más que las otras, y eso empuja lo que hacés
+después — antes de que puedas ponerlo en palabras.</p>
 """
 
 
 def render() -> str:
     slug = "campo-lab"
-    nxt = nav_map.next_slug(slug)
-    prv = nav_map.prev_slug(slug)
-    entry = nav_map.entry_for(slug)
+    entry = template_base.nav_map.entry_for(slug)
+    nxt = template_base.nav_map.next_slug(slug)
+    prv = template_base.nav_map.prev_slug(slug)
+
     next_link = (
-        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
+        f'<a href="{nxt}.html">Siguiente en la ruta → {template_base.nav_map.entry_for(nxt)["title"]}</a>'
         if nxt
         else ""
     )
-    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+    prev_link = f'<a href="{prv}.html">← {template_base.nav_map.entry_for(prv)["title"]}</a>' if prv else ""
+
     footer = (
         '<p class="note">'
         + (prev_link + " · " if prev_link else "")
         + (next_link + " · " if next_link else "")
         + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
+        + '<a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a>'
+        + " · v4 e090223</p>"
     )
-    return (
-        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-        .replace("/*THEME*/", lab_theme.CSS_THEME)
-        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
-        .replace("<!--FOOTER-->", footer)
+
+    return template_base.render_lab_page(
+        title="Laboratorio del campo — la conducta es atención",
+
+        description="Laboratorio del campo: el escenario base de la libertad cuantificada.",        body_html=LAB_BODY,
+        slug=slug,
+        head_css=LAB_CSS,
+        body_js=f"<script>{LAB_JS}</script>",
+        footer_html=footer,
     )
 
 

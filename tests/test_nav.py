@@ -3,6 +3,7 @@ NAV_* additions, build_portada.py) added by plan-eng-review's "UX entry
 point" pass (2026-07-11/12). Scoped to this change per that review's D3 —
 matches the project's established pytest precedent (tests/test_lab_theme.py).
 """
+
 import importlib
 import re
 import sys
@@ -16,8 +17,17 @@ import nav_map  # noqa: E402
 import shared_utils  # noqa: E402
 
 LAB_SLUGS = [
-    "campo-lab", "sc-lab", "meta-lab", "continuacion-lab",
-    "reglas-lab", "ac-lab", "ac-blando-lab",
+    "campo-lab",
+    "sc-lab",
+    "meta-lab",
+    "continuacion-lab",
+    "reglas-lab",
+    "ac-lab",
+    "ac-blando-lab",
+    "levenshtein-lab",
+    "attention-lab",
+    "lewin-lab",
+    "shannon-lab",
 ]
 REFERENCE_SLUGS = ["tabla-periodica", "mapa-conceptual"]
 RAIL_SLUGS = LAB_SLUGS + REFERENCE_SLUGS
@@ -29,6 +39,10 @@ LAB_MODULES = {
     "reglas-lab": "build_reglas_lab",
     "ac-lab": "build_ac_lab",
     "ac-blando-lab": "build_ac_blando_lab",
+    "levenshtein-lab": "build_levenshtein_lab",
+    "attention-lab": "build_attention_lab",
+    "lewin-lab": "build_lewin_lab",
+    "shannon-lab": "build_shannon_lab",
 }
 
 
@@ -37,6 +51,7 @@ def _render(slug: str) -> str:
 
 
 # ---------------------------------------------------------------- nav_map --
+
 
 def test_route_has_seven_rail_stops_in_lab_order():
     rail_slugs = [e["slug"] for e in nav_map.RAIL_STOPS]
@@ -69,20 +84,22 @@ def test_next_prev_slug_chain():
 
 def test_entry_for_unknown_slug_raises():
     import pytest
+
     with pytest.raises(KeyError):
         nav_map.entry_for("does-not-exist")
 
 
-def test_anchor_drift_paper_headings_match_slugify():
-    """Validates that nav_map.py's hardcoded paper_anchor values match
-    the live headings in manuscript/paper.md using shared_utils.slugify().
+def test_anchor_drift_paper_html_ids_match_route():
+    """Validates that nav_map.py's paper_anchor values match
+    actual id attributes in artifacts/web/paper.html (the file links point to).
     """
-    paper_path = ROOT / "manuscript" / "paper.md"
-    errors = shared_utils.validate_paper_anchors(nav_map.ROUTE, paper_path)
+    paper_html_path = ROOT / "artifacts" / "web" / "paper.html"
+    errors = shared_utils.validate_paper_html_anchors(nav_map.ROUTE, paper_html_path)
     assert not errors, "\n".join(errors)
 
 
 # -------------------------------------------------------------- lab_theme --
+
 
 def test_nav_html_renders_exactly_six_rail_slugs():
     html = lab_theme.NAV_HTML("meta-lab")
@@ -90,7 +107,7 @@ def test_nav_html_renders_exactly_six_rail_slugs():
     for slug in LAB_SLUGS + ["tabla-periodica", "mapa-conceptual"]:
         assert f'data-visited-key="{slug}"' in html
     # coq must NOT appear as a dot
-    assert f'data-visited-key="coq"' not in html
+    assert 'data-visited-key="coq"' not in html
 
 
 def test_nav_html_marks_current_stop():
@@ -121,6 +138,7 @@ def test_portada_coq_card_links_to_directory_index():
     """Regression: coq is artifacts/web/coq/index.html (a directory), not
     coq.html — the flat href 404'd from the portada grid."""
     import build_portada
+
     html = build_portada.render()
     assert 'href="coq/index.html"' in html
     assert 'href="coq.html"' not in html
@@ -128,11 +146,12 @@ def test_portada_coq_card_links_to_directory_index():
 
 # ----------------------------------------------------- build_*_lab.py x6 --
 
+
 def test_all_labs_have_nav_before_wrap_div():
     for slug in LAB_SLUGS:
         html = _render(slug)
         nav_pos = html.find('id="site-nav"')
-        wrap_pos = html.find('<div class="wrap">')
+        wrap_pos = html.find('<div class="wrap"')
         assert nav_pos != -1 and wrap_pos != -1
         assert nav_pos < wrap_pos, f"{slug}: nav rail should render before .wrap"
 
@@ -160,7 +179,9 @@ def test_all_labs_footer_has_route_and_paper_and_glossary_links():
         html = _render(slug)
         entry = nav_map.entry_for(slug)
         assert f'href="paper.html#{entry["paper_anchor"]}"' in html
-        assert "apéndice-k-glosario-de-términos-externos" in html  # regression vs QA session
+        # regression vs QA session; anchor corrected 2026-08-21 (deep audit I.3) —
+        # glosario moved Apéndice K -> I, the old anchor 404'd site-wide
+        assert "apéndice-i-glosario-de-términos-externos" in html
         if nav_map.next_slug(slug):
             assert "Siguiente en la ruta" in html
         if nav_map.prev_slug(slug):
@@ -168,9 +189,15 @@ def test_all_labs_footer_has_route_and_paper_and_glossary_links():
 
 
 def test_no_unsubstituted_placeholders_in_any_lab():
-    placeholders = ["<!--FONT_LINKS-->", "/*THEME*/", "/*NAV_CSS*/",
-                     "<!--NAV_HEAD_JS-->", "<!--NAV-->", "<!--NAV_JS_TAIL-->",
-                     "<!--FOOTER-->"]
+    placeholders = [
+        "<!--FONT_LINKS-->",
+        "/*THEME*/",
+        "/*NAV_CSS*/",
+        "<!--NAV_HEAD_JS-->",
+        "<!--NAV-->",
+        "<!--NAV_JS_TAIL-->",
+        "<!--FOOTER-->",
+    ]
     for slug in LAB_SLUGS:
         html = _render(slug)
         for p in placeholders:
@@ -179,22 +206,26 @@ def test_no_unsubstituted_placeholders_in_any_lab():
 
 # --------------------------------------------------------- build_portada --
 
+
 def test_portada_hero_has_one_primary_cta_and_two_secondary_links():
     """Design-review fix (2026-07-12): the old three-door emoji-icon grid was
     the AI-slop feature-grid pattern. Replaced with one primary CTA (start
     from zero) + two plain secondary links (paper, jump to grid) — asymmetric
     hierarchy instead of three identical boxes."""
     import build_portada
+
     html = build_portada.render()
-    assert html.count('class="cta"') == 1
+    assert html.count('class="cta"') == 3  # welcome banner + hero CTA + continue banner
     assert html.count('class="secondary-links"') == 1
     import re
+
     m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
     assert m and m.group(1).count("<a ") == 2
 
 
-def test_portada_reuses_all_seven_eli5_texts_verbatim():
+def test_portada_reuses_all_lab_eli5_texts_verbatim():
     import build_portada
+
     html = build_portada.render()
     for slug in LAB_SLUGS:
         eli5 = build_portada.extract_eli5(slug)
@@ -203,16 +234,24 @@ def test_portada_reuses_all_seven_eli5_texts_verbatim():
 
 def test_portada_no_unsubstituted_placeholders():
     import build_portada
+
     html = build_portada.render()
-    for p in ["<!--FONT_LINKS-->", "/*THEME*/", "/*NAV_CSS*/",
-              "<!--NAV_HEAD_JS-->", "<!--NAV-->", "<!--CARDS-->"]:
+    for p in [
+        "<!--FONT_LINKS-->",
+        "/*THEME*/",
+        "/*NAV_CSS*/",
+        "<!--NAV_HEAD_JS-->",
+        "<!--NAV-->",
+        "<!--CARDS-->",
+    ]:
         assert p not in html, f"portada: unsubstituted placeholder {p!r}"
 
 
 def test_portada_grid_has_one_card_per_route_entry():
     import build_portada
+
     html = build_portada.render()
-    assert html.count('class="card"') == len(nav_map.ROUTE)
+    assert html.count('class="card"') == len(nav_map.ROUTE) - 1  # portada has no self-card
 
 
 def test_portada_cards_have_no_nested_anchors():
@@ -223,6 +262,7 @@ def test_portada_cards_have_no_nested_anchors():
     stray floating box). Every card's markup between its opening <a
     class="card" and closing </a> must contain no other <a>."""
     import build_portada
+
     html = build_portada.render()
     for m in re.finditer(r'<a class="card"[^>]*>(.*?)</a>', html, re.DOTALL):
         assert "<a " not in m.group(1), "card contains a nested <a> tag"

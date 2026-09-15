@@ -22,27 +22,13 @@ Usage:
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "ac-blando-lab.html"
 
-HTML = r"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Laboratorio del AC blando — el puente a temperatura T</title>
-<!--FONT_LINKS-->
-<style>
-/*THEME*/
-/*NAV_CSS*/
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+LAB_CSS = r"""
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1040px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
@@ -64,73 +50,15 @@ HTML = r"""<!doctype html>
   .cols { display: flex; gap: 1rem; flex-wrap: wrap; }
   .col { flex: 1 1 260px; }
   .col h3 { font-size: .9rem; margin: 0 0 .4em; color: var(--muted); }
-  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; touch-action: none; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
   .readout b { display: block; font-size: 1.05rem; }
   a { color: var(--accent); }
-</style>
-</head>
-<body data-nav-slug="ac-blando-lab">
-<!--NAV-->
-<div class="wrap">
-  <h1>Laboratorio del AC blando</h1>
-  <p class="eli5">Una foto puede estar nítida o desenfocada. Este laboratorio muestra cómo
-  una de las reglas de casillas del laboratorio anterior se "desenfoca" con la temperatura —
-  y cómo, al enfocar de nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
-  <p class="sub">Apéndice I, Proposiciones 5 y 14: un autómata celular clásico es la misma
-  computación de atención a temperatura cero. Cada celda blanda promedia por softmax sobre
-  los 8 patrones de vecindario posibles (igual mecánica que campo-lab.html, aplicada a un
-  vecindario 3-celdas); bajando T el softmax colapsa al patrón más cercano y, desde una
-  semilla binaria, el AC blando reproduce el duro exactamente por debajo de un umbral T*.</p>
+"""
 
-  <div class="card">
-    <div class="controls">
-      <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
-      <input type="range" id="rule-slider" min="0" max="255" value="110">
-      <label>T <input type="range" id="t-slider" min="0.01" max="2" step="0.01" value="0.5"></label>
-      <span id="t-val" class="note" style="margin:0"></span>
-      <label><input type="checkbox" id="round-box"> redondear salida (Prop. 14)</label>
-      <button class="act" id="run-btn">Correr</button>
-      <button class="act secondary" id="reset-btn">Reiniciar</button>
-    </div>
-    <div class="controls">
-      <span class="note" style="margin:0">Presets:</span>
-      <button class="preset" data-rule="90">90</button>
-      <button class="preset" data-rule="30">30</button>
-      <button class="preset" data-rule="110">110</button>
-      <button class="preset" data-rule="150">150</button>
-    </div>
-    <div class="cols">
-      <div class="col">
-        <h3>AC duro (T=0 exacto)</h3>
-        <canvas id="hard-canvas" width="440" height="360"></canvas>
-      </div>
-      <div class="col">
-        <h3>AC blando (temperatura T)</h3>
-        <canvas id="soft-canvas" width="440" height="360"></canvas>
-      </div>
-    </div>
-    <div class="readout">
-      <div>fila <b id="ro-row">—</b></div>
-      <div>divergencia media |duro−blando| <b id="ro-div">—</b></div>
-      <div>umbral T* aprox. <b id="ro-tstar">—</b></div>
-    </div>
-    <p class="note">La divergencia media entre columnas es una versión casera (L1, no la
-    definición formal) de la distancia que el problema abierto 2 (§5) pide definir en serio
-    — la "métrica de bisimulación a T&gt;0" queda abierta en el paper. Acá: con T bajo debería
-    mantenerse en cero (semi-conjugación exacta); al subir T crece. T* es donde deja de ser
-    exactamente cero en esta corrida.</p>
-  </div>
-
-  <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
-  "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
-  pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados.</p>
-
-  <!--FOOTER-->
-</div>
-<script>
+LAB_JS = r"""
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -141,6 +69,7 @@ HTML = r"""<!doctype html>
     localStorage.setItem('libertad-theme', next);
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
   var tSlider = document.getElementById('t-slider'), tVal = document.getElementById('t-val');
@@ -148,6 +77,7 @@ HTML = r"""<!doctype html>
   var runBtn = document.getElementById('run-btn');
   var hardCanvas = document.getElementById('hard-canvas'), hctx = hardCanvas.getContext('2d');
   var softCanvas = document.getElementById('soft-canvas'), sctx = softCanvas.getContext('2d');
+  if (!hctx || !sctx) return;
 
   var W = 90, cellPx, rowsMax;
   var hardRow, softRow, y, running = false, timer = null;
@@ -242,6 +172,7 @@ HTML = r"""<!doctype html>
   function loop() { if (!running) return; step(); timer = setTimeout(loop, 45); }
 
   runBtn.addEventListener('click', function () {
+    if (reducedMotion) { step(); return; }
     running = !running; runBtn.textContent = running ? 'Pausar' : 'Correr';
     if (running) loop(); else clearTimeout(timer);
   });
@@ -255,6 +186,11 @@ HTML = r"""<!doctype html>
   });
   tSlider.addEventListener('input', updateReadout);
   roundBox.addEventListener('change', reset);
+  document.getElementById('t-zero-btn').addEventListener('click', function () {
+    tSlider.value = '0.01';
+    updateReadout();
+    reset();
+  });
   document.querySelectorAll('.preset').forEach(function (btn) {
     btn.addEventListener('click', function () {
       ruleNum.value = btn.dataset.rule; ruleSlider.value = btn.dataset.rule; reset();
@@ -262,41 +198,75 @@ HTML = r"""<!doctype html>
   });
 
   reset();
-<!--NAV_JS_TAIL-->
 })();
-</script>
-</body>
-</html>
+"""
+
+LAB_BODY = r"""
+  <h1>Laboratorio del AC blando</h1>
+  <p class="eli5">Una foto puede estar nítida o desenfocada. Este laboratorio muestra cómo
+  una de las reglas de casillas del laboratorio anterior se "desenfoca" con la temperatura —
+  y cómo, al enfocar de nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
+  <p class="sub">Apéndice I, Proposiciones 5 y 14: un autómata celular clásico es la misma
+  computación de atención a temperatura cero. Cada celda blanda promedia por softmax sobre
+  los 8 patrones de vecindario posibles (igual mecánica que campo-lab.html, aplicada a un
+  vecindario 3-celdas); bajando T el softmax colapsa al patrón más cercano y, desde una
+  semilla binaria, el AC blando reproduce el duro exactamente por debajo de un umbral T*.</p>
+
+  <div class="card">
+    <div class="controls">
+      <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
+      <input type="range" id="rule-slider" min="0" max="255" value="110">
+      <label>T <input type="range" id="t-slider" min="0.01" max="2" step="0.01" value="0.5"></label>
+      <span id="t-val" class="note" style="margin:0"></span>
+      <button class="act secondary" id="t-zero-btn" title="Baja T al mínimo para ver el puente T→0 (duro)">Ver a T→0 (duro)</button>
+      <label><input type="checkbox" id="round-box"> redondear salida (Prop. 14)</label>
+      <button class="act" id="run-btn">Correr</button>
+      <button class="act secondary" id="reset-btn">Reiniciar</button>
+    </div>
+    <div class="controls">
+      <span class="note" style="margin:0">Presets:</span>
+      <button class="preset" data-rule="90">90</button>
+      <button class="preset" data-rule="30">30</button>
+      <button class="preset" data-rule="110">110</button>
+      <button class="preset" data-rule="150">150</button>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <h3>AC duro (T=0 exacto)</h3>
+        <canvas id="hard-canvas" width="440" height="360" role="img" aria-label="Autómata celular duro, temperatura exacta T=0"></canvas>
+      </div>
+      <div class="col">
+        <h3>AC blando (temperatura T)</h3>
+        <canvas id="soft-canvas" width="440" height="360" role="img" aria-label="Autómata celular blando, con temperatura T que suaviza las transiciones"></canvas>
+      </div>
+    </div>
+    <div class="readout">
+      <div>fila <b id="ro-row">—</b></div>
+      <div>divergencia media |duro−blando| <b id="ro-div">—</b></div>
+      <div>umbral T* aprox. <b id="ro-tstar">—</b></div>
+    </div>
+    <p class="note">La divergencia media entre columnas es una versión casera (L1, no la
+    definición formal) de la distancia que el problema abierto 2 (§5) pide definir en serio
+    — la "métrica de bisimulación a T>0" queda abierta en el paper. Acá: con T bajo debería
+    mantenerse en cero (semi-conjugación exacta); al subir T crece. T* es donde deja de ser
+    exactamente cero en esta corrida.</p>
+  </div>
+
+  <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
+  "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
+  pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados. · v4</p>
 """
 
 
 def render() -> str:
     slug = "ac-blando-lab"
-    nxt = nav_map.next_slug(slug)
-    prv = nav_map.prev_slug(slug)
-    entry = nav_map.entry_for(slug)
-    next_link = (
-        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt
-        else ""
-    )
-    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
-    footer = (
-        '<p class="note">'
-        + (prev_link + " · " if prev_link else "")
-        + (next_link + " · " if next_link else "")
-        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
-    )
-    return (
-        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-        .replace("/*THEME*/", lab_theme.CSS_THEME)
-        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
-        .replace("<!--FOOTER-->", footer)
+    return template_base.render_lab_page(
+        title="Laboratorio del AC blando — el puente a temperatura T",
+
+        description="Laboratorio del AC blando: el puente entre reglas discretas y temperatura.",        body_html=LAB_BODY,
+        slug=slug,
+        head_css=LAB_CSS,
+        body_js=f"<script>{LAB_JS}</script>",
     )
 
 

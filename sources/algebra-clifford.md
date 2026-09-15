@@ -6,7 +6,7 @@ o/: Claude Code
 
 **Actualizado 2026-07-09.** §1–§3 son la nota original (trabajo futuro, sin desarrollar).
 §4 cierra —parcialmente— dos de los tres frentes que §2 dejaba abiertos: el paper
-(`manuscript/paper.md`, Apéndice D) ahora prueba que el término bivector es, salvo
+(`manuscript/paper.md`, Apéndice L) ahora prueba que el término bivector es, salvo
 isomorfismo, la parte antisimétrica `A` del Jacobiano del juego de reglas (§4.5.5), y que
 se anula idénticamente en el límite de autómata celular (Proposición 5). Sigue sin
 desarrollarse: una dinámica que use el grado 2 como variable activa, o una arquitectura
@@ -54,7 +54,7 @@ el trabajo futuro.
 
 ## 4. Lo que se cerró: el bivector es `A`, y se anula en `T→0`
 
-Dos resultados nuevos, elementales, en `manuscript/paper.md` Apéndice D (Definición 10,
+Dos resultados nuevos, elementales, en `manuscript/paper.md` Apéndice L (Definición 10,
 Lema 3, Corolario 2, Proposición 9). No se repiten las demostraciones acá — sólo el
 enunciado y qué queda pendiente.
 
@@ -84,12 +84,14 @@ que ya estaba ahí), y la transferencia real de GATr/Clifford Group Equivariant 
 Dos hilos concretos de `clifford.md` (la fuente cruda de esta nota) siguen sin destilar,
 señalados ahí explícitamente para no perderlos: **(i)** el operador de reversión `k̃`
 (`M_ij = q_i k̃_j`, el análogo de la transpuesta en Clifford) es el producto correcto para
-multivectores generales, no el producto geométrico plano que usa el Apéndice D — para
+multivectores generales, no el producto geométrico plano que usa el Apéndice L — para
 vectores puros (grado 1, todo lo que el paper usa hasta ahora) reversión es la identidad,
 así que ningún resultado actual cambia, pero es el operador a usar si algún día se
 generaliza a multivectores de grado mayor; **(ii)** la lectura grado-k ↔ complejo
 simplicial (grado 2 = triángulo/3-clique, grado 3 = tetraedro) conecta con la "red de `S`"
-de `NUCLEO.md` §10 —background, no desarrollado aquí ni en el paper.
+de `NUCLEO.md` §10 —resuelta 2026-07-30 (`red-de-s-dinamica-subjetividad.md`,
+`paper.md` Apéndice H.15) como grafo métrico simple (grado 1); la lectura simplicial
+de grado mayor sigue sin desarrollar aquí ni en el paper.
 
 ## 5. El acoplamiento P↔E como producto de Clifford (propuesta; paper Apéndice E)
 
@@ -119,13 +121,13 @@ exige `A≠0`, aunque la relación entre ambos hechos no está probada, sólo es
   liga—, para cualquier `γ` deseado y cualquier signo deseado de `⟨b^P,b^E⟩` existe una
   instancia que realiza ambos a la vez. No es una conjetura abierta por falta de prueba:
   es una **no-relación** demostrada, salvo que se imponga una hipótesis adicional.
-- **Proposición 9 (Apéndice D) se amplió**: el bivector `N∧C_i` no "se activa
+- **Proposición 9 (Apéndice L) se amplió**: el bivector `N∧C_i` no "se activa
   gradualmente" en el régimen blando — está cuantizado término a término (0 en el
   acierto, norma exactamente 1 en cualquier error, para claves one-hot). Lo que decae con
   `T→0` es el peso softmax de cada error, no el bivector de ese error.
 
 **Actualizado 2026-07-09 (tercera pasada, revisión fable como "postdoc advisor").** Tres
-resultados más en Apéndice D, uno negativo en Apéndice E:
+resultados más en Apéndice L, uno negativo en Apéndice E:
 
 - **`A` es retroalimentación pura, no Hessianos congelados (Proposición 12).** Con
   `H:=blockdiag` de los Hessianos propios congelados (simétrica) y `Σ:=G·∂_θx*` (Lema 2),
@@ -183,3 +185,53 @@ sobrevendido; nada de eso es carga estructural. Fuera.
 
 Conexión: es el mismo puente simbólico de `godel-lagrange-wittgenstein.md` §2 —un lenguaje
 para `S`, no un mecanismo nuevo—. Identificadores: `bibliografia.md` §17.
+
+## 8. Pasada de integración 2026-08-11 (Lema 3 en dimensión general)
+
+**Qué se verificó (auditoría de esta pasada):**
+- **Coq (`coq/theories/BivectorLagrange.v`, Parte 2.5)**: la **biyección de coeficientes**
+  del Lema 3 vale ahora en **dimensión general** `m`, no sólo `m=2` — `Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`
+  con funciones coeficiente estrictas `B_ij` (`i<j`, `m(m-1)/2` libres) ↔ matrices
+  antisimétricas en índices `0..m`, mecanizada vía `lift`/`lift_antisym`/`lift_diag`/
+  `lift_restore`/`lift_restrict` (matriz = lift de su propio triángulo estricto; triángulo
+  estricto de un lift = dato original) más la instancia cuña pura (`wcoef_antisymM`/
+  `wcoef_diag`/`wcoef_lift`). 0 `Admitted`; `coq/check.sh` (jsCoq/WASM) código 0 y `coqc`
+  nativo código 0. Antes de esta pasada la fila del Lema 3 en `sources/coq-verification-table.md`
+  era "◐ solo `m=2`".
+- **Correcciones de enlaces en esta pasada**: §6.4 del paper (`manuscript/paper.md`)
+  declaraba el Lema 3 general `∅`; ahora dice "coeficientes ⊢ a dimensión general, lado
+  acción (conmutador `Cl(m,0)`) ∅". Las referencias "Apéndice D" que apuntaban a contenido
+  de bivector —que vive en **Apéndice L** desde la reordenación de apéndices (commit
+  `de5f333`; D es ahora "Vida como secuencia")— quedaron corregidas en los 8 archivos de
+  `sources/` que las tenían (`algebra-clifford.md`, `disonancia-reglas.md` §7.1/§7.5,
+  `juego-lento-literatura-externa.md`, `cuadro-comparativo-teorias.md`,
+  `caso-autovector-y-general.md`, `shannon-entropia-informacion.md`,
+  `recursive-self-improvement.md` §7, `bibliografia.md`). `coq/TEST_SUMMARY.md` usaba
+  numeración previa a la renumeración 2026-08-07 (Prop. 9/10/11 por conflicto-AC/simetría
+  κ/Lagrange, y "12, 14–17 FAIL" que contradecía la tabla): alineado con la tabla
+  verificada (Prop. 14 conflicto AC ⊢, Prop. 18 simetría κ ⊢, Prop. 19 Lagrange ⊢, Prop. 13
+  sólo `m=2` ⊢, Props. 12/15/16/17 ∅). DOI de Doran y Lasenby 2003 añadido a `paper.md`
+  ref. 39 y a `sources/bibliografia.md` (`doi:10.1017/CBO9780511807497`, verificado contra
+  Cambridge Core y Semantic Scholar; antes sólo ISBN).
+- **Lo que quedaba abierto (lado acción) — CERRADO por completo, 2026-08-20**:
+  `coq/theories/CliffordActionGeneralM.v` axiomatiza `Cl(m,0)` por sus relaciones
+  definitorias (existencia como hipótesis, no derivada desde cero — mismo espíritu que
+  Hecho 5/Borkar) y mecaniza la identidad de conmutador `ι(B)v = ½(Bv − vB)` exactamente
+  vía la reducción por linealidad al caso `B=e_ie_j` y los tres casos (`k∉{i,j}`, `k=i`,
+  `k=j`) que esta nota predecía como la estructura a replicar
+  (`comm_basis_notin`/`comm_basis_eq_i`/`comm_basis_eq_j`); extendida primero a un vector
+  general `v` contra un bivector base fijo (`comm_basis_vec`), y luego **ensamblada por
+  inducción sobre una cota explícita a un bivector `B` general de múltiples coeficientes**
+  (`bivec_gen`/`vec_gen`/`mv_gen`, `lema3_action_general`) — sin necesitar el reindexado
+  de suma doble en dominio triangular que esta nota anticipaba como el paso que faltaba:
+  crecer la cota en uno añade exactamente la fila+columna que la propia fórmula de `mv`
+  necesita, mismo estilo inductivo que `full_sq_antisym_aux` (Proposición 13(i),
+  `BivectorE2GeneralDim.v`). A `m=2` se sustituye por la acción matricial
+  concreta (`iota_action`), sin cambios. 0 `Admitted`, `check.sh`/jsCoq y `coqc` nativo
+  código 0.
+- **Recomendación de integración**: ninguna edición adicional al cuerpo del paper más allá
+  de la ya aplicada 2026-08-20 (§6.4, actualizada de nuevo para reflejar el cierre
+  completo). La biyección mec. de coeficientes refuerza Corolario 3 y Prop. 13(i)
+  (existen/unicidad de `B_A` y `‖B_A‖²` para todo `m`) sin cambiar su enunciado; las filas
+  del Lema 3 y Corolario 4/Proposición 13 de `sources/coq-verification-table.md` y el
+  párrafo §6.4 del paper ya reflejan el estado nuevo, completo.

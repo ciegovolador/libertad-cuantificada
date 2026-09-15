@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# libertad python3 shim: `python3 -m http.server PORT` frees the port first,
+# everything else passes through to the venv interpreter untouched.
+set -u
+
+self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+real_py=""
+for cand in "$self/python" "$self/../.venv/bin/python" "$self/../../.venv/bin/python"; do
+  if [[ -x "$cand" ]]; then
+    real_py="$cand"
+    break
+  fi
+done
+if [[ -z "$real_py" ]]; then
+  echo "python3 shim: could not locate the real interpreter" >&2
+  exit 127
+fi
+
+is_http_server=false
+port=8000
+last_pos_num=""
+i=0
+for a in "$@"; do
+  case "$a" in
+    -m)
+      next="${*:$((i+2)):1}"
+      if [[ "$next" == "http.server" ]]; then
+        is_http_server=true
+      fi
+      ;;
+    -p|--port)
+      val="${*:$((i+2)):1}"
+      if [[ "$val" =~ ^[0-9]+$ ]]; then
+        port="$val"
+      fi
+      ;;
+    -p=*|--port=*)
+      val="${a#*=}"
+      if [[ "$val" =~ ^[0-9]+$ ]]; then
+        port="$val"
+      fi
+      ;;
+    *)
+      if [[ "$a" =~ ^[0-9]+$ ]]; then
+        last_pos_num="$a"
+      fi
+      ;;
+  esac
+  i=$((i+1))
+done
+
+if [[ "$is_http_server" == true ]]; then
+  if [[ -n "$last_pos_num" ]]; then
+    port="$last_pos_num"
+  fi
+  for attempt in 1 2 3 4 5; do
+    pid=""
+    if command -v ss >/dev/null 2>&1; then
+      pid="$(ss -tlnp 2>/dev/null | grep ":$port" | sed -nE 's/.*pid=([0-9]+).*/\1/p' | head -n1)"
+    fi
+    if [[ -z "$pid" ]] && command -v lsof >/dev/null 2>&1; then
+      pid="$(lsof -ti tcp:"$port" 2>/dev/null | head -n1)"
+    fi
+    if [[ -n "$pid" ]]; then
+      kill "$pid" 2>/dev/null && echo "python3 shim: freed :$port (pid $pid)"
+    fi
+    if command -v fuser >/dev/null 2>&1 && fuser -k "$port"/tcp >/dev/null 2>&1; then
+      echo "python3 shim: freed :$port (fuser)"
+    fi
+    sleep 0.3
+    if ! command -v ss >/dev/null 2>&1 || ! ss -tln 2>/dev/null | grep -q ":$port"; then
+      break
+    fi
+  done
+fi
+
+exec "$real_py" "$@"

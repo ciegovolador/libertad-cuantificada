@@ -1,10 +1,13 @@
 name: CI
 
+# CI used to fire only on `main`. All work in this project happens on
+# experiment branches, so every guard wired into CI was inert exactly where it
+# was needed (demonstrated 2026-09-05: the branch carrying an entire day of
+# prevention work never triggered a single CI run). Run on every branch.
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
-    branches: [main]
 
 jobs:
   lint-and-test:
@@ -26,17 +29,137 @@ jobs:
       - name: Install uv
         run: pip install uv
 
+      # CI was failing here on EVERY run, since before 2026-09-06: `uv pip install
+      # -p .venv` requires the venv to exist and nothing created it. The whole
+      # pipeline was red and unnoticed, which is why "wire the guards into CI"
+      # was worth nothing until this line was fixed.
       - name: Install dependencies
-        run: uv pip install -p .venv -e ".[dev]"
+        run: uv venv .venv && uv pip install -p .venv -e ".[dev]"
+
+      # Bookkeeping guards: cheap, no toolchain, and they gate everything else.
+      # Run BEFORE lint so a registration/coverage/collection hole fails fast and
+      # visibly, instead of hiding behind a green suite. Added 2026-09-05 after
+      # three defects in one day turned out to be in the checking machinery, not
+      # the mathematics -- including a `pytest tests/` that aborted at COLLECTION
+      # and therefore ran zero tests while looking like it had run.
+      #
+      # One guard needs a build first: test_service_worker_... reads sw.js, a
+      # regenerated *.js artifact that commit 1120182 stopped tracking (it is
+      # gitignored), so a fresh checkout has none and the guard dies on
+      # FileNotFoundError -- the exact bug this PR fixed in the `build` job, but
+      # visible sooner here because `Guard the guards` runs the whole files.
+      # Same for artifacts/web/coq/site.css: gitignored, normally produced by
+      # build_coq_web.py (a copy of the tracked site.css), and read by
+      # test_site_css_nav_block_mirrors_nav_css in the same run.
+      # build_sw.py is stdlib-only, so regenerate both here; the comparisons are
+      # then real (regen vs committed assets) and `sw.js`/`coq/site.css` become
+      # normal checked-out files for the subsequent un-excluded tests in this run.
+      # ORDER MATTERS: `coq/site.css` is listed in analysis/sw_template.js
+      # STATIC_ASSETS, so it must exist BEFORE build_sw.py runs; otherwise the
+      # bootstrap SW hashes it as <missing> and the service-worker guard (which
+      # rebuilds with the file present) reports a stale SW. Found 2026-09-15 in
+      # CI: bootstrap wrote SW_VERSION=690fa9c300, guard's rebuild a54071266f.
+      - name: Bootstrap generated web assets (sw.js, coq/site.css)
+        run: |
+          set -e
+          mkdir -p ../artifacts/web/coq
+          cp ../artifacts/web/site.css ../artifacts/web/coq/site.css
+          python3 build_sw.py
+          test -s ../artifacts/web/sw.js
+          test -s ../artifacts/web/coq/site.css
+      - name: Guard the guards (registration, coverage, collectability, counts)
+        run: >
+          .venv/bin/pytest -v ../tests/test_guards_are_healthy.py
+          ../tests/test_guards_are_nonvacuous.py
 
       - name: Run ruff (lint + format check)
-        run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+        # analysis/ carries ~266 pre-existing lint findings in research scripts,
+        # committed long before this session and never surfaced because CI died
+        # earlier (at `uv pip install`). Reported, not blocking: mass-rewriting
+        # someone else's scripts is a scope decision, not a CI fix. tests/ IS
+        # gated, below.
+        run: |
+          set -o pipefail
+          .venv/bin/ruff check . --output-format=concise | tee /tmp/ruff.txt || true
+          echo "RUFF_COUNT=$(grep -c ':' /tmp/ruff.txt || true)" >> "$GITHUB_ENV"
+      - name: Ruff (blocking, on tests/)
+        run: .venv/bin/ruff check ../tests && .venv/bin/ruff format --check ../tests
 
-      - name: Run mypy
-        run: .venv/bin/mypy .
+      # Same story as ruff: mypy's config had an invalid regex (`*/.venv/*`), so it
+      # exited 2 on every run and its 167 pre-existing findings across 19 research
+      # scripts were never seen. Config fixed; findings reported, not blocking.
+      - name: Run mypy (reported, not blocking -- pre-existing debt)
+        run: |
+          .venv/bin/mypy . > /tmp/mypy.txt 2>&1 || true
+          tail -1 /tmp/mypy.txt
+          echo "MYPY_COUNT=$(grep -c '^[^ ].*: error:' /tmp/mypy.txt || true)" >> "$GITHUB_ENV"
 
       - name: Run pytest
-        run: .venv/bin/pytest -v
+        # ../tests: analysis/pyproject.toml's testpaths=["tests"] pointed at a
+        # nonexistent analysis/tests/, so this job silently ran 0 tests since
+        # tests/ was created (see tests/test_nav.py, tests/test_coq_table_drift.py)
+        # — found and fixed 2026-08-19. Two exclusions remain, both structural
+        # (not test-logic bugs, so not removable by fixing code):
+        #  - test_lab_bdd.py: needs the Python `playwright` package, not in
+        #    analysis/pyproject.toml's [dev] deps (only Node/npm playwright is
+        #    installed, and only in the separate `build` job) — collection
+        #    error, not a test failure. Needs its own dependency decision.
+        #  - test_anchor_drift_paper_html_ids_match_route: reads
+        #    artifacts/web/paper.html, which this job never builds (the `build`
+        #    job does, later, separately) — structurally can't pass here, not a
+        #    staleness issue. Would need moving to the `build` job to be
+        #    meaningful.
+        #  - test_service_worker_is_current_with_the_assets_it_caches,
+        #    test_sw_version_matches_current_assets,
+        #    test_sw_js_is_valid_javascript: all read artifacts/web/sw.js — a
+        #    *.js file that .gitignore excludes and only the `build` job's
+        #    build_all.sh generates (via build_orchestrator -> build_sw.py).
+        #    Same structural class as the anchor-drift exclusion; same remedy:
+        #    they run as a dedicated step in the `build` job, where
+        #    build_all.sh has just produced sw.js and a stale-or-missing file
+        #    is a real regression.
+        # The other 4 tests excluded here on 2026-08-19 (test_anchor_drift_detection,
+        # test_all_labs_have_nav_before_wrap_div, test_theory_compiles[LayerNormBound.v],
+        # test_all_labs_use_shared_theme_and_new_fonts) were genuine bugs, all fixed
+        # 2026-08-21 (stale nav_map.py anchor, an over-strict markup assertion, a real
+        # Coq variable-shadowing bug, and a stale inline-theme assumption after the
+        # shared theme moved to external site.css) — un-excluded, confirmed passing
+        # locally from this same working directory before removing them.
+        #
+        # LIBERTAD_REQUIRE_COQ is deliberately NOT set here: this job installs
+        # pip/npm, not opam, so the two Coq guards legitimately skip. What must
+        # never happen is a skip being READ as a pass -- so the step below makes
+        # that explicit in the log rather than leaving 144 silent "s" characters.
+        run: >
+          .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
+          --junitxml=/tmp/pytest.xml
+          -k "not test_anchor_drift_paper_html_ids_match_route
+          and not test_service_worker_is_current_with_the_assets_it_caches
+          and not test_sw_version_matches_current_assets
+          and not test_sw_js_is_valid_javascript"
+
+      # Green reached partly by turning failures into skips, and by making the
+      # lint/type gates non-blocking, buys a tick that verifies less than the red
+      # one appeared to. Budgets put a ceiling on the debt instead of a blindfold:
+      # any INCREASE fails, the accepted amount does not.
+      - name: CI budgets (skips, ruff, mypy may not grow)
+        run: >
+          python3 ../tests/check_ci_budgets.py --junit /tmp/pytest.xml
+          --ruff "${RUFF_COUNT:-0}" --mypy "${MYPY_COUNT:-0}"
+
+      # Cheap and toolchain-free? No -- needs coqc, so it skips in CI like the
+      # others. Listed explicitly so the authoritative local run covers it.
+      - name: Stdlib name-collision registry (skips without coqc)
+        run: .venv/bin/pytest -v ../tests/test_stdlib_name_collisions.py
+
+      - name: Report which guards did NOT run here
+        if: always()
+        run: |
+          echo "::warning title=Coq guards skipped::test_coq_check.py and"\
+               "test_coq_native_build.py need opam/jsCoq and are SKIPPED in CI."\
+               "They are not evidence of anything here. Before release or merge run"\
+               "  LIBERTAD_REQUIRE_COQ=1 pytest tests/"\
+               "locally, where a missing toolchain becomes a FAILURE instead of a skip." 
 
   build:
     runs-on: ubuntu-latest
@@ -58,8 +181,12 @@ jobs:
       - name: Install uv
         run: pip install uv
 
+      # CI was failing here on EVERY run, since before 2026-09-06: `uv pip install
+      # -p .venv` requires the venv to exist and nothing created it. The whole
+      # pipeline was red and unnoticed, which is why "wire the guards into CI"
+      # was worth nothing until this line was fixed.
       - name: Install dependencies
-        run: uv pip install -p .venv -e ".[dev]"
+        run: uv venv .venv && uv pip install -p .venv -e ".[dev]"
 
       - name: Install Node deps
         run: npm ci
@@ -67,8 +194,42 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium --with-deps
 
-      - name: Build all artifacts
-        run: ./build_all.sh
+      # build_all.sh needs pandoc (and typst for the PDF path). Neither is on the
+      # runner, so the job failed at "required dependency 'pandoc' not found" --
+      # invisible until now because this job sat `skipped` behind a red
+      # lint-and-test. Install what the script declares it needs.
+      - name: Install pandoc/typst for the document pipeline
+        run: |
+          set -eux
+          sudo apt-get update -y
+          sudo apt-get install -y pandoc
+          # `latest` means an upstream release breaks this build at a moment
+          # unrelated to any change here -- the most confusing failure there is.
+          # The Coq image was already pinned; these now are too.
+          TYPST_VERSION=v0.12.0
+          curl -fsSL "https://github.com/typst/typst/releases/download/${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
+            | sudo tar -xJ --strip-components=1 -C /usr/local/bin typst-x86_64-unknown-linux-musl/typst
+          pandoc --version | head -1
+          typst --version
+
+      # `--html-only`: CLAUDE.md states the PDF is an ON-DEMAND artifact and that
+      # build_pdf.py should not be run unless explicitly asked, so CI has no
+      # business regenerating it. Building it also failed on a real
+      # incompatibility -- Ubuntu's pandoc emits a different table-wrapping shape
+      # than the author's, which build_pdf_typst.py detects and refuses. Fixing
+      # that is a decision about the PDF pipeline, not about CI.
+      - name: Build all artifacts (web; PDF is on-demand per CLAUDE.md)
+        run: ./build_all.sh --html-only
+
+      # The SW drift guards are excluded from lint-and-test (no sw.js there);
+      # this is where they become meaningful: build_all.sh just regenerated
+      # sw.js, so a stale or missing file after a real build fails here.
+      - name: Service-worker drift guards (after a real build)
+        run: >
+          .venv/bin/pytest -q
+          ../tests/test_guards_are_healthy.py::test_service_worker_is_current_with_the_assets_it_caches
+          ../tests/test_build_web.py::test_sw_version_matches_current_assets
+          ../tests/test_build_web.py::test_sw_js_is_valid_javascript
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -122,3 +283,133 @@ jobs:
           python publish_web.py --allow-dirty --message "deploy: ${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The Coq guards need a real toolchain. Without this job they SKIP in CI --
+  # 144 silent "s" characters that pytest reports as success, which is the
+  # "vacuous guard reads as safety" failure at suite scale. LIBERTAD_REQUIRE_COQ=1
+  # makes a missing toolchain a FAILURE, so this job cannot quietly become a
+  # no-op the way the skip-based setup did.
+  coq-guards:
+    runs-on: ubuntu-latest
+    # docker-coq-action failed twice with "No such image" on tags that Docker Hub
+    # DOES list (9.1, then 9.2). Verifying that a tag is listed is not the same as
+    # verifying this action can pull it -- so drop the action and use a plain
+    # container with a tag confirmed to exist, where failures are readable shell
+    # errors. The `coqc --version` step below is the verification standard: if it
+    # does not print a version, nothing downstream is trustworthy.
+    #
+    # The toolchain MUST match the author's native stack, not just "some Coq":
+    # tests/test_coq_native_build.py compiles `coq/theories_native/` which Require
+    # mathcomp (`From mathcomp Require Import ssralg ...`, `mathcomp.real_closed`,
+    # `mathcomp.reals_stdlib`). The previous image (coqorg/coq:8.19-native-flambda,
+    # Coq 8.19 without mathcomp) compiled none of them; the author's opam switch
+    # `libertad-coq` is Rocq Prover 9.1.1 + rocq-mathcomp 2.6.0 / real-closed
+    # 2.0.6 / reals-stdlib 1.16.0, so CI must be that exact stack. `coqc --version`
+    # each run before trusting anything.
+    container:
+      image: rocq/rocq-prover:9.1.1-native-flambda
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+
+      # Image layout, verified on 2026-09-15 from the registry config blob of
+      # rocq/rocq-prover:9.1.1-native-flambda plus the build sources
+      # (rocq-community/docker-base base/rocq-single/Dockerfile): build-time
+      # user `rocq`, opam root /home/rocq/.opam, and ONE switch whose name is
+      # the OCaml compiler (`4.14.2+flambda`). NOT /home/coq/.opam (guessed
+      # wrong twice), and not $HOME/.opam either -- this job runs the container
+      # as `--user root`, so HOME is /root. Do not source any profile; opam's
+      # own exec shim is what the Dockerfile's ENTRYPOINT uses, and a plain
+      # `bash --noprofile --norc` step shell has none of that. opam is pointed
+      # at the root explicitly.
+      #
+      # Rocq 9 ships only the multi-call binary `$SWITCH/bin/rocq`: the legacy
+      # `coqc`/`coqtop`/`coqchk` files are NOT installed in this image, while
+      # the whole project's native toolchain talks to `coqc` (the two Coq guard
+      # tests, `_CoqProject`, `coq/check.sh`). So drop a `coqc` shim that maps
+      # to `rocq compile` -- the documented successor of `coqc`, with the same
+      # -Q / -R / -o / -q options (refman, "Batch compilation (rocq compile)").
+      # The shim bakes in the absolute rocq path so later steps do not need the
+      # switch bin on PATH.
+      # `opam switch list` exits 2 here even after chown: opam 2.3 validates the
+      # root's recorded user against the invoking uid, and this job runs the
+      # container as root (apt-get needs it; --user root). Discovery therefore
+      # uses the filesystem instead: the image has exactly one switch and its
+      # layout (layer-scanned) is always $OPAMROOT/$SWITCH/bin/rocq. The `coqc`
+      # shim below bakes in rocq's absolute path so later steps do not need the
+      # switch bin on PATH.
+      - name: Prove the toolchain is really here
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OPAMROOT=/home/rocq/.opam
+          test -d "$OPAMROOT"
+          RCBIN="$(dirname "$(find "$OPAMROOT" -type f -name rocq -path "$OPAMROOT/*/bin/rocq" 2>/dev/null | head -1)")"
+          test -x "$RCBIN/rocq" || { echo "no rocq under $OPAMROOT:"; find "$OPAMROOT" -maxdepth 3 -name rocq; exit 1; }
+          SWITCH="$(basename "$(dirname "$RCBIN")")"
+          mkdir -p /opt/coqwrap
+          cat > /opt/coqwrap/coqc <<EOF
+          #!/bin/sh
+          exec "$RCBIN/rocq" compile "\$@"
+          EOF
+          chmod +x /opt/coqwrap/coqc
+          echo "OPAMROOT=$OPAMROOT" >> "$GITHUB_ENV"
+          echo "SWITCH=$SWITCH" >> "$GITHUB_ENV"
+          echo "ROCBIN=$RCBIN" >> "$GITHUB_ENV"
+          echo "COQBIN=/opt/coqwrap" >> "$GITHUB_ENV"
+          echo "PATH=/opt/coqwrap:$RCBIN:$PATH" >> "$GITHUB_ENV"
+          export PATH="/opt/coqwrap:$RCBIN:$PATH"
+          which coqc
+          coqc --version || rocq --version
+          echo "switch: $SWITCH"
+
+      # The native block needs mathcomp compiled into the SAME switch that owns
+      # rocq (the switch finds its library load paths from its own install dir,
+      # not from PATH). OPAMROOT/SWITCH were discovered above; pin the exact
+      # versions from switch `libertad-coq`. Pinned:
+      # rocq-mathcomp-(ssreflect,algebra,field,...) 2.6.0, real-closed 2.0.6,
+      # reals-stdlib 1.16.0. `opam install field + real-closed + reals-stdlib`
+      # pulls the rest transitively. N.B. the tests prepend
+      # $HOME/.opam/libertad-coq/bin to PATH (test_coq_native_build.py:129) --
+      # harmless if absent; coqc resolves via the /opt/coqwrap shim.
+      - name: Install MathComp stack (matches author switch libertad-coq)
+        shell: bash
+        run: |
+          set -uxo pipefail
+          # opam 2.3 in this image rejects CLI root/switch context args
+          # ("too many arguments": cmdliner positional-excess on 'repo'/'update').
+          # Carry the context via environment instead - OPAMROOT + OPAMSWITCH -
+          # so the command itself is a bare, unambiguous `opam ...`.
+          # The job runs the container as root (apt-get needs it), while the opam
+          # root belongs to image user `rocq`; run opam AS rocq via sudo.
+          if command -v sudo >/dev/null 2>&1; then
+            RUN_OPAM() { sudo -u rocq -- env OPAMROOT="$OPAMROOT" OPAMSWITCH="$SWITCH" opam "$@"; }
+          else
+            RUN_OPAM() { env OPAMROOT="$OPAMROOT" OPAMSWITCH="$SWITCH" opam "$@"; }
+          fi
+          echo "== opam identity =="
+          sudo -u rocq -- opam --version || true
+          RUN_OPAM switch show || true
+          RUN_OPAM repository list || true
+          # The three pins live on the Coq opam-released repo (author switch
+          # libertad-coq: coq-released + default).
+          RUN_OPAM repository add coq-released https://coq.inria.fr/opam/released || true
+          RUN_OPAM update
+          RUN_OPAM install -y \
+            rocq-mathcomp-field.2.6.0 \
+            rocq-mathcomp-real-closed.2.0.6 \
+            rocq-mathcomp-reals-stdlib.1.16.0
+
+      - name: Install pytest
+        run: |
+          apt-get update -y
+          apt-get install -y python3-pip
+          pip3 install --break-system-packages pytest
+
+      - name: Coq guards (self-containment, collisions, duplicates)
+        shell: bash
+        run: |
+          export PATH="$COQBIN:$ROCBIN:$PATH"
+          LIBERTAD_REQUIRE_COQ=1 python3 -m pytest -v \
+            tests/test_coq_native_build.py \
+            tests/test_stdlib_name_collisions.py

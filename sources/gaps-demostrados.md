@@ -10,6 +10,39 @@ FRESH_REVIEW_2026-07-14, con el rigor que el paper usa para sus propios resultad
 Notación: idéntica a `paper.md` §2–§5 y Apéndices, salvo que aquí no hay restricción
 de "cuerpo sin demostraciones".
 
+**Actualización (2026-07-27): §2 (Proposición A) aplicada a `paper.md`**, autorizado
+explícitamente. Nueva Proposición 18 en §4.5.5 (justo después de la Nota "dos 'Reina
+Roja', un nombre"), demostración en Apéndice G.18 (número obsoleto, renumerada desde
+entonces — ver corrección abajo), citando directamente los testigos
+Coq (`RedQueenIndependence.v`, teorema `two_red_queens_independent` — re-verificado
+compilando limpio, 0 admits, antes de aplicar). Fila nueva en la tabla de cobertura Coq
+(§6.4) y en `sources/coq-verification-table.md`. Apéndice I (glosario, entrada "Reina
+Roja") actualizado para apuntar a la nueva proposición en vez de sólo afirmar la no-identidad
+sin prueba formal. §1 (cota de softmax) y §3 (marcas epistémicas) siguen sin aplicar —
+el propio archivo los marca "no formalizables en Coq" (§1.2 necesita normas de operador;
+§3 es meta-matemático).
+
+**Corrección (2026-08-08, STYLE_GUIDE §XVI):** el número "Proposición 18" y la cita
+"Apéndice G.18" de esta nota son los de 2026-07-27 y ya no son válidos — el paper ha sido
+renumerado y reorganizado varias veces desde entonces. El resultado de independencia de
+las dos Reina Roja es hoy **Proposición 6** (`manuscript/paper.md`, demostración en
+Apéndice K.24); "Proposición 18" hoy nombra un resultado distinto (simetría de $\kappa$,
+Apéndice M), y "Apéndice G.18" —renumerada el 2026-09-01— nombra hoy un resultado no
+relacionado (Lema 1, acotado implica eventualmente periódico, ahora Apéndice G.10). El
+glosario de Apéndice I cita correctamente el estado actual (Apéndice
+H.1/H.4); esta nota queda como registro histórico de la aplicación original, no como
+referencia de numeración vigente.
+
+**Actualización (2026-08-08): §1.4 (Afirmación 3) cerrada.** La "BRECHA FORMAL" de esta
+sección —"no hay un teorema que garantice que el iterado constante rastree la EDO
+lenta"— ya no es cierta: `sources/umbral-rapido-lento-tracking-pasos-constantes.md`
+prueba ese teorema (condicional a (H1) local y uniforme, no a (H1) global — la Afirmación
+3 original queda correcta como estaba **para el caso en que (H1) mismo sigue abierto**,
+que es la instancia softmax libre), integrado en `paper.md` Apéndice K.14. Mecanizado en
+`coq/theories_native/TwoTimescaleTracking.v` (núcleo cuantitativo, 0 `Admitted`). §1.4 se
+deja sin reescribir, como registro de lo que decía la revisión original de 2026-07-14;
+ver Apéndice K.14 para el estado actual.
+
 ---
 
 ## 1. (H1)–(H4) no verificadas para la instancia softmax
@@ -54,7 +87,12 @@ de la Definición 1 con parámetros arbitrarios $(W_q, W_k, W_v, T)$.
 
 *Demostración.* El softmax tiene la propiedad conocida
 $\| \frac{\partial \operatorname{softmax}(\alpha)}{\partial \alpha} \|_2 \le \frac{1}{2T}$
-(véase Gao & Pavel, 2017, *IEEE TAC*, Lemma A.1). Sin embargo, $b^P$ depende de $p$ y $E$
+(véase Gao & Pavel, "On the Properties of the Softmax Function with Application in Game
+Theory and Reinforcement Learning", 2017, arXiv:1704.00805 — **corrección
+2026-07-18**: verificado independientemente que es preprint de arXiv, no *IEEE TAC* como
+decía esta cita antes; la cota $1/2$ es el resultado *tight* conocido en la literatura,
+con el factor $1/T$ extra por la regla de la cadena de $\alpha/T$ — la matemática es
+correcta, sólo el venue estaba mal). Sin embargo, $b^P$ depende de $p$ y $E$
 a través de las valencias $\alpha_i^P = (W_q^P p)^\top (W_k^P e_i)$, cuyo Jacobiano
 término a término no es una contracción en general cuando $\|W_q\|$ y $\|W_k\|$ son
 grandes. La norma del Jacobiano compuesto escala como

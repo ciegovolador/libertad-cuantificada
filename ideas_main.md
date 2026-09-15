@@ -22,7 +22,7 @@ segunda/tercera pasada de Clifford)
 - **demostraciones con coq** — ✅ **hecho (2026-07-09), reemplazando el estado anterior**:
   las 9 teorías en `coq/theories/*.v` fueron reescritas desde cero y **compilan de verdad**
   (0 `admit`), verificadas con `coq/check.sh` (jsCoq/WASM, sin sudo — ver `coq/README.md`).
-  `FieldTheory.v`, `Pursuit.v`, `Continuation.v`, `Stage4.v`, `Bisimulation.v` tienen
+  `FieldTheory.v`, `Pursuit.v`, `Continuation.v`, `SlowRuleGameLQ.v`, `Bisimulation.v` tienen
   demostraciones reales y completas; `Classification.v`, `PeriodicTable.v`,
   `ThreeReadingTable.v`, `SVDJacobianLyapunov.v` son taxonomía/datos, no teoremas. Se
   encontraron y corrigieron dos errores reales en el intento: un bug de la build de jsCoq

@@ -3,12 +3,20 @@
 
 MAPA_CONCEPTUAL.md is the declared source of truth (see its own header). The
 interactive graph (force-directed canvas, drag, tooltips, filters — all hand
--written vanilla JS/CSS, ~900 lines, no external libs) is NOT regenerated from
-scratch: this script parses the two families of pipe-tables in the markdown
-("## Objetos (nodos)" / "## Relaciones (aristas)", one sub-table per cluster),
-rebuilds the `nodes`/`edges` JS arrays, and substitutes them into the existing
-artifacts/mapa-conceptual.html in place — every other line (CSS, canvas engine,
-fonts) is byte-identical to what was there before.
+-written vanilla JS/CSS, ~455 lines, no external libs) is the *engine*, kept
+verbatim in `analysis/mapa_engine.js` (a self-contained IIFE). This script
+parses the two families of pipe-tables in the markdown ("## Objetos (nodos)" /
+"## Relaciones (aristas)", one sub-table per cluster), rebuilds the
+`nodes`/`edges` JS arrays, and substitutes them into the engine's data
+placeholders (`var nodes = [];` / `var edges = [];`), then wraps everything in
+the template shell.
+
+The engine lives in its own file so it is a tracked source (it can never be
+silently lost by a page rebuild). Incident 2026-09-07: an earlier version of
+this builder regenerated the whole body from a `BODY` constant that had no
+engine, so any good run produced a dead 100x90 canvas — the interactive graph
+vanished and no test noticed. `analysis/mapa_engine.js` + the guard in
+`tests/test_lab_html.py` close that hole.
 
 Usage:
     python analysis/build_mapa.py
@@ -19,11 +27,13 @@ import re
 import sys
 from pathlib import Path
 
-import lab_theme
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "MAPA_CONCEPTUAL.md"
-OUT = ROOT / "artifacts" / "mapa-conceptual.html"
+OUT = ROOT / "artifacts" / "web" / "mapa-conceptual.html"
+ENGINE = ROOT / "analysis" / "mapa_engine.js"
+ENGINE_CSS = ROOT / "analysis" / "mapa_engine.css"
 
 # Cluster display name (as it appears in "### Name") -> short id used by the
 # graph's CLUSTERS array (see the <script> in mapa-conceptual.html).
@@ -138,43 +148,62 @@ def parse_edges(md_text: str):
 
 
 def substitute_array(html: str, var_name: str, data) -> str:
-    pattern = re.compile(rf"(  var {var_name} = )\[.*?\n  \];", re.DOTALL)
-    if not pattern.search(html):
+    # Match the entire array including nested structures
+    # Use a more sophisticated pattern that can handle nested brackets
+    pattern = re.compile(rf"(?:  var {var_name} = |var {var_name} = |    var {var_name} = )(\[.*?\n\s*\]\s*;)", re.DOTALL)
+    match = pattern.search(html)
+    if not match:
         raise ValueError(f"could not locate `var {var_name} = [...]` block in template")
     replacement = f"  var {var_name} = " + json.dumps(data, ensure_ascii=False, indent=4) + ";"
     # re-indent json.dumps' 4-space output to match the file's 2-space nodes/edges style
     replacement = "\n".join(("  " + ln if ln.strip() else ln) for ln in replacement.splitlines())
-    return pattern.sub(lambda m: replacement, html, count=1)
+    # Replace just the array part (group 1)
+    return html[:match.start(1)] + replacement + html[match.end(1):]
 
 
-MINIMAL_TEMPLATE = """<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapa conceptual — la libertad como acoplamiento</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-/*THEME*/
-/*NAV_CSS*/
-<!--NAV_HEAD_JS-->
-<style>
-body { margin: 0; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
-#canvas { display: block; width: 100%; height: 90vh; }
-</style>
-</head>
-<body>
-<!--NAV-->
-<p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
-<canvas id="canvas"></canvas>
-<script>
-  var nodes = [];
-  var edges = [];
-  // minimal fallback: force-directed render will init from empty arrays
-</script>
-<!--NAV_JS_TAIL-->
-</body>
-</html>
-"""
+def _body_html(nnodes: int, nedges: int) -> str:
+    return f"""<div class="wrap">
+  <header class="masthead">
+    <span class="eyebrow">la libertad como acoplamiento · mapa conceptual</span>
+    <h1>Mapa conceptual — la libertad como acoplamiento</h1>
+    <p class="eli5" style="font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch;">Imagina un mapa donde cada punto es una idea clave del paper y cada línea dice cómo se relacionan. Arrastra, haz click, explora: así se ve la libertad matemática hecha visible.</p>
+    <p class="dek">{nnodes} objetos del proyecto y {nedges} relaciones entre ellos, en el mismo vocabulario epistémico que usa el paper: <code>⊢</code> demostrado, <code>~</code> conjetura, <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y refutado. Arrastrá los nodos, pasá el mouse por una arista para ver el enunciado exacto, hacé click en un nodo para aislar su vecindario.</p>
+  </header>
+
+  <div class="stage">
+    <div class="canvas-shell">
+      <canvas id="graph" aria-label="Grafo de conceptos del proyecto libertad"></canvas>
+      <div class="canvas-toolbar">
+        <button class="tbtn" id="btn-reset" type="button">Reiniciar vista</button>
+      </div>
+      <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+      <div class="hint" id="hint">click en un nodo para enfocar · click en el fondo para soltar</div>
+    </div>
+
+    <aside class="panel">
+      <div>
+        <h2>Estado epistémico</h2>
+        <div id="legend-status"></div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <h2>Racimos</h2>
+        <div class="tabs" id="tabs-cluster"></div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <h2 id="detail-heading">Selección</h2>
+        <div class="detail" id="detail"><span class="empty">Ningún nodo seleccionado — tocá cualquier punto del mapa.</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>Fuente de verdad: <code class="src">MAPA_CONCEPTUAL.md</code> (tabla en texto plano) — esta vista es una regeneración manual de esa tabla, no al revés. Cada arista cita la proposición/observación que la sostiene (o que la refuta).</span>
+    <span class="src">libertad · 2026-07-09</span>
+  </footer>
+  <!--MAPA_SCRIPT-->
+</div>"""
 
 
 def main() -> int:
@@ -187,7 +216,6 @@ def main() -> int:
         OUT.write_text(MINIMAL_TEMPLATE, encoding="utf-8")
 
     md_text = SRC.read_text(encoding="utf-8")
-    html = OUT.read_text(encoding="utf-8")
 
     nodes = parse_nodes(md_text)
     edges = parse_edges(md_text)
@@ -249,16 +277,53 @@ def main() -> int:
             file=sys.stderr,
         )
 
-    html = substitute_array(html, "nodes", nodes)
-    html = substitute_array(html, "edges", edges)
+    # Build body_content idempotently from the engine + data (not from the
+    # existing file) to avoid double-wrapping on repeated builds. Previous
+    # file content is ignored except for nodes/edges which are regenerated
+    # from MAPA_CONCEPTUAL.md.
+    #
+    # The interactive engine lives in analysis/mapa_engine.js (a tracked source,
+    # see module docstring). It is a single IIFE that declares `nodes`/`edges`
+    # in its own scope, so the regenerated data must be substituted into its
+    # placeholders — the engine cannot read a separately-injected global.
+    #
+    # NOTE: the replacement goes through a lambda (not a plain string) so that
+    # backslashes inside notes stay literal. re.sub() processes backslash
+    # escapes IN the replacement string: a note containing `\|λ\|` renders as
+    # `\"` in the JSON, and the plain-string replacement collapses the escaped
+    # backslash into a quote — producing invalid JSON that kills the whole
+    # script (silent: no console error, no drawing). A function replacement
+    # bypasses that escape processing.
+    engine = ENGINE.read_text(encoding="utf-8")
+    # Substitute regenerated data into the engine's empty arrays.
+    nodes_json = json.dumps(nodes, ensure_ascii=False, indent=4)
+    edges_json = json.dumps(edges, ensure_ascii=False, indent=4)
+    engine_js = re.sub(
+        r"var nodes = \[\n  \];",
+        lambda _m: f"var nodes = {nodes_json}",
+        engine,
+        count=1,
+    )
+    engine_js = re.sub(
+        r"var edges = \[\n  \];",
+        lambda _m: f"var edges = {edges_json}",
+        engine_js,
+        count=1,
+    )
+    script = "<script>\n" + engine_js + "\n</script>"
 
-    # Inject shared theme + nav rail
-    slug = "mapa-conceptual"
-    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
-    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-    html = html.replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
+    body_content = _body_html(len(nodes), len(edges)).replace("<!--MAPA_SCRIPT-->", script)
+
+    # Use template_base for the outer shell (theme, nav, fonts). Mapa-specific
+    # layout (canvas-shell, panel, toolbar, tooltip, legend) lives in
+    # analysis/mapa_engine.css so it too is a tracked source.
+    html = template_base.render_reference_page(
+        title="Mapa conceptual — la libertad como acoplamiento",
+        description="Mapa conceptual interactivo de libertad cuantificada: cómo se conectan los conceptos del paper.",
+        body_html=body_content,
+        slug="mapa-conceptual",
+        head_css=ENGINE_CSS.read_text(encoding="utf-8"),
+    )
 
     OUT.write_text(html, encoding="utf-8")
     print(
@@ -266,6 +331,36 @@ def main() -> int:
         f"{len(dangling)} aristas colgantes)"
     )
     return 0
+
+
+MINIMAL_TEMPLATE = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa conceptual — la libertad como acoplamiento</title>
+<!--FONT_LINKS-->
+<!--NAV_HEAD_JS-->
+<style>
+#canvas { display: block; width: 100%; height: 90vh; touch-action: none; }
+</style>
+</head>
+<body>
+<!--NAV-->
+<p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
+<canvas id="canvas" role="img" aria-label="Mapa conceptual interactivo: 52 conceptos y sus proposiciones conectadas por flechas"></canvas>
+<script>
+  var nodes = [
+  ];
+  var edges = [
+  ];
+  // engine (analysis/mapa_engine.js) is injected by main(); this is only the
+  // fallback shell used when the output file does not exist yet.
+</script>
+<!--NAV_JS_TAIL-->
+</body>
+</html>
+"""
 
 
 if __name__ == "__main__":

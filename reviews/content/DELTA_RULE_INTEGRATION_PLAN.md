@@ -69,6 +69,24 @@ resueltas, sin referencias internas a `sources/` introducidas — ver
 
 ## 2. Candidata B — Apéndice H.12, material de apoyo
 
+**Actualización 2026-07-23 (reabre la reevaluación):** el argumento central de esta
+candidata —"la imagen recursiva vale sólo si el juego de reglas es potencial ($A=0$), y
+se rompe en el modo rotacional Reina Roja ($A\neq0$)"— ahora tiene núcleo Coq propio,
+independiente del preprint de arXiv que era el motivo de "retener": `coq/theories/PotentialRotationalSplit.v`
+prueba que régimen potencial ($A=0$, simétrico) y régimen rotacional (autovalores
+complejos, Def. 9) son mutuamente excluyentes (`potential_excludes_rotation`), y
+`coq/theories/GibbsVariationalKL.v` prueba que la capa rápida siempre tiene potencial
+(energía libre, `KL2_nonneg`). Contexto completo en `sources/kl-filter-sc.md` §7.
+El juicio costo/valor original (depender de un preprint fresco) ya no aplica igual;
+**reevaluar en la próxima pasada**, siguiendo el proceso.
+
+**Cierre 2026-07-23:** el backbone está **completo sobre las entradas reales** del Jacobiano
+LQ (Prop 8), no sólo el hecho matricial genérico: `coq/theories/LQPotentialRotational.v`
+(`LQ_cycle_not_potential`) prueba que en el ciclo Reina-Roja exacto ($\mathrm{tr}J=0$) la
+parte antisimétrica $A=-2/D\neq0$, así que el juego rotacional no tiene potencial y la
+lectura recursiva "atención un piso arriba" se rompe ahí — demostrado, verificado. La
+Candidata B ya no depende de nada externo para su afirmación central.
+
 **Ubicación exacta**: `manuscript/paper.md`, Apéndice H.12, al final del párrafo principal
 (línea ~2379), como oración adicional — no toca el párrafo "Falta para ser resultado" ni
 ninguno de los tres puntos ya numerados ahí.

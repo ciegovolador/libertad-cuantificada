@@ -39,11 +39,9 @@
 (*      source file's prose caught and fixed exactly this quantifier   *)
 (*      order issue; this Coq statement encodes the corrected order).  *)
 (*                                                                     *)
-(* Verification status: no native coqc available in this session (no   *)
-(* opam/coqc/docker found, confirmed absent this session). Hand-       *)
-(* verified term by term against Coq.Reals. Run                        *)
-(* `check.sh theories/BivectorDiscreteSchurCohn.v` before relying on    *)
-(* any Qed here.                                                       *)
+(* Verification: 0 `Admitted`, `./coq/check.sh theories/                *)
+(* BivectorDiscreteSchurCohn.v` exit 0. Self-contained (Coq.Reals only, *)
+(* no Libertad.* dependency).                                           *)
 (**********************************************************************)
 
 Require Import Reals Lra.

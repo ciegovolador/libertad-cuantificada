@@ -11,7 +11,7 @@ Modelo 3 de reviews/NETLOGO_MODELS_PLAN.md. Dos pestañas:
       (v_t, u_t) under v_{t+1}=u_t+v0, u_{t+1}=gamma*v_t+u0 and reads off the
       six destinies of the paper's table verbatim (oscilación creciente,
       rotación neutra periodo 4, oscilación amortiguada, contrae monótona,
-      filo, expansión) — including gamma<-1 escaping despite "helping".
+      contrae, expansión) — including gamma<-1 escaping despite "helping".
 
 Pure vanilla JS/canvas, self-contained, same theme/tab scaffolding as
 build_ac_lab.py.
@@ -22,32 +22,13 @@ Usage:
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "continuacion-lab.html"
 
-HTML = r"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Laboratorio de continuación — |λ|, ρ(J) y el eje γ</title>
-<!--FONT_LINKS-->
-<style>
-/*THEME*/
-/*NAV_CSS*/
-  :root { --pt:#8a3b2f; --axis:#999; --eig:#3b6e8a; }
-  :root[data-theme="dark"] { --pt:#e0a08a; --axis:#665f52; --eig:#8ab8e0; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --pt:#e0a08a; --axis:#665f52; --eig:#8ab8e0; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body);
-    line-height:1.5; padding: 1.5rem 1.25rem 4rem; }
+LAB_CSS = r"""
+  body { padding: 1.5rem 1.25rem 4rem; }
   .wrap { max-width: 1000px; margin: 0 auto; }
   h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
   .sub { color: var(--muted); font-size: .92rem; max-width: 74ch; margin: 0 0 1.2rem; }
@@ -73,8 +54,11 @@ HTML = r"""<!doctype html>
   .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
     color: var(--ink); cursor: pointer; font-size: .82rem; }
   .preset:hover { background: var(--accent-soft); }
+  .solo-tabs { display: flex; gap: .5rem; margin-top: .6rem; }
+  .solo-btn { padding: .4em .8em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .85rem; }
+  .solo-btn.active { background: var(--panel); color: var(--ink); }
   canvas { width: 100%; max-width: 560px; border: 1px solid var(--rule); border-radius: 6px;
-    background: var(--code-bg); display: block; }
+    background: var(--code-bg); touch-action: none; display: block; }
   .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
   .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
   .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
@@ -83,86 +67,9 @@ HTML = r"""<!doctype html>
   table.cor1 th, table.cor1 td { border: 1px solid var(--rule); padding: .4em .6em; text-align: left; }
   table.cor1 tr.hit { background: var(--accent-soft); font-weight: 600; }
   a { color: var(--accent); }
-</style>
-</head>
-<body data-nav-slug="continuacion-lab">
-<!--NAV-->
-<div class="wrap">
-  <h1>Laboratorio de continuación</h1>
-  <p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
-  intacto, a veces te apaga poco a poco, y a veces te amplifica hasta romperte. Este
-  laboratorio muestra los tres destinos, en vivo.</p>
-  <p class="sub">Libertad-de-continuación (§4.1–4.4, Definición 5, Proposiciones 3–4,
-  Corolario 1). El módulo espectral decide todo: absorción, preservación o amplificación —
-  y "más ayuda no es más libre" (γ&lt;−1 escapa oscilando pese a que el entorno cede).</p>
+"""
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="autovector">Caso E 2×2 (autodirecciones)</button>
-    <button class="tab-btn" data-tab="bilateral">Caso bilateral (eje γ, Corolario 1)</button>
-  </div>
-
-  <div class="panel active" id="panel-autovector">
-    <p class="note">Estos cuatro números son "el mundo": cómo empuja lo tuyo hacia lo tuyo y
-    hacia lo del otro, en cada paso. No hace falta entenderlos uno por uno — probá los presets
-    de abajo y mirá qué le pasa a la nube de puntos.</p>
-    <div class="controls">
-      <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1"></label>
-      <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1"></label>
-      <label>E₂₁ <input type="number" id="e21" value="-0.2" step="0.1"></label>
-      <label>E₂₂ <input type="number" id="e22" value="0.6" step="0.1"></label>
-      <button class="act" id="av-run">Correr</button>
-      <button class="act secondary" id="av-reset">Reiniciar</button>
-    </div>
-    <div class="controls">
-      <span class="note" style="margin:0">Presets:</span>
-      <button class="preset" data-e="0.6,0,0,0.6">contracción (|λ|=0.6)</button>
-      <button class="preset" data-e="1.4,0,0,1.4">amplificación (|λ|=1.4)</button>
-      <button class="preset" data-e="0,-1,1,0">rotación neutra (|λ|=1)</button>
-      <button class="preset" data-e="1,1,0,1">cizalla, bloque de Jordan (|λ|=1)</button>
-    </div>
-    <canvas id="av-canvas" width="560" height="420"></canvas>
-    <div class="readout">
-      <div title="Las direcciones especiales del entorno E que sólo se estiran o encogen, nunca rotan.">autovalores <b id="av-eig">—</b></div>
-      <div title="El factor de escala más grande entre esas direcciones — decide si la nube crece o se achica.">|λ| máx <b id="av-mod">—</b></div>
-      <div title="Qué le pasa a la persona en el límite: se disuelve, se preserva, o explota.">régimen <b id="av-regime">—</b></div>
-    </div>
-    <p class="note">La nube de puntos son 24 vectores iniciales; se iteran como p→Ep cada
-    paso. Las dos líneas superpuestas son las autodirecciones (si son reales).</p>
-  </div>
-
-  <div class="panel" id="panel-bilateral">
-    <div class="controls">
-      <label>γ <input type="range" id="gamma-slider" min="-2" max="2" step="0.02" value="0.5"></label>
-      <span id="gamma-val" class="note" style="margin:0"></span>
-      <button class="act" id="bl-run">Correr</button>
-      <button class="act secondary" id="bl-reset">Reiniciar</button>
-    </div>
-    <canvas id="bl-canvas" width="560" height="420"></canvas>
-    <div class="readout">
-      <div title="Cuánto crece o se achica la brecha entre los dos jugadores en cada vuelta.">|λ|=√|γ| <b id="bl-mod">—</b></div>
-      <div title="El destino final: converge, oscila, o escapa — según dónde caiga γ.">régimen <b id="bl-regime">—</b></div>
-    </div>
-    <table class="cor1" id="cor1-table">
-      <tr><th>γ</th><th>|λ|</th><th>destino</th></tr>
-      <tr data-lo="-999" data-hi="-1"><td>γ&lt;−1</td><td>&gt;1</td><td>oscilación creciente: escape</td></tr>
-      <tr data-lo="-1" data-hi="-1"><td>γ=−1</td><td>=1</td><td>rotación neutra (período 4)</td></tr>
-      <tr data-lo="-1" data-hi="0"><td>−1&lt;γ&lt;0</td><td>&lt;1</td><td>oscilación amortiguada: contrae</td></tr>
-      <tr data-lo="0" data-hi="1"><td>0≤γ&lt;1</td><td>&lt;1</td><td>contrae, monótona en norma</td></tr>
-      <tr data-lo="1" data-hi="1"><td>γ=1</td><td>=1</td><td>filo (sin punto fijo único)</td></tr>
-      <tr data-lo="1" data-hi="999"><td>γ&gt;1</td><td>&gt;1</td><td>expansión: escape</td></tr>
-    </table>
-    <p class="note">Con a=1: v_(t+1)=u_t, u_(t+1)=γv_t. El mínimo de |λ| está exactamente en
-    γ=0 — "ayudar" (γ&lt;0) sube el margen 1−γ de la Definición 4 pero <em>oscila</em>, y
-    sobre-corregir (γ&lt;−1) escapa igual de letal que γ&gt;1.</p>
-  </div>
-
-  <p class="sub">Esto es lo que sentís cuando tratás de "seguir siendo vos" mientras el mundo
-  te empuja: si el empujón es chico, volvés a tu centro solo; si es grande, te alejás cada vez
-  más de quien eras. El número que separa esos dos casos es lo que este laboratorio te deja ver.</p>
-
-  <!--FOOTER-->
-</div>
-<script>
+LAB_JS = r"""
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -173,213 +80,374 @@ HTML = r"""<!doctype html>
     localStorage.setItem('libertad-theme', next);
   });
   function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var tabs = document.querySelectorAll('.tab-btn');
-  tabs.forEach(function (b) {
-    b.addEventListener('click', function () {
-      tabs.forEach(function (t) { t.classList.remove('active'); });
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
       document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
-      b.classList.add('active');
-      document.getElementById('panel-' + b.dataset.tab).classList.add('active');
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
     });
   });
 
-  // ---------------- (a) autovector / E 2x2 ----------------
-  (function () {
-    var canvas = document.getElementById('av-canvas'), ctx = canvas.getContext('2d');
-    var e11 = document.getElementById('e11'), e12 = document.getElementById('e12');
-    var e21 = document.getElementById('e21'), e22 = document.getElementById('e22');
-    var running = false, timer = null, points;
+  // --- pestaña Autovector ---
+  var e11 = document.getElementById('e11'), e12 = document.getElementById('e12');
+  var e21 = document.getElementById('e21'), e22 = document.getElementById('e22');
+  var runBtn = document.getElementById('ev-run'), resetBtn = document.getElementById('ev-reset');
+  var canvas = document.getElementById('ev-canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var evPoints, running = false, timer = null, stepCount = 0;
+  var eigenReadout = document.getElementById('ev-eigen'), regimeReadout = document.getElementById('ev-regime');
 
-    function E() { return [[parseFloat(e11.value), parseFloat(e12.value)], [parseFloat(e21.value), parseFloat(e22.value)]]; }
+  function resetEv() {
+    evPoints = [];
+    for (var i = 0; i < 120; i++) evPoints.push([(Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6]);
+    stepCount = 0;
+    drawEv();
+    updateEvReadout();
+  }
 
-    function eig(M) {
-      var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
-      var tr = a + d, det = a * d - b * c;
-      var disc = tr * tr - 4 * det;
-      if (disc >= 0) {
-        var s = Math.sqrt(disc);
-        return {re: [(tr + s) / 2, (tr - s) / 2], im: [0, 0], complex: false};
-      }
-      var s2 = Math.sqrt(-disc);
-      return {re: [tr / 2, tr / 2], im: [s2 / 2, -s2 / 2], complex: true};
+  function E() { return [[parseFloat(e11.value), parseFloat(e12.value)], [parseFloat(e21.value), parseFloat(e22.value)]]; }
+  function det(m) { return m[0][0]*m[1][1] - m[0][1]*m[1][0]; }
+  function trace(m) { return m[0][0] + m[1][1]; }
+  function eigenvals(m) {
+    var t = trace(m), d = det(m), disc = t*t - 4*d;
+    if (disc >= 0) { var sd = Math.sqrt(disc); return [(t+sd)/2, (t-sd)/2]; }
+    else { var sd = Math.sqrt(-disc); return [{re: t/2, im: sd/2}, {re: t/2, im: -sd/2}]; }
+  }
+  function eigenvecs(m, ev) {
+    // approximate: return two directions for real eigenvalues, or rotation for complex
+    var t = trace(m), d = det(m), disc = t*t - 4*d;
+    var out = [];
+    if (disc >= 0) {
+      var sd = Math.sqrt(disc);
+      var l1 = (t+sd)/2, l2 = (t-sd)/2;
+      out.push([m[0][1] || (l1 - m[0][0]), l2 - m[1][1]]);
+      out.push([m[0][1] || (l2 - m[0][0]), l1 - m[1][1]]);
+    } else {
+      out.push([1, 0]); out.push([0, 1]);
     }
+    return out;
+  }
 
-    function reset() {
-      points = [];
-      for (var i = 0; i < 24; i++) {
-        var ang = (i / 24) * Math.PI * 2;
-        points.push([Math.cos(ang) * 1.5, Math.sin(ang) * 1.5]);
-      }
-      draw();
+  function stepEv() {
+    var m = E();
+    var next = [];
+    for (var i = 0; i < evPoints.length; i++) {
+      var x = evPoints[i][0], y = evPoints[i][1];
+      next.push([m[0][0]*x + m[0][1]*y, m[1][0]*x + m[1][1]*y]);
     }
+    evPoints = next;
+    stepCount++;
+    drawEv();
+    updateEvReadout();
+  }
 
-    function step() {
-      var M = E();
-      points = points.map(function (p) {
-        return [M[0][0] * p[0] + M[0][1] * p[1], M[1][0] * p[0] + M[1][1] * p[1]];
+  function updateEvReadout() {
+    var m = E();
+    var ev = eigenvals(m);
+    var mod1 = Array.isArray(ev[0]) ? Math.sqrt(ev[0].re*ev[0].re + ev[0].im*ev[0].im) : Math.abs(ev[0]);
+    var mod2 = Array.isArray(ev[1]) ? Math.sqrt(ev[1].re*ev[1].re + ev[1].im*ev[1].im) : Math.abs(ev[1]);
+    var r = Math.max(mod1, mod2);
+    eigenReadout.textContent = 'λ₁, λ₂: ' + (Array.isArray(ev[0]) ? (ev[0].re.toFixed(2) + '±' + ev[0].im.toFixed(2) + 'i') : ev[0].toFixed(2)) +
+      ', ' + (Array.isArray(ev[1]) ? (ev[1].re.toFixed(2) + '±' + ev[1].im.toFixed(2) + 'i') : ev[1].toFixed(2));
+    if (r < 0.95) regimeReadout.textContent = 'Régimen: absorción (|λ|<1) — la nube colapsa al origen.';
+    else if (r <= 1.05) regimeReadout.textContent = 'Régimen: preservación (|λ|≈1) — la nube mantiene forma/rotación.';
+    else regimeReadout.textContent = 'Régimen: amplificación (|λ|>1) — la nube explota.';
+  }
+
+  function drawEv() {
+    var w = canvas.width, h = canvas.height;
+    ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = cssVar('--rule');
+    ctx.strokeRect(0, 0, w, h);
+    var scale = Math.min(w, h) * 0.4, cx = w/2, cy = h/2;
+    ctx.strokeStyle = cssVar('--muted');
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+    // eigenvectors
+    var m = E(), disc = trace(m)*trace(m) - 4*det(m);
+    if (disc >= 0) {
+      var evs = eigenvecs(m, eigenvals(m));
+      ctx.strokeStyle = cssVar('--ochre');
+      ctx.lineWidth = 2;
+      evs.forEach(function (v) {
+        var nx = v[0], ny = v[1], n = Math.hypot(nx, ny);
+        if (n > 1e-6) { nx /= n; ny /= n; }
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + nx * scale * 1.2, cy - ny * scale * 1.2); ctx.stroke();
       });
-      draw();
+      ctx.lineWidth = 1;
     }
-
-    function draw() {
-      var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, scale = 60;
-      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = cssVar('--axis');
-      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-      var M = E(), ei = eig(M);
-      if (!ei.complex) {
-        ctx.strokeStyle = cssVar('--eig'); ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke(); // placeholder axis omitted; real dirs below
-        ctx.setLineDash([]);
-      }
-      ctx.fillStyle = cssVar('--pt');
-      points.forEach(function (p) {
-        var x = cx + p[0] * scale, y = cy - p[1] * scale;
-        if (x > -20 && x < w + 20 && y > -20 && y < h + 20) {
-          ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
-        }
-      });
-      var modMax = Math.max.apply(null, ei.complex ?
-        [Math.sqrt(ei.re[0]*ei.re[0]+ei.im[0]*ei.im[0])] :
-        ei.re.map(Math.abs));
-      var eigStr = ei.complex ?
-        (ei.re[0].toFixed(2) + ' ± ' + Math.abs(ei.im[0]).toFixed(2) + 'i') :
-        (ei.re[0].toFixed(2) + ', ' + ei.re[1].toFixed(2));
-      document.getElementById('av-eig').textContent = eigStr;
-      document.getElementById('av-mod').textContent = modMax.toFixed(3);
-      var regime = modMax < 0.98 ? 'absorbe (disolución)' : (modMax > 1.02 ? 'amplifica (explosión)' : 'preserva (filo, |λ|=1)');
-      document.getElementById('av-regime').textContent = regime;
-    }
-
-    function loop() {
-      if (!running) return;
-      // Pause when tab is hidden
-      if (document.visibilityState === 'hidden') return;
-      step();
-      timer = requestAnimationFrame(function() { setTimeout(loop, 220); });
-    }
-    document.getElementById('av-run').addEventListener('click', function (evt) {
-      running = !running; evt.target.textContent = running ? 'Pausar' : 'Correr';
-      if (running) loop(); else clearTimeout(timer);
+    // points
+    evPoints.forEach(function (p) {
+      ctx.fillStyle = cssVar('--accent');
+      ctx.beginPath(); ctx.arc(cx + p[0]*scale, cy - p[1]*scale, 2, 0, Math.PI*2); ctx.fill();
     });
-    document.getElementById('av-reset').addEventListener('click', function () {
-      running = false; document.getElementById('av-run').textContent = 'Correr'; clearTimeout(timer); reset();
+    drawMini();
+  }
+
+  // Mini p → E·p — toddler-readable: two arrows, same origin
+  var miniCanvas = document.getElementById('mini-pq');
+  var miniCtx = miniCanvas ? miniCanvas.getContext('2d') : null;
+  function drawMini() {
+    if (!miniCtx || !miniCanvas) return;
+    var w = miniCanvas.width, h = miniCanvas.height;
+    miniCtx.fillStyle = cssVar('--code-bg'); miniCtx.fillRect(0, 0, w, h);
+    miniCtx.strokeStyle = cssVar('--rule'); miniCtx.strokeRect(0, 0, w, h);
+    var cx = w * 0.25, cy = h/2;
+    var cx2 = w * 0.75;
+    // Fixed p for demo: unit vector 45°
+    var px = 0.7, py = 0.7;
+    var m = E();
+    var qx = m[0][0]*px + m[0][1]*py;
+    var qy = m[1][0]*px + m[1][1]*py;
+    var sc = 38;
+    // p arrow (rust)
+    miniCtx.strokeStyle = cssVar('--accent'); miniCtx.lineWidth = 3;
+    miniCtx.beginPath(); miniCtx.moveTo(cx, cy); miniCtx.lineTo(cx + px*sc, cy - py*sc); miniCtx.stroke();
+    miniCtx.fillStyle = cssVar('--accent'); miniCtx.beginPath(); miniCtx.arc(cx + px*sc, cy - py*sc, 4, 0, Math.PI*2); miniCtx.fill();
+    miniCtx.fillStyle = cssVar('--ink'); miniCtx.font = '11px sans-serif'; miniCtx.fillText('p', cx + px*sc + 6, cy - py*sc - 6);
+    // q arrow (wichi)
+    miniCtx.strokeStyle = cssVar('--wichi'); miniCtx.lineWidth = 3;
+    miniCtx.beginPath(); miniCtx.moveTo(cx2, cy); miniCtx.lineTo(cx2 + qx*sc, cy - qy*sc); miniCtx.stroke();
+    miniCtx.fillStyle = cssVar('--wichi'); miniCtx.beginPath(); miniCtx.arc(cx2 + qx*sc, cy - qy*sc, 4, 0, Math.PI*2); miniCtx.fill();
+    miniCtx.fillStyle = cssVar('--ink'); miniCtx.fillText('E·p', cx2 + qx*sc + 6, cy - qy*sc - 6);
+    // scale readout
+    var lam = Math.hypot(qx,qy) / Math.hypot(px,py);
+    var ang = Math.atan2(py,px) - Math.atan2(qy,qx);
+    var deg = Math.abs(ang * 180 / Math.PI);
+    var ml = document.getElementById('mini-lam');
+    var md = document.getElementById('mini-dir');
+    if (ml) ml.textContent = lam.toFixed(2) + (lam < 0.95 ? ' — se achica' : lam <= 1.05 ? ' — igual' : ' — se agranda');
+    if (md) md.textContent = deg < 12 ? 'misma dirección' : deg > 35 ? 'gira' : 'casi misma dirección';
+  }
+
+  var lastFrame = 0;
+  function loopEv(now) {
+    if (!running) return;
+    if (document.visibilityState === 'hidden') { timer = requestAnimationFrame(loopEv); return; }
+    if (now - lastFrame < 220) { timer = requestAnimationFrame(loopEv); return; }
+    lastFrame = now;
+    stepEv();
+    timer = requestAnimationFrame(loopEv);
+  }
+
+  runBtn.addEventListener('click', function () {
+    if (reducedMotion) { stepEv(); return; }
+    running = !running; runBtn.textContent = running ? 'Pausar' : 'Correr';
+    if (running) { lastFrame = 0; loopEv(); } else if (timer) { cancelAnimationFrame(timer); timer = null; }
+  });
+  resetBtn.addEventListener('click', resetEv);
+  [e11, e12, e21, e22].forEach(function (el) { el.addEventListener('input', resetEv); });
+
+  // --- pestaña Bilateral (Corolario 1) ---
+  var gSlider = document.getElementById('bl-gamma'), gVal = document.getElementById('bl-gamma-val');
+  var v0 = document.getElementById('bl-v0'), u0 = document.getElementById('bl-u0');
+  var runBtn2 = document.getElementById('bl-run'), resetBtn2 = document.getElementById('bl-reset');
+  var canvas2 = document.getElementById('bl-canvas'), ctx2 = canvas2.getContext('2d');
+  if (!ctx2) return;
+  var v, u, history, running2 = false, timer2 = null;
+  var modReadout = document.getElementById('bl-mod'), regimeReadout2 = document.getElementById('bl-regime');
+
+  function resetBl() {
+    v = parseFloat(v0.value); u = parseFloat(u0.value);
+    history = [[v, u]];
+    drawBl();
+  }
+
+  function stepBl() {
+    var g = parseFloat(gSlider.value);
+    var vnext = u + parseFloat(v0.value);
+    var unext = g * v + parseFloat(u0.value);
+    v = vnext; u = unext;
+    history.push([v, u]);
+    if (history.length > 400) history.shift();
+    drawBl();
+  }
+
+  function regimeFor(g) {
+    if (g < -1) return 'oscilación creciente: escape';
+    if (g === -1) return 'rotación neutra (período 4)';
+    if (g < 0) return 'oscilación amortiguada: contrae';
+    if (g === 0) return 'contrae, monótona en norma (γ=0: M²=0, converge en dos pasos)';
+    if (g < 1) return 'contrae, monótona en norma';
+    if (g === 1) return 'filo (sin punto fijo único)';
+    return 'expansión: escape';
+  }
+
+  function drawBl() {
+    var w = canvas2.width, h = canvas2.height;
+    ctx2.fillStyle = cssVar('--code-bg'); ctx2.fillRect(0, 0, w, h);
+    ctx2.strokeStyle = cssVar('--rule'); ctx2.strokeRect(0, 0, w, h);
+    var maxA = 1; history.forEach(function (p) { maxA = Math.max(maxA, Math.abs(p[0]), Math.abs(p[1])); });
+    var scale = Math.min(w, h) * 0.4 / maxA;
+    var cx = w/2, cy = h/2;
+    ctx2.strokeStyle = cssVar('--muted');
+    ctx2.beginPath(); ctx2.moveTo(cx, 0); ctx2.lineTo(cx, h); ctx2.moveTo(0, cy); ctx2.lineTo(w, cy); ctx2.stroke();
+    ctx2.strokeStyle = cssVar('--ochre'); ctx2.lineWidth = 2;
+    ctx2.beginPath();
+    history.forEach(function (p, i) {
+      var x = cx + p[0] * scale, y = cy - p[1] * scale;
+      if (i === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
     });
-    [e11, e12, e21, e22].forEach(function (inp) { inp.addEventListener('input', draw); });
-    document.querySelectorAll('#panel-autovector .preset').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var v = btn.dataset.e.split(',');
-        e11.value = v[0]; e12.value = v[1]; e21.value = v[2]; e22.value = v[3];
-        running = false; document.getElementById('av-run').textContent = 'Correr'; clearTimeout(timer); reset();
-      });
+    ctx2.stroke();
+    ctx2.lineWidth = 1;
+    var g = parseFloat(gSlider.value);
+    gVal.textContent = 'γ=' + g.toFixed(2);
+    modReadout.textContent = Math.sqrt(Math.abs(g)).toFixed(3);
+    regimeReadout2.textContent = regimeFor(g);
+    document.querySelectorAll('#cor1-table tr[data-lo]').forEach(function (row) {
+      var lo = parseFloat(row.dataset.lo), hi = parseFloat(row.dataset.hi);
+      row.classList.toggle('hit', g >= lo && g <= hi + 1e-9 && (lo !== hi ? g < hi || Math.abs(g-hi)<1e-9 : Math.abs(g-lo)<0.03));
     });
-    reset();
-  })();
+  }
 
-  // ---------------- (b) bilateral / eje gamma ----------------
-  (function () {
-    var canvas = document.getElementById('bl-canvas'), ctx = canvas.getContext('2d');
-    var gSlider = document.getElementById('gamma-slider'), gVal = document.getElementById('gamma-val');
-    var running = false, timer = null, hist;
+  function loopBl(now) {
+    if (!running2) return;
+    if (document.visibilityState === 'hidden') { timer2 = requestAnimationFrame(loopBl); return; }
+    if (now - lastFrame < 550) { timer2 = requestAnimationFrame(loopBl); return; }
+    lastFrame = now;
+    stepBl();
+    timer2 = requestAnimationFrame(loopBl);
+  }
 
-    function gamma() { return parseFloat(gSlider.value); }
-
-    function regimeFor(g) {
-      if (g < -1) return 'oscilación creciente: escape';
-      if (Math.abs(g + 1) < 1e-6) return 'rotación neutra (período 4)';
-      if (g < 0) return 'oscilación amortiguada: contrae';
-      if (g < 1) return 'contrae, monótona en norma';
-      if (Math.abs(g - 1) < 1e-6) return 'filo (sin punto fijo único)';
-      return 'expansión: escape';
-    }
-
-    function reset() {
-      hist = [[1.2, 0.4]];
-      draw();
-    }
-
-    function step() {
-      var g = gamma();
-      var last = hist[hist.length - 1];
-      var v = last[1], u = g * last[0];
-      hist.push([v, u]);
-      if (hist.length > 300) hist.shift();
-      draw();
-    }
-
-    function draw() {
-      var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, scale = 70;
-      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = cssVar('--axis');
-      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-      ctx.strokeStyle = cssVar('--pt'); ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      hist.forEach(function (p, i) {
-        var x = cx + p[0] * scale, y = cy - p[1] * scale;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke(); ctx.lineWidth = 1;
-      var last = hist[hist.length - 1];
-      ctx.fillStyle = cssVar('--pt');
-      ctx.beginPath(); ctx.arc(cx + last[0] * scale, cy - last[1] * scale, 5, 0, Math.PI * 2); ctx.fill();
-
-      var g = gamma();
-      gVal.textContent = 'γ=' + g.toFixed(2);
-      document.getElementById('bl-mod').textContent = Math.sqrt(Math.abs(g)).toFixed(3);
-      document.getElementById('bl-regime').textContent = regimeFor(g);
-      document.querySelectorAll('#cor1-table tr[data-lo]').forEach(function (row) {
-        var lo = parseFloat(row.dataset.lo), hi = parseFloat(row.dataset.hi);
-        row.classList.toggle('hit', g >= lo && g <= hi + 1e-9 && (lo !== hi ? g < hi || Math.abs(g-hi)<1e-9 : Math.abs(g-lo)<0.03));
-      });
-    }
-
-    function loop() { if (!running) return; step(); timer = setTimeout(loop, 300); }
-    document.getElementById('bl-run').addEventListener('click', function (evt) {
-      running = !running; evt.target.textContent = running ? 'Pausar' : 'Correr';
-      if (running) loop(); else clearTimeout(timer);
+  runBtn2.addEventListener('click', function (evt) {
+    if (reducedMotion) { stepBl(); return; }
+    running2 = !running2; evt.target.textContent = running2 ? 'Pausar' : 'Correr';
+    if (running2) { lastFrame = 0; loopBl(); } else if (timer2) { cancelAnimationFrame(timer2); timer2 = null; }
+  });
+  resetBtn2.addEventListener('click', function () {
+    running2 = false; runBtn2.textContent = 'Correr';
+    if (timer2) { cancelAnimationFrame(timer2); timer2 = null; }
+    resetBl();
+  });
+  // preset buttons set the matrix values
+  document.querySelectorAll('.preset').forEach(function(btn){
+    btn.addEventListener('click', function() {
+      document.getElementById('e11').value = btn.dataset.e11;
+      document.getElementById('e12').value = btn.dataset.e12;
+      document.getElementById('e21').value = btn.dataset.e21;
+      document.getElementById('e22').value = btn.dataset.e22;
     });
-    document.getElementById('bl-reset').addEventListener('click', function () {
-      running = false; document.getElementById('bl-run').textContent = 'Correr'; clearTimeout(timer); reset();
+  });
+  // solo toggle for matrix isolation (Montessori: one difficulty at a time)
+  // when a solo button is active, enable its input and disable the other 3
+  document.querySelectorAll('.solo-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      // disable all 4 inputs
+      document.getElementById('e11').disabled=true;
+      document.getElementById('e12').disabled=true;
+      document.getElementById('e21').disabled=true;
+      document.getElementById('e22').disabled=true;
+      // enable the one matching data-which
+      var w = this.dataset.which;
+      if (w) document.getElementById(w).disabled=false;
     });
-    gSlider.addEventListener('input', draw);
-    reset();
-  })();
-<!--NAV_JS_TAIL-->
+  });
+  gSlider.addEventListener('input', drawBl);
+  v0.addEventListener('input', resetBl);
+  u0.addEventListener('input', resetBl);
+  resetBl();
 })();
-</script>
-</body>
-</html>
+"""
+
+LAB_BODY = r"""
+<h1>Laboratorio de continuación</h1>
+<p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
+intacto, a veces te apaga poco a poco, y a veces te amplifica hasta romperte. Este
+laboratorio muestra los tres destinos, en vivo.</p>
+<p class="sub">Libertad-de-continuación (§4.1–4.4, Definición 5, Proposiciones 3–4,
+Corolario 1). El módulo espectral decide todo: absorción, preservación o amplificación —
+y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno cede).</p>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="autovector">Caso E 2×2 (autodirecciones)</button>
+  <button class="tab-btn" data-tab="bilateral">Caso bilateral (eje γ, Corolario 1)</button>
+</div>
+
+<div class="panel active" id="panel-autovector">
+  <p class="note">Estos cuatro números son "el mundo": cómo empuja lo tuyo hacia lo tuyo y
+  hacia lo del otro, en cada paso. No hace falta entenderlos uno por uno — probá los presets
+  de abajo y mirá qué le pasa a la nube de puntos. La tarjetita de abajo te muestra “vos → lo que el mundo te devuelve” con dos flechas.</p>
+  <div class="card" style="margin-top:.6rem; background: var(--code-bg);">
+    <h3 style="margin:0 0 .4em;font-size:.95rem; font-family:var(--font-display);">Vos → el mundo te devuelve</h3>
+    <canvas id="mini-pq" width="320" height="120" role="img" aria-label="Flecha roja sos vos (p), flecha azul es lo que el mundo te devuelve (E por p), factor |λ| como escala"></canvas>
+    <p class="note" style="margin:.4rem 0 0;">Flecha <span style="color:var(--accent)">roja sos vos (p)</span>, flecha <span style="color:var(--wichi)">azul es E·p</span>. Si van en misma dirección y miden igual, |λ|=1 — te preserva. Si la azul se achica, te absorbe; si se agranda, te amplifica.</p>
+    <div class="readout" style="margin-top:.4rem;"><div>Escala |λ| aprox <b id="mini-lam">—</b></div><div>Dirección <b id="mini-dir">—</b></div></div>
+  </div>
+  <div class="controls" style="margin-top:.8rem;">
+    <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1" aria-label="E11"></label>
+    <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1" aria-label="E12"></label>
+    <label>E₂₁ <input type="number" id="e21" value="0.3" step="0.1" aria-label="E21"></label>
+    <label>E₂₂ <input type="number" id="e22" value="0.4" step="0.1" aria-label="E22"></label>
+    <button class="act" id="ev-run">Correr</button>
+    <button class="act secondary" id="ev-reset">Reiniciar</button>
+  </div>
+<div class="controls">
+    <span class="note" style="margin:0">Presets:</span>
+    <button class="preset" data-e11="0.6" data-e12="0.2" data-e21="0.3" data-e22="0.4">Absorción (|λ|<1)</button>
+    <button class="preset" data-e11="0" data-e12="-1" data-e21="1" data-e22="0">Rotación neutra (|λ|=1)</button>
+    <div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem; margin-bottom:0;">
+      <button class="solo-btn active" data-which="e11">Absorción</button>
+      <button class="solo-btn" data-which="e12">Rotación</button>
+    </div>
+</div>
+  <canvas id="ev-canvas" width="560" height="440" role="img" aria-label="Retrato de fase iterativo de la evolución unidimensional (λ₁ λ₂)</canvas>
+  <div class="readout">
+    <div>λ₁, λ₂ <b id="ev-eigen">—</b></div>
+    <div>régimen <b id="ev-regime">—</b></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-bilateral">
+  <p class="note">Corolario 1: a=1 fijo, γ variable. La tabla del paper dice seis destinos;
+  arrastrá γ y mirá cuál se enciende (fila .hit).</p>
+  <div class="controls">
+    <label>γ <input type="range" id="bl-gamma" min="-2" max="2" step="0.05" value="-0.5"></label>
+    <span id="bl-gamma-val" class="note" style="margin:0"></span>
+    <label>v₀ <input type="number" id="bl-v0" value="0.3" step="0.1"></label>
+    <label>u₀ <input type="number" id="bl-u0" value="0.1" step="0.1"></label>
+    <button class="act" id="bl-run">Correr</button>
+    <button class="act secondary" id="bl-reset">Reiniciar</button>
+  </div>
+  <canvas id="bl-canvas" width="560" height="440" role="img" aria-label="Dinámica iterada de la órbita bilateral según γ (corolario 1)"></canvas>
+  <div class="readout">
+    <div>módulo √|γ| <b id="bl-mod">—</b></div>
+    <div>régimen <b id="bl-regime">—</b></div>
+  </div>
+  <table class="cor1" id="cor1-table">
+    <thead>
+      <tr><th>γ range</th><th>Destino (Corolario 1)</th></tr>
+    </thead>
+    <tbody>
+      <tr data-lo="-2" data-hi="-1.01"><td>γ < −1</td><td>oscilación creciente: escape</td></tr>
+      <tr data-lo="-1" data-hi="-1"><td>γ = −1</td><td>rotación neutra (período 4)</td></tr>
+      <tr data-lo="-0.99" data-hi="-0.01"><td>−1 < γ < 0</td><td>oscilación amortiguada: contrae</td></tr>
+      <tr data-lo="0" data-hi="0.99"><td>0 ≤ γ < 1</td><td>contrae, monótona en norma (γ=0: converge en dos pasos)</td></tr>
+      <tr data-lo="1" data-hi="1"><td>γ = 1</td><td>filo (sin punto fijo único)</td></tr>
+      <tr data-lo="1.01" data-hi="2"><td>γ > 1</td><td>expansión: escape</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="sub">Esto es lo que sentís cuando algo te sigue empujando: o se apaga, o se mantiene,
+o te amplifica hasta romper — y "más ayuda" (γ<−1) no es más libre, es inestabilidad
+oscilante que escapa.</p>
 """
 
 
 def render() -> str:
     slug = "continuacion-lab"
-    nxt = nav_map.next_slug(slug)
-    prv = nav_map.prev_slug(slug)
-    entry = nav_map.entry_for(slug)
-    next_link = (
-        f'<a href="{nxt}.html">Siguiente en la ruta → {nav_map.entry_for(nxt)["title"]}</a>'
-        if nxt
-        else ""
-    )
-    prev_link = f'<a href="{prv}.html">← {nav_map.entry_for(prv)["title"]}</a>' if prv else ""
-    footer = (
-        '<p class="note">'
-        + (prev_link + " · " if prev_link else "")
-        + (next_link + " · " if next_link else "")
-        + f'<a href="paper.html#{entry["paper_anchor"]}">volver a su sección del paper</a> · '
-        + '<a href="paper.html#apéndice-k-glosario-de-términos-externos">glosario</a>'
-        + "</p>"
-    )
-    return (
-        HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-        .replace("/*THEME*/", lab_theme.CSS_THEME)
-        .replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-        .replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-        .replace("<!--NAV-->", lab_theme.NAV_HTML(slug))
-        .replace("<!--NAV_JS_TAIL-->", lab_theme.NAV_JS_TAIL)
-        .replace("<!--FOOTER-->", footer)
+    return template_base.render_lab_page(
+        title="Laboratorio de continuación — |λ|, ρ(J) y el eje γ",
+
+        description="Laboratorio de continuación: |λ|, ρ(J) y el eje γ para medir si seguís siendo vos.",        body_html=LAB_BODY,
+        slug=slug,
+        head_css=LAB_CSS,
+        body_js=f"<script>{LAB_JS}</script>",
     )
 
 

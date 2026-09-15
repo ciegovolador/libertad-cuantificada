@@ -45,8 +45,8 @@ bivector) que sobrevive.
 
 ## La construcción: atención acoplada mínima, con cruce genuino (no el caso congelado)
 
-Los archivos previos (`hopfield-energy-bridge-h1-h4.md`,
-`h1-exact-criterion-n2-attention.md`) analizaron $b^P(p)$ con $E$ **congelado** — un
+Los archivos previos (`puente-energia-hopfield-inestabilidad-punto-fijo.md`,
+`umbral-rapido-lento-criterio-exacto-n2.md`) analizaron $b^P(p)$ con $E$ **congelado** — un
 mapa de un solo agente. Aquí, ambos lados se mueven, con la misma forma mínima de
 atención de dos regiones ($N=2$, claves fijas $\pm1$) que el resto de la sesión, pero
 dejando que el **valor** de cada lado dependa del estado del otro:

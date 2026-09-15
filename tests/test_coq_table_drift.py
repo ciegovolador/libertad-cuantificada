@@ -1,0 +1,469 @@
+"""Drift checks for stale cross-references between manuscript/paper.md and
+the rest of the repo, both added 2026-08-19 after a deep-review pass found
+several instances of the same root cause: paper.md's numbering (renumbered
+2026-08-07) drifting out of sync with docs that cite it by number.
+
+1. test_every_paper_result_has_a_coq_table_row — every numbered result
+   (Definición N, Proposición N, Teorema N, Lema N, Corolario N) must appear
+   in at least one row of sources/coq-verification-table.md's "Resultado"
+   column. Found 12 paper.md results with no row at all, several genuinely
+   proved but silently untracked.
+
+2. test_every_cited_apendice_subsection_exists — every "Apéndice X.N"
+   citation in NUCLEO.md or sources/*.md must be a subsection that actually
+   exists in current paper.md. Found stale "Apéndice G.20"/"G.22" pointers
+   (Apéndice G only goes up to G.19) surviving in 3 files.
+
+Neither test verifies *semantic* correctness (a row's ⊢/◐/∅ status, or
+whether a citation's number points at the right *topic*, not just an
+existing one — e.g. "Observación 10" citing the wrong Observación 10-shaped
+hole). That class isn't mechanizable and stays a periodic human/agent
+reading pass.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+
+from build_web import LABEL_RE  # noqa: E402
+
+PAPER_MD = ROOT / "manuscript" / "paper.md"
+TABLE_MD = ROOT / "sources" / "coq-verification-table.md"
+
+# The table is hand-written prose, not machine-formatted: it groups results
+# with plurals ("Proposiciones"), abbreviations ("Obs."), comma lists, and
+# en-dash ranges ("10–13") in a way paper.md's own headings never do. LABEL_RE
+# alone (paper.md's exact "Singular N" format) undercounts table coverage.
+_CANON = {
+    "Definición": "Definición",
+    "Definiciones": "Definición",
+    "Observación": "Observación",
+    "Observaciones": "Observación",
+    "Obs.": "Observación",
+    "Obs": "Observación",
+    "Proposición": "Proposición",
+    "Proposiciones": "Proposición",
+    "Teorema": "Teorema",
+    "Teoremas": "Teorema",
+    "Lema": "Lema",
+    "Lemas": "Lema",
+    "Corolario": "Corolario",
+    "Corolarios": "Corolario",
+    "Hecho": "Hecho",
+    "Hechos": "Hecho",
+}
+GROUP_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)")
+
+
+def _labels_in_text(text: str) -> set[str]:
+    return {f"{m.group(1)} {m.group(2)}" for m in LABEL_RE.finditer(text)}
+
+
+def _expand_numbers(spec: str) -> list[int]:
+    nums: list[int] = []
+    for part in spec.split(","):
+        part = part.strip()
+        m_range = re.match(r"(\d+)\s*[–-]\s*(\d+)$", part)
+        if m_range:
+            lo, hi = int(m_range.group(1)), int(m_range.group(2))
+            nums.extend(range(lo, hi + 1))
+        elif re.match(r"\d+$", part):
+            nums.append(int(part))
+    return nums
+
+
+def _table_row_subjects(table_text: str) -> set[str]:
+    """Labels mentioned in a table row's first ('Resultado') column only —
+    excludes the 'Coq' and 'Nota' columns, where a row's explanation often
+    cites *other* already-tracked results in passing (e.g. 'cita Proposición
+    5 verbatim'), which would otherwise mask a real missing-row gap."""
+    labels: set[str] = set()
+    for line in table_text.splitlines():
+        line = line.strip()
+        if not line.startswith("|") or "---" in line or "| Resultado " in line:
+            continue
+        cols = line.split("|")
+        if len(cols) < 2:
+            continue
+        first_col = cols[1]
+        for m in GROUP_RE.finditer(first_col):
+            canon = _CANON[m.group(1)]
+            for n in _expand_numbers(m.group(2)):
+                labels.add(f"{canon} {n}")
+    return labels
+
+
+# Excluded categories: "Definición" entries are notation/setup, not checkable
+# claims — nothing to formalize about a definition itself (the results that
+# *use* a definition get their own rows). "Hecho" entries are facts imported
+# from external literature (Turing, Cook, Culik & Yu, Borkar...), not the
+# paper's own claims to verify — Hecho 5 has a row only because it's cited as
+# a proof ingredient elsewhere (Apéndice K.5), not because every imported fact
+# needs one.
+_EXCLUDED_CATEGORIES = {"Definición", "Hecho"}
+
+
+def test_every_paper_result_has_a_coq_table_row():
+    paper_labels = _labels_in_text(PAPER_MD.read_text(encoding="utf-8"))
+    paper_labels = {label for label in paper_labels if label.split()[0] not in _EXCLUDED_CATEGORIES}
+    table_labels = _table_row_subjects(TABLE_MD.read_text(encoding="utf-8"))
+
+    missing = sorted(
+        paper_labels - table_labels,
+        key=lambda s: (s.split()[0], int(s.split()[1])),
+    )
+    assert not missing, (
+        f"{len(missing)} paper.md result(s) have no row in "
+        f"sources/coq-verification-table.md: {', '.join(missing)}"
+    )
+
+
+# ---------------------------------------------------------- Apéndice X.N ---
+# Added 2026-08-19 after a manual audit found "Apéndice G.20"/"G.22" cited in
+# NUCLEO.md and two sources/*.md files, neither of which has existed since
+# the 2026-08-07 renumbering (Apéndice G jumps 9→18→19; the content moved to
+# K.23/K.13 in an earlier partial fix that the 2026-08-07 pass then silently
+# obsoleted again). This is the mechanical half of that bug class — it
+# catches "cites a subsection that doesn't exist at all," not "cites an
+# existing subsection with the wrong content" (that's the Observación 10/13
+# class found the same day — genuinely not mechanizable, needs a reading
+# pass, see NUCLEO.md's own git history for that audit).
+APX_SUBSECTION_RE = re.compile(r"Apéndice\s+([A-Z])\.(\d+)\b")
+
+# A stale number written *with* a correction annotation right next to it
+# ("Apéndice H.12 (§6.2)", "antes Apéndice H.13", "H.12, ahora §6.2") is a
+# deliberate audit-trail entry, not a live bug — this project's own
+# convention (coq-verification-table.md: "Xbis hasta la renumeración de
+# 2026-08-07") keeps old numbers on purpose. Only a BARE citation, with none
+# of these markers within a short window after it, counts as still-broken.
+_ANNOTATION_MARKERS = (
+    "corregid",
+    "antes apéndice",
+    "antes apendice",
+    "§6.2",
+    "ya no exist",
+    "relocaliz",
+    "movid",
+    "renumera",
+    "fusionad",
+    "poda de apéndice",
+    "poda de apendice",
+    "ahora apéndice",
+    "ahora apendice",
+    "hoy apéndice",
+    "hoy apendice",
+    "no longer exist",
+    "relocated",
+    "merged into",
+    "note added",
+    "obsoleto tras",
+    "obsoleta tras",
+    "número obsoleto",
+    "numero obsoleto",
+)
+_ANNOTATION_WINDOW = 120
+
+NUCLEO_MD = ROOT / "NUCLEO.md"
+SOURCES_DIR = ROOT / "sources"
+
+
+def _valid_apx_subsections(paper_text: str) -> set[str]:
+    # Two heading styles coexist: "### G.1 ..." (markdown headers, most
+    # appendices) and "**H.1 (...)** " (bold-prose leads, Apéndice H) — a
+    # subsection only counts nonexistent if it matches NEITHER.
+    valid = {
+        f"{m.group(1)}.{m.group(2)}"
+        for m in re.finditer(r"^### ([A-Z])\.(\d+)\b", paper_text, re.MULTILINE)
+    }
+    valid |= {
+        f"{m.group(1)}.{m.group(2)}"
+        for m in re.finditer(r"^\*\*([A-Z])\.(\d+)[\s'(]", paper_text, re.MULTILINE)
+    }
+    return valid
+
+
+def _cited_apx_subsections(text: str) -> set[str]:
+    """Bare citations only — a match with a correction annotation nearby
+    (either right after, or right before, e.g. "corregido 2026-08-19, decía
+    Apéndice H.12") is a deliberate audit-trail entry, not a live bug."""
+    lower = text.lower()
+    cited = set()
+    for m in APX_SUBSECTION_RE.finditer(text):
+        window = lower[max(0, m.start() - _ANNOTATION_WINDOW) : m.end() + _ANNOTATION_WINDOW]
+        if any(marker in window for marker in _ANNOTATION_MARKERS):
+            continue
+        cited.add(f"{m.group(1)}.{m.group(2)}")
+    return cited
+
+
+def _aliased_apx_subsections() -> set[str]:
+    """Etiquetas viejas que la tabla de redirecciones sabe resolver.
+
+    Desde 2026-09-03 el proyecto separa el ID estable (UUID anclado en el paper) de la
+    etiqueta de display. Cuando una subsección se renumera, los documentos **fechados**
+    de `sources/` no se reescriben —falsificaría un registro de un momento—: la cita
+    vieja sigue siendo válida porque `manuscript/result-aliases.json` la resuelve. Este
+    test acepta esas citas en vez de exigir una anotación manual al lado de cada una.
+    """
+    import json
+
+    path = PAPER_MD.parent / "result-aliases.json"
+    if not path.exists():
+        return set()
+    aliases = json.loads(path.read_text(encoding="utf-8"))["aliases"]
+    return {w for a in aliases.values() for w in a["was"]}
+
+
+def test_every_cited_apendice_subsection_exists():
+    valid = _valid_apx_subsections(PAPER_MD.read_text(encoding="utf-8"))
+    valid |= _aliased_apx_subsections()
+
+    errors = []
+    files = [NUCLEO_MD, *sorted(SOURCES_DIR.glob("*.md"))]
+    for path in files:
+        cited = _cited_apx_subsections(path.read_text(encoding="utf-8"))
+        for bad in sorted(cited - valid):
+            errors.append(f"{path.relative_to(ROOT)}: cites nonexistent Apéndice {bad}")
+
+    assert not errors, (
+        f"{len(errors)} reference(s) to Apéndice subsections that don't exist in "
+        f"current manuscript/paper.md:\n" + "\n".join(errors)
+    )
+
+
+# --- 3. §6.4's own table, added 2026-09-05 after the contrarian audit -----------
+# §6.4 declares itself a *partition*: "cada Definición, Proposición, Lema,
+# Corolario y Observación aparece en exactamente una fila de la tabla, o queda
+# fuera de alcance de Coq.Reals por diseño (declarado como tal, no omitido)".
+# Tests 1 and 2 audit sources/coq-verification-table.md, never §6.4's own table,
+# and that blind spot is how Observación 16 sat in the paper with zero §6.4 rows
+# until an adversarial pass looked. The "no omitido" half is mechanizable: every
+# numbered result stated in the paper must appear in at least one §6.4 row.
+
+_KIND_SINGULAR = {
+    "Definiciones": "Definición",
+    "Proposiciones": "Proposición",
+    "Teoremas": "Teorema",
+    "Lemas": "Lema",
+    "Corolarios": "Corolario",
+    "Observaciones": "Observación",
+    "Hechos": "Hecho",
+}
+_KINDS = sorted({*_CANON, *_KIND_SINGULAR}, key=len, reverse=True)
+# a number token may carry a suffix (5bis, 11bis, 2ter) and/or part specs ("3(i, iii–iv)")
+_NUMS_RE = re.compile(
+    r"\b(" + "|".join(re.escape(k) for k in _KINDS) + r")\s+"
+    r"((?:\d+(?:bis|ter|quater)?(?:\([^)]*\))?)"
+    r"(?:\s*(?:,|y|–|-)\s*\d+(?:bis|ter|quater)?(?:\([^)]*\))?)*)"
+)
+_TOKEN_RE = re.compile(r"(\d+)((?:bis|ter|quater)?)")
+
+# Hechos are imported results, not among the kinds §6.4's own sentence enumerates.
+_EXEMPT_KINDS = {"Hecho"}
+
+
+def _paper_64_rows(text: str) -> list[str]:
+    lines = text.splitlines()
+    start = next(
+        i for i, ln in enumerate(lines) if "partición sobre los resultados numerados" in ln
+    )
+    rows = []
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("|") and "---" not in stripped:
+            if not stripped.startswith("| Resultado"):
+                rows.append(stripped)
+        elif rows and not stripped.startswith("|"):
+            break
+    return rows
+
+
+def _labels_in_64_table(text: str) -> set[str]:
+    labels: set[str] = set()
+    for row in _paper_64_rows(text):
+        col1 = row.split("|")[1]
+        for m in _NUMS_RE.finditer(col1):
+            kind = _KIND_SINGULAR.get(m.group(1), _CANON.get(m.group(1), m.group(1)))
+            for num, suffix in _TOKEN_RE.findall(m.group(2)):
+                labels.add(f"{kind} {num}{suffix}")
+            # "Definiciones 1–4" style ranges
+            rng = re.match(r"^(\d+)\s*[–-]\s*(\d+)$", m.group(2).strip())
+            if rng:
+                for n in range(int(rng.group(1)), int(rng.group(2)) + 1):
+                    labels.add(f"{kind} {n}")
+    return labels
+
+
+def _results_stated_in_paper(text: str) -> set[str]:
+    kinds = "|".join(re.escape(k) for k in _CANON)
+    pattern = re.compile(r"^>\s*\*\*(" + kinds + r")\s+(\d+(?:bis|ter|quater)?)", re.M)
+    return {
+        f"{_CANON[m.group(1)]} {m.group(2)}"
+        for m in pattern.finditer(text)
+        if _CANON[m.group(1)] not in _EXEMPT_KINDS
+    }
+
+
+def test_paper_64_table_lists_every_numbered_result():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    stated = _results_stated_in_paper(text)
+    covered = _labels_in_64_table(text)
+    missing = sorted(stated - covered)
+    assert not missing, (
+        f"{len(missing)} result(s) stated in manuscript/paper.md with no row in the "
+        f"§6.4 verification table, which declares itself a partition over exactly "
+        f"these ('declarado como tal, no omitido'):\n  " + "\n  ".join(missing)
+    )
+
+
+def test_every_theory_cited_in_the_paper_has_a_detailed_row():
+    """Un `.v` que el paper nombra debe tener fila en la tabla detallada.
+
+    POR QUÉ ESTA GUARDA (2026-09-10). `sources/coq-verification-table.md` es
+    per-RESULTADO, no per-archivo: de 149 teorías, 20 son infraestructura que
+    legítimamente no aparece ahí, y exigir cobertura total daría 20 falsos
+    positivos. Pero un archivo que el paper **cita por su nombre** es otra cosa:
+    el lector que lo busque en la tabla detallada tiene que encontrarlo. Se
+    encontró así el caso de `ZeroKnowledgeProofSystem.v`, que el paper nombra en
+    §6.4 como portador del único `Axiom` de contenido del bundle y que no tenía
+    fila.
+
+    Es la misma forma que el hueco de cobertura de `TEST_SUMMARY.md` —un archivo
+    citado por algo que nadie documenta— una capa más arriba.
+    """
+    table = TABLE_MD.read_text(encoding="utf-8")
+    paper = PAPER_MD.read_text(encoding="utf-8")
+    missing = sorted(
+        p.stem
+        for p in (ROOT / "coq" / "theories").glob("*.v")
+        if f"{p.stem}.v" in paper and p.stem not in table
+    )
+    assert not missing, (
+        f"{len(missing)} teoría(s) que el paper cita por nombre no tienen fila en "
+        f"sources/coq-verification-table.md:\n  " + "\n  ".join(missing)
+    )
+
+
+# ---------------------------------------------------------------------------
+# Cross-table verdict agreement (2026-09-10)
+# ---------------------------------------------------------------------------
+#
+# POR QUÉ ESTA GUARDA. Una revisión independiente encontró dieciséis
+# incoherencias en el proyecto y **seis de las ocho más importantes eran el
+# mismo mecanismo**: una corrección de alcance se aplicaba a `manuscript/paper.md`
+# —y a la cabecera del `.v`— y `sources/coq-verification-table.md` se quedaba
+# con la versión vieja, más optimista. Casos reales de ese día: el Corolario 1
+# marcado ⊢ en la tabla y ◐ en §6.4; la Proposición 14 anunciada en la tabla
+# como «(i)-(v) todos, incluido (iv), cerrado en su totalidad» mientras §6.4 la
+# marca ◐ —y mientras el propio cuerpo de esa fila decía más abajo qué le falta
+# a (iv)—.
+#
+# La dirección importa. Que la tabla detallada sea **más conservadora** que el
+# paper no es un defecto: la tabla es per-archivo y puede estar describiendo un
+# archivo que cubre parte del resultado. Lo que nunca puede pasar es lo
+# contrario: **la tabla declarando más que el paper**. Ese es el sobre-anuncio,
+# y es exactamente lo que un lector usa la tabla para chequear. Así que la
+# comprobación es asimétrica a propósito.
+_VERDICT_RANK = {"∅": 0, "◐": 1, "⊢": 2}
+
+# El sujeto de una fila es lo que su primera columna nombra **al principio**,
+# no cualquier resultado que la prosa mencione de paso: la fila de (H1) sobre el
+# mapa acoplado cita la Definición 7 sin ser una fila sobre la Definición 7.
+_SUBJECT_RUN_RE = re.compile(r"^\W*(?:" + "|".join(re.escape(k) for k in _KINDS) + r")\b[^:—|]*")
+
+
+def _leading_verdict(cell: str) -> str | None:
+    """El primer glifo de veredicto de una celda, o None si no declara ninguno."""
+    for ch in cell:
+        if ch in _VERDICT_RANK:
+            return ch
+    return None
+
+
+def _subject_labels(col1: str) -> set[str]:
+    """Etiquetas del sujeto de la fila, con su especificación de partes.
+
+    La parte se conserva a propósito: §6.4 marca ∅ la «Proposición 3(ii)» y la
+    tabla marca ⊢ la «Proposición 3(i,iii–iv)». Son incisos distintos del mismo
+    enunciado y compararlos daría un falso positivo, no un sobre-anuncio.
+    """
+    run = _SUBJECT_RUN_RE.match(col1.strip())
+    if not run:
+        return set()
+    labels: set[str] = set()
+    for m in _NUMS_RE.finditer(run.group(0)):
+        kind = _KIND_SINGULAR.get(m.group(1), _CANON.get(m.group(1), m.group(1)))
+        for token in re.split(r"\s*(?:,|y|–|-)\s*", m.group(2)):
+            tok = _TOKEN_RE.match(token.strip())
+            if not tok:
+                continue
+            part = re.search(r"\([^)]*\)", token)
+            labels.add(f"{kind} {tok.group(1)}{tok.group(2)}{part.group(0) if part else ''}")
+    return labels
+
+
+def _paper_64_verdicts(text: str) -> dict[str, str]:
+    """label -> glifo, para las filas de §6.4 que nombran UN solo resultado.
+
+    Las filas que agrupan varios ("Proposiciones 13, 16, 17, 18") se saltean: su
+    glifo es del grupo, y atribuírselo a cada miembro inventaría veredictos que
+    el paper no da.
+    """
+    out: dict[str, str] = {}
+    for row in _paper_64_rows(text):
+        cols = row.split("|")
+        if len(cols) < 3:
+            continue
+        labels = _subject_labels(cols[1])
+        verdict = _leading_verdict(cols[2])
+        if verdict and len(labels) == 1:
+            out[labels.pop()] = verdict
+    return out
+
+
+def _table_verdicts(table_text: str) -> dict[str, list[tuple[int, str]]]:
+    """label -> [(nº de línea, glifo)] de las filas de la tabla detallada.
+
+    El veredicto es el primer glifo de la **tercera** columna, que es donde esa
+    tabla lo pone.
+    """
+    out: dict[str, list[tuple[int, str]]] = {}
+    for lineno, line in enumerate(table_text.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped.startswith("|") or "---" in stripped:
+            continue
+        cols = stripped.split("|")
+        if len(cols) < 4:
+            continue
+        verdict = _leading_verdict(cols[3])
+        if verdict is None:
+            continue
+        for label in _subject_labels(cols[1]):
+            out.setdefault(label, []).append((lineno, verdict))
+    return out
+
+
+def test_detailed_table_never_claims_more_than_the_paper():
+    paper_verdicts = _paper_64_verdicts(PAPER_MD.read_text(encoding="utf-8"))
+    table_verdicts = _table_verdicts(TABLE_MD.read_text(encoding="utf-8"))
+
+    overclaims = []
+    for label, paper_glyph in sorted(paper_verdicts.items()):
+        for lineno, table_glyph in table_verdicts.get(label, []):
+            if _VERDICT_RANK[table_glyph] > _VERDICT_RANK[paper_glyph]:
+                overclaims.append(
+                    f"{label}: §6.4 dice {paper_glyph}, "
+                    f"coq-verification-table.md:{lineno} dice {table_glyph}"
+                )
+
+    assert not overclaims, (
+        f"{len(overclaims)} fila(s) de sources/coq-verification-table.md declaran MÁS "
+        f"que §6.4 sobre el mismo resultado. Es el patrón que la revisión "
+        f"independiente del 2026-09-10 encontró seis veces: la corrección de alcance "
+        f"llegó al paper y no a la tabla. Si el paper es el conservador correcto, "
+        f"bajá el glifo de la tabla; si la tabla tiene razón, subí el del paper y "
+        f"decí por qué:\n  " + "\n  ".join(overclaims)
+    )

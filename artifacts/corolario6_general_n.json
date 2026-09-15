@@ -1,0 +1,112 @@
+{
+  "n3_baseline": {
+    "n": 3,
+    "coord_bit": 2,
+    "g_bias": -0.5,
+    "istar": 4,
+    "true_value": 1.0,
+    "sweep": [
+      {
+        "T": 1.0,
+        "b": -0.040768471735094305,
+        "correct": false
+      },
+      {
+        "T": 3.0,
+        "b": -0.042405800889292064,
+        "correct": false
+      },
+      {
+        "T": 10.0,
+        "b": -0.015531710026513212,
+        "correct": false
+      }
+    ],
+    "eventually_fails": true
+  },
+  "n9_game_of_life_scale": {
+    "n": 9,
+    "coord_bit": 8,
+    "g_bias": 0.3828125,
+    "istar": 263,
+    "true_value": -1.0,
+    "sweep": [
+      {
+        "T": 1.0,
+        "b": 0.04452287171537328,
+        "correct": false
+      },
+      {
+        "T": 3.0,
+        "b": 0.014409727847194746,
+        "correct": false
+      },
+      {
+        "T": 10.0,
+        "b": 0.004274579459948796,
+        "correct": false
+      },
+      {
+        "T": 100.0,
+        "b": 0.0004255593027361834,
+        "correct": false
+      }
+    ],
+    "eventually_fails": true
+  },
+  "n9_different_coordinate": {
+    "n": 9,
+    "coord_bit": 4,
+    "g_bias": 0.28125,
+    "istar": 18,
+    "true_value": -1.0,
+    "sweep": [
+      {
+        "T": 1.0,
+        "b": 0.032684181044630126,
+        "correct": false
+      },
+      {
+        "T": 3.0,
+        "b": 0.010558281939830489,
+        "correct": false
+      },
+      {
+        "T": 10.0,
+        "b": 0.003136949775676452,
+        "correct": false
+      },
+      {
+        "T": 100.0,
+        "b": 0.00031261612554198365,
+        "correct": false
+      }
+    ],
+    "eventually_fails": true
+  },
+  "n15_stress": {
+    "n": 15,
+    "coord_bit": 10,
+    "g_bias": 0.4078369140625,
+    "istar": 1026,
+    "true_value": -1.0,
+    "sweep": [
+      {
+        "T": 1.0,
+        "b": 0.027133780119076047,
+        "correct": false
+      },
+      {
+        "T": 10.0,
+        "b": 0.0027187263144539775,
+        "correct": false
+      },
+      {
+        "T": 100.0,
+        "b": 0.00027188981967975494,
+        "correct": false
+      }
+    ],
+    "eventually_fails": true
+  }
+}

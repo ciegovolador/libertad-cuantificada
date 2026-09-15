@@ -7,7 +7,6 @@ Strips Libertad.X. qualifiers for section-free modules.
 
 import re
 import sys
-from functools import lru_cache
 from pathlib import Path
 
 THEORIES = Path(__file__).parent / "theories"
@@ -19,7 +18,6 @@ RE_STD_REQUIRE = re.compile(
     r'^\s*Require\s+Import\s+(?!(Libertad|Coq)\b)(\w+(?:\s+\w+)*)\s*\.'
 )
 
-_cache: dict[str, str] = {}
 _seen_files: set[Path] = set()
 
 
@@ -32,14 +30,18 @@ def _qualifier_free(mod: str) -> bool:
     return f.is_file() and not _has_sections(f)
 
 
-@lru_cache(maxsize=None)
 def resolve(path: Path) -> str:
-    """Resolve all Libertad.Requires recursively, returning inlined content."""
-    key = str(path.resolve())
-    if key in _cache:
-        return _cache[key]
+    """Resolve all Libertad.Requires recursively, returning inlined content.
+
+    _seen_files is checked before any caching: a file already inlined once
+    this run (whether via a circular dependency or a genuine diamond --
+    two different requirers pulling in the same shared dependency, e.g.
+    both LyapunovRayleighSandwich.v and LyapunovQuadraticDerivative.v
+    Require Import Libertad.BendixsonGeneralDim) must return "" on repeat
+    encounters, not its full content again -- otherwise the dependency's
+    definitions get emitted twice, and coqc/jsCoq rejects the redefinition."""
     if path in _seen_files:
-        return ""  # circular dep guard
+        return ""  # already inlined once this run
     _seen_files.add(path)
 
     src = path.read_text(encoding="utf-8")
@@ -63,9 +65,7 @@ def resolve(path: Path) -> str:
         else:
             out.append(line)
 
-    result = "".join(out)
-    _cache[key] = result
-    return result
+    return "".join(out)
 
 
 def main() -> int:
@@ -77,8 +77,7 @@ def main() -> int:
         print(f"file not found: {src}", file=sys.stderr)
         return 1
 
-    # Clear caches for fresh run
-    _cache.clear()
+    # Clear state for a fresh run
     _seen_files.clear()
 
     # Get fully inlined content

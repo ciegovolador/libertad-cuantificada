@@ -118,3 +118,47 @@ archivo huérfano ni faltante.** `coq/dune` declara `(coq.theory (name Libertad)
 que no se verificó contra un `coqc` real (sólo jsCoq/WASM vía `check.sh`). `tests/` está
 fuera del `_CoqProject` y no compila (9/9 fallan, único `Admitted` del repo en
 `PursuitTests.v`) — correctamente excluido del build y ya advertido en README/TEST_SUMMARY.
+
+## Response (2026-08-20)
+
+Este review es de 2026-07-10 (11 archivos `.v`, numeración previa a la reordenación de
+2026-08-07 — "Stage4.v" es hoy `SlowRuleGameLQ.v`, y los números de Proposición citados
+abajo no coinciden con los actuales; no se remapea todo el documento, sólo se responde a
+los ítems que este pase cerró parcial o totalmente). Estado actual de los puntos que
+siguen abiertos en este archivo, ya no exactamente como se describen aquí:
+
+- **Ítem 1 / "Teorema 1 en dimensión general"**: sigue sin el resultado completo, pero ya
+  no es enteramente `∅`. `coq/theories_native/SlowGameStability.v` (2026-08-07, nativo
+  mathcomp) mecaniza el núcleo algebraico del certificado de Lyapunov (sandwich de
+  Rayleigh); `coq/theories/GronwallExponentialDecay.v` (2026-08-20, WASM) cierra el paso
+  de Grönwall; `coq/theories/LyapunovQuadraticDerivative.v` (2026-08-20, WASM) cierra la
+  derivada de $\theta(t)^\top P\theta(t)$ a lo largo de la EDO — sin necesitar
+  mathcomp-analysis: una curva en $\mathbb R^{n+1}$ es sólo $n+1$ funciones coordenada
+  reales, y la derivada se calcula con las reglas de producto/suma de sumas finitas ya
+  usadas en el resto del proyecto. Lo que falta: existencia de `P` (importada, mismo
+  estatus que Hecho 5/Borkar) y la reducción de linealización de Lyapunov.
+- **Ítem 4 / "Lema 3 en dimensión general m ... necesitan estructura de Clifford
+  graduada"**: cerrado por completo, 2026-08-20. El lado coeficientes (biyección
+  $\Lambda^2(\mathbb R^m)\cong\mathfrak{so}(m)$) se cerró en 2026-08-11
+  (`BivectorLagrange.v`, Parte 2.5). El lado acción, que este review marcaba como
+  necesitando "estructura de Clifford graduada", se cerró el mismo día 2026-08-20:
+  `coq/theories/CliffordActionGeneralM.v` axiomatiza `Cl(m,0)` por sus relaciones
+  definitorias (existencia como hipótesis), mecaniza los 3 casos de la demostración del
+  paper para un bivector base contra un vector general, y los ensambla por inducción
+  sobre una cota explícita a un bivector **general** de múltiples coeficientes,
+  cualquier `m` (`lema3_action_general`) — sin necesitar el reindexado de suma
+  triangular anticipado en un primer pase.
+- **Ítem 7 / "Prop. 13 [numeración antigua] como teorema propio (`det J = det S_J +
+  ‖B_A‖²`, estabilización giroscópica)"**: cerrado — es hoy Corolario 4 y Proposición
+  11, ambos `⊢` (`Corolario4TreeM2.v`, `BivectorLagrange.v` Parte 4).
+- **Ítem 8 / "Prop. 16 [numeración antigua] a m=3 (RH grado 3,
+  `det J = det S_J + ωᵀS_Jω`)"**: cerrado — es hoy Proposición 13(ii)/(iii), ambos `⊢`
+  en `coq/theories/Proposicion13BivectorGeneralDim.v` (2026-08-20): (ii) la identidad
+  producto-cruz, y (iii) el criterio Routh-Hurwitz de grado 3 en sí, cerrado por
+  reducción de grado (una raíz real hipotetizada + factorización polinómica pura +
+  reducción del factor cuadrático al motor 2×2 ya general de `RouthHurwitzLQ.v`) en vez
+  de una estrategia de signos-de-coeficientes desde cero.
+
+Estado detallado y actualizado: `sources/coq-verification-table.md` (fuente única de
+verdad para el mapeo resultado↔Coq desde 2026-08-19, ver ese archivo en vez de re-derivar
+esta tabla).

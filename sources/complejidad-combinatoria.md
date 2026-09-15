@@ -85,7 +85,9 @@ que se minimiza en los estacionarios de Prop. 6 y se maximiza en las órbitas ce
 Prop. 8. Es la versión cuantitativa de `sources/juego-lento-literatura-externa.md §5`
 (el ciclo puntúa alto en continuación, bajo en meta).
 
-**Diagnóstico relacionado (Observación 8 del paper, Apéndice D.3):** distingue "certeza
+**Diagnóstico relacionado (Observación 13 del paper, Apéndice D; corregido 2026-08-19,
+decía "Observación 8, Apéndice D.3" — números obsoletos, D ya no tiene subsecciones
+numeradas):** distingue "certeza
 sin muerte" (`H(w)→0`, techo `𝔈>0`) de `</s>` (`H(w)→0`, techo `𝔈=0`) — ambas colapsan en
 entropía pero difieren en el techo `ln#{V_i distintos}`. Da un criterio operacional para
 distinguir un agente enfocado-pero-vivo de uno muerto mirando no `H(w)` (que colapsa en
@@ -173,7 +175,8 @@ bibliográfico) es **transporte óptimo** (Earth Mover's Distance) sobre bolsas 
 palabras embebidas: invariante al orden, sin inserciones/borrados/sustituciones
 alineadas. Literal: WMD no distingue "AB" de "BA". Levenshtein es sensible al orden —
 y la sensibilidad al orden es presumiblemente el punto entero de usarlo sobre
-configuraciones de AC (Apéndice I.3, un *glider* no es la misma forma en cualquier
+configuraciones de AC (Apéndice H.9, corregido 2026-08-19, decía "Apéndice I.3" —
+fusionada ahí, un *glider* no es la misma forma en cualquier
 orden de celdas). Llamar a WMD "la instancia más citada de la distancia de edición
 ponderada" es una clasificación matemática falsa. Retirado.
 
@@ -657,6 +660,75 @@ que $\|V_a-V_b\|$ acota perturbación de conducta; las claves sólo entran vía
 $\langle N,C_i\rangle$, así que $\|C_a-C_b\|$ euclídea es una elección, no la geometría
 que la atención usa). *Falta para ser resultado:* extender a Conway (2D) exige
 cocientar también por rotación/reflexión (grupo diedral), no automático.
+
+## 14. Tres hilos de esta sesión son la misma pregunta de §10, en tres disfraces (2026-07-28)
+
+**Disparador.** El usuario pidió conectar cálculo lambda, complejidad combinatoria y
+*life2vec* — y preguntó qué habilita todo el trabajo reciente sobre disonancia.
+
+**Codificación de Church = el caso paradigmático de §0 ("un producto complejo se genera
+combinando building blocks").** Un numeral de Church, `λf.λx.fⁿx`, construye **todo** dato
+—no sólo números— combinando **un solo** primitivo (aplicación de función) `n` veces. Es
+la versión más despojada posible de la tesis de este archivo: cero building blocks
+adicionales, sólo repetición, y aun así se genera una jerarquía infinita de datos
+distintos. Ver `sources/calculo-lambda.md §6` (agregado esta sesión) para el desarrollo
+completo del paralelo `S`/`C` como dato-o-función.
+
+***life2vec* (Savcisens et al., 2024, ya citado en Apéndice D del paper esta sesión) es la
+instancia externa de "vida = secuencia de tokens combinables"**, el análogo directo de la
+complejidad económica (Hidalgo–Hausmann) pero para trayectorias individuales en vez de
+países: la riqueza de una vida, en esa lectura, no es la cantidad de eventos sino cuántos
+**tipos distintos** de evento (building blocks) se recombinan — la misma métrica de "más
+tokens recombinables = más techo" que H.8 ya aplica a `S` y `C`.
+
+**El resultado negativo de `disonancia-reglas.md §9` (la construcción $A_0,C_0$ de
+$8$ parámetros no alcanza frecuencias distintas en $S_J=0$) es, con precisión, un cómputo
+de **codimensión de generación** —§10 de este mismo archivo, no una herramienta nueva—:
+los "tokens" son las $8$ entradas de $(A_0,C_0)$; el espacio objetivo es
+$\Lambda^2(\mathbb R^4)$ (6-dimensional); la restricción $S_J=0$ recorta el espacio
+alcanzable. El cómputo de rango de `disonancia-reglas.md §9.3` (rango 7 de 8, variedad
+1-dimensional, enteramente degenerada) es exactamente $g(\mathcal V,E_\lambda)$ de la
+Definición de §10, aplicado con SVD numérica en vez del álgebra exacta que §10 ya
+desarrolla para el caso de autoespacios. **Hecho, parcialmente (2026-07-28,
+`disonancia-reglas.md §9.7`):** la identificación de arriba se hizo precisa —
+$D\Phi(p^*)$ (Jacobiano $8\to10$ de $S_J=0$) juega el papel de $B$ de Kalman, $g=1$ es
+literalmente $8-\text{rango}(D\Phi(p^*))$— y se agregó un hecho más fino, no anticipado
+acá: la dirección de codimensión-1 perdida **coincide exactamente** con la dirección de
+ruptura de simetría $A_{PP}-A_{EE}$ (verificado a lo largo de toda la curva de §9.3, no
+sólo en el punto de arranque), no es una dirección genérica cualquiera. **Sigue sin
+ejecutar** la parte más fuerte de este candidato: rehacer el cómputo con el Gramiano de
+controlabilidad (o álgebra exacta, no SVD numérica) para obtener la razón *simbólica*,
+no sólo numérica-hasta-$10^{-15}$, de por qué $g=1$ y por qué cae justo en esa
+dirección — von Neumann–Wigner (`disonancia-reglas.md §9.4`) sigue señalando "más grados
+de libertad independientes" (otro molde, no otro parámetro) como el remedio, no un
+recuento exacto de cuántos.
+
+**Por qué estos tres no son una coincidencia de vocabulario.** Los tres —Church,
+*life2vec*, y la codimensión de generación de disonancia— son la misma pregunta
+("¿cuántas dimensiones de riqueza alcanza combinar estos building blocks, y cuántas
+quedan fuera de alcance?") en tres registros: computación pura (cálculo lambda),
+datos empíricos (*life2vec*), y álgebra lineal de un sistema dinámico concreto
+(disonancia). Ninguno prueba a los otros — comparten estructura, no resultado, la misma
+disciplina que ya evitó fusionar hallazgos por parecido de forma en
+`retracted-findings/gyroscopic-stabilization-named-theorem.md`.
+
+**Estatus.** Riguroso donde se verificó (Church; la identificación de §9.3 con §10,
+ahora precisa vía `disonancia-reglas.md §9.7`, incluyendo el hecho más fino de la
+dirección perdida = dirección de ruptura de simetría). Especulativo donde sigue siendo
+candidato (recomputar con Gramiano/álgebra exacta en vez de SVD numérica). No aplicado
+a `manuscript/paper.md`. Sin Coq nuevo.
+
+**Corrección (2026-07-28, misma sesión, más tarde).** El "hecho más fino" de arriba
+—dirección perdida = dirección de ruptura de simetría $A_{PP}-A_{EE}$— resultó apuntar
+a un funcional que es la función **cero en todas partes**, demostrado por Clairaut/
+Schwarz (`disonancia-reglas.md §8.2`), no un hallazgo específico de esta rama. La
+identificación estructural con codimensión de generación (§10/§11) sigue siendo válida
+como marco — sólo cambia a qué funcional se aplica: el candidato correcto es
+$\sigma_1(A_{PE})-\sigma_2(A_{PE})$ (valores singulares del bloque cruzado), y el
+resultado con ese funcional correcto (§8.5: rango$(A_{PE})\le1$ bajo $S_J=0$, mold
+enriquecido de 14 parámetros, evidencia numérica robusta en 25/25 soluciones
+convergentes) es cualitativamente el mismo —degeneración persistente— pero por una vía
+distinta y más limpia que la que este párrafo describía originalmente.
 
 ---
 

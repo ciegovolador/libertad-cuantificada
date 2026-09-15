@@ -38,9 +38,13 @@ Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
 (lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
 a mano.
 
-Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
-(lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
-a mano.
+También podés usar el orquestador directamente:
+
+```bash
+.venv/bin/python analysis/build_orchestrator.py   # construye solo artifacts/web/ (no PDF)
+```
+
+Orquesta las 6 fases (core web → shared components → labs → sync/embed → páginas de referencia → portada) con dependencias entre fases y paralelismo intra-fase.
 
 ## Regenerar una pieza a mano
 
@@ -239,11 +243,11 @@ Embebe **jsCoq** (el mismo motor Coq-a-WASM que ya usa `coq/check.sh` para verif
 headless) con un editor real: se puede evaluar cada demostración del paper línea por
 línea y ver cambiar el estado de la prueba en vivo. Genera una página por cada teoría
 que aparece en `ALL_THEORIES` (en el codigo fuente de `build_coq_web.py`), más un
-`index.html` que apunta a `Stage4.html`.
+`index.html` que apunta a `SlowRuleGameLQ.html`.
 
 ### Soporte para `Require Import Libertad.*`
 
-Stage4.v y LinearAttention.v comparten un preámbulo de ~200 líneas extraído en
+SlowRuleGameLQ.v y LinearAttention.v comparten un preámbulo de ~200 líneas extraído en
 `coq/theories/RouthHurwitzLQ.v`. El builder soporta dos modos:
 
 1. **Con `libertad.coq-pkg`** (compilado por `analysis/build_coq_pkg.py`:

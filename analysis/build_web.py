@@ -273,14 +273,8 @@ def build_sidebar(flat_toc) -> str:
 
 def inject_paper_lab_chips(html: str) -> str:
     """Inject '▶ probalo en el lab' chips after headings that have a corresponding lab."""
-    # Map of paper section slug (from slugify in retag_headers) -> lab slug
-    # Uses nav_map.ROUTE's paper_anchor values
-    lab_for_section = {}
-    for entry in nav_map.ROUTE:
-        if entry.get("paper_anchor") and entry["slug"] != "portada":
-            lab_for_section[entry["paper_anchor"]] = entry["slug"]
+    lab_for_section = nav_map.PAPER_LAB_CHIPS
 
-    # Find all h2/h3 headers with id and inject chip after them if they match
     def repl(m: re.Match) -> str:
         tag, hid, inner = m.group(1), m.group(2), m.group(3)
         lab_slug = lab_for_section.get(hid)
@@ -354,15 +348,21 @@ TEMPLATE = """<!doctype html>
   :root {
     --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
     --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9; --shadow:rgba(0,0,0,.06);
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
   }
   :root[data-theme="dark"] {
     --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
     --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a; --shadow:rgba(0,0,0,.4);
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
       --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a; --shadow:rgba(0,0,0,.4);
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'DM Sans', -apple-system, sans-serif;
     }
   }
   * { box-sizing: border-box; }
@@ -441,6 +441,8 @@ TEMPLATE = """<!doctype html>
   thead th { border-bottom: 2px solid var(--muted); }
   figure { margin: 1.5em auto; text-align: center; }
   figure img { max-width: 100%; height: auto; border-radius: 8px; }
+  figure img[loading="lazy"].visible { opacity: 1; }
+  .katex-display.visible { opacity: 1; }
   figcaption { font-size: .85rem; color: var(--muted); text-align: left; margin-top: .6em;
                 font-family: -apple-system, sans-serif; line-height: 1.5; }
   hr { border: none; border-top: 1px solid var(--rule); margin: 2em 0; }
@@ -472,7 +474,7 @@ TEMPLATE = """<!doctype html>
   <nav class="sidebar" id="sidebar">{sidebar}</nav>
   <main id="main">
     <div class="toolbar">
-      <button id="theme-toggle" title="Modo claro/oscuro">◐</button>
+      <button id="theme-toggle" title="Modo claro/oscuro" aria-label="Alternar modo claro/oscuro">◐</button>
       <input type="search" id="search-box" placeholder="Buscar en el paper… (Enter = siguiente)">
       <span class="search-count" id="search-count"></span>
       <a class="tb-link" href="paper.pdf" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>

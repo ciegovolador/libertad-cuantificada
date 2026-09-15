@@ -28,7 +28,7 @@ sobre el esquema de discretización. El hecho clásico "Euler explícito desesta
 centros" sigue siendo **verdadero y útil como trasfondo**, pero no se sostiene como
 explicación de los dos ejemplos que este proyecto ya construyó — ninguno de los dos es,
 de hecho, un centro. Lo que sí sobrevive, más angosto: el Caso B del criterio exacto
-$N=2$ (`h1-exact-criterion-n2-attention.md`), donde la linealización **sí** es
+$N=2$ (`umbral-rapido-lento-criterio-exacto-n2.md`), donde la linealización **sí** es
 genuinamente contractiva (parte real negativa) y $\eta$ pequeño genuinamente ayuda — ahí
 la teoría estándar de discretización (no el caso patológico de un centro) aplica
 correctamente, sin corrección necesaria.
@@ -96,7 +96,7 @@ este proyecto, y decirlo habría sido sobreclamar**:
   $M$ son $1/T\pm i$ —parte real $1/T>0$, **no puramente imaginaria**—. Es una
   **espiral fuente**, no un centro. Misma conclusión: ya inestable en tiempo continuo,
   Euler no es la causa.
-- El Caso B del criterio exacto $N=2$ (`h1-exact-criterion-n2-attention.md`), donde
+- El Caso B del criterio exacto $N=2$ (`umbral-rapido-lento-criterio-exacto-n2.md`), donde
   $\eta$ pequeño **sí** ayuda, es el único de los tres donde la lectura de discretización
   aplica sin corrección: ahí la parte lineal en el punto fijo **sí** es genuinamente
   contractiva ($V_+<V_-$, parte real negativa), y Euler explícito preserva esa

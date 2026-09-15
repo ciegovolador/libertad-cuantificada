@@ -72,5 +72,50 @@ identidad = punto fijo (Y), seguir jugando = no-terminación (Ω), finito/infini
 termina/no-termina. El renombre `β → γ` (que deja `β` libre para la β-reducción)
 está declarado en el encabezado y en `NUCLEO.md`.
 
+## 6. `S` y `C` no son "regla" y "dato" fijos — son la misma dualidad de cálculo lambda
+(2026-07-28)
+
+**Disparador.** El usuario, releyendo mecánica cuántica (un vector puede ser flecha,
+función, matriz — no hay un tipo "correcto" fijo), pidió aplicar la misma idea a `S`
+(reglas) y `C` (física): ambos pueden ser **dato o función**, según el nivel, tal como en
+cálculo lambda no hay términos que sean "sólo dato" — todo término puede aplicarse o ser
+aplicado, según el contexto de reducción.
+
+**`S` es función (rápido) y dato (lento) — ya está en el paper, nunca nombrado así.** En
+la capa rápida, `S` (los pesos `W_q,W_k,W_v`) es la **función**: transforma `p` en
+conducta `b`. En el juego lento (§4.5 del paper), esa misma `S` —renombrada `θ`— pasa a
+ser **el dato que evoluciona**: `θ̇=-ḡ(θ)` trata la regla como un punto que se mueve, no
+como el operador que aplica. Es exactamente la dualidad término-que-reduce /
+término-que-es-reducido: un **redex** (`(λx.M) N`) tiene `λx.M` actuando como función
+sobre `N`, pero el término compuesto entero, `(λx.M) N`, es *a su vez* dato para
+cualquier contexto que lo contenga. `S` es la función en un piso, el dato en el piso de
+arriba — no dos objetos, el mismo objeto en dos posiciones de la misma reducción.
+
+**`C` es dato (leído) y función (actuante) — también ya está, en `caso-autovector-y-general.md`.**
+`C` (las condiciones, `C_i=W_ke_i`) es lo que se **lee** —dato que entra en la valencia
+`⟨N,C_i⟩`—. Pero el entorno `E` es, literalmente, una **matriz**: `E` actúa sobre `p`
+como `Ep`, un operador, no un valor. `caso-autovector-y-general.md` ya lo dice sin usar
+este vocabulario ("la persona atiende al entorno... el entorno actúa sobre la persona").
+Mismo patrón: `C` es dato desde adentro del cálculo de valencia, función desde la
+dinámica que actualiza `p`.
+
+**Por qué esto no es sólo una observación bonita — es Church encoding, con instancia
+concreta.** La tesis de Church es que **no hace falta un tipo "dato" primitivo**: los
+naturales, booleanos, pares, todo se codifica como función de orden superior (el
+numeral de Church `n := λf.λx.fⁿx` es "aplicar `f`, `n` veces"). La iteración
+`p_{t+1}=p_t+\eta b_t` de la Definición 1 **es**, estructuralmente, ese mismo patrón: `b`
+(la conducta, una función de `p`) se aplica repetidamente, y el número de aplicaciones
+—cuánto ha "corrido" el agente— juega el papel del numeral de Church que cuenta las
+iteraciones. No se afirma una codificación formal (no se construyó el iterador de Church
+explícito para `b`) — se señala la misma forma, disponible para desarrollar.
+
+**Qué NO se afirma.** Esto no es una nueva demostración ni cambia ninguna definición del
+paper — es una relectura del vocabulario ya existente (`S`↔regla/dato, `C`↔condición/
+operador) bajo la lente que Curry-Howard ya trajo a este archivo. No aplicado a
+`manuscript/paper.md`. Candidato, si se retoma: una nota breve en §2.1 o en
+`ciencias-sociales-computacionales.md` (que ya tiene el marco `p`↔vector, `E`↔matriz)
+señalando la dualidad dato/función explícitamente. No ejecutado, a la espera de
+autorización.
+
 Referencias: Church 1936, Barendregt 1984 (cálculo lambda); Howard 1980, Wadler 2015
 (Curry-Howard). Ver `bibliografia.md` §12.

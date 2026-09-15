@@ -1,7 +1,7 @@
 # Red neuronal → red sin adjetivo: PageRank, colapso de rango, y la tensión de tres
 vías que explica por qué el paper eligió la conexión residual
 
-**Origen**: usuario pide conectar el hallazgo de `sources/hopfield-energy-bridge-h1-h4.md`
+**Origen**: usuario pide conectar el hallazgo de `sources/puente-energia-hopfield-inestabilidad-punto-fijo.md`
 (la recursión residual del paper es inestable en el ejemplo trabajado, mientras que la
 versión de reemplazo de Hopfield converge globalmente) con teoría de redes (network
 science) y complejidad combinatoria, con chequeo de voz externa y Coq, y un plan de
@@ -55,7 +55,7 @@ actualización de PageRank es una **combinación convexa** —$\alpha$ de la ima
 operador estocástico, $(1-\alpha)$ de un punto fijo ancla (la distribución uniforme)—:
 $$r_{t+1} = \alpha\underbrace{(P^\top r_t)}_{\text{empuja}} + (1-\alpha)\underbrace{\tfrac1n\mathbf1}_{\text{ancla}}.$$
 Esto es, estructuralmente, exactamente la **iteración de Krasnoselskii-Mann** que
-`hopfield-energy-bridge-h1-h4.md` dejó como "candidata a investigar, no derivada" — y aquí
+`puente-energia-hopfield-inestabilidad-punto-fijo.md` dejó como "candidata a investigar, no derivada" — y aquí
 aparece ya resuelta, en un caso concreto, bien establecido, con 25 años de literatura
 detrás. Su garantía de convergencia viene de **brecha espectral / tiempo de mezcla**
 (Perron-Frobenius), no de un argumento de energía/Lyapunov como Hopfield — un mecanismo de
@@ -103,7 +103,7 @@ no como marco ya establecido:**
 
 **Lo que sobrevive de la idea original, honestamente acotado.** La fila 1 (Hopfield) SÍ
 aplica directamente a la $p_t$ del paper —eso ya estaba establecido en
-`hopfield-energy-bridge-h1-h4.md` y sigue en pie—. La fila 3 (PageRank/KM) sigue siendo
+`puente-energia-hopfield-inestabilidad-punto-fijo.md` y sigue en pie—. La fila 3 (PageRank/KM) sigue siendo
 una **pista real y bien fundada para investigar** —el mecanismo de prueba
 (Perron-Frobenius/mezcla espectral) es genuinamente distinto del de Hopfield (energía) y
 del que falló con LayerNorm (normalización ad hoc)— pero su fila de "Garantía" no puede
@@ -206,7 +206,7 @@ punto fijo de **Brouwer** da, sin ninguna hipótesis adicional, **al menos un pu
 $p^*\in K$ con $b(p^*)=p^*$. Esto cierra la mitad de **existencia** de (H1)
 —incondicionalmente, para cualquier instancia de la Definición 1— dejando sólo unicidad y
 estabilidad condicionadas a $T$ grande (vía no-expansividad, arriba) o a $W_v=W_k$ (vía la
-energía de Hopfield, ya establecido en `hopfield-energy-bridge-h1-h4.md`).
+energía de Hopfield, ya establecido en `puente-energia-hopfield-inestabilidad-punto-fijo.md`).
 
 **Lo que esto cierra, con precisión, y lo que NO.** Con $b$ no-expansiva (T grande) y un
 punto fijo $p^*\in K$ garantizado (Brouwer, incondicional), el teorema clásico de
@@ -274,8 +274,12 @@ auto-destilación que el paper **ya define** en §2.2
 ($p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$), con la diferencia de que aquí el
 "ancla" no es una copia EMA separada $p'_t$ sino la propia salida de atención $b(p_t)$ —
 una reinterpretación natural de un mecanismo que el paper ya tiene, no una importación.
+**Precisión agregada al aplicar esto a `paper.md` (2026-07-27)**: la fórmula de §2.2 tiene
+un tercer término aditivo $\eta b_t$ que la lectura amortiguada de arriba no tiene — el
+caso especial exacto necesita $p'_t:=b(p_t)$ **y** $\eta:=0$, no sólo la primera
+sustitución.
 La brecha (H1)/(H4) para la recursión **aditiva real** (lo que la Definición 1 escribe
-hoy) permanece exactamente como el archivo `hopfield-energy-bridge-h1-h4.md` la dejó:
+hoy) permanece exactamente como el archivo `puente-energia-hopfield-inestabilidad-punto-fijo.md` la dejó:
 **refutada** en el ejemplo trabajado, no cerrada en general.
 
 ## Plan de implementación (revisado tras el segundo chequeo adversarial)

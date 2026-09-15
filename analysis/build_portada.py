@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate artifacts/web/portada.html — the single entry point hub.
+"""Generate artifacts/web/index.html — the single entry point hub.
 
 Single self-contained HTML file (vanilla JS/CSS, no deps), opened directly
 via file:// or served. Uses the same DESIGN.md palette/fonts as the labs,
@@ -8,11 +8,10 @@ and the same localStorage keys for theme + visited tracking.
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
+import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "artifacts" / "web" / "portada.html"
+OUT = ROOT / "artifacts" / "web" / "index.html"
 
 # ELI5 text for each slug in nav_map.ROUTE (except portada itself)
 # Sourced from each lab's .eli5 or the paper
@@ -42,10 +41,22 @@ ELI5_MAP = {
         "Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró."
     ),
     "mapa-conceptual": (
-        "52 ideas conectadas por 69 flechas: arrastrá, filtrá, tocá un nodo para ver su definición exacta."
+        "52 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar."
     ),
     "coq": (
         "Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso."
+    ),
+    "levenshtein-lab": (
+        "Distancia de Levenshtein entre sistemas: dos cadenas y el costo mínimo de transformar una en otra."
+    ),
+    "attention-lab": (
+        "Tenés que traducir una frase larguísima pero solo podés recordar 3 palabras: ¿cuáles elegís mirar? El brillo = cuánto pesa cada palabra."
+    ),
+    "lewin-lab": (
+        "Tu identidad (λ′) se transmite al entorno y se satura en una curva-S frente a la norma (μ′): socialización, equilibrio o liderazgo, medidos en |λ| = γ̂ = λ′ − μ′."
+    ),
+    "shannon-lab": (
+        "Entropía de Shannon y redundancia: medí cuánta información pasa realmente por un canal y cuánta se pierde."
     ),
 }
 
@@ -58,27 +69,21 @@ def extract_eli5(slug: str) -> str:
 def render() -> str:
     # Build cards for all route entries except portada itself
     cards = []
+    nums = [f"{i:02d}" for i in range(1, 15)]
     num_map = {
-        "portada": "⌂",
-        "campo-lab": "①",
-        "sc-lab": "②",
-        "meta-lab": "③",
-        "continuacion-lab": "④",
-        "reglas-lab": "⑤",
-        "ac-lab": "⑥",
-        "ac-blando-lab": "⑦",
-        "tabla-periodica": "⑧",
-        "mapa-conceptual": "⑨",
-        "coq": "⑩",
+        slug: num
+        for slug, num in zip(
+            [e["slug"] for e in template_base.nav_map.ROUTE if e["slug"] != "portada"],
+            nums,
+        )
     }
-    for entry in nav_map.ROUTE:
+    for entry in template_base.nav_map.ROUTE:
         slug = entry["slug"]
+        if slug == "portada":
+            continue
         num = num_map.get(slug, "•")
-        advanced = slug in ("tabla-periodica", "mapa-conceptual")
-        coq_warning = slug == "coq"
-
-        advanced_pill = '<span class="pill adv">avanzado</span>' if advanced else ""
-        coq_warn = '<span class="pill warn">⚠ necesita http://</span>' if coq_warning else ""
+        if slug == "coq":
+            num = "✓"
         paper_section_map = {
             "campo-lab": "§2.1–2.2",
             "sc-lab": "§2.2–3",
@@ -87,26 +92,31 @@ def render() -> str:
             "reglas-lab": "§4.5",
             "ac-lab": "Ap. I, H, G",
             "ac-blando-lab": "Ap. I",
+            "levenshtein-lab": "Ap. J",
+            "attention-lab": "§5.1–5.3",
+            "lewin-lab": "§4.6",
+            "shannon-lab": "§5.4",
             "tabla-periodica": "Ap. H",
             "mapa-conceptual": "todo",
             "coq": "Ap. F",
         }
+        meta = "avanzado" if slug in ("tabla-periodica", "mapa-conceptual") else ""
+        if slug == "coq":
+            meta = "necesita http://"
+        section = paper_section_map.get(slug, "")
+        if section and meta:
+            ref = f'<small class="card-ref"><span class="meta">{meta}</span> · {section}</small>'
+        elif section:
+            ref = f'<small class="card-ref">{section}</small>'
+        else:
+            ref = f'<small class="card-ref"><span class="meta">{meta}</span></small>' if meta else ""
         href = "coq/index.html" if slug == "coq" else f"{slug}.html"
         cards.append(f"""
-        <article class="card" data-slug="{slug}">
-          <div class="card-top">
-            <span class="num">{num}</span>
-            {advanced_pill}
-          </div>
-          <h3>{entry['title']}</h3>
+        <a class="card" href="{href}" data-slug="{slug}">
+          <span class="card-num">{num}</span>
+          <h3>{entry['title']}</h3>{ref}
           <p class="eli5">{ELI5_MAP.get(slug, '')}</p>
-          <div class="card-bottom">
-            <span class="section">{paper_section_map.get(slug, '')}</span>
-            <a class="go" href="{href}" data-slug="{slug}">Ir →</a>
-          </div>
-          <div class="visited-mark" aria-hidden="true">✓</div>
-          {coq_warn}
-        </article>""")
+        </a>""")
 
     # Continue-where-left-off banner
     continue_banner = """
@@ -115,193 +125,186 @@ def render() -> str:
       <a id="continue-link" class="cta" href="#">Continuar →</a>
     </div>"""
 
+    stops_items = []
+    for entry in template_base.nav_map.ROUTE:
+        k = entry["slug"]
+        if k == "portada":
+            continue
+        v = ELI5_MAP.get(k, entry.get("title", ""))
+        n = num_map.get(k, "•")
+        stops_items.append(f"    {{slug: '{k}', title: '{v}', num: '{n}'}}")
+    stops_str = ",\n".join(stops_items)
+
     # Primary CTA + two secondary links in secondary-links div
     doors = """
-    <div class="doors">
-      <a class="door primary cta" href="campo-lab.html" data-slug="campo-lab">
-        <span class="door-icon">▶</span>
-        <span class="door-label">Empezar de cero</span>
-        <span class="door-desc">primera parada: el campo y la conducta</span>
-      </a>
+      <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">
-        <a class="door secondary" href="paper.html" target="_blank" rel="noopener">
-          <span class="door-icon">📄</span>
-          <span class="door-label">Leer el paper</span>
-          <span class="door-desc">versión rigurosa · PDF disponible</span>
-        </a>
-        <a class="door secondary" href="mapa-conceptual.html" data-slug="mapa-conceptual">
-          <span class="door-icon">🗺</span>
-          <span class="door-label">Ya conozco esto</span>
-          <span class="door-desc">llevame al mapa completo</span>
-        </a>
-      </div>
-    </div>"""
+        <a href="paper.html">Leer el paper</a>
+        <a href="mapa-conceptual.html">Ir al mapa</a>
+      </div>"""
 
-    html = f"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!--NAV_HEAD_JS-->
-<title>Libertad cuantificada — portada</title>
-<!--FONT_LINKS-->
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<style>
-/*THEME*/
-/*NAV_CSS*/
-  :root {{
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
-    --accent:#8a3b2f; --accent-soft:#f4e6e1;
-    --ochre:#c9962e; --ochre-soft:#f7ecd4;
-    --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-body: 'DM Sans', -apple-system, sans-serif;
-  }}
-  :root[data-theme="dark"] {{
-    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-    --accent:#e0a08a; --accent-soft:#3a2620;
-    --ochre:#e0bb6a; --ochre-soft:#3a3016;
-    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
-  }}
-  @media (prefers-color-scheme: dark) {{
-    :root:not([data-theme="light"]) {{
-      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-      --accent:#e0a08a; --accent-soft:#3a2620;
-      --ochre:#e0bb6a; --ochre-soft:#3a3016;
-      --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
-    }}
-  }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin:0; background:var(--bg); color:var(--ink);
-    font-family:var(--font-body); line-height:1.6; padding: 0; }}
-  .wrap {{ max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
-  header.hero {{ text-align: center; margin-bottom: 2.5rem; }}
-  header.hero h1 {{ font-family: var(--font-display); font-size: clamp(2rem, 5vw, 2.8rem);
-    line-height: 1.2; margin: 0 0 .5rem; font-weight: 700; }}
-  header.hero .tagline {{ font-family: var(--font-display); font-style: italic; font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-    color: var(--muted); margin: 0 0 1.5rem; max-width: 60ch; margin-left: auto; margin-right: auto; }}
-  .doors {{ display: flex; flex-direction: column; gap: 1rem; margin: 2rem auto 3rem; max-width: 520px; }}
-  .door {{ display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border-radius: 12px;
-    text-decoration: none; border: 2px solid var(--rule); background: var(--panel);
-    transition: border-color .2s, background .2s, transform .1s; }}
-  .door:active {{ transform: scale(0.99); }}
-  .door.primary {{ border-color: var(--accent); background: var(--accent-soft); }}
-  .door.primary:hover {{ border-color: var(--accent); background: var(--accent); color: #fff; }}
-  .door.secondary:hover {{ border-color: var(--accent); background: var(--accent-soft); }}
-  .secondary-links {{ display: flex; flex-direction: column; gap: 1rem; width: 100%; }}
-  .door-icon {{ font-size: 1.5rem; line-height: 1; flex-shrink: 0; }}
-  .door-label {{ font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; color: var(--ink); }}
-  .door.primary .door-label {{ color: var(--accent); }}
-  .door.primary:hover .door-label {{ color: #fff; }}
-  .door-desc {{ font-size: .9rem; color: var(--muted); }}
-  .door.primary:hover .door-desc {{ color: rgba(255,255,255,.85); }}
-
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.25rem; margin-top: 2rem; }}
-  .card {{ position: relative; border: 1px solid var(--rule); border-radius: 12px;
-    background: var(--panel); padding: 1.25rem; display: flex; flex-direction: column;
-    min-height: 220px; transition: border-color .2s, box-shadow .2s; }}
-  .card:hover {{ border-color: var(--accent); box-shadow: 0 8px 24px var(--shadow); }}
-  .card-top {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .5rem; }}
-  .card .num {{ font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1; }}
-  .pill {{ font-size: .65rem; font-weight: 600; padding: .15em .55em; border-radius: 999px;
-    text-transform: uppercase; letter-spacing: .04em; }}
-  .pill.adv {{ background: var(--ochre-soft); color: var(--ochre); border: 1px solid var(--ochre); }}
-  .pill.warn {{ background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }}
-  .card h3 {{ font-family: var(--font-display); font-size: 1.1rem; margin: 0 0 .5rem; font-weight: 600; }}
-  .card .eli5 {{ font-family: var(--font-display); font-style: italic; font-size: .92rem;
-    color: var(--ink); line-height: 1.5; margin: 0 0 1rem; flex: 1; }}
-  .card-bottom {{ display: flex; justify-content: space-between; align-items: center; margin-top: auto; }}
-  .card .section {{ font-size: .78rem; color: var(--muted); font-family: var(--font-body); }}
-  .card .go {{ font-family: var(--font-display); font-size: .9rem; color: var(--accent);
-    text-decoration: none; font-weight: 500; }}
-  .card .go:hover {{ text-decoration: underline; }}
-  .visited-mark {{ position: absolute; top: .75rem; right: .75rem; font-size: 1.2rem;
-    color: var(--ochre); opacity: 0; transition: opacity .3s; pointer-events: none; }}
-  .card.visited .visited-mark {{ opacity: 1; }}
-  .continue-banner {{ display: flex; align-items: center; justify-content: center; gap: 1rem;
-    padding: 1rem 1.5rem; background: var(--accent-soft); border: 2px solid var(--accent);
-    border-radius: 10px; margin-bottom: 2rem; font-family: var(--font-display); }}
-  .continue-banner #continue-text {{ color: var(--ink); }}
-  .cta {{ display: inline-block; background: var(--accent); color: #fff; padding: .6em 1.2em;
-    border-radius: 8px; text-decoration: none; font-weight: 600; font-family: var(--font-body); }}
-  .cta:hover {{ opacity: .9; }}
-
-  @media (max-width: 560px) {{
-    .door {{ flex-direction: column; text-align: center; gap: .5rem; }}
-    .door-label {{ font-size: 1rem; }}
-  }}
-</style>
-</head>
-<body>
-<!--NAV-->
+    return template_base.render_portada_page(
+        title="Libertad cuantificada — portada",
+        description="Libertad cuantificada: una exploración interactiva de la libertad como acoplamiento dinámico, con laboratorios, el paper completo y una tabla periódica de sistemas.",
+        body_html=f"""
+<main id="contenido" tabindex="-1">
 <div class="wrap">
-  <header class="hero">
-    <h1>Libertad cuantificada</h1>
-    <p class="tagline">¿Qué significa ser libre, en números? Dos medidas: ¿puedo cambiar el mundo? y ¿puedo seguir siendo yo mientras lo intento?</p>
-  </header>
+  <div class="welcome-banner" id="welcome-banner">
+    <button class="close-welcome" id="close-welcome" aria-label="Cerrar bienvenida">Entendido</button>
+    <h2>Bienvenido</h2>
+    <p>Esta es una exploración interactiva — podés seguir la ruta guiada de laboratorios o ir directo al mapa completo.</p>
+    <a href="campo-lab.html" class="cta">Empezar la ruta &rarr;</a>
+  </div>
+  <p class="kicker">la libertad como acoplamiento</p>
+  <div class="masthead">
+    <h1>Libertad <span class="tag">cuantificada</span></h1>
+    <div class="plate">
+      <p>¿Qué significa ser libre, en números?<br>Dos medidas:</p>
+      <p><span class="accent-chip" style="background: var(--primary)"></span>¿puedo cambiar el mundo?</p>
+      <p><span class="accent-chip" style="background: var(--secondary)"></span>¿puedo seguir siendo yo mientras lo intento?</p>
+    </div>
+  </div>
   {continue_banner}
-  {doors}
-  <div class="grid" id="grid">
+  <hr class="rule">
+  <p class="index-title">Trece paradas · índice</p>
+  <div class="index">
     {''.join(cards)}
   </div>
-  <p style="text-align:center; color:var(--muted); font-size:.85rem; margin-top:2.5rem;">
-    Coq interactivo → <a href="coq/index.html" target="_blank" rel="noopener" style="color:var(--accent);">coq/index.html</a>
-    <span class="pill warn" style="margin-left:.5rem;">⚠ necesita http://</span>
-  </p>
+  <div class="hero-actions">{doors}</div>
 </div>
-<script>
-(function() {{
+</main>
+""",
+        head_css=r"""
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); line-height:1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  body[data-nav-slug="portada"] #site-nav .nav-track,
+  body[data-nav-slug="portada"] #site-nav .arrow { display: none; }
+  body[data-nav-slug="portada"] #site-nav { justify-content: space-between; }
+  .kicker { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--secondary); margin: 0 0 1rem; }
+  .masthead { border-top: 3px solid var(--primary); padding-top: 1.6rem;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+  .masthead h1 { font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; margin: 0 0 1.2rem; max-width: 14ch; }
+  .masthead h1 .tag { color: var(--primary); }
+  .plate { flex: 0 0 300px; border-left: 1px solid var(--rule); padding-left: 1.4rem;
+    font-size: .95rem; color: var(--muted); }
+  .plate p { margin: 0 0 1rem; }
+  .accent-chip { display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    margin-right: .5rem; vertical-align: -2px; }
+  .rule { border: 0; border-top: 1px solid var(--rule); margin: 2.6rem 0; }
+  .index-title { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 1.6rem; }
+  .index { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; }
+  .card { display: grid; grid-template-columns: 3.5rem 1fr auto; grid-template-areas:
+    "num title ref" ". eli5 eli5"; gap: .1rem .6rem; align-items: baseline;
+    padding: .9rem 0; border-bottom: 1px solid var(--rule); text-decoration: none;
+    color: var(--ink); }
+  .card:hover { color: var(--tertiary); }
+  .card:hover .card-num, .card:hover .card-ref { color: var(--tertiary); }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card-num { grid-area: num; font-family: var(--font-mono); font-size: .72rem;
+    color: var(--primary); }
+  .card h3 { grid-area: title; font-family: var(--font-display); font-weight: 500;
+    font-size: 1.18rem; margin: 0; }
+  .card-ref { grid-area: ref; font-size: .8rem; color: var(--muted); justify-self: end; }
+  .card-ref .meta { color: var(--ochre-text); }
+  .card .eli5 { grid-area: eli5; color: var(--muted); font-size: .85rem; margin: .2rem 0 0; }
+  .card.visited .card-num::after { content: " · visto"; color: var(--ochre-text); font-weight: 400; }
+
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem;
+    margin-top: 2.8rem; }
+  .cta { display: inline-block; background: var(--primary); color: var(--primary-ink);
+    text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    padding: .8em 1.8em; border-radius: 2px; }
+  .cta:hover { opacity: .9; }
+  .secondary-links { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }
+  .secondary-links a { color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
+    padding-bottom: .1em; }
+  .secondary-links a:hover { border-color: var(--secondary); color: var(--secondary); }
+
+  .continue-banner { display: flex; align-items: center; justify-content: center; gap: 1rem;
+    padding: .75rem 1.25rem; background: var(--primary-soft); border: 1px solid var(--primary);
+    border-radius: 2px; margin: 2rem 0; font-family: var(--font-display); font-size: .9rem; }
+  .continue-banner #continue-text { color: var(--ink); }
+  .continue-banner .cta { font-size: .9rem; padding: .45em 1em; }
+
+  .welcome-banner { display: none; position: relative; margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem; background: var(--primary-soft); border: 1px solid var(--primary);
+    border-radius: 2px; }
+  .welcome-banner h2 { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--secondary); margin: 0 0 .5rem; font-weight: 400; }
+  .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5;
+    max-width: 52ch; }
+  .welcome-banner .close-welcome { position: absolute; top: .5rem; right: .6rem; background: none;
+    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .6rem .8rem; line-height: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-body); }
+  .welcome-banner .close-welcome:hover { color: var(--ink); }
+  .welcome-banner .cta { font-size: .9rem; padding: .45em 1em; }
+
+  @media (max-width: 720px) {
+    .masthead { flex-direction: column; gap: 1rem; }
+    .plate { flex: none; border-left: 0; padding-left: 0; }
+    .index { grid-template-columns: 1fr; }
+    .card { grid-template-columns: 2.6rem 1fr auto; }
+  }
+""",
+        body_js=r"""<script>
+(function() {
+  // STOPS data for continue banner — must be before first use (hoisting)
+  var STOPS = [
+    """ + stops_str + """
+  ];
+
   // Theme restore (must run before paint)
   var t = localStorage.getItem('libertad-theme');
   if (t) document.documentElement.setAttribute('data-theme', t);
 
   // Theme toggle (delegated to nav rail's button)
   var themeBtn = document.getElementById('theme-toggle');
-  if (themeBtn) {{
-    themeBtn.addEventListener('click', function() {{
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
       var cur = document.documentElement.getAttribute('data-theme');
       var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('libertad-theme', next);
-    }});
-  }}
+    });
+  }
 
   // Visited cards from localStorage
-  var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{{}}');
-  document.querySelectorAll('.card[data-slug]').forEach(function(card) {{
+  var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+  document.querySelectorAll('.card[data-slug]').forEach(function(card) {
     if (seen[card.dataset.slug]) card.classList.add('visited');
-  }});
+  });
 
   // Continue banner
   var ruta = localStorage.getItem('libertad-ruta');
-  if (ruta) {{
-    var entry = STOPS.find(function(s) {{ return s.slug === ruta; }});
-    if (entry) {{
+  if (ruta) {
+    var entry = STOPS.find(function(s) { return s.slug === ruta; });
+    if (entry) {
       var banner = document.getElementById('continue-banner');
       var text = document.getElementById('continue-text');
       var link = document.getElementById('continue-link');
       text.textContent = 'Continuar donde quedaste: ' + entry.num + ' ' + entry.title;
       link.href = entry.slug + '.html';
       banner.style.display = 'flex';
-    }}
-  }}
+    }
+  }
 
-  // STOPS data for continue banner
-  var STOPS = {list(ELI5_MAP.items())};
-}})();
-</script>
-</body>
-</html>"""
-
-    # Replace placeholders
-    html = html.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
-    html = html.replace("/*THEME*/", lab_theme.CSS_THEME)
-    html = html.replace("/*NAV_CSS*/", lab_theme.NAV_CSS)
-    html = html.replace("<!--NAV_HEAD_JS-->", lab_theme.NAV_HEAD_JS)
-    html = html.replace("<!--NAV-->", lab_theme.NAV_HTML("portada"))
-    # Note: NAV_JS_TAIL not needed on portada (no slug to mark visited)
-    return html
+  // Welcome banner (first visit only)
+  var hasVisited = Object.keys(seen).length > 0;
+  if (!hasVisited) {
+    document.getElementById('welcome-banner').style.display = 'block';
+  }
+  document.getElementById('close-welcome').addEventListener('click', function() {
+    document.getElementById('welcome-banner').style.display = 'none';
+    seen['portada'] = true;
+    localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+  });
+})();
+</script>""",
+    )
 
 
 def main() -> int:

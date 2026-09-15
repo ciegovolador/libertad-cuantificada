@@ -101,7 +101,7 @@ entropía `H(w)` miden la "masa fuera de blanco" y colapsan juntos cuando
 `T → 0`: en el límite determinista, la incertidumbre y el conflicto
 desaparecen al mismo tiempo.
 
-## 7. Cuantización del conflicto (Apéndice D)
+## 7. Cuantización del conflicto (Apéndice L)
 
 En el límite de autómata celular (Proposición 5), el bivector `A` está
 **cuantizado**: nulo en el acierto, norma exactamente 1 en cualquier error.
@@ -174,6 +174,85 @@ Los siguientes resultados están formalizados en
 Tipos: `RSIRegime` (StableImprovement | OscillatoryDrift |
 DivergentEscape), `RSILQSystem` (record con a0, c0, Hac).
 
-Stage4.v usado como referencia textual (no Require por WASM):
+SlowRuleGameLQ.v usado como referencia textual (no Require por WASM):
 `root_real_part_pos`, `trJ_eq`, `detJ_eq`, `regime_convergente`,
 `regime_ciclo`, `regime_escape`.
+
+## 11. Test-time training como "un piso más arriba"; ilustración anecdótica (Weco, 2026)
+
+Relocalizado desde `manuscript/paper.md` Apéndice H.12 (2026-07-31, ver reviews/ del
+audit que lo motivó; esa sección del paper es hoy §6.2, tras una poda posterior de
+Apéndice H); el paper conserva sólo la identificación y el gap-flag.
+
+**TTT como capa lenta desenrollada.** La equivalencia entre *test-time training* (TTT:
+reentrenar el modelo con cada entrada, en el momento de usarlo) y atención lineal (Liu et
+al., 2026, arXiv:2602.21204) prueba que un paso de gradiente de bucle interno es
+exactamente un operador de atención lineal. Esa lectura ("la auto-mejora es otra capa de
+atención un piso más arriba") sólo se aplica al desenrollado del propio juego lento
+$\dot\theta=-\bar g(\theta)$ cuando éste es un descenso de gradiente genuino — esto es,
+cuando su parte antisimétrica se anula en un entorno del estacionario ($A\equiv0$, juego
+potencial/cooperativo, con $S_J$ como Hessiano de un potencial: Proposición 5(iii) más el
+lema de Poincaré). En el régimen Reina Roja rotacional ($A\neq0$, Definición 8) la parte
+rotacional no es el gradiente de ningún escalar y la lectura se rompe exactamente ahí. La
+imagen recursiva vale, pues, condicionalmente: sólo si el juego de reglas es potencial.
+
+**Ilustración anecdótica: Weco (2026).** Weco (2026) (blog post, no revisado por pares)
+ilustra un agente de investigación autónomo que optimizó su propio código sobre 100
+iteraciones, generando siete versiones sucesivas mejoradas de sí mismo, y que — sin
+instrucción explícita — redujo espontáneamente su propia tasa de *reward hacking* del 63%
+al 34% a lo largo del proceso. Es, en el vocabulario de este marco, una trayectoria
+observada del juego lento que permanece en el régimen convergente de la Proposición 7 en
+vez de escapar hacia la persecución (Definición 4) o ciclar en la Reina Roja rotacional
+(Definición 8) — una ilustración anecdótica, no un caso controlado.
+
+**Falta para ser resultado:** (i) el Teorema 1 exige capa rápida globalmente estable en
+$x^*(\theta)$ (H1) y pasos decrecientes — ninguna de las dos condiciones está verificada
+para un sistema de auto-mejora real, sólo para la instancia softmax del paper; (ii) la
+Proposición 7 resuelve el caso lineal-cuadrático escalar — extender el umbral exacto de
+régimen a un espacio de reglas de dimensión alta (el caso real de RSI) es abierto, y la
+Proposición 12 ya muestra que a $m=2$ el caos acotado es imposible pero a $m\ge3$ no hay
+clasificación completa; (iii) el resultado de Weco (2026) no reporta $\gamma$, $J$, ni
+ningún objeto de este marco directamente — mapear su métrica de *reward hacking* a un
+régimen de la Proposición 7 requeriría instrumentar el propio proceso de auto-mejora con
+el protocolo de sondeo de la Proposición 8, no sólo leer el resultado final.
+
+## 12. Vetting (Claude Code, 2026-08-06)
+
+**Qué se revisó.** Este archivo completo, contra `manuscript/paper.md` §6.2's RSI
+bullet (antes Apéndice H.12), disparado por una poda de Apéndice H que había
+comprimido H.12 y perdido varias de sus conexiones (corregido en la misma sesión) — el
+usuario pidió entonces "recorrer la información y seguir el proceso" en vez de confiar
+en el bullet ya condensado.
+
+**Hallazgo principal, no causado por esta sesión pero encontrado en ella:** §10 de este
+archivo documenta `coq/theories/RecursiveSelfImprovement.v` —verificado desde
+2026-07-16, 0 `Admitted`, ya en la lista de páginas de `artifacts/web/coq/`— que
+**nunca estuvo citado** en `manuscript/paper.md` ni en
+`sources/coq-verification-table.md`, en ningún momento desde su creación. Es un caso de
+cobertura asimétrica de libro de texto: la mitad "propuesta" de la conexión RSI vivía en
+el paper (H.12, ahora §6.2), la mitad "mecanizada" vivía sólo aquí, sin puntero de
+vuelta.
+
+**Qué prueba el archivo, honestamente** (según su propio encabezado, verificado): NO es
+matemática nueva — reconstruye inline el Routh-Hurwitz 2×2 de `SlowRuleGameLQ.v`, re-deriva la
+independencia RR1/RR2 de `RedQueenIndependence.v` bajo nombres RSI, y envuelve la
+no-identificabilidad de `Pursuit.v`. El único predicado genuinamente nuevo,
+`meta_rsi_gate`/`meta_gate_trivial`, es una tautología declarada como tal por el propio
+archivo (§5) — el contenido real es la Proposición 7(ii) ya probada en otro lado.
+
+**Aplicado:** fila nueva en `sources/coq-verification-table.md`; cita añadida al bullet
+RSI de `manuscript/paper.md` §6.2, con la salvedad honesta ("son los mismos teoremas del
+cuerpo, no una prueba distinta") para no convertir un re-empaquetado en un resultado
+nuevo.
+
+**Addendum (2026-08-08, auditoría de literatura):** el bullet RSI enmarcaba toda la
+literatura previa como "discusión cualitativa" (Schmidhuber/Omohundro/Bostrom/Chalmers).
+Yudkowsky (2013) es una excepción parcial genuina —sí formaliza, aunque de una sola
+variable y sin régimen de ciclo— y ahora está co-citado con esa salvedad exacta. Ver
+`sources/bibliografia.md` §27.
+
+**Otros tres archivos hermanos revisados en la misma pasada** (`no-free-lunch.md`,
+`wolfram-bugs-ruliology-2026.md`, `wolfram-games-between-programs.md`): sin Coq oculto
+—el primero no menciona Coq, los otros dos declaran explícitamente que reusan
+verificaciones ya citadas (`GibbsVariationalKL.v`, `Bisimulation.v`), sin afirmación
+matemática nueva que verificar.

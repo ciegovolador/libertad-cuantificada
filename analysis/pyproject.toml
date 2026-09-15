@@ -41,6 +41,10 @@ ignore = [
     "T201",  # print statements allowed in build scripts
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# torch idiom: `torch.nn.functional as F`
+"lewin_former.py" = ["N812"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
@@ -76,12 +80,14 @@ check_untyped_defs = true
 no_implicit_optional = true
 strict = true
 ignore_missing_imports = true
+# mypy's `exclude` takes REGEXES, not glob patterns. `*/.venv/*` is an invalid
+# regex ("nothing to repeat"), so mypy aborted with exit 2 on every run -- never
+# noticed because CI died earlier, at `uv pip install`. Rewritten as regexes.
 exclude = [
-    ".venv",
-    "*/.venv/*",
-    "*/build_*.py",
-    "*/build_all.py",
-    "*/publish_web.py",
+    "(^|/)\\.venv/",
+    "(^|/)build_[^/]*\\.py$",
+    "(^|/)build_all\\.py$",
+    "(^|/)publish_web\\.py$",
 ]
 
 [[tool.mypy.overrides]]
@@ -89,7 +95,12 @@ module = "numpy"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Was ["tests"], which resolves to a NONEXISTENT analysis/tests/ -- so
+# `pytest` run from this directory silently collected 0 items and reported
+# success. CI worked around it by passing ../tests explicitly (2026-08-19),
+# but the trap stayed live for anyone running pytest by hand. Fixed at the
+# root 2026-09-05.
+testpaths = ["../tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]

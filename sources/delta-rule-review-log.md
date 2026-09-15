@@ -127,7 +127,7 @@ sección, y qué no" discipline. The §7.1 gate-mapping material is a proposal, 
 rigorous enough for the paper by §11.3's correction, and stays in `sources/` until
 narrowed.
 
-### 11.5 Second integration candidate, checked more carefully (session continued): Apéndice H.12, gap (i)
+### 11.5 Second integration candidate, checked more carefully (session continued): Apéndice H.12, gap (i) (renamed §6.2 in a later poda, note added 2026-08-19)
 
 H.12 (`manuscript/paper.md`, RSI identification) lists as its first open gap: "(i) el
 Teorema 1 exige capa rápida globalmente estable en $x^*(\theta)$ (H1) y pasos
@@ -328,7 +328,8 @@ mechanism, not just a contradiction. Applied to synthesis §7.3.
 **§7.2 rescued under a different, type-correct reading.** Rather than leave the
 four-quadrant gate table's "project analog" column empty, both $b_t$ and $w_t$ (both
 endogenous) map cleanly onto the Levenshtein edit alphabet {insert, delete, substitute,
-match} that the paper already uses for combinatorial complexity (Apéndice J.9,
+match} that the paper already uses for combinatorial complexity (Apéndice H.9, corrected
+2026-08-19, was "J.9" — Apéndice J no longer exists, merged into H;
 `sources/meme-levistein-complexity.md`, `sources/complejidad-combinatoria.md` §8):
 $(1,1)$=substitute, $(0,0)$=match/no-op, $(1,0)$=delete, $(0,1)$=insert (unmatched —
 the previously "unstable? open question" corner is exactly a pure-insert edit with no
@@ -402,8 +403,19 @@ cites only arXiv:2602.21204, not the discredited "KDA = Gated DeltaNet-2" claim.
 **Verdict: stronger than the withdrawn candidate**, and for a structural reason, not just
 better wording — it's anchored entirely in the paper's own Prop 7 decomposition rather
 than an external architecture-class claim, so it doesn't need the KDA/production-deployment
-argument at all. Status: staged here, matches the disciplined bar, **not yet applied** to
-`paper.md` — same standing rule as the §4.5.7 candidate.
+argument at all.
+
+**Applied (2026-07-27), authorized explicitly.** The candidate sentence, unchanged, is now
+the closing sentence of Apéndice H.12 in `paper.md` (note added 2026-08-19: that section
+was later relocated to §6.2 during an Apéndice H pruning pass — this entry is historical,
+describing state as of 2026-07-27). Re-verified before applying: the
+neighborhood-vs-pointwise distinction (§13's key finding) against the actual "Lectura de
+juego" text (`paper.md`, right after Proposición 7's statement) — confirmed the paper
+already says "si $J(\theta)$ fuese simétrico **en todo un entorno**, $\bar g$ sería
+localmente un gradiente (lema de Poincaré)," matching the candidate's $A\equiv0$-in-a-
+neighborhood framing exactly, not the weaker pointwise reading. Citation
+(`arXiv:2602.21204`) confirmed already in the bibliography (added for §4.5.7's own
+citation of the same paper).
 
 ## 14. Cross-check: do OSDN=FDR or the Levenshtein rescue change any rejected verdict?
 
@@ -457,7 +469,8 @@ already-cleared §4.5.7 sentence:**
    the paper itself" — needs the diagonal-Fisher identity verified line-for-line against
    `fluctuation-dissipation-linear-response.md`.
 3. The Levenshtein rescue needs the soft-edit-alphabet ↔ combinatorial-complexity link
-   made rigorous against Apéndice J.9's actual current scope (see §16 below), not left as
+   made rigorous against Apéndice H.9's actual current scope (corrected 2026-08-19, was
+   "J.9" — Apéndice J no longer exists, merged into H; see §16 below), not left as
    analogy.
 4. Across everything: the "KDA = Gated DeltaNet-2" error (§11.7) must not resurface in
    any future edit — it's wrong, not just unverified.

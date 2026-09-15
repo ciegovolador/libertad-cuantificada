@@ -1,0 +1,39 @@
+# Project identifiers that ALSO exist in the Coq/Rocq standard library.
+#
+# Why this file exists (2026-09-05). `SymmetricPairsAlwaysRotate.v` used `disc`
+# from `RotationRequiresOppositeSigns.v` without importing it, and
+# `Coq.Reals.Rtopology` also defines `disc`. Under `check.sh` (which inlines
+# dependency source) it resolved to the project's; under native `coqc` (which
+# links .vo and does not re-export) it resolved to the STANDARD LIBRARY's. Same
+# file, same proof script, a different mathematical object depending on the
+# toolchain.
+#
+# That one was caught only because the stdlib's `disc` has an incompatible type
+# (`posreal`), so it produced an error. A collision whose signature HAPPENS TO
+# MATCH would compile clean under both toolchains and silently prove a different
+# theorem. Nothing can detect that automatically -- so the next best thing is to
+# keep the hazard VISIBLE and require every new collision to be acknowledged
+# here on purpose, rather than arriving unnoticed.
+#
+# If tests/test_stdlib_name_collisions.py fails with a NEW name, decide:
+#   * rename the project identifier (safest), or
+#   * add it here, and make sure every file using it imports the defining
+#     module AFTER `Reals`/`Lra`/etc. so the project definition shadows.
+#
+# Acknowledged as of 2026-09-05:
+C1
+E1
+F
+V
+ceiling
+disc
+sqr_pos
+sum
+sum_plus
+transp
+# `continuity_scal` (2026-09-14): `Coq.Reals.Ranalysis1` también lo define. La
+# re-derivación es deliberada y de significado idéntico (multiplicar por escalar
+# conserva continuidad), para autocontención WASM de `SegmentAverageFromJacobian.v`;
+# único usuario es el propio archivo, que importa `Reals` antes de definirlo, así el
+# sombreo vale igual bajo `check.sh` (inlined) y bajo `coqc` (enlazado `.vo`).
+continuity_scal

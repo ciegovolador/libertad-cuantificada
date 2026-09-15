@@ -1,0 +1,173 @@
+{
+  "nonlinear_count": 56,
+  "failures_count": 24,
+  "survivors_count": 32,
+  "all_failures_separable_and_unbalanced": true,
+  "no_survivors_separable": true,
+  "reduction_identity_check_rule30": [
+    {
+      "T": 1.0,
+      "ratio_direct": -0.040768471735094305,
+      "ratio_predicted": -0.04076847173509428,
+      "matches": true
+    },
+    {
+      "T": 0.5,
+      "ratio_direct": 0.14721151167642632,
+      "ratio_predicted": 0.14721151167642632,
+      "matches": true
+    },
+    {
+      "T": 0.3,
+      "ratio_direct": 0.5052205923585471,
+      "ratio_predicted": 0.505220592358547,
+      "matches": true
+    }
+  ],
+  "failures_detail": [
+    {
+      "rule": 30,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 45,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 54,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 57,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 75,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 86,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 89,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 99,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 101,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 106,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 108,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 120,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 135,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 147,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 149,
+      "separable": true,
+      "bias": -0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 154,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 156,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 166,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 169,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 180,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 198,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 201,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 210,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    },
+    {
+      "rule": 225,
+      "separable": true,
+      "bias": 0.5,
+      "unbalanced": true
+    }
+  ]
+}

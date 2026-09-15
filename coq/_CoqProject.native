@@ -1,0 +1,59 @@
+# Registro de compilación del bloque mathcomp NATIVO.
+#
+# Existe porque, hasta 2026-09-06, estas 31 teorías las compilaba NADIE: no
+# aparecían en _CoqProject, así que `test_coq_native_build.py` no las veía, y
+# `check.sh` (WASM) no puede cargar mathcomp por construcción. Mientras tanto
+# §6.4 las cita en su frase de cabecera y varias cargan marcas ⊢ -- entre ellas
+# la Proposición 14(iv), la ruta mathcomp de la Observación 10 y el certificado
+# del Teorema 1. Una marca ⊢ sin compilador detrás es justo lo que este
+# proyecto dice que no tolera.
+#
+# Van aparte de _CoqProject porque necesitan mathcomp, pero comparten el MISMO
+# prefijo lógico `Libertad`: se requieren entre sí como `Libertad.X`, así que
+# el orden de abajo es TOPOLÓGICO, no alfabético. (Un primer intento usó
+# `LibertadNative` y un escaneo de dependencias cuyo regex cortaba en el primer
+# punto: 18 de 31 fallaron con «Cannot find a physical path bound to logical
+# path». La guarda nueva lo encontró en su primera corrida, que es para lo que
+# está.)
+-Q theories_native Libertad
+-theories_native/AntisymmetricPurelyImaginary.v
+-theories_native/AntisymmetricDeterminantIdentity.v
+-theories_native/BivectorLagrange.v
+-theories_native/DisonanciaRankChain.v
+-theories_native/GramSchmidtStep.v
+-theories_native/GramSchmidtList.v
+-theories_native/GramSchmidtConstruct.v
+-theories_native/GramSchmidtOrthonormalMatrix.v
+-theories_native/GramSchmidtResidualCombination.v
+-theories_native/GramSchmidtSpanPreservation.v
+-theories_native/OrthogonalComplementBasis.v
+-theories_native/RealEigenvectorExists.v
+-theories_native/GramSchmidtSubmxBridge.v
+-theories_native/GramSchmidtSubspaceEq.v
+-theories_native/RestrictSymmetricSubmatrix.v
+-theories_native/RestrictSymmetricInstance.v
+-theories_native/GramSchmidtNoDrop.v
+-theories_native/VbasisIndependent.v
+-theories_native/RealSpectralOneStep.v
+-theories_native/RealSpectralInduction.v
+-theories_native/PositiveDefiniteInverseSqrt.v
+-theories_native/GeneralizedEigenvalueMetric.v
+-theories_native/HermitianSquareRootExists.v
+-theories_native/OperatorNormAttention.v
+-theories_native/OperatorMonotoneFromSpectral.v
+-theories_native/HessianOperatorMonotone.v
+-theories_native/OrthogonalComplementInvariant.v
+-theories_native/SlowGameStability.v
+-theories_native/SymmetricRankOneSpan.v
+-theories_native/SymmetricRealEigenvalues.v
+-theories_native/TwoTimescaleTracking.v
+-theories_native/DelayFlipBlocks.v
+-theories_native/DelaySymmetricBlocksSafe.v
+-theories_native/DelayBendixsonMargin.v
+-theories_native/EmaSymmetricBlocksSafe.v
+# 2026-09-14: Proposicion14ivClosed cierra la Proposición 14(iv) en forma cerrada
+# (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba; ZZZ es un
+# scaffold de hand-derivation para la construcción Cl(m) de m general (compila
+# vacío; papel: 1 de las teorías del bloque nativo).
+-theories_native/Proposicion14ivClosed.v
+-theories_native/ZZZCliffordGeneralM.v

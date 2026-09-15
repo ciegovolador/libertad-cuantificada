@@ -1,7 +1,7 @@
 (**********************************************************************)
 (* Levenshtein/Hamming bound, and why finite support matters           *)
 (*                                                                     *)
-(* Corresponds to: H.9 in manuscript/paper.md, and the literature-     *)
+(* Corresponds to: H.6 in manuscript/paper.md, and the literature-     *)
 (* connection pass in sources/delta-rule-review-log.md section 20     *)
 (* (Wong-Chandra 1976; Ben Ramdhane-Guillon 2022; Fisman et al. 2023). *)
 (*                                                                     *)
@@ -9,11 +9,11 @@
 (*   1. A standard recursive edit distance over lists with decidable  *)
 (*      equality (fuel-bounded, since the natural recursion is not    *)
 (*      structurally decreasing on either list alone), and the        *)
-(*      Hamming-distance upper bound H.9's own proof cites informally *)
+(*      Hamming-distance upper bound H.6's own proof cites informally *)
 (*      -- proved from scratch, not just asserted.                    *)
 (*   2. A trim operation isolating the finite-support word from a     *)
 (*      list over an alphabet with a distinguished quiescent symbol,  *)
-(*      and that it is idempotent -- the well-definedness fact H.9's  *)
+(*      and that it is idempotent -- the well-definedness fact H.6's  *)
 (*      Lema depends on (paper.md line ~2221, w(C) from the first to  *)
 (*      the last non-quiescent symbol).                               *)
 (*                                                                     *)
@@ -23,7 +23,7 @@
 (*     machinery (limits of prefix-averaged distances) beyond what a  *)
 (*     finite list type expresses; not attempted here.                *)
 (*   - Why that pseudo-metric can vanish on distinct sequences, unlike*)
-(*     H.9's own quotient construction which is a genuine metric --   *)
+(*     H.6's own quotient construction which is a genuine metric --   *)
 (*     stated in sources/delta-rule-review-log.md, not in Coq.        *)
 (*                                                                     *)
 (* Implementation note: edit_distance_fuel matches on `fuel` FIRST.   *)
@@ -67,7 +67,7 @@ Fixpoint hamming_distance (l1 l2 : list A) : nat :=
   | _, _ => 0
   end.
 
-(* Fuel-indexed version of the bound H.9's own proof cites informally: *)
+(* Fuel-indexed version of the bound H.6's own proof cites informally: *)
 (* for equal-length lists, edit distance is at most Hamming distance   *)
 (* -- take the edit script that only ever substitutes position by      *)
 (* position, never inserts or deletes.                                 *)
@@ -103,7 +103,7 @@ Qed.
 End EditDistance.
 
 (**********************************************************************)
-(* Finite support and the trim operation H.9's translation-quotient    *)
+(* Finite support and the trim operation H.6's translation-quotient    *)
 (* construction depends on.                                            *)
 (**********************************************************************)
 
@@ -132,7 +132,7 @@ Qed.
 (* symbol is a fixed point, not something that keeps moving under       *)
 (* repeated trimming. This termination-by-shrinking argument only       *)
 (* makes sense for a FINITE list; it has no analogue for an unbounded   *)
-(* one, which is precisely why H.9 restricts to finite support rather   *)
+(* one, which is precisely why H.6 restricts to finite support rather   *)
 (* than this being an arbitrary choice.                                 *)
 Lemma trim_left_idempotent (l : list A) :
   trim_left (trim_left l) = trim_left l.
@@ -149,7 +149,7 @@ End FiniteSupport.
 
 (**********************************************************************)
 (* Why the Feldman/Besicovitch pseudo-metric (Ben Ramdhane-Guillon      *)
-(* 2022) cannot answer H.9's own question (distance from a growing      *)
+(* 2022) cannot answer H.6's own question (distance from a growing      *)
 (* orbit to a FIXED finite comparison pattern), formalized as a         *)
 (* discrete, finite combinatorial fact -- no Streams/limits needed.     *)
 (*                                                                      *)
@@ -160,11 +160,11 @@ End FiniteSupport.
 (* large the window grows -- so the averaged distance -> 0. This is     *)
 (* exactly why it is only a pseudo-metric (vanishes on distinct         *)
 (* sequences): it cannot distinguish an escaping orbit from ANY fixed   *)
-(* finite comparison pattern, which is precisely the question H.9's own *)
+(* finite comparison pattern, which is precisely the question H.6's own *)
 (* Lema and F.4's alcanzabilidad are asking. The pseudo-metric is suited*)
 (* to comparing the asymptotic DENSITY of two escape orbits against     *)
 (* each other, not an escape orbit against a fixed target -- a real,    *)
-(* checkable limit on the "just extend H.9 via Feldman" idea, not a     *)
+(* checkable limit on the "just extend H.6 via Feldman" idea, not a     *)
 (* free generalization.                                                 *)
 (**********************************************************************)
 

@@ -11,6 +11,21 @@ that both check.sh and the browser pages find the package.
 Usage:
     python analysis/build_coq_pkg.py          # build if coqc available
     python analysis/build_coq_pkg.py --force   # build even if .coq-pkg exists
+
+WARNING (found 2026-08-20): several theories/*.v files currently fail under
+this opam switch's native coqc due to stdlib API drift unrelated to their own
+content (e.g. SlowRuleGameLQ.v: "The reference R was not found") -- a
+pre-existing issue, not something this script should try to work around. When
+compile_v_files() can't produce ANY .vo (whether from that drift or a missing
+coqc), main() falls back to build_source_pkg(), a "source-only" package --
+but check.sh/jsCoq cannot correctly --load a source-only package (it throws
+"Cannot load Coq.Numbers.BinNums: no physical path bound to Coq.Numbers" for
+every file, not just the ones that failed to compile). Running --force while
+that stdlib drift is unresolved will overwrite a working (or absent, which is
+also fine -- check.sh falls back to resolve_deps.py inlining) coq-pkg with a
+broken one and silently break check.sh project-wide. If this happens, delete
+wasm/libertad.coq-pkg, build/coq-pkg/libertad.coq-pkg, and
+artifacts/web/coq/coq-pkgs/libertad.coq-pkg to restore the inlining fallback.
 """
 
 import json
@@ -35,12 +50,12 @@ PHYSICAL_DIR = THEORIES
 # the same .coq-pkg so Require Import works top-down).
 ALL_FILES = [
     "RouthHurwitzLQ.v",
-    "Stage4.v",
+    "SlowRuleGameLQ.v",
     "LinearAttention.v",
     "Pursuit.v",
     "RecursiveSelfImprovement.v",
-    "VerifiableRSI.v",
-    "ZKFormalization.v",
+    "RSIRegimeVerificationCircuit.v",
+    "ZeroKnowledgeProofSystem.v",
     "FieldTheory.v",
     "Continuation.v",
     "Bisimulation.v",
@@ -55,10 +70,10 @@ ALL_FILES = [
 
 # Known Require Import dependencies for manifest metadata.
 DEPS: dict[str, list[str]] = {
-    "Stage4.v": ["Libertad.RouthHurwitzLQ"],
+    "SlowRuleGameLQ.v": ["Libertad.RouthHurwitzLQ"],
     "LinearAttention.v": ["Libertad.RouthHurwitzLQ"],
     "RecursiveSelfImprovement.v": ["Libertad.Pursuit"],
-    "ZKFormalization.v": ["Libertad.VerifiableRSI"],
+    "ZeroKnowledgeProofSystem.v": ["Libertad.RSIRegimeVerificationCircuit"],
 }
 
 # Name of the output package (without extension).
@@ -209,7 +224,7 @@ def main() -> int:
         if coqc:
             print(f"Using coqc: {coqc}")
             check_coqc_version(coqc)
-            vo_files = compile_v_files(coqc, COQ_DIR)
+            vo_files = compile_v_files(coqc, THEORIES)
             if not vo_files:
                 print("No .vo files produced — falling back to source-only package")
                 build_source_pkg(pkg_path, THEORIES)

@@ -122,3 +122,82 @@ pregunta ("verificar sin recomputar") y, tomado en serio, **refuta** el eslogan 
 traza/bisimulación (§1).
 
 Fuentes: `bibliografia.md` §14 (bisimulación) y §15 (computabilidad).
+
+## 5. Vetting (2026-08-06)
+
+§2b ("Subir la escalera es ejercer libertad-de-meta sobre `C`") propuesto candidato
+para `paper.md` §5 ítem 8 o `NUCLEO.md` §0 — ambos destinos eran incorrectos: §5 ítem 8
+resultó ser sobre interpretabilidad mecanicista (J-lens), un tema distinto. Chequeado
+contra la Definición 4: `γ=u'(v)` es la pendiente de una curva de reacción de un juego
+de esfuerzo escalar; la escalera de memoria no define ese `v` ni ese `u`, así que
+"extender el harness = ejercer `1−γ`" no es una identidad probable con la maquinaria
+del §3 — es un eco de vocabulario. Lo que sí sobrevive, verificado: extender memoria/
+herramientas es una acción sobre `C` en el sentido informal de la pregunta motivadora
+de §3, y su efecto es un salto de clase computacional real y ya probado (Hecho 1,
+autómata finito → Turing-completo), no una mejora gradual. Integrado en `paper.md`
+Apéndice F.2, como nota explícitamente informal (no reclama identidad con `γ`).
+
+## 6. Cierre de la métrica de bisimulación a T>0 (2026-08-06)
+
+§1 marcaba "construirla para nuestro mapa concreto es trabajo pendiente; la herramienta
+existe y es estándar" — cierto, y la Proposición 15 (`paper.md` Apéndice L) ya traía las
+piezas sin extraerlas: la cota por-peso `w_i(T)≤e^{-g/T}` de su propia demostración es
+exactamente lo que hace falta para la distancia de Kantorovich, no sólo para la cota
+sobre `|b(T)-V_{i*}|`. Verificado: cuando el marginal objetivo es una masa puntual
+(`F_CA=δ_{V_{i*}}`), el conjunto de acoplamientos de Kantorovich tiene un único elemento
+—no hay optimización—, así que `W_1(w(T),δ_{V_{i*}})=Σ_i w_i(T)ρ(V_i,V_{i*})` es exacto
+para cualquier métrica base `ρ` (Hamming incluida, como pedía §2 de este archivo), y la
+misma cota `e^{-g/T}` de la Prop. 15 la acota. Añadido como Proposición 16 ("15bis" hasta
+la renumeración de 2026-08-07, ver §8) (`paper.md`, Apéndice L, tras Proposición 15).
+Requiere la lectura de política de muestreo de la Observación 13 (no la media
+determinista de la Definición 1) para que
+`w(T)` sea una distribución de la que tomar Kantorovich — mismo requisito ya usado ahí,
+no una condición nueva. Lo que **no** cierra: la métrica de bisimulación completa de
+Ferns–Panangaden–Precup es un punto fijo tipo Bellman sobre trayectorias completas con
+descuento; lo construido es el kernel de un paso. `paper.md` actualizado en 5 puntos
+(Resumen, §5 ítem 2, §6.1 ítem 11, Apéndice F.1 ×2, Apéndice L junto a Proposición 14)
+para reflejar el cierre parcial sin sobreclamar la extensión a trayectorias.
+
+Chequeo de segundo orden (mismo día): `d_ρ(T)` no es un objeto aislado — está
+sandwicheado, `ρ_min(1-w_{i*})≤d_ρ(T)≤ρ_max(1-w_{i*})`, por la misma "masa fuera de
+blanco" `1-w_{i*}` que la Observación 12 ya usa para atar `H(w)` y el grado 2 agregado de
+la valencia; nota añadida junto a la Proposición 16. `sources/coq-verification-table.md`
+actualizado: fila de la Proposición 15 extendida a "15, 16", ambas `∅` — 16 reusa
+la cota de 15 sin mecanizar, misma laguna de análisis real con exponenciales, no una
+regresión nueva. Sin citas nuevas (Larsen-Skou y Ferns-Panangaden-Precup ya en
+`bibliografia.md`).
+
+## 7. Extensión a trayectorias completas (2026-08-07)
+
+§2b del prompt original de este archivo nunca pidió esto explícitamente, pero era el
+resto declarado abierto tras el cierre §6: la Proposición 16 (entonces "15bis") resuelve
+el kernel de un paso, no la trayectoria completa. Construido: Proposición 17 (entonces
+"15ter") (`paper.md`, Apéndice L, tras la Nota-sandwich de la Proposición 16) — una
+divergencia descontada `D_T(c_0)=Σ_k c_disc^k·E[ρ_tab(X_k,Y_k)]` entre la órbita dura
+(determinista) y la órbita blanda (estocástica, lectura por-celda-independiente,
+extensión explícita de la Observación 13), acotada por
+`(c_disc/(1-c_disc)^2)·N²·ε(T)` con la misma tasa `e^{-g/T}`. Método:
+primer-tiempo-de-divergencia `τ` + cota de unión sobre `N` celdas por paso + serie
+`Σk·c^k` — no una instanciación literal del operador de punto fijo de
+Ferns-Panangaden-Precup (que exige recompensa/etiqueta por estado, ausente aquí),
+sino una construcción ad hoc aprovechando que un lado de la comparación es
+determinista, honestamente marcada como tal en el paper. Alcance explícito: **sólo
+tablero acotado** (`N<∞`); tablero no acotado queda abierto — `ρ_tab≤N` deja de ser
+cota trivial y haría falta control de sumabilidad sobre infinitas celdas, no intentado.
+`paper.md` actualizado en los mismos 5 puntos de cierre §6 más la Proposición 17
+misma. `coq-verification-table.md`: fila extendida a "15, 16, 17", todas `∅`
+consistentemente (mismo motivo: análisis real con exponenciales/series fuera del
+alcance actual de Coq.Reals sin librería adicional). Sin citas nuevas.
+
+## 8. Renumeración (2026-08-07)
+
+Una revisión de tres agentes de todo el proyecto encontró que la familia de sufijos
+`bis`/`ter` había crecido a cinco miembros esta sesión (Observación "5bis"/"6bis"/"6ter",
+Proposición "15bis"/"15ter") — exactamente el umbral que `STYLE_GUIDE.md` §XIII nombra
+para hacer una renumeración dedicada en vez de seguir agregando sufijos. Hecho:
+renumeración completa de `paper.md` vía script (single-pass regex + verificación de
+secuencia/duplicados/diff), sin sufijos remanentes. Mapa final relevante a este archivo:
+"15bis"→**Proposición 16**, "15ter"→**Proposición 17**, "10"→**Observación 13**
+(lectura de política de muestreo), "9"→**Observación 12** (grado 2 agregado/entropía).
+Todas las referencias de este archivo (§5-§7 arriba) actualizadas a los números nuevos;
+las fechas y la narrativa de "qué se hizo cuándo" se conservan tal como ocurrieron.

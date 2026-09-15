@@ -93,6 +93,10 @@ def preprocess(body: str) -> str:
     # general spacing-command substitution below, which would otherwise
     # consume the \, this pattern matches on.
     body = body.replace(r"|\lambda|^t\,\|p\|", r"|\lambda|^t\cdot\|p\|")
+    # Same glue bug, third occurrence: `\parallel E^t p \parallel` -> Typst
+    # emits `parallel E^t p parallel`; the `t` from `E^t` glues to `parallel`.
+    # Insert \cdot (mathematically apt: scalar × vector) to force spacing.
+    body = body.replace(r"\parallel E^t p \parallel", r"\parallel E^t \cdot p \parallel")
     # Same glue bug, second (and per a full-document grep, last) occurrence:
     # `^{\top}\nabla_x` -> Typst's writer emits `top` immediately glued to
     # `nabla_x` with no separator ("topnabla_x"). \cdot is mathematically
@@ -214,6 +218,11 @@ KNOWN_GLUE_FIXES = (
     # the intended thin space, unlike the other fixes above which drop it.
     ("mdelta", "m delta"),  # `(ac)^m\delta_0` (Prop. 8-adjacent LQ scaling)
     ("mthin", "m thin"),  # `(ac)^m\,M\delta_0` (same LQ scaling block, odd case)
+    # Apéndice K.14: norm glue bugs from ^k\| and _k\| patterns
+    ("kparallel", "k parallel"),  # `^k\|` or `_k\|` in tracking theorem
+    ("kparallel", "k parallel"),  # duplicate entry for second occurrence (line 3167)
+    ("kd_", "k d_"),  # `^k d_` in Gronwall induction (K.14)
+    ("ke_", "k e_"),  # `^k e_` in Gronwall discrete (K.14)
     # Pandoc's Typst writer emits `#horizontalrule` for Markdown `---`
     # horizontal rules, but Typst has no such function. Replace with
     # a full-width line rule.

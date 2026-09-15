@@ -4,10 +4,11 @@
 Embeds jsCoq (the real Coq kernel compiled to WASM, same engine `coq/check.sh`
 already uses headlessly) so a reader can step through this project's actual
 proofs live, in the browser — evaluate one line at a time, see the goal state
-change, edit and re-check. Each of the 8 self-contained theories (the two that
-`Require Import Libertad.*` — BivectorLagrange, PeriodicTable — need the
-cross-file module path wired in and are left for a follow-up) gets its own
-static page with its real source pre-loaded in the editor.
+change, edit and re-check. Each of the theories in ALL_THEORIES below gets its
+own static page with its real source pre-loaded in the editor — currently a
+subset of the project's 63 `.v` files, not all of them (several dozen more are
+self-contained and trivially addable; ALL_THEORIES has just never been swept
+to catch up as new files landed — see `reviews/deep-audit-2026-08-21.md` I.6).
 
 Hard constraint, not a bug: jsCoq needs ES modules + a Web Worker, both of
 which browsers refuse to load from a bare `file://` page (no valid origin).
@@ -48,24 +49,39 @@ ALL_THEORIES = [
     "Pursuit.v",
     "Continuation.v",
     "RouthHurwitzLQ.v",
-    "Stage4.v",
+    "HopfKappa0Crossing.v",
+    "SlowRuleGameLQ.v",
     "Bisimulation.v",
     "Classification.v",
     "SVDJacobianLyapunov.v",
     "ThreeReadingTable.v",
     "PriceAttention.v",
     "RedQueenIndependence.v",
-    "VerifiableRSI.v",
+    "RSIRegimeVerificationCircuit.v",
     "RecursiveSelfImprovement.v",
-    "ZKFormalization.v",
+    "ZeroKnowledgeProofSystem.v",
     "BivectorLagrange.v",
     "PeriodicTable.v",
+    "RankOnePrimitives.v",
+    "GradientTiedReadUniqueness.v",
+    "DisonanciaRankChain.v",
+    "PsdRepeller.v",
+    "SatiatedConvexity.v",
+    "GronwallExponentialDecay.v",
+    "BendixsonGeneralDim.v",
 ]
-FEATURED = "Stage4.v"  # richest self-contained proof (Prop. 8, LQ closed form)
+FEATURED = "SlowRuleGameLQ.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 
 # Files that Require Import Libertad.X (browser pages need inline deps since
 # they don't load libertad.coq-pkg at runtime).
-HAS_DEPS = {"Stage4.v", "LinearAttention.v", "ZKFormalization.v"}
+HAS_DEPS = {
+    "SlowRuleGameLQ.v", "ZeroKnowledgeProofSystem.v",
+    "GradientTiedReadUniqueness.v", "DisonanciaRankChain.v",
+    "PsdRepeller.v", "SatiatedConvexity.v",
+    "HopfKappa0Crossing.v",
+}
+# "LinearAttention.v" removed 2026-08-21 (deep audit I.6): dead entry — the
+# file is never in ALL_THEORIES, so this dependency flag was never read.
 
 # Files with qualified cross-module references that need compiled .vo to work.
 # resolve_deps.py will inline the raw source (ok for simple deps), but
@@ -156,8 +172,8 @@ def page_html(theory_name: str, source: str) -> str:
         nav_html=nav_html,
         theory_picker=theory_picker,
         font_links=lab_theme.FONT_LINKS,
-        theme=lab_theme.CSS_THEME,
-        nav_css=lab_theme.NAV_CSS,
+        theme="",
+        nav_css="",
         nav_head_js=lab_theme.NAV_HEAD_JS,
         nav_js_tail=lab_theme.NAV_JS_TAIL,
     )
@@ -207,6 +223,14 @@ def main() -> int:
     # index.html = the featured theory
     shutil.copy2(OUT_DIR / f"{FEATURED[:-2]}.html", OUT_DIR / "index.html")
 
+    # site.css — the Coq pages link it, but it must be *inside* the output dir
+    # (the coq/ tree is served standalone, per ../AGENTS.md). Sync it.
+    site_css = ROOT / "artifacts" / "web" / "site.css"
+    if site_css.exists():
+        shutil.copy2(site_css, OUT_DIR / "site.css")
+    else:
+        print("warning: no site.css to copy into coq output", file=sys.stderr)
+
     print(f"wrote {OUT_DIR} ({len(ALL_THEORIES)} teorías + index -> {FEATURED[:-2]}.html)")
     return 0
 
@@ -215,32 +239,31 @@ COQ_TEMPLATE = """<!doctype html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — {theory} — libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
 <title>Coq interactivo — {theory} — libertad cuantificada</title>
 <link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
 {font_links}
+<link rel="stylesheet" href="site.css">
 <style>
 {theme}
 {nav_css}
   :root {{
-    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#666; --rule:#e3e1da;
-    --accent:#8a3b2f; --accent-soft:#f4e6e1; --code-bg:#f1efe9;
     --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
   }}
   :root[data-theme="dark"] {{
-    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-    --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
     --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
   }}
   @media (prefers-color-scheme: dark) {{
     :root:not([data-theme="light"]) {{
-      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
-      --accent:#e0a08a; --accent-soft:#3a2620; --code-bg:#211f1a;
       --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
     }}
   }}
-  * {{ box-sizing: border-box; }}
-  body {{ margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--font-body); line-height: 1.5; min-height: 100vh; }}
+  body {{ min-height: 100vh; }}
   /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
      across every lab page — it is NOT a sidebar. .shell used to be a
      `280px 1fr` grid that squeezed the whole page (nav + main) into a
@@ -370,10 +393,11 @@ COQ_TEMPLATE = """<!doctype html>
 </style>
 </head>
 <body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
 {nav_head_js}
 <div class="shell">
   {nav_html}
-  <main>
+  <main id="coq-main" tabindex="-1">
     <div id="banner">
       <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
       <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>

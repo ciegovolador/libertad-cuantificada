@@ -11,7 +11,7 @@ releer primero por qué falló**, no porque sean candidatos activos para aplicar
 Antes de reintentar cualquiera de estas ideas, leer el archivo completo — cada uno
 documenta específicamente qué se afirmó de más y por qué.
 
-- `h4-boundedness-lambda-prime.md` — LayerNorm/normalización espectral para cerrar
+- `acotacion-casi-segura-lambda-prime.md` — LayerNorm/normalización espectral para cerrar
   (H1)/(H2)/(H4): la normalización espectral exacta cae fuera del dominio abierto que
   (H1) exige; LayerNorm nunca se mostró no-expansiva. La parte $\lambda'$ (auto-destilación
   no cierra H4) sí sobrevive, y está Coq-verificada en `LayerNormBound.v`.

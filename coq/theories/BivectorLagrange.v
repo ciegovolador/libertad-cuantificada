@@ -1,19 +1,20 @@
 (*
  * Bivector algebra for the Clifford coupling kappa and the Red Queen bivector.
- * Corresponds to Apendice D (Lema 3 at m=2, Corolario 2) and Apendice E
- * (Proposicion 10, Proposicion 11) of the paper.
+ * Corresponds to Apendice L (Lema 3 at m=2, Corolario 3) and Apendice M
+ * (Proposicion 19, Proposicion 20) of the paper (numbering current as of the
+ * 2026-08-07 renumbering; this file predates it, hence the internal names below).
  *
  * What is formalized here, honestly:
- *   - Proposicion 10 (simetria de kappa), in GENERAL dimension d:
+ *   - Proposicion 19, "16" pre-renumeración (simetria de kappa), in GENERAL dimension d:
  *     (i) symmetry of the inner product (ip_sym), (ii) antisymmetry of the
  *     wedge coefficients (wcoef_antisym), (iii) the wedge norm-squared
  *     vanishes iff the two vectors are linearly dependent, both directions
- *     (prop10_iii). Vectors are functions nat -> R restricted to indices
+ *     (wedge_sq_zero_iff_collinear). Vectors are functions nat -> R restricted to indices
  *     0..n (dimension d = n+1), inner products are sum_f_R0 finite sums,
  *     and the wedge norm-squared is defined directly by its component
  *     formula ||a /\ b||^2 = sum_{i<j} (a_i b_j - a_j b_i)^2 -- no
  *     Clifford-algebra structure is needed to state or prove any of this.
- *   - Proposicion 11 (identidad de Lagrange), in GENERAL dimension d:
+ *   - Proposicion 20, "17" pre-renumeración (identidad de Lagrange), in GENERAL dimension d:
  *     <a,b>^2 + ||a /\ b||^2 = ||a||^2 ||b||^2 (lagrange_identity), proved
  *     by induction on the dimension with a from-scratch cross-term lemma.
  *   - Lema 3 restricted to m=2 ONLY: the isomorphism iota between
@@ -22,33 +23,44 @@
  *     iota_inj, iota_surj, iota_add, iota_scale, iota_zero_iff), plus the
  *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
  *     (iota_action) as plain matrix-vector algebra.
- *   - Corolario 2 restricted to the LQ case (m=2, Proposicion 8): the
- *     antisymmetric part A of Stage4.v's Jacobiano is iota of the single
+ *   - Lema 3 in GENERAL dimension m, coefficient side (Part 2.5): the
+ *     bijection Lambda^2(R^m) ~ so(m) -- strict-upper-triangle coefficient
+ *     functions B_ij (i<j) <-> antisymmetric matrices on indices 0..m,
+ *     mechanized as lift/lift_restore/lift_restrict (antisymM for the
+ *     matrix side, lift for the antisymmetric extension of strict-pair
+ *     data, so every antisymmetric matrix is lift of its own strict
+ *     triangle and the strict triangle of a lift is the original data:
+ *     m(m-1)/2 free coefficients = dim Lambda^2(R^m)), plus the pure-wedge
+ *     instance (wcoef_antisymM, wcoef_diag, wcoef_lift). This is the
+ *     linear-algebra half of Lema 3, valid at any m without any Clifford
+ *     structure.
+ *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
+ *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
  *     bivector coefficient B_A = -(2+c0-a0)/(2D) (corolario2_LQ_bivector,
  *     corolario2_LQ_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
  *     standing hypothesis |a0*c0| < 1 (corolario2_A_zero_iff). This
- *     connects to Stage4.v's existing A12/A21 definitions rather than
+ *     connects to SlowRuleGameLQ.v's existing A12/A21 definitions rather than
  *     redefining them.
  *
  * What is NOT formalized here, and why:
- *   - Lema 3 in general dimension m (bivectors of Cl(m,0) isomorphic to
- *     so(m), with the commutator-product identity iota(B)v = (Bv-vB)/2 in
- *     the Clifford algebra) genuinely needs a Clifford-algebra structure
- *     (graded products, grade projections) that would have to be built
- *     from scratch on top of Coq.Reals; out of scope for this pass. Only
- *     the m=2 case -- the only case the paper's Corolario 2 instantiates
- *     (Proposicion 8, Theta iso R^2) -- is covered, and there the "Clifford
- *     commutator" side is replaced by its concrete matrix action.
- *   - Proposicion 12, 16 and the general-m parts of Corolario 2 stay with
+ *   - Lema 3 in general dimension m, ACTION side: the commutator-product
+ *     identity iota(B)v = (Bv-vB)/2 in the Clifford algebra Cl(m,0)
+ *     genuinely needs a Clifford-algebra structure (graded products, grade
+ *     projections) that would have to be built from scratch on top of
+ *     Coq.Reals; out of scope for this pass. At m=2 the "Clifford
+ *     commutator" side is replaced by its concrete matrix action
+ *     (iota_action). At general m, the coefficient bijection is fully
+ *     mechanized (Part 2.5 above); what remains is the action identity.
+ *   - Proposicion 10, 16 and the general-m parts of Corolario 3 stay with
  *     the general-dimension linear algebra listed as out of scope in
- *     Stage4.v's header.
- *   - Proposicion 9 (el conflicto en el puente AC<->atencion: nulo en el
+ *     SlowRuleGameLQ.v's header.
+ *   - Proposicion 14 (el conflicto en el puente AC<->atencion: nulo en el
  *     acierto, unitario en todo error), in GENERAL dimension d: with
  *     one-hot keys C_i = delta_i (Kronecker delta, as a function nat ->
  *     R matching Part 1's vector representation) and query N = delta_i*,
- *     (i) the wedge norm-squared vanishes on the hit (prop9_i, a direct
+ *     (i) the wedge norm-squared vanishes on the hit (wedge_sq_zero_at_self_hit, a direct
  *     instance of wsq_self_zero) and (ii) equals exactly 1 on any miss
- *     i <> i* (prop9_ii), independent of which pair (i*, i) is compared
+ *     i <> i* (wedge_sq_unit_at_miss), independent of which pair (i*, i) is compared
  *     -- proved directly from lagrange_identity plus <delta_i*, delta_i>
  *     = 0, <delta_i*, delta_i*> = <delta_i, delta_i> = 1, no new
  *     machinery beyond Part 1.
@@ -90,7 +102,7 @@ Lemma wsq_S (a b : nat -> R) (n : nat) :
     + sum_f_R0 (fun i => wcoef a b i (S n) * wcoef a b i (S n)) n.
 Proof. reflexivity. Qed.
 
-(* --- Proposicion 10(i): <kappa(P,E)>_0 = <kappa(E,P)>_0 --- *)
+(* --- Proposicion 16(i): <kappa(P,E)>_0 = <kappa(E,P)>_0 --- *)
 Theorem ip_sym (a b : nat -> R) (n : nat) : ip a b n = ip b a n.
 Proof.
   unfold ip. induction n as [| n IH]; simpl.
@@ -98,7 +110,7 @@ Proof.
   - rewrite IH. ring.
 Qed.
 
-(* --- Proposicion 10(ii): <kappa(P,E)>_2 = - <kappa(E,P)>_2, at the
+(* --- Proposicion 16(ii): <kappa(P,E)>_2 = - <kappa(E,P)>_2, at the
    level of every wedge coefficient --- *)
 Theorem wcoef_antisym (a b : nat -> R) (i j : nat) :
   wcoef a b i j = - wcoef b a i j.
@@ -128,7 +140,7 @@ Proof.
   - rewrite IH. ring.
 Qed.
 
-(* --- Proposicion 11 (identidad de Lagrange):
+(* --- Proposicion 17 (identidad de Lagrange):
    <a,b>^2 + ||a /\ b||^2 = ||a||^2 ||b||^2, general dimension --- *)
 Theorem lagrange_identity (a b : nat -> R) (n : nat) :
   ip a b n * ip a b n + wsq a b n = ip a a n * ip b b n.
@@ -143,7 +155,7 @@ Proof.
 Qed.
 
 (* ------------------------------------------------------------ *)
-(* Proposicion 10(iii): ||a /\ b||^2 = 0 iff a, b are linearly
+(* Proposicion 16(iii): ||a /\ b||^2 = 0 iff a, b are linearly
    dependent (as vectors over indices 0..n). Both directions.    *)
 (* ------------------------------------------------------------ *)
 
@@ -261,8 +273,8 @@ Proof.
     lra.
 Qed.
 
-(* --- Proposicion 10(iii), both directions --- *)
-Theorem prop10_iii (a b : nat -> R) (n : nat) :
+(* --- Proposicion 16(iii), both directions --- *)
+Theorem wedge_sq_zero_iff_collinear (a b : nat -> R) (n : nat) :
   wsq a b n = 0
   <-> ((exists t : R, forall k : nat, (k <= n)%nat -> b k = t * a k)
        \/ (exists t : R, forall k : nat, (k <= n)%nat -> a k = t * b k)).
@@ -274,7 +286,7 @@ Proof.
     + rewrite wsq_sym. apply (dep_wsq_zero b a n t Ht).
 Qed.
 
-(* the "in particular" cases of Proposicion 10(iii) *)
+(* the "in particular" cases of Proposicion 16(iii) *)
 Corollary wsq_self_zero (a : nat -> R) (n : nat) : wsq a a n = 0.
 Proof. apply (dep_wsq_zero a a n 1). intros. ring. Qed.
 
@@ -286,7 +298,7 @@ Proof.
 Qed.
 
 (* ============================================================ *)
-(* Part 1b. Proposicion 9: one-hot keys, general dimension.       *)
+(* Part 1b. Proposicion 14: one-hot keys, general dimension.       *)
 (* Kronecker delta as a vector nat -> R, matching ip/wsq's        *)
 (* representation (indices 0..n).                                 *)
 (* ============================================================ *)
@@ -321,14 +333,14 @@ Proof.
   - rewrite (delta_offdiag i k); [ring | exact Hki].
 Qed.
 
-(* --- Proposicion 9(i): the bivector vanishes exactly on the hit --- *)
-Theorem prop9_i (istar n : nat) : wsq (delta istar) (delta istar) n = 0.
+(* --- Proposicion 14(i): the bivector vanishes exactly on the hit --- *)
+Theorem wedge_sq_zero_at_self_hit (istar n : nat) : wsq (delta istar) (delta istar) n = 0.
 Proof. apply wsq_self_zero. Qed.
 
-(* --- Proposicion 9(ii): on any miss, the bivector norm-squared is
+(* --- Proposicion 14(ii): on any miss, the bivector norm-squared is
    exactly 1 -- independent of n, of istar, and of which miss i is
    compared, as soon as both indices are within the dimension 0..n --- *)
-Theorem prop9_ii (istar i n : nat) (Hdiff : i <> istar)
+Theorem wedge_sq_unit_at_miss (istar i n : nat) (Hdiff : i <> istar)
     (Histar : (istar <= n)%nat) (Hi : (i <= n)%nat) :
   wsq (delta istar) (delta i) n = 1.
 Proof.
@@ -340,7 +352,7 @@ Proof.
 Qed.
 
 (* ============================================================ *)
-(* Part 2. Apendice D: Lema 3 at m = 2 and Corolario 2 (LQ case). *)
+(* Part 2. Apendice D: Lema 3 at m = 2 and Corolario 3 (LQ case). *)
 (* A 2x2 antisymmetric matrix has one free parameter; the bivector *)
 (* B = beta e1e2 is that parameter relabeled.                      *)
 (* ============================================================ *)
@@ -408,17 +420,144 @@ Theorem iota_action (beta v1 v2 : R) :
   matvec (iota beta) v1 v2 = (beta * v2, - (beta * v1)).
 Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
 
+(* ============================================================ *)
+(* Part 2.5. Lema 3 in GENERAL dimension m: the coefficient      *)
+(* bijection Lambda^2(R^m) ~ so(m)                              *)
+(*                                                              *)
+(* The part of Lema 3 that needs no Clifford algebra is the      *)
+(* linear isomorphism between bivector coefficients and          *)
+(* antisymmetric matrices: a bivector is determined by its       *)
+(* strict-upper-triangle coefficient function B_ij (i<j), and    *)
+(* the matrix side is the antisymmetric extension                *)
+(*   A_ij = B_ij (i<j), A_ij = -B_ji (i>j), A_ii = 0,           *)
+(* which is exactly so(m). The two directions below:             *)
+(*   - lift extends strict-pair data to an antisymmetric         *)
+(*     matrix, pointwise for all indices;                        *)
+(*   - every antisymmetric matrix (on 0..m) is lift of its own   *)
+(*     strict triangle (antisym => lift A = A pointwise),        *)
+(*     so the strict triangle is a bijective parametrization     *)
+(*     of so(m): m(m-1)/2 free coefficients, the dimension of    *)
+(*     Lambda^2(R^m).                                            *)
+(* The pure wedge a /\ b is an instance: wcoef a b is           *)
+(* antisymmetric (wcoef_swap below) and coincides with its       *)
+(* own lift (wcoef_lift), so every pure wedge embeds into       *)
+(* so(m) by this map.                                           *)
+(* What stays m=2 ONLY is the action formula iota(B)v =          *)
+(* (Bv-vB)/2 (needs the Clifford commutator) -- see the file     *)
+(* header; at general m the matrix action of the antisymmetric  *)
+(* extension is the plain matrix-vector product, which is just  *)
+(* linear algebra and could be added on the matrix side without *)
+(* any Clifford structure.                                       *)
+(* ============================================================ *)
+
+Section GeneralMBivectorCoef.
+
+Variable m : nat.  (* dimension d = m+1, indices 0..m *)
+
+(* an antisymmetric matrix on indices 0..m *)
+Definition antisymM (A : nat -> nat -> R) : Prop :=
+  forall i j, (i <= m)%nat -> (j <= m)%nat -> A i j = - A j i.
+
+Lemma antisymM_diag (A : nat -> nat -> R) :
+  antisymM A -> forall i, (i <= m)%nat -> A i i = 0.
+Proof.
+  intros HA i Hi.
+  specialize (HA i i Hi Hi).
+  lra.
+Qed.
+
+(* strict-upper-triangle coefficient data (bivector coefficients) *)
+Definition TriCoef := nat -> nat -> R.  (* meaningful on i < j *)
+
+(* extend strict-pair data to the antisymmetric matrix on all pairs *)
+Definition lift (B : TriCoef) (i j : nat) : R :=
+  if Nat.ltb i j then B i j
+  else if Nat.ltb j i then - B j i
+  else 0.
+
+Lemma lift_antisym (B : TriCoef) : antisymM (lift B).
+Proof.
+  intros i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - simpl.
+    destruct (Nat.ltb j i) eqn:Hji.
+    + exfalso. apply (Nat.lt_asymm i j). apply Nat.ltb_lt. exact Hij. apply Nat.ltb_lt. exact Hji.
+    + simpl. ring.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + simpl. ring.
+    + simpl. ring.
+Qed.
+
+Lemma lift_diag (B : TriCoef) (i : nat) : lift B i i = 0.
+Proof.
+  unfold lift.
+  destruct (Nat.ltb i i) eqn:E.
+  - apply Nat.ltb_lt in E. lia.
+  - destruct (Nat.ltb i i) eqn:E'.
+    + apply Nat.ltb_lt in E'. lia.
+    + reflexivity.
+Qed.
+
+(* every antisymmetric matrix is the lift of its own strict triangle *)
+Theorem lift_restore (A : nat -> nat -> R) :
+  antisymM A -> forall i j, (i <= m)%nat -> (j <= m)%nat ->
+    A i j = lift A i j.
+Proof.
+  intros HA i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - reflexivity.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + rewrite (HA i j Hi Hj). reflexivity.
+    + apply Nat.ltb_ge in Hij. apply Nat.ltb_ge in Hji.
+      assert (Hi': i = j) by lia. subst j.
+      rewrite (antisymM_diag A HA i Hi). reflexivity.
+Qed.
+
+(* and the strict triangle of a lift is the original data: the strict
+   triangle is a bijective parametrization of so(m) (m(m-1)/2 free
+   coefficients = dim Lambda^2(R^m)). *)
+Theorem lift_restrict (B : TriCoef) :
+  forall i j, (i < j)%nat -> lift B i j = B i j.
+Proof.
+  intros i j Hij.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:E.
+  - reflexivity.
+  - exfalso. apply Nat.ltb_ge in E. lia.
+Qed.
+
+(* the pure wedge is an antisymmetric matrix under this map
+   (wcoef_swap is proved in Part 1) *)
+Lemma wcoef_antisymM (a b : nat -> R) : antisymM (wcoef a b).
+Proof.
+  intros i j Hi Hj. apply wcoef_swap.
+Qed.
+
+Lemma wcoef_diag (a b : nat -> R) (i : nat) : wcoef a b i i = 0.
+Proof. unfold wcoef. ring. Qed.
+
+(* and the strict triangle of the wedge is its own data *)
+Theorem wcoef_lift (a b : nat -> R) :
+  forall i j, (i < j)%nat -> wcoef a b i j = lift (wcoef a b) i j.
+Proof.
+  intros i j Hij. rewrite (lift_restrict (wcoef a b) i j Hij). reflexivity.
+Qed.
+
+End GeneralMBivectorCoef.
+
 (* ------------------------------------------------------------ *)
-(* Corolario 2, LQ case (m=2): the antisymmetric part A of the LQ
-   Jacobiano (Stage4.v, Proposicion 8(v)) is iota of the single
+(* Corolario 3, LQ case (m=2): the antisymmetric part A of the LQ
+   Jacobiano (SlowRuleGameLQ.v, Proposicion 7(v)) is iota of the single
    bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
 (* ------------------------------------------------------------ *)
 
-Section Corolario2LQ.
+Section LQAntisymmetricBivector.
 
 Variables a0 c0 : R.
 
-(* replicated from Stage4.v:238-241 for jsCoq standalone *)
+(* replicated from SlowRuleGameLQ.v:238-241 for jsCoq standalone *)
 Let Dlq : R := 1 - a0 * c0.
 Lemma Dlq_pos (Hac : Rabs (a0 * c0) < 1) : Dlq > 0.
 Proof.
@@ -430,7 +569,7 @@ Let A12 : R := - (2 + c0 - a0) / (2 * Dlq).
 Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
 
 (* B_A := sum_{i<j} A_ij e_i e_j has, at m=2, the single coefficient
-   A_12 -- exactly Stage4.v's A12. *)
+   A_12 -- exactly SlowRuleGameLQ.v's A12. *)
 Definition B_A : R := A12.
 
 (* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
@@ -438,7 +577,7 @@ Theorem corolario2_LQ_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
 Proof. reflexivity. Qed.
 
 (* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
-   from Stage4.v's A12/A21, is exactly the image of the bivector
+   from SlowRuleGameLQ.v's A12/A21, is exactly the image of the bivector
    coefficient under Lema 3's m=2 isomorphism. *)
 Theorem corolario2_LQ_bivector :
   mkMat2 0 A12 A21 0 = iota B_A.
@@ -458,7 +597,7 @@ Qed.
 
 (* under the standing LQ hypothesis |a0*c0| < 1 (so D > 0):
    B_A = 0 iff c0 - a0 = -2 -- the interior point of the convergent
-   regime singled out by Corolario 2. *)
+   regime singled out by Corolario 3. *)
 Theorem corolario2_A_zero_iff (Hac : Rabs (a0 * c0) < 1) :
   B_A = 0 <-> c0 - a0 = -2.
 Proof.
@@ -474,20 +613,20 @@ Proof.
     unfold Rdiv. ring.
 Qed.
 
-End Corolario2LQ.
+End LQAntisymmetricBivector.
 
 (* ================================================================= *)
-(* Part 4: Proposicion 13 (exact m=2 criterion, bivector vocabulary). *)
+(* Part 4: Proposicion 12, "11" pre-renumeracion (exact m=2 criterion, bivector vocabulary). *)
 (* J = S_J + A with S_J = (s1,s2;s2,s3) symmetric and                *)
 (* A = (0,-omega;omega,0) antisymmetric (omega = A_21 = -A_12,       *)
-(* so ||B_A|| = |omega|, matching Corolario2LQ's convention above).  *)
+(* so ||B_A|| = |omega|, matching LQAntisymmetricBivector's convention above).  *)
 (* Pure 2x2 algebra: det(S_J+A) = det S_J + omega^2, tr(S_J+A) =     *)
 (* tr S_J -- and the gyroscopic-stabilization corollary (b): a saddle *)
 (* S_J (det S_J < 0) with tr S_J > 0 is stabilized by the coupling   *)
 (* exactly when omega^2 > -det S_J.                                 *)
 (* ================================================================= *)
 
-Section Proposicion13.
+Section BivectorDeterminantTraceSplit.
 
 Variables s1 s2 s3 omega : R.
 
@@ -498,21 +637,26 @@ Definition trSJ : R := s1 + s3.
 Definition detJ : R := s1 * s3 - (s2 - omega) * (s2 + omega).
 Definition trJ : R := s1 + s3.
 
-Theorem prop13_det : detJ = detSJ + omega * omega.
+Theorem det_splits_symmetric_plus_omega_sq : detJ = detSJ + omega * omega.
 Proof. unfold detJ, detSJ. ring. Qed.
 
-Theorem prop13_tr : trJ = trSJ.
+Theorem trace_equals_symmetric_trace : trJ = trSJ.
 Proof. reflexivity. Qed.
 
 (* (a) the rotational part never destabilizes at m=2: at fixed S_J,
    increasing |omega| only increases det J. *)
-Theorem prop13_a (Hge : omega * omega >= 0) : detJ >= detSJ.
-Proof. rewrite prop13_det. lra. Qed.
+(* NAME SCOPE, m = 2 ONLY. The slogan "the rotational part never
+   destabilizes" is FALSE in general -- this same project refutes it at
+   m >= 3 (refutation_example1_decreasing). What is true, and all that is
+   claimed here, is the m=2 determinant inequality det J >= det S_J. The
+   dimension is in the name so a reader scanning names is not misled. *)
+Theorem rotational_part_never_lowers_det_m2 (Hge : omega * omega >= 0) : detJ >= detSJ.
+Proof. rewrite det_splits_symmetric_plus_omega_sq. lra. Qed.
 
 (* (b) gyroscopic stabilization: a saddle (det S_J < 0) with
    tr S_J > 0 is stabilized (positive-stable J, Routh-Hurwitz deg 2)
    exactly when omega^2 > -det S_J. *)
-Theorem prop13_b (Hsaddle : detSJ < 0) (Htr : trSJ > 0) :
+Theorem gyroscopic_stabilization_threshold (Hsaddle : detSJ < 0) (Htr : trSJ > 0) :
   (trJ > 0 /\ detJ > 0) <-> omega * omega > - detSJ.
 Proof.
   unfold trJ, detJ, detSJ, trSJ in *.
@@ -521,4 +665,4 @@ Proof.
   - intros Hw. split; [nra | nra].
 Qed.
 
-End Proposicion13.
+End BivectorDeterminantTraceSplit.

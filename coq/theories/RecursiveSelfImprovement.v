@@ -14,7 +14,7 @@
  *     (value drift oscilatorio), escape (mejora divergente).
  *   - `rsi_regime_classify`: dado `a0`, `c0` admisibles (`|a0*c0| < 1`),
  *     asigna el régimen RSI. La prueba usa el criterio Routh-Hurwitz 2×2
- *     de Stage4.v (reconstruido aquí inline para independencia del
+ *     de SlowRuleGameLQ.v (reconstruido aquí inline para independencia del
  *     archivo).
  *   - Teorema `rsi_trilemma`: los tres regímenes son mutuamente excluyentes
  *     y cubren el espacio de parámetros.
@@ -38,7 +38,7 @@
  *
  * Lo que NO está formalizado aquí, y por qué:
  *   - La reducción de Borkar (Hecho 5) para RSI estocástico: el paper
- *     mismo la importa sin demostrarla; Stage4.v la registra como Axioma.
+ *     mismo la importa sin demostrarla; RouthHurwitzLQ.v la registra como Axioma.
  *   - El Teorema 1 en dimensión general: necesita la ecuación de Lyapunov
  *     y teoría de autovalores para matrices generales (MathComp/Coquelicot).
  *   - La "disonancia de reglas" (reglas con frecuencias propias distintas,
@@ -83,7 +83,7 @@ Record RSILQSystem : Type := {
 Section RSITrilemma.
 
 (* Reconstrucción inline del J lento de la Proposición 8,
-   para independencia del archivo (misma derivación que Stage4.v). *)
+   para independencia del archivo (misma derivación que SlowRuleGameLQ.v). *)
 
 Definition D (s : RSILQSystem) : R := 1 - a0_lq s * c0_lq s.
 
@@ -119,7 +119,7 @@ Definition discJ (s : RSILQSystem) : R :=
    - trJ = 0  → filo Hopf, Re λ = 0 (cíclico, si discJ < 0).
    - trJ < 0  → inestable (escape, o cíclico si discJ < 0). *)
 
-(* El criterio Routh-Hurwitz 2×2 ya está formalizado en Stage4.v
+(* El criterio Routh-Hurwitz 2×2 ya está formalizado en SlowRuleGameLQ.v
    (root_real_part_pos). Aquí solo necesitamos una consecuencia
    inmediata: detJ > 0 para todos los parámetros admisibles. *)
 
@@ -299,7 +299,7 @@ Qed.
 End RSINonIdentifiability.
 
 (* Conexión entre la clasificación por traza y el criterio
-   Routh-Hurwitz de Stage4.v.
+   Routh-Hurwitz de SlowRuleGameLQ.v.
 
    Bajo admissibilidad (|a0*c0|<1), detJ = 2/D > 0 siempre.
    Por lo tanto trJ > 0 equivale a positivo-estabilidad de J,
@@ -318,11 +318,11 @@ Proof.
 Qed.
 
 (* Bajo admissibilidad, la clasificación RSI vía trJ > 0 equivale
-   a la condición Routh-Hurwitz de Stage4.v (Teorema 1(i)), pues
+   a la condición Routh-Hurwitz de SlowRuleGameLQ.v (Teorema 1(i)), pues
    detJ_pos_bridge asegura que las dos condiciones se reducen a
    una sola: positividad de la traza. *)
 
-(* Equivale a Stage4.v's regime_convergente:
+(* Equivale a SlowRuleGameLQ.v's regime_convergente:
    trJ > 0 es SUFICIENTE para que ambas raíces tengan parte real
    positiva (Routh-Hurwitz), porque detJ > 0 siempre bajo Hac. *)
 
@@ -397,7 +397,7 @@ Proof. unfold meta_rsi_gate; auto. Qed.
      - Escalón ∞ (meta-J): ¿puedo estabilizar cómo mejoro mi mejora?
 
    Solo el escalón 1 (γ) y el escalón 3 restringido al caso 2×2 (J
-   del caso LQ) están formalizados aquí y en Stage4.v. *)
+   del caso LQ) están formalizados aquí y en SlowRuleGameLQ.v. *)
 
 End MetaRecursion.
 
@@ -409,7 +409,7 @@ End MetaRecursion.
 Concepto RSI                     | Objeto formal                          | Lugar
 ---------------------------------|----------------------------------------|---------------------
 Seed AI que reescribe sus reglas | θ̇ = −ḡ(θ) (juego lento, Definición 7) | §4.5.1
-Tasa de mejora / takeoff         | J positivo-estable (Teorema 1)         | §4.5.4, Stage4.v
+Tasa de mejora / takeoff         | J positivo-estable (Teorema 1)         | §4.5.4, SlowRuleGameLQ.v
 Value drift oscilatorio          | RR2 (A ≠ 0, Definición 9)             | §4.5.5
 Complejidad del entorno vs mejora| RR1 (γ > 1, Definición 4)             | §3
 Problema de medición interna     | γ no identificable (Observación 2)    | §3.1, Pursuit.v
@@ -417,6 +417,6 @@ Meta inalcanzable por dinámica   | Nash estricto pero inalcanzable       | §6.
 Conflicto de goals cuantizado    | Bivector A en límite CA (Apéndice D)  | Prop. 5, 9
 Auto-mejora estocástica          | Temperatura T > 0, softmax            | Definición 1
 Frontera crítica RSI             | min Re λ = 0 / γ = 1 / |λ| = 1       | Apéndice B
-Tres regímenes RSI (LQ)          | Convergente / Ciclo / Escape          | Prop. 8, Stage4.v
+Tres regímenes RSI (LQ)          | Convergente / Ciclo / Escape          | Prop. 8, SlowRuleGameLQ.v
 Meta-recursión (primer escalón)  | J como meta-γ de auto-mejora          | §4.5.5, Props. 7(ii)
 *)

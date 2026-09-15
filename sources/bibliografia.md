@@ -154,6 +154,18 @@ qué aporta.
 - id: arXiv:adap-org/9303003 · (Santa Fe Institute WP 1993-03-014)
 - aporta: **objeta** la hipótesis Langton/Packard — al evolucionar AC por algoritmo genético para computar, las reglas capaces **no** se concentran en el valor crítico. Convierte "Clase 4 = borde del caos = cómputo" de hecho establecido en **conjetura discutida**; obliga a enunciar la correspondencia como analogía.
 
+### `[P]` Teuscher 2022 — Revisiting the edge of chaos: again?
+- Teuscher, C. (2022). Revisiting the edge of chaos: again? *BioSystems*, 218, 104693.
+- id: doi:10.1016/j.biosystems.2022.104693
+- aporta: revisión reciente del debate borde-del-caos↔cómputo (30 años después de Langton/Mitchell-Hraber-Crutchfield): documenta problemas de reproducibilidad en los estudios fundacionales y la falta de consenso sobre si la auto-organización realmente empuja a los sistemas al borde del caos. La bibliografía de este proyecto se detenía en 1993; hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice F.3, referencia 122), aplicado vía source-integration.
+
+### `[P]` Zhang et al. 2024/2025 — Intelligence at the Edge of Chaos
+- Zhang, S. et al. (2024/2025). Intelligence at the edge of chaos. *ICLR 2025* (preprint 2024).
+- id: arXiv:2410.02536
+- aporta: entrena LLMs sobre reglas de autómata celular elemental de complejidad variable (clasificación de Wolfram) y encuentra un "punto dulce" de complejidad intermedia que correlaciona con capacidad de razonamiento *downstream* — la primera instancia que conecta directamente clases de Wolfram + borde del caos con *transformers* reales, algo que el debate de 1993 no podía anticipar. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice F.3, referencia 142), aplicado vía source-integration.
+
 ### `[bg]` Sipper 1997 — Evolution of Parallel Cellular Machines (programación celular)
 - Sipper, M. (1997). *Evolution of Parallel Cellular Machines: The Cellular Programming Approach*. Lecture Notes in Computer Science 1194. Berlín: Springer.
 - id: ISBN 978-3-540-62613-8 (eBook 978-3-540-68340-7)
@@ -207,7 +219,7 @@ sistemas reales. Complementa §5 (Vaswani) y `../NUCLEO.md` §2–§5; ver tambi
 ### `[impl]` Savcisens et al. 2024 — life2vec
 - Savcisens, G., Eliassi-Rad, T., Hansen, L. K., Mortensen, L. H., Lilleholt, L., Rogers, A., Zettler, I. y Lehmann, S. (2024). Using sequences of life-events to predict human lives. *Nature Computational Science*, 4(1), 43–56.
 - id: doi:10.1038/s43588-023-00573-5 · arXiv:2306.03009
-- aporta: la **vida como secuencia de tokens** (eventos de vida) con un transformer, que predice desenlaces **hasta la mortalidad**. Es la realización empírica de §4 del núcleo (la vida entre `<s>` y `</s>`).
+- aporta: la **vida como secuencia de tokens** (eventos de vida) con un transformer — es la realización empírica de §4.4 del paper (la vida entre `<s>` y `</s>`). Precisión (paper.md, corregida 2026-08-07): life2vec es un *encoder* estilo BERT (enmascarado de tokens + predicción de orden, **no autoregresivo**); la mortalidad **no** es su objetivo generativo, es una de varias tareas de *fine-tuning downstream* sobre el encoder ya entrenado. No confundir con un modelo que genera hacia adelante hasta un token de muerte.
 
 ### `[impl]` Karpathy — nanoGPT
 - Karpathy, A. *nanoGPT*. https://github.com/karpathy/nanoGPT (repo educativo; ~300 líneas de modelo + entrenamiento; deprecado desde 2025 a favor de *nanochat*, pero sigue siendo la referencia mínima legible).
@@ -332,9 +344,15 @@ y todo se mide en bits (Shannon). Ver `procesamiento-predictivo.md`.
 - id: doi:10.1038/nrn2787
 - aporta: minimizar el **error de predicción** = minimizar la **energía libre** `𝓕` (cota de la sorpresa). Dos rutas: **percepción** (cambiar el modelo, `S`) o **acción/inferencia activa** (cambiar el mundo, `C`). Es la lectura del caso base de la atención (ver `procesamiento-predictivo.md`).
 
+### `[P]` Parr, Pezzulo & Friston 2025 — Beyond Markov: transformers, memory, and attention
+- Parr, T., Pezzulo, G. y Friston, K. (2025). Beyond Markov: transformers, memory, and attention. *Cognitive Neuroscience*.
+- id: doi:10.1080/17588928.2025.2484485
+- aporta: el propio Friston conecta directamente su marco de codificación predictiva/inferencia activa con la atención de los *transformers* — argumenta que la atención funciona porque codifica implícitamente un modelo generativo no-markoviano. Es la referencia específica que falta junto a Friston 2010 para la lectura de "codificación predictiva" de §0/Apéndice C (hallada en la auditoría de literatura de 2026-08-07; verificado 2026-08-08).
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice C, referencia 95), aplicado vía source-integration.
+
 ### `[ref]` Ruelle 1978 / Pesin 1977 — entropía ↔ exponentes de Lyapunov
 - Ruelle, D. (1978). An inequality for the entropy of differentiable maps. *Boletim da Sociedade Brasileira de Matemática*, 9, 83–87. · Pesin, Ya. B. (1977). Characteristic Lyapunov exponents and smooth ergodic theory. *Russian Mathematical Surveys*, 32(4), 55–114.
-- id: (Ruelle: Bol. Soc. Bras. Mat. 9; Pesin: Russian Math. Surveys 32(4); DOIs sin confirmar)
+- id: doi:10.1007/BF02584795 (Ruelle) · doi:10.1070/RM1977v032n04ABEH001639 (Pesin) — confirmados 2026-08-08, reemplaza "sin confirmar"
 - aporta: el **puente entropía↔dinámica**: la tasa de entropía de Kolmogorov–Sinai `h_KS ≤ Σ λ⁺` (**desigualdad de Ruelle**), con **igualdad** para medidas suaves/SRB (**fórmula de Pesin**). Conecta el `Λ` de §8 (autómatas, borde del caos) con la entropía de Shannon: el exponente de Lyapunov **es** (esencialmente) una tasa de producción de entropía.
 
 ## 14. Bisimulación y equivalencia de sistemas
@@ -433,8 +451,20 @@ argumento. (Verificadas 2026-07-05.)
 
 ### `[bg]` Doran y Lasenby 2003 — Geometric Algebra for Physicists (verificada 2026-07-09)
 - Doran, C. y Lasenby, A. (2003). *Geometric Algebra for Physicists*. Cambridge: Cambridge University Press.
-- id: ISBN 0-521-48022-1
-- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice D (Lema 3) para identificar la parte antisimétrica `A` de `J=S_J+A` (Prop. 7, §4.5.5) con un bivector.
+- id: ISBN 0-521-48022-1; doi:10.1017/CBO9780511807497
+- aporta: la construcción estándar del isomorfismo bivectores↔matrices antisimétricas (`Λ²(ℝᵐ) ≅ 𝔰𝔬(m)`, vía el producto conmutador) que usa el paper Apéndice L (Lema 3) para identificar la parte antisimétrica `A` de `J=S_J+A` (Prop. 7, §4.5.5) con un bivector.
+
+### `[P]` Pustejovsky 2026 — Toward a Functional Geometric Algebra for Natural Language Semantics
+- Pustejovsky, J. (2026). Toward a functional geometric algebra for natural language semantics. (Brandeis University).
+- id: arXiv:2604.25902
+- aporta: muestra explícitamente cómo operaciones de álgebra geométrica ya implícitas en las arquitecturas de *transformers* actuales pueden hacerse explícitas — la misma lectura "atención estándar = proyección de grado 0 de una interacción multivectorial completa" que usa el Apéndice L/D de este proyecto como punto de partida, no citada hasta ahora. Hallazgo de la auditoría de literatura de 2026-08-07; predata la propia verificación bibliográfica de 2026-07-05 del proyecto, así que era alcanzable.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice L (preview §7 ítem 6), referencia 99), aplicado vía source-integration.
+
+### `[P]` Ji 2026 — CliffordNet: All You Need is Geometric Algebra
+- Ji, Z. (2026). CliffordNet: all you need is geometric algebra.
+- id: arXiv:2601.06793
+- aporta: usa `uv = u·v + u∧v` (escalar+bivector) como primitiva de interacción central para un *backbone* de visión — el mismo movimiento algebraico que el Apéndice L, en otro dominio (visión, no atención/lenguaje). No trata el grado 2 como "conflicto" ni estudia el límite de temperatura. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice L (preview §7 ítem 6), referencia 57), aplicado vía source-integration.
 
 ## 18. Reglas, interpolación y significado
 
@@ -497,6 +527,18 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 - Borkar, V. S. (2025). Stochastic approximation with two time scales: the general case. *Stochastic Processes and their Applications*, 190, 104759.
 - id: doi:10.1016/j.spa.2025.104759 · arXiv:2412.19872
 - aporta: generaliza el caso clásico **relevando la unicidad/estabilidad del equilibrio rápido** $\lambda(y)$ (permite múltiples equilibrios rápidos, vía inclusiones diferenciales). **No** es la referencia que el paper necesita: (H1) del paper ya exige unicidad y estabilidad global de la capa rápida, así que el caso clásico (Borkar 1997/2008) basta y es el que se cita; verificado 2026-07-07 para no atribuir por error el Hecho 5 a este paper.
+
+### `[P]` Kwon, Dotson, Chen & Xie 2024 — Two-timescale linear SA: constant stepsizes go a long way
+- Kwon, J., Dotson, C., Chen, Y. y Xie, Z. (2024). Two-timescale linear stochastic approximation: constant stepsizes go a long way. (U. Wisconsin–Madison).
+- id: arXiv:2410.13067
+- aporta: prueba convergencia a una distribución estacionaria conjunta con pasos **constantes** y ruido markoviano — candidata directa para relajar exactamente el supuesto de pasos decrecientes que (H3)/Hecho 5 exige y que el propio §5/Apéndice K.4 marca como el hueco "umbral rápido-lento". **No verificado todavía si sus hipótesis (no requiere el acoplamiento $\beta^2\ll\alpha$ de los análisis clásicos) encajan con la recursión real de la Definición 1** — mismo tipo de chequeo que ya se le hizo a Borkar 2025 arriba, pendiente de hacer con el mismo rigor antes de citarlo como si cerrara algo. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice K.10, referencia 67), aplicado vía source-integration.
+
+### `[P]` Shen & Chen 2022 — A single-timescale analysis for SA with multiple coupled sequences
+- Shen, H. y Chen, T. (2022). A single-timescale analysis for stochastic approximation with multiple coupled sequences. *NeurIPS 2022* (oral).
+- id: arXiv:2206.10414
+- aporta: reemplaza el requisito de estabilidad global de la EDO por una condición de "suavidad de los puntos fijos" / monotonía fuerte, y obtiene tasas de tiempo finito de una sola escala — otra vía candidata, distinta de Kwon et al., para relajar la hipótesis (H1). Mismo estatus: no verificado contra la Definición 1 real. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice K.10, referencia 118), aplicado vía source-integration.
 
 ### `[P]` Ratliff, Burden & Sastry 2016 — Local Nash en juegos continuos
 - Ratliff, L. J., Burden, S. A. y Sastry, S. S. (2016). On the characterization of local Nash equilibria in continuous games. *IEEE Transactions on Automatic Control*, 61(8), 2301–2307.
@@ -595,7 +637,19 @@ exploración para el razonamiento completo detrás de cada una.
 ### `[bg]` Neubert & Caswell 1997 — Reactividad ecológica
 - Neubert, M. G. y Caswell, H. (1997). Alternatives to resilience for measuring the responses of ecological systems to perturbations. *Ecology*, 78(3), 653–665.
 - id: doi:10.1890/0012-9658(1997)078[0653:ATRFMT]2.0.CO;2
-- aporta: la **reactividad** `λ_max(½(J+Jᵀ))` cuantifica la amplificación transitoria máxima de un sistema aun cuando todos los `|λ|<1` (no-normalidad) — exactamente `λ_max(S_J)` del proyecto, que hoy sólo describe ese fenómeno en prosa (`caso-autovector-y-general.md` §2). Ver `sources/caso-autovector-y-general.md §2`.
+- aporta: la **reactividad** `λ_max(½(J+Jᵀ))` cuantifica la amplificación transitoria máxima de un sistema aun cuando todos los `|λ|<1` (no-normalidad) — misma forma que `λ_max(S_J)` del proyecto (Proposición 5), aplicada aquí a `E` en vez de a `J`. **Integrado 2026-08-06** en `manuscript/paper.md`, Apéndice B ("Qué reemplaza a λ cuando E es lineal pero no tiene autovector real útil"), citado como referencia 88. Ver `sources/caso-autovector-y-general.md §2`.
+
+### `[P]` Dahlquist 1958 / Lozinskii 1958–59 — abscisa numérica / norma logarítmica
+- Dahlquist, G. (1958). Stability and error bounds in the numerical integration of ordinary differential equations. Tesis doctoral, Uppsala. · Lozinskii, S. M. (1958–59). Error estimate for numerical integration of ordinary differential equations. *Izv. Vyssh. Uchebn. Zaved. Matematika*.
+- id: (pre-DOI; ver Söderlind 2006, "The logarithmic norm. History and modern theory", *BIT Numerical Mathematics* 46, 631–652, doi:10.1007/s10543-006-0069-9, para la genealogía completa)
+- aporta: el mismo objeto que Neubert–Caswell (`λ_max` de la parte simétrica de un Jacobiano) es ~40 años **anterior** bajo el nombre de **abscisa numérica** / **norma logarítmica** (medida matricial) en análisis numérico/teoría de control, usado para acotar el crecimiento transitorio de sistemas lineales no-normales. Enriquece —no reemplaza— la cita ecológica ya usada; hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice B, referencia 32 (Dahlquist) y 77 (Lozinskii)), aplicado vía source-integration.
+
+### `[P]` Asllani & Carletti 2018 — Topological resilience in non-normal networked systems
+- Asllani, M. y Carletti, T. (2018). Topological resilience in non-normal networked systems. *Physical Review E*, 97(4), 042302.
+- id: arXiv:1706.02703 · doi:10.1103/PhysRevE.97.042302
+- aporta: usa la misma cantidad (autovalor máximo de la parte simetrizada del Jacobiano) para explicar amplificación transitoria no-normal específicamente en **redes** — tercera instancia del mismo objeto, en ciencia de redes en vez de ecología o control. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice B, referencia 3), aplicado vía source-integration.
 
 ### `[bg]` Foerster et al. 2018 — Learning with Opponent-Learning Awareness (LOLA)
 - Foerster, J., Chen, R. Y., Al-Shedivat, M., Whiteson, S., Abbeel, P. y Mordatch, I. (2018). Learning with opponent-learning awareness. *Proceedings of the 17th International Conference on Autonomous Agents and MultiAgent Systems (AAMAS)*, 122–130.
@@ -676,12 +730,12 @@ orden de bibliografía al final — ver TODOS.md.
 
 ### `[bg]` Carter 1999 — A Measure of Freedom
 - Carter, I. (1999). *A Measure of Freedom*. Oxford: Oxford University Press.
-- id: ISBN 0-19-829453-0
+- id: ISBN 0-19-829453-0 · doi:10.1093/0198294530.001.0001
 - aporta: primer tratamiento sistemático filosófico de juicios de **grado** de libertad ("no-específica" vs. "específica"); el paper del proyecto no se posiciona todavía contra esta literatura pese a reclamar "definir/formalizar/cuantificar" la libertad — gap señalado por revisor externo, 2026-07-13.
 
 ### `[bg]` Pattanaik & Xu 1990 — Ranking de conjuntos de oportunidad
-- Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3), 383–390.
-- id: (sin DOI confirmado; ver EconPapers/IDEAS RePEc ctl:louvre:1990036)
+- Pattanaik, P. K. y Xu, Y. (1990). On ranking opportunity sets in terms of freedom of choice. *Recherches Économiques de Louvain*, 56(3-4), 383–390.
+- id: doi:10.1017/S0770451800043955
 - aporta: axiomatización seminal de la regla de cardinalidad (más alternativas = más libertad) para *ranking* de conjuntos de oportunidad — la contraparte **estática** de axiomas a la que la libertad-de-meta dinámica ($\mathcal{L}=1-\gamma(v)$, Definición 4) tendría que compararse explícitamente.
 
 ### `[bg]` Sen 1985 — Commodities and Capabilities
@@ -702,16 +756,55 @@ orden de bibliografía al final — ver TODOS.md.
 ### `[bg]` Van Hees 1998 — Análisis de la libertad negativa
 - Van Hees, M. (1998). On the analysis of negative freedom. *Theory and Decision*, 45(2), 175–197.
 - id: doi:10.1023/A:1004938512267
-- aporta: formalización de la libertad negativa (ausencia de restricciones) en términos de teoría de la elección social — tercera esquina de la literatura (junto a Pattanaik–Xu y Carter) contra la que el revisor pide posicionar Definición 4/Proposición 4.
+- aporta: formalización de la libertad negativa (ausencia de restricciones) en términos de teoría de la elección social — tercera esquina de la literatura (junto a Pattanaik–Xu y Carter) contra la que el revisor pide posicionar Definición 4/Proposición 4. No rankea conjuntos de oportunidad sino **situaciones** $(F,X)$ ($F$ factible, $X\subseteq F$ oportunidad) — el intento más cercano de esta literatura a incorporar dinámica.
 
-**Estado: diez candidatas verificadas (id real confirmado), ninguna incorporada al
-paper. Falta**: (i) decidir home real en `manuscript/paper.md` — §6.2 "Trabajo
-relacionado" (línea ~1077) es el candidato natural, ya identificado por lectura
-completa de esa sección; (ii) escribir el párrafo de distinción real (libertad-de-meta
-dinámica/local vs. *ranking* estático de conjuntos de oportunidad) — no es solo pegar
-citas, es un argumento nuevo que hay que redactar con cuidado; (iii) suavizar el
-título/abstract ("define, formaliza y cuantifica") para no sonar como si el campo
-estuviera vacío.
+### `[bg]` Sugden 1998 — The Metric of Opportunity
+- Sugden, R. (1998). The metric of opportunity. *Economics and Philosophy*, 14(2), 307–337.
+- id: doi:10.1017/S0266267100003874
+- ⚠ nota de metadatos: Crossref registra el apellido como "Sudgen" (errata del editor); el autor real es Robert Sugden. No propagar la errata.
+- aporta: el trabajo de Sugden sobre diversidad/valor de las opciones contra la mera regla de cardinalidad — distinto de Sugden 1993 arriba, que es una reseña de Sen, no una crítica de cardinalidad.
+
+### `[bg]` Van Hees 2004 — Freedom of choice and diversity of options
+- Van Hees, M. (2004). Freedom of choice and diversity of options: some difficulties. *Social Choice and Welfare*, 22(1), 253–266.
+- id: doi:10.1007/s00355-003-0285-z
+- aporta: el trabajo de van Hees sobre diversidad de opciones — nota el subtítulo: argumenta *dificultades* contra la facilidad de medidas sensibles a diversidad, no a favor de ellas.
+
+### `[bg]` Berlin 1958/2002 — Two Concepts of Liberty
+- Berlin, I. (1958). *Two Concepts of Liberty: An Inaugural Lecture delivered before the University of Oxford on 31 October 1958*. Oxford: Clarendon Press. (Folleto, 57 pp.; OCLC 977132.)
+- Reimpresión canónica citable: Berlin, I. (2002). *Liberty*, ed. H. Hardy. Oxford: Oxford University Press, pp. 166–217.
+- id: ISBN 9780199249893 · doi:10.1093/019924989X.001.0001
+- aporta: origen de la distinción **libertad negativa** (ausencia de interferencia ajena) vs. **positiva** (autodominio) dentro de la cual trabajan Carter y van Hees. Citar el folleto de 1958 por la fecha, la reimpresión de 2002 por la paginación.
+
+**Estado (actualizado 2026-08-01): trece candidatas verificadas (id real confirmado)** —
+las diez originales más Berlin 1958/2002, Sugden 1998 y van Hees 2004, añadidas al
+investigar la conexión con libertad negativa (`sources/negative-freedom-choice-literature.md`).
+Las diez originales ya están citadas en `manuscript/paper.md` §6.2 (línea ~1301) y en la
+lista de Referencias; los tres nuevos ids todavía no. Integración de las cuatro
+inserciones concretas (§3.2, §6.2, Apéndice C, Apéndice D) vía el mismo archivo.
+
+---
+
+## 23. Sequence layers as optimizers (delta rule, gating, linear attention recurrence)
+
+Nuevas arquitecturas (2025–2026) que formalizan la actualización recurrente de
+la memoria de atención como pasos de optimización (delta rule, SGD con weight
+decay, precondicionamiento diagonal), cerrando el puente entre optimización en
+línea y forward pass de atención lineal. Corresponden a `sources/delta-rule-sequence-layers.md`.
+
+### `[bg]` OSDN 2026 — Online Scaled DeltaNet
+- OSDN authors (2026). OSDN: Improving Delta Rule with Provable Online Preconditioning in Linear Attention.
+- id: arXiv:2605.13473 · doi:10.48550/arXiv.2605.13473
+- aporta: reemplaza el learning rate escalar $\beta_t$ de la delta rule por un precondicionador diagonal $D_t$ aprendido por hipergradiente — segunda orden (AdaGrad-like) para curvatura variable.
+
+### `[bg]` Gated DeltaNet-2 2026 — Decoupling Erase and Write
+- Gated DeltaNet-2 authors (2026). Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention.
+- id: arXiv:2605.22791 · doi:10.48550/arXiv.2605.22791
+- aporta: desacopla el borrado (erase gate $b_t$ sobre keys) de la escritura (write gate $w_t$ sobre values); generaliza KDA y Gated DeltaNet.
+
+### `[bg]` TTT with KV Binding 2026 — Test-Time Training Is Secretly Linear Attention
+- TTT authors (2026). Test-Time Training with KV Binding Is Secretly Linear Attention.
+- id: arXiv:2602.21204 · doi:10.48550/arXiv.2602.21204
+- aporta: prueba que actualizar un modelo interno por gradiente (TTT) es equivalente a atención lineal — permite chunk-parallelizar TTT como atención lineal estándar.
 
 ---
 
@@ -747,7 +840,7 @@ está en `../NUCLEO.md`. Los ⚠ marcan **homónimos**: mismo signo, otro signif
 | `λ_L` (esfuerzo/control) | régimen del campo | parámetro de orden→caos, **borde del caos** (⚠ ≠ nuestra `λ`=identidad) | Langton 1990 |
 | Clase 4 ↔ cómputo | (analogía, no equivalencia) | **objeción** al borde-del-caos-como-cómputo | Mitchell–Hraber–Crutchfield 1993 |
 | tablero 2-D ↔ espacio alta dim | (lectura **retirada** del paper 2026-07-04) | **t-SNE** (inmersión de vecindad) | van der Maaten–Hinton 2008 |
-| vida = secuencia (`<s>`…`</s>`) | vida como eventos-token; predice hasta la muerte | *life2vec* | Savcisens+ 2024 |
+| vida = secuencia (`<s>`…`</s>`) | vida como eventos-token; mortalidad = *fine-tuning* downstream, no objetivo generativo | *life2vec* | Savcisens+ 2024 |
 | `p`, `eᵢ`, `V`, `N` como vectores | embeddings (significado como geometría) | *word2vec* | Mikolov+ 2013 |
 | la implementación | el transformer en código / ingeniería | *nanoGPT* · *AI Engineering* | Karpathy · Huyen 2025 |
 | `C` (condiciones) | codificación material / capacidades | complejidad económica; *world model* | Hidalgo–Hausmann 2009 |
@@ -777,6 +870,155 @@ en Richardson `α, β` son coeficientes de **fatiga**. En este proyecto el acopl
 nota **`γ`** (renombrado desde `β`), `α` es **solo** la valencia, y **`β` queda reservada
 para la β-reducción** del cálculo lambda (`calculo-lambda.md`). Al citar esas fuentes,
 renombrar sus símbolos para no pisar los nuestros.
+
+## 24. Wolfram 2026, tres ensayos — ninguno tenía entrada aquí pese a que uno ya está
+citado en el paper (gap cerrado 2026-07-28)
+
+Los tres son *blog posts* de `writings.stephenwolfram.com`, sin revisión por pares y sin
+DOI (no existe uno que citar — no es una omisión, es la naturaleza de la fuente). Mismo
+estándar que Odrzywołek 2026 (§9 arriba): citables como anécdota/heurística, nunca como
+resultado con carga probatoria propia.
+
+### `[P]` Wolfram 2026 — Games between Programs: The Ruliology of Competition
+- Wolfram, S. (2026). Games between programs: the ruliology of competition. *Blog post*, 28 de junio de 2026.
+- id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/06/games-between-programs-the-ruliology-of-competition/
+- aporta: precedente de periodicidad-por-acotamiento (mismo argumento *pigeonhole* que el Lema 1, aplicado a dos programas deterministas acoplados) y eco heurístico —marcado `~`, no identificado— de la Reina Roja de reglas vía coevolución de estrategias por mutación. Ya citado en el paper como **H.14**; ver `sources/wolfram-games-between-programs.md` para el análisis completo.
+- estado: [P] citada en el paper (H.14, ref. #118)
+
+### `[bg]` Wolfram 2026 — What Is Ruliology?
+- Wolfram, S. (2026). What is ruliology? *Blog post*, 12 de enero de 2026.
+- id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/01/what-is-ruliology/
+- aporta: define ruliología como la ciencia general de qué hacen las reglas sobre todo el espacio de reglas posibles — marco general del que la dinámica de $S$ de este paper (Definición 7, Teorema 1) es una instancia angosta (gradiente continuo, caso LQ). No citada en el paper; candidata de contexto para Apéndice H si se desarrolla `sources/wolfram-bugs-ruliology-2026.md §3`.
+- estado: [bg] trasfondo, no citada en el paper
+
+### `[bg]` Wolfram 2026 — Towards a Theory of Bugs: The Ruliology of the Unexpected
+- Wolfram, S. (2026). Towards a theory of bugs: the ruliology of the unexpected. *Blog post*, 21 de julio de 2026.
+- id: (sin DOI confirmado) — writings.stephenwolfram.com/2026/07/towards-a-theory-of-bugs-the-ruliology-of-the-unexpected/
+- aporta: un bug se define sólo relativo a una especificación/expectativa ("lo que el programa se supone que debe hacer") — eco de la valencia $\langle N,C\rangle$ y la brecha $\dot s=u(v)-v$ de este paper; y la irreducibilidad computacional limita qué puede certificar el testeo finito — cuarta instancia externa del **principio de medición por perturbación** (§3.2), junto a Turing 1936 y Culik–Yu 1988 (Apéndice F.5). Ver `sources/wolfram-bugs-ruliology-2026.md` para el análisis completo. **Nota de verificación:** citas recuperadas por `WebSearch` (indexado de Google), no por *fetch* directo del ensayo completo — `WebFetch` falló por error de certificado TLS en este entorno, dos veces (2026-07-28 y de nuevo 2026-08-06); estatus más débil que "verificada por fetch directo" (comparar con la nota de `wolfram-games-between-programs.md`, que sí usó fetch directo) — marcado así en la cita del paper.
+- estado: **[bg] citada en el paper (Apéndice F.5, cuarta ancla del principio de medición por perturbación) desde 2026-08-06**, referencia 137; verificación parcial (búsqueda, no fetch)
+
+---
+
+## 25. von Neumann–Wigner 1929 — no-crossing rule (gap cerrado 2026-07-28)
+
+Citada en `sources/disonancia-reglas.md §9.1` desde 2026-07-28 sin entrada acá; cerrado
+al hacer la correspondencia con `complejidad-combinatoria.md §10/§11` (§9.7). Verificado
+por búsqueda (NASA/ADS + Springer, no de memoria): la revista *Physikalische Zeitschrift*
+es anterior al sistema DOI (que arranca ~1998–2000) — no existe DOI nativo del original,
+no es una omisión. El identificador estable es el Bibcode de ADS. Existe además una
+reimpresión con DOI propio en *The Collected Works of Eugene Paul Wigner* (Springer), que
+se lista como identificador secundario porque referencia una edición distinta (traducida/
+reeditada), no el artículo original de 1929.
+
+### `[bg]` von Neumann & Wigner 1929 — Über das Verhalten von Eigenwerten bei adiabatischen Prozessen
+- von Neumann, J. y Wigner, E. (1929). Über das Verhalten von Eigenwerten bei
+  adiabatischen Prozessen. *Physikalische Zeitschrift*, 30, 467–470.
+- id: Bibcode 1929PhyZ...30..467V (ADS) — sin DOI nativo (pre-DOI); reimpresión con
+  doi:10.1007/978-3-662-02781-3_20 en *The Collected Works of Eugene Paul Wigner* (Springer)
+- aporta: la regla de no-cruce de niveles — una familia hermítica real de un parámetro
+  necesita **dos** condiciones simultáneas para degenerar (codim. 2 genérica), no una; usada
+  en `disonancia-reglas.md §9.1` para diagnosticar por qué la construcción $A_{PP},A_{EE}$
+  de un parámetro no separa frecuencias, y en §9.7 para leer ese mismo diagnóstico en el
+  vocabulario de codimensión de generación de §10/§11.
+- notación: "cruce evitado"/*avoided crossing* ↔ nuestra "variedad $S_J=0$ degenerada";
+  sin homónimos con símbolos del paper.
+- estado: [bg] trasfondo, no citada en `manuscript/paper.md` (sólo en `sources/`, per
+  STYLE_GUIDE §VIII — no se cita `sources/` directamente en prosa del paper)
+
+---
+
+## 26. Auto-mejora recursiva (RSI) y DPO — citadas en el paper, faltaban en este índice
+
+Hallazgo de la auditoría de literatura de 2026-08-07: `manuscript/paper.md` Apéndice H.12 (§6.2)
+cita a Schmidhuber/Omohundro/Bostrom/Chalmers, y el §6.2 (antes Apéndice H.13) cita a Rafailov et al.,
+con referencias numeradas propias en el cuerpo del paper (18, 25, 83, 93, 104) — pero
+ninguna tenía entrada en este archivo, a diferencia de toda otra cita del paper. No es un
+hueco de citación real (el paper sí las cita correctamente); es un hueco de este índice
+secundario. Se agregan aquí por completitud, junto con dos hallazgos nuevos de la misma
+auditoría (Yudkowsky 2013, Azar et al. 2023) que sí son huecos reales.
+
+### `[P]` Schmidhuber 2003 — Gödel machines
+- Schmidhuber, J. (2003). Gödel machines: self-referential universal problem solvers making provably optimal self-improvements. Technical Report IDSIA-19-03.
+- id: arXiv:cs/0309048
+- aporta: discusión cualitativa temprana de auto-mejora recursiva provablemente óptima. Citado en `manuscript/paper.md` referencia 113, Apéndice H.12 (§6.2).
+
+### `[P]` Omohundro 2008 — The Basic AI Drives
+- Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
+- id: (sin DOI; proceedings AGI 2008)
+- aporta: discute cualitativamente el *drift* oscilatorio de valores bajo auto-mejora, sin condición de borde exacta — lo que Teorema 1/Proposición 7 del paper sí dan en el caso LQ. Citado en `manuscript/paper.md` referencia 90, Apéndice H.12 (§6.2).
+
+### `[P]` Bostrom 2014 — Superintelligence
+- Bostrom, N. (2014). *Superintelligence: Paths, Dangers, Strategies*. Oxford: Oxford University Press.
+- id: ISBN 978-0-19-967811-2
+- aporta: discusión de libro sobre modos de fallo de la auto-mejora recursiva, igual de cualitativa que Omohundro. Citado en `manuscript/paper.md` referencia 21, Apéndice H.12 (§6.2).
+
+### `[P]` Chalmers 2010 — The Singularity: A Philosophical Analysis
+- Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
+- id: (sin DOI confirmado)
+- aporta: formula la pregunta de si una explosión de inteligencia converge, cicla o escapa — exactamente la tricotomía que Teorema 1 resuelve en forma cerrada para el caso LQ. Citado en `manuscript/paper.md` referencia 28, Apéndice H.12 (§6.2).
+
+### `[P]` Yudkowsky 2013 — Intelligence Explosion Microeconomics
+- Yudkowsky, E. (2013). Intelligence explosion microeconomics. Machine Intelligence Research Institute (MIRI).
+- id: https://intelligence.org/2013/04/29/intelligence-explosion-microeconomics-released/ (sin DOI; informe técnico MIRI)
+- aporta: a diferencia de Schmidhuber/Omohundro/Bostrom/Chalmers (discusión cualitativa), este sí formaliza dinámica de auto-mejora — retornos sobre reinversión cognitiva vía `ẏ=my` (explosivo) vs. `y=mt` (lineal). Es el precedente formal más cercano al Teorema 1/trilema LQ del paper, y no está citado. **No** tiene el régimen de "ciclo" (es un modelo de una sola variable, no un juego de dos jugadores acoplados) — el trilema converge/cicla/escapa del paper sigue siendo más fino. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice H.12 (§6.2), referencia 140), aplicado vía source-integration.
+
+### `[bg]` Rafailov et al. 2023 — Direct Preference Optimization
+- Rafailov, R., Sharma, A., Mitchell, E., Manning, C. D., Ermon, S. y Finn, C. (2023). Direct preference optimization: your language model is secretly a reward model. *Advances in Neural Information Processing Systems* 36 (NeurIPS 2023).
+- id: arXiv:2305.18290
+- aporta: la política óptima de DPO, `π*(y|x) ∝ π_ref(y|x)·exp(r(x,y)/β)`, es una forma de Boltzmann genuina con `β` como temperatura — pero el propio paper de DPO **no** llama "temperatura" a `β` y sólo deja el *reward over-optimization* como pregunta abierta (no analizada). Citado en `manuscript/paper.md` referencia 102, Apéndice H.13 (§6.2).
+
+### `[P]` Azar et al. 2023 — A General Theoretical Paradigm to Understand Learning from Human Preferences (IPO)
+- Azar, M. G., Rowland, M., Piot, B., Guo, D., Calandriello, D., Valko, M. y Munos, R. (2023). A general theoretical paradigm to understand learning from human preferences. *AISTATS 2024* (preprint 2023).
+- id: arXiv:2310.12036
+- aporta: escribe explícitamente `π*(y) ∝ π_ref(y)·exp(τ⁻¹g(y))` y analiza **ambos** límites degenerados (`τ→∞`: colapso a `π_ref`; `τ→0⁺`: política determinista/codiciosa) — mejor calce que el propio DPO para la analogía "T juega el mismo rol que β" del Apéndice H.13 (§6.2), porque sí trata el límite de sobre-optimización como régimen de escape, no como pregunta abierta. Hallazgo de la auditoría de literatura de 2026-08-07.
+- estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice H.13 (§6.2), referencia 4), aplicado vía source-integration.
+
+---
+
+## 27. Vetting de la auditoría 2026-08-07 contra `manuscript/paper.md` (source-integration, 2026-08-08)
+
+Pase de integración (proceso `.claude/skills/source-integration`) sobre las 16 entradas
+de la auditoría de literatura del §17/§19/§21/§26/Ruelle-Pesin de arriba. Cada landing
+site se leyó en el `paper.md` real (no de memoria) antes de proponer nada.
+
+**Aplicado 2026-08-08** (autorizado explícitamente por el usuario): las 7 conexiones de
+la tabla de abajo están en `manuscript/paper.md`, con 12 referencias numeradas nuevas
+insertadas alfabéticamente y el resto de la lista renumerada en consecuencia
+(130→142 entradas). Una revisión propia introdujo una cita colgante en el texto de
+Kwon/Shen&Chen ("Borkar (2025)" sin entrada) — encontrada al releer el resultado en vez
+de confiarlo, corregida agregando Borkar (2025) como referencia 18 (142→143 entradas).
+El primer intento de propagar la renumeración por aritmética incremental produjo además
+dos números equivocados (Neubert–Caswell y van Hees) que sólo aparecieron al
+recalcular contra el archivo real en vez de contra el cálculo anterior — corregidos
+también. Mapeo completo re-verificado contra `manuscript/paper.md` directamente (no
+contra ningún mapeo intermedio); todo mencionador externo de números de referencia
+—`sources/caso-autovector-y-general.md`, `sources/autovaloreAlternativa.md`,
+`sources/wolfram-bugs-ruliology-2026.md`, `sources/negative-freedom-choice-literature.md`,
+y este mismo archivo— actualizado al mapeo nuevo). Cada una de las 11 entradas `[bg]` de
+arriba pasó a `[P]` con su `estado:` apuntando a dónde quedó citada. Adenda cruzadas
+agregadas en `sources/dpo.md` y `sources/recursive-self-improvement.md` señalando este
+hallazgo desde sus propios logs de vetting anteriores (2026-08-06), que no podían
+conocerlo. Kwon et al./Shen & Chen se citaron **con la salvedad explícita** de que no
+cierran nada todavía — ver el texto insertado en Apéndice K.10.
+
+| Fuente | Landing site real (leído) | Clasificación | Nota |
+|---|---|---|---|
+| Parr/Pezzulo/Friston 2025 | Apéndice C L1200-1217 (tabla de tres lecturas), cita Friston 2010 sola | **add** | Co-citar junto a Friston 2010; no cambia ninguna celda de la tabla, sólo refuerza la lectura de codificación predictiva con la fuente que la conecta directamente a *transformers*. |
+| Teuscher 2022 + Zhang et al. 2024/2025 | Apéndice F.3 L1655-1664, tras "Mitchell, Hraber y Crutchfield... no se concentraron en el valor crítico predicho" | **add** | **Cobertura asimétrica real**: el texto sólo tiene la objeción de 1993 (la cautela), nunca evidencia posterior en ningún sentido. Zhang et al. da evidencia reciente (débil, específica a LLMs) a favor de la propia intuición Clase-4↔cómputo del paper — el lado constructivo que la cautela de 1993 nunca tuvo enfrente. Agregar ambas mantiene la heurística como heurística, pero con el debate actualizado a 30 años después en vez de congelado en 1993. |
+| Kwon et al. 2024 + Shen & Chen 2022 | Apéndice K.13 L2895-2904 (tabla, fila (H3)) y K.10 L2818 ("eso sigue abierto") | **add, con salvedad** | Chequeo de dirección de implicación (paso 4): Kwon et al. da convergencia a una **distribución estacionaria** con ruido markoviano bajo pasos constantes — más débil de un modo específico que lo que (H1)/Hecho 5 necesita (convergencia c.s. exacta rastreando la EDO, no sólo un entorno). Mismo tipo de chequeo que ya recibió Borkar 2025 (§19) y que **falló** ahí. No asumir que esto cierra nada sin repetir ese mismo escrutinio hipótesis por hipótesis contra el $F$ real de la Definición 6/1. |
+| Pustejovsky 2026 + Ji 2026 (CliffordNet) | Resumen preview §7 ítem 6, L789-812 ("Apéndice L... no es un mecanismo nuevo... cambio de vocabulario") | **integrate** | El párrafo ya se auto-describe como "no mecanismo nuevo", así que citar estas dos no contradice nada — pero si se agregan, hay que ajustar el marco de novedad: la lectura base "atención = proyección de grado 0" ya no es sólo interna al proyecto (GATr/Ruhe), sino que dos papers de 2026 hacen el mismo movimiento algebraico. Lo que sigue siendo distintivo (grado 2 = "conflicto", se anula en $T\to0$, Proposición 14) no está en ninguno de los dos — eso sí se puede seguir reclamando como propio. |
+| Dahlquist/Lozinskii 1958-59 + Asllani & Carletti 2018 | Apéndice B L1183-1191 (reactividad, Neubert-Caswell) | **add** | Parentético enriqueciendo la genealogía del mismo objeto ($\lambda_{\max}$ de la parte simétrica) bajo tres nombres de tres campos — no cambia la Proposición 5 ni ninguna cota, sólo la nota histórica. |
+| Yudkowsky 2013 | RSI, L934-965, específicamente L936-938 "discute cualitativamente (Schmidhuber... Chalmers)" | **integrate** (el único que corrige una afirmación existente, no sólo agrega) | **Este es el hallazgo real del pase.** El párrafo actual implica —por contraste retórico con "cualitativamente"— que ningún trabajo previo formaliza la dinámica de auto-mejora, y que el Teorema 1 es el primero en hacerlo. Yudkowsky 2013 **sí** formaliza (aunque más simple: una sola variable, $\dot y=my$ explosivo vs. $y=mt$ lineal, sin régimen de "ciclo"). La corrección no debilita el resultado del paper —el trilema con ciclo en un juego de dos jugadores sigue siendo estrictamente más fino— pero la oración debe dejar de implicar "nadie lo intentó formalmente antes". |
+| Rafailov et al. 2023 (ya `[P]`) + Azar et al. 2023 (IPO) | DPO, L966-976, específicamente L970-971 "la sobre-optimización... es, cualitativamente, el régimen de escape" | **integrate** | **Segundo caso de cobertura asimétrica**: la cita de esa oración específica es Rafailov et al., pero Rafailov et al. **deja la sobre-optimización como pregunta abierta, no analizada** (confirmado por fetch directo del paper en la auditoría del 2026-08-07). Azar et al. 2023 sí analiza ambos límites degenerados ($\tau\to\infty$ colapso, $\tau\to0^+$ política determinista) — es la fuente que realmente sostiene la afirmación que se está haciendo. El resto del párrafo (β como rol estructural de $T$, la salvedad "identificación sólo estructural, no una equivalencia formal") no necesita tocarse. |
+
+**Verificación Coq**: ninguna de las 16 fuentes trae su propio `.v` — paso 5 no aplica.
+
+**Estado de esto mismo (paso 8, no confiar sin verificar)**: esta tabla es la propuesta,
+no el resultado. Antes de aplicar cualquier fila a `paper.md`, releer el párrafo destino
+en el `paper.md` *vivo* al momento de aplicar (puede haber cambiado), y para
+Kwon/Shen&Chen específicamente, no promover de "candidato" a "cierra el hueco" sin
+primero hacer el mismo chequeo hipótesis-por-hipótesis que ya se le hizo a Borkar 2025.
 
 ---
 

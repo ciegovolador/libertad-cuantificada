@@ -11,6 +11,17 @@
 (*                                                                     *)
 (* This is the minimal 1D case in Coq.Reals; a full matrix treatment   *)
 (* needs a linear algebra library beyond the jsCoq toolchain.          *)
+(*                                                                     *)
+(* Verification status: COMPILES CLEAN via ./check.sh, 0 Admitted,     *)
+(* 2026-07-27. Both `Admitted`s originally left in this file (the      *)
+(* geometric-decay limit in convergent_limit, and the nonzero-         *)
+(* denominator step in equilibrium_is_fixed_point) are now proved:     *)
+(* the former via Coq.Reals' own `pow_lt_1_zero` (confirmed present in *)
+(* this jsCoq build) plus the algebraic identity                       *)
+(* S_seq n - L = coeff^n * (S0 - L) derived from closed_form; the      *)
+(* latter via a plain Rcase_abs split on the Rabs hypothesis. Neither  *)
+(* needed a real-analysis library beyond what Coq.Reals already        *)
+(* ships.                                                              *)
 (**********************************************************************)
 
 Require Import Reals Lra.
@@ -105,16 +116,42 @@ Qed.
 Definition converges : Prop :=
   Rabs recurrence_coeff < 1.
 
-Theorem convergent_limit (Hc : converges) : 
+Theorem convergent_limit (Hc : converges) :
   exists (L : R), forall (eps : R), eps > 0 ->
     exists N : nat, forall n : nat, (n >= N)%nat ->
       Rabs (S_seq n - L) < eps.
 Proof.
-  (* Standard geometric-series convergence argument: the limit is
-     L = offset / (1 - coeff) when |coeff| < 1. Requires a sum/limit lemma
-     for geometric series beyond Coq.Reals without full classical analysis
-     (absent from the jsCoq toolchain); left admitted. *)
-Admitted.
+  (* L = offset/(1-coeff). Key algebraic fact (from closed_form):
+     S_seq n - L = coeff^n * (S0 - L) exactly -- so convergence reduces
+     to coeff^n -> 0, which Coq.Reals' pow_lt_1_zero gives directly from
+     |coeff| < 1 (`converges`). The eps/(C+1) trick avoids a case split
+     on whether S0 = L (i.e. C = 0). *)
+  assert (Hcoeff_ne1 : recurrence_coeff <> 1).
+  { unfold converges, Rabs in Hc. destruct (Rcase_abs recurrence_coeff); lra. }
+  pose (L := recurrence_offset / (1 - recurrence_coeff)).
+  exists L.
+  intros eps Heps.
+  pose (C := Rabs (S0 - L)).
+  assert (HCnn : C >= 0) by (unfold C; apply Rle_ge, Rabs_pos).
+  assert (HCp1 : C + 1 > 0) by lra.
+  assert (Heps' : eps / (C + 1) > 0) by (apply Rdiv_lt_0_compat; lra).
+  destruct (pow_lt_1_zero recurrence_coeff Hc (eps / (C + 1)) Heps') as [N HN].
+  exists N.
+  intros n Hn.
+  assert (Hcf := closed_form Hcoeff_ne1 n).
+  assert (Hden : 1 - recurrence_coeff <> 0) by (intro H; apply Hcoeff_ne1; lra).
+  assert (Hrewrite : S_seq n - L = recurrence_coeff ^ n * (S0 - L)).
+  { rewrite Hcf. unfold L. field. exact Hden. }
+  rewrite Hrewrite, Rabs_mult.
+  fold C.
+  assert (HN' := HN n Hn).
+  assert (Hstep1 : Rabs (recurrence_coeff ^ n) * C <= Rabs (recurrence_coeff ^ n) * (C + 1)).
+  { apply Rmult_le_compat_l; [apply Rabs_pos | lra]. }
+  assert (Hstep2 : Rabs (recurrence_coeff ^ n) * (C + 1) < eps / (C + 1) * (C + 1)).
+  { apply Rmult_lt_compat_r; [lra | exact HN']. }
+  assert (Heq : eps / (C + 1) * (C + 1) = eps) by (field; lra).
+  lra.
+Qed.
 
 End DeltaRuleRecurrence.
 
@@ -187,10 +224,16 @@ Theorem equilibrium_is_fixed_point :
   delta_equilibrium = alpha * delta_equilibrium + beta * (v - delta_equilibrium * k) * k.
 Proof.
   unfold delta_equilibrium.
-  (* Requires 1 - alpha + beta*k^2 <> 0, which follows from `convergent`
-     (Rabs (alpha - beta*k^2) < 1) but needs an Rabs-unfolding step beyond
-     a direct field/lra call; left admitted. *)
-Admitted.
+  (* From `convergent` (Rabs (alpha - beta*k^2) < 1), unfold Rabs to get
+     -1 < alpha - beta*k^2 < 1, hence 1 - (alpha - beta*k^2) > 0, so the
+     denominator 1 - (alpha - beta*k^2) is nonzero -- the missing step
+     the original admit flagged, now closed with a plain Rcase_abs split
+     instead of a direct field/lra call (which can't see through Rabs). *)
+  assert (Hden : 1 - (alpha - beta * k ^ 2) <> 0).
+  { unfold Rabs in convergent.
+    destruct (Rcase_abs (alpha - beta * k ^ 2)) as [Hneg | Hpos]; lra. }
+  field. exact Hden.
+Qed.
 
 End BridgeToProject.
 
@@ -331,9 +374,9 @@ End DeleteInsertSubstitute.
 (* Delta rule          = SGD on regression loss   §1 (proved)        *)
 (* Gated delta (α<1)   = SGD + weight decay       §3 (proved)        *)
 (* OSDN (1D)           = gated delta with β=d_t   §5 (proved)        *)
-(* Convergence         = |α - βk²| < 1            §2 (admitted)      *)
-(* Equilibrium (1D)    = βvk / (1-α+βk²)          §4 (admitted)      *)
+(* Convergence         = |α - βk²| < 1            §2 (proved)        *)
+(* Equilibrium (1D)    = βvk / (1-α+βk²)          §4 (proved)        *)
 (*                                                                   *)
-(* The remaining admits need a geometric-series lemma that lra alone  *)
-(* cannot close without a more complete real analysis library.       *)
+(* 0 Admitted, all sections proved -- see file header for how the    *)
+(* two admits originally here (§2, §4) were closed (2026-07-27).     *)
 (********************************************************************)

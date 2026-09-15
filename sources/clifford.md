@@ -11,8 +11,9 @@
 > para vectores de grado 1 puros, que es todo lo que usa el paper, reversión es
 > la identidad, así que no cambia ningún resultado actual) y la lectura de
 > grado-k como complejo simplicial/hipergrafo de §3 (ver
-> `NUCLEO.md` §10, "la red de `S`, aún abierta" — background, no desarrollado
-> aquí ni en el paper).
+> `NUCLEO.md` §10, "la red de `S`" — resuelta 2026-07-30 como grafo métrico simple
+> (grado 1), `red-de-s-dinamica-subjetividad.md` y `paper.md` Apéndice H.15; la
+> lectura simplicial de grado mayor sigue sin desarrollar aquí ni en el paper).
 
  proba la equivalencia matematica entre cliffornet y los modelos de attencion
 

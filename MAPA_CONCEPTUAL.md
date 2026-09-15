@@ -235,7 +235,7 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 | relación | estado | qué dice |
 |---|---|---|
 | `Lagr → Gödel` | ~ | existencia de regla ≠ alcanzabilidad; ¿dónde cae el marco como sistema formal? |
-| `Coq → Teo1` | ⊢ | `Stage4.v` verifica la Proposición 8 con 0 admits |
+| `Coq → Teo1` | ⊢ | `SlowRuleGameLQ.v` verifica la Proposición 8 con 0 admits |
 | `Coq → Obs.2` | ⊢ | `Pursuit.v` verifica la no-identificabilidad con el MVT real de `Coq.Reals` |
 | `Coq → Prop.9` | ⊢ | `BivectorLagrange.v` verifica los dos casos (acierto/error) vía la identidad de Lagrange, en dimensión general |
 | `NFL → γ` | ⊢ | sin subjetividad universalmente mejor a priori; en coevolución el ganador lo fija `γ/\|λ\|` |

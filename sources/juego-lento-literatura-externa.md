@@ -23,7 +23,7 @@ Reina Roja de reglas, Definición 9) sin ofrecer remedio. La "cura" ya está pub
 **Acción concreta:** probar SGA sobre el juego LQ de Proposición 8 y ver si mueve el
 umbral `c₀−a₀=2` de órbita cerrada a convergencia; reportarlo como primer mecanismo de
 escape de la Reina Roja de reglas. Exportación recíproca: la lectura de *libertad* y la
-caracterización Clifford `B_A` (Apéndice D) le dan a la literatura SGA un vocabulario
+caracterización Clifford `B_A` (Apéndice L) le dan a la literatura SGA un vocabulario
 semántico que no tiene.
 
 ## 2. No-Free-Lunch sí restringe `S_J`: `S_J=0` ⇔ suma-cero ⇔ "nadie gana"
@@ -37,7 +37,7 @@ lunch coevolutivo. **La descomposición `S_J+A` es literalmente "parte con almue
 + parte sin almuerzo"**: NFL no restringe cualquier `S_J`, pero la presencia de free
 lunch coevolutivo es equivalente a `S_J` no nula (`tr S_J ≠ 0`, en general `S_J≠0`).
 
-**Acción:** enunciarlo como observación en Apéndice D o §5, con Monderer–Shapley 1996
+**Acción:** enunciarlo como observación en Apéndice L o §5, con Monderer–Shapley 1996
 (juegos potenciales, `sources/bibliografia.md §21`) como ancla del lado "potencial".
 Ver también `sources/no-free-lunch.md`, que hoy no menciona esta identificación.
 
@@ -53,7 +53,7 @@ La Reina Roja de reglas (rotación por `A≠0`, `B_A`) es el mismo fenómeno un 
 **la rotación aparece, en ambas escalas, cuando el acoplamiento es
 antisimétrico/de signo cruzado** —`γ<0` abajo, `A≠0` arriba—; `B_A` es el análogo
 operatorial exacto del hecho escalar "`γ<0` da autovalores imaginarios". Une §4.2 y
-Apéndice D bajo un solo patrón, sin borrar la distinción escalar/eje-imaginario que ya
+Apéndice L bajo un solo patrón, sin borrar la distinción escalar/eje-imaginario que ya
 está bien hecha.
 
 ## 4. Dos Reinas Rojas con firma espectral opuesta, nunca tabuladas juntas
@@ -130,6 +130,15 @@ experimental; es una firma cuantitativa concreta del acoplamiento entre escalas 
 vive sólo como identidad algebraica (§4.5.6 del paper).
 
 ## 8. Prop. 8 = Dirac-GAN; consensus optimization = añadir `S_J`
+
+**✓ Rama *consensus optimization* aplicada a `paper.md` (2026-07-28, H.1).** Punto (b) de
+abajo —"agregar `S_J≻0` es la misma cura que Proposición 13 describe"— se cerró:
+en el filo exacto de Proposición 8, agregar `γJᵀJ` (el gradiente de
+`½‖campo‖²`, simétrico, deja `A` intacto) hace `tr S_J'=γ‖J‖²_F>0` y mantiene
+`det S_J'+‖B_A‖²>0` por continuidad — ambas condiciones de Proposición 13, luego la
+órbita cerrada pasa a espiral convergente. La rama **SGA** de (b) sigue abierta —inyecta
+un término desde `A` mismo, no se lee igual de Proposición 13—, igual que la validación
+empírica en un GAN real. Ver `manuscript/paper.md` H.1 para el texto aplicado.
 
 El juego LQ de Proposición 8 (P persigue, E evade, bilineal) es, término a término, el
 **Dirac-GAN** de Mescheder, Geiger y Nowozin 2018, cuyo modelo mínimo tiene la misma
