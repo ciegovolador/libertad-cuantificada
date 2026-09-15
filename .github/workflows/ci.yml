@@ -42,6 +42,20 @@ jobs:
       # three defects in one day turned out to be in the checking machinery, not
       # the mathematics -- including a `pytest tests/` that aborted at COLLECTION
       # and therefore ran zero tests while looking like it had run.
+      #
+      # One guard needs a build first: test_service_worker_... reads sw.js, a
+      # regenerated *.js artifact that commit 1120182 stopped tracking (it is
+      # gitignored), so a fresh checkout has none and the guard dies on
+      # FileNotFoundError -- the exact bug this PR fixed in the `build` job, but
+      # visible sooner here because `Guard the guards` runs the whole files.
+      # build_sw.py is stdlib-only, so regenerate sw.js here; the comparison is
+      # then real (regen vs committed assets) and `sw.js` becomes a normal
+      # checked-out file for the subsequent un-excluded SW tests in this run.
+      - name: Regenerate sw.js (SW guards verify a real build's output)
+        run: |
+          set -e
+          python3 build_sw.py
+          test -s ../artifacts/web/sw.js
       - name: Guard the guards (registration, coverage, collectability, counts)
         run: >
           .venv/bin/pytest -v ../tests/test_guards_are_healthy.py
@@ -290,38 +304,52 @@ jobs:
       # `sh -e` aborted on `. /home/coq/.profile` (exit 2) before reaching coqc.
       # Do not source anything -- just put opam's bin on PATH, which is all that
       # was ever needed.
+      #
+      # Image layout (verified from the registry config of
+      # rocq/rocq-prover:9.1.1-native-flambda, 2026-09-15): the build-time user is
+      # `rocq` and the opam root lives at /home/rocq/.opam -- NOT /home/coq/.opam
+      # (that guess failed twice) and not $HOME/.opam either, because this job
+      # runs the container as `--user root` so HOME is /root. The dependencies on
+      # the job honour the explicit root, not any inferred one.
       - name: Prove the toolchain is really here
         shell: bash
         run: |
-          set -eux
-          # /home/coq/.opam/default/bin was a guess and `which coqc` found
-          # nothing. Discover the real location instead of assuming a switch name.
-          COQBIN="$(dirname "$(find /home/coq/.opam -type f -name coqc | head -1)")"
+          set -euxo pipefail
+          OPAMROOT=/home/rocq/.opam
+          : "${OPAMROOT:?opam root not set}"
+          test -d "$OPAMROOT"
+          # opam refuses roots it does not own, and this job runs the container
+          # as root (apt-get needs it). The container is throwaway, so just
+          # take ownership before letting opam touch anything.
+          chown -R root:root "$OPAMROOT"
+          COQBIN="$(dirname "$(find "$OPAMROOT" -type f -name coqc | head -1)")"
+          : "${COQBIN:?no coqc under $OPAMROOT -- is the image the native-flambda variant?}"
+          SWITCH="$(opam --root "$OPAMROOT" switch list --short 2>/dev/null | head -1 || true)"
+          : "${SWITCH:?no opam switch found for $OPAMROOT}"
+          echo "OPAMROOT=$OPAMROOT" >> "$GITHUB_ENV"
+          echo "SWITCH=$SWITCH" >> "$GITHUB_ENV"
           echo "COQBIN=$COQBIN" >> "$GITHUB_ENV"
           export PATH="$COQBIN:$PATH"
           which coqc
           coqc --version
+          opam --version
+          opam --root "$OPAMROOT" switch list --short
 
       # The native block needs mathcomp compiled into the SAME switch that owns
       # coqc (coqc finds library load paths from the switch it was installed
-      # into, not from PATH). Discover OPAMROOT/switch from COQBIN instead of
-      # assuming names; pin the exact versions from switch `libertad-coq`.
-      # Pinned: rocq-mathcomp-(ssreflect,algebra,field,...) 2.6.0, real-closed
-      # 2.0.6, reals-stdlib 1.16.0. `opam install field + real-closed +
-      # reals-stdlib` pulls the rest transitively. N.B. the tests prepend
-      # $HOME/.opam/libertad-coq/bin to PATH (test_coq_native_build.py:129) —
+      # into, not from PATH). OPAMROOT/SWITCH were discovered above; pin the
+      # exact versions from switch `libertad-coq`. Pinned:
+      # rocq-mathcomp-(ssreflect,algebra,field,...) 2.6.0, real-closed 2.0.6,
+      # reals-stdlib 1.16.0. `opam install field + real-closed + reals-stdlib`
+      # pulls the rest transitively. N.B. the tests prepend
+      # $HOME/.opam/libertad-coq/bin to PATH (test_coq_native_build.py:129) --
       # harmless if absent; coqc still resolves via COQBIN.
       - name: Install MathComp stack (matches author switch libertad-coq)
         shell: bash
         run: |
-          set -eux
-          export OPAMROOT="$(dirname "$(dirname "$COQBIN")")"
-          SWITCH="$(basename "$(dirname "$COQBIN")")"
-          echo "OPAMROOT=$OPAMROOT switch=$SWITCH"
-          command -v opam
-          eval "$(opam env --root="$OPAMROOT" --switch="$SWITCH" --set-switch)"
-          opam update
-          opam install --disable-sandboxing -y \
+          set -euxo pipefail
+          opam --root "$OPAMROOT" --switch "$SWITCH" update
+          opam install --root "$OPAMROOT" --switch "$SWITCH" --disable-sandboxing -y \
             rocq-mathcomp-field.2.6.0 \
             rocq-mathcomp-real-closed.2.0.6 \
             rocq-mathcomp-reals-stdlib.1.16.0
