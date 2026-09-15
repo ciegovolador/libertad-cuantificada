@@ -48,14 +48,20 @@ jobs:
       # gitignored), so a fresh checkout has none and the guard dies on
       # FileNotFoundError -- the exact bug this PR fixed in the `build` job, but
       # visible sooner here because `Guard the guards` runs the whole files.
-      # build_sw.py is stdlib-only, so regenerate sw.js here; the comparison is
-      # then real (regen vs committed assets) and `sw.js` becomes a normal
-      # checked-out file for the subsequent un-excluded SW tests in this run.
-      - name: Regenerate sw.js (SW guards verify a real build's output)
+      # Same for artifacts/web/coq/site.css: gitignored, normally produced by
+      # build_coq_web.py (a copy of the tracked site.css), and read by
+      # test_site_css_nav_block_mirrors_nav_css in the same run.
+      # build_sw.py is stdlib-only, so regenerate both here; the comparisons are
+      # then real (regen vs committed assets) and `sw.js`/`coq/site.css` become
+      # normal checked-out files for the subsequent un-excluded tests in this run.
+      - name: Bootstrap generated web assets (sw.js, coq/site.css)
         run: |
           set -e
           python3 build_sw.py
           test -s ../artifacts/web/sw.js
+          mkdir -p ../artifacts/web/coq
+          cp ../artifacts/web/site.css ../artifacts/web/coq/site.css
+          test -s ../artifacts/web/coq/site.css
       - name: Guard the guards (registration, coverage, collectability, counts)
         run: >
           .venv/bin/pytest -v ../tests/test_guards_are_healthy.py
@@ -301,49 +307,65 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # `sh -e` aborted on `. /home/coq/.profile` (exit 2) before reaching coqc.
-      # Do not source anything -- just put opam's bin on PATH, which is all that
-      # was ever needed.
+      # Image layout, verified on 2026-09-15 from the registry config blob of
+      # rocq/rocq-prover:9.1.1-native-flambda plus the build sources
+      # (rocq-community/docker-base base/rocq-single/Dockerfile): build-time
+      # user `rocq`, opam root /home/rocq/.opam, and ONE switch whose name is
+      # the OCaml compiler (`4.14.2+flambda`). NOT /home/coq/.opam (guessed
+      # wrong twice), and not $HOME/.opam either -- this job runs the container
+      # as `--user root`, so HOME is /root. Do not source any profile; opam's
+      # own exec shim is what the Dockerfile's ENTRYPOINT uses, and a plain
+      # `bash --noprofile --norc` step shell has none of that. opam is pointed
+      # at the root explicitly.
       #
-      # Image layout (verified from the registry config of
-      # rocq/rocq-prover:9.1.1-native-flambda, 2026-09-15): the build-time user is
-      # `rocq` and the opam root lives at /home/rocq/.opam -- NOT /home/coq/.opam
-      # (that guess failed twice) and not $HOME/.opam either, because this job
-      # runs the container as `--user root` so HOME is /root. The dependencies on
-      # the job honour the explicit root, not any inferred one.
+      # Rocq 9 ships only the multi-call binary `$SWITCH/bin/rocq`: the legacy
+      # `coqc`/`coqtop`/`coqchk` files are NOT installed in this image, while
+      # the whole project's native toolchain talks to `coqc` (the two Coq guard
+      # tests, `_CoqProject`, `coq/check.sh`). So drop a `coqc` shim that maps
+      # to `rocq compile` -- the documented successor of `coqc`, with the same
+      # -Q / -R / -o / -q options (refman, "Batch compilation (rocq compile)").
+      # The shim bakes in the absolute rocq path so later steps do not need the
+      # switch bin on PATH.
       - name: Prove the toolchain is really here
         shell: bash
         run: |
           set -euxo pipefail
           OPAMROOT=/home/rocq/.opam
-          : "${OPAMROOT:?opam root not set}"
           test -d "$OPAMROOT"
           # opam refuses roots it does not own, and this job runs the container
           # as root (apt-get needs it). The container is throwaway, so just
           # take ownership before letting opam touch anything.
           chown -R root:root "$OPAMROOT"
-          COQBIN="$(dirname "$(find "$OPAMROOT" -type f -name coqc | head -1)")"
-          : "${COQBIN:?no coqc under $OPAMROOT -- is the image the native-flambda variant?}"
-          SWITCH="$(opam --root "$OPAMROOT" switch list --short 2>/dev/null | head -1 || true)"
+          SWITCH="$(opam --root "$OPAMROOT" switch list --short 2>/dev/null | head -1)"
           : "${SWITCH:?no opam switch found for $OPAMROOT}"
+          ROCBIN="$OPAMROOT/$SWITCH/bin"
+          test -x "$ROCBIN/rocq" || { echo "no rocq under $ROCBIN"; exit 1; }
+          mkdir -p /opt/coqwrap
+          cat > /opt/coqwrap/coqc <<EOF
+          #!/bin/sh
+          exec '$ROCBIN/rocq' compile "\$@"
+          EOF
+          chmod +x /opt/coqwrap/coqc
           echo "OPAMROOT=$OPAMROOT" >> "$GITHUB_ENV"
           echo "SWITCH=$SWITCH" >> "$GITHUB_ENV"
-          echo "COQBIN=$COQBIN" >> "$GITHUB_ENV"
-          export PATH="$COQBIN:$PATH"
+          echo "ROCBIN=$ROCBIN" >> "$GITHUB_ENV"
+          echo "COQBIN=/opt/coqwrap" >> "$GITHUB_ENV"
+          echo "PATH=/opt/coqwrap:$ROCBIN:$PATH" >> "$GITHUB_ENV"
+          export PATH="/opt/coqwrap:$ROCBIN:$PATH"
           which coqc
-          coqc --version
+          coqc --version || rocq --version
           opam --version
           opam --root "$OPAMROOT" switch list --short
 
       # The native block needs mathcomp compiled into the SAME switch that owns
-      # coqc (coqc finds library load paths from the switch it was installed
-      # into, not from PATH). OPAMROOT/SWITCH were discovered above; pin the
-      # exact versions from switch `libertad-coq`. Pinned:
+      # rocq (the switch finds its library load paths from its own install dir,
+      # not from PATH). OPAMROOT/SWITCH were discovered above; pin the exact
+      # versions from switch `libertad-coq`. Pinned:
       # rocq-mathcomp-(ssreflect,algebra,field,...) 2.6.0, real-closed 2.0.6,
       # reals-stdlib 1.16.0. `opam install field + real-closed + reals-stdlib`
       # pulls the rest transitively. N.B. the tests prepend
       # $HOME/.opam/libertad-coq/bin to PATH (test_coq_native_build.py:129) --
-      # harmless if absent; coqc still resolves via COQBIN.
+      # harmless if absent; coqc resolves via the /opt/coqwrap shim.
       - name: Install MathComp stack (matches author switch libertad-coq)
         shell: bash
         run: |
@@ -363,7 +385,7 @@ jobs:
       - name: Coq guards (self-containment, collisions, duplicates)
         shell: bash
         run: |
-          export PATH="$COQBIN:$PATH"
+          export PATH="$COQBIN:$ROCBIN:$PATH"
           LIBERTAD_REQUIRE_COQ=1 python3 -m pytest -v \
             tests/test_coq_native_build.py \
             tests/test_stdlib_name_collisions.py
