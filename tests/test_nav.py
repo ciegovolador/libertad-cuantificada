@@ -210,8 +210,11 @@ def test_no_unsubstituted_placeholders_in_any_lab():
 def test_portada_hero_has_one_primary_cta_and_two_secondary_links():
     """Design-review fix (2026-07-12): the old three-door emoji-icon grid was
     the AI-slop feature-grid pattern. Replaced with one primary CTA (start
-    from zero) + two plain secondary links (paper, jump to grid) — asymmetric
-    hierarchy instead of three identical boxes."""
+    from zero) + plain secondary links (paper, jump to grid) — asymmetric
+    hierarchy instead of three identical boxes. 2026-09-15: README promised a
+    PDF download link in the hero that the page never had; added
+    "Descargar PDF" as a third secondary link, and asserted it here so the
+    promise cannot drift again."""
     import build_portada
 
     html = build_portada.render()
@@ -220,7 +223,9 @@ def test_portada_hero_has_one_primary_cta_and_two_secondary_links():
     import re
 
     m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
-    assert m and m.group(1).count("<a ") == 2
+    assert m and m.group(1).count("<a ") == 3
+    for href in ("paper.html", "paper.pdf", "mapa-conceptual.html"):
+        assert f'href="{href}"' in m.group(1)
 
 
 def test_portada_reuses_all_lab_eli5_texts_verbatim():

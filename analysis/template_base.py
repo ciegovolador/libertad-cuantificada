@@ -194,6 +194,7 @@ def render_page(
             f'<meta property="og:title" content="{title}">\n'
             f'<meta property="og:description" content="{description}">\n'
             '<meta property="og:type" content="website">\n'
+            '<meta property="og:site_name" content="Libertad cuantificada">\n'
             '<meta property="og:locale" content="es_ES">\n'
         )
 
@@ -210,6 +211,7 @@ def render_page(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
 {nav_head_js}
 {head_js}
 {meta_html}<title>{title}</title>

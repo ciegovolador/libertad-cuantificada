@@ -16,6 +16,7 @@ const CACHE_NAME = `libertad-v${SW_VERSION}`;
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './404.html',
   './paper.html',
   './campo-lab.html',
   './sc-lab.html',
@@ -38,6 +39,7 @@ const STATIC_ASSETS = [
   './shared/utils.js',
   './favicon.svg',
   './favicon.ico',
+  './site.webmanifest',
 ];
 
 // Install: cache static assets

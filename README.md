@@ -18,7 +18,34 @@ El texto completo está en `manuscript/paper.md` — todo lo demás en este repo
 (`sources/`, `NUCLEO.md`, `MAPA_CONCEPTUAL.md`, `coq/`) es material de trabajo o
 verificación que sostiene ese archivo.
 
-## Empezar rápido
+### Requisitos
+
+| Herramienta | Para qué | Instalación |
+|---|---|---|
+| `uv` | crear el `.venv` de Python (numpy/matplotlib/markdown) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` — si falta, `build_all.sh` falla al primer paso |
+| `python3` | scripts de análisis y builders | sistema |
+| `node`/`npm` | KaTeX (PDF de server-side), jsCoq (páginas Coq interactivas) | sistema u `nvm` |
+| `pandoc`, `typst` | pipeline del PDF (`paper.pdf`) | `apt install pandoc typst` / Homebrew | 
+| Chromium | render del PDF (auto-instalado vía Playwright, ~180 MB, una sola vez) | automático |
+| `coqc` (opam) | **opcional**: `--verify-coq` y la guarda nativa de autocontención | ver `coq/README.md` |
+
+`analysis/build_all.sh` corta con un mensaje claro si falta `uv`, `pandoc` o `typst`;
+la primera corrida descarga lo demás (~320 MB en total: Chromium + jsCoq, una sola vez).
+
+### Ver el sitio en 1 minuto
+
+```bash
+./analysis/build_all.sh --html-only --skip-coq-web   # sin PDF, sin jsCoq (sin node, sin Chromium)
+analysis/serve_web.sh start 3000                    # http://localhost:3000
+```
+
+`--skip-coq-web` salta la instalación de jsCoq (~140 MB) y `--html-only` el
+pipeline de PDF; el sitio completo — portada, paper.html, laboratorios, mapa,
+tabla — queda bajo `artifacts/web/` y el servidor dev responde un 404 temático.
+Después, una corrida completa (`./analysis/build_all.sh`) agrega el PDF y las
+páginas Coq.
+
+### Empezar rápido
 
 Un solo comando construye **todo** lo publicable — figuras, PDF, la versión web
 interactiva, el mapa conceptual y la tabla periódica — en el orden correcto:
@@ -28,8 +55,9 @@ interactiva, el mapa conceptual y la tabla periódica — en el orden correcto:
 ```
 
 La primera corrida crea un entorno Python (`uv venv` + numpy/matplotlib/markdown),
-instala las dependencias de Node (KaTeX) y descarga Chromium si hace falta (~180 MB, una
-sola vez, vía Playwright); las corridas siguientes son casi instantáneas. Al terminar,
+instala las dependencias de Node (KaTeX), descarga Chromium si hace falta (~180 MB, una
+sola vez, vía Playwright) y, si no usás `--skip-coq-web`, instala jsCoq (~140 MB, una
+sola vez); las corridas siguientes son casi instantáneas. Al terminar,
 todo queda en `artifacts/`:
 
 | Archivo | Qué es |
@@ -101,7 +129,7 @@ The script runs `build_all.sh --html-only`, copies `artifacts/web/` to a temp di
 
 ```bash
 ./analysis/build_all.sh --html-only     # todo menos el PDF (salta el paso de Chromium)
-./analysis/build_all.sh --verify-coq    # además, verifica las 63 teorías de coq/theories/*.v
+./analysis/build_all.sh --verify-coq    # además, verifica las 177 teorías de coq/theories/*.v (+ 37 nativas)
 ./analysis/build_all.sh --skip-coq-web  # salta el Coq interactivo (evita el install de jsCoq, ~140MB, la primera vez)
 ```
 
@@ -115,8 +143,11 @@ manuscript/paper.md    el paper — fuente única de verdad
 analysis/               scripts que construyen artifacts/ desde las fuentes (ver su README)
 artifacts/               salidas regenerables: PDF, web, mapa, tabla, figuras
 sources/                 notas de trabajo (una idea por archivo, material de apoyo)
-coq/                     formalización parcial en Coq (63 teorías, 0 admits — ver coq/README.md)
+coq/                     formalización parcial en Coq (177 + 37 teorías, 0 admits — ver coq/README.md)
 reviews/                 auditorías de rigor matemático y de estilo, y sus planes de acción
+CHANGELOG.md             historial de cambios por fecha
+CONTRIBUTING.md          cómo aportar (issues, teoremas nuevos, suite)
+LICENSE                  CC BY 4.0
 NUCLEO.md                índice conceptual: cada término del marco en una línea
 MAPA_CONCEPTUAL.md       fuente del grafo interactivo (nodos/aristas en tablas markdown)
 STYLE_GUIDE.md           convenciones de escritura del proyecto
@@ -124,9 +155,11 @@ STYLE_GUIDE.md           convenciones de escritura del proyecto
 
 ## Verificación matemática (Coq)
 
-63 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot), cero `Admitted`, verificadas
-con un checker real vía jsCoq/WASM (más 6 teorías adicionales en mathcomp nativo, no
-compilables bajo el bundle jsCoq/WASM):
+177 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 37 en mathcomp nativo, cero
+`Admitted`, verificadas con un checker real vía jsCoq/WASM (las 37 nativas requieren
+`coqc` de opam y no compilan bajo el bundle jsCoq/WASM). El showroom web
+(`artifacts/web/coq/`) expone hoy una curaduría de 25 de las 177; todas las teorías son
+autocontenidas y las que faltan se agregan a `ALL_THEORIES` al instante (ver `coq/README.md`):
 
 ```bash
 ./analysis/build_all.sh --verify-coq
@@ -142,6 +175,8 @@ Ver `coq/README.md` para qué está mecanizado y qué queda explícitamente fuer
 - **`NUCLEO.md`** — el vocabulario del proyecto, cada concepto en una línea.
 - **`STYLE_GUIDE.md`** — cómo se escribe en este repositorio (incluye una sección
   dedicada a no dejar que el texto final hable de su propio proceso de edición).
+- **`CHANGELOG.md`** — historial de cambios por fecha (integración/regresiones), y
+  **`CONTRIBUTING.md`** — cómo reportar un bug o agregar una teoría.
 - **`reviews/`** — auditorías con fecha y correcciones ya aplicadas anotadas: rigor
   matemático (`reviews/math/MATH_AUDIT.md`), cumplimiento de estilo
   (`reviews/content/STYLE_GUIDE_AUDIT.md`, `reviews/content/MANUSCRIPT_REVIEW.md`), y una
@@ -149,3 +184,21 @@ Ver `coq/README.md` para qué está mecanizado y qué queda explícitamente fuer
   cobertura Coq↔paper actual usar `sources/coq-verification-table.md`, no
   `reviews/architecture/COQ_COVERAGE.md` (congelado en 2026-07-10, con nombres de archivo
   y numeración ya obsoletos).
+
+## Cómo citar
+
+El paper completo es `artifacts/paper.pdf` (fuente: `manuscript/paper.md`, licencia
+CC BY 4.0 — ver `LICENSE`). La cita canónica del repositorio vive en
+`CITATION.cff` (GitHub la renderiza como "Cite this repository" en la esquina
+del repo). BiBTeX:
+
+```bibtex
+@online{libertad,
+  title  = {Libertad cuantificada y reglas de autómatas --- definición, formalización
+            y medida de un acoplamiento dinámico de dos jugadores},
+  author = {Proyecto libertad},
+  year   = {2026},
+  howpublished = {\url{https://github.com/ciegovolador/libertad}},
+  note   = {CC BY 4.0}
+}
+```

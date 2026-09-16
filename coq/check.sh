@@ -13,6 +13,18 @@ set -e
 COQ_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$COQ_DIR/../wasm"
 
+# Verify the jsCoq install npx is about to use. If it is missing, `npx` silently
+# tries to download jsCoq (~140MB) or dies with a cryptic
+# ".nra.cache: No such file" unix_open error from the Coq plugin loader. Say so
+# up front instead. (This is the real defect behind what looked like a cwd bug:
+# check.sh depends on wasm/../analysis's npm install having run.)
+if ! node -e "require.resolve('jscoq/package.json')" >/dev/null 2>&1; then
+  echo "jsCoq no está instalado (no se resuelve desde wasm/)."
+  echo "Instalalo una vez con:  python3 analysis/build_coq_web.py   (o: cd analysis && npm install)"
+  echo "El bundle WASM sirve el mismo motor; sin él, check.sh no puede correr."
+  exit 2
+fi
+
 FILE="$1"
 if [ -z "$FILE" ]; then
   echo "usage: $0 <path/to/file.v>"

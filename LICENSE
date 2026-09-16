@@ -1,0 +1,32 @@
+# Licencia — Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+*Selección por defecto (2026-09-16): esta es una decisión de una puerta
+(cambiar de licencia después es incómodo), así que queda explícita y es
+trivial de reemplazar — cambiá este archivo y avisá en un issue. Es el estándar
+de facto para contenido académico; no cubre *per se* los scripts de `analysis/`
+ni el código Coq si un día querés otra cosa para ellos.*
+
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+## Con estas libertades
+**Compartir** — copiar y redistribuir el material en cualquier medio o formato.
+**Adaptar** — remezclar, transformar y construir sobre el material para
+cualquier propósito, incluso comercial.
+
+## Bajo estas condiciones
+- **Atribución** — debes dar crédito de manera adecuada, proporcionar un
+  enlace a la licencia, e indicar si se realizaron cambios. Puedes hacerlo de
+  cualquier forma razonable, pero no de una que sugiera que tienes el apoyo del
+  licenciante o lo recibes por el uso que haces.
+- **Sin restricciones adicionales** — no puedes aplicar términos legales o
+  medidas tecnológicas que restrinjan legalmente a otras a hacer cualquier uso
+  que la licencia permita.
+
+## Sin garantía
+El material se licencia "tal cual"; la licencia no incluye garantías de ningún
+tipo, y el licenciante no queda obligado por causas relacionadas con el uso.
+
+Eres libre de compartir y adaptar este trabajo con la atribución correspondiente.
+
+Referencia canónica de la obra: **Libertad cuantificada y reglas de autómatas**,
+M. (manuscrito en preparación, 2026).

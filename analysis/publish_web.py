@@ -29,6 +29,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ARTIFACTS_WEB = ROOT / "artifacts" / "web"
+
+
+def _git_head() -> str:
+    try:
+        short = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True
+        ).strip()
+        date = subprocess.check_output(
+            ["git", "log", "-1", "--format=%ad", "--date=short"], cwd=ROOT, text=True
+        ).strip()
+        return f"{short} ({date})"
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return "unknown"
 BUILD_SCRIPT = ROOT / "analysis" / "build_all.sh"
 
 
@@ -48,6 +61,11 @@ def main():
     ap.add_argument("--message", default="chore: deploy web artifacts to gh-pages")
     ap.add_argument("--allow-dirty", action="store_true", help="Allow uncommitted changes")
     ap.add_argument("--skip-build", action="store_true", help="Use existing artifacts/web/")
+    ap.add_argument(
+        "--version",
+        action="version",
+        version="libertad publish_web (%s)" % _git_head(),
+    )
     args = ap.parse_args()
 
     # 1. Check git status

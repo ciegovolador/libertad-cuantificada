@@ -5,9 +5,9 @@ Embeds jsCoq (the real Coq kernel compiled to WASM, same engine `coq/check.sh`
 already uses headlessly) so a reader can step through this project's actual
 proofs live, in the browser — evaluate one line at a time, see the goal state
 change, edit and re-check. Each of the theories in ALL_THEORIES below gets its
-own static page with its real source pre-loaded in the editor — currently a
-subset of the project's 63 `.v` files, not all of them (several dozen more are
-self-contained and trivially addable; ALL_THEORIES has just never been swept
+own static page with its real source pre-loaded in the editor — a curated
+subset of the project's 177 `.v` files, not all of them (all are self-contained
+and trivially addable to ALL_THEORIES; the list has just never been swept
 to catch up as new files landed — see `reviews/deep-audit-2026-08-21.md` I.6).
 
 Hard constraint, not a bug: jsCoq needs ES modules + a Web Worker, both of
@@ -247,6 +247,7 @@ COQ_TEMPLATE = """<!doctype html>
 <meta property="og:locale" content="es_ES">
 <title>Coq interactivo — {theory} — libertad cuantificada</title>
 <link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 {font_links}
 <link rel="stylesheet" href="site.css">
 <style>

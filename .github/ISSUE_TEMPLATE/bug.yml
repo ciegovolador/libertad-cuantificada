@@ -1,0 +1,45 @@
+name: Bug report
+description: Algo no anda — una página, un laboratorio, un script o una prueba Coq.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. Antes de abrir, corré la corrida autoritativa si
+        tocás Coq: `LIBERTAD_REQUIRE_COQ=1 pytest tests/` (sin la variable las
+        guardas caras se saltean y "todo pasa" igual).
+  - type: textarea
+    id: what
+    attributes:
+      label: ¿Qué pasó?
+      description: La página/script afectado y qué se vio. Copiá el mensaje de error exacto si hay uno.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ¿Qué esperabas?
+      description: Comportamiento esperado, con referencia al § del paper si corresponde.
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Toolchain
+      description: "Versiones: python, coqc (si aplica), npm/node, ruff — y cómo corriste la guarda (con/sin LIBERTAD_REQUIRE_COQ)."
+      placeholder: "python 3.12 / coqc 9.1.1 / LIBERTAD_REQUIRE_COQ=1"
+  - type: textarea
+    id: repro
+    attributes:
+      label: Pasos para reproducir
+      description: "Comando o clics exactos. Si es el sitio: `analysis/serve_web.sh start` y la URL."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Guardas verificadas
+      description: Marcar lo que ya corriste (acelera muchísimo).
+      options:
+        - label: "`pytest tests/` (guardas baratas)"
+        - label: "`LIBERTAD_REQUIRE_COQ=1 pytest tests/` (autoritativa)"
+        - label: "Compila el `.v` involucrado (si aplica)"

@@ -32,19 +32,43 @@ Chromium ya cacheado por Playwright de gstack — eso no cambió.
 analysis/build_all.sh              # figuras + paper.pdf, en orden de dependencia
 analysis/build_all.sh --html-only  # paper.html, sin el paso de Chromium/PDF
 analysis/build_all.sh --verify-coq # además, corre coq/check.sh sobre cada theories/*.v
+analysis/build_all.sh --skip-coq-web  # salta la instalación/jsCoq (~140 MB, primera vez)
 ```
 
 Crea `.venv`/instala Node deps si faltan, y corre las figuras antes que el PDF
 (lo necesita embebido). Regenera **todo** lo de `artifacts/` — no queda nada mantenido
 a mano.
 
+**Para ver el sitio apenas terminés** (sin PDF ni jsCoq):
+
+```bash
+analysis/build_all.sh --html-only --skip-coq-web
+analysis/serve_web.sh start      # http://localhost:3000 — responde 404 temático
+```
+
 También podés usar el orquestador directamente:
 
 ```bash
 .venv/bin/python analysis/build_orchestrator.py   # construye solo artifacts/web/ (no PDF)
+.venv/bin/python analysis/build_orchestrator.py --dry-run   # fase por fase, sin ejecutar
+.venv/bin/python analysis/build_orchestrator.py --phase 1   # solo una fase (1-6)
 ```
 
-Orquesta las 6 fases (core web → shared components → labs → sync/embed → páginas de referencia → portada) con dependencias entre fases y paralelismo intra-fase.
+Orquesta las 6 fases (core web → shared components → labs → sync/embed → páginas de referencia → portada + service worker) con dependencias entre fases y paralelismo
+intra-fase. El orden de fases y builders vive en `PHASES` al inicio del orquestador:
+
+| Fase | Builders | Qué produce |
+|---|---|---|
+| 1. Core web | `build_buildinfo`, `build_manifest`, `build_web`, `build_portada`, `build_404` | `build.json` (revisión git), `site.webmanifest`, `paper.html`, `index.html` (1ª pasada), `404.html` |
+| 2. Shared components | `build_lab_components` | `shared/components/` copiado a cada lab |
+| 3. Labs (10) | `build_campo_lab`, `build_sc_lab`, `build_meta_lab`, `build_continuacion_lab`, `build_reglas_lab`, `build_ac_lab`, `build_ac_blando_lab`, `build_levenshtein_lab`, `build_attention_lab`, `build_lewin_lab`, `build_shannon_lab` | los `<lab>.html` interactivos |
+| 4. Sync + embed | `build_sync_client`, `build_embed` | `SyncClient.js`, snippets `embed/` |
+| 5. Reference | `build_tabla`, `build_mapa`, `build_coq_web` | tabla periódica, mapa conceptual, páginas Coq |
+| 6. Portada + SW | `build_portada`, `build_sw` (**último** — su hash cubre todos los assets) | `index.html` final (con ELI5), `sw.js` |
+
+`build_sw.py` corre al final a propósito: su `SW_VERSION` es un hash del contenido de
+los 26 assets que cachea — si un asset cambió después, el guard
+`test_sw_version_matches_current_assets` de `tests/test_build_web.py` falla la suite.
 
 ## Regenerar una pieza a mano
 
@@ -86,7 +110,13 @@ Orquesta las 6 fases (core web → shared components → labs → sync/embed →
 | `build_sc_lab.py` | Laboratorio de S/C — tricotomía + puente al autómata (`artifacts/web/sc-lab.html`). |
 | `build_portada.py` | Portada/entry point (`artifacts/web/index.html`) con hero, grilla de 9 tarjetas, banner "continuar". |
 | `shared_utils.py` | Utilidades compartidas: `slugify()`, validación de `paper_anchor` contra headings vivos del paper. |
-| `template_base.py` | (deferred) Template base compartido (`render_page()`) — refactor planeado para eliminar ~300 líneas de HTML duplicado entre 8 builders. Pendiente de implementación. |
+| `template_base.py` | Template base real compartido (`render_page()`/`render_lab_page()`/`render_paper_page()`/`render_coq_page()`, tema+nav+metas de todos los builders de web). |
+| `build_orchestrator.py` | Orquesta `build_sw`/labs/reference en 6 fases (ver tabla arriba); `--dry-run`/`--phase N`. |
+| `build_sw.py` | Regenera `artifacts/web/sw.js` — **último siempre**: el `SW_VERSION` hashea los 26 assets cacheados. |
+| `build_buildinfo.py` | Escribe `artifacts/web/build.json` (sha git, fecha, built_at) — primero en la fase 1 para que la portada muestre "revisión". |
+| `build_manifest.py` | Escribe `artifacts/web/site.webmanifest` (instalable, colores del tema). |
+| `build_404.py` | Escribe `artifacts/web/404.html` temático con enlaces de salida. |
+| `server_handler.py` | Servidor dev de `artifacts/web/` (usa `serve_web.sh`): 404 temático con estado 404 real, el resto igual a `http.server`. |
 | `simulation.js` | Lógica pura de simulación (AC 1D, Game of Life) extraída para testing. |
 | `publish_web.py` | Deploy de `artifacts/web/` a `gh-pages` branch (GitHub Pages). |
 | `nav_map.py` | Single source of truth para navegación cross-page (11 rutas, paper_anchors, rail). |
@@ -268,9 +298,10 @@ El kernel de Coq corre en un Web Worker, y los navegadores no lo dejan arrancar
 desde una página abierta con doble-click (`file://` no tiene un origen válido
 para un Worker ni para el `import` de ES modules que usa jsCoq). Cada página
 generada lo dice arriba con un banner. Hace falta un servidor —
-`cd artifacts/web && python3 -m http.server`, después
-`http://localhost:8000/coq/` — y tiene que ser `artifacts/web/` la raíz servida,
-no `artifacts/` (si no, `coq/vendor/...` no resuelve).
+`cd artifacts/web && python3 -m http.server` funciona, pero el recomendado es
+`analysis/serve_web.sh start` (mismo árbol servido, y además responde un 404
+temático en vez del texto de `http.server`) — y la raíz servida tiene que ser
+`artifacts/web/`, no `artifacts/` (si no, `coq/vendor/...` no resuelve).
 
 La primera corrida instala jsCoq en `wasm/node_modules/` (`npm install`, ~230
 paquetes, gitignorado, igual que la instalación que ya usaba `coq/check.sh`) y

@@ -25,8 +25,11 @@ PHASES: Final = [
     {
         "name": "Phase 1: Core Web (paper + shared assets)",
         "builders": [
+            "build_buildinfo.py",     # build.json revision — FIRST so portada can read it
+            "build_manifest.py",      # site.webmanifest (installable-app metadata)
             "build_web.py",           # generates paper.html + paper_anchors
             "build_portada.py",       # generates index.html (needs nav_map)
+            "build_404.py",           # themed error page for the dev server
         ],
         "description": "Paper HTML + entry hub. Must run first — other phases need paper_anchors.",
     },

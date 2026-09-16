@@ -278,11 +278,56 @@ jobs:
           name: artifacts
           path: artifacts/
 
+      # publish_web.py rebuilds via build_all.sh unless --skip-build. This job
+      # already downloaded the artifacts the `build` job produced, so rebuilding
+      # is not just wasteful -- it's also broken: build_all.sh needs `uv`, which
+      # only lint-and-test and build install. The build job is the single place
+      # that builds; deploy only deploys. Found 2026-09-15 (main CI red after the
+      # virtud-satiation merge: "line 62: uv: command not found").
       - name: Deploy to GitHub Pages
         run: |
-          python publish_web.py --allow-dirty --message "deploy: ${{ github.sha }}"
+          python publish_web.py --skip-build --allow-dirty --message "deploy: ${{ github.sha }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Canary: the fact that a deploy job says "pushed gh-pages" is not the same as
+  # the read-only URL actually answering. This job probes the live site (the
+  # embed URL, same as data/web.json) and asserts the surface the authored pages
+  # depend on: themed 404 keeps its status, and the core assets 200. It SKIPS
+  # (with a note) while the site has never been published - running "canary OK"
+  # against a 404 host would be exactly the vacuous-guard failure this repo
+  # penalizes elsewhere - and enforces from the first publish_web.py deploy on.
+  canary:
+    runs-on: ubuntu-latest
+    needs: deploy-production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Probe live site
+        id: probe
+        run: |
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$URL" || true)
+          echo "root=$CODE"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+      - name: Assert live surface
+        if: steps.probe.outputs.code == '200'
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE/pagina-no-existe")
+          [ "$CODE" = "404" ] || { echo "404 check failed (got $CODE)"; exit 1; }
+          BODY=$(curl -s --max-time 20 "$BASE/pagina-no-existe")
+          echo "$BODY" | grep -q "Esa página no existe" || { echo "404 answered but not themed"; exit 1; }
+          for a in paper.html paper.pdf coq/index.html site.webmanifest build.json; do
+            c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE/$a")
+            [ "$c" = "200" ] || { echo "$a -> $c (expected 200)"; exit 1; }
+          done
+          echo "canary OK: themed 404 + 5 core assets alive under $BASE"
+      - name: Note not-yet-published
+        if: steps.probe.outputs.code != '200'
+        run: |
+          echo "no live site under ${{ github.event.repository.name }} yet - canary skipped (enforces from the first publish)."
 
   # The Coq guards need a real toolchain. Without this job they SKIP in CI --
   # 144 silent "s" characters that pytest reports as success, which is the

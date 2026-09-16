@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Si usás este trabajo, citá el paper — la cita canónica del repositorio."
+title: "Libertad cuantificada y reglas de autómatas — definición, formalización y medida de un acoplamiento dinámico de dos jugadores"
+abstract: >-
+  Un marco que define, formaliza y cuantifica una noción de libertad para
+  sistemas dinámicos acoplados de dos jugadores. Libertad-de-meta (1-γ:
+  ¿puedo cambiar el mundo?) y libertad-de-continuación (el filo espectral
+  |λ|=1: ¿puedo seguir siendo yo mientras lo intento?), con un resultado
+  central de estabilidad exacto y demostrado para el "juego lento", y una
+  instanciación autocontenida en reglas de autómatas celulares.
+authors:
+  - name: "Proyecto libertad"
+date-released: "2026-09-02"
+version: "HEAD"
+license: "CC-BY-4.0"
+keywords:
+  - dinámica de sistemas
+  - acoplamiento
+  - libertad
+  - autómatas celulares
+  - prueba formal
+  - coq

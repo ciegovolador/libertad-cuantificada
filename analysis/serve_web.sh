@@ -87,7 +87,7 @@ stop() {
 # use", nor linger silently when its pidfile was lost.
 start() {
   kill_listener
-  (cd "$WEB_DIR" && setsid python3 -m http.server "$PORT" </dev/null >>"$LOGFILE" 2>&1 &)
+  (setsid python3 "$ROOT/analysis/server_handler.py" "$PORT" </dev/null >>"$LOGFILE" 2>&1 &)
   rm -f "$PIDFILE"
   local pid=""
   for _ in $(seq 1 20); do
@@ -113,10 +113,29 @@ status() {
   fi
 }
 
+version() {
+  local sha="" date=""
+  if [[ -f "$WEB_DIR/build.json" ]]; then
+    sha="$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('git_sha',''))" "$WEB_DIR/build.json" 2>/dev/null || true)"
+    date="$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('git_date',''))" "$WEB_DIR/build.json" 2>/dev/null || true)"
+  fi
+  if [[ -n "$sha" ]]; then
+    echo "serve_web: libertad web, revisión $sha${date:+ ($date)} — $WEB_DIR"
+  else
+    echo "serve_web: (sin build.json — corré analysis/build_all.sh primero)"
+  fi
+}
+
+usage() {
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+}
+
 case "$CMD" in
   start)  start ;;
   stop)   stop ;;
   restart) start ;;  # start is already kill-first; restart is just its alias
   status) status ;;
-  *) echo "usage: $0 {start|stop|restart|status} [PORT]"; exit 2 ;;
+  version|--version|-V) version ;;
+  help|--help|-h) usage ;;
+  *) echo "usage: $0 {start|stop|restart|status|version|help} [PORT]"; exit 2 ;;
 esac

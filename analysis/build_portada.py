@@ -13,6 +13,28 @@ import template_base
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "artifacts" / "web" / "index.html"
 
+
+def _revision() -> str:
+    """Read artifacts/web/build.json (written by build_buildinfo.py in Phase 1).
+
+    Tolerates a missing/corrupt file so the builder also works standalone.
+    """
+    info = try_read_json(ROOT / "artifacts" / "web" / "build.json")
+    sha = info.get("git_sha", "")
+    date = info.get("git_date", "")
+    if not sha:
+        return ""
+    return f'<span class="revision">revisión {sha}{f" · {date}" if date else ""}</span>'
+
+
+def try_read_json(path: Path) -> dict:
+    try:
+        import json
+
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 — best-effort footer decoration
+        return {}
+
 # ELI5 text for each slug in nav_map.ROUTE (except portada itself)
 # Sourced from each lab's .eli5 or the paper
 ELI5_MAP = {
@@ -140,6 +162,7 @@ def render() -> str:
       <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">
         <a href="paper.html">Leer el paper</a>
+        <a href="paper.pdf">Descargar PDF</a>
         <a href="mapa-conceptual.html">Ir al mapa</a>
       </div>"""
 
@@ -171,6 +194,11 @@ def render() -> str:
     {''.join(cards)}
   </div>
   <div class="hero-actions">{doors}</div>
+  <footer class="site-footer">
+    {_revision()}
+    <span>¿Encontraste un error o una prueba que no cierra?</span>
+    <a href="https://github.com/ciegovolador/libertad/issues">Reportarlo en los issues →</a>
+  </footer>
 </div>
 </main>
 """,
@@ -216,6 +244,10 @@ def render() -> str:
 
   .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem;
     margin-top: 2.8rem; }
+  .site-footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+    font-size: .88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .6rem 1rem;
+    align-items: baseline; }
+  .site-footer a { color: var(--secondary); }
   .cta { display: inline-block; background: var(--primary); color: var(--primary-ink);
     text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
     padding: .8em 1.8em; border-radius: 2px; }

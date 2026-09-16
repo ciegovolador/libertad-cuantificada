@@ -34,6 +34,14 @@ for arg in "$@"; do
     --html-only) HTML_ONLY=1 ;;
     --verify-coq) VERIFY_COQ=1 ;;
     --skip-coq-web) SKIP_COQ_WEB=1 ;;
+    --help|-h)
+      sed -n '2,24p' "$0"
+      exit 0
+      ;;
+    --version)
+      echo "libertad build_all $(git rev-parse --short HEAD 2>/dev/null || echo unknown) ($(git log -1 --format=%ad --date=short 2>/dev/null || echo ?))"
+      exit 0
+      ;;
     *) echo "unknown flag: $arg" >&2; exit 1 ;;
   esac
 done
@@ -55,6 +63,12 @@ if [ "$HTML_ONLY" -eq 0 ]; then
   check_dep pandoc
   check_dep typst
 fi
+# The .venv below is created with `uv`. A bare "uv: command not found" from
+# line 62 reads as a corrupt script instead of a missing precondition -- check
+# it up front with the same hint style as pandoc/typst. (This is the exact
+# failure that red'd CI deploy on 2026-09-15: publish_web.py re-ran this
+# script in a job that never installed uv.)
+check_dep uv
 
 # --- 1. Python env (figures + PDF builder) ---------------------------------
 if [ ! -x .venv/bin/python ]; then

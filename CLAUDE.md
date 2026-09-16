@@ -124,8 +124,9 @@ stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico se
 toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
-**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 153 teorias con `coqc`
-nativo en el orden de `_CoqProject` y falla si alguna no es autocontenida. Se saltea sola
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 177 teorias de
+`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 37 de
+`coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
 siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
 *"¿demuestra lo que dice, con lo que declara?"* — no se sustituyen.
