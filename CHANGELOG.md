@@ -26,6 +26,21 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
   site.webmanifest, build.json). Se saltea con nota mientras el sitio nunca se
   haya publicado — un "canary OK" contra un host 404 sería la guarda vacua que
   este repo penaliza en otros lados.
+- **Guarda de higiene de build** (`tests/test_build_hygiene.py`): tres
+  contratos entre lo trackeado y git. (1) El sha que `build.json` declara debe
+  resolverse a un commit real y alcanzable desde HEAD — un sha inventado,
+  truncado o huérfano sería una mentira que un lector copia en un issue (la
+  igualdad exacta con HEAD NO se exige: tras un merge de PR el sha embebido es
+  el head pre-merge, un ancestro válido). (2) `git ls-files` e `.gitignore` no
+  pueden discrepar: un trackeado que el ignore matchea es un "stop tracking
+  regenerables" a medio hacer — `git clean -fxd` lo borraría. (3) Cada
+  regenerable trackeado (`build.json`, `site.webmanifest`) nombra su builder en
+  `analysis/`. Nació del incidente 2026-09-16: `build.json` commitado decía
+  `a12ecf5` con HEAD en `a5437c1`.
+- **actionlint en CI**: el job `lint-and-test` valida la estructura YAML de los
+  workflows (indentación, claves desconocidas, typos de expresión) en cada push
+  — un bloque `if:`/`run:` anidado como el del canary no debe esperar a que un
+  deploy falle para destaparse.
 - **404 con tema propio**: `artifacts/web/404.html` generado por
   `analysis/build_404.py` (misma tematización/nav que el resto del sitio).
   `serve_web.sh` ahora sirve a través de `analysis/server_handler.py`, que

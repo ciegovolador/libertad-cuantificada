@@ -85,6 +85,18 @@ jobs:
       - name: Ruff (blocking, on tests/)
         run: .venv/bin/ruff check ../tests && .venv/bin/ruff format --check ../tests
 
+      # Hand-written workflow edits must not wait for a deploy run to fail
+      # before being caught: actionlint validates workflow YAML structure
+      # (indentation, unknown keys, expression typos) on every push. The canary
+      # job (2026-09-16) is exactly the kind of nested `if:`/`run:` block that
+      # YAML indentation mistakes survive in. GitHub runners ship Go; install
+      # the single-binary release of actionlint.
+      - name: Lint workflows with actionlint
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          cd ..
+          "$HOME/go/bin/actionlint" -color
+
       # Same story as ruff: mypy's config had an invalid regex (`*/.venv/*`), so it
       # exited 2 on every run and its 167 pre-existing findings across 19 research
       # scripts were never seen. Config fixed; findings reported, not blocking.
