@@ -58,7 +58,7 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
   nuevas (`server_handler`, `build_sw/build_buildinfo/build_manifest/build_404`,
   `build_orchestrator`), fila `template_base` corregida (ya no es "(deferred)"), y
   el consejo de servidor pasa a `serve_web.sh` (el 404 temático ahora existe).
-- Contéos de assets del changelog ajustados (SW: 24 → **26** assets).
+- Conteos de assets del changelog ajustados (SW: 24 → **26** assets).
 - Conteo canónico de teorías en la documentación (177 en `coq/theories/` + 37
   en `coq/theories_native/`; el showroom web expone 25). README actualizado con
   tabla de requisitos e instalación (`uv`, `pandoc`, `typst`, `node`, Chromium).
