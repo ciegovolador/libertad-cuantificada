@@ -5383,3 +5383,25 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   inventados, teorema sin hipótesis de frontera, y ahora una primacía falsa): los tres del mismo
   tipo —afirmar de más al escribir rápido sobre varias superficies— y los tres atrapados por
   releer el objeto real, no mi resumen de él. Suite: **628 passed, 2 skipped**.
+
+- **2026-09-19 — revisión independiente (dos agentes) y primera tanda de arreglos §VIII**. Se
+  pidió revisión independiente del proyecto entero; se lanzaron **dos** revisores con lentes
+  distintas (estructura/estilo contra `STYLE_GUIDE.md`, y verificación de afirmaciones contra
+  los archivos vivos). El de estructura volvió con mediciones que **verifiqué a mano antes de
+  actuar**, y las tres que cargan peso resultaron exactas: §6.4 nombra **40** archivos `.v` y
+  **los 40 están también** en `sources/coq-verification-table.md` (duplicación total, §XVIII);
+  el **Apéndice K (22.574 palabras) es más grande que el cuerpo entero (21.035)**; y §6.4 sola
+  son **3.765 palabras, ~18 % del cuerpo**. **Aplicado en esta tanda (sólo lo seguro)**: las
+  **ocho** violaciones de §VIII que el revisor citó textualmente — narración del proceso de
+  edición («dos versiones anteriores se retiraron el mismo día»), tres comparaciones contra un
+  borrador fantasma («y no los que esta fila listaba», «la versión anterior omitía»), un **TODO
+  editorial vivo** dirigido a los autores dentro del texto terminado («la marca de esta fila se
+  revisa aparte»), y **cuatro fechas de sesión**. El cuerpo queda con **cero** marcas de fecha;
+  la única que sobrevive está en Material suplementario, que es el lugar declarado. **Nota de
+  método**: una de mis verificaciones falló por mi propio detector —busqué `⊢ 2026-09-14` y el
+  texto tenía `⊢ **2026-09-14**`—, o sea que el artefacto de detector estuvo en **mi** chequeo,
+  no en el del revisor; lo anoto porque es el mismo modo de fallo que el proyecto ya tiene
+  documentado. **NO aplicado, esperando firma**: compactar §6.4 (P0-1, ~16 % del cuerpo), mover
+  el bloque «Cuatro avisos sobre (H1)» junto a K.13 (P0-3), y los ítems estructurales P1 (cinco
+  autorresúmenes, los números del Ap. J citados en cinco lugares, §2.3, §1.1, §6). El segundo
+  revisor —verificación de afirmaciones— todavía no volvió. Suite: **628 passed, 2 skipped**.
