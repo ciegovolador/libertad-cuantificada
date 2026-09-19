@@ -5404,4 +5404,34 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   documentado. **NO aplicado, esperando firma**: compactar §6.4 (P0-1, ~16 % del cuerpo), mover
   el bloque «Cuatro avisos sobre (H1)» junto a K.13 (P0-3), y los ítems estructurales P1 (cinco
   autorresúmenes, los números del Ap. J citados en cinco lugares, §2.3, §1.1, §6). El segundo
-  revisor —verificación de afirmaciones— todavía no volvió. Suite: **628 passed, 2 skipped**.
+  revisor —verificación de afirmaciones— volvió después; ver la entrada siguiente. Suite:
+  **628 passed, 2 skipped**.
+
+- **2026-09-19 — el revisor de afirmaciones encontró CUATRO P0, y TRES son míos de esta misma
+  sesión**. Los cuatro verificados por mí contra los archivos vivos antes de tocar nada.
+  **(P0-2, el peor)**: §5 ítem 10 decía que
+  $\gamma_{\max}(1-|\lambda|_{\text{lenta}})=\eta$ está «**mecanizado**,
+  `freedom_product_is_the_step`». **Falso.** El teorema prueba una **desigualdad**
+  —`(1-rho)²·‖x1−x2‖² ≤ eta²·‖f‖²`— y la cabecera del propio archivo dice que «the equality
+  along the slow mode is the spectral theorem, **measured, not mechanized**». Lo escribí esta
+  mañana **leyendo el resumen de una línea de `NUCLEO.md` en vez de abrir el archivo** — que es,
+  literalmente, el modo de fallo que llevo cuatro veces en dos días. Corregido a «≤ η
+  mecanizado, = η medido ($\chi\mu=1\pm0.5\,\%$)», **en `paper.md` y en `NUCLEO.md`**, que
+  cargaba la misma afirmación. **(P0-1)**: §6.1 seguía diciendo «la **única** relación medida
+  entre los dos ejes» y «la **única** instancia», contradiciendo el §5 ítem 10 que yo mismo
+  acababa de reescribir para decir que son **dos** — arreglé una superficie y no la otra.
+  **(P0-4)**: el párrafo del presupuesto del cruce decía «solapamiento $0.70$–$0.96$», que
+  **cose el piso de una tabla con el techo de otra**: los 18 cruces dan $0.7047$–$0.7269$ y las
+  13 filas releídas $0.5181$–$0.9582$. Corregido nombrando los dos por separado. **(P0-3, no
+  mío)**: §5 ítem 1(a) decía que los pasos decrecientes rescatan «los casos que **divergían**
+  con paso constante», y el barrido re-corrió el complemento —las 70 que **no** fueron
+  `unique_fixed_point` **ni** `diverge`—, un conjunto excluido por construcción. **Lo verificado
+  limpio** vale registrarlo: los conteos de §6.4 (185 teorías, 39508 líneas, 0 `Admitted`
+  reales, exactamente dos `Axiom` de contenido), los 43 nombres de archivo citados existen
+  todos, los 33 nombres de lema resuelven, las dos tablas de barrido del Ap. J casan celda por
+  celda, **todo** el párrafo del presupuesto del cruce salvo el 0.70–0.96, la medición de γ, y
+  el censo de 48 celdas de E.3. **Queda abierto del informe**: cinco punteros a §6.4 que apuntan
+  a filas inexistentes (los resultados del 18/19 entraron al cuerpo y no al ledger), dos
+  resultados mecanizados varados —`BothFreedomsAreGaugeInvariant.v`, que dice si el umbral γ=1
+  está bien definido, y `HopfKappa0Crossing.v`, cuya mitad espectral el paper subestima—, 23
+  archivos sin fila en la tabla de verificación, y los P2. Suite: **628 passed, 2 skipped**.

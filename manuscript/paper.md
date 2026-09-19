@@ -915,8 +915,8 @@ otros entrenaron.
    permanencia en la cuenca— en vez de cerrarlo, y sigue vacía exactamente donde (H1) ya lo
    era (Observación 7). Un barrido numérico de 720 combinaciones de parámetros es
    consistente con ese diagnóstico: los pasos decrecientes rescatan la acotación (H4) en la
-   gran mayoría de los casos que divergían con paso constante, pero **no** rescatan la
-   unicidad del punto fijo —terminan en multiplicidad confirmada—, y el umbral $T$ del
+   gran mayoría de los casos que **no se asentaban** con paso constante —ciclos, mixtas,
+   acotadas sin clasificar—, pero **no** rescatan la unicidad del punto fijo —terminan en multiplicidad confirmada—, y el umbral $T$ del
    cableado amortiguado (Apéndice K.3) no muestra una transición análoga en la recursión
    sin amortiguar.
 
@@ -1029,9 +1029,10 @@ otros entrenaron.
     independencia por no especificación y no impide que una **instancia** las ate. Y hay
     **dos** instancias que las atan, por mecanismos sin relación entre sí. La primera lo hace
     a través del **paso**: en las 24 instancias del juego saciado la susceptibilidad del
-    equilibrio conjunto satura, y el producto de las dos libertades queda fijado por el propio
-    tamaño de paso, $\gamma_{\max}(1-|\lambda|_{\text{lenta}})=\eta$ (mecanizado,
-    `freedom_product_is_the_step`; medido 24/24). La segunda lo hace a través del **esfuerzo
+    equilibrio conjunto satura, y el producto de las dos libertades queda acotado por el propio
+    tamaño de paso, $\gamma_{\max}(1-|\lambda|_{\text{lenta}})\le\eta$ —eso es lo
+    mecanizado—, y la **igualdad** se alcanza: la susceptibilidad satura sobre el modo lento a
+    $\chi\mu=1\pm0.5\,\%$, que es medición y no teorema (§6.4). La segunda lo hace a través del **esfuerzo
     compartido**, y en sentido contrario al del caso lineal: en el instrumento del Apéndice J
     ambas cuelgan del mismo esfuerzo
     $v=\|b_P\|$ —la pendiente de su curva de reacción es $\gamma(v)=\mu'/(\lambda'v^2)$ y su
@@ -1208,12 +1209,13 @@ Observación 14 muestra que ninguna definición de §2–§3 liga la curva de re
 —y por tanto $\gamma$— a las matrices de lectura —y por tanto a $b^P,b^E$—, de modo que
 cualquier par de valores es realizable a la vez; es independencia **por no especificación**,
 no un teorema sobre agentes: el marco no dice cómo $\gamma$ surge del juego de atención, y
-la única relación medida entre los dos ejes es condicional a alineación (§4.4, Ap. B.4, Ap.
-J). La Proposición 8 da la razón por la que ninguno puede implicar al otro —el eje de signo
+las relaciones medidas entre los dos ejes son dos, por mecanismos sin relación entre sí: la
+del paso en el juego saciado y la del esfuerzo compartido en el instrumento del Apéndice J,
+esta última condicional a alineación (§5, ítem 10; §4.4, Ap. B.4, Ap. J). La Proposición 8 da la razón por la que ninguno puede implicar al otro —el eje de signo
 es de orden y el de magnitud es métrico—. La consecuencia operativa es la
 que el Corolario 1 vuelve exacta: **«más ayuda» compra libertad-de-meta y cuesta
 libertad-de-continuación**. Un agente puede ser máximamente libre en un eje y estar muerto
-en el otro — y en la única instancia donde los dos ejes se miden sobre el mismo sistema, la
+en el otro — y en el instrumento del Apéndice J, donde los dos ejes se miden sobre el mismo sistema, la
 razón es más fuerte que la no especificación de la Observación 14: ahí la libertad-de-meta
 sola es **degenerada**. Vale $\mathcal L=1$ en dos regímenes **opuestos** —por debajo de la
 frontera porque la cultura colapsó y el entorno no reacciona a nada, y a esfuerzo grande
@@ -3038,8 +3040,8 @@ ahí el autovalor elegido deja de depender de $\lambda'$ y el desplazamiento se 
 **exactamente cero**. La selección se hace entonces por **autovector** —el modo que lleva la
 cultura a lo largo de la dirección de identidad de $P$—, que es continua a través del cruce
 y no necesita una predicción a la cual apuntar, de modo que no puede fabricar acuerdo con
-aquello contra lo que se la compara (solapamiento $0.70$–$0.96$ contra un segundo de
-$0.00$–$0.06$). Las 13 filas impresas arriba se releyeron con esa regla independiente: las
+aquello contra lo que se la compara (solapamiento $0.70$–$0.73$ en los 18 cruces y $0.52$–$0.96$ en las
+13 filas releídas, contra un segundo de a lo sumo $0.06$). Las 13 filas impresas arriba se releyeron con esa regla independiente: las
 dos reglas eligen el mismo autovalor en las 13, con segundo solapamiento
 $\le6\times10^{-4}$, y la lectura coincide con la registrada a $8.2\times10^{-7}$ — la
 ventana de traspaso no toca la tabla: su fila más cercana a la frontera está a
