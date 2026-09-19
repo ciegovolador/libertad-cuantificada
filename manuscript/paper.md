@@ -356,7 +356,7 @@ venir después; y una cabeza que sí lea el estado de los vecinos tampoco alcanz
 claves y valores por estado computa una función de Möbius del conteo, monótona, y
 $0,1,0$ no es monótona (mecanizado, §6.4). Una cabeza sola sólo es la Vida cuando su
 consulta ya trae la configuración, que es exactamente lo que $\phi$ le da en la
-Proposición 1. La lectura $T\to0$ se sostiene: enfriar ($T\le1.25$, $\ge0.998$) no daña, calentar ($T\ge3$, meseta $0.65$) destruye la regla, con el colapso en la ventana de las temperaturas de fusión medidas ($1.25$–$2.3$; §6.4, Material suplementario).
+Proposición 1. La lectura $T\to0$ se sostiene: enfriar ($T\le1.25$, $\ge0.998$) no daña, calentar ($T\ge3$, meseta $0.65$–$0.67$) destruye la regla, con el colapso en la ventana de las temperaturas de fusión medidas ($1.25$–$2.3$; §6.4, Material suplementario).
 
 Un detalle de la construcción que conviene no dejar tácito, porque acota qué se puede
 concluir de ella. La consulta $N=\delta_{i^\star}$ es **un miembro de la propia familia de
@@ -435,6 +435,17 @@ La persecución a igual velocidad —el "león y el hombre" de Besicovitch (Litt
 > ($\gamma>1$, el esfuerzo se vuelve en contra). El grado es $1-\gamma$ **con su signo**,
 > no su magnitud: tomar magnitud daría el mismo número a condiciones opuestas —$\gamma=0$,
 > entorno inerte, y $\gamma=2$, cautivo, dan ambos $|1-\gamma|=1$—.
+
+**Por qué el umbral $\gamma=1$ significa algo.** $\gamma$ es un cociente entre la respuesta
+del entorno y el esfuerzo propio, así que una relectura de las unidades lo reescala: si $u$ se
+mide en unidades $\alpha$ y $v$ en unidades $\beta$, el $\gamma$ leído pasa a ser
+$(\beta/\alpha)\gamma$. La cantidad es invariante **syss** las dos se miden en la misma unidad,
+y sin esa conmensurabilidad el **signo** de $\mathcal{L}$ puede darse vuelta: hay juegos con
+$\gamma=1/2$ —libres— que en otras unidades se leen $\gamma=2$ —cautivos—. Lo que fuerza la
+conmensurabilidad es la resta de la Definición 3: $\dot s = u - v$ sólo tiene sentido si ambos
+términos son la misma clase de cantidad. De ahí que el umbral $\gamma=1$ —y no un valor
+cualquiera de $\gamma$— sea el invariante: es el punto fijo del reescalado. Mecanizado (§6.4),
+con el contraejemplo de signo dentro del archivo.
 
 Esa tricotomía por signo es también una **taxonomía de campos** —libres, de cinta,
 cautivos—, y es la que el Apéndice E lleva a los sistemas guiados por reglas. Sobre este
@@ -878,14 +889,14 @@ refuta:
 |---|---|---|
 | **El acoplamiento cruzado no desplaza la tasa de la brecha** (§4.4, Ap. B.4, Ap. J — el teorema es condicional; en el instrumento la alineación es de **diseño**, la logística de adopción tiene su tasa como autovalor por construcción, y la apuesta es que el acoplamiento $P\leftrightarrow E$, que el diseño no controla, no la mueve): la tasa leída del punto fijo cae sobre el espectro del mapa completo, y la frontera $|\lambda|=1$ es donde esa tasa cambia de signo | una tasa leída del punto fijo cuyos multiplicadores $1\mp\eta\cdot$tasa no sean autovalores del Jacobiano medido del mismo sistema; o un cruce medido del círculo unitario que no coincida con $R_0=1$ | **sostenida** en la única instancia propia (§4.6, Apéndice J — alineación aproximada, con desalineación residual $\propto\mu'$): desvío de tasa $0.3\,\%$ a norma baja, residuo $10^{-5}$ en el estado sin cultura, cruce medido donde $R_0=1$ en 13 de 13, y el desplazamiento entre el cruce predicho y el medido —los dos biseccionados— gasta $2\times10^{-4}$ del presupuesto $O(\eta\mu')$ en 18 configuraciones; el instrumento ciego la violaba por $6\times10^{-3}$–$8\times10^{-2}$ |
 | **El juego saciado de dos jugadores es multiestable en un abierto de parámetros** (Apéndice K.13): con repertorios distintos, siete de veinticuatro sorteos tienen dos equilibrios estables alcanzables desde inicios aleatorios — (H1) global no puede valer en todo $\Theta$ | un barrido de inicios aleatorios sobre esos siete sorteos que converja siempre al mismo punto; o una prueba de unicidad global para el pseudo-gradiente saciado | medido 7/24 (12 inicios por sorteo, residuo $10^{-8}$); regenerable; **no probada** contra ningún sistema externo |
-| **Repertorio compartido no implica identidad compartida** (Apéndice K.13): dos agentes con el mismo repertorio centrado $C$ comparten identidad sólo por debajo de $T_c=\sigma_{\min}(C)$; por encima el equilibrio simétrico es silla y se diferencian de forma continua, con $\|p-e\|^2/4\approx1-(T_c/T)^2$ | una pareja simétrica estable con $T>\sigma_{\min}(C)$; un onset discontinuo; una amplitud fuera del rango $1.95$–$2.15$ veces $\sqrt{1-(T_c/T)^2}$ | umbral exacto a $10^{-6}$ en 12 instancias, amplitud universal en 36 ($d\le8$), mecanizado el criterio y el crecimiento exponencial; **no probada** contra ningún sistema externo |
-| **Retardo y signo** (Apéndice K.13): en el canal escalar y con bloques simétricos, retardar la observación del otro jugador nunca desestabiliza si el acoplamiento es de mismo signo ($bc>0$; 0 de 400 bloques simétricos), y con $bc<0$ puede; con rotación **dentro** de un jugador el retardo sí desestabiliza (113 de 400 bloques generales) salvo dentro del margen $\rho+\kappa<1$ | dos agentes con bloques simétricos y $bc>0$ que un retardo desestabilice; un par con $bc<0$ que ningún retardo desestabilice; o un sistema dentro del margen que un retardo desestabilice | sostenida en 24 instancias propias y en el barrido de bloques; **no probada** contra ningún sistema externo |
+| **Repertorio compartido no implica identidad compartida** (Apéndice K.13): dos agentes con el mismo repertorio centrado $C$ comparten identidad sólo por debajo de $T_c=\sigma_{\min}(C)$; por encima el equilibrio simétrico es silla y se diferencian de forma continua, con $\|p-e\|^2/4\approx1-(T_c/T)^2$ | una pareja simétrica estable con $T>\sigma_{\min}(C)$; un onset discontinuo; una amplitud fuera del rango $1.95$–$2.15$ veces $\sqrt{1-(T_c/T)^2}$ | umbral exacto a $10^{-6}$ en 12 instancias, amplitud universal en 24 instancias ($d\le8$, 48 mediciones, todas en $[2.01,2.13]$), mecanizado el criterio y el crecimiento exponencial; **no probada** contra ningún sistema externo |
+| **Retardo y signo** (Apéndice K.13): en el canal escalar y con bloques simétricos, retardar la observación del otro jugador nunca desestabiliza si el acoplamiento es de mismo signo ($bc>0$; 0 de 400 bloques simétricos), y con $bc<0$ puede; con rotación **dentro** de un jugador el retardo sí desestabiliza (113 de 400 bloques generales a escala $1/3$; 0 de 400 a escala $1/6$) salvo dentro del margen $\rho+\kappa<1$ | dos agentes con bloques simétricos y $bc>0$ que un retardo desestabilice; un par con $bc<0$ que ningún retardo desestabilice; o un sistema dentro del margen que un retardo desestabilice | sostenida en 24 instancias propias y en el barrido de bloques; **no probada** contra ningún sistema externo |
 | **Observación 8** (Apéndice K.13): $V$ dentro de la bola $r^*$ alrededor de $C$ implica $\rho(D_pF)>1$ | una cabeza preentrenada con $V$ dentro de la bola y espectro dentro del disco | **premisa ausente en LifeGPT**: ninguna de sus 96 cabezas tiene $V$ atada a $C$ por un escalar ($R^2\le0.08$), aunque 94 tienen $V=AC$ con $A$ lineal general ($R^2\ge0.9$): fuera de la línea atada, en la familia que la Observación 10 deja sin signo — ni refutada ni sostenida |
 | **(H4) lenta no tiene piso sin regularizar** (Apéndice K.4): bajo $-\ln Z$ puro la energía libre no está acotada por abajo y $\|\theta\|$ crece a lo largo del rayo de escala | $\|W_q\|$ que se estanque entrenando sin *weight decay* con alguna valencia positiva | no medida |
 | **El optimizador real se comporta como gradiente más $\mu\theta$** (Apéndice B): para descenso de gradiente puro, $J\mapsto J+\mu I$ es una identidad —$\kappa_0\mapsto\kappa_0+\mu$ con pendiente $1$ **por definición**, no una apuesta—; lo falsable es que el entrenamiento real (momento, Adam, normalización de capa, *clipping*) preserve ese corrimiento rígido del espectro del juego | pendiente ajustada de $\kappa_0$ contra $\mu$ distinta de $1$ en un entrenamiento real, o dependiente de cuán adversarial es el juego | no medida; con descenso puro la pendiente es $1$ y la fila sería vacía |
 | **Piso del canal de valor** (Apéndice K.4): $c_V=\|W_v\|$ independiente de $T$ | $\|D_Eb^P\|\to0$ con $T\to\infty$ bajo perturbación coherente | no medida |
 | **Corolario 2** (Apéndice K.9): la frecuencia del ciclo lento diverge como $(1-\rho^2)^{-1/2}$ | exponente ajustado fuera de $-0.50\pm0.05$ en un sistema de dos escalas | no medida |
-| **Un AC es el límite $T\to0$ de la atención** (Proposición 1; margen a $T>0$ en §6.4): un modelo entrenado que compute un AC debe tolerar enfriar su atención y perder la regla al calentarla | un transformer que compute la Vida cuya exactitud caiga al enfriar, o no caiga al calentar | **sostenida** en LifeGPT (Berkovich y Buehler, 2025), pesos públicos: $0.998$ en $T=0.5$, $1.000$ en $T=1$, $0.73$ en $T=2$, $0.65$ en $T\ge3$ (§2.3) |
+| **Un AC es el límite $T\to0$ de la atención** (Proposición 1; margen a $T>0$ en §6.4): un modelo entrenado que compute un AC debe tolerar enfriar su atención y perder la regla al calentarla | un transformer que compute la Vida cuya exactitud caiga al enfriar, o no caiga al calentar | **sostenida** en LifeGPT (Berkovich y Buehler, 2025), pesos públicos: $0.998$ en $T=0.5$, $1.000$ en $T=1$, $0.73$ en $T=2$, $0.65$–$0.67$ en $T\ge3$ (§2.3) |
 
 Las filas tres a siete caben en un modelo de lenguaje pequeño con pesos públicos y un
 optimizador que separe los grupos con y sin *weight decay* —o en el propio LifeGPT, que ya
@@ -937,8 +948,10 @@ otros entrenaron.
    abierto, y ahí el caos de aprendizaje (Sato y Crutchfield, 2003) vuelve a ser un
    candidato genuino, no descartado por (b). *Prescripción:* calcular el signo del
    coeficiente cúbico en el cruce $\min\Re\lambda=0$ (variedad central más coeficiente de
-   Lyapunov, Kuznetsov, 2004 — el procedimiento estándar, sin el cálculo hecho, está en
-   Apéndice K.1) y construir, o excluir, un caos acotado concreto a $m=3$ (replicadores
+   Lyapunov, Kuznetsov, 2004 — el procedimiento estándar está en el Apéndice K.1, y
+   su mitad **espectral** sí está mecanizada: en el cruce el par es conjugado puro, sin
+   autovalor real, con $\kappa_0=0$ y ningún paso contractivo (§6.4). Lo que falta es
+   exactamente el coeficiente cúbico $l_1$, no el cruce) y construir, o excluir, un caos acotado concreto a $m=3$ (replicadores
    acoplados, Sato y Crutchfield, 2003, como modelo base).
 
    **Por qué nada de esto se traslada a las reglas discretas.** El gradiente existe sólo en
@@ -2418,7 +2431,7 @@ Temperaturas de fusión por cabeza de recolección (celdas interiores) $T_m\in[1
 |---|---|---|
 | $\le1.25$ | $\ge0.998$ | enfriar no daña |
 | $2.0$ | $0.73$ | |
-| $\ge3$ | meseta $0.65$ | calentar destruye |
+| $\ge3$ | meseta $0.65$–$0.67$ | calentar destruye |
 
 $n=96$ cabezas, $m$ rivales por cabeza, $\Delta$ brecha de logits; $T_m$ medida por cabeza, no global. Protocolo: pesos públicos de Berkovich y Buehler (2025) —un solo checkpoint por régimen, sin semillas de entrenamiento propias—, tres grillas de prueba, tres sorteos en la ablación al azar; scripts y artefactos en Material suplementario (`analysis/lifegpt_probe.py`, `SoftmaxGatherMargin.v`).
 
@@ -3585,7 +3598,7 @@ trabajado—.
 > de sensibilidad no lo es). *(Demostración: Apéndice K.15.)*
 
 <!-- id: 71586fe0-d00b-4ddf-b708-beeb70010abd -->
-### K.1 Forma normal de Hopf en el cruce $\min\Re\lambda=0$ — procedimiento no instanciado en este trabajo
+### K.1 Forma normal de Hopf en el cruce $\min\Re\lambda=0$ — espectro mecanizado, coeficiente cúbico no instanciado
 
 En la instancia LQ de la Proposición 9 el campo reducido es exactamente lineal
 ($\bar g=J\theta$), luego $l_1\equiv0$ — centro lineal degenerado, no Hopf genérico
@@ -6087,7 +6100,7 @@ prueba de que su grado 0 se correlaciona con $\gamma$ en algún régimen— es t
 
 ## Material suplementario
 
-Todo número, tabla o cota citada en el cuerpo o los apéndices como "regenerable" o
+Los artefactos y guiones que sostienen los números citados como "regenerable" o
 "verificable" tiene un artefacto concreto detrás, listado acá — el único lugar del
 documento donde se nombran rutas del repositorio de desarrollo en prosa (aparte de las
 rutas de imagen de las Figuras 1 y 2, necesarias para que las figuras se muestren):

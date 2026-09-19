@@ -67,6 +67,7 @@
       "number": "4",
       "title": "libertad-de-meta",
       "coq": [
+        "BothFreedomsAreGaugeInvariant.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v"
@@ -914,7 +915,7 @@
       "kind": "subsección",
       "display": "K.1",
       "number": "K.1",
-      "title": "Forma normal de Hopf en el cruce $\\min\\Re\\lambda=0$ — procedimiento no instanciado en este trabajo"
+      "title": "Forma normal de Hopf en el cruce $\\min\\Re\\lambda=0$ — espectro mecanizado, coeficiente cúbico no instanciado"
     },
     {
       "id": "6845e707-e221-4608-8902-71893b2f9014",

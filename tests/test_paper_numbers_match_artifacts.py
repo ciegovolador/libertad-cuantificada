@@ -85,7 +85,12 @@ COOL_ROW = re.compile(
     r"\| \$\\le(?P<T>[0-9.]+)\$ \| \$\\ge(?P<acc>[0-9.]+)\$ \| enfriar no daña \|"
 )
 COOL_BODY = re.compile(r"enfriar \(\$T\\le(?P<T>[0-9.]+)\$, \$\\ge(?P<acc>[0-9.]+)\$\) no daña")
-PLATEAU = re.compile(r"calentar \(\$T\\ge(?P<T>[0-9.]+)\$, meseta \$(?P<acc>[0-9.]+)\$\)")
+# 2026-09-19: the prose used to name only the plateau FLOOR ("meseta 0.65"), which
+# understated two of its three points (0.6702, 0.6732, 0.654). It now names the range,
+# and this guard pins BOTH endpoints instead of just the minimum.
+PLATEAU = re.compile(
+    r"calentar \(\$T\\ge(?P<T>[0-9.]+)\$, meseta \$(?P<lo>[0-9.]+)\$–\$(?P<hi>[0-9.]+)\$\)"
+)
 GATHER_ROW = re.compile(
     r"\| 17 cabezas específicas \(las de recolección\) \| \$(?P<acc>[0-9.]+)\$ \|"
 )
@@ -142,11 +147,11 @@ def _check_lifegpt(text: str, art: dict) -> None:
         assert min(cold) < acc + 0.001, f"claimed >= {acc} is looser than measured {min(cold)}"
     m = PLATEAU.search(text)
     assert m, "plateau claim not found"
-    T, acc = float(m["T"]), float(m["acc"])  # noqa: N806
+    T, lo, hi = float(m["T"]), float(m["lo"]), float(m["hi"])  # noqa: N806
     hot = [v for t, v in temps.items() if t >= T]
-    assert hot and acc == round(min(hot), 2), (
-        f"plateau {acc} vs measured min {min(hot)} at T >= {T}"
-    )
+    assert hot, f"no measurement at T >= {T}"
+    assert lo == round(min(hot), 2), f"plateau floor {lo} vs measured min {min(hot)}"
+    assert hi == round(max(hot), 2), f"plateau ceiling {hi} vs measured max {max(hot)}"
     # the protocol sentence must not invent training seeds for a borrowed checkpoint
     assert not re.search(r"\d+ semillas", text), (
         "paper claims N seeds; the probe uses public checkpoints"
