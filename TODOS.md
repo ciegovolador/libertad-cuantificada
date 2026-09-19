@@ -5430,8 +5430,31 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   reales, exactamente dos `Axiom` de contenido), los 43 nombres de archivo citados existen
   todos, los 33 nombres de lema resuelven, las dos tablas de barrido del Ap. J casan celda por
   celda, **todo** el párrafo del presupuesto del cruce salvo el 0.70–0.96, la medición de γ, y
-  el censo de 48 celdas de E.3. **Queda abierto del informe**: cinco punteros a §6.4 que apuntan
-  a filas inexistentes (los resultados del 18/19 entraron al cuerpo y no al ledger), dos
-  resultados mecanizados varados —`BothFreedomsAreGaugeInvariant.v`, que dice si el umbral γ=1
-  está bien definido, y `HopfKappa0Crossing.v`, cuya mitad espectral el paper subestima—, 23
-  archivos sin fila en la tabla de verificación, y los P2. Suite: **628 passed, 2 skipped**.
+  el censo de 48 celdas de E.3. **Todo lo demás del informe quedó aplicado
+  después**; ver la entrada siguiente. Suite: **628 passed, 2 skipped**.
+
+- **2026-09-19 — «fix them all»: las dos revisiones, aplicadas enteras**. Además de los cuatro
+  P0 y las ocho violaciones de §VIII ya registradas: **(A) números sin respaldo** — la «amplitud
+  universal en 36» no existe en ningún artefacto (son 24 configuraciones, 48 mediciones, todas en
+  $[2.01,2.13]$); «113 de 400» es la escala $1/3$ y a $1/6$ es 0 de 400; la «meseta $0.65$»
+  nombraba sólo el piso de $0.65$–$0.67$, y la guarda pasa a fijar **los dos** extremos; los $R^2$
+  del ajuste $V\approx AC$ **no tienen artefacto ni guion**, así que se quitan las cifras y queda
+  el hallazgo cualitativo; Material suplementario prometía completitud que no tiene. **(B)
+  resultados varados**: `BothFreedomsAreGaugeInvariant.v` —que dice si el umbral $\gamma=1$ está
+  bien definido, y que sin conmensurabilidad el **signo** de $\mathcal L$ se da vuelta— integrado
+  a §3; y el paper **subestimaba** K.1, cuya mitad espectral está mecanizada (sólo falta $l_1$):
+  título y §5 corregidos. **(C) seis punteros «(§6.4)» colgados** —uno creado por mí esa misma
+  tarde— ahora aterrizan en filas reales. **(D) compactación de §6.4**: **3802→2878 palabras** y
+  **40→12 nombres de archivo**, compactando las once filas más largas (Teorema 1 sola, 497→183)
+  con **auditoría de pérdida por fila**: cada afirmación de alcance —qué está ⊢ y qué sigue ∅— se
+  verificó presente después del cambio, y ninguna se perdió. El detalle archivo por archivo ya
+  vivía en `sources/coq-verification-table.md`, que es lo que el propio Material suplementario
+  dice. **(E) autorresumen de cierre eliminado**: el índice de los trece apéndices duplicaba §6.3,
+  que además declara explícitamente que «para saber qué hay en el Apéndice D, el lugar es el
+  Apéndice D» — o sea que el inventario contradecía el principio que la propia sección enuncia.
+  **(F) pulido**: $\kappa_0$ glosado en su primer uso del cuerpo (su única glosa estaba ~3000
+  líneas después), LQ y MRS expandidos, y una cita hacia adelante a la Proposición 15(i) —a ~5000
+  líneas, y que el párrafo no necesitaba— eliminada. **Guardas nuevas**: los conteos laterales del
+  preámbulo de §6.4 (archivos con `Hypothesis`, que decía 82 contra 92 reales; y los dos `Axiom`),
+  que no los producía ningún script — la guarda necesitó reconocer la forma `#[local] Axiom`, que
+  un `^Axiom` se pierde. Cuerpo: **21.035→19.725 palabras**. Suite: **629 passed, 2 skipped**.
