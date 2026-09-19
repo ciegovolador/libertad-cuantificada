@@ -5337,3 +5337,26 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   $n=9$ que §5 ítem 11(b) prescribe, ahora con la ventaja de saber contra qué **no** hace falta
   posicionarse. §2.3 nuevo en `sources/revision-de-literatura-rutas-matematicas-2026-09-18.md`;
   P2.2 marcada hecha en `PLAN.md`. Sin tocar `paper.md`. Suite: **628 passed, 2 skipped**.
+
+- **2026-09-19 — P1.2: posicionamiento escrito, y cambia la recomendación**.
+  `sources/posicionamiento-ruta-a-2026-09-19.md`, que era el prerrequisito declarado del ítem.
+  Contiene lo que Wang 2026 y el router MoE prueban con precisión, las tres distinciones en su
+  forma más corta —**uno rompe cuando $\beta\lambda_{\max}$ crece; el otro cuando
+  $\beta\sigma_{\min}$ decrece**, bordes y direcciones opuestos en la misma parametrización—, y
+  lo que **sí se comparte**, dicho antes de que lo diga un árbitro: misma familia de objetos,
+  mismo tipo de bifurcación (y **ya probada por otros** para softmax de dos modos), y Wang
+  **también** es multi-población y **también** llama pitchfork a su frontera. **Lo nuevo y lo que
+  cambia la decisión** es §5: la objeción que un árbitro hace primero —«su $T$ vive **dentro** de
+  la interacción, así que subirla diluye el acoplamiento; la inversión es trivial»— **tiene
+  fuerza y hay que concederla**. En Ising la temperatura es ruido junto a un acoplamiento fijo;
+  acá reescala los logits y debilita la interacción efectiva, así que una vez que se nota dónde
+  está $T$ la inversión deja de sorprender. **Consecuencia**: la inversión es el **encuadre**, no
+  el contenido; lo que no se sigue de mirar dónde está $T$ es que el umbral caiga en
+  $\sigma_{\min}$ ni la ley de amplitud. **Sin la constante derivada el paper se reduce a «un
+  umbral espectral más con el signo dado vuelta» y no entra a ningún lado bueno.** Activo que no
+  se pierde igual: el umbral $\sigma_{\min}$ ya está mecanizado y es **general en $d$ y $R$**
+  (`saddle_above_critical_temperature` no fija ninguno de los dos). **Recomendación revisada**:
+  no comprometer el mes de entrada — **una semana** de reducción de variedad central para el caso
+  invertido; si la constante sale, el resto es trabajo conocido; si no sale en una semana, la
+  evidencia es que no es un mes sino un proyecto, y conviene saberlo antes. `PLAN.md` actualizado.
+  Sin tocar `paper.md`.
