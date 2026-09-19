@@ -5360,3 +5360,26 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   invertido; si la constante sale, el resto es trabajo conocido; si no sale en una semana, la
   evidencia es que no es un mes sino un proyecto, y conviene saberlo antes. `PLAN.md` actualizado.
   Sin tocar `paper.md`.
+
+- **2026-09-19 — AUDITORÍA: mi propia edición de §5 ítem 10 sobre-reclamaba, y había un
+  resultado mecanizado VARADO fuera del paper desde hacía una semana**. El paso 1 del proceso
+  (barrido de staleness) encontró en `NUCLEO.md` línea 108:
+  «**$\gamma_{\max}(1-|\lambda|_{\text{lenta}})=\eta$: las dos libertades se encuentran dentro
+  del juego** (⊢ `GoalFreedomMeetsContinuation.v`, `freedom_product_is_the_step`, medido 24/24,
+  **2026-09-12**; **NO en paper.md**)». O sea: **ya existía una restricción conjunta mecanizada
+  entre los dos ejes**, una semana antes de la mía, explícitamente enmarcada contra la
+  «independencia por no especificación» de la Obs. 14 — y nunca llegó al paper, que por eso
+  seguía diciendo «no hay hoy ninguna restricción conjunta demostrada». Dos consecuencias.
+  (a) **§5 ítem 10 estaba mal antes de que yo lo tocara**, por una razón distinta de la que
+  arreglé. (b) **Mi arreglo introdujo un error nuevo**: escribí que la ligadura del Ap. J era
+  «la primera donde las dos se miden sobre el mismo sistema». **No lo es.** Corregido: §5 ítem 10
+  cita ahora **las dos**, sin reclamo de primacía. **Y el hallazgo real es mejor que el reclamo
+  que borré**: los dos ejes resultan atados en **dos familias por mecanismos sin relación entre
+  sí** —el **paso** en las 24 instancias saciadas, el **esfuerzo compartido** en el instrumento
+  del Ap. J—, evidencia bastante más fuerte contra la lectura de independencia que cualquiera de
+  las dos por separado. Arreglado también: `sources/series-plan.md` seguía diciendo que del
+  Teorema-meta 1 «queda redactar, no mecanizar», que la propia sesión refutó; y la nota «NO en
+  paper.md» de `NUCLEO.md`, ya falsa. **Tercer error propio atrapado en dos días** (números
+  inventados, teorema sin hipótesis de frontera, y ahora una primacía falsa): los tres del mismo
+  tipo —afirmar de más al escribir rápido sobre varias superficies— y los tres atrapados por
+  releer el objeto real, no mi resumen de él. Suite: **628 passed, 2 skipped**.

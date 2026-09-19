@@ -1026,9 +1026,14 @@ otros entrenaron.
     más rápido, no linealmente. Fuera del caso lineal (donde $|\lambda|=1\Leftrightarrow|\gamma|=1$, es decir $\gamma=1$ en la rama $\gamma\ge0$,
     §4.4), las dos libertades son ejes genuinamente independientes **en el marco** —la
     Proposición 4 no contiene la brecha $s$ como coordenada de su Jacobiano—, lo cual es
-    independencia por no especificación y no impide que una **instancia** las ate. La
-    primera donde las dos se miden sobre el mismo sistema las ata, y en sentido contrario
-    al del caso lineal: en el instrumento del Apéndice J ambas cuelgan del mismo esfuerzo
+    independencia por no especificación y no impide que una **instancia** las ate. Y hay
+    **dos** instancias que las atan, por mecanismos sin relación entre sí. La primera lo hace
+    a través del **paso**: en las 24 instancias del juego saciado la susceptibilidad del
+    equilibrio conjunto satura, y el producto de las dos libertades queda fijado por el propio
+    tamaño de paso, $\gamma_{\max}(1-|\lambda|_{\text{lenta}})=\eta$ (mecanizado,
+    `freedom_product_is_the_step`; medido 24/24). La segunda lo hace a través del **esfuerzo
+    compartido**, y en sentido contrario al del caso lineal: en el instrumento del Apéndice J
+    ambas cuelgan del mismo esfuerzo
     $v=\|b_P\|$ —la pendiente de su curva de reacción es $\gamma(v)=\mu'/(\lambda'v^2)$ y su
     ganancia de continuación es $R_0(v)=v\lambda'/\mu'$, cuya frontera $|\lambda|=1$ está en
     $R_0=1$—, de modo que
@@ -1043,8 +1048,11 @@ otros entrenaron.
     pueden valer a la vez en más de un punto del rayo de esfuerzo. El signo también se
     invierte: aquí empujar más **baja** $\gamma$ —sube la libertad-de-meta— **y** sube
     $R_0$ a la vez, mientras en el caso lineal las dos se mueven juntas. Así que la
-    concavidad del caso lineal **no** generaliza: era evidencia a favor, y la única
-    instancia que la pone a prueba la contradice. Lo que sigue abierto es la región
+    concavidad del caso lineal **no** generaliza: era evidencia a favor, y las instancias que la
+    ponen a prueba la contradicen. Que los dos ejes resulten atados en **dos** familias por
+    mecanismos estructuralmente distintos —el paso en una, el esfuerzo compartido en la otra— es
+    evidencia más fuerte contra la lectura de independencia que cualquiera de las dos por
+    separado. Lo que sigue abierto es la región
     factible **general** —una instancia no la determina— y con ella la pregunta de si
     existe un óptimo conjunto, que sigue sin plantearse con precisión suficiente para
     intentar responderla.

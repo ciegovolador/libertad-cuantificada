@@ -132,8 +132,12 @@ modesta búsqueda en diccionario.
    `coq/theories/EulerTruncationFromLipschitz.v`: la constante $M_2$ de (A2) deja
    de ser hipótesis — se deriva de la Lipschitz que (A2) ya declara, y la cadena
    completa de K.14 queda sin ese parámetro)**, alineación ⊢ (2026-09-17,
-   `AlignedGapInTheInterior.v`). Las tres piezas están ⊢: lo que queda es
-   **redactar** el teorema-meta, no mecanizarlo.
+   `AlignedGapInTheInterior.v`). **Corrección 2026-09-19**: que las tres piezas estén ⊢
+   NO dejaba sólo redacción — faltaba el **ensamblaje**, que nadie había probado: que
+   $\gamma$, $|\lambda|$ y $\Lambda$ coincidan en **signo** y no sólo en ubicación. Hecho
+   en `coq/theories/QuantitativeFrontier.v` (seis bicondicionales). Sigue **afuera** la
+   cuarta pata $\mathrm{sign}(\kappa_0)$, que §5 ítem 7 da sólo en el límite
+   $\eta_s\to0^+$, y el ensamblaje de los términos de error en una cota única.
 3. Teorema-meta 2 de P1 (región factible (L,|λ|)).
 4. Hopf κ₀=0 en K.1 (P2).
 5. General-n Walsh (Prop 21(i)/(iii), Obs 16) (P4).
