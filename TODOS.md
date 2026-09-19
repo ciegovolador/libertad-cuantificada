@@ -5253,3 +5253,27 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   §3.1/§3.2, conteos §6.4 **181→182 teorías / 39012→39146 líneas**. **Alcance**: una instancia;
   no se afirma que la prescripción falle en general, se exhibe dónde falla y por qué. Suite:
   **625 passed, 2 skipped**. Nada commiteado.
+
+- **2026-09-19 — P1.3 del plan, por una vía mejor que la pedida: la degeneración NO necesita la
+  forma cerrada**. `coq/theories/DegeneracyNeedsNoClosedForm.v` (2 `Qed`, 0 `Admitted`, las dos
+  toolchains). El plan pedía una **segunda instancia** para sacar el resultado de un solo
+  sistema (P0.3 marcaba como riesgo haber editado §6.1 apoyado en uno). En vez de eso se
+  generalizó el teorema: la degeneración de $\mathcal L=1-\gamma$ sale de **dos propiedades
+  estructurales y ninguna fórmula** — **colapso** (pendiente $0$ por debajo de una frontera) y
+  **techo** ($u\le$ cap). Del techo sale sola la mitad difícil: si la pendiente se mantuviera
+  sobre $\varepsilon$ en un rayo no acotado, $u$ superaría cualquier techo — MVT sobre
+  $[a,a+n]$ con $n=(\text{cap}-u(a))/\varepsilon+1$, **un solo $n$ explícito**, sin inducción ni
+  Arquímedes—, así que la pendiente baja de $\varepsilon$ en algún punto y ahí
+  $\mathcal L>1-\varepsilon$. **Detalle que importa**: la derivabilidad se pide **sólo por encima
+  de la frontera**, porque la instancia que motivó todo tiene un **kink** exactamente ahí y una
+  hipótesis global habría excluido el caso a generalizar — de ahí `MVT_cor2` y no `MVT_cor1`.
+  Cubre cualquier adopción acotada y plana bajo un umbral: la degeneración es de la **forma** de
+  la curva, no de sus parámetros. **Alcance sin suavizar**: no se instancia mecánicamente el
+  instrumento del Ap. J contra las hipótesis (pediría construir $\max(0,1-\mu'/(v\lambda'))$ y
+  probar su derivada rama por rama) — es generalización del **teorema**, no verificación de la
+  **pertenencia**; y los otros dos resultados de la cadena (ley conjunta $\gamma R_0^2$ y
+  discontinuidad en la frontera) siguen siendo de **una** instancia. Registro: `_CoqProject`,
+  `TEST_SUMMARY.md`, fila nueva en `sources/coq-verification-table.md`, conteos §6.4
+  **182→183 teorías / 39146→39262 líneas**, P1.3 marcado parcial en `PLAN.md`. `paper.md` sólo
+  en los conteos: la prosa de §6.1 que esto respalda **no** se tocó, espera firma. Suite:
+  **626 passed, 2 skipped**.

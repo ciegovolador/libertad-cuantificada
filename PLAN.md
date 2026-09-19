@@ -575,7 +575,7 @@ tres resultados encadenados sobre los dos ejes de libertad. Ordenado por **riesg
 |---|---|---|---|
 | **P1.1** | **Redactar el Teorema-meta 1 de P1**. Las tres piezas están ⊢ desde el 18: $\Lambda=\ln\rho(J)$ en hiperbólicos, la cota de Euler (K.14, cerrada esta sesión) y la alineación | El gate del paper hub de `series-plan.md`. **Es redacción, no demostración** | (a) acotado |
 | **P1.2** | **Ley de amplitud de la Ruta A** — derivar la constante de la forma normal para la transición **invertida** ($T$ alta rompe; borde inferior $\sigma_{\min}$) | Lo único genuinamente publicable en matemática. Desbloqueado: leí Wang 2026 entero y su umbral es el borde **superior** (unicidad), no colisiona | (b) investigación, ~1 mes |
-| **P1.3** | **Segunda instancia** para los tres resultados de los dos ejes | Convierte tres hechos sobre un instrumento en un patrón — o los mata. Es la respuesta directa a P0.3 | (a) acotado |
+| **P1.3** | ~~Segunda instancia~~ **PARCIALMENTE HECHO 2026-09-19**, y por una vía mejor: en vez de una segunda instancia, `DegeneracyNeedsNoClosedForm.v` prueba la **degeneración** para la **clase** —colapso + techo, sin forma cerrada—. Quedan fuera los otros dos resultados (la ley conjunta $\gamma R_0^2$ y la discontinuidad en la frontera), que siguen siendo de una instancia; y la **pertenencia** del instrumento del Ap. J a la clase no está mecanizada | (a) acotado |
 | **P1.4** | **Fly E1**: dos conectomas acoplados, test $T_c=\sigma_{\min}(C)$ | La única predicción **sin parámetros libres** del paper sobre un grafo biológico | (a) acotado, caro |
 
 ## P2 — pulido

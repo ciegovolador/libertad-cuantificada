@@ -181,3 +181,4 @@
 -theories/TwoFreedomsJointLaw.v
 -theories/GoalFreedomIsDegenerate.v
 -theories/FrontierIsADiscontinuityOfGamma.v
+-theories/DegeneracyNeedsNoClosedForm.v
