@@ -176,3 +176,8 @@
 -theories/SegmentAverageFromJacobian.v
 -theories/GoalFreedomMeetsContinuation.v
 -theories/Prop3iiBilateralFixedPoint.v
+-theories/AlignedGapInTheInterior.v
+-theories/EulerTruncationFromLipschitz.v
+-theories/TwoFreedomsJointLaw.v
+-theories/GoalFreedomIsDegenerate.v
+-theories/FrontierIsADiscontinuityOfGamma.v
