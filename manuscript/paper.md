@@ -983,7 +983,10 @@ otros entrenaron.
    $|\lambda|=1$ y $\Lambda=0$ leen la misma frontera a tres escalas —en la rama $\gamma\ge0$, con
    $\Lambda$ restringido al régimen hiperbólico—, y que $\kappa_0=0$ la entrega a nivel de reglas
    sólo en el límite de paso $\eta_s\to0^+$ (a paso finito $\kappa_0>0$ es necesario, no
-   suficiente). Queda abierto si de
+   suficiente). Que las **tres** primeras coincidan no sólo en ubicación sino en **signo**
+   —contracción, filo y expansión leídos por cualquiera de ellas— está mecanizado bajo esas mismas
+   dos hipótesis (§6.4); la cuarta lectura, $\kappa_0$, queda declarada y **no** probada, porque un
+   límite no es una equivalencia. Queda abierto si de
    qué lado cae una trayectoria puede depender del **orden** en que se acumulan los pasos
    —no sólo de su suma—, al modo de la percolación explosiva (Achlioptas, D'Souza y
    Spencer, 2009): procesos de percolación donde la regla de adición, no sólo el número de
@@ -1204,7 +1207,10 @@ sola es **degenerada**. Vale $\mathcal L=1$ en dos regímenes **opuestos** —po
 frontera porque la cultura colapsó y el entorno no reacciona a nada, y a esfuerzo grande
 porque el esfuerzo lo domina—, de modo que $\mathcal L$ no distingue «libre porque el campo
 está muerto» de «libre porque lo domino», y lo único que los separa es $R_0$ (mecanizado con
-testigos constructivos para todo $\delta>0$, §6.4). El segundo eje no es un número opcional:
+testigos constructivos para todo $\delta>0$, §6.4). Y no depende de esa instancia: la
+degeneración se sigue de dos propiedades estructurales —que la reacción esté **aplastada**
+por debajo de una frontera y **acotada** por un techo—, sin forma cerrada y sin parámetros,
+de modo que alcanza a cualquier adopción saturante con arranque transcrítico (§6.4). El segundo eje no es un número opcional:
 es lo que separa un campo libre de uno muerto.
 
 *Qué hace acá el Teorema 1.* Extiende la medición al régimen donde las reglas mismas
@@ -1405,7 +1411,7 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 183 teorías, 39262 líneas, 0
+Verificación formal en Coq (WASM): 184 teorías, 39403 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (37 teorías, 7037 líneas, no
 compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de

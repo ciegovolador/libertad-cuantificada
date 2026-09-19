@@ -5277,3 +5277,25 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   **182→183 teorías / 39146→39262 líneas**, P1.3 marcado parcial en `PLAN.md`. `paper.md` sólo
   en los conteos: la prosa de §6.1 que esto respalda **no** se tocó, espera firma. Suite:
   **626 passed, 2 skipped**.
+
+- **2026-09-19 — P1.1: el Teorema-meta 1 NO era sólo redacción**.
+  `coq/theories/QuantitativeFrontier.v` (6 `Qed`, 0 `Admitted`, las dos toolchains). El plan lo
+  tenía como «redacción, no demostración» porque las tres piezas ya estaban ⊢. Al ir a escribirlo
+  apareció que lo que faltaba era el **ensamblaje**: §5 ítem 7 afirmaba en prosa que $\gamma=1$,
+  $|\lambda|=1$ y $\Lambda=0$ «leen la misma frontera», pero nadie había probado que coincidieran
+  en **signo** —que es lo que convierte tres umbrales en una frontera—. `three_thresholds_agree`
+  da los seis bicondicionales bajo $|\lambda|=\sqrt\gamma$ (Prop. 3(iv), rama $\gamma\ge0$) y
+  $\Lambda=\ln\rho(J)$ (hiperbólico). Elemental —monotonía de `sqrt` y `ln`—, y por eso mismo el
+  lugar donde el meta-teorema deja de ser una lista. **La cuarta pata queda afuera a propósito**:
+  el plan de la serie incluye $\mathrm{sign}(\kappa_0)$, pero §5 ítem 7 declara que $\kappa_0=0$
+  entrega la frontera **sólo en el límite** $\eta_s\to0^+$ y que a paso finito es necesario, no
+  suficiente; meterla habría convertido un límite en equivalencia, que es la clase de
+  sobre-enunciado que esta misma sesión ya se corrigió dos veces. Las dos hipótesis son las de
+  sus piezas, no comodidades. **Alcance**: es el núcleo de **signo**, no el meta-teorema con sus
+  términos de error $O(\|\text{remanente no lineal}\|)$ — esas cotas viven en K.14 y B.4 y
+  ensamblarlas es trabajo aparte. **Prosa** (con firma explícita del autor esta vez): §5 ítem 7
+  cita el resultado y declara la pata faltante; §6.1 deja de apoyar la degeneración en una sola
+  instancia y la apoya en la clase (colapso + techo), por `DegeneracyNeedsNoClosedForm.v`.
+  Registro: `_CoqProject`, `TEST_SUMMARY.md`, fila nueva en `sources/coq-verification-table.md`,
+  conteos §6.4 **183→184 teorías / 39262→39403 líneas**, P1.1 marcado núcleo-hecho en `PLAN.md`.
+  Suite: **627 passed, 2 skipped**.
