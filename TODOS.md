@@ -5458,3 +5458,28 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   preámbulo de §6.4 (archivos con `Hypothesis`, que decía 82 contra 92 reales; y los dos `Axiom`),
   que no los producía ningún script — la guarda necesitó reconocer la forma `#[local] Axiom`, que
   un `^Axiom` se pierde. Cuerpo: **21.035→19.725 palabras**. Suite: **629 passed, 2 skipped**.
+
+- **2026-09-19 — «¿perdimos info?»: SÍ, cinco afirmaciones, y las encontró la auditoría mecánica
+  que yo no había corrido**. Durante la compactación de §6.4 verifiqué cada fila con sondas
+  **que yo mismo elegía** («¿sigue estando X?»), y las once filas dieron «todo conservado». Eso es
+  exactamente el sesgo de confirmación contra el que el propio proceso advierte: una sonda elegida
+  por quien editó no puede encontrar lo que quien editó no pensó en buscar. La auditoría correcta
+  —partir el texto **viejo** en oraciones y preguntar, para cada una, si alguna ventana de 8
+  palabras sobrevive en el texto nuevo— dio **31 oraciones sin ventana de 3170**, y al clasificarlas
+  aparecieron **cinco pérdidas reales**, todas del mismo tipo: **afirmaciones de alcance y de
+  estado**, que es la categoría que el proceso nombra como la peligrosa. (1) «la herencia de la
+  inestabilidad de la Observación 7 al caso diagonal **no** se afirma: está comprobada
+  numéricamente, no demostrada» — una cautela explícita de «esto NO se afirma». (2) «la capa de
+  atención sobre esa familia es una capa $\tanh$, y con transporte diagonal se desacopla» — la
+  lectura de lo que la mecanización de medida-producto significa. (3) «la cocoercividad de
+  Baillon–Haddad **ya no se importa**» — una mejora de estado: sin ella la fila **subestima** lo
+  probado. (4) el mecanismo del resultado negativo de la Definición 7: por qué descongelar las
+  copias EMA no se resuelve en norma del máximo —el bloque de auto-destilación es estocástico y su
+  dirección de consenso neutra—. (5) que el régimen **no estricto** de K.3 importa además Brouwer y
+  Opial como hipótesis explícitas. Las cinco **restauradas** en forma compacta. Auditoría final:
+  26 de 3170 sin ventana, y las 26 restantes son deliberadas —nombres de archivo y de lema movidos
+  a `sources/coq-verification-table.md`, las violaciones de §VIII, y el inventario de apéndices que
+  §6.3 declina llevar por diseño—. **Lección, y es sobre el método, no sobre el paper**: una
+  compactación «verificada» con sondas propias no está verificada. La auditoría por oraciones del
+  texto viejo es barata —un script— y encontró en un minuto lo que once revisiones manuales mías no
+  vieron. Suite: **629 passed, 2 skipped**.
