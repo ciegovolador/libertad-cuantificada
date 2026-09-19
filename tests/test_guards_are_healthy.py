@@ -374,3 +374,39 @@ def test_service_worker_is_current_with_the_assets_it_caches():
         "assets. A stale SW serves the previous TourEngine.js / site.css to "
         "returning visitors while the server holds the fixed files."
     )
+
+
+def test_paper_coq_preamble_side_counts_match_the_tree():
+    """§6.4's preamble carries more counts than theories/lines, and they rot too.
+
+    2026-09-19: an independent review found "82 archivos que importan hechos externos
+    como Hypothesis explícita" against 92 in the tree, and no guard produced either
+    number. The Axiom count was right but equally unguarded. Both are cheap to pin, and
+    the failure mode -- a number nobody recomputes -- is the one this file exists for.
+    """
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    theories = sorted((root / "coq" / "theories").glob("*.v"))
+    text = (root / "manuscript" / "paper.md").read_text(encoding="utf-8")
+
+    with_hypothesis = sum(
+        1 for f in theories if re.search(r"^Hypothesis ", f.read_text(encoding="utf-8"), re.M)
+    )
+    m = re.search(r"Más \*\*(\d+) archivos\*\* que importan hechos externos", text)
+    assert m, "§6.4 no longer states the Hypothesis-importing file count in the guarded form"
+    assert int(m.group(1)) == with_hypothesis, (
+        f"§6.4 says {m.group(1)} files import external facts as Hypothesis; "
+        f"the tree has {with_hypothesis}"
+    )
+
+    axioms = [
+        (f.name, line)
+        for f in theories
+        for line in f.read_text(encoding="utf-8").splitlines()
+        # one of the two is written `#[local] Axiom` (BaillonHaddadSatiatedConvergence.v),
+        # deliberately scoped; a bare `^Axiom ` regex misses it and reports 1 of 2
+        if re.match(r"^(#\[local\]\s*)?Axiom ", line)
+    ]
+    assert len(axioms) == 2, f"expected exactly two content Axioms, found {len(axioms)}: {axioms}"
