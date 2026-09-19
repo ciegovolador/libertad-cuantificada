@@ -520,7 +520,11 @@ conteo de barreras.
 > reacción es continua ahí, su pendiente no—, de modo que el lazo manda **aumentar** el
 > esfuerzo por debajo de la frontera y **reducirlo** apenas por encima: oscila, con testigos
 > racionales (§6.4). No es ruido de estimación: es que la cantidad realimentada es
-> discontinua justo donde el lazo opera.
+> discontinua justo donde el lazo opera. Y no es un accidente de esa instancia: basta que la
+> reacción esté aplastada por debajo de una frontera y arranque por encima con pendiente mayor
+> que $1$ para que el lazo mande aumentar de un lado y reducir del otro (§6.4). Como esa
+> pendiente de arranque es justamente lo que el test de dos niveles estima, el criterio se puede
+> contrastar **antes** de confiar en el lazo.
 
 ## 4. La libertad-de-continuación
 
@@ -1411,7 +1415,7 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 184 teorías, 39403 líneas, 0
+Verificación formal en Coq (WASM): 185 teorías, 39508 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (37 teorías, 7037 líneas, no
 compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de

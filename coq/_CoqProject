@@ -183,3 +183,4 @@
 -theories/FrontierIsADiscontinuityOfGamma.v
 -theories/DegeneracyNeedsNoClosedForm.v
 -theories/QuantitativeFrontier.v
+-theories/OnsetSlopeForcesOscillation.v

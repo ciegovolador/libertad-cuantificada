@@ -5299,3 +5299,23 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   Registro: `_CoqProject`, `TEST_SUMMARY.md`, fila nueva en `sources/coq-verification-table.md`,
   conteos §6.4 **183→184 teorías / 39262→39403 líneas**, P1.1 marcado núcleo-hecho en `PLAN.md`.
   Suite: **627 passed, 2 skipped**.
+
+- **2026-09-19 — P1.3 segunda pata: la oscilación pasa de hecho sobre un instrumento a CRITERIO
+  medible**. `coq/theories/OnsetSlopeForcesOscillation.v` (3 `Qed`, 0 `Admitted`, las dos
+  toolchains). `FrontierIsADiscontinuityOfGamma.v` probaba la oscilación del lazo de §3.2 con la
+  forma cerrada del Ap. J. No hace falta: bastan **colapso** (pendiente $0$ bajo $v_c$) y
+  **arranque no degenerado** (pendiente $\ge c$ en un entorno derecho). `onset_jump_is_at_least_c`
+  da el salto $\ge c$ sea cual sea $u$, y `onset_above_one_forces_oscillation` muestra que con
+  $c>1$ la prescripción manda **aumentar** por debajo y **reducir** por encima. **Lo que cambia**:
+  de «este instrumento oscila» a «oscila cualquier sistema cuya pendiente de arranque supere 1», y
+  esa pendiente es **exactamente lo que el test de dos niveles de la Prop. 2 estima** — o sea que
+  el marco puede decir, antes de correr el lazo, si el lazo va a servir. No vacuo, probado aparte:
+  `onset_hypotheses_are_satisfiable`. **Alcance sin adornos**: la matemática es elemental
+  (bookkeeping sobre dos desigualdades); lo que vale es la generalidad y que el criterio quede
+  sobre una cantidad medible, no la dificultad. **Y lo que NO se generaliza así**: la ley conjunta
+  $\gamma R_0^2=\lambda'/\mu'$ codifica la forma cerrada $u^*=1-\mu'/(v\lambda')$ y sigue siendo
+  de **una** instancia — P1.3 queda **2 de 3**, dicho en el propio archivo y en el plan. Prosa:
+  §3.2 (el recuadro ya corregido hoy) gana la versión general y la nota de que el criterio es
+  contrastable antes de confiar en el lazo. Registro: `_CoqProject`, `TEST_SUMMARY.md`, fila nueva
+  en `sources/coq-verification-table.md`, conteos §6.4 **184→185 teorías / 39403→39508 líneas**.
+  Suite: **628 passed, 2 skipped**.
