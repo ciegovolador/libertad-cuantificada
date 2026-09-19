@@ -5319,3 +5319,21 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   contrastable antes de confiar en el lazo. Registro: `_CoqProject`, `TEST_SUMMARY.md`, fila nueva
   en `sources/coq-verification-table.md`, conteos §6.4 **184→185 teorías / 39403→39508 líneas**.
   Suite: **628 passed, 2 skipped**.
+
+- **2026-09-19 — P2.2: la Ruta B NO está cerrada por arte previo, y la pregunta que lo decidía
+  se contestó por enumeración**. `analysis/boolean_ltf_census.py`. El riesgo era que «sobrevive
+  al redondeo» fuera, en secreto, «es una función de umbral lineal» — en cuyo caso Chow (1961),
+  Winder y la aproximación de bajo peso de Servedio ya serían dueños del problema. **No lo es**:
+  cruzando influencia total contra separabilidad lineal —decidida **exacta**, por factibilidad de
+  un LP, no por búsqueda sobre una grilla de pesos— en las 70 balanceadas de $n=3$, de las **32**
+  que sobreviven ($I=1.5$) sólo **8** son de umbral y **24 no**; y ninguna de las 30 de $I=2.0$ lo
+  es. Las dos propiedades **no se alinean**, así que la lógica de umbral no enmarca la pregunta.
+  **Lo que sí la roza** es Friedgut/Kindler–Safra (influencia baja ⟹ **cerca de** una junta,
+  $k=2^{O(I/\varepsilon)}$), pero con dos desajustes que hay que decir antes de invocarla: es
+  **aproximada** y la conjetura es de preservación **exacta**, y es **asintótica** mientras los
+  números del paper son $n=3$, donde «junta» es vacuo. **Veredicto**: mejor noticia que la del
+  18 —la ruta no está cerrada— pero tampoco está **apoyada**: probar el recíproco del Corolario 6
+  sería trabajo genuino, no una aplicación. El siguiente paso real sigue siendo la comprobación a
+  $n=9$ que §5 ítem 11(b) prescribe, ahora con la ventaja de saber contra qué **no** hace falta
+  posicionarse. §2.3 nuevo en `sources/revision-de-literatura-rutas-matematicas-2026-09-18.md`;
+  P2.2 marcada hecha en `PLAN.md`. Sin tocar `paper.md`. Suite: **628 passed, 2 skipped**.

@@ -583,7 +583,7 @@ tres resultados encadenados sobre los dos ejes de libertad. Ordenado por **riesg
 | # | Ítem | Nota |
 |---|---|---|
 | **P2.1** | **D1–D4**, decisiones del autor | Siguen bloqueando las Fases 3/4/5 de la revisión de árbitro. D2 ordenaría §1.1, §5 y §6.4 de una vez |
-| **P2.2** | **Ruta B: pasada de posicionamiento** (Chow, Servedio, Gotsman–Linial, Friedgut/Kindler–Safra) | **Antes** de intentar el recíproco del Corolario 6, no después |
+| ~~**P2.2**~~ | ~~Ruta B: pasada de posicionamiento~~ **HECHA 2026-09-19**: la Ruta B **no** está cerrada por arte previo. El invariante **no** es separabilidad lineal —de las 32 que sobreviven, 24 **no** son funciones de umbral, enumeración exacta por LP en `analysis/boolean_ltf_census.py`—, así que la lógica de umbral (Chow, Winder, Servedio) no enmarca la pregunta; y Friedgut/Kindler–Safra sí la roza pero en régimen **aproximado y asintótico**, contra una conjetura **exacta y finita**. Siguiente paso real: la comprobación a $n=9$ que §5 ítem 11(b) prescribe |
 | **P2.3** | **Fly E3 y E5** | Diseñados y no corridos; E5 necesita el mapa acoplado que construye E1 |
 | **P2.4** | `from pathlib import Path` sin usar en `fly_loop_probe.py` | Lint advisory en `analysis/`; trivial |
 

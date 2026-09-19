@@ -190,9 +190,47 @@ cae dentro de la teoría de **funciones de umbral lineales**, que está muy trab
 - **Babai et al.**, *Weights of Exact Threshold Functions*; **Gotsman–Linial**, *Spectral
   properties of threshold functions*.
 
-**Veredicto de la Ruta B:** riesgo de redescubrimiento **alto**. No descartada, pero hay que
-enunciar el recíproco del Corolario 6 en el vocabulario de esa literatura y comprobar que no
-es un corolario de lo ya conocido, **antes** de intentar demostrarlo.
+**Veredicto provisional de la Ruta B (2026-09-18):** riesgo de redescubrimiento **alto**. Hay
+que enunciar el recíproco del Corolario 6 en el vocabulario de esa literatura y comprobar que
+no es un corolario de lo ya conocido, **antes** de intentar demostrarlo.
+
+### 2.3 Pasada de posicionamiento — hecha (2026-09-19): la Ruta B NO está cerrada
+
+La pregunta que decidía todo: ¿«sobrevive al redondeo» es, en secreto, «es una función de
+umbral lineal»? Si lo fuera, Chow (1961), Winder y la maquinaria de aproximación de bajo peso
+de Servedio ya serían dueños del problema.
+
+**No lo es**, y se resuelve por enumeración exacta —separabilidad decidida por factibilidad de
+un LP, no por búsqueda sobre una grilla de pesos— sobre las 70 balanceadas de $n=3$
+(`analysis/boolean_ltf_census.py`):
+
+| $I[f]$ | ¿de umbral? | cuántas |
+|---|---|---|
+| 1.0 | sí | 6 |
+| **1.5** | **no** | **24** |
+| **1.5** | **sí** | **8** |
+| 2.0 | no | 30 |
+| 3.0 | no | 2 |
+
+De las **32** que sobreviven, sólo **8** son funciones de umbral; las otras **24 no lo son**. Y
+ninguna de las 30 de $I=2.0$ lo es. O sea que las dos propiedades **no se alinean en absoluto**:
+el invariante no es separabilidad lineal con otro sombrero, y la literatura de lógica de umbral
+no enmarca esta pregunta.
+
+**Lo que sí la roza, y en qué régimen.** El marco clásico pertinente es
+**Friedgut / Kindler–Safra**: influencia total baja ⟹ **cerca de** una junta, con
+$k=2^{O(I/\varepsilon)}$. Dos desajustes que conviene decir antes de invocarla:
+
+- es **aproximada** («cerca de una junta»), y la conjetura del Corolario 6 es de preservación
+  **exacta**;
+- es **asintótica** en $n$, y los números del paper son $n=3$, donde «junta» es vacuo.
+
+**Veredicto de la pasada**: la Ruta B **no está cerrada por arte previo** —es mejor noticia que
+la del 2026-09-18—, pero tampoco está **apoyada** por él: los resultados clásicos viven en el
+régimen aproximado y asintótico, y la conjetura vive en el exacto y finito. Probar el recíproco
+sería trabajo genuino, no una aplicación. Y la comprobación que el propio §5 ítem 11(b)
+prescribe —llevar el invariante a $n=9$, fuera de la familia equimodular— sigue siendo el
+siguiente paso real, ahora con la ventaja de saber contra qué **no** hace falta posicionarse.
 
 ## 3. Qué cambia esto de la recomendación del 2026-09-18
 
