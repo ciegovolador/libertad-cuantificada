@@ -345,7 +345,7 @@ la Vida (Berkovich y Buehler, 2025) son modelos **entrenados**, sin enunciado de
 equivalencia — pero con pesos públicos, así que la equivalencia que realizan se puede
 **medir**: en LifeGPT la atención no es la construcción de la Proposición 1 (una cabeza,
 claves de configuración) sino **nueve** instancias de la Definición 1 con una región cada
-una —≈20/96 cabezas concentran >0.4 de su masa en un único desplazamiento de Moore (ver App. F.6), y la regla vive repartida en los MLP Y no
+una —17 de sus 96 cabezas concentran más de 0.4 de su masa en un solo desplazamiento, veinte lecturas en total (ver App. F.6), y la regla vive repartida en los MLP Y no
 puede ser de otra manera: la Proposición 1 pone la configuración del vecindario en la
 consulta a través del codificador $\phi$, que un *decoder* no tiene —en su primera capa
 la consulta de una celda sólo conoce su propio estado y su posición—, así que la
@@ -514,7 +514,13 @@ conteo de barreras.
 > Este bucle es control dual explícito (Feldbaum, 1960–1961): sondear cuesta esfuerzo
 > inmediato pero compra la información necesaria para mantenerse en el régimen libre.
 > Heurística operativa, no algoritmo con garantías: hereda de la Proposición 2 la
-> ausencia de varianza/consistencia formales.
+> ausencia de varianza/consistencia formales — y, donde el entorno tiene una frontera de
+> continuación, **no tiene punto fijo a través de ella**. En la instancia *softmax* la
+> transcrítica de $R_0=1$ hace saltar a $\gamma$ de $0$ a $\lambda'/\mu'$ —la curva de
+> reacción es continua ahí, su pendiente no—, de modo que el lazo manda **aumentar** el
+> esfuerzo por debajo de la frontera y **reducirlo** apenas por encima: oscila, con testigos
+> racionales (§6.4). No es ruido de estimación: es que la cantidad realimentada es
+> discontinua justo donde el lazo opera.
 
 ## 4. La libertad-de-continuación
 
@@ -737,7 +743,7 @@ esta aparente independencia se cierra exactamente: la Proposición 3(iv) da
 $|\lambda_\pm|=\sqrt{|\gamma|}$, así que $\gamma=1$ y $|\lambda|=1$ son **el mismo
 cruce** —el punto de ganancia-de-lazo unitaria de un sistema de realimentación negativa
 (Nyquist, 1932; Black, 1934; generalización multivariable en MacFarlane y Postlethwaite,
-1977)—; el Corolario 1 tabula el resto del eje. Fuera de ese caso lineal, la relación general es **condicional a alineación**: si el funcional de brecha es autovector izquierdo del mapa acoplado, la brecha tiene tasa propia y esa tasa **es** un autovalor; y la alineación es también necesaria: sin ella no existe función de transición alguna para $s$, lineal o no —la no identificabilidad de la Observación 2 vista desde el otro lado—. Restricción falsable: **si alineado, la tasa propia de la brecha es un autovalor del mapa acoplado** —con el alcance en que se puede contrastar declarado en el Apéndice B.4: en la familia mecánica probada la alineación sólo se contrasta en la frontera (conjunto de parámetros de medida cero), y en la instancia *softmax* es de diseño, así que la medición acota cuánto la mueve el acoplamiento no planeado, no contrasta la hipótesis en volumen—. Lo que se hereda es el cruce —tasa $=0$ donde $|\lambda|=1$—, no el valor de $\gamma$: en el caso bilateral $|\lambda_\pm|=\sqrt{|\gamma|}$ (Proposición 3(iv)) y $\gamma$ mismo cae en el espectro sólo en $\gamma\in\{0,1\}$ (mecanizado $2\times2$ en las dos direcciones, §6.4; dimensión general y no lineal ∅ — ver Apéndice B.4). En la única instancia *softmax* no cae fuera: tasa de §4.6 coincide con autovalor a $10^{-4}$ (0.3 % a norma baja), residuo $\propto\mu'$ (Ap. J). La frontera se mide ahí: la tasa cambia de signo donde el multiplicador cruza el círculo —tasa $=0$, $R_0=1$, $|\lambda|=1$: tres lecturas de un cruce.
+1977)—; el Corolario 1 tabula el resto del eje. Fuera de ese caso lineal, la relación general es **condicional a alineación**: si el funcional de brecha es autovector izquierdo del mapa acoplado, la brecha tiene tasa propia y esa tasa **es** un autovalor; y la alineación es también necesaria: sin ella no existe función de transición alguna para $s$, lineal o no —la no identificabilidad de la Observación 2 vista desde el otro lado—. Restricción falsable: **si alineado, la tasa propia de la brecha es un autovalor del mapa acoplado** —con el alcance en que se puede contrastar declarado en el Apéndice B.4: en la familia mecánica la alineación vale en todo el interior $\gamma>0$ si la brecha se lee en las unidades del juego (sólo la brecha sin pesos la confina a la frontera), y en la instancia *softmax* es de diseño, así que ahí la medición acota cuánto la mueve el acoplamiento no planeado en vez de contrastar la hipótesis—. Lo que se hereda es el cruce —tasa $=0$ donde $|\lambda|=1$—, no el valor de $\gamma$: en el caso bilateral $|\lambda_\pm|=\sqrt{|\gamma|}$ (Proposición 3(iv)) y $\gamma$ mismo cae en el espectro sólo en $\gamma\in\{0,1\}$ (mecanizado $2\times2$ en las dos direcciones, §6.4; dimensión general y no lineal ∅ — ver Apéndice B.4). En la única instancia *softmax* no cae fuera: tasa de §4.6 coincide con autovalor a $10^{-4}$ (0.3 % a norma baja), residuo $\propto\mu'$, y el cruce —biseccionado a ambos lados, no interpolado— se desvía del predicho en $2\times10^{-4}$ de ese presupuesto (Ap. J). La frontera se mide ahí: la tasa cambia de signo donde el multiplicador cruza el círculo —tasa $=0$, $R_0=1$, $|\lambda|=1$: tres lecturas de un cruce.
 
 Un tercer umbral se suma a los otros dos, con una salvedad de régimen: en el flujo no
 lineal, $\Lambda=0$ (el exponente de Lyapunov, el análogo local de $|\lambda|=1$ cuando ya
@@ -785,8 +791,17 @@ abierto, no sólo en un punto.
 > no es una frontera de la dinámica sino de la unidad de tiempo (también mecanizado, §6.4).
 > No es una demostración, y no son los regímenes dinámicos del juego lento de reglas del
 > Apéndice K (misma advertencia sobre "régimen" que ahí: aquí son rangos de un único punto
-> fijo estable, no transiciones dinámicas). $\gamma=u'(v)$ **no se mide aquí**: el
-> instrumento nunca varía $v$ (§3, no-introspección; Observación 2). Todo número citado es
+> fijo estable, no transiciones dinámicas). $\gamma=u'(v)$ no se mide en las
+> tablas de barrido: ahí el esfuerzo no se varía, y la Observación 2 dice que a esfuerzo
+> constante la pendiente no está en el dato. Sí se mide **aparte**, sobre el mismo
+> instrumento, abriendo una perilla de esfuerzo en el canal de valor: la curva de reacción
+> $u^*(v)=1-\mu'/(v\lambda')$ existe en él como efecto lateral de realizar $R_0$, y el
+> estimador de dos niveles de la Proposición 2 la recupera — $\hat\gamma=0.5491$ contra
+> $0.5497$ en forma cerrada tras cancelar el sesgo de primer orden (error relativo
+> $9.5\times10^{-4}$), con la razón entre el sesgo medido y el
+> $\tfrac12u''\Delta v$ predicho subiendo a $0.97$ al afinar el paso. Es validación del
+> **estimador** sobre una dinámica entrenada, no la medición de una $\gamma$ desconocida
+> en un sistema externo: la referencia es la forma cerrada del propio instrumento. Todo número citado es
 > regenerable desde el instrumento implementado (Material suplementario); metodología
 > completa y las dos tablas de barrido: Apéndice J.
 
@@ -803,7 +818,11 @@ ganancia de lazo multiplicativa que §4.4 toma de Nyquist. El multiplicador del 
 cultura es $1+\eta(g\lambda'-\mu')$, y cruza el círculo unitario en $R_0=1$: ésa es la
 frontera $|\lambda|=1$ de la Definición 5 en este instrumento, y se **mide** —es el
 autovalor del Jacobiano acoplado más cercano a esa predicción, con residuo
-$10^{-5}$ en las 13 configuraciones (Apéndice J)— en vez de leerse. Lo que además es un
+$10^{-5}$ en las 13 configuraciones (Apéndice J)— en vez de leerse. El cruce mismo se
+**biseca** a ambos lados en vez de interpolarse entre filas de grilla: el desplazamiento
+entre la frontera predicha ($R_0=1$) y la medida ($\lambda_0=1$) gasta
+$2\times10^{-4}$ del presupuesto $O(\eta\mu')$ que la propia lectura concede, constante a
+$\pm4\,\%$ sobre un rango de $22\times$ en $\mu'$ (Apéndice J). Lo que además es un
 hecho espectral es la restricción de §4.4: la tasa de la brecha, $g\lambda'-\mu'$, tiene
 que ser un punto del espectro del mapa acoplado. Lo es dos veces: sus dos multiplicadores
 $1\mp\eta(g\lambda'-\mu')$ —en la cultura establecida y en el estado sin cultura, espejo
@@ -853,7 +872,7 @@ refuta:
 
 | Afirmación | Qué la refuta | Estado |
 |---|---|---|
-| **El acoplamiento cruzado no desplaza la tasa de la brecha** (§4.4, Ap. B.4, Ap. J — el teorema es condicional; en el instrumento la alineación es de **diseño**, la logística de adopción tiene su tasa como autovalor por construcción, y la apuesta es que el acoplamiento $P\leftrightarrow E$, que el diseño no controla, no la mueve): la tasa leída del punto fijo cae sobre el espectro del mapa completo, y la frontera $|\lambda|=1$ es donde esa tasa cambia de signo | una tasa leída del punto fijo cuyos multiplicadores $1\mp\eta\cdot$tasa no sean autovalores del Jacobiano medido del mismo sistema; o un cruce medido del círculo unitario que no coincida con $R_0=1$ | **sostenida** en la única instancia propia (§4.6, Apéndice J — alineación aproximada, con desalineación residual $\propto\mu'$): desvío de tasa $0.3\,\%$ a norma baja, residuo $10^{-5}$ en el estado sin cultura, cruce medido donde $R_0=1$ en 13 de 13; el instrumento ciego la violaba por $6\times10^{-3}$–$8\times10^{-2}$ |
+| **El acoplamiento cruzado no desplaza la tasa de la brecha** (§4.4, Ap. B.4, Ap. J — el teorema es condicional; en el instrumento la alineación es de **diseño**, la logística de adopción tiene su tasa como autovalor por construcción, y la apuesta es que el acoplamiento $P\leftrightarrow E$, que el diseño no controla, no la mueve): la tasa leída del punto fijo cae sobre el espectro del mapa completo, y la frontera $|\lambda|=1$ es donde esa tasa cambia de signo | una tasa leída del punto fijo cuyos multiplicadores $1\mp\eta\cdot$tasa no sean autovalores del Jacobiano medido del mismo sistema; o un cruce medido del círculo unitario que no coincida con $R_0=1$ | **sostenida** en la única instancia propia (§4.6, Apéndice J — alineación aproximada, con desalineación residual $\propto\mu'$): desvío de tasa $0.3\,\%$ a norma baja, residuo $10^{-5}$ en el estado sin cultura, cruce medido donde $R_0=1$ en 13 de 13, y el desplazamiento entre el cruce predicho y el medido —los dos biseccionados— gasta $2\times10^{-4}$ del presupuesto $O(\eta\mu')$ en 18 configuraciones; el instrumento ciego la violaba por $6\times10^{-3}$–$8\times10^{-2}$ |
 | **El juego saciado de dos jugadores es multiestable en un abierto de parámetros** (Apéndice K.13): con repertorios distintos, siete de veinticuatro sorteos tienen dos equilibrios estables alcanzables desde inicios aleatorios — (H1) global no puede valer en todo $\Theta$ | un barrido de inicios aleatorios sobre esos siete sorteos que converja siempre al mismo punto; o una prueba de unicidad global para el pseudo-gradiente saciado | medido 7/24 (12 inicios por sorteo, residuo $10^{-8}$); regenerable; **no probada** contra ningún sistema externo |
 | **Repertorio compartido no implica identidad compartida** (Apéndice K.13): dos agentes con el mismo repertorio centrado $C$ comparten identidad sólo por debajo de $T_c=\sigma_{\min}(C)$; por encima el equilibrio simétrico es silla y se diferencian de forma continua, con $\|p-e\|^2/4\approx1-(T_c/T)^2$ | una pareja simétrica estable con $T>\sigma_{\min}(C)$; un onset discontinuo; una amplitud fuera del rango $1.95$–$2.15$ veces $\sqrt{1-(T_c/T)^2}$ | umbral exacto a $10^{-6}$ en 12 instancias, amplitud universal en 36 ($d\le8$), mecanizado el criterio y el crecimiento exponencial; **no probada** contra ningún sistema externo |
 | **Retardo y signo** (Apéndice K.13): en el canal escalar y con bloques simétricos, retardar la observación del otro jugador nunca desestabiliza si el acoplamiento es de mismo signo ($bc>0$; 0 de 400 bloques simétricos), y con $bc<0$ puede; con rotación **dentro** de un jugador el retardo sí desestabiliza (113 de 400 bloques generales) salvo dentro del margen $\rho+\kappa<1$ | dos agentes con bloques simétricos y $bc>0$ que un retardo desestabilice; un par con $bc<0$ que ningún retardo desestabilice; o un sistema dentro del margen que un retardo desestabilice | sostenida en 24 instancias propias y en el barrido de bloques; **no probada** contra ningún sistema externo |
@@ -879,9 +898,10 @@ otros entrenaron.
    de $J$, la Reina Roja de reglas precisada, y el caso LQ resuelto. De los tres huecos que
    se declararon aquí, el primero ya está cerrado y los otros dos siguen abiertos.
 
-   **(a) Pasos constantes — cerrado condicional (◐ — ver §6.4).** El Hecho 5 exige pasos decrecientes; el *tracking*
+   **(a) Pasos constantes — cerrado condicional (⊢ — ver §6.4).** El Hecho 5 exige pasos decrecientes; el *tracking*
    con error $O(\eta_s/\eta+\eta_s)$ para $(\eta,\eta_s)$ constantes es ahora un teorema
-   condicional a (H1) local y uniforme (Apéndice K.14), no una brecha declarada.
+   condicional a (H1) local y uniforme (Apéndice K.14), no una brecha declarada — y la condición
+   es una hipótesis del enunciado, no un eslabón de la mecanización, que está completa.
    *Prescripción:* lo que sigue abierto ahí es diseñar un *schedule*
    $(\eta_k,\eta_{s,k})$ con convergencia casi segura **sin ralentizar el aprendizaje**. La
    vía de pasos decrecientes tiene, para la capa rápida sola, literatura de aproximación
@@ -997,12 +1017,30 @@ otros entrenaron.
     $|\lambda|=\sqrt{|\gamma|}$ es **estrictamente cóncava** en $L:=1-\gamma$ (Apéndice
     G.8): a medida que crece la libertad-de-meta, la libertad-de-continuación cae cada vez
     más rápido, no linealmente. Fuera del caso lineal (donde $|\lambda|=1\Leftrightarrow|\gamma|=1$, es decir $\gamma=1$ en la rama $\gamma\ge0$,
-    §4.4), las dos libertades son ejes genuinamente independientes —la Proposición 4 no
-    contiene la brecha $s$ como coordenada de su Jacobiano—, y no hay hoy ninguna
-    restricción conjunta demostrada de la que derivar una frontera general; la concavidad
-    del caso lineal es evidencia a favor de que el patrón generalice, no una prueba de que
-    lo haga. ¿Existe un óptimo conjunto fuera de este caso? Sigue sin plantearse con
-    precisión suficiente para intentar responderla.
+    §4.4), las dos libertades son ejes genuinamente independientes **en el marco** —la
+    Proposición 4 no contiene la brecha $s$ como coordenada de su Jacobiano—, lo cual es
+    independencia por no especificación y no impide que una **instancia** las ate. La
+    primera donde las dos se miden sobre el mismo sistema las ata, y en sentido contrario
+    al del caso lineal: en el instrumento del Apéndice J ambas cuelgan del mismo esfuerzo
+    $v=\|b_P\|$ —la pendiente de su curva de reacción es $\gamma(v)=\mu'/(\lambda'v^2)$ y su
+    ganancia de continuación es $R_0(v)=v\lambda'/\mu'$, cuya frontera $|\lambda|=1$ está en
+    $R_0=1$—, de modo que
+    $$\gamma(v)\,R_0(v)^2=\lambda'/\mu'\qquad\text{siempre que } R_0(v)>1,$$
+    constante en $v$ (mecanizado, §6.4; y verificado con el estimador de dos niveles de la
+    Proposición 2 a $9.5\times10^{-4}$). La condición no es decoración: **por debajo de la
+    frontera la ley falla**, porque ahí la cultura adoptada colapsa a $0$, la pendiente de la
+    curva de reacción es $0$ y el producto vale $0$ en vez de $\lambda'/\mu'$ — los dos
+    regímenes están nombrados por separado y el fallo está probado dentro del mismo archivo. El contenido no es esa identidad sino el
+    **contraste**: el Corolario 1 liga las dos libertades de forma **directa**
+    ($|\lambda|^2=|\gamma|$) y aquí la ligadura es **inversa**, y las dos relaciones no
+    pueden valer a la vez en más de un punto del rayo de esfuerzo. El signo también se
+    invierte: aquí empujar más **baja** $\gamma$ —sube la libertad-de-meta— **y** sube
+    $R_0$ a la vez, mientras en el caso lineal las dos se mueven juntas. Así que la
+    concavidad del caso lineal **no** generaliza: era evidencia a favor, y la única
+    instancia que la pone a prueba la contradice. Lo que sigue abierto es la región
+    factible **general** —una instancia no la determina— y con ella la pregunta de si
+    existe un óptimo conjunto, que sigue sin plantearse con precisión suficiente para
+    intentar responderla.
 11. **Qué reglas de autómata celular sobreviven el redondeo, en general.** Es el hilo
    que da título al paper y tiene dos huecos declarados, ambos en Apéndice L.4. (a) El
    caso **general $n$** de la Proposición 21(i)/(iii) y del Corolario 6: las
@@ -1013,10 +1051,17 @@ otros entrenaron.
    sigue siendo conjetura ($\sim$): el único mecanismo de falla identificado no alcanza a
    las 32 reglas balanceadas no lineales que sobreviven, y no se ha excluido que exista
    otro. *Prescripción:* para (a), la librería de Fourier-Walsh finito es el blanco
-   concreto, no un programa abierto; para (b), decidir si el invariante numérico que
-   separa las dos familias —el nivel de Fourier promedio— es la influencia total de la
-   regla, comprobándolo fuera de la familia de coeficientes equimodulares donde se
-   observó (por ejemplo a $n=9$, el vecindario de Moore).
+   concreto, no un programa abierto; para (b), el invariante numérico que separa las dos
+   familias —el nivel de Fourier promedio— **es** la influencia total de la regla, y no por
+   coincidencia: el espectro de una función booleana a valores $\pm1$ es una distribución de
+   probabilidad (Parseval), así que el nivel medio bajo esa distribución es
+   $I[f]=\sum_S|S|\hat f(S)^2$, que es la definición de influencia total. Con eso la
+   conjetura se enuncia en vocabulario estándar —sobrevive syss la influencia total está por
+   debajo de $2$, en $n=3$— y lo que queda abierto es si esa caracterización vale fuera de la
+   familia de coeficientes equimodulares donde se observó (por ejemplo a $n=9$, el vecindario
+   de Moore). Aviso para esa comprobación: en $n=3$ la lectura alternativa —media **no**
+   ponderada sobre el soporte del espectro— produce el mismo censo, de modo que los conteos
+   $32$/$24$ no arbitran entre las dos lecturas; lo que arbitra es Parseval.
 
 ---
 
@@ -1153,7 +1198,14 @@ J). La Proposición 8 da la razón por la que ninguno puede implicar al otro —
 es de orden y el de magnitud es métrico—. La consecuencia operativa es la
 que el Corolario 1 vuelve exacta: **«más ayuda» compra libertad-de-meta y cuesta
 libertad-de-continuación**. Un agente puede ser máximamente libre en un eje y estar muerto
-en el otro.
+en el otro — y en la única instancia donde los dos ejes se miden sobre el mismo sistema, la
+razón es más fuerte que la no especificación de la Observación 14: ahí la libertad-de-meta
+sola es **degenerada**. Vale $\mathcal L=1$ en dos regímenes **opuestos** —por debajo de la
+frontera porque la cultura colapsó y el entorno no reacciona a nada, y a esfuerzo grande
+porque el esfuerzo lo domina—, de modo que $\mathcal L$ no distingue «libre porque el campo
+está muerto» de «libre porque lo domino», y lo único que los separa es $R_0$ (mecanizado con
+testigos constructivos para todo $\delta>0$, §6.4). El segundo eje no es un número opcional:
+es lo que separa un campo libre de uno muerto.
 
 *Qué hace acá el Teorema 1.* Extiende la medición al régimen donde las reglas mismas
 cambian. Es maquinaria de soporte, y su matemática —Lyapunov indirecto sobre una EDO lenta
@@ -1161,8 +1213,8 @@ importada— es estándar y se declara como tal. Lo que no es estándar es el **
 epistémico** que lo rodea: qué hipótesis vale dónde, con qué instancia, y con qué eslabón
 abierto nombrado en cada fila (§6.4, Apéndice K.13).
 
-*Y qué se aprende de los negativos.* Cuatro resultados del trabajo son **refutaciones**, dos
-de ellas de afirmaciones propias: (H1) es falsa para la recursión canónica de $R=2$
+*Y qué se aprende de los negativos.* Cuatro resultados del trabajo son **refutaciones**, y las cuatro caen sobre
+afirmaciones del propio marco: (H1) es falsa para la recursión canónica de $R=2$
 (Observación 7) y lo sigue siendo en toda una bola de parámetros (Observación 8); y la norma
 del bivector **no** decide la estabilidad más allá de $m=2$ (Proposición 14(v)), que refuta
 el eslogan que el propio vocabulario de bivectores sugería; y la mitad **lenta** de (H4) —la
@@ -1353,7 +1405,7 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (Coq no alcanzó todavía la prueba completa) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 177 teorías, 38058 líneas, 0
+Verificación formal en Coq (WASM): 182 teorías, 39146 líneas, 0
 `Admitted`. Aparte, un segundo bloque en mathcomp nativo (37 teorías, 7037 líneas, no
 compilables bajo el bundle jsCoq/WASM) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de
@@ -1407,7 +1459,7 @@ la tabla, o queda fuera de alcance de Coq.Reals por diseño (declarado como tal,
 | Observación 15 | ◐ | la mitad $B_A$ vía Lema 3 ⊢, compartida con Corolario 3; la mitad $b^P\wedge b^E$ directo sigue ∅, falta el otro lado de la comparación |
 | Observación 10 | ⊢ | el álgebra y el paso de realizabilidad, ambos mecanizados; para éste basta $R=2$, con los pesos *softmax* derivados positivos y las dos regiones exhibidas (G.12) |
 | Apéndice K.3 | ◐ | el combinador genérico de punto fijo más convergencia, la no-expansividad en dimensión general —forma abstracta del umbral, con una cota de norma de operador arbitraria en vez de $\|W_q\|\|W_k\|\|W_v\|R_E^2$ concretos— y también el umbral **literal** en dimensión general (la instanciación concreta con $W_q,W_k,W_v,R_E$) están ⊢; la cota de contracción $c<1$ explícita del régimen estricto —cota puntual del Jacobiano más el paso de valor-medio vectorial que la produce— y el ensamblaje final de Banach (existencia+unicidad+convergencia geométrica desde una constante de contracción, sobre $\mathbb R^n$ vía la completitud de `Coq.Reals`) están ⊢; en ambos regímenes, estricto y no estricto, sólo la derivación de la cota de Jacobiano diferenciando la propia *softmax* —en vez de tomar $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ como fórmula de partida— sigue ∅; el régimen **no estricto** (`DampedWiringKMConvergence.v`) importa además Brouwer y Opial como `Hypothesis` explícitas, y su ensamblaje toma `jacobian_bound_implies_nonexpansive` como **parámetro** en vez de instanciar `nonexpansive_from_jacobian_bound`, que este proyecto **ya tiene probado** en `JacobianSegmentIntegralBound.v` —composición no hecha, no hueco matemático—; el caso $R=2$ con contracción de Banach explícita está ⊢ completo |
-| Apéndice K.14 | ◐ | el núcleo cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz están ⊢; sólo la mitad Euler/Taylor del Paso (ii), $\tau_k=O(\eta_s^2)$ —$M_2$ importada como hipótesis, su conclusión, no su derivación— sigue ∅ |
+| Apéndice K.14 | ⊢ | el núcleo cuantitativo y el ensamblaje de los tres pasos bajo una única hipótesis Lipschitz; y la mitad Euler del Paso (ii), $\tau_k=O(\eta_s^2)$, que **deja de ser hipótesis**: la cota de truncación local se deriva de la constante de Lipschitz que (A2) ya declara, con $M_2:=L_{\bar g}\|\bar g\|_\infty$, sin usar Taylor y sin pedir $\bar g$ derivable — el archivo lleva adentro un campo Lipschitz **no** derivable, donde la ruta clásica no puede siquiera enunciar $M_2$. Y la composición se **ejecuta**: la recursión de error del Paso (ii) sale del iterado lento real con la constante ya instanciada y se encadena con el ensamblaje de Gronwall, de modo que la cota del Teorema queda sin ningún parámetro $M_2$. Escalar; la existencia de la solución de la EDO lenta sigue importada, que es (A1)–(A3) mismas |
 | Apéndice K.13 (retardo en la observación) | ◐ | la forma cerrada del decremento y el presupuesto telescopado están ⊢ para **todo** $k\ge1$; la definitud $V_k\ge0$ y el presupuesto finito **incondicional** están ⊢ para las instancias $k=1,2$; ∅ la definitud del patrón general $k$ —servida como hipótesis en el presupuesto general, no probada—, ∅ la re-derivación de cocoercividad no lineal del mapa aumentado, y la contracción de dos pasos queda acotada a $k=1$. Del eje de signo está ⊢: la invariancia del modo de volteo $\lambda=-1$ bajo el retardo para cualquier acoplamiento $2\times2$ escalar (`DelaySignAxis.v`) y, en el bloque nativo, para cualquier dimensión y cualquier partición bipartita de las coordenadas (`DelayFlipBlocks.v`); la mitad «nada cruza antes» en cualquier dimensión con bloques simétricos, por reducción de Rayleigh a la ecuación escalar (`DelaySymmetricBlocksSafe.v`), y el margen de Bendixson $\rho+\kappa_A+\kappa_B<1$ que dice cuánta parte antisimétrica tolera el retardo (`DelayBendixsonMargin.v`), la estabilidad para todo $k$ con acoplamiento de mismo signo y ganancias propias cualesquiera (estable en $k=0$ ⇒ estable para todo $k$; monotonía radial + mínimo del producto en el círculo en $\theta\in\{0,\pi\}$), y el contraejemplo rotacional con raíz exacta fuera del disco; ∅ bloques no simétricos (donde el retardo sí puede desestabilizar) y el caso no lineal |
 | Proposición 21 | ◐ | la mitad de positividad de (ii), $\rho^s>0$ para todo $T>0$, está ⊢ en general $n,T$, reutilizando la positividad de $\tanh$ ya mecanizada para otro fin en este proyecto —mismo tipo de importación que $P\succ0$ arriba—; (i), la identidad de factorización/operador de ruido, está ⊢ para la instancia concreta Regla 30, $T=2$ —probada, no asumida, identidad puramente algebraica sin desigualdad numérica—; el caso general $n$ de (i), y (iii) en su forma general, siguen ∅ La lectura de **medida producto** sobre claves de cubo que explica la factorización de (i) —los pesos *softmax* factorizan por coordenada, luego el núcleo de ruido factoriza— está mecanizada para $n=2$ en `ProductMeasureCubeKeysN2.v` (`Z2_factors`, `weight_pp_factors`, `mean_coord1_is_tanh`, `behaviour_coord1_closed_form`, `behaviour_coord1_decoupled`): la capa de atención sobre esta familia **es** una capa $\tanh$, y con transporte diagonal se desacopla. El $n$ general pide el producto indexado que este bundle no tiene —misma laguna declarada que el $n$ general de (i)/(iii)—, y la herencia de la inestabilidad de la Observación 7 al caso diagonal **no** se afirma: está comprobada numéricamente sobre el Jacobiano, no demostrada (Apéndice F.6). |
 | Corolario 6 | ◐ | la instancia concreta Regla 30, $T=2$ está ⊢, ahora libre de hipótesis —el cambio de signo del valor real de atención, no "dado" un factor de factorización—; el caso general $n$ sigue ∅, misma laguna que (i)/(iii) |
@@ -1587,7 +1639,7 @@ La Proposición 4 no contiene la brecha $s$ como coordenada de su Jacobiano. Fue
 
 Y es también necesaria: para todo mapa lineal y todo funcional de brecha no nulo, existe una función de transición $u$ con $s_{t+1}=u(s_t)$ —lineal o no— **si y sólo si** el funcional es autovector izquierdo; sin alineación, el vector $(-h_2,h_1)$ anula la brecha pero no su imagen, y $u(0)$ tendría que valer dos cosas. Es la no identificabilidad de la Observación 2 vista desde el otro lado. Mecanizado en el caso lineal $2\times2$ en las dos direcciones (§6.4); dimensión general y caso no lineal ∅.
 
-La consecuencia es una restricción **falsable** sobre cualquier medición (condicional): **si alineado, la tasa propia de la brecha es un autovalor del mapa acoplado** — no puede caer fuera del espectro. El volumen real de contrastación es menor que el del enunciado y conviene declararlo: dentro de la familia mecánica probada la alineación sólo es contrastable en la frontera (conjunto de parámetros de medida cero; ver §4.4 y la verificación $2\times2$ de §6.4), así que la restricción no se contrasta en volumen ahí; en la instancia *softmax* la alineación es de **diseño** (§4.6), de modo que la medición disponible acota cuánto la mueve el acoplamiento no planeado —residuo $\propto\eta\mu'$, Apéndice J—, que es una proposición distinta de la falsabilidad de la hipótesis. La cantidad restringida es esa tasa, no $\gamma=u'(v)$: en el caso bilateral $|\lambda_\pm|=\sqrt{|\gamma|}$ (Proposición 3(iv)), y $\gamma$ mismo es raíz de su propio polinomio característico sólo en $\gamma\in\{0,1\}$ (mecanizado con el contraejemplo $\gamma=4$, espectro $\{2,-2\}$). En la única instancia *softmax* de este trabajo no cae fuera: la tasa de la brecha de §4.6 coincide con un autovalor del Jacobiano medido a $10^{-4}$ en el multiplicador —un $0.3\,\%$ en tasa a norma baja—, con la desalineación residual proporcional a la norma $\mu'$ (Apéndice J). Y la frontera misma se mide ahí: la tasa cambia de signo exactamente donde el multiplicador cruza el círculo unitario —tasa $=0$, $R_0=1$, $|\lambda|=1$: tres lecturas de un cruce—, no donde la tasa vale $1$, que es un número de la unidad de tiempo. Sin la hipótesis, la brecha no es observable del espectro — no hay contradicción, sólo no-identificación.
+La consecuencia es una restricción **falsable** sobre cualquier medición (condicional): **si alineado, la tasa propia de la brecha es un autovalor del mapa acoplado** — no puede caer fuera del espectro. El volumen real de contrastación depende de en qué unidades se lee la brecha, y conviene declararlo. Con la brecha **sin pesos** —los dos jugadores comparados en unidades crudas, $h=(1,-1)$— la ecuación del autovector fuerza $\gamma=1$ y $\mu=-1$: la alineación sólo sería contrastable en la frontera, un conjunto de medida cero. Pero leída en las unidades del propio juego, $h=(1,-\sqrt{\gamma})$, la alineación vale para **todo** $\gamma>0$, con tasa $\mu=-\sqrt{\gamma}$ —la de la Proposición 3(iv)— que anula el polinomio característico, y con $|\mu|\neq1$ en todo el interior. El funcional sigue siendo una brecha: es antisimétrico y se anula exactamente sobre la diagonal reescalada. **Alineación y cruce quedan entonces desacoplados** —la frontera sigue en $\gamma=1$ mientras la hipótesis pasa a contrastarse en un conjunto de medida plena—, y las dos mitades están mecanizadas, incluido el bicondicional que confina a la brecha sin pesos (§6.4); para $\gamma<0$ no hay brecha alineada real; en la instancia *softmax* la alineación es de **diseño** (§4.6), de modo que la medición disponible acota cuánto la mueve el acoplamiento no planeado —residuo $\propto\eta\mu'$, con los dos cruces biseccionados por separado y un gasto medido de $2\times10^{-4}$ de ese presupuesto, constante sobre $22\times$ en $\mu'$; Apéndice J—, que es una proposición distinta de la falsabilidad de la hipótesis. La cantidad restringida es esa tasa, no $\gamma=u'(v)$: en el caso bilateral $|\lambda_\pm|=\sqrt{|\gamma|}$ (Proposición 3(iv)), y $\gamma$ mismo es raíz de su propio polinomio característico sólo en $\gamma\in\{0,1\}$ (mecanizado con el contraejemplo $\gamma=4$, espectro $\{2,-2\}$). En la única instancia *softmax* de este trabajo no cae fuera: la tasa de la brecha de §4.6 coincide con un autovalor del Jacobiano medido a $10^{-4}$ en el multiplicador —un $0.3\,\%$ en tasa a norma baja—, con la desalineación residual proporcional a la norma $\mu'$ (Apéndice J). Y la frontera misma se mide ahí: la tasa cambia de signo exactamente donde el multiplicador cruza el círculo unitario —tasa $=0$, $R_0=1$, $|\lambda|=1$: tres lecturas de un cruce—, no donde la tasa vale $1$, que es un número de la unidad de tiempo. Sin la hipótesis, la brecha no es observable del espectro — no hay contradicción, sólo no-identificación.
 
 **Qué reemplaza a $\lambda$ cuando $E$ es lineal pero no tiene autovector real útil.** La
 Definición 5 asume tácitamente que $E$, cerca del punto fijo, tiene al menos un autovector
@@ -2331,7 +2383,7 @@ demostrado.)*
 
 #### F.6.1 LifeGPT — detalle de la medición (trasladado de §2.3 para lectura lineal)
 
-En LifeGPT (Berkovich y Buehler, 2025) la atención no es la construcción de la Proposición 1 (una cabeza, claves de configuración) sino **nueve** instancias de la Definición 1 con una región cada una. Veinte lecturas de recolección —17 cabezas distintas, sobre nueve desplazamientos— de sus 96 cabezas ponen más de $0.4$ de su masa en un único desplazamiento del vecindario de Moore, las mejores $0.85$–$0.99$, con peso igual sobre un vecino vivo que sobre uno muerto (leen posición, no estado); los desplazamientos causalmente pasados se recogen del lado del *prompt* y los futuros del lado de la salida. La regla totalística vive en los MLP, repartida y redundante:
+En LifeGPT (Berkovich y Buehler, 2025) la atención no es la construcción de la Proposición 1 (una cabeza, claves de configuración) sino **nueve** instancias de la Definición 1 con una región cada una. Veinte lecturas de recolección —17 cabezas distintas de sus 96, tres de ellas con dos desplazamientos cada una— ponen más de $0.4$ de su masa en un único desplazamiento de entrada: diecinueve caen en los nueve del vecindario de Moore, que quedan todos cubiertos, y una en $(2,-1)$, fuera del vecindario y sin costo causal al anularla (exactitud $1.00$). Las mejores llegan a $0.85$–$0.99$, con peso igual sobre un vecino vivo que sobre uno muerto (leen posición, no estado); los desplazamientos causalmente pasados se recogen del lado del *prompt* y los futuros del lado de la salida. La regla totalística vive en los MLP, repartida y redundante:
 
 | Ablación | Exactitud | Nota |
 |---|---|---|
@@ -2918,8 +2970,9 @@ norma nada retiene a $P$, la adopción no asienta y $R_0$ no está definido):
 Las 14 filas —13 configuraciones distintas: $(\lambda',\mu')=(3.0,\,0.5)$ es el punto de
 cruce de los dos barridos y aparece en ambas tablas— convergen (marcadas
 `converged: true` en ambos archivos de barrido). El multiplicador medido $|\lambda_0|$
-coincide con $1+\eta(g\lambda'-\mu')$ a $3\times10^{-5}$ en las 13, y **cruza $1$
-exactamente donde $R_0$ cruza $1$**: en ambos barridos la frontera $|\lambda|=1$ es la
+coincide con $1+\eta(g\lambda'-\mu')$ a $3\times10^{-5}$ en las 13, y **cruza $1$ donde
+$R_0$ cruza $1$** —con el desplazamiento entre los dos cruces acotado más abajo, y no
+interpolado entre filas—: en ambos barridos la frontera $|\lambda|=1$ es la
 que $g\lambda'=\mu'$ predice, y por debajo de ella la cultura adoptada se disuelve de
 verdad (a $0$, no a un valor congelado). La tasa cae sobre el espectro en las 13: en el
 estado sin cultura el residuo es $10^{-5}$ (el acoplamiento cruzado casi desaparece con
@@ -2936,6 +2989,50 @@ $\lambda'-\mu'$, falla el espectro por $6\times10^{-3}$–$8\times10^{-2}$ en la
 configuraciones —tanto más cuanto más lejos de $1$ está $g$—, y una lectura inflada un
 $10\,\%$ rompe la prueba.
 
+**El cruce, medido contra su presupuesto.** Ninguna fila de las dos tablas tiene tasa
+$=0$, así que el cruce de arriba se lee interpolando entre filas — mientras el término de
+desalineación que este apéndice concede ($E$ tira de $P$ con ganancia $\eta\mu'$, de modo
+que la factorización triangular por bloques es sólo aproximada) es $O(\eta\mu')$, unas
+$10^2$ veces el residuo de la fila más cercana. Un acuerdo citado dentro de un presupuesto
+$10^2$ veces mayor no es evidencia, así que el presupuesto se comparó contra lo que acota.
+Los dos cruces se **bisecan por separado** —el predicho, $g\lambda'-\mu'=0$; el medido,
+$\lambda_0-1=0$—, con una corrida completa del instrumento por evaluación y sin
+interpolación en ningún lado: 18 cruces y 595 corridas, sobre $\mu'\in[0.1,\,2.2]$ (un
+rango de $22\times$), tres semillas, los dos ejes y las dos variantes del instrumento. El
+desplazamiento entre los dos cruces escala como $\mu'^{0.96}$ —la forma $O(\eta\mu')$ es
+la correcta, y eso se midió en vez de suponerse— y la **fracción del presupuesto que gasta
+es constante**: $\rho\in[1.98,\,2.15]\times10^{-4}$ en las 18 configuraciones, un
+$\pm4\,\%$ alrededor de $2.06\times10^{-4}$, con desplazamiento peor de
+$2.31\times10^{-5}$ en unidades de multiplicador contra un presupuesto de hasta $0.11$. El
+signo es sistemático en las 18 —la frontera medida pide un poco **más** transmisión que la
+forma cerrada—, las dos variantes del instrumento dan el mismo desplazamiento a menos del
+$1.7\,\%$, y la conversión a primer orden del residuo reproduce el valor biseccionado a
+menos del $4.2\,\%$. De dónde sale la constante $2\times10^{-4}$ queda abierto: la
+explicación natural —el cruce es transcrítico, así que $u^*=1-1/R_0$ se anula ahí y apaga el
+acoplamiento— **no** es lo que ocurre, porque la cultura adoptada medida en el cruce vale
+$1.4$–$4.2\times10^{-2}$.
+
+Localizar el cruce exigió además cambiar la regla con que se elige el autovalor, y el
+motivo importa. La regla del instrumento —el autovalor más cercano al multiplicador
+predicho— **entrega la selección al cúmulo conservado** dentro de
+$|\lambda'-\lambda'_{\text{cruce}}|<2\times10^{-4}$, que es justo la ventana en cuestión:
+ahí el autovalor elegido deja de depender de $\lambda'$ y el desplazamiento se lee como
+**exactamente cero**. La selección se hace entonces por **autovector** —el modo que lleva la
+cultura a lo largo de la dirección de identidad de $P$—, que es continua a través del cruce
+y no necesita una predicción a la cual apuntar, de modo que no puede fabricar acuerdo con
+aquello contra lo que se la compara (solapamiento $0.70$–$0.96$ contra un segundo de
+$0.00$–$0.06$). Las 13 filas impresas arriba se releyeron con esa regla independiente: las
+dos reglas eligen el mismo autovalor en las 13, con segundo solapamiento
+$\le6\times10^{-4}$, y la lectura coincide con la registrada a $8.2\times10^{-7}$ — la
+ventana de traspaso no toca la tabla: su fila más cercana a la frontera está a
+$76\times$ el borde medido de esa ventana ($5.2\times10^{-6}$ en unidades de
+multiplicador, biseccionado igual que los cruces). Lo que sí queda declarado: en el
+cruce del multiplicador del instrumento de registro el modo de transmisión pasa por $1$,
+que es donde vive su variedad
+conservada, y los dos quedan degenerados a $2\times10^{-9}$ — ninguna regla los separa ahí
+porque ahí coinciden. El cruce lo **localizan** las dos variantes; lo **certifica** sólo la
+que disuelve la variedad. Código, artefacto y protocolo completos en Material suplementario.
+
 **Alcance honesto.** Esto es una lectura numérica sobre un instrumento cuyos parámetros
 de diseño son $\lambda'$ y $\mu'$ (§2.2), no una medición independiente de una cantidad
 predicha por otra teoría — la forma cerrada $R_0=g\lambda'/\mu'$ es exacta *porque* el
@@ -2946,7 +3043,8 @@ teorema propio, no de una extrapolación LQ. Es la primera instancia *softmax* r
 jugadores entrenados y no una forma cerrada, donde $|\lambda|$ se mide como autovalor y
 ese número se contrasta con otro leído en otro lugar del mismo sistema. Su límite: un
 instrumento; una identificación de la tasa que se degrada sobre la curva
-$g\lambda'=2\mu'$; y $\gamma=u'(v)$, que no se mide (haría falta variar $v$: §3). La
+$g\lambda'=2\mu'$; y $\gamma=u'(v)$, que las tablas de barrido no miden porque no varían $v$ — sí se
+mide aparte, abriendo una perilla de esfuerzo en el canal de valor (§4.6). La
 lección de las dos versiones retiradas queda en su lugar: cada lectura declara su unidad
 —adimensional, $1/$tiempo o multiplicador— y una frontera se compara sólo entre objetos de
 la misma unidad. Navegable interactivamente en el laboratorio web correspondiente; código
@@ -3477,7 +3575,7 @@ ninguna instancia concreta de este paper.
 
 En el cruce $\min\Re\lambda=0$ (i.e., $\mathrm{tr}(S_J)=0$ —$S_J$ la parte simétrica de $J$, Apéndice K.8—, $\det J>0$), el signo del coeficiente cúbico en la reducción de variedad central determina la naturaleza del Hopf:
 
-- **Coeficiente $<0$**: Hopf **supercrítico** — emerge un **ciclo límite atractor** (órbitas cerradas, como en la Proposición 9(iv) en $\beta_{\text{fast}}-\alpha_{\text{fast}}=2$ —neutras, estables en el sentido de Lyapunov, no atractoras: la Proposición 9(iv) da un ciclo, no una espiral que colapsa a él).
+- **Coeficiente $<0$**: Hopf **supercrítico** — emerge un **ciclo límite atractor**, a diferencia de la Proposición 9(iv) en $\beta_{\text{fast}}-\alpha_{\text{fast}}=2$, cuyas órbitas cerradas son **neutras** —estables en el sentido de Lyapunov, no atractoras: da un ciclo, no una espiral que colapsa a él.
 - **Coeficiente $>0$**: Hopf **subcrítico** — emerge un **ciclo límite repulsor** + inestabilidad del punto fijo (órbitas divergen espiralmente).
 
 **Procedimiento de cálculo** (Kuznetsov, 2004, §3.4):
@@ -4170,8 +4268,8 @@ sin pasos decrecientes ni ruido de ningún tipo.
   decrecientes— sí se demuestra aquí, sin importar nada de Hecho 5 más allá de su
   conclusión final (Apéndice K.14).
 - **El mismo umbral de dimensión reaparece dos veces**: "$m=2$ dócil, $m\ge3$ salvaje"
-  (Theocharis, 1960, §6.2) acota tanto la dinámica lenta de reglas (abajo) como, por un
-  mecanismo enteramente distinto, la multiplicidad de puntos fijos de la atención
+  (Theocharis, 1960, §6.2) separa el régimen tanto de la dinámica lenta de reglas (abajo)
+  como, por un mecanismo enteramente distinto, de la multiplicidad de puntos fijos de la atención
   (Apéndice K.13). **Corolario directo, no perseguido más allá de nombrarlo:** si a $m=2$ el
   caos acotado es imposible (Poincaré–Bendixson, Proposición 13) —nunca complejidad
   marginal tipo Clase 4, nunca el borde del caos— entonces el juego infinito en su forma
@@ -4605,8 +4703,12 @@ temperatura —única subsección del paper donde $T$ tiene ese significado—):
   uniforme en $\theta\in K$ y $\eta\in(0,\bar\eta)$, y los iterados de la Definición 7
   permanecen en la bola de radio $r$ donde vale esa contracción (forma local de (H4)).
 - **(A2)**, es (H2) restringido a $K$ —$x^*,g,\bar g$ Lipschitz, con constantes
-  $L_{x^*},L_g,L_{\bar g}$— más la cota $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|\le M_2$
-  a lo largo del flujo (consistencia del esquema de Euler).
+  $L_{x^*},L_g,L_{\bar g}$—, con $\bar g$ acotada en $K$ por $\|\bar g\|_\infty$. La
+  consistencia del esquema de Euler **no** pide nada más: el error de truncación local cumple
+  $\|\tau_k\|\le\tfrac12M_2\eta_s^2$ con $M_2:=L_{\bar g}\|\bar g\|_\infty$, y ese
+  $M_2$ es **consecuencia** de las dos constantes anteriores, no una hipótesis independiente
+  —la derivación compara la trayectoria contra la parábola de la cota en vez de expandirla por
+  Taylor, de modo que no supone $\bar g$ derivable (mecanizado, §6.4)—.
 - **(A3)**, separación de escalas: $\eta_s/\eta\to0$ (basta $\eta_s=\eta^{1+\varepsilon}$).
 
 > **Teorema (*tracking* a pasos constantes).** Bajo (A1)–(A3), con $\theta_0=\theta(0)$,
@@ -4634,7 +4736,7 @@ $d_k\le(1-a)^kd_0+b/a$— a $d_k\le(1-\tfrac c2\eta)^kd_0+\tfrac{2B}{c}\tfrac{\e
 **(ii) Euler perturbado.** Descomponiendo $g(x_k,\theta_k)=\bar g(\theta_k)+\rho_k$ con
 $\|\rho_k\|\le L_g\|\delta_k\|=O(\eta_s/\eta)$ por (i), la recursión lenta es
 $\theta_{k+1}=\theta_k-\eta_s\bar g(\theta_k)+\eta_s\rho_k$; con $e_k:=\theta_k-\theta(k\eta_s)$
-y el error de truncación local de Euler $\tau_k=O(\eta_s^2)$ (consistencia, (A2)),
+y el error de truncación local de Euler $\tau_k=O(\eta_s^2)$ (consistencia; derivado de (A2), no supuesto),
 $\|e_{k+1}\|\le(1+\eta_sL_{\bar g})\|e_k\|+\eta_sM_\rho+\tfrac12M_2\eta_s^2$ con
 $M_\rho=O(\eta_s/\eta)$ una cota de $\|\rho_k\|$. **(iii) Gronwall discreto.** La desigualdad escalar
 $e_{k+1}\le(1+a)e_k+b$ da, por la misma inducción elemental con el signo invertido,

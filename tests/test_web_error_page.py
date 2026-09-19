@@ -11,11 +11,11 @@ webmanifest must be linked from the layout template."""
 import json
 import threading
 from dataclasses import dataclass, field
+from http import HTTPStatus
 from pathlib import Path
 from urllib.request import urlopen
 
 import pytest
-from http import HTTPStatus
 
 ROOT = Path(__file__).resolve().parent.parent
 sys_path_setup_done = False
@@ -123,7 +123,9 @@ def test_portada_revision_matches_build_json() -> None:
     display (or a build that skipped build_buildinfo) fails loudly."""
     build_json = ROOT / "artifacts" / "web" / "build.json"
     index = ROOT / "artifacts" / "web" / "index.html"
-    assert build_json.is_file(), "build_buildinfo.py must run before this test (orchestrator Phase 1)"
+    assert build_json.is_file(), (
+        "build_buildinfo.py must run before this test (orchestrator Phase 1)"
+    )
     sha = json.loads(build_json.read_text(encoding="utf-8"))["git_sha"]
     assert sha, "build.json has no git_sha (not a git checkout?)"
     assert f"revisión {sha}" in index.read_text(encoding="utf-8")

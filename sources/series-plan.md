@@ -88,8 +88,9 @@ modesta búsqueda en diccionario.
   de 3 bits explicado por mecanismo y no por enumeración); conjetura
   nivel-1.5; F.2 escalera de memoria; F.4 existencia≠alcanzabilidad; F.5 los
   cuatro anclas; Obs 12; empiria F.6 (8 vecindarios + 512 de la Vida;
-  T*≈0.2526/0.0321; conservadurismo 1.96–4.33×) + LifeGPT (20/96 cabezas, 17
-  sobre 9 desplazamientos, masa>0.4, T_m∈[1.25,2.3]).
+  T*≈0.2526/0.0321; conservadurismo 1.96–4.33×) + LifeGPT (20 lecturas sobre 17
+  de 96 cabezas; 19 en los 9 desplazamientos de Moore y 1 en (2,-1) fuera del
+  vecindario; masa>0.4, T_m∈[1.25,2.3]).
 - Teorema-meta (el hilo del título): cierre general-n de Prop 21(i)/(iii) y
   Obs 16 vía la librería de Fourier–Walsh finita — computación combinatoria
   explícita que convierte «contar por enumeración» en «contar por mecanismo».
@@ -127,7 +128,12 @@ modesta búsqueda en diccionario.
    dependencia que lo mantenía en ◐ está ⊢, `paper.md` §6.4 actualizado a
    176 teorías/37872 líneas). No desbloquea Prop 4 (n general).
 2. Teorema-meta 1 de P1 (frontera cuantitativa) — piezas: Λ=ln ρ(J) en
-   hiperbólicos, cota de Euler, alineación ⊢.
+   hiperbólicos ⊢, **cota de Euler ⊢ (2026-09-18,
+   `coq/theories/EulerTruncationFromLipschitz.v`: la constante $M_2$ de (A2) deja
+   de ser hipótesis — se deriva de la Lipschitz que (A2) ya declara, y la cadena
+   completa de K.14 queda sin ese parámetro)**, alineación ⊢ (2026-09-17,
+   `AlignedGapInTheInterior.v`). Las tres piezas están ⊢: lo que queda es
+   **redactar** el teorema-meta, no mecanizarlo.
 3. Teorema-meta 2 de P1 (región factible (L,|λ|)).
 4. Hopf κ₀=0 en K.1 (P2).
 5. General-n Walsh (Prop 21(i)/(iii), Obs 16) (P4).

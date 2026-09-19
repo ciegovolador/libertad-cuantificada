@@ -4820,3 +4820,436 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   deriva 5 passed, build nativa autoritativa (`LIBERTAD_REQUIRE_COQ=1`) 2 passed en 12:35 —
   176 WASM + 38 nativas desde frío. Conteos del paper verificados contra el árbol. Nada
   commiteado.
+
+- **2026-09-16/17 — arco «cerebro de mosca como p» (branch `experiment/fly-brain-as-p`, sin
+  commitear)**: el MaleCNS firmado y columna-normalizado (164,587 neuronas / 25.56 M sinapsis)
+  corrido como `p` en bucle cerrado sobre CartPole. Resultado **negativo con mecanismo**, y el
+  mecanismo es lo que vale: en la lectura graduada el entorno mueve el bulk (divergencia
+  1.24e-02) pero llega al comando motor real (708 `vnc_motor`) atenuado a **4.71e-08**
+  —transferencia 3.79e-06—, y **no por saturación** (ninguna motora saturada). La causa está
+  contada y medida: **cero aristas monosinápticas retina→motora**; el primer contacto es a dos
+  saltos (23 de 708) y el grueso a tres. Un nulo de configuración **fabrica ~284** aristas
+  directas ojo→músculo y por eso transfiere 2×10⁴ más — los nulos no son «más libres», son más
+  cortos. Separadas las tres clases de nulo (pesos / topología / pesos al azar, 3 semillas cada
+  una): permutar o redibujar los 25.56 M de pesos deja la atenuación dentro de un orden de
+  magnitud del real; redibujar los **blancos** la rompe. El discriminador de la transferencia es
+  el **cableado**, no el signo — complementa a §5.1, donde el signo era el discriminador de la
+  *inundación*. Escotilla del disparo estocástico (Bernoulli, fuera del equilibrio) cerrada **en
+  negativo y con número**: dos observaciones distintas voltean **509** neuronas río abajo de la
+  retina (0.32 % del cerebro no retiniano) y **ninguna** de las 708 motoras — la avalancha muere
+  antes del comando, no es que la entrada sea sub-cuántica. Lewin cuantificado:
+  **I(E;B)/H(B) = 0/0.954 bits**, ruido de disparo ~7× la señal. **Corrección que el arco se
+  debía a sí mismo**: `null_rewire` —el único nulo del código, usado como «shuffled» en todo
+  `fly_loop_env.py`— redibuja blancos **y** permuta pesos, pero su docstring afirmaba conservar
+  la adyacencia; todo número previo rotulado «nulo de pesos» que salga de ahí es topológico, y
+  el orden entre nulos de §5.4 no sobrevive (la dirección real-vs-nulos sí). Nuevo:
+  `analysis/fly_loop_probe.py` (modos `decay`/`spike`/`paths`) y `--stochastic` en
+  `fly_loop_env.py` — antes las sondas transitoria y de nulos eran corridas ad-hoc **sin
+  script**, así que sus artefactos no eran regenerables. Todo en
+  `sources/fly-brain-as-p-exploration-2026-09-16.md` §5.5; artefactos `fly_loop_probe.json`,
+  `fly_loop_paths.json`. Sin guarda de pytest a propósito: depende del feather de 1 GB y del
+  cache de 415 MB, así que en CI sería una guarda vacía.
+
+- **2026-09-17 — checklist F de la revisión de árbitro CERRADO, y la deferencia de C4 era el
+  error**: cuatro diferencias que la pasada del 2026-09-14 había dejado abiertas sobre
+  `reviews/ruthless-referee-review-2026-09-13.md`, verificadas contra el árbol vivo y
+  ejecutadas. **K.1**: «emerge un ciclo límite atractor (…, **como** en la Proposición 9(iv)
+  —… **no atractoras**…)» — la analogía apuntaba a su propio opuesto; la Proposición 9(iv) es
+  centro lineal degenerado ($l_1\equiv0$), así que la referencia es el **contraste**
+  («a diferencia de»). **C15**: «Cuatro resultados … **dos** de ellas de afirmaciones propias»
+  no componía contra su propia lista —(H1) dos veces, la mitad lenta de (H4), y la Proposición
+  14(v), que refuta «el eslogan que el propio vocabulario de bivectores sugería»—: son **cuatro
+  de cuatro**, el número verdadero era más fuerte que el impreso. **K.12**: «acota» afirmaba
+  una cota no probada de ningún lado → «separa el régimen de». **C4 (20/17/9)**: la fila estaba
+  diferida como «datos no derivables en el repo» y **eso era falso** — estaban en
+  `artifacts/lifegpt_probe.json`. Derivado: 20 **lecturas** (pares cabeza–desplazamiento), **17
+  cabezas distintas** (L2H2, L2H7, L3H2 con dos desplazamientos cada una), masa mínima 0.403; el
+  conteo nunca componía porque mezclaba **tres denominadores**. Y un segundo error que nadie
+  había marcado: **19** lecturas caen en los nueve desplazamientos de Moore y **una en (2,−1),
+  fuera del vecindario**, cuya anulación no cuesta nada (exactitud 1.00). Corregido en las tres
+  superficies que cargaban el número (`paper.md` §2.3 y F.6.1, `sources/lifegpt-como-instrumento-2026-09-11.md`,
+  `sources/series-plan.md`). **Causa raíz**: `tests/test_paper_numbers_match_artifacts.py`
+  existía desde el 2026-09-11 para exactamente esta clase —«el paper declara un número medido, el
+  repo tiene la medición, deben coincidir»— y **pasaba en verde con el error adentro**: guardaba
+  exactitudes y temperaturas del mismo artefacto, ningún conteo. Extendida con
+  `test_lifegpt_gather_counts_match_the_probe_artifact`, verificada **no vacua** inyectando los
+  dos errores reales más un conteo de duplicados falso. Suite completa sin Coq: **611 passed, 2
+  skipped**. Respuesta actualizada en `sources/accion-sobre-ruthless-referee-review-2026-09-13.md`
+  §5. Queda abierto y es del autor: **D1–D4** (y con ellas las Fases 3/4/5) y la demanda
+  **A3-instrumento** (conjunto alineado interior con el cruce acotado contra $O(\eta\mu')$), que
+  es investigación, no redacción. Nada commiteado.
+
+- **2026-09-17 tarde — A3 primera mitad CERRADA: la alineación no vive sólo en la frontera**:
+  `coq/theories/AlignedGapInTheInterior.v` (9 `Qed`, 0 `Admitted`; **las dos toolchains**: `coqc`
+  9.1.1 nativo y `check.sh` código 0). La demanda más fuerte de la revisión de árbitro pedía
+  «exhibir parámetros alineados en el interior ($|\gamma|\neq1$)», partiendo de que en el caso
+  mecanizado la ecuación del autovector **fuerza** $\gamma=1,\mu=-1$ — de donde la restricción
+  falsable de §4.4 sería contrastable sólo en **medida cero**. Esa premisa es **cierta de la
+  brecha sin pesos y falsa de la familia**: fijar $h=(1,-1)$ —los dos jugadores en unidades
+  crudas— es lo que fuerza $\gamma=1$ (`unweighted_gap_aligned_iff_frontier`, bicondicional,
+  dejado DENTRO del archivo para que podar la distinción rompa la compilación); con la brecha
+  leída en las unidades del juego, $h=(1,-c)$ es autovector izquierdo de $J_{bil}(c^2)$ con tasa
+  $-c$ **sin hipótesis**, así que para todo $\gamma>0,\gamma\neq1$ hay brecha alineada cuya tasa
+  anula el polinomio característico y cae estrictamente fuera del círculo unidad
+  ($|\mu|=\sqrt\gamma$, la de Prop. 3(iv)). **La carga útil es el desacople**
+  (`alignment_and_frontier_are_decoupled`): el cruce sigue en $\gamma=1$ mientras la hipótesis
+  pasa a contrastarse en medida **plena** — antes sólo se contrastaba donde el teorema ya sabía
+  la respuesta. Y el funcional que sirve **sigue siendo una brecha** (antisimétrico, nulo sobre
+  la diagonal reescalada): que existan autovectores izquierdos es trivial, que el que sirve sea
+  una comparación entre los dos jugadores no lo es — y el cambio de unidades ya era vocabulario
+  del marco (`DiagonalGaugeSymmetrization.v`). Rama $\gamma<0$ sin brecha alineada real, declarada.
+  **Prosa corregida donde el paper concedía lo contrario**: §4.4 y Ap. B.4. Registro completo:
+  `_CoqProject`, `TEST_SUMMARY.md`, fila de §4.4 ampliada en `sources/coq-verification-table.md`,
+  conteos §6.4 **177→178 teorías / 38058→38245 líneas** (los atrapó en rojo
+  `test_paper_coq_counts_match_the_tree`). Sigue abierta la **segunda** mitad de A3: acotar el
+  desplazamiento del cruce medido contra $O(\eta\mu')$ en la instancia softmax (hoy el cruce se
+  interpola entre filas de grilla) — es medición con el instrumento del Ap. J, no álgebra.
+  Nada commiteado.
+
+- **2026-09-18 — A3 segunda mitad CERRADA: el cruce, biseccionado y gastado contra su
+  presupuesto**: `analysis/crossing_budget.py` + `artifacts/lewin_crossing_budget.json`; fuente
+  `sources/cruce-medido-contra-el-presupuesto-2026-09-18.md`. Se deja de interpolar: los dos
+  cruces de la instancia *softmax* —el predicho ($g\lambda'-\mu'=0$) y el medido
+  ($\lambda_0-1=0$)— se **bisecan por separado**, una corrida completa del instrumento por
+  evaluación. **18 cruces, 595 corridas**, $\mu'\in[0.1,\,2.2]$ (rango de 22×), tres semillas,
+  los dos ejes del Ap. J y las dos variantes del instrumento. Resultado: el desplazamiento
+  escala como $\mu'^{0.96}$ —**la forma $O(\eta\mu')$ es la correcta, y eso se midió en vez de
+  suponerse**— y la fracción gastada del presupuesto es **constante**:
+  $\rho\in[1.98,\,2.15]\times10^{-4}$ en las 18 ($\pm4\,\%$ alrededor de
+  $2.06\times10^{-4}$), peor desplazamiento $2.31\times10^{-5}$ en multiplicador contra un
+  presupuesto de hasta $0.11$: **el cruce gasta el 0.02 % de lo que la teoría le concede**. El
+  signo es sistemático en las 18 (la frontera medida pide algo más de transmisión que la forma
+  cerrada), las dos variantes coinciden a menos del 1.7 % y la conversión a primer orden
+  reproduce el valor biseccionado a menos del 4.2 %. **Dos hallazgos, los dos sobre la lectura
+  y no sobre la matemática**: (a) la regla de selección del propio instrumento —autovalor más
+  cercano al multiplicador predicho— **entrega la selección al cúmulo conservado** dentro de
+  $|\lambda'-\lambda'_{\text{cruce}}|<2\times10^{-4}$, que es justo la ventana sobre la que
+  pregunta A3, y ahí devuelve **exactamente cero** — la primera corrida de este trabajo reportó
+  ese cero en las ocho configuraciones del instrumento registrado, y no era acuerdo perfecto
+  sino la lectura desenchufada de su variable (tercera vez en el proyecto que un cero exhibido
+  tapa una magnitud); reemplazada por selección **por autovector**, continua a través del cruce
+  y sin predicción a la cual apuntar, con solapamiento 0.70–0.96 contra un segundo de
+  0.00–0.06; (b) en el cruce del multiplicador del instrumento de registro el modo de
+  transmisión pasa por 1, que es donde vive su variedad conservada, y quedan degenerados a
+  $2\times10^{-9}$ — **ninguna regla los separa ahí porque ahí coinciden**: el cruce lo
+  *localizan* las dos variantes, lo *certifica* sólo la v3. **Comprobación que importa más que
+  el hallazgo**: las 13 filas impresas del Ap. J se releyeron con la regla independiente —las
+  dos reglas eligen el mismo autovalor en las 13, segundo solapamiento $\le6\times10^{-4}$, y
+  la lectura reproduce la registrada a $8.2\times10^{-7}$—, así que la ventana de traspaso no
+  toca la tabla publicada (su fila más cercana a la frontera está a 76× el borde, media
+  anchura $1.83\times10^{-4}$ en $\lambda'$, biseccionada igual que los cruces). Prosa:
+  Ap. J (dos párrafos nuevos; «cruza 1 **exactamente** donde $R_0$ cruza 1» deja de ser una
+  interpolación), §4.6, §4.4, Ap. B.4 y la fila del ledger de §5. Guarda
+  `test_crossing_budget_numbers_match_the_artifact` (en
+  `tests/test_paper_numbers_match_artifacts.py`), verificada **no vacua** con cuatro
+  inyecciones. **Abierto y declarado**: de dónde sale la constante $2\times10^{-4}$ — la
+  explicación natural (el cruce es transcrítico, $u^*=1-1/R_0\to0$ apaga el acoplamiento) **no**
+  es lo que ocurre, porque la cultura adoptada medida en el cruce vale $1.4$–$4.2\times10^{-2}$.
+  Con esto **A3 queda cerrada entera**. Nada commiteado.
+
+- **2026-09-18 tarde — K.14 CERRADO: la constante de Euler no era una hipótesis**:
+  `coq/theories/EulerTruncationFromLipschitz.v` (23 `Qed`, 0 `Admitted`; las **dos** toolchains:
+  `check.sh`/jsCoq código 0 y `coqc` 9.1.1 nativo código 0). Era el único ∅ que le quedaba a la
+  fila «Apéndice K.14» de §6.4 y la última pieza sin mecanizar del **Teorema-meta 1 de P1**.
+  `ConstantStepTrackingLemma.v` lo había declarado en su propia nota de alcance: «the Euler
+  truncation-error bound $\tau_k=O(\eta_s^2)$ itself (Taylor's theorem for the C² slow flow —
+  (A2)'s own $M_2$ bound stands in for its conclusion, not its derivation)». **Resultado: no hace
+  falta ninguna hipótesis nueva.** El paper pedía $M_2$ como cota de
+  $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|$ —la ruta de Taylor, que necesita $\bar g$
+  **derivable**—; `euler_local_truncation` deriva
+  $|\theta(t+\eta)-\theta(t)+\eta\bar g(\theta(t))|\le\tfrac12 LG\eta^2$ de la constante
+  de Lipschitz que (A2) **ya** declara, y `M2_is_not_an_extra_hypothesis` concluye $M_2:=LG$: la
+  cláusula extra de (A2) es **consecuencia** de las otras dos, no hipótesis independiente.
+  **La prueba no usa Taylor ni integrales** —compara la trayectoria contra la parábola de la cota:
+  $(LG/2)(s-t)^2\pm\phi(s)$ tiene derivada $\ge0$ por Lipschitz, y `MVT_cor1` la hace no
+  decreciente— y por eso pide **menos regularidad** que la versión del paper. `MVT_cor1` y no
+  `derive_increasing_interv`: la derivada **se anula** en el extremo izquierdo $s=t$, que es
+  exactamente el caso que la nota de CLAUDE.md sobre ese lema describe. **Alcance más débil, dentro
+  del archivo**: `Rabs_is_one_lipschitz` + `Rabs_not_derivable_at_0` (probado a mano con los
+  cocientes incrementales $+1$ y $-1$) exhiben un campo al que esta ruta se aplica y la de Taylor
+  ni siquiera puede enunciar $M_2$ — podar la distinción rompe la compilación. **Y la composición
+  se ejecuta, no se afirma**: el archivo importa `Libertad.ConstantStepTrackingLemma` y encadena
+  `slow_step_recursion` (la recursión de error del Paso (ii) derivada del iterado lento real, con
+  la constante ya instanciada, en la forma exacta que `slow_tracking_bound` consume) con el
+  ensamblaje de Gronwall, dando `tracking_bound_with_derived_euler_constant`: la cota del Teorema
+  de K.14, $e^{LT}(M_\rho/L+G\eta_s/2)$, **sin ningún parámetro $M_2$ en toda la cadena**. Dejar
+  la cota en un archivo aparte y afirmar la instanciación en prosa habría sido el sobre-reclamo de
+  siempre. **Prosa corregida donde el paper pedía la hipótesis**: (A2) del Apéndice K.14 (ya no
+  importa $M_2$; declara $\|\bar g\|_\infty$ y deriva $M_2:=L_{\bar g}\|\bar g\|_\infty$),
+  el Paso (ii) de su demostración, la fila de §6.4 (**◐→⊢**) y §5 ítem 1(a) (**◐→⊢**: la condición
+  es (H1) local, una hipótesis del enunciado, no un eslabón de mecanización). Barrido de la
+  corrección a las superficies que repetían «$M_2$ sigue importada»: la nota de alcance del propio
+  `ConstantStepTrackingLemma.v` (cuatro pasajes), su fila de `TEST_SUMMARY.md` y
+  `sources/umbral-rapido-lento-tracking-pasos-constantes.md`. Registro: `_CoqProject`,
+  `TEST_SUMMARY.md`, fila de K.14 en `sources/coq-verification-table.md`, conteos §6.4
+  **178→179 teorías / 38245→38673 líneas** (los atrapó en rojo, dos veces,
+  `test_paper_coq_counts_match_the_tree`). **Lo que esto desbloquea**: con Λ=ln ρ(J) en
+  hiperbólicos ⊢ y la alineación ⊢ (2026-09-17), las **tres** piezas del Teorema-meta 1 de P1
+  están mecanizadas — lo que queda ahí es redactarlo, no mecanizarlo (`sources/series-plan.md` §3).
+  **Lo que NO cierra**: que $LG$ sea la constante óptima (domina a $\sup\|D\bar g\,\bar g\|$ y
+  puede ser estrictamente mayor — $\bar g=\sin$ da $LG=1$ contra un sup de $1/2$); es un
+  resultado de **redundancia** de la hipótesis, no de finura de la constante. Y todo es escalar,
+  como el resto de la cadena WASM. **Corrida autoritativa**: `test_coq_native_build.py` con
+  `LIBERTAD_REQUIRE_COQ=1` en verde desde frío (2 passed, 10:19 — las 179 WASM compiladas con
+  `coqc` nativo en orden de `_CoqProject` más las 37 nativas), y el archivo nuevo verificado
+  individualmente en las dos toolchains. Nada commiteado.
+
+- **2026-09-18 — OBSERVACIÓN sobre la guarda, no sobre la matemática: el reintento de
+  `test_coq_check.py` no alcanza bajo contención real**. La corrida autoritativa WASM dio
+  **15 failed / 164 passed en 49:40**, y los 15 archivos —ninguno tocado en esta sesión, ninguno
+  de los dos archivos nuevos— pasan **todos con código 0** al re-correrles `check.sh` uno por uno
+  en serie. Firma dominante: `Cannot find library Coq.Numbers.Natural.Abstract.NProperties`
+  (7 veces), de la misma familia de fallos de CARGA del motor que CLAUDE.md ya documenta. La
+  guarda **sí** reintenta ante esa firma (`"Cannot find library"` está en `TRANSIENT_MARKERS`),
+  así que el hueco no es la lista de firmas sino la **ventana**: `ATTEMPTS = 4` con
+  `BACKOFF_SECONDS = 2` da 2+4+6 = 12 s de espera total, y la contención de ~9 workers de xdist
+  cargando cada uno el bundle de jsCoq dura bastante más. Resultado práctico: la corrida
+  autoritativa da rojo por ruido y hay que desempatar a mano, que es exactamente lo que una
+  guarda cara no debería pedir. Arreglo candidato, barato y sin costo para las corridas sanas:
+  subir el backoff del camino transitorio (p. ej. 5/15/45 s) y/o limitar el paralelismo de
+  xdist para este módulo. **No aplicado** — cambia el tiempo de corrida de todos, es decisión
+  del autor.
+
+- **2026-09-18 — revisión del arco de la mosca y diseño de continuación**:
+  `sources/fly-arc-diseno-de-experimentos-2026-09-18.md`. Lo medido se verificó contra los
+  artefactos y **se sostiene** (0 aristas directas retina→motora de 65,947; saltos 23/700/708;
+  283.7 esperadas bajo el nulo topológico; `transfer_final` real 3.79e-06 contra 8.7–9.9e-02 del
+  nulo topológico; `motor_live_frac`=1.000; 2,537−2,027.8 = 509 volteos río abajo y 0 motoras).
+  Lo que no se sostiene es el **alcance**, por dos diagnósticos estructurales. (1) **Se instanció
+  la Definición 1, no la 7**: las cuatro filas de §5 marcadas «no probada contra ningún sistema
+  externo» —multiestabilidad, $T_c=\sigma_{\min}(C)$, retardo y signo, acoplamiento cruzado— son
+  **todas de dos jugadores**, y CartPole no tiene $V$, $N$, $C$ ni regla propia: no es un segundo
+  jugador, así que el arco no podía tocarlas ni con un resultado positivo. El arreglo es cambiar
+  una sola cosa, que $E$ sea **un segundo cerebro**. (2) **Se midió a esfuerzo constante**, que la
+  Observación 2 **demuestra** no identificante: el protocolo varía qué patrón se presenta, nunca
+  la **magnitud** del *drive*, así que el $I(E;B)=0$ reportado es la predicción de la Observación 2
+  sobre el diseño, no un hecho sobre la mosca; la Proposición 2 pide dos niveles y se corrió uno.
+  Seis experimentos con su falsador y su costo: **E0** barrido de ganancia (decide si «la barrera
+  es anatómica» es sobre la mosca o sobre la columna-normalización que **fabrica** $\rho=1$ —
+  mientras no corra, ese titular no es defendible, porque las moscas reales vuelan con esta misma
+  anatomía); **E1** dos cerebros con repertorio compartido para el test $T_c=\sigma_{\min}(C)$, la
+  **única predicción sin parámetros libres** del paper sobre un grafo biológico; **E2**
+  multiestabilidad con conectomas distintos (falsarlo sería el resultado más interesante, porque
+  apoyaría una (H1) global que el paper declara falsa); **E3** $\gamma$ por perturbación a dos
+  niveles; **E4** el control que falta —un nulo que inserte ~284 aristas directas y **nada más**—
+  para atribuir el $2\times10^4$ a la profundidad sináptica y no a la estructura global; **E5**
+  retardo y signo sobre el par acoplado. Además: la lectora Rademacher fija sobre 708 motoras es
+  la junta más débil (tira la estructura de $b=\sum_i w_i V_i$), y el arco **no tiene condición de
+  abandono** — se propone una. **Arreglado al persistir**: §6 del arco afirmaba que `null_rewire`
+  conserva la adyacencia, contradiciendo a §5.5.6 del mismo archivo (la docstring del código ya
+  estaba bien) — la retractación del 2026-09-17 no había llegado a la sección de riesgos.
+  Nada corrido todavía; nada commiteado.
+
+- **2026-09-18 — revisión de literatura antes de demostrar: las dos rutas matemáticas tienen
+  arte previo vivo, y una recomendación mía ya estaba publicada**:
+  `sources/revision-de-literatura-rutas-matematicas-2026-09-18.md`. De los 62 resultados, sólo
+  dos sobreviven el test «borrar el marco y ver si queda una pregunta»: el umbral
+  $T_c=\sigma_{\min}(C)$ de K.13 (ruta A) y el recíproco del Corolario 6 (ruta B). **Ruta A**:
+  arXiv:2605.29121 (mayo 2026, router softmax de mixture-of-experts) **ya prueba el pitchfork
+  supercrítico por forma normal cúbica** —$F_0(y)=(a/2T-\gamma)y-(a/24T^3)y^3+O(y^5)$—, así que
+  «cerrar la técnica de variedad central + coeficiente cúbico», que yo había puesto como el
+  blanco de mayor retorno, **deja de ser contribución y pasa a prerrequisito**; y arXiv:2605.15651
+  (Wang, *Sharp Spectral Thresholds for Logit Fixed Points*) da el umbral agudo
+  $\beta\|\Pi W\Pi\|<2$ para unicidad global de puntos fijos logit. Lo que **sobrevive**: la
+  cantidad es distinta y en dirección contraria —norma de operador (borde **superior**, unicidad)
+  contra $\sigma_{\min}$ (borde **inferior**, ruptura)—, el objeto es de **dos** jugadores con
+  *teachers* EMA y no una distribución autoconsistente, y sobre todo **ninguno de los dos deriva
+  ley de amplitud** (2605.29121 lo dice explícito; Wang trabaja el régimen pre-bifurcación): el
+  carril limpio que le queda al proyecto es convertir el $1.95$–$2.15$ medido en 36 instancias en
+  una constante **derivada**. Búsquedas dirigidas no encuentran ningún umbral de ruptura por
+  **menor** valor singular (el análogo clásico, Stoner, es de autovalor máximo), y el Hopfield
+  moderno (arXiv:2311.18434) es otro objeto: una red recuperando patrones, $\beta_{\text{eff}}$
+  no espectral. **Pendiente**: lectura humana completa de Wang 2026 — si su $\|\Pi W\Pi\|$ se
+  reduce a $\sigma_{\min}(C)$ por dualidad en el caso de repertorio compartido, la ruta A cierra.
+  **Ruta B**: riesgo alto. La prescripción de §5 ítem 11(b) —«decidir si el nivel de Fourier
+  promedio es la influencia total»— **puede ser una identidad de libro**: O'Donnell define
+  $I[f]=\sum_S|S|\hat f(S)^2$, que es exactamente eso; y la pregunta general (qué funciones
+  sobreviven el redondeo de coeficientes) vive dentro de la teoría clásica de funciones de umbral
+  lineales (parámetros de Chow 1961; Servedio, *low-weight approximator*, cuya construcción **es**
+  redondear pesos; Babai et al.; Gotsman–Linial). Cotejar el ítem 11(b) contra O'Donnell §2.2
+  **antes** de tocar nada: puede cerrarlo o disolverlo en una tarde. **Lección de proceso**: la
+  revisión de literatura antes de demostrar costó una sesión y evitó un mes. Nada commiteado.
+
+- **2026-09-18 noche — las dos compuertas de la revisión de literatura, resueltas; una cierra un
+  ítem abierto del paper**. (1) **Ruta A NO se cierra, y la razón es más fuerte que «otra
+  cantidad»**: leído el PDF entero de Wang 2026, sus Teoremas 3/5 y su Proposición 6 («the
+  two-action pitchfork») dan un umbral agudo multi-población en $\lambda_{\max}(W_{\text{tan}})$,
+  con pérdida de unicidad **para $\beta>2/\lambda_{\max}$**, o sea **$T$ baja**. K.13 va **al
+  revés**: `SharedIdentityCriticalTemperature.v` dice literal «**Hot pairs (T > sigma_min)
+  differentiate**», con `saddle_above_critical_temperature` y
+  `linearized_blowup_above_critical_temperature`. La transición está **invertida** respecto de
+  Ising/Curie–Weiss/Hopfield/Wang, y por eso la gobierna el borde espectral **inferior** en vez
+  del superior. El mecanismo, que es el argumento que un árbitro va a pedir: ahí $T$ es ruido
+  **junto a** una interacción fija (subirla destruye el orden), acá $T$ es la temperatura del
+  **softmax**, vive **dentro** de la interacción, y subirla **diluye la fuerza que une a los dos
+  agentes** — el par se separa por la dirección más débil del repertorio, que es $\sigma_{\min}$.
+  Carril de la Ruta A, revisado: no es «un umbral espectral más» sino **una transición invertida
+  con la cantidad que le corresponde**, más la ley de amplitud que ninguno de los dos papers de
+  2026 deriva. (2) **Ítem 11(b) de §5 CERRADO**: el «nivel de Fourier promedio» **es** la
+  influencia total, por Parseval (el espectro de una booleana $\pm1$ es una distribución de
+  probabilidad, así que el nivel medio es $\sum_S|S|\hat f(S)^2$). Verificado **contra los
+  propios conteos del paper** enumerando las 70 balanceadas de $n=3$: $I=1.5$ → **32** (la
+  familia que sobrevive; Maj3 da 1.5 exacto), $I=2.0$ → 30, de las cuales **6 son lineales**
+  ($\pm(x_i\oplus x_j)$), dejando las **24** no lineales que L.4 imprime — explicando de paso por
+  qué los dos conteos del paper usan calificadores distintos. Guarda nueva
+  `tests/test_fourier_level_is_total_influence.py` (5 tests). **Caveat que apareció al construir
+  la guarda**: la lectura alternativa (media **no ponderada** sobre el soporte) da en $n=3$ el
+  **mismo censo**, así que los conteos **no arbitran** entre lecturas — lo que arbitra es
+  Parseval; se espera que diverjan a $n$ mayor, que es donde la prescripción quiere la
+  comprobación. Registrado como test para que nadie cite los conteos como evidencia de la
+  identificación. Prosa de §5 ítem 11(b) reescrita: la mitad identificable pasa de «decidir si»
+  a hecho, y la conjetura queda enunciada en vocabulario estándar —«sobrevive syss influencia
+  total $<2$»—, lo que la conecta con Friedgut/Kindler–Safra (influencia baja ⟹ cerca de una
+  junta): bueno para enunciarla, malo para la novedad. Suite: **620 passed, 2 skipped**. Nada
+  commiteado.
+
+- **2026-09-18 noche — E0 y E4 del arco de la mosca CORRIDOS: veredicto partido, y por eso
+  valían los dos**. `analysis/fly_loop_probe.py` gana `--mode gain` y el nulo `shortcut`;
+  artefactos `artifacts/fly_loop_gain.json` y `artifacts/fly_loop_shortcut.json`.
+  **E4 CONFIRMA el mecanismo**: el nulo que faltaba —retargetear al *pool* motor las $\sim$284
+  aristas de salida retinianas que el nulo topológico fabrica en esperanza, conservando grados
+  y pesos y **nada más**— sube la transferencia de 3.79e-06 a 6.5e-02–8.5e-02, o sea
+  **17,100×–22,300×**, el **65–97 %** de lo que consigue el topológico completo. **284 aristas
+  de 25.56 M, el 0.001 % del grafo.** Y la comparación es la más limpia del arco: la
+  divergencia *bulk* queda **idéntica a cinco cifras** (1.241618e-02 vs 1.241685e-02) mientras
+  el topológico sí la movía — la dinámica de fondo no cambió, cambió sólo a dónde llega. La
+  atribución a profundidad sináptica deja de ser inferencia y pasa a estar aislada.
+  **E0 REFUTA el encuadre absoluto**: la columna-normalización fabrica $\rho=1$, y reescalando
+  la matriz normalizada por $g$ la transferencia se mueve **2,382× sobre un rango de ganancia
+  de 4×** (2.20e-07 a $\rho=0.5$ → 5.24e-04 a $\rho=2$), con exponente efectivo **5.6** — más
+  empinado que el $g^3$ del decaimiento geométrico sobre tres saltos, porque la densidad sube
+  0.188→0.443 y corre el punto de operación de la sigmoide. **Ni plana ni $g^3$**: la regla de
+  decisión preregistrada no dispara en ninguna de sus dos ramas, y la lectura honesta queda en
+  el medio. **Síntesis, que corrige el título de §5.5**: «la barrera es anatómica, no
+  sináptica» → **la anatomía fija el CONTRASTE, la ganancia fija el NIVEL**. Lo anatómico y
+  ahora bien controlado es la brecha real-vs-nulos; lo que no es anatómico es el
+  $3.79\times10^{-6}$ en sí. Decir «la barrera es anatómica» sin decir a qué ganancia es la
+  afirmación que las moscas contradicen volando. Nuevo §5.6 en
+  `sources/fly-brain-as-p-exploration-2026-09-16.md` con las dos tablas, aviso al tope de §5.5,
+  y E0/E4 marcados hechos en el documento de diseño. **Alcance declarado**: los nulos se
+  midieron sólo a $\rho=1$. Sin guarda de pytest, a propósito: depende del cache de 308 MB,
+  misma razón que el resto del arco. Nada commiteado.
+
+- **2026-09-18 noche — γ MEDIDO por primera vez, con el estimador del propio paper**:
+  `analysis/gamma_two_level.py` + `artifacts/gamma_two_level.json`; fuente
+  `sources/gamma-medido-por-perturbacion-2026-09-18.md`. Tapaba el agujero más profundo que la
+  revisión de árbitro había encontrado: el marco define $\mathcal L=1-\gamma$, prueba que
+  $\gamma$ **no** es identificable a esfuerzo constante (Obs. 2), da el estimador que sí la
+  identifica (Prop. 2) — y nunca lo corría; §4.6 lo decía en su recuadro. **Instrumento**: el
+  *Lewin-former*, que es un test legítimo y no circular porque se construyó para realizar
+  $R_0$, no una curva de reacción, y sin embargo tiene una como **efecto lateral**:
+  $u^*(v)=1-\mu'/(v\lambda')$ con $v=\|b_P\|$ el esfuerzo de $P$. **Perilla de esfuerzo**:
+  escalar el banco de valores de $P$ por $\alpha$ escala $b$ por exactamente $\alpha$ sin tocar
+  su dirección (los pesos softmax dependen de $W_q,W_k$ y las condiciones, no de los valores);
+  $v$ se **mide** en el estado asentado, no se supone. **Resultado, dos cosas medidas y no
+  citadas**: (1) el estimador funciona — con extrapolación de Richardson sobre los dos pasos más
+  finos, $\hat\gamma=0.549134$ contra $0.549659$ en forma cerrada, **error relativo
+  $9.5\times10^{-4}$**, y de ahí $\hat{\mathcal L}=0.4509$, **régimen libre**; (2) el término de
+  error de la Prop. 2 es el que la proposición declara — la razón entre el sesgo **medido** y el
+  $\tfrac12u''\Delta v$ **predicho** va $0.727\to0.841\to0.914\to0.954\to0.974$, monótona a 1
+  al partir el paso, así que el $O(\Delta v)$ tiene ahora constante y es la que la curvatura no
+  observada predice. Y la Observación 2 queda demostrada como aritmética: en el punto de
+  operación una lectura da $v=0.5507$, $u=0.6973$, $\dot s=0.1467$ — un número, que fija el
+  **nivel** y no la pendiente. **Error propio atrapado antes de persistir**: la primera versión
+  del §3 de la fuente traía números de punto de operación **inventados** ($v=1.0163$…);
+  corregidos contra el artefacto. **Alcance declarado**: es validación del **estimador** sobre
+  una dinámica entrenada, no el descubrimiento de una $\gamma$ desconocida —la referencia es la
+  forma cerrada del mismo instrumento—; un punto de operación, una semilla, una perilla. No
+  mide $\gamma$ en un sistema externo, que es lo que §6.4 marca como faltante. Prosa: recuadro
+  de estatus de §4.6 reescrito. Guarda `test_gamma_measurement_matches_the_artifact`, que ata
+  las dos cifras al artefacto **y** exige que la razón sesgo/predicho sea monótona y $\le1$ (una
+  afirmación de convergencia, que es lo que se pudriría en silencio); verificada no vacua con
+  tres inyecciones, incluida una que reclama más convergencia de la medida. Suite: **622 passed,
+  2 skipped**. Nada commiteado.
+
+- **2026-09-18 noche — lo que γ habilitó el mismo día: la PRIMERA restricción conjunta entre
+  las dos libertades, y contradice al caso lineal**. `coq/theories/TwoFreedomsJointLaw.v`
+  (8 `Qed`, 0 `Admitted`, `check.sh` y `coqc` nativo código 0). Medir $\gamma$ en el
+  *Lewin-former* tiene una consecuencia que no es sobre $\gamma$: es el **primer sistema del
+  proyecto donde las dos libertades se miden sobre el mismo objeto** —antes $\gamma$ vivía en
+  §3 y $|\lambda|$ en §4, sin instancia común—. Y cuelgan del **mismo** esfuerzo $v=\|b_P\|$:
+  $\gamma(v)=\mu'/(\lambda'v^2)$ y $R_0(v)=v\lambda'/\mu'$, de donde
+  **$\gamma(v)R_0(v)^2=\lambda'/\mu'$, constante en $v$** (6 en la configuración medida; el
+  $\hat\gamma$ del estimador da 5.994, error $9.5\times10^{-4}$). §5 ítem 10 decía «**no hay hoy
+  ninguna restricción conjunta demostrada** … la concavidad del caso lineal es evidencia a favor
+  de que el patrón generalice» — y esa fila no tenía **ningún** contenido mecanizado. Ahora hay
+  una restricción, y **contradice el patrón**: el Corolario 1 liga las dos de forma **directa**
+  ($|\lambda|^2=|\gamma|$), acá la ligadura es **inversa**, las dos no pueden valer juntas en
+  más de un punto (`linear_pattern_holds_at_most_once`) y el **signo se invierte** —acá empujar
+  más baja $\gamma$ **y** sube $R_0$ a la vez, allá las dos se mueven juntas
+  (`effort_buys_both_freedoms`)—. **Staleness arreglada en la misma pasada** (paso 1 del
+  proceso): el «alcance honesto» del Apéndice J seguía diciendo que $\gamma$ «no se mide (haría
+  falta variar $v$)», falso desde esta misma sesión. Registro: `_CoqProject`, `TEST_SUMMARY.md`,
+  **fila nueva** en `sources/coq-verification-table.md` para §5 ítem 10, conteos §6.4
+  **179→180 teorías / 38673→38840 líneas**, §5 ítem 10 reescrito, §6 nuevo en
+  `sources/gamma-medido-por-perturbacion-2026-09-18.md`. **Alcance declarado**: una instancia no
+  determina la región factible general (sigue ∅), es la forma cerrada del punto fijo y no la
+  dinámica entrenada, y la identificación de $u^*$ con la $u(\cdot)$ de §3 es modelado
+  declarado. Suite: **623 passed, 2 skipped**. Nada commiteado.
+
+- **2026-09-19 — AUTOCORRECCIÓN: la ley conjunta estaba enunciada de más, y el arreglo es de
+  raíz**. `TwoFreedomsJointLaw.v` decía «$\gamma(v)R_0(v)^2=\lambda'/\mu'$ **para todo
+  $v>0$**». **Es falso.** La curva de reacción $u^*(v)=1-\mu'/(v\lambda')$ existe sólo donde la
+  cultura está **establecida**; por debajo de la frontera $R_0=1$ colapsa a $u^*\equiv0$, la
+  pendiente es $0$ y el producto vale $0$, no $\lambda'/\mu'$. El archivo tomaba la **fórmula**
+  $\mu'/(\lambda'v^2)$ como si fuera la pendiente en todo el rayo, que es exactamente el modo
+  de fallo que este proyecto ya conoce: confundir una expresión con el objeto que representa
+  fuera de su dominio. **Arreglo de raíz, no una nota al pie**: los dos regímenes se nombran por
+  separado (`gamma_above` / `gamma_below`), `joint_law` lleva la hipótesis de frontera, y
+  `joint_law_fails_below_the_frontier` **prueba el fallo dentro del archivo** — podar la
+  hipótesis rompe la compilación. Además `frontier_is_R0_one` ata la condición $v>\mu'/\lambda'$
+  a la frontera $R_0=1$ del propio paper (bicondicional), y
+  `measured_effort_is_above_the_frontier` deja constancia de que la medición cae del lado bueno
+  ($v=0.5506$ contra una frontera en $1/6$) — o sea que **el resultado medido no cambia**, sólo
+  su enunciado deja de sobrepasar su dominio. 8→**11 `Qed`**, 0 `Admitted`, las dos toolchains
+  código 0. **Barrido de la corrección a las cuatro superficies** que llevaban la versión de
+  más: §5 ítem 10 de `paper.md` (la fórmula y su condición), la fila de `TEST_SUMMARY.md`, la
+  fila nueva de `sources/coq-verification-table.md` y el §6 de
+  `sources/gamma-medido-por-perturbacion-2026-09-18.md`. Conteos §6.4 **38840→38887 líneas**.
+  Suite: **623 passed, 2 skipped**. Nada commiteado.
+
+- **2026-09-19 — el arreglo de la frontera abrió un resultado: la libertad-de-meta sola es
+  DEGENERADA**. `coq/theories/GoalFreedomIsDegenerate.v` (2 `Qed`, 0 `Admitted`, las dos
+  toolchains). Al separar los dos regímenes de la curva de reacción —lo que ayer fue una
+  corrección de alcance— quedó a la vista algo sobre **la medida** y no sobre la instancia:
+  $\mathcal L=1-\gamma$ vale **1** en dos situaciones **opuestas**. Por debajo de la frontera
+  $\gamma=0$ porque la cultura colapsó y el entorno **no reacciona a nada** (campo muerto); a
+  esfuerzo grande $\gamma=\mu'/(\lambda'v^2)\to0$ porque el esfuerzo **domina** al entorno
+  (campo vivo, $R_0\gg1$). Mismo número máximo, regímenes opuestos: **$\mathcal L$ no puede
+  distinguir «libre porque el entorno está muerto» de «libre porque lo domino»**, y lo único que
+  los separa es el otro eje. `goal_freedom_alone_cannot_separate` lo hace **constructivo** — dado
+  cualquier $\delta>0$, testigos explícitos $v_1=\mu'/(2\lambda')$ y
+  $v_2=1+\mu'/\lambda'+\mu'/(\lambda'\delta)$ con libertades a distancia $<\delta$ y
+  $R_0(v_1)=1/2<1<R_0(v_2)$, sin paso no constructivo. **Por qué importa**: §6.1 ya dice «un
+  agente puede ser máximamente libre en un eje y estar muerto en el otro», pero es una afirmación
+  sobre qué **pares** son realizables y la justifica por **no especificación** (Obs. 14 — o sea,
+  por la generalidad del marco). Esto es sobre la **medida** y sobre los **sistemas**: un eje
+  solo no alcanza ni en la única instancia donde los dos se miden. Registro: `_CoqProject`,
+  `TEST_SUMMARY.md`, **fila nueva** en `sources/coq-verification-table.md` para §6.1, conteos
+  §6.4 **180→181 teorías / 38887→39012 líneas**, §7 nuevo en
+  `sources/gamma-medido-por-perturbacion-2026-09-18.md`. **`manuscript/paper.md` NO se tocó**
+  más allá de los conteos: la frase de §6.1 que esto refuerza es prosa de contribución y su
+  edición espera firma. Suite: **624 passed, 2 skipped**. Nada commiteado.
+
+- **2026-09-19 — tercer resultado del hilo: la frontera de un eje es una SINGULARIDAD del otro,
+  y eso rompe la prescripción algorítmica del §3.2**.
+  `coq/theories/FrontierIsADiscontinuityOfGamma.v` (7 `Qed`, 0 `Admitted`, las dos toolchains).
+  La curva de reacción $u^*=\max(0,1-\mu'/(v\lambda'))$ es **continua** en la frontera —vale 0
+  de los dos lados— pero su **pendiente** salta: $\gamma=0$ por debajo,
+  $\gamma(\text{frontera})=\lambda'/\mu'$ por encima (**6** en la configuración medida). O sea:
+  **la transcrítica del eje de continuación fabrica una discontinuidad del eje de meta**, en el
+  punto exacto $R_0=1$. §3.1 ya advertía que $\gamma$ no está definida en las discontinuidades
+  de $u$; lo que no decía es que el otro eje las produce. **Carga útil operativa**: §3.2
+  prescribe «sondear $\gamma$; si $\ge1$ reducir el esfuerzo, si $<1$ aumentarlo», y ese lazo
+  **no tiene punto fijo a través de la frontera** — desde $v=1/8$ ($\gamma=0<1$) manda aumentar
+  y cruzar; desde $v=1/4$ ($\gamma=8/3>1$) manda reducir y volver a cruzar: **oscila**. Los dos
+  testigos son racionales y viven dentro del archivo; `oscillation_band_nonempty` da el testigo
+  general $v=2\mu'/\lambda'$ bajo $4\mu'<\lambda'$ (evita raíces, cubre la config. medida). No
+  es ruido de estimación: la cantidad realimentada es discontinua justo donde el lazo opera.
+  **Prosa**: §3.2 (el recuadro de la prescripción, que ya se declaraba «heurística operativa, no
+  algoritmo con garantías» — ahora dice **dónde** se rompe) y §6.1 (la degeneración del día
+  anterior, edición que estaba esperando firma y se hizo tras reafirmación). Registro:
+  `_CoqProject`, `TEST_SUMMARY.md`, **fila nueva** en `sources/coq-verification-table.md` para
+  §3.1/§3.2, conteos §6.4 **181→182 teorías / 39012→39146 líneas**. **Alcance**: una instancia;
+  no se afirma que la prescripción falle en general, se exhibe dónde falla y por qué. Suite:
+  **625 passed, 2 skipped**. Nada commiteado.

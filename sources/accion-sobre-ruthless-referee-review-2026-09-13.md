@@ -2,9 +2,11 @@ src: reviews/ruthless-referee-review-2026-09-13.md (revisión de árbitro, solo 
      verificada contra el repo vivo en la sesión 2026-09-14, tras el cierre de Proposición
      3(ii) (`Prop3iiBilateralFixedPoint.v`, ver `sources/series-plan.md` §3.1 y `TODOS.md`
      2026-09-14).
-title: Acción sobre la revisión de árbitro — Fase 2 (P0 prosa) ejecutada; A3-instrumento,
-       C4 y Fases 3–5 diferidas con sus gates y decisiones.
-o/: Claude Code (sesión 2026-09-14)
+title: Acción sobre la revisión de árbitro — Fase 2 (P0 prosa) ejecutada 2026-09-14;
+       checklist F (K.1, C15, K.12) y C4 cerrados 2026-09-17 (§5); A3 CERRADA entera
+       —primera mitad 2026-09-17 (§6), segunda mitad 2026-09-18 (§7)—; Fases 3–5
+       siguen diferidas con sus gates y decisiones D1–D4.
+o/: Claude Code (sesiones 2026-09-14 y 2026-09-17)
 
 ## 0. Estado de la respuesta
 
@@ -30,7 +32,7 @@ de la propia revisión), corrige lo que estaba mal, y **no** toca Fase 3/4 (esti
 | B4 | «exactamente una fila» violada por Proposición 3 (dos filas) | L1374 («3(i,iii–iv)») y L1411 («3(ii)») | **Confirmado** — ejecutado (cláusula de partes mecanizadas por separado) |
 | C2 | «se mide» es protocolo sin ejecutar; estimador ∅; rama multiestable no nombrada | Título K.11 L4096; Prop 10 fila ∅ (L1414); Obs 6 ∅ (L1418) | **Confirmado** — ejecutado (título + dos costos nuevos) |
 | C3 | «AC↔atención» conserva flecha bidireccional vs §2.3 | 5 sitios en vivo (L1410, L3323, L5233, L5244, L5964) | **Confirmado** — ejecutado (↔→→) |
-| C4 | conteo 20/17/9 no se compone; «≈20/96» vs «17» | L2325 «Veinte lecturas —17 cabezas, nueve desplazamientos»; L348 «≈20/96 cabezas» | **No ejecutado**: pide el reparto actual (cabeza, desplazamiento) de LifeGPT — datos que no están derivados en el repo. Se difiere como verificación de datos (fila 3) |
+| C4 | conteo 20/17/9 no se compone; «≈20/96» vs «17» | L2325 «Veinte lecturas —17 cabezas, nueve desplazamientos»; L348 «≈20/96 cabezas» | **Confirmado y EJECUTADO el 2026-09-17** — la deferencia era errónea: los datos **sí** estaban en `artifacts/lifegpt_probe.json`. Ver §5 |
 
 ## 2. Lo ejecutado (Fase 2, diff-listed)
 
@@ -71,21 +73,19 @@ como estaba.
 
 ## 3. Diferido (gates declarados, no olvido)
 
-1. **A3-instrumento** (la demanda fuerte del árbitro): exhibir un conjunto alineado
-   **interior** ($|\gamma|\neq1$) fuera de diseño y acotar el desplazamiento del cruce
-   contra el término $O(\eta\mu')$. Los residuos ya medidos (`sources/gamma-cae-sobre-el-
-   espectro-2026-09-11.md`, §2) cubren parte: interior alineado ~$10^{-3}$ en la instancia
-   *softmax* a γ̂∈{0.877, 1.120, 1.364}, residuo $\propto\eta\mu'$. La pasada P1 de la serie
-   (`sources/series-plan.md` §4, gate P1 «A3 (residuo F.6.1)») es el lugar: necesita el
-   instrumento Ap. J (interpolación del cruce entre filas de grilla) y verificar o refutar
-   la derivación «fuerza γ=1, λ=−1» de la revisión antes de decidir si entra a la prosa.
-2. **C4** (20/17/9): hay que derivar el reparto actual de lecturas de LifeGPT
-   (cabeza, desplazamiento) o corregir el «≈» de §2.3; los datos no están en el repo como
-   tabla derivable hoy.
-3. **Verificaciones pendientes de la propia revisión** (su checklist F): K.1 Hopf
-   «atractor» vs «no atractoras» (L3468); C15 recuento de refutaciones propias (§6.1). La
-   `G2` (B.4 vs F.5) ya quedó RESUELTA por la revisión misma; K.12 «acota» (L4155) sin
-   verificar.
+1. ~~**A3-instrumento**~~ **CERRADA ENTERA**: primera mitad el 2026-09-17 (§6: la premisa
+   «sólo en la frontera» era de la brecha sin pesos, no de la familia — y la derivación
+   «fuerza γ=1, λ=−1» de la revisión quedó **verificada**, como bicondicional, para la
+   brecha sin pesos); segunda mitad el 2026-09-18 (§7: los dos cruces biseccionados por
+   separado, desplazamiento medido a $2\times10^{-4}$ del presupuesto $O(\eta\mu')$ sobre
+   18 configuraciones). Los residuos previos (`sources/gamma-cae-sobre-el-espectro-2026-09-11.md`,
+   §2) quedan como contexto: interior alineado ~$10^{-3}$ a γ̂∈{0.877, 1.120, 1.364}. El gate
+   P1 de la serie (`sources/series-plan.md` §4, «A3 (residuo F.6.1)») ya no espera esto.
+2. ~~**C4** (20/17/9)~~ **CERRADO 2026-09-17** (§5). La premisa de esta fila era falsa:
+   el reparto sí es derivable, de `artifacts/lifegpt_probe.json`.
+3. ~~**Verificaciones pendientes de la propia revisión**~~ **CERRADAS 2026-09-17** (§5):
+   K.1 Hopf, C15 y K.12 «acota», las tres confirmadas contra el árbol vivo y corregidas. La
+   `G2` (B.4 vs F.5) ya había quedado RESUELTA por la revisión misma.
 4. **Fase 3/4/5** (barrido de estilo, edición manual, guardas de estilo §VIII): gated por
    D1 (adelgazamiento de §6.4), D2 ((H1) canónico), D3 (contrato de rama de frontera).
    La Fase 5 además regenera `artifacts/paper.typ` y corre `LIBERTAD_REQUIRE_COQ=1`.
@@ -98,3 +98,143 @@ como estaba.
 - D3: contrato de rama de la frontera (γ=+1 eje de continuación, γ=−1 eje de ayuda,
   colapso en |γ|=1).
 - D4: quién ejecuta las fases restantes.
+
+## 5. Pasada del 2026-09-17 — las cuatro diferencias que quedaban sin decisión de autor
+
+Ejecutada con aprobación explícita («do it»). Las tres verificaciones abiertas del checklist F
+de la revisión, más C4, que estaba mal diferida.
+
+- **K.1 (Hopf)** — la analogía se anulaba a sí misma: «emerge un **ciclo límite atractor**
+  (órbitas cerradas, **como** en la Proposición 9(iv) … —neutras … **no atractoras**…)». Un Hopf
+  supercrítico da un ciclo atractor; la Proposición 9(iv) es un centro lineal degenerado
+  ($l_1\equiv0$), que el propio preámbulo de K.1 ya declaraba. La referencia es el **contraste**,
+  no el parecido: «como en» → «a diferencia de». **Ejecutado.**
+- **C15 (§6.1)** — «Cuatro resultados … **dos** de ellas de afirmaciones propias» no componía
+  contra su propia lista: (H1) refutada dos veces (Observaciones 7 y 8), la mitad lenta de (H4),
+  y la Proposición 14(v), que —lo dice la misma frase— «refuta el eslogan que el propio
+  vocabulario de bivectores sugería». Son **cuatro de cuatro** sobre afirmaciones propias: el
+  número verdadero era más fuerte que el impreso. **Ejecutado.**
+- **K.12 («acota»)** — «$m=2$ dócil, $m\ge3$ salvaje … **acota** tanto la dinámica lenta … como
+  … la multiplicidad de puntos fijos» afirmaba una cota no probada de ningún lado, en un párrafo
+  que a renglón seguido niega toda identificación formal. Verbo corregido a «**separa el
+  régimen** de», que es lo que el material sostiene. **Ejecutado.**
+- **C4 (20/17/9)** — **la deferencia era el error**. Los datos estaban en
+  `artifacts/lifegpt_probe.json` (y su script en `analysis/`), no fuera del repo. Derivado:
+  **20 lecturas** (pares cabeza–desplazamiento) de **17 cabezas distintas** —tres cabezas
+  (L2H2, L2H7, L3H2) aportan dos desplazamientos cada una—, masa mínima $0.403$. El conteo nunca
+  componía porque mezclaba **tres denominadores**: pares, cabezas y desplazamientos de Moore.
+  **Y había un segundo error que nadie había marcado**: de las 20 lecturas, **19** caen en los
+  nueve desplazamientos de Moore y **una en $(2,-1)$, fuera del vecindario** —y anularla no
+  cuesta nada (exactitud $1.00$ en `per_offset_knockout`)—. §2.3 llamaba «cabezas» a las
+  lecturas; F.6.1 metía las veinte dentro de Moore. Corregido en las **tres** superficies que
+  cargaban el número: `manuscript/paper.md` §2.3 y F.6.1, `sources/lifegpt-como-instrumento-2026-09-11.md`
+  §(a), y `sources/series-plan.md`. **Ejecutado.**
+
+**Causa raíz atacada, no sólo el síntoma.** `tests/test_paper_numbers_match_artifacts.py`
+existía desde el 2026-09-11 para exactamente esta clase de fallo —«el paper declara un número
+medido, el repo tiene la medición, deben coincidir»— y **pasaba en verde con el error dentro**:
+guardaba las exactitudes de ablación y las temperaturas, pero **ninguno de los conteos** que
+describen el mismo artefacto. Extendida con `test_lifegpt_gather_counts_match_the_probe_artifact`
+(lecturas, cabezas distintas, cabezas con dos desplazamientos, reparto Moore/fuera, cobertura de
+los nueve, y masa mínima > 0.4, todo derivado del artefacto y no de la prosa). Verificada **no
+vacua** inyectando los dos errores reales («20 cabezas», «veinte caen en Moore») más un conteo
+de duplicados falso: los tres fallan. Suite del paper en verde (25 passed antes de la extensión;
+6 passed en el archivo extendido).
+
+**Lo que esta pasada NO tocó**, y sigue esperando decisión del autor: D1–D4 (§4) y, con ellas,
+las Fases 3/4/5. (La demanda fuerte A3-instrumento, que esta sección daba por pendiente, cerró
+después: §6 y §7.)
+
+## 6. A3, primera mitad: la alineación no vive sólo en la frontera (2026-09-17)
+
+`coq/theories/AlignedGapInTheInterior.v` (9 `Qed`, 0 `Admitted`; verificado en las **dos**
+toolchains: `coqc` 9.1.1 nativo y `./coq/check.sh` código 0).
+
+La demanda A3 pedía «exhibir parámetros alineados en el interior de un régimen ($|\gamma|\neq1$)».
+La premisa de la que partía —«en el único caso mecanizado la ecuación del autovector **fuerza**
+$\gamma=1$, $\lambda=-1$»— resultó **cierta de la brecha sin pesos y falsa de la familia**, y esa
+distinción es todo el resultado:
+
+- `unweighted_gap_aligned_iff_frontier` — con $h=(1,-1)$, alineado **syss** $\gamma=1$ y
+  $\mu=-1$. Es exactamente la cuenta del árbitro, mecanizada como bicondicional y dejada
+  **dentro** del archivo: podar la distinción de unidades rompe la compilación.
+- `weighted_gap_is_aligned` — con $h=(1,-c)$, autovector izquierdo de $J_{\text{bil}}(c^2)$ con
+  autovalor $-c$. **Sin hipótesis.**
+- `aligned_gap_exists_in_the_interior` — para todo $\gamma>0$ con $\gamma\neq1$ hay brecha
+  alineada cuya tasa anula el polinomio característico y cae **estrictamente fuera** del círculo
+  unidad ($|\mu|=\sqrt{\gamma}$, la de la Proposición 3(iv)). **El interior no está vacío.**
+- `alignment_and_frontier_are_decoupled` — y sin embargo el cruce sigue en $\gamma=1$. Esa es la
+  carga: antes la hipótesis sólo se contrastaba donde el teorema ya sabía la respuesta; ahora se
+  contrasta en un conjunto de **medida plena** y el cruce sigue siendo un hecho separado que
+  puede fallar.
+- `weighted_gap_vanishes_on_the_diagonal` — el funcional que funciona **sigue siendo una brecha**:
+  antisimétrico, nulo exactamente sobre la diagonal reescalada $v_2=v_1/c$. Que existan
+  autovectores izquierdos es trivial; que el que sirve sea una comparación entre los dos
+  jugadores, no. El cambio de unidades ya es vocabulario del marco
+  (`DiagonalGaugeSymmetrization.v`).
+- `no_real_aligned_gap_when_gamma_negative` — alcance declarado: la rama $\gamma<0$ no tiene
+  brecha alineada real.
+
+**Prosa actualizada** (la concesión que este teorema refuta): §4.4 y Apéndice B.4 decían «en la
+familia mecánica probada la alineación sólo se contrasta en la frontera (conjunto de parámetros
+de medida cero)»; ahora declaran la dependencia de unidades y el desacople alineación/cruce.
+Registro: `coq/_CoqProject`, fila en `coq/TEST_SUMMARY.md`, fila de §4.4 ampliada en
+`sources/coq-verification-table.md`, y conteos de §6.4 **177→178 teorías / 38058→38245 líneas**
+(los atrapó `test_paper_coq_counts_match_the_tree`, que falló en rojo hasta actualizarlos).
+
+**Lo que NO cerraba entonces**: la segunda mitad de A3 —acotar el desplazamiento del cruce
+**medido** contra el término $O(\eta\mu')$ en la instancia *softmax*, con el cruce interpolado
+entre filas de grilla— es medición con el instrumento del Apéndice J, no álgebra. Cerró al día
+siguiente: §7.
+
+## 7. A3, segunda mitad: el cruce, biseccionado y gastado contra su presupuesto (2026-09-18)
+
+Instrumento `analysis/crossing_budget.py`, artefacto `artifacts/lewin_crossing_budget.json`,
+detalle completo en `sources/cruce-medido-contra-el-presupuesto-2026-09-18.md`.
+
+Se deja de interpolar: los dos cruces se **bisecan por separado** —el predicho
+($g\lambda'-\mu'=0$) y el medido ($\lambda_0-1=0$)—, con una corrida completa del instrumento
+por evaluación. 18 cruces, 595 corridas, $\mu'\in[0.1,\,2.2]$ (rango de 22×), tres semillas,
+los dos ejes del Apéndice J y las dos variantes del instrumento.
+
+- **La forma $O(\eta\mu')$ es la correcta**, y eso se midió en vez de suponerse: el
+  desplazamiento escala como $\mu'^{0.96}$ sobre el rango de 22×.
+- **La constante es $2\times10^{-4}$**: la fracción gastada del presupuesto es constante,
+  $\rho\in[1.98,\,2.15]\times10^{-4}$ en las 18 configuraciones ($\pm4\,\%$ alrededor de
+  $2.06\times10^{-4}$), con desplazamiento peor $2.31\times10^{-5}$ en multiplicador contra un
+  presupuesto de hasta $0.11$. **El cruce gasta el 0.02 % de lo que la teoría le concede.**
+- El signo es sistemático en las 18 (la frontera medida pide algo **más** transmisión que la
+  forma cerrada), las dos variantes del instrumento coinciden a menos del 1.7 %, y la
+  conversión a primer orden reproduce el valor biseccionado a menos del 4.2 %.
+
+**Dos hallazgos sobre la lectura, no sobre la matemática.** (a) La regla de selección del
+propio instrumento —el autovalor más cercano al multiplicador predicho— **entrega la selección
+al cúmulo conservado** dentro de $|\lambda'-\lambda'_{\text{cruce}}|<2\times10^{-4}$, que es
+justo la ventana sobre la que pregunta A3, y ahí devuelve un desplazamiento de **exactamente
+cero**: la primera corrida de este trabajo reportó ese cero en las ocho configuraciones del
+instrumento registrado. Reemplazada por selección **por autovector** (el modo que lleva la
+cultura a lo largo de la identidad de $P$), continua a través del cruce y sin predicción a la
+cual apuntar. (b) En el cruce del multiplicador del instrumento de registro el modo de
+transmisión pasa por $1$, que es donde vive su variedad conservada, y quedan degenerados a
+$2\times10^{-9}$: **ninguna regla los separa ahí**. El cruce lo *localizan* las dos variantes;
+lo *certifica* sólo la v3.
+
+**Y la comprobación que importa más que el hallazgo**: las 13 filas impresas del Apéndice J se
+releyeron con la regla independiente — las dos reglas eligen el mismo autovalor en las 13,
+segundo solapamiento $\le6\times10^{-4}$, y la lectura reproduce la registrada a
+$8.2\times10^{-7}$. La ventana de traspaso no toca la tabla publicada (su fila más cercana a la
+frontera está a 76× el borde, que también se biseca).
+
+**Prosa actualizada**: Apéndice J (dos párrafos nuevos, y la afirmación «cruza 1 **exactamente**
+donde $R_0$ cruza 1» deja de ser una interpolación), §4.6, §4.4, Apéndice B.4 y la fila del
+ledger de §5. **Guarda**: `test_crossing_budget_numbers_match_the_artifact` en
+`tests/test_paper_numbers_match_artifacts.py` ata las cifras impresas al artefacto —conteo de
+configuraciones, corridas, rango de $\mu'$, exponente, ventana de $\rho$, desplazamiento peor,
+las dos verificaciones cruzadas y la relectura de las 13 filas—, verificada **no vacua** con
+cuatro inyecciones (intervalo más apretado que la medición, exponente copiado de la hipótesis,
+conteo de configuraciones inflado, una fila perdida en la relectura).
+
+**Lo que queda abierto, dicho como tal**: de dónde sale la constante $2\times10^{-4}$. La
+explicación natural —el cruce es transcrítico, así que $u^*=1-1/R_0$ se anula ahí y apaga el
+acoplamiento— **no** es lo que ocurre: la cultura adoptada medida en el cruce vale
+$1.4$–$4.2\times10^{-2}$. La constante está medida, no derivada.

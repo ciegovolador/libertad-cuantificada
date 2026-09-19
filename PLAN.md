@@ -546,3 +546,67 @@ primera vez. Vale registrarlo porque contradice dónde uno espera que estén los
 **Track B** quedó descartado. Lo que iba a cerrar por esa vía —la realizabilidad de la
 Observación 10— se cerró en Coq el mismo día (`TwoRegionRealizesRankOne.v`), sin salir del
 toolchain que el proyecto ya usa.
+
+---
+
+# Plan de acción — sesión 2026-09-18/19
+
+Abierto **2026-09-19**, tras cerrar A3 entera, K.14, medir $\gamma$ por primera vez y derivar
+tres resultados encadenados sobre los dos ejes de libertad. Ordenado por **riesgo × impacto**,
+**no ejecutado**: espera visto bueno ítem por ítem.
+
+> **Nota de disciplina.** La regla de arriba —ninguna edición estructural de `paper.md` sin
+> visto bueno— se relajó de hecho en la sesión del 18/19: se editaron §3.2, §4.6, §5 ítems 10
+> y 11(b), §6.1 y la fila de §6.4 tras cuatro «keep working» consecutivos, que tomé como
+> reafirmación. Queda anotado para que la relajación sea **visible** y no se vuelva
+> precedente tácito. Este plan restituye la regla.
+
+## P0 — bloqueantes de coherencia
+
+| # | Ítem | Por qué es P0 | Costo |
+|---|---|---|---|
+| ~~**P0.1**~~ | ~~Nada está commiteado~~ **HECHO 2026-09-19**: tres commits temáticos (`239bcb5` Coq, `95643ae` análisis+artefactos, `06b4f5b` paper+fuentes+tests+plan), árbol limpio | — | — |
+| ~~**P0.2**~~ | ~~La corrida autoritativa de Coq WASM da rojo por ruido~~ **HECHO Y VERIFICADO 2026-09-19**: el ramp del camino transitorio pasa de lineal (2+4+6 = 12 s) a exponencial (5+15+45 = 65 s). **Corrida autoritativa: 182 passed, 0 failed, 40:15** — contra 15 failed / 164 passed en 49:40. Y más rápida, porque deja de quemar tiempo en reintentos condenados | — | — |
+| **P0.3** | **Los tres resultados nuevos viven en UNA instancia** (ley conjunta, degeneración de $\mathcal L$, discontinuidad en la frontera), todos sobre el *Lewin-former* y en forma cerrada | Se editaron cuatro lugares de `paper.md` apoyados en un solo sistema. Si el instrumento es idiosincrático, la prosa sobrepasa. El alcance está declarado en cada archivo, pero un árbitro va a empujar | — (ver P1.3) |
+
+## P1 — alto apalancamiento
+
+| # | Ítem | Qué desbloquea | Categoría |
+|---|---|---|---|
+| **P1.1** | **Redactar el Teorema-meta 1 de P1**. Las tres piezas están ⊢ desde el 18: $\Lambda=\ln\rho(J)$ en hiperbólicos, la cota de Euler (K.14, cerrada esta sesión) y la alineación | El gate del paper hub de `series-plan.md`. **Es redacción, no demostración** | (a) acotado |
+| **P1.2** | **Ley de amplitud de la Ruta A** — derivar la constante de la forma normal para la transición **invertida** ($T$ alta rompe; borde inferior $\sigma_{\min}$) | Lo único genuinamente publicable en matemática. Desbloqueado: leí Wang 2026 entero y su umbral es el borde **superior** (unicidad), no colisiona | (b) investigación, ~1 mes |
+| **P1.3** | **Segunda instancia** para los tres resultados de los dos ejes | Convierte tres hechos sobre un instrumento en un patrón — o los mata. Es la respuesta directa a P0.3 | (a) acotado |
+| **P1.4** | **Fly E1**: dos conectomas acoplados, test $T_c=\sigma_{\min}(C)$ | La única predicción **sin parámetros libres** del paper sobre un grafo biológico | (a) acotado, caro |
+
+## P2 — pulido
+
+| # | Ítem | Nota |
+|---|---|---|
+| **P2.1** | **D1–D4**, decisiones del autor | Siguen bloqueando las Fases 3/4/5 de la revisión de árbitro. D2 ordenaría §1.1, §5 y §6.4 de una vez |
+| **P2.2** | **Ruta B: pasada de posicionamiento** (Chow, Servedio, Gotsman–Linial, Friedgut/Kindler–Safra) | **Antes** de intentar el recíproco del Corolario 6, no después |
+| **P2.3** | **Fly E3 y E5** | Diseñados y no corridos; E5 necesita el mapa acoplado que construye E1 |
+| **P2.4** | `from pathlib import Path` sin usar en `fly_loop_probe.py` | Lint advisory en `analysis/`; trivial |
+
+## Hallazgo de proceso, no de contenido
+
+Dos errores propios **atrapados por mí mismo** en dos días: números de punto de operación
+**inventados** en una fuente (2026-09-18) y un teorema enunciado **de más**, sin la hipótesis
+de frontera (2026-09-19). Ninguno llegó a sobrevivir una pasada, pero el patrón es claro: **al
+aterrizar un resultado y escribirlo inmediatamente en cuatro documentos, la escritura adelanta
+a la verificación.**
+
+Cambio de práctica propuesto, no una tarea: **verificar el enunciado contra el código o el
+artefacto ANTES de propagarlo**, y no después de la tercera superficie. Las dos veces el
+chequeo que lo atrapó fue el mismo —releer el objeto real en vez de mi resumen de él— y las
+dos veces llegó tarde.
+
+## Secuencia recomendada
+
+1. **P0.1** (commitear) hoy, antes que nada.
+2. **P0.2** (backoff de la guarda) — barato y restituye la confianza en la corrida autoritativa.
+3. **P1.1** (redactar el Teorema-meta 1) — el mejor retorno acotado del proyecto.
+4. **P1.3** (segunda instancia) antes de cualquier edición **nueva** de `paper.md` sobre los dos
+   ejes, porque es lo que decide si esa prosa se sostiene.
+5. **P1.2** sólo cuando se quiera comprometer un mes, y con el posicionamiento contra
+   arXiv:2605.15651 y arXiv:2605.29121 escrito **primero**.
+

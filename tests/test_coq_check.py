@@ -63,7 +63,19 @@ TRANSIENT_MARKERS = (
     "Anomaly",
 )
 ATTEMPTS = 4
-BACKOFF_SECONDS = 2  # contention is transient; give the engine room between tries
+# Backoff for the TRANSIENT path only -- a healthy run never sleeps here, so the
+# cost is paid exclusively by runs that were already failing.
+#
+# 2026-09-19: it used to be 2 with a LINEAR ramp (2+4+6 = 12s of total patience),
+# and that was not enough. The authoritative run came back 15 failed / 164 passed
+# in 49:40, and all fifteen passed when re-checked one at a time -- the loader
+# signature ("Cannot find library Coq.Numbers.Natural.Abstract.NProperties", 7 of
+# them) was already in TRANSIENT_MARKERS, so the retries fired and still lost:
+# ~9 xdist workers each loading the ~140MB jsCoq bundle contend for far longer
+# than 12s. An expensive guard that needs a human to re-run its reds serially is
+# not a guard, so the ramp is now EXPONENTIAL: 5+15+45 = 65s of patience.
+BACKOFF_SECONDS = 5
+BACKOFF_FACTOR = 3
 
 # A guard that skips is a guard that does not exist. These two skip when their
 # toolchain is absent -- which is EVERY environment except an author laptop:
@@ -114,7 +126,7 @@ def test_theory_compiles(theory_file):
         except subprocess.TimeoutExpired:
             if attempt == ATTEMPTS - 1:
                 raise
-            time.sleep(BACKOFF_SECONDS * (attempt + 1))
+            time.sleep(BACKOFF_SECONDS * (BACKOFF_FACTOR**attempt))
             continue
         if not errors:
             return
@@ -128,10 +140,17 @@ def test_theory_compiles(theory_file):
         if not transient:
             break
         if attempt < ATTEMPTS - 1:
-            time.sleep(BACKOFF_SECONDS * (attempt + 1))
+            time.sleep(BACKOFF_SECONDS * (BACKOFF_FACTOR**attempt))
     assert not errors, (
         f"{theory_file.name} failed to compile after {ATTEMPTS} attempt(s)"
-        f"{' (loader signature seen at least once)' if saw_transient else ''}:\n"
+        + (
+            " (loader signature seen at least once -- this is the contention mode, not a"
+            " proof regression; re-check it alone with"
+            f" `./coq/check.sh theories/{theory_file.name}` before believing it)"
+            if saw_transient
+            else ""
+        )
+        + ":\n"
         + "\n".join(errors)
         + "\n--- last raw output (tail) ---\n"
         + "\n".join(raw[-40:])

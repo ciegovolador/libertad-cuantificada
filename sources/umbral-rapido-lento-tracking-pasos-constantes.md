@@ -129,8 +129,11 @@ Sea $e_k:=\theta_k-\theta(k\eta_s)$. Sumando y restando, con el error de truncac
 Euler $\tau_k:=\theta((k+1)\eta_s)-\theta(k\eta_s)+\eta_s\,\bar g(\theta(k\eta_s))$,
 $$ e_{k+1} = e_k - \eta_s\big[\bar g(\theta_k)-\bar g(\theta(k\eta_s))\big] + \eta_s\,\rho_k + \tau_k,
 \qquad \|\tau_k\| \le \tfrac12 M_2\,\eta_s^2, $$
-donde $M_2$ acota $\|\frac{d}{dt}\bar g(\theta(t))\|$ (hipótesis (A2); es la consistencia del
-esquema de Euler). Por Lipschitz de $\bar g$ y la desigualdad triangular,
+donde $M_2$ es la constante de consistencia del esquema de Euler. **No es una hipótesis
+propia**: $M_2:=L_{\bar g}\|\bar g\|_\infty$ sirve, derivado de las constantes que (A2) ya
+declara, comparando la trayectoria contra la parábola de la cota en vez de expandirla por Taylor
+—de modo que tampoco hace falta que $\bar g$ sea derivable— (`EulerTruncationFromLipschitz.v`,
+2026-09-18; 20 `Qed`, las dos toolchains). Por Lipschitz de $\bar g$ y la desigualdad triangular,
 $$ \|e_{k+1}\| \le (1+\eta_s L_{\bar g})\,\|e_k\| + \eta_s R + \tfrac12 M_2\eta_s^2. $$
 
 **Paso 3 (Gronwall discreto).** La desigualdad escalar $e_{k+1}\le(1+a)e_k+b$ con
@@ -249,12 +252,13 @@ La honestidad que queda en pie para T2:
 3. **La bola abierta de la Observación 6 y el Teorema 1 en dimensión general** no cambian:
    son la misma falta de maquinaria espectral (autovalores complejos / Routh-Hurwitz general)
    que la tabla de verificación ya declara, sin relación con el puente discreto→EDO.
-4. **Mecanización.** El núcleo cuantitativo de T1 —la recurrencia contractiva con fuente
-   (Lema 2.1) que produce el término $O(\eta_s/\eta)$— está mecanizado en Coq
-   (`coq/theorems_native/TwoTimescaleTracking.v`, mathcomp nativo, 0 `Admitted`). El teorema
-   T1 completo (tres pasos: contracción + Euler perturbado + Gronwall discreto, con la
-   maquinaria de compacidad/Lipschitz de campos $C^1$ no lineales) queda a nivel de análisis,
-   **no** mecanizado — mismo estatus honesto que el resto del Apéndice K.
+4. **Mecanización — cerrada al 2026-09-18, ver §8.** Los tres pasos de T1 están mecanizados:
+   el núcleo cuantitativo y el ensamblaje en `coq/theories/ConstantStepTrackingLemma.v` (WASM,
+   sobre el precedente nativo `coq/theories_native/TwoTimescaleTracking.v`), y la mitad de Euler
+   del Paso (ii) en `coq/theories/EulerTruncationFromLipschitz.v`, que además la **deriva** en
+   vez de importarla. Lo que sigue importado, al mismo nivel al que este proyecto importa
+   Brouwer/Opial/Baillon–Haddad, es la existencia/unicidad/regularidad de la solución
+   $\theta(t)$ de la EDO lenta —o sea (A1)–(A3) mismas—, y toda la cadena WASM es escalar.
 
 ---
 
@@ -361,3 +365,72 @@ una oración nueva en `manuscript/paper.md` §6.4 con el mismo desglose.
 ubicación natural que el propio `paper.md` reservaba para "pasos constantes" (§5 ítem
 1(a)) y para "los ciclos de Hopf" (cruce ya citado desde §4.4, línea con "Hopf (Apéndice
 K.14)"). No se creó una ubicación nueva.
+
+---
+
+## 8. La constante de Euler no era una hipótesis (Claude Code, 2026-09-18)
+
+`coq/theories/EulerTruncationFromLipschitz.v` — 23 `Qed`, 0 `Admitted`, verificado en las **dos**
+toolchains (`./coq/check.sh` código 0 y `coqc` 9.1.1 nativo código 0).
+
+### 8.1 Qué estaba abierto
+
+`ConstantStepTrackingLemma.v` cerraba los Pasos (i) y (iii) y la mitad Lipschitz del Paso (ii), y
+declaraba lo que faltaba en su propia nota de alcance:
+
+> «What is STILL an imported hypothesis, not mechanized: the Euler truncation-error bound
+> $\tau_k=O(\eta_s^2)$ itself (Taylor's theorem for the $C^2$ slow flow — (A2)'s own $M_2$ bound
+> stands in for its conclusion, not its derivation).»
+
+Era el único ∅ de la fila «Apéndice K.14» de §6.4.
+
+### 8.2 El resultado: la hipótesis sobraba
+
+La (A2) del paper pedía $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|\le M_2$ a lo largo del
+flujo — la ruta de Taylor, que necesita $\bar g$ **derivable**. No hace falta:
+
+$$|\theta(t+\eta)-\theta(t)+\eta\,\bar g(\theta(t))|\ \le\ \tfrac12\,L\,G\,\eta^2,$$
+
+con $L$ la constante de Lipschitz de $\bar g$ y $G$ una cota de $|\bar g|$ sobre la trayectoria
+—las **dos** ya declaradas en (A2)—. De ahí $M_2:=LG$ sirve
+(`M2_is_not_an_extra_hypothesis`): la cláusula extra no es una hipótesis independiente sino una
+**consecuencia** de las otras dos.
+
+### 8.3 Cómo, y por qué eso es lo que la hace más general
+
+No se expande por Taylor: se **compara la trayectoria contra la parábola de la cota**. Con
+$\phi(s):=\theta(s)-\theta(t)+(s-t)\bar g(\theta(t))$ —que vale $0$ en $s=t$ y $\tau$ en
+$s=t+\eta$—, la función $\tfrac{LG}{2}(s-t)^2\pm\phi(s)$ tiene derivada
+$LG(s-t)\mp(\bar g(\theta(s))-\bar g(\theta(t)))$, que es $\ge0$ porque
+$|\bar g(\theta(s))-\bar g(\theta(t))|\le L|\theta(s)-\theta(t)|\le LG(s-t)$. Las dos ramas
+son no decrecientes y dan las dos desigualdades.
+
+Como el argumento nunca deriva $\bar g$, **pide menos regularidad que el enunciado del paper**. Y
+eso no es retórica: `Rabs_is_one_lipschitz` y `Rabs_not_derivable_at_0` viven **dentro del
+archivo** y exhiben un campo 1-Lipschitz no derivable, para el cual la ruta clásica no puede
+siquiera *enunciar* $M_2$ — podar la distinción rompe la compilación.
+
+*Nota de táctica, porque costó identificarla*: no sirve `derive_increasing_interv`, que exige
+derivada **estrictamente** positiva; acá se anula justo en el extremo izquierdo $s=t$. Es
+`MVT_cor1`, exactamente el reparto que la nota de CLAUDE.md sobre ese lema describe.
+
+### 8.4 La composición, que es lo que evita el sobre-reclamo
+
+Cerrar la cota y dejarla en otro archivo **no** cierra K.14: $M_2$ seguiría siendo un parámetro
+del ensamblaje, con la instanciación afirmada en prosa y ejecutada en ningún lado. Por eso el
+archivo importa `Libertad.ConstantStepTrackingLemma` y hace las dos uniones:
+
+- `slow_step_recursion` — del iterado lento real
+  $\theta_{k+1}=\theta_k-\eta_s\bar g(\theta_k)+\eta_s\rho_k$ sale la recursión de error del
+  Paso (ii) con la constante **ya instanciada**,
+  $|e_{k+1}|\le(1+\eta_sL)|e_k|+\eta_sM_\rho+\tfrac{LG}{2}\eta_s^2$, que es exactamente la
+  forma que `slow_tracking_bound` consume.
+- `tracking_bound_with_derived_euler_constant` — la cota del Teorema,
+  $e^{LT}\big(M_\rho/L+G\eta_s/2\big)$, **sin ningún parámetro $M_2$ en toda la cadena**.
+
+### 8.5 Lo que sigue abierto
+
+Que $LG$ sea la constante **óptima**: domina a $\sup\|D\bar g\,\bar g\|$ y puede ser
+estrictamente mayor ($\bar g=\sin$ da $LG=1$ contra un supremo de $1/2$). Es un resultado de
+**redundancia** de la hipótesis, no de finura de la constante. Y todo es escalar, como el resto de
+la cadena WASM.

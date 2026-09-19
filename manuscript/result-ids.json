@@ -200,6 +200,7 @@
       "coq": [
         "ConstantStepTrackingLemma.v",
         "CoupledSmallGainGlobalDecay.v",
+        "EulerTruncationFromLipschitz.v",
         "TwoTimescaleTracking.v"
       ]
     },
