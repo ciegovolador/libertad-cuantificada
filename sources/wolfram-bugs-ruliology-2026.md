@@ -125,7 +125,7 @@ correspondencia — si no, la celda queda `∅` con la razón, siguiendo la conv
 |---|---|---|
 | **Convergencia** ($c_0-a_0<2$) | ⊢ ***still life*** — $b\to0$, punto fijo (F.3); regla y necesidad, ambas quietas | ∅ — sin forma-AC validada para "estable pero equivocado" (un punto fijo que no debería serlo no tiene patrón propio en F.3) |
 | **Ciclo exacto / Reina Roja de reglas** ($c_0-a_0=2$) | ⊢ ***oscilador*** — órbita periódica (F.3); "vuelta de la victoria" idealizada, brecha nula en todo el ciclo | ∅ — sin forma-AC validada; candidato conceptual: un oscilador cuyo período nunca visita el objetivo — exactamente el blanco sin cerrar de `disonancia-reglas.md` §7, no una forma de *Life* nueva |
-| **Escape** ($c_0-a_0>2$) | ∅ — transitorio, sin instancia limpia | ∅ — **a propósito vacío**: el cañón de *gliders* fue la tentación obvia acá y es exactamente el error que se corrigió esta sesión (F.3: crece en soporte, no en magnitud, "no es inestabilidad dinámica"); *Life* no tiene, en el vocabulario ya validado de este paper, un patrón limpio para $|\lambda|>1$/escape |
+| **Escape** ($c_0-a_0>2$) | ∅ — transitorio, sin instancia limpia | ∅ — **a propósito vacío**: el cañón de *gliders* fue la tentación obvia acá y es exactamente el error que se corrigió esta sesión (F.3: crece en soporte, no en magnitud, "no es inestabilidad dinámica"); *Life* no tiene, en el vocabulario ya validado de este paper, un patrón limpio para $\|\lambda\|>1$/escape |
 
 **Lectura del resultado, no decorativa:** el vocabulario visual de *Life* que el paper ya
 valida (F.3) cubre bien la mitad "sin bug" de la tabla (still life, oscilador) y no cubre

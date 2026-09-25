@@ -188,7 +188,7 @@ reaction-curve slope (exogenous, per Definición 3) — mapping the *recurrence'
 stability coefficient to $\gamma$ repeats the exact endogenous/exogenous
 category error §11.3 already caught for $b_t$. The $\alpha\leftrightarrow\lambda'$
 leg is fine (both endogenous). The correct home for $|\alpha-\beta k^2|<1$ is
-hypothesis (H1)/$\rho(A)<1$ — the fast layer's own stability condition, already
+hypothesis la estabilidad rápida/$\rho(A)<1$ — the fast layer's own stability condition, already
 formalized in `linear-attention-quadratic-free-energy.md` — not the exogenous
 $\gamma$-tricotomy.
 

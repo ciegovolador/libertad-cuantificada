@@ -33,7 +33,7 @@ los dos términos de `S/C` — son las **dos libertades**:
 | ruta | qué se cambia | término | libertad | acople |
 |---|---|---|---|---|
 | acción | las **condiciones** `C` (el mundo) | denominador | **libertad-de-meta** `1−γ` | el entorno reacciona al esfuerzo vía `γ` |
-| percepción | el **modelo** `S=V·N` (cambiarse uno) | numerador | **libertad-de-continuación** `|λ|` | la cultura `μ'` moldea la subjetividad (memética) |
+| percepción | el **modelo** `S=V·N` (cambiarse uno) | numerador | **libertad-de-continuación** `\|λ\|` | la cultura `μ'` moldea la subjetividad (memética) |
 
 Ninguna es un escape libre: `C` está acoplada por `γ`; `S` está acoplada por `μ'/λ'`
 (¿cambiarse sin disolverse en la cultura?). Timescale: acción = rápidos (tokens/contexto);
@@ -66,7 +66,7 @@ dinámico**, y "cuánta libertad hay en el tiempo" es una pregunta espectral.
 ## 1.5 Cómo impacta en toda la teoría
 
 - §6.3 es explícito: el juego lento de reglas (Teorema 1: `J=S_J+A` positivo-estable, la
-  parte `A` genera la Reina Roja rotacional), Proposición 9 (caso LQ cerrado), (H1)–(H4),
+  parte `A` genera la Reina Roja rotacional), Proposición 9 (caso LQ cerrado), las cuatro hipótesis del puente,
   Hopf — todo eso es **"maquinaria técnica de soporte, no una tercera libertad"**. Vive en
   el Apéndice K.
 - §6.2 (lo que el trabajo *agrega*): **el ensamblaje** — las dos libertades como

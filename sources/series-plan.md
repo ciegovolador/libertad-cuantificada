@@ -67,12 +67,12 @@ modesta búsqueda en diccionario.
 - Journal: SIAM J. Applied Dynamical Systems / Dynamic Games and Applications.
 
 ### P3 — «Un objetivo sin piso» (escala del entrenamiento)
-- Contenido: tabla K.13 como esqueleto: (H1) **falsa en general (7/24),
-  teorema local**; (H2) parcial; (H3) no se cumple; (H4) **rápida ⊢, lenta sin
+- Contenido: tabla K.13 como esqueleto: la estabilidad rápida **falsa en general (7/24),
+  teorema local**; la Lipschitz global de los campos parcial; los pasos decrecientes no se cumple; la acotación casi segura **rápida ⊢, lenta sin
   piso (refutada como coercividad)**; teorema local (K.3: umbral estricto
-  T>‖W_q‖‖W_k‖‖W_v‖R_E² ⇒ (H1), Banach, R general); paso constante→EDO (K.14
-  ⊢); el denoiser de difusión = la atención vive en el punto donde (H1) falla
-  (V₊=1,V₋=−1, F′(0)=1+η/T>1); el peso-decay pagado en dos monedas (repara (H4)
+  T>‖W_q‖‖W_k‖‖W_v‖R_E² ⇒ la estabilidad rápida, Banach, R general); paso constante→EDO (K.14
+  ⊢); el denoiser de difusión = la atención vive en el punto donde la estabilidad rápida falla
+  (V₊=1,V₋=−1, F′(0)=1+η/T>1); el peso-decay pagado en dos monedas (repara la acotación casi segura
   vía K.4 y compra margen vía J↦J+μI, L1565–70).
 - Registro: negativos + un teorema condicional; formato JMLR.
 - Journal: JMLR / Neural Computation / TMLR.
@@ -129,8 +129,8 @@ modesta búsqueda en diccionario.
    176 teorías/37872 líneas). No desbloquea Prop 4 (n general).
 2. Teorema-meta 1 de P1 (frontera cuantitativa) — piezas: Λ=ln ρ(J) en
    hiperbólicos ⊢, **cota de Euler ⊢ (2026-09-18,
-   `coq/theories/EulerTruncationFromLipschitz.v`: la constante $M_2$ de (A2) deja
-   de ser hipótesis — se deriva de la Lipschitz que (A2) ya declara, y la cadena
+   `coq/theories/EulerTruncationFromLipschitz.v`: la constante $M_2$ de la Lipschitz uniforme en $K$ deja
+   de ser hipótesis — se deriva de la Lipschitz que la Lipschitz uniforme en $K$ ya declara, y la cadena
    completa de K.14 queda sin ese parámetro)**, alineación ⊢ (2026-09-17,
    `AlignedGapInTheInterior.v`). **Corrección 2026-09-19**: que las tres piezas estén ⊢
    NO dejaba sólo redacción — faltaba el **ensamblaje**, que nadie había probado: que
@@ -150,7 +150,7 @@ modesta búsqueda en diccionario.
 | 1 | P1 hub | frontera cuantitativa + región (L,‖λ‖) | Ap J (13, 10⁻⁵) | Prop 3(ii) + A1–A3 | J.MathPsych / PRE-JSTAT |
 | 2 | P4 CA | general-n Walsh + alcanzabilidad | F.6 (8+512) + LifeGPT | — | ALife / Physica D |
 | 3 | P2 reglas | Hopf en κ₀=0 | 7/24, Schur | — | SIAM-ADS |
-| 4 | P3 entrenamiento | teorema local (H1) | (H1)–(H4) negativos | A4 | JMLR / Neural Comp |
+| 4 | P3 entrenamiento | teorema local la estabilidad rápida | las cuatro hipótesis del puente negativos | A4 | JMLR / Neural Comp |
 
 Orden editorial: P1 primero (vocabulario, gate Prop 3(ii), hub); P4 en
 paralelo (independiente por el propio texto); P2 luego (reusa el lema de

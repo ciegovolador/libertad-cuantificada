@@ -195,9 +195,20 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      falta es un argumento que el goal no determina.
    - `nra` de este bundle **no** deduce solo que un cuadrado es no negativo:
      `0 <= (a-d)*(a-d)` falla con «Cannot find witness». Darle el signo a mano en un lema
-     aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lra`. Misma
-     familia que las otras entradas de `nra` de esta lista: el motor no factoriza ni
-     reconoce formas, hay que entregarle el hecho.
+aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lra`. Misma
+      familia que las otras entradas de `nra` de esta lista: el motor no factoriza ni
+      reconoce formas, hay que entregarle el hecho.
+    - `inv_from_product` (r*y=1, r<>0 => /r=y) concluye en la forma `/r = y`; si el goal
+      es `y = /r` (p. ej. `exp(-a) = /exp(a)` vía `exp(0)=1`), `apply` falla con
+      «Unable to unify» — `symmetry` primero, no un lemma distinto. (2026-09-23,
+      `ExpMinusHalfInv` en la instancia Regla 30.)
+    - `unfold Rplus` es un error de OPACIDAD en `Coq.Reals` (`Rplus` no es unfoldable);
+      para positividad de una suma lineal usá `lra`/`nra`, no `unfold`. (2026-09-23.)
+    - `field` tras una doble `rewrite` de los dos lados a una forma común deja las
+      condiciones de no-nulado del denominador como submetas: cerrarlas con
+      `repeat split; nra` exige tener el signo del denominador COMPLETO como hipótesis
+      previa (`0 < den1 + den2`), separado en sus dos mitades — `nra` solo no deriva
+      `0 < x^3 + 3x + 3/x + 1/x^3` desde positividades parciales. (2026-09-23.)
 6. **Register everything once it compiles, at ALL FIVE points — this project has
    independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
    `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or

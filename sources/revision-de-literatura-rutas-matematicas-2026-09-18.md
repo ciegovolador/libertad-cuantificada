@@ -225,12 +225,28 @@ $k=2^{O(I/\varepsilon)}$. Dos desajustes que conviene decir antes de invocarla:
   **exacta**;
 - es **asintótica** en $n$, y los números del paper son $n=3$, donde «junta» es vacuo.
 
-**Veredicto de la pasada**: la Ruta B **no está cerrada por arte previo** —es mejor noticia que
-la del 2026-09-18—, pero tampoco está **apoyada** por él: los resultados clásicos viven en el
-régimen aproximado y asintótico, y la conjetura vive en el exacto y finito. Probar el recíproco
-sería trabajo genuino, no una aplicación. Y la comprobación que el propio §5 ítem 11(b)
-prescribe —llevar el invariante a $n=9$, fuera de la familia equimodular— sigue siendo el
-siguiente paso real, ahora con la ventaja de saber contra qué **no** hace falta posicionarse.
+**Veredicto de la pasada — RETRACTADO el 2026-09-19.** Decía: *«la Ruta B no está cerrada por
+arte previo»*. Es **falso**. La cierra **Weinberger y Shayevitz, arXiv:1801.04103**
+(*Self-Predicting Boolean Functions*, ITA/ISIT 2018, v3 2019), que esta pasada no encontró
+porque buscó en lógica de umbrales y teoría de umbrales agudos —Chow, Winder, Servedio,
+Gotsman–Linial, Friedgut, Kindler–Safra— y el objeto vivía en **teoría de la información**,
+bajo el nombre *self-predictability*. La lección de proceso: el nombre de un objeto depende
+del campo que lo estudió primero, y una búsqueda por técnica no lo encuentra.
+
+Bajo la identificación $\rho=\tanh(1/(nT))$ de la Proposición 21(i), «sobrevive a toda
+temperatura» **es** *uniformly self-predicting* (USP). De ahí: la Proposición 21(ii) es su
+Proposición 3.4; la 21(iii) su resultado sobre balanceadas o constantes; el Corolario 6 sale
+de su Proposición 3.9. Su **Problema 8.1** es la conjetura de §5 ítem 11(b), en letra
+impresa. Y **refuta** dos afirmaciones del proyecto: su Ejemplo 3.3 (LTF balanceada en
+$n=11$, monótona, irreducible, que falla en $\rho\approx0{,}4$) mata «irreducible ⟹
+sobrevive»; su Teorema 3.5 («Majority is USP») mata «sobrevive syss influencia total $<2$»,
+porque $I[\mathrm{Maj}_7]=2{,}1875$.
+
+**Lo que queda en pie y es lo único nuevo**: el puente de la Proposición 21(i) —atención a
+temperatura $T$ sobre claves de cubo **es** el operador de ruido $T_\rho$—, que W&S no
+tienen. Usado en la dirección contraria a la del proyecto, importa el instrumental de
+funciones booleanas (hipercontractividad, KKL, Friedgut) a la pregunta de qué puede
+implementar una cabeza de atención. Ése es el carril de la Ruta B, no la conjetura.
 
 ## 3. Qué cambia esto de la recomendación del 2026-09-18
 

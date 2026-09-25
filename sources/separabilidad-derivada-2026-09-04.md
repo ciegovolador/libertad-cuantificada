@@ -46,11 +46,11 @@ transporte:
 ## La consecuencia que hay que decir en voz alta
 
 La familia claves-cubo **con transporte diagonal** es exactamente donde viven las clausuras
-de piezas de (H1) del proyecto: `TanhBoundGlobalContraction.v`,
+de piezas de la estabilidad rápida del proyecto: `TanhBoundGlobalContraction.v`,
 `FixedPointUniquenessOrbit.v`, `UniformDecreaseRate.v`, `TransportSignDichotomy.v`. Y es
 exactamente el caso donde el problema **acoplado degenera** en dos problemas de un jugador.
 
-Esos archivos **ya se declaraban de un jugador** («No es (H1): un jugador, entorno
+Esos archivos **ya se declaraban de un jugador** («No es la estabilidad rápida: un jugador, entorno
 congelado, una coordenada»), así que no hay ninguna sobreafirmación previa que corregir. Lo
 nuevo es saber **por qué** era así, y que la frontera tiene nombre: el acoplamiento entra
 con la off-diagonal, y la fuerza del acoplamiento es $|m_2|/s$.

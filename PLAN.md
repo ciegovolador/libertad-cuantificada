@@ -45,7 +45,7 @@ primera línea. Y hace dos trabajos a la vez: resumen **y** sumario ejecutivo en
 
 - [x] Resumen nuevo: **245 palabras** (era ~1.275).
 - [x] El sumario en cuatro partes bajó al **§1.1 «Qué se demuestra, y qué queda abierto»**,
-      junto con el estatus de (H1), los tres regímenes, el campo libre, el hilo de Clifford
+      junto con el estatus de la estabilidad rápida, los tres regímenes, el campo libre, el hilo de Clifford
       y la lista de problemas abiertos. Nada se perdió: se movió.
 - [x] De paso se eliminó duplicación real — el resumen repetía «cuando las reglas también
       cambian» y el hilo de reglas explicables, que §1 ya traía. Esas dos copias no se
@@ -178,7 +178,7 @@ oraciones, y el subconjunto objetivamente difícil de leer —no cuestión de gu
 
 - [x] Reescritos los cuatro peores de §1–§4: §4.4 (la lectura de la vida como secuencia,
       **10 rayas → 0**), §2.1 (las dos precisiones del eslogan, 5 → 0), §3.2 (los tres
-      complementos operativos, 6 → 2) y §1.1 (los tres regímenes de (H1), 6 → 2, prosa que
+      complementos operativos, 6 → 2) y §1.1 (los tres regímenes de la estabilidad rápida, 6 → 2, prosa que
       yo mismo había traído del resumen).
 - [x] **Rayas en prosa del cuerpo 228 → 205; párrafos densos 43 → 37.**
 - [x] **Y la herramienta atrapó mi propio error.** Al reescribir usé `sed` con un rango fijo
@@ -462,10 +462,10 @@ puse yo**, y si sobra es una decisión de estructura de apertura, no un solapami
 pueda demostrar.
 
 - [x] **Resuelto midiendo las partes en vez de opinar del bloque.** §1.1 eran 894 palabras,
-      y **el 52 % (464) era el desglose de (H1)** — qué régimen cierra qué, bajo qué
+      y **el 52 % (464) era el desglose de la estabilidad rápida** — qué régimen cierra qué, bajo qué
       condición, con qué puntero de apéndice: exactamente para lo que existen §5 ítem 1 y
       §6.4. La construcción en cuatro capas (248 palabras) es un mapa estándar y se queda.
-- [x] Bloque de (H1) **464 → 164 palabras**, conservando el aviso al frente —que es la mayor
+- [x] Bloque de la estabilidad rápida **464 → 164 palabras**, conservando el aviso al frente —que es la mayor
       cautela del paper y esconderla sería deshonesto— y mandando el desglose a §5/§6.4.
       Verifiqué los **16** reclamos uno por uno **antes** de cortar: los dieciséis viven
       fuera de §1.1. §1.1 = 61 líneas / 618 palabras (era 91 / 894); cuerpo 1.277 líneas.
@@ -493,7 +493,7 @@ pueda demostrar.
 
 ---
 
-## Track F — (H1) sobre el mapa acoplado, y la refutación de (H4) lenta
+## Track F — la estabilidad rápida sobre el mapa acoplado, y la refutación de la acotación casi segura lenta
 
 Arco del 2026-09-10, disparado por dos referee reports independientes. Derivación completa en
 `sources/h1-sobre-el-mapa-acoplado-2026-09-10.md`. **Siete archivos Coq nuevos**, 0
@@ -508,18 +508,18 @@ primera vez. Vale registrarlo porque contradice dónde uno espera que estén los
 - [x] **El mapa $F$ escrito completo** en §2.2 — tenía cuatro componentes y dos ecuaciones;
       la ecuación faltante ya existía, enterrada en una Observación del apéndice que además
       admitía la falta entre guiones.
-- [x] **(H1) sobre el mapa acoplado, cerrada** bajo *small-gain* global. La contracción y la
+- [x] **la estabilidad rápida sobre el mapa acoplado, cerrada** bajo *small-gain* global. La contracción y la
       unicidad estaban desde antes; **nadie había iterado la contracción**, que es lo que
       convierte «se encoge» en «converge desde cualquier punto».
-- [x] **La misma desigualdad paga (H2) y (H4) rápidas** — la segunda por derivación: como
+- [x] **La misma desigualdad paga la Lipschitz global de los campos y la acotación casi segura rápidas** — la segunda por derivación: como
       $q^k\le1$, **no hace falta converger para estar acotado, basta no alejarse**.
 - [x] **Tercer orden**: el umbral de temperatura de K.3 **implica** *small-gain*, porque la
       norma que acota **es** $\|D_pb\|$ por fluctuación-disipación. K.3 sube de un jugador a
       dos sin hipótesis nueva.
-- [x] **La amortiguación es necesaria para esa vía** (no para (H1)): con $\lambda'=0$ la
+- [x] **La amortiguación es necesaria para esa vía** (no para la estabilidad rápida): con $\lambda'=0$ la
       desigualdad es imposible. Leída al derecho: **paso × sensibilidad < rigidez de
       identidad**.
-- [x] **(H4) lenta: refutada, no abierta.** $\mathcal F=-\ln Z$ no tiene fondo a lo largo del
+- [x] **la acotación casi segura lenta: refutada, no abierta.** $\mathcal F=-\ln Z$ no tiene fondo a lo largo del
       rayo de escala. *Si el entorno es en promedio atractivo, el jugador afila su atención
       sin límite.* Sube de «conjeturada» a **falsa** para la instancia real.
 - [x] **Y su reparación, con umbral explícito**: el *weight decay* vuelve la energía coerciva.
@@ -534,9 +534,68 @@ primera vez. Vale registrarlo porque contradice dónde uno espera que estén los
       carga el único `Axiom` del bundle. Probada no vacía por mutación.
 
 ### Lo que queda, y ya no es una lista
-- [ ] **La mitad lenta de (H2)** — Lipschitz global del campo lento. Es lo único que queda
-      abierto sobre este mapa, y **no es bookkeeping ni una prueba a la que le falten tres
-      líneas**: es investigación abierta, sin plan de ataque conocido.
+- [x] **La mitad lenta de la Lipschitz global de los campos** — ~~investigación abierta, sin plan de ataque conocido~~.
+      **La etiqueta era incorrecta: no está abierta, es FALSA** (2026-09-19). No hacía falta un
+      plan de ataque sino mirar la forma del campo: las valencias son bilineales en `θ`, luego
+      la energía es un *log-sum-exp* benigno de `W_q^T W_k` compuesto con un mapa **cuadrático**,
+      y el Jacobiano del campo lento crece cuadráticamente. En `R=2` el campo es exactamente
+      `k·tanh(qk)` —identidad, no analogía— y sobre el rayo `(u/n, n)` el cociente de Lipschitz
+      crece como `n²`. **El *weight decay* no lo repara**, a diferencia de la acotación casi segura lenta, que falla
+      sobre el mismo rayo de escala: restar `μq` agrega un término globalmente Lipschitz, y eso
+      no puede reparar lo que no lo es. Sobrevive la versión por cajas con constante explícita,
+      de modo que la brecha es **global-contra-local** y la versión del Hecho 5 aplicable es la
+      de Lipschitz local + iterados acotados — justo lo que el *weight decay* ya compra vía la acotación casi segura.
+      `SlowFieldNotGloballyLipschitz.v`, 11 `Qed`, 0 `Admitted`, `check.sh` y `coqc` en código 0.
+      Ver `sources/h2-lenta-es-falsa-2026-09-19.md`.
+- [x] **Importar la versión local del Hecho 5.** HECHO 2026-09-23: tercer teorema
+      de K.14 + nota `sources/hecho-5-local-importacion-2026-09-23.md`. Borkar +
+      Benaïm Prop. 4.1 (A2') con premisas mecanizadas (cajas + coercividad con
+      *weight decay*), A1 vacua por determinismo, *lock-in* declarado. Abierto
+      declarado: permanencia en subnivel.
+
+## Cierre estructural 2026-09-19 (segunda tanda)
+
+Los ítems estructurales que quedaban de las dos revisiones independientes, cada uno con la
+auditoría de ventanas de oraciones corrida **después** del movimiento, no con sondas elegidas
+a mano.
+
+- [x] **§1.1, «la estabilidad rápida en corto»: 397 → 124 palabras.** Ocho oraciones sin ventana sobreviviente;
+      las ocho verificadas una por una. Cuatro son reformulaciones deliberadas del texto nuevo;
+      las otras cuatro viven en §5 ítem 1(b) —que además nombra lo abierto **con más
+      precisión** que la oración cortada: «queda el campo genuinamente libre, y queda calcular
+      $J$ en un estacionario del juego de atención real»— y en la Observación 7, que sobrevive
+      en 25 lugares. **Ninguna pérdida real**, a diferencia de §6.4, donde las cinco pérdidas
+      sí lo eran porque §6.4 era el único portador.
+- [x] **§2.3: el esbozo de 447 palabras, repartido.** El cuerpo conserva el posicionamiento
+      (Gilpin 2019 convolucional, la literatura de AC neuronales, LifeGPT entrenado-pero-medible)
+      y el **resultado**; la derivación de por qué una cabeza no alcanza —el codificador $\phi$
+      que un *decoder* no tiene, la recolección afín contra $0,1,0$, la monotonía de Möbius—
+      baja a F.6.1, que ya era el portador de las tablas. De paso, una oración partida
+      («en los MLP Y no puede ser de otra manera») que había quedado de una edición truncada
+      anterior.
+- [x] **Las guardas siguieron al portador, no al revés.** El movimiento hizo fallar
+      `test_paper_numbers_match_artifacts.py` dos veces, que es para lo que está. `COOL_BODY` y
+      `GATHER_BODY` fijaban la **copia** de §2.3; F.6.1 es ahora el único portador, así que
+      `PLATEAU` pasa a leer la fila de la tabla y las dos guardas duplicadas se retiran con el
+      motivo escrito. La inyección de no-vacuidad —el error del árbitro, lecturas reportadas
+      como cuenta de cabezas— se reapunta a F.6.1 y **se verifica que siga inyectable**
+      (`assert bad != text`), que era el modo de fallo silencioso: un `replace` sin coincidencia
+      deja la guarda verde sin probar nada.
+- [x] **Siete citas de archivos `.v` fuera de §6.4** (B.4, K, F.6.1) → punteros a §6.4, por
+      STYLE_GUIDE §VIII. Se comprobó antes que §6.4 tuviera fila para los cinco temas y que los
+      seis nombres resuelvan en `sources/coq-verification-table.md`, `coq/TEST_SUMMARY.md` y el
+      árbol de teorías. F.6.1 queda como su hermana F.6, que ya citaba «Material suplementario»
+      sin nombrar archivos. §6.4 conserva los suyos: ahí el nombre del archivo **es** el dato.
+- [x] **Definición 1 deja de interrumpirse.** La nota sobre $d$ y $d_v$ estaba **dos veces**:
+      cortando la lista de tipos y otra vez después de las ecuaciones. La definición se queda
+      con la atadura (`con $d_v=d_p$`) y la explicación queda entera en el párrafo siguiente.
+- [x] **«Apéndice M (nuevo; …)»** — nuevo respecto de nada que el lector pueda ver. Retirado.
+
+*(Auditoría final contra `HEAD:manuscript/paper.md`: 2.260 oraciones, 8 sin ventana de 8
+palabras sobreviviente, las 8 verificadas — seis del corte de §1.1, una reformulación en la
+Definición 1, y la cita de archivo retirada a propósito. Suite: 629 pasan, 2 se saltean.)*
+
+---
 
 ## Orden recomendado
 *(Histórico: A1–A6 y R1–R6 están cerrados. El orden vigente está arriba de todo.)*
@@ -573,9 +632,9 @@ tres resultados encadenados sobre los dos ejes de libertad. Ordenado por **riesg
 
 | # | Ítem | Qué desbloquea | Categoría |
 |---|---|---|---|
-| **P1.1** | ~~Redactar el Teorema-meta 1~~ **NÚCLEO HECHO 2026-09-19**: resultó **no** ser sólo redacción. `QuantitativeFrontier.v` prueba los seis bicondicionales del acuerdo de **signo** entre $\gamma$, $|\lambda|$ y $\Lambda$, y §5 ítem 7 lo cita. **Queda fuera**: la cuarta pata $\mathrm{sign}(\kappa_0)$, que el propio §5 da sólo en el límite $\eta_s\to0^+$ —un límite no es una equivalencia—, y el ensamblaje de los términos de error en una cota única | (a) acotado |
-| **P1.2** | **Ley de amplitud de la Ruta A**. **Posicionamiento escrito 2026-09-19** (`sources/posicionamiento-ruta-a-2026-09-19.md`), que era su prerrequisito declarado. Conclusión operativa: **la inversión es el encuadre, no el contenido** — un árbitro objeta, con razón, que $T$ vive dentro de la interacción y por eso la inversión se ve a ojo; lo que no se ve a ojo es que el umbral caiga en $\sigma_{\min}$ ni la ley de amplitud. **Sin la constante derivada el paper no existe.** Recomendación revisada: **una semana** de variedad central antes de comprometer el mes — si la constante no sale en una semana, no es un mes sino un proyecto | (b) investigación |
-| **P1.3** | ~~Segunda instancia~~ **PARCIALMENTE HECHO 2026-09-19**, y por una vía mejor: en vez de una segunda instancia, `DegeneracyNeedsNoClosedForm.v` prueba la **degeneración** para la **clase** —colapso + techo, sin forma cerrada—. Quedan fuera los otros dos resultados (la ley conjunta $\gamma R_0^2$ y la discontinuidad en la frontera), que siguen siendo de una instancia; y la **pertenencia** del instrumento del Ap. J a la clase no está mecanizada. **Segunda pata hecha 2026-09-19**: `OnsetSlopeForcesOscillation.v` generaliza también la oscilación, y la convierte en criterio medible (pendiente de arranque $>1$). Queda **1 de 3**: la ley conjunta $\gamma R_0^2$ codifica la forma cerrada y no se generaliza así | (a) acotado |
+| **P1.1** | ~~Redactar el Teorema-meta 1~~ **NÚCLEO HECHO 2026-09-19**: resultó **no** ser sólo redacción. `QuantitativeFrontier.v` prueba los seis bicondicionales del acuerdo de **signo** entre $\gamma$, $\vert\lambda\vert$ y $\Lambda$, y §5 ítem 7 lo cita. | **Queda fuera**: la cuarta pata $\mathrm{sign}(\kappa_0)$, que el propio §5 da sólo en el límite $\eta_s\to0^+$ —un límite no es una equivalencia—, y el ensamblaje de los términos de error en una cota única | (a) acotado |
+| **P1.2** | **Ley de amplitud de la Ruta A**. **Posicionamiento escrito 2026-09-19** (`sources/posicionamiento-ruta-a-2026-09-19.md`), que era su prerrequisito declarado. Conclusión operativa: **la inversión es el encuadre, no el contenido** — un árbitro objeta, con razón, que $T$ vive dentro de la interacción y por eso la inversión se ve a ojo; lo que no se ve a ojo es que el umbral caiga en $\sigma_{\min}$ ni la ley de amplitud. | **Sin la constante derivada el paper no existe.** Recomendación revisada: **una semana** de variedad central antes de comprometer el mes — si la constante no sale en una semana, no es un mes sino un proyecto | (b) investigación |
+| **P1.3** | ~~Segunda instancia~~ **PARCIALMENTE HECHO 2026-09-19**, y por una vía mejor: en vez de una segunda instancia, `DegeneracyNeedsNoClosedForm.v` prueba la **degeneración** para la **clase** —colapso + techo, sin forma cerrada—. Quedan fuera los otros dos resultados (la ley conjunta $\gamma R_0^2$ y la discontinuidad en la frontera), que siguen siendo de una instancia; y la **pertenencia** del instrumento del Ap. J a la clase no está mecanizada. **Segunda pata hecha 2026-09-19**: `OnsetSlopeForcesOscillation.v` generaliza también la oscilación, y la convierte en criterio medible (pendiente de arranque $>1$). | Queda **1 de 3**: la ley conjunta $\gamma R_0^2$ codifica la forma cerrada y no se generaliza así | (a) acotado |
 | **P1.4** | **Fly E1**: dos conectomas acoplados, test $T_c=\sigma_{\min}(C)$ | La única predicción **sin parámetros libres** del paper sobre un grafo biológico | (a) acotado, caro |
 
 ## P2 — pulido
@@ -583,7 +642,7 @@ tres resultados encadenados sobre los dos ejes de libertad. Ordenado por **riesg
 | # | Ítem | Nota |
 |---|---|---|
 | **P2.1** | **D1–D4**, decisiones del autor | Siguen bloqueando las Fases 3/4/5 de la revisión de árbitro. D2 ordenaría §1.1, §5 y §6.4 de una vez |
-| ~~**P2.2**~~ | ~~Ruta B: pasada de posicionamiento~~ **HECHA 2026-09-19**: la Ruta B **no** está cerrada por arte previo. El invariante **no** es separabilidad lineal —de las 32 que sobreviven, 24 **no** son funciones de umbral, enumeración exacta por LP en `analysis/boolean_ltf_census.py`—, así que la lógica de umbral (Chow, Winder, Servedio) no enmarca la pregunta; y Friedgut/Kindler–Safra sí la roza pero en régimen **aproximado y asintótico**, contra una conjetura **exacta y finita**. Siguiente paso real: la comprobación a $n=9$ que §5 ítem 11(b) prescribe |
+| ~~**P2.2**~~ | ~~Ruta B: pasada de posicionamiento~~ | **HECHA 2026-09-19**: ~~la Ruta B **no** está cerrada por arte previo~~ **FALSO (2026-09-19)**: la cierra Weinberger y Shayevitz, arXiv:1801.04103. El invariante **no** es separabilidad lineal —de las 32 que sobreviven, 24 **no** son funciones de umbral, enumeración exacta por LP en `analysis/boolean_ltf_census.py`—, así que la lógica de umbral (Chow, Winder, Servedio) no enmarca la pregunta; y Friedgut/Kindler–Safra sí la roza pero en régimen **aproximado y asintótico**, contra una conjetura **exacta y finita**. Siguiente paso real: la comprobación a $n=9$ que §5 ítem 11(b) prescribe |
 | **P2.3** | **Fly E3 y E5** | Diseñados y no corridos; E5 necesita el mapa acoplado que construye E1 |
 | **P2.4** | `from pathlib import Path` sin usar en `fly_loop_probe.py` | Lint advisory en `analysis/`; trivial |
 

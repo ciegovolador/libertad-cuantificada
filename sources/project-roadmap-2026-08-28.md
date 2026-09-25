@@ -71,7 +71,7 @@ de mayor prioridad del roadmap entero.**
 ### 2.2 Legibilidad — la sugerencia de la revisión, no ejecutada todavía
 
 La revisión (§5.3) sugiere una versión más corta del manuscrito (4573 líneas hoy): los 4
-definiciones + 2 casos trabajados + Teorema 1 + el mapa de (H1) como cuerpo principal,
+definiciones + 2 casos trabajados + Teorema 1 + el mapa de la estabilidad rápida como cuerpo principal,
 con los apéndices completos como material suplementario — ya es, en espíritu, la
 estructura que el propio paper usa (ver el separador "El paper termina acá" antes de los
 apéndices, `manuscript/paper.md` ~línea 1154). **No ejecutado todavía** porque

@@ -40,7 +40,7 @@ sistema real → instancia de Definición 1 → mapa acoplado → espectro → �
 
 | Flecha | Estado | Evidencia |
 |---|---|---|
-| real → Definición 1 | **rota** | `LayerNormBound.v` registra que el intento (LayerNorm + norma espectral + $T$ grande ⇒ (H1),(H2),(H4)) no sobrevivió chequeo adversarial |
+| real → Definición 1 | **rota** | `LayerNormBound.v` registra que el intento (LayerNorm + norma espectral + $T$ grande ⇒ la estabilidad rápida,la Lipschitz global de los campos,la acotación casi segura) no sobrevivió chequeo adversarial |
 | Definición 1 → mapa acoplado | existe, mal instanciado | §2.2 lo define; `lewin_former.py` es la única instancia y está ciega |
 | mapa acoplado → espectro | LQ ⊢, *softmax* ∅ | `sources/coq-verification-table.md` |
 | espectro → γ, \|λ\| | **parcialmente cerrada hoy** | §4.4 `:720` decía «declarada, no derivada»; `GapObservableClosesTheTwoFreedoms.v` la deriva bajo alineación |
@@ -172,7 +172,7 @@ Ninguna está corrida. Todas son de una tarde salvo la última.
 | # | Afirmación | Qué la refuta | Toca |
 |---|---|---|---|
 | 1 | **Obs. 8** (`:4043`): $V$ dentro de la bola $r^*$ ⇒ $\rho(D_pF)>1$ | una cabeza preentrenada dentro de la bola con espectro en el disco | la primera de las cuatro refutaciones que §6.1 lista como contribución |
-| 2 | **(H4) lenta** (`:3069`): $\|\theta\|$ diverge sin regularizar | $\|W_q\|$ se estanca entrenando con $-\ln Z$ puro | el resultado negativo más nuevo |
+| 2 | **la acotación casi segura lenta** (`:3069`): $\|\theta\|$ diverge sin regularizar | $\|W_q\|$ se estanca entrenando con $-\ln Z$ puro | el resultado negativo más nuevo |
 | 3 | **Weight decay** (`:1474`): pendiente **exactamente 1**, independiente de $J$ | pendiente ajustada $\ne1$, o dependiente de cuán adversarial es el juego | el único **número** que el paper compromete |
 | 4 | **Piso del canal de valor** (`:3186`): $c_V=\|W_v\|$ independiente de $T$ | $\|D_Eb^P\|\to0$ cuando $T\to\infty$ bajo perturbación coherente | la obstrucción que vuelve inservible el antecedente de `TemperatureImpliesSmallGain.v` |
 | 5 | **Corolario 2** (`:3772`): $\omega\sim(1-\rho^2)^{-1/2}$ | exponente fuera de $-0.50\pm0.05$ | la única predicción que el paper **ya llama** falsable (`:2466`) |
@@ -523,7 +523,7 @@ bola de Obs. 8 (premisa ausente); plan §10; skill corregida.
      (retracción radial no expansiva ⇒ reducción al Banach global).
    - `MonotoneGameClosesH1OnBall.v` (17 Qed): con $G$ $\mu$-fuertemente monótono y
      $\beta$-cocoercivo en la bola, $F=\mathrm{id}-\eta G$ contrae con factor
-     $1-2\eta\mu+\eta^2\mu/\beta$ para $\eta<2\beta$; punto fijo único; (H2) rápida con $1/\mu$;
+     $1-2\eta\mu+\eta^2\mu/\beta$ para $\eta<2\beta$; punto fijo único; la Lipschitz global de los campos rápida con $1/\mu$;
      tasa $2\mu$ de la EDO. Sin derivadas en ningún sitio.
 3. **Medido de nuevo** (`monotone_certificate`, 24/24): $\mu\in[0.02,0.32]$, $\beta\approx1/L$,
    $\mu\beta\le0.22$, $\eta_0/(2\beta)\in[0.91,1.02]$ — **el umbral $\eta_0$ de K.13 es $2\beta$**:
@@ -550,14 +550,14 @@ retardo **es** la cocoercividad: $\eta_0=2\beta$. Un número, cuatro resultados.
 - **Teorema 1 por instancia con certificado**: para cada una de las 24 instancias, todas las
   hipótesis de `cocoercive_fixed_point_certified` tienen número; lo único estimado es
   $(\mu,\beta)$ por muestreo en una bola de radio $10^{-3}$–$10^{-1}$.
-- **(H2) mitad rápida** deja de ser «por concesión»: `fixed_point_lipschitz_in_parameter`.
+- **la Lipschitz global de los campos mitad rápida** deja de ser «por concesión»: `fixed_point_lipschitz_in_parameter`.
 - **Carencia (iii) mapa→EDO** desaparece: `lyapunov_rate_from_monotonicity` en norma euclídea,
   donde `LyapunovGlobalStability.v` sí aplica ($P=I$).
 - **Carencia (i) (copias EMA congeladas)** se vuelve atacable: la fila EMA contrae en norma
   euclídea; la obstrucción de K.4 era de norma. Predicción concreta, falsable: la linealización
   del sistema de **cuatro** componentes $(p,e,\bar p,\bar e)$ del Lewin-former contrae en una
   norma euclídea ponderada por bloques a $\eta$ pequeño.
-- **Unificación K.13 ↔ (H1)**: $\rho+\kappa<1$ (retardo) y $\eta<2\beta$ (contracción) son el
+- **Unificación K.13 ↔ la estabilidad rápida**: $\rho+\kappa<1$ (retardo) y $\eta<2\beta$ (contracción) son el
   mismo dato — $\eta_0=2\beta$ medido.
 
 ### 12.3 Acciones, por prioridad
@@ -618,7 +618,7 @@ explica $\kappa\approx1\%$ y deja la pregunta abierta 3 como **medida** (η₀·
 - **Pregunta abierta 2 del plan (residuo de alineación ∝ μ')**: ahora tiene candidato,
   $\kappa\propto|w_e^P-w_p^E|$; medir la correlación en las 13 filas de Ap. J.
 
-## 13. Plan de acción (persistido 2026-09-11, cierre de la noche) — *nota: los conteos y pendientes de §0–§12 son instantáneas fechadas; el estado vigente es §13 y la auditoría de 2026-09-12 (`sources/auditoria-completa-2026-09-12.md`)* — (H1) es local por necesidad, y lo local es teorema
+## 13. Plan de acción (persistido 2026-09-11, cierre de la noche) — *nota: los conteos y pendientes de §0–§12 son instantáneas fechadas; el estado vigente es §13 y la auditoría de 2026-09-12 (`sources/auditoria-completa-2026-09-12.md`)* — la estabilidad rápida es local por necesidad, y lo local es teorema
 
 ### 13.0 Estado verificado (todo `check.sh` 0; conteos 170/36063)
 
@@ -626,7 +626,7 @@ explica $\kappa\approx1\%$ y deja la pregunta abierta 3 como **medida** (η₀·
 |---|---|---|---|
 | norma | `EuclideanContractionWithoutBlockSmallGain.v` | small-gain suficiente, no necesario; fila EMA | 24/24 vs 4/24 |
 | existencia | `BanachOnInvariantBall.v` | Banach sobre bola, certificado a posteriori | residuo 1e-12 |
-| una hipótesis | `MonotoneGameClosesH1OnBall.v` | μ-monotonía+β-cocoercividad ⇒ contracción, unicidad local, (H2) rápida, tasa EDO | 24/24 |
+| una hipótesis | `MonotoneGameClosesH1OnBall.v` | μ-monotonía+β-cocoercividad ⇒ contracción, unicidad local, la Lipschitz global de los campos rápida, tasa EDO | 24/24 |
 | β acotada | `PerturbedBaillonHaddad.v` | β ≥ 1/(√L+κ/√μ)² | ajuste 0.94–1.00 |
 | copias EMA | `EmaObservationNeverDestabilizes.v` | canal escalar Schur ∀τ | 144/144 |
 | asimetría = atención | `SharedRepertoireSymmetryBreaking.v` | K = ½(w_e^P−w_p^E)(I+epᵀ); silla si w_e>λ_min(H) | 48/48, K a 3e-11 |
@@ -639,7 +639,7 @@ El teorema central necesita que persona y entorno se asienten en un punto. Hoy s
 **sí se asientan, y en qué sentido**: no en «el» punto (hay varios: dos jugadores con la misma
 cultura se diferencian espontáneamente si se prestan más atención de la que su repertorio
 discrimina; incluso con culturas distintas, 7 de 24 pares tienen dos equilibrios), sino **en
-el punto que se observa, con una cuenca certificada**. Todo lo que (H1) pedía globalmente es
+el punto que se observa, con una cuenca certificada**. Todo lo que la estabilidad rápida pedía globalmente es
 falso en general y verdadero localmente — y lo local ya es teorema, con una sola hipótesis en
 la norma correcta y con su constante acotada. El precio de la honestidad se pagó con una
 ganancia: la asimetría del Jacobiano **es** la asimetría de la atención mutua, y la temperatura
@@ -649,17 +649,17 @@ que funde la regla en LifeGPT es la misma que funde la identidad compartida aqu�
 
 1. **Teorema 1 en forma local con certificado** — enunciable ahora: «alrededor de un equilibrio
    calculado con residuo r₀, si el pseudo-gradiente es μ-monótono y β-cocoercivo en la bola
-   (β acotada desde el Jacobiano) y η<2β, entonces (H1) local, (H2) rápida y la tasa 2μ de la
+   (β acotada desde el Jacobiano) y η<2β, entonces la estabilidad rápida local, la Lipschitz global de los campos rápida y la tasa 2μ de la
    EDO». Es la ruta A y la ruta B reconciliadas.
-2. **Una segunda refutación de (H1) global**, estructural (multiestabilidad), independiente de la
-   Observación 7 — el paper puede decir «(H1) global falsa por dos mecanismos; local, teorema».
+2. **Una segunda refutación de la estabilidad rápida global**, estructural (multiestabilidad), independiente de la
+   Observación 7 — el paper puede decir «la estabilidad rápida global falsa por dos mecanismos; local, teorema».
 3. **Una predicción nueva y falsable para §5**: T_c del par, ‖p−e‖∝√(T−T_c), y su refutador.
 4. **Un puente cuantitativo LifeGPT ↔ juego**: dos fusiones de la misma variable T.
 
 ### 13.3 Acciones
 
 **P0 — prosa (visto bueno, una pasada, ~1.5 h)**:
-- Fila (H1) de K.4 (texto en `sources/repertorio-compartido-…` §7); K.4 cuarto aviso y §1.1
+- Fila la estabilidad rápida de K.4 (texto en `sources/repertorio-compartido-…` §7); K.4 cuarto aviso y §1.1
   (texto en `sources/small-gain-…` §6); K.13 dos frases (η₀=2β; EMA no desestabiliza).
 - Fila de Teorema 1 §6.4: ya dice todo; **recortar** (es la más larga de la tabla) a: local por
   necesidad + cadena de archivos + lo que queda ∅.
@@ -709,7 +709,7 @@ instancias centradas más, $d$ hasta 8; refutador: amplitud fuera de $[0.6,0.7]$
   cierran «modo expansivo ⇒ inestabilidad» sin teorema espectral. ∅ restante: linealizado ⇒ no
   lineal (variedad inestable) — prosa estándar, no bloqueante.
 - **Similar-issues (revisado)**: ningún otro sitio del paper afirma unicidad global para la rama
-  saciada de dos jugadores; el único texto a corregir sigue siendo la fila (H1) de K.4 (P0).
+  saciada de dos jugadores; el único texto a corregir sigue siendo la fila la estabilidad rápida de K.4 (P0).
 
 ### 13.7 Añadido (2026-09-12, tarde): las dos libertades se encuentran; regla de la cadena verificada
 - **Hallazgo**: γ_max·(1−|λ|_lenta) = η en el juego saciado de dos jugadores (⊢ desigualdad,
@@ -734,13 +734,13 @@ instancias centradas más, $d$ hasta 8; refutador: amplitud fuera de $[0.6,0.7]$
 - El instrumento tiene 15 autovalores a ~1e-7 de 1 (cultura ortogonal casi conservada): las
   lecturas de Ap. J **no** estaban contaminadas (13/13 verificado, guarda nueva
   `test_spectral_reading_is_not_a_near_unit_mode`, barridos regenerados idénticos), pero
-  «el punto fijo» es una casi-variedad y (H1-loc) no vale para el instrumento. **P0 prosa
+  «el punto fijo» es una casi-variedad y la estabilidad rápida local no vale para el instrumento. **P0 prosa
   (visto bueno)**: una frase de caveat en Ap. J. **Raíz (instrumento futuro)**: que μ′ haga
   decaer toda la cultura, no sólo u.
 - Artefacto propio registrado: «15 exactamente 1» apareció por sobre-asentar hasta el clamp.
 
 ### 13.9 Raíz del instrumento corregida; la Reina Roja separa las libertades (2026-09-12, tarde)
-- **Instrumento v3** (`transverse_decay`): punto fijo aislado, (H1-loc) vale, monótono; las 13
+- **Instrumento v3** (`transverse_decay`): punto fijo aislado, la estabilidad rápida local vale, monótono; las 13
   lecturas de Ap. J sobreviven a 2e-3 (guarda). Ap. J no depende de la degeneración.
 - **Teorema + medición**: la rotación (parte antisimétrica) no toca μ y baja χ por debajo de
   1/μ (ley isótropa 1/√(μ²+θ²), ⊢). En v3 (κ/L≈0.3–0.4) la cota χ≤1/μ vale y el producto no

@@ -156,7 +156,7 @@ es una relectura directa de `Corolario 2bis`, ya integrado — sin conexión nue
 buscar, sólo un ángulo distinto del mismo hecho.
 
 **Paso 2 (ubicación)**: `Observación 5bis` — inmediatamente después de Observación 5
-(`paper.md:2684-2689`), antes de "(H1)" — mismo K, sin dependencia hacia adelante.
+(`paper.md:2684-2689`), antes de "la estabilidad rápida" — mismo K, sin dependencia hacia adelante.
 `unilateral_safety` — como oración de cierre dentro del propio párrafo de `Corolario
 2bis` (`paper.md:3060-3087`), no como resultado numerado nuevo — evita deuda de
 numeración (STYLE_GUIDE §XVI) para un hallazgo que es literalmente el contrapositivo de

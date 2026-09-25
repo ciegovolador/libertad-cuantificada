@@ -15,6 +15,16 @@ coq: no aplica todavía — la demostración de la dirección "separable ⟹ fal
 
 # El mecanismo detrás de la conjetura del nivel de Fourier promedio
 
+> **RETRACTACIÓN (2026-09-19).** La recíproca que este documento deja como conjetura
+> —«irreducible por coordenada $\Rightarrow$ sobrevive»— es **falsa**. Weinberger y Shayevitz
+> (arXiv:1801.04103, Ejemplo 3.3) exhiben una LTF balanceada en $n=11$ con coeficientes
+> $(13,43,67,67,67,117,153,165,165,179,179)$ que es $\rho$-SP sólo en
+> $[0,0{,}312]\cup(0{,}544,1]$: al tener todos los pesos positivos es monótona, luego no
+> separable por coordenada, luego irreducible — y no sobrevive. La dirección **directa** de
+> este documento (separable con interna no balanceada $\Rightarrow$ falla) se mantiene, y es
+> un corolario de su Proposición 3.9.
+
+
 ## 1. De dónde sale esto
 
 `balanced-nonaffine-robustness-level-distribution-2026-09-02.md` encontró, sin

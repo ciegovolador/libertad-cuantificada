@@ -1,12 +1,12 @@
 src: investigación original (búsqueda de literatura + adaptación)
-title: Un ataque alternativo a (H1)/(H3)/(H4) — teorema local con pasos decrecientes, en vez del teorema global
+title: Un ataque alternativo a la estabilidad rápida/los pasos decrecientes/la acotación casi segura — teorema local con pasos decrecientes, en vez del teorema global
 o/: Claude Code (sesión 2026-08-06)
 
 # ¿Hay un enunciado más débil pero demostrable, para la recursión softmax literal?
 
 **Veredicto corto.** Sí, existe una ruta real en la literatura de aproximación
 estocástica a dos escalas — no inventada aquí, activa hoy (el resultado más afín
-tiene fecha 2026) — que reemplaza la exigencia de **estabilidad global** de (H1) por
+tiene fecha 2026) — que reemplaza la exigencia de **estabilidad global** de la estabilidad rápida por
 **estabilidad local + pasos decrecientes + una hipótesis de permanencia en la cuenca**.
 Es progreso genuino: la hipótesis que hace falta demostrar deja de ser "existe un
 único punto fijo global" (falso en el caso resuelto, Observación 5) y pasa a ser
@@ -17,11 +17,11 @@ $\mathrm{Cov}_{w(p^*)}(V,C)<0$). Pero no cierra el problema: relocaliza la parte
 (la permanencia en cuenca) en vez de eliminarla, y en el caso $R=2$, $V_+>V_-$ de la
 Observación 5 el antecedente de la hipótesis local **falla exactamente igual que
 antes** —no hay punto fijo localmente estable del que partir—, así que el enunciado
-nuevo es vacuo ahí, tal como (H1) lo era. Además tiene un costo narrativo: pasos
+nuevo es vacuo ahí, tal como la estabilidad rápida lo era. Además tiene un costo narrativo: pasos
 decrecientes matan la lectura "aprendizaje en línea, tasa constante" que motiva usar
 atención como generador de conducta en tiempo real.
 
-No encontré, en este pase, nada que **cierre** (H1) para la recursión softmax
+No encontré, en este pase, nada que **cierre** la estabilidad rápida para la recursión softmax
 literal sin alguna de las dos relajaciones que K.2/K.3 ya declaran (núcleo o
 cableado). El resultado de esta nota es una tercera opción **paralela**, del mismo
 tipo que K.2/K.3: relaja la hipótesis de globalidad del Hecho 5, no el núcleo ni el
@@ -32,11 +32,11 @@ cableado — y por eso sí toca la Definición 1 literal, a cambio de tocar los 
 ## 1. Lo que el Hecho 5, tal como está escrito, en realidad exige
 
 Repaso exacto (no reinterpretado) de `manuscript/paper.md` §4.5.2, Hecho 5: importa
-Borkar (1997; 2008, cap. 6) bajo (H1)–(H4), donde (H1) es la estabilidad
+Borkar (1997; 2008, cap. 6) bajo las cuatro hipótesis del puente, donde la estabilidad rápida es la estabilidad
 **global** asintótica del equilibrio rápido (única raíz, cuenca = todo el espacio) y
-(H3) exige pasos **decrecientes** $a_k,b_k\to0$ con $b_k/a_k\to0$. El paper ya es
+los pasos decrecientes exige pasos **decrecientes** $a_k,b_k\to0$ con $b_k/a_k\to0$. El paper ya es
 honesto en que ninguna de las dos se cumple para la instancia motivadora: pasos
-constantes por diseño (§4.5.11), y (H1) abierta en general y **falsa** en el caso
+constantes por diseño (§4.5.11), y la estabilidad rápida abierta en general y **falsa** en el caso
 resuelto (Observación 5, $R=2$, $V_+>V_-$). La pregunta de esta nota es si existe una
 versión del teorema importado —no necesariamente el mismo Borkar 1997/2008— que pida
 menos de la capa rápida a cambio de pedir más de los pasos.
@@ -100,21 +100,21 @@ Y confirma, de paso, la honestidad que hace falta: el propio paper de 2026 decla
 que su resultado "aplica en horizontes donde los iterados permanecen en la vecindad"
 — es decir, la permanencia en cuenca **no sale gratis** ni siquiera en el estado del
 arte 2026; sigue siendo una hipótesis, aunque una estrictamente más local y más
-débil que la globalidad de (H1).
+débil que la globalidad de la estabilidad rápida.
 
-### 2.4 Una pieza complementaria para (H4): criterio de estabilidad, no globalidad
+### 2.4 Una pieza complementaria para la acotación casi segura: criterio de estabilidad, no globalidad
 
 > Lakshminarayanan, C., & Bhatnagar, S. (2017). *A stability criterion for two
 > timescale stochastic approximation schemes*. Automatica, 79, 108–114.
 > DOI: [10.1016/j.automatica.2016.12.014](https://doi.org/10.1016/j.automatica.2016.12.014).
 
 Da las primeras condiciones suficientes para la **acotación casi segura** de los
-iterados a dos escalas (el objeto de (H4)), extendiendo el método de Borkar y Meyn
+iterados a dos escalas (el objeto de la acotación casi segura), extendiendo el método de Borkar y Meyn
 (2000, *the ODE method*) —que analiza el comportamiento del campo "en el infinito"
 (escalado), no en un punto—. No verifiqué el texto completo (bloqueado por
 ScienceDirect), así que no puedo confirmar si su criterio se puede chequear
 directamente contra el mapa de atención $b(p)$; queda identificada como la
-herramienta correcta para (H4), no como una verificación hecha. Nota honesta: esto
+herramienta correcta para la acotación casi segura, no como una verificación hecha. Nota honesta: esto
 es identificar el instrumento, no aplicarlo — aplicarlo exigiría calcular el
 comportamiento de $b$ en el infinito de $p$, lo que esta nota no hace.
 
@@ -146,7 +146,7 @@ comportamiento de $b$ en el infinito de $p$, lo que esta nota no hace.
   conclusión de que "la teoría de pasos constantes hoy solo alcanza al régimen que
   el paper ya relajó" ya no es cierta en general — `paper.md` Apéndice K.14 prueba
   un teorema de* tracking *a pasos constantes autónomo, sin importar Kwon et al. ni
-  ninguna otra literatura de ruido, condicional sólo a (H1) local y uniforme; ver
+  ninguna otra literatura de ruido, condicional sólo a la estabilidad rápida local y uniforme; ver
   `sources/umbral-rapido-lento-tracking-pasos-constantes.md`. Lo que esta sección sí
   sigue estableciendo, correctamente: la literatura de aproximación estocástica con
   ruido a pasos constantes específicamente no cubre la capa rápida no lineal —eso
@@ -159,7 +159,7 @@ comportamiento de $b$ en el infinito de $p$, lo que esta nota no hace.
   *Training Dynamics of Multi-Head Softmax Attention for In-Context Learning*): trata
   la convergencia de los **pesos** bajo descenso de gradiente sobre una pérdida — un
   objeto matemático distinto del punto fijo $x^*(\theta)$ de la capa rápida a
-  $\theta$ **fijo** que exige (H1) aquí. No transfiere; forzarlo sería el error que
+  $\theta$ **fijo** que exige la estabilidad rápida aquí. No transfiere; forzarlo sería el error que
   la consigna pidió evitar explícitamente.
 
 ## 3. El teorema local propuesto, con su cadena lógica completa
@@ -168,7 +168,7 @@ Notación del paper: $F$ el mapa acoplado (Definición 6), $h(x,\theta):=F(x;\th
 el campo rápido, $x^*(\theta)$ un punto fijo (no necesariamente único),
 $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\theta)$.
 
-> **(H1-loc) — estabilidad local de la capa rápida, en vez de global.** Existe
+> **la estabilidad rápida local — estabilidad local de la capa rápida, en vez de global.** Existe
 > $\Theta_0\subseteq\Theta$ abierto tal que para cada $\theta\in\Theta_0$ el campo
 > rápido tiene **algún** equilibrio $x^*(\theta)$ con
 > $\rho\big(D_xF(x^*(\theta);\theta)\big)<1$ — la certificación exacta la da la
@@ -177,9 +177,9 @@ $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\
 > explícito que ahí se da. No se exige unicidad global ni que la cuenca de
 > $x^*(\theta)$ sea todo el espacio.
 
-> **(H3') pasos decrecientes acoplados.** $\eta_k,\eta_{s,k}\to0$, con
+> ****Pasos decrecientes acoplados**.** $\eta_k,\eta_{s,k}\to0$, con
 > $\sum\eta_k=\sum\eta_{s,k}=\infty$, $\sum(\eta_k^2+\eta_{s,k}^2)<\infty$ y
-> $\eta_{s,k}/\eta_k\to0$ — literalmente (H3) del Hecho 5, en vez de los pasos
+> $\eta_{s,k}/\eta_k\to0$ — literalmente los pasos decrecientes del Hecho 5, en vez de los pasos
 > constantes $(\eta,\eta_s)$ de la Definición 1.
 
 > **(H-cuenca) permanencia en cuenca, con dos lecturas.** O bien **(a)** hipótesis
@@ -193,18 +193,18 @@ $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\
 > Bhatnagar).
 
 > **Teorema 1' (estabilidad local del juego lento, cuenca-restringida).** Bajo
-> (H1-loc), (H2) [Lipschitz local, que $F\in C^\infty$ ya da en compactos —el paper
-> lo señala en §4.5.10—], (H3') y (H-cuenca)(a) [o, en su lectura probabilística,
+> la estabilidad rápida local, la Lipschitz global de los campos [Lipschitz local, que $F\in C^\infty$ ya da en compactos —el paper
+> lo señala en §4.5.10—], los pasos decrecientes acoplados y (H-cuenca)(a) [o, en su lectura probabilística,
 > (H-cuenca)(b) con probabilidad $\ge1-\delta(k_0)$]: casi seguramente sobre el
 > evento de permanencia en cuenca, $\|x_k-x^*(\theta_k)\|\to0$ y $\theta_k$
 > converge a un conjunto invariante internamente encadenado-transitivo de
 > $\dot\theta=-\bar g(\theta)$; si además $\theta^*$ estacionario en ese conjunto es
 > positivo-estable en el sentido del Teorema 1(i), $\theta^*$ es localmente
 > exponencialmente estable para esa EDO.
-> *(Cadena de importación: Proposición 3(i) u Observación 6 dan (H1-loc)
+> *(Cadena de importación: Proposición 3(i) u Observación 6 dan la estabilidad rápida local
 > localmente; Sarkar y Aggarwal (2026, Asunciones 2.1–2.3 y Proposición 4.3) o
-> Karmakar y Bhatnagar (2017) dan la reducción a la EDO bajo (H1-loc)+(H3'), en
-> vez de Borkar 1997/2008 bajo (H1) global; el Teorema 1 del paper, ya probado
+> Karmakar y Bhatnagar (2017) dan la reducción a la EDO bajo la estabilidad rápida local+los pasos decrecientes acoplados, en
+> vez de Borkar 1997/2008 bajo la estabilidad rápida global; el Teorema 1 del paper, ya probado
 > incondicionalmente para la EDO lenta, se aplica sin cambios al punto estacionario
 > resultante. Ningún paso de esta cadena está verificado línea por línea contra el
 > mapa $b(p)$ exacto del paper —no es una demostración completa, es el enunciado y
@@ -229,7 +229,7 @@ $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\
    "funciona / no sabemos".
 
 **Lo que NO compra, dicho sin eufemismo.**
-1. **No cierra (H1).** Relocaliza el problema: antes había que probar "existe un
+1. **No cierra la estabilidad rápida.** Relocaliza el problema: antes había que probar "existe un
    único $x^*(\theta)$, globalmente estable, para todo $\theta\in\Theta_0$"; ahora
    hay que probar "la trayectoria $x_k$ entra en la cuenca de **algún**
    $x^*(\theta_k)$ localmente estable y se queda ahí". Es una hipótesis más débil,
@@ -239,8 +239,8 @@ $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\
 2. **El contraejemplo de la Observación 5 sigue siendo un contraejemplo.** En el
    caso $R=2$, $V_+>V_-$ (la única instancia del paper resuelta en forma cerrada,
    Apéndice C), **no existe ningún** punto fijo localmente estable —el punto fijo
-   repele para todo $\eta,T>0$—. Ahí (H1-loc) falla en su antecedente exactamente
-   como (H1) fallaba: el Teorema 1' es **vacuamente cierto pero inútil**, igual que
+   repele para todo $\eta,T>0$—. Ahí la estabilidad rápida local falla en su antecedente exactamente
+   como la estabilidad rápida fallaba: el Teorema 1' es **vacuamente cierto pero inútil**, igual que
    el Teorema 1 original. Ninguna relajación de globalidad arregla un caso donde no
    hay *ningún* candidato local. Esto es justo la instrucción del proyecto: no
    ofrecer un enunciado más débil que solo parezca progreso.
@@ -257,14 +257,14 @@ $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\
    estrictamente lineal, aunque desde 2026-08-08 esto ya no es la única vía: paper
    Apéndice K.14 cierra pasos constantes + capa rápida no lineal por una vía
    autónoma, sin importar Kwon et al. ni ninguna literatura de ruido — condicional
-   a (H1) local, no a que la capa rápida sea lineal.
-4. (H2) y (H4) locales no fueron verificadas aquí para el mapa de atención exacto;
-   solo se identificó la herramienta correcta para (H4) (Lakshminarayanan y
+   a la estabilidad rápida local, no a que la capa rápida sea lineal.
+4. La Lipschitz global de los campos y la acotación casi segura locales no fueron verificadas aquí para el mapa de atención exacto;
+   solo se identificó la herramienta correcta para la acotación casi segura (Lakshminarayanan y
    Bhatnagar, 2017), sin aplicarla.
 
 ## 5. Comparación honesta con K.2/K.3
 
-K.2 (núcleo lineal) y K.3 (cableado amortiguado) cierran (H1)–(H4) **como
+K.2 (núcleo lineal) y K.3 (cableado amortiguado) cierran las cuatro hipótesis del puente **como
 teoremas**, sin hipótesis pendientes, a cambio de tocar el núcleo o el cableado. La
 ruta de esta nota no toca ni núcleo ni cableado —preserva la Definición 1 literal—,
 pero no llega a teorema incondicional: llega a un teorema **condicional a una

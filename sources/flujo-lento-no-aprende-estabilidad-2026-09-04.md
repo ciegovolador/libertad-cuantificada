@@ -45,7 +45,7 @@ mueve lo que ve. La sorpresa reescribe el enrutamiento, no el paso de valor. Y c
 paso de valor el que fija el acoplamiento —y por lo tanto la estabilidad—, la estabilidad de
 la relación queda decidida en la **inicialización**.
 
-Para (H1) esto dice algo operativo: **dónde no buscar**. (H1) postula un abierto $\Theta_0$
+Para la estabilidad rápida esto dice algo operativo: **dónde no buscar**. La estabilidad rápida postula un abierto $\Theta_0$
 de reglas donde la capa rápida es estable; lo que se prueba acá es que ese abierto no se
 alcanza aprendiendo desde afuera. La trayectoria del aprendizaje no cruza la frontera.
 

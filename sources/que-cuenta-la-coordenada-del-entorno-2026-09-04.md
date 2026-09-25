@@ -60,8 +60,8 @@ vectoriza $\gamma$ ($\bar u(\vec v_2)-\bar u(\vec v_1)=\bar\Gamma(\vec v_2-\vec 
 
 | se elige | consecuencia |
 |---|---|
-| **máximo** (por componente) | $c_V=|W_v|$, óptima; la asimetría de contención es **real**: techo del contenedor $=R\times$ el del contenido, `contained_is_the_min`, fracción antisimétrica $(R-1)/(R+1)$ — todo el eje de **magnitud** de `NUCLEO.md` §15 queda en pie |
-| **L1** (total) | $c_V=|W_v|/R$; las dos ganancias cruzadas **coinciden**, la asimetría de contención **desaparece**, y con ella el punto (3) de §15 y la fracción antisimétrica |
+| **máximo** (por componente) | $c_V=\|W_v\|$, óptima; la asimetría de contención es **real**: techo del contenedor $=R\times$ el del contenido, `contained_is_the_min`, fracción antisimétrica $(R-1)/(R+1)$ — todo el eje de **magnitud** de `NUCLEO.md` §15 queda en pie |
+| **L1** (total) | $c_V=\|W_v\|/R$; las dos ganancias cruzadas **coinciden**, la asimetría de contención **desaparece**, y con ella el punto (3) de §15 y la fracción antisimétrica |
 
 **Lo que NO depende de la decisión**: todo el eje de **signo** — que la rotación pide
 $bc<0$, que la contención a signo común nunca rota, que el signo sale de **monotonía sola**

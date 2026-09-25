@@ -1,11 +1,11 @@
 src: research plan (Claude Code, session 2026-08-22), persisted per user request ("attack the main problem, write a plan to persist")
-title: Attacking the free-field (H1) problem — robustness of monotonicity near the tied line
+title: Attacking the free-field la estabilidad rápida problem — robustness of monotonicity near the tied line
 status: Tier 0 CLOSED; "full resolution" sub-result CLOSED (MonotoneForcesGradientTied.v); Tier 1 CLOSED 2026-08-22 (coq/theories/NearTiedLineLocalStability.v, 0 Admitted, 2 Qed) — this is the one that actually extends proof coverage, not just confirms a boundary; Tier 1's abstract-to-concrete gap CLOSED 2026-08-22 (coq/theories/TiedLineMultiRegionInstance.v, 0 Admitted, 7 Qed); Tier 2 (corrected version — indirect/Lyapunov method, not MVT+Banach) CLOSED 2026-08-22 (coq/theories/LinearizationImpliesLocalStability.v, 0 Admitted, 4 Qed, compiled clean first attempt)
 
 # Context
 
 The paper's own introduction (`manuscript/paper.md:63-88`) states the central open
-problem directly: for the **free field** (V unrelated to C), "(H1) sigue siendo el
+problem directly: for the **free field** (V unrelated to C), "la estabilidad rápida sigue siendo el
 **problema abierto** que motivó todo el marco." The structural reason, spelled out in
 `sources/umbral-rapido-lento-cierre-regimen-saciado.md` §5 (lines 59-85): the fixed-point
 Jacobian is `D_xF = I + η·D_pb`, and only the *sign* of `D_pb` (via `Cov_w(V,C)`)
@@ -37,11 +37,11 @@ term from `Δ` — but monotonicity of `b` only needs the **symmetric part** of 
 stay NSD, which is exactly `bil(D_pb, u, u)` for all `u` — the same quadratic-form
 language `PsdRepeller.v` and `BaillonHaddadSatiatedConvergence.v` already use, and the
 same Cauchy-Schwarz + AM-GM bound already proven to work there. If this goes through, it
-shows (H1)'s local half closes on a genuine **open neighborhood** of the tied line, not
+shows la estabilidad rápida's local half closes on a genuine **open neighborhood** of the tied line, not
 just the line itself — the positive-side mirror of Observación 8 (which shows the *free*
 point `V=C` is surrounded by an open ball of *repulsion*).
 
-**Honest scope, stated up front**: this does **not** solve (H1) for arbitrary free `V`
+**Honest scope, stated up front**: this does **not** solve la estabilidad rápida for arbitrary free `V`
 — the counterexample proves that's false in general, and this plan does not promise
 otherwise. It extends the *closed* region of V-space from "exactly the tied line" to
 "an open neighborhood of it," the correct, achievable generalization matching this
@@ -52,11 +52,11 @@ the paper's full motivating question in one pass.
 
 Asked directly ("what does solve the main problem?", 2026-08-22) — worth stating
 precisely rather than leaving implicit. "Full resolution" can only mean one of two
-things, since "(H1) holds for arbitrary free `V`" is already **false** (the
+things, since "la estabilidad rápida holds for arbitrary free `V`" is already **false** (the
 counterexample below proves it, not just leaves it unproven):
 
 1. **A complete phase diagram** — exact necessary-and-sufficient conditions on
-   `{V_i,C_i,Wq,Wk}` for (H1). This would need: (a) general-dimension spectral theory
+   `{V_i,C_i,Wq,Wk}` for la estabilidad rápida. This would need: (a) general-dimension spectral theory
    for non-symmetric real matrices, the same wall this project has repeatedly and
    correctly deferred (Proposición 14(iv), Teorema 1's `P≻0`) — without it, no local
    classification exists for `d>1` fixed points, let alone a global one; (b) a
@@ -351,7 +351,7 @@ This closes the free-field attack plan's own scoped ambition end to end: Tier 0
 stability, general dimension, near the tied line) → the abstract-to-concrete instance
 (real multi-region data) → Tier 2 (the linearization result implies genuine nonlinear
 local asymptotic stability). The explicit non-goals stated at the top of this plan still
-stand unchanged: this does not solve (H1) for arbitrary free `V` (the counterexample
+stand unchanged: this does not solve la estabilidad rápida for arbitrary free `V` (the counterexample
 still stands), and no attempt was made at a full phase diagram or a global-in-`p`
 result — see the "Ceiling" section above, unchanged by any of today's work.
 

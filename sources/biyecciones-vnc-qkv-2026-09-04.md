@@ -189,8 +189,8 @@ la virtud de las Observaciones 4/5, la Observación 5bis, y el Apéndice H.8 (la
 tiene nodos $\{V_a\}$; con una sola $V$ no hay red).
 
 **El argumento tentador, y por qué falla.** M5 pone $C$ en la ranura Value, lo que evoca las
-**Observaciones 10/11** —la rama saciada $V_i=cW_q^\top C_i$, $c<0$, que cierra (H1), (H2),
-(H4) sin condiciones—. Pero el contenido de la Observación 10 es **de ranura**: dice que la
+**Observaciones 10/11** —la rama saciada $V_i=cW_q^\top C_i$, $c<0$, que cierra la estabilidad rápida, la Lipschitz global de los campos,
+la acotación casi segura sin condiciones—. Pero el contenido de la Observación 10 es **de ranura**: dice que la
 capa rápida es campo de gradiente si y sólo si *la familia de la ranura Value es
 $cW_q^\top\times$ la familia de la ranura Key*. Con $V_i=AC_i$ sale
 $\mathrm{Cov}_w(V,C)=A\,\mathrm{Cov}_w(C,C)$, luego
@@ -294,7 +294,7 @@ $\partial b/\partial N=(1/T)\mathrm{Cov}_w(V,C)$ — derivación verificada.
 $\mathrm{tr}\,\mathrm{Cov}_w(V,C)=\mathrm{Var}_w(V)$ bajo $W_v=W_k$ — verificada.
 $D_pb=(1/T)\mathrm{Cov}_w(V,C)W_q$ (Observación 9) — verificada; el $W_q$ final es
 $\partial N/\partial p$. El umbral de K.3, $T>\|W_q\|\|W_k\|\|W_v\|R_E^2$, es simétrico en
-$W_k,W_v$ — la evidencia más limpia de que el cierre de (H1) en régimen amortiguado es
+$W_k,W_v$ — la evidencia más limpia de que el cierre de la estabilidad rápida en régimen amortiguado es
 enteramente ciego al etiquetado $C$/$V$.
 
 ## Qué se aplicó al paper y qué no (2026-09-04)

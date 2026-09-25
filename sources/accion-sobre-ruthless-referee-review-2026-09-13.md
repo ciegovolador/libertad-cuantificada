@@ -28,7 +28,7 @@ de la propia revisión), corrige lo que estaba mal, y **no** toca Fase 3/4 (esti
 | A4 | «reglas divergen» excede el ledger; «no es una patología numérica» contradice el soporte | L3285–3291: la parentética previa ya declaraba «no está probado; con paso constante se observa»; el párrafo siguiente sobre-nombraba | **Confirmado** — ejecutado (se ata «divergen» a K.14/observación; la no-coercividad queda como lo demostrado) |
 | B1 | §6.1 «demostrados» para 5 resultados que el ledger marca ◐/∅/⊢ | Ledger L1375 (P7 ⊢), L1390 (T1 ◐), L1395 (P9 ◐), L1413 (P6 ∅), L1417 (Lema 2 ∅) | **Confirmado** — ejecutado |
 | B2 | «promedio 2.0 demostrado (Corolario 6)» vs fila ◐ | Corolario 6 ◐ en L1404 («instancia Regla 30, T=2 ⊢; general n ∅») | **Confirmado** — ejecutado (tres registros declarados) |
-| B3 | columna softmax de K.2 dice (H1)/(H4) «Conjeturada» aun cuando §6.4 marca lo contrario | L3511–3512 en vivo («Conjeturada»); (H1) global falsa y (H4) lenta sin-piso están en filas §6.4 | **Confirmado** — ejecutado con estados single-valued |
+| B3 | columna softmax de K.2 dice la estabilidad rápida/la acotación casi segura «Conjeturada» aun cuando §6.4 marca lo contrario | L3511–3512 en vivo («Conjeturada»); la estabilidad rápida global falsa y la acotación casi segura lenta sin-piso están en filas §6.4 | **Confirmado** — ejecutado con estados single-valued |
 | B4 | «exactamente una fila» violada por Proposición 3 (dos filas) | L1374 («3(i,iii–iv)») y L1411 («3(ii)») | **Confirmado** — ejecutado (cláusula de partes mecanizadas por separado) |
 | C2 | «se mide» es protocolo sin ejecutar; estimador ∅; rama multiestable no nombrada | Título K.11 L4096; Prop 10 fila ∅ (L1414); Obs 6 ∅ (L1418) | **Confirmado** — ejecutado (título + dos costos nuevos) |
 | C3 | «AC↔atención» conserva flecha bidireccional vs §2.3 | 5 sitios en vivo (L1410, L3323, L5233, L5244, L5964) | **Confirmado** — ejecutado (↔→→) |
@@ -41,7 +41,7 @@ de la propia revisión), corrige lo que estaba mal, y **no** toca Fase 3/4 (esti
 - **A1** (§4.4): Λ restringido al régimen hiperbólico ($\rho\neq1$, donde
   $\Lambda=\ln\rho(J)$); en la frontera no hiperbólica Λ=0 no separa: decide la
   linealización $|\lambda|=1$ + variedad central / acotación de la trayectoria.
-- **A2** (§4.4; §6.5 ítem 7; umbral de (H1); enunciado canónico Ap. B): «cuatro escalas»
+- **A2** (§4.4; §6.5 ítem 7; umbral de la estabilidad rápida; enunciado canónico Ap. B): «cuatro escalas»
   corregido a «tres escalas + cuarta recuperada en el límite $\eta_s\to0^+$ (necesaria, no
   suficiente, a paso finito)», en la rama γ≥0; el cuerpo ahora declara la rama que el
   apéndice ya tenía.
@@ -58,8 +58,8 @@ de la propia revisión), corrige lo que estaba mal, y **no** toca Fase 3/4 (esti
   §6.4 declara —P7 ⊢ completa; T1 y P9 ◐ (núcleo ⊢, eslabones ∅); P6 y Lema 2 ∅—».
 - **B2** (§6.1/L.4): «promedio 2.0 demostrado» → tres registros: analítico (n=3), numérico
   (24/24 y 32/32), Coq ⊢ (Regla 30, T=2); general n ∅ (Corolario 6, ◐).
-- **B3** (K.2 tabla comparativa): columna *softmax* de (H1) → «Local, teorema (H1-loc);
-  global, falsa (7/24)»; (H4) → «Mitad rápida ⊢; mitad lenta sin piso —refutada como
+- **B3** (K.2 tabla comparativa): columna *softmax* de la estabilidad rápida → «Local, teorema la estabilidad rápida local;
+  global, falsa (7/24)»; la acotación casi segura → «Mitad rápida ⊢; mitad lenta sin piso —refutada como
   coercividad; el weight decay la restaura». Se eliminó el último «Conjeturada» del árbol.
 - **B4** (§6.4 preámbulo de partición): «cada resultado —o cada parte de un resultado que se
   verifica por partes, como la Proposición 3— aparece en exactamente una fila».
@@ -87,14 +87,14 @@ como estaba.
    K.1 Hopf, C15 y K.12 «acota», las tres confirmadas contra el árbol vivo y corregidas. La
    `G2` (B.4 vs F.5) ya había quedado RESUELTA por la revisión misma.
 4. **Fase 3/4/5** (barrido de estilo, edición manual, guardas de estilo §VIII): gated por
-   D1 (adelgazamiento de §6.4), D2 ((H1) canónico), D3 (contrato de rama de frontera).
+   D1 (adelgazamiento de §6.4), D2 (la estabilidad rápida canónico), D3 (contrato de rama de frontera).
    La Fase 5 además regenera `artifacts/paper.typ` y corre `LIBERTAD_REQUIRE_COQ=1`.
 
 ## 4. Decisiones que siguen abiertas para el autor (D1–D4 de la revisión)
 
 - D1: §6.4 → tabla compacta de símbolos (la regla AGENTS.md de la que derivó el paper) o
   tabla anotada actual.
-- D2: (H1) «falsa en lo global, teorema en lo local» en una sola frase canónica.
+- D2: la estabilidad rápida «falsa en lo global, teorema en lo local» en una sola frase canónica.
 - D3: contrato de rama de la frontera (γ=+1 eje de continuación, γ=−1 eje de ayuda,
   colapso en |γ|=1).
 - D4: quién ejecuta las fases restantes.
@@ -110,7 +110,7 @@ de la revisión, más C4, que estaba mal diferida.
   ($l_1\equiv0$), que el propio preámbulo de K.1 ya declaraba. La referencia es el **contraste**,
   no el parecido: «como en» → «a diferencia de». **Ejecutado.**
 - **C15 (§6.1)** — «Cuatro resultados … **dos** de ellas de afirmaciones propias» no componía
-  contra su propia lista: (H1) refutada dos veces (Observaciones 7 y 8), la mitad lenta de (H4),
+  contra su propia lista: la estabilidad rápida refutada dos veces (Observaciones 7 y 8), la mitad lenta de la acotación casi segura,
   y la Proposición 14(v), que —lo dice la misma frase— «refuta el eslogan que el propio
   vocabulario de bivectores sugería». Son **cuatro de cuatro** sobre afirmaciones propias: el
   número verdadero era más fuerte que el impreso. **Ejecutado.**

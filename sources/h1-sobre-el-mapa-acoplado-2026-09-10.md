@@ -1,14 +1,14 @@
-# (H1) sobre el mapa acoplado: la cadena completa
+# la estabilidad rápida sobre el mapa acoplado: la cadena completa
 
 Fecha: 2026-09-10. Estado —**corregido el 2026-09-10 tras revisión independiente**, el
-titular original decía «(H1) cerrada sobre el mapa acoplado» y era una sobre-declaración—:
-**una de las tres cláusulas de (H1), sobre un subsistema reducido de dos jugadores** bajo la
+titular original decía «la estabilidad rápida cerrada sobre el mapa acoplado» y era una sobre-declaración—:
+**una de las tres cláusulas de la estabilidad rápida, sobre un subsistema reducido de dos jugadores** bajo la
 condición *small-gain* global, con la existencia del punto fijo supuesta y el paso mapa→EDO
-pendiente; las mitades rápidas de (H2) y (H4) salen de regalo. El umbral de temperatura del
+pendiente; las mitades rápidas de la Lipschitz global de los campos y la acotación casi segura salen de regalo. El umbral de temperatura del
 Apéndice K.3 **no** compone hacia ella: lo mecanizado es la aritmética que va de cuatro
 sensibilidades acotadas a la desigualdad *small-gain*, y que K.3 produzca esas cuatro cotas
 —en particular las **cruzadas**, que ningún teorema de K.3 toca— está sin mecanizar. La
-amortiguación resulta **necesaria para esa vía** (no para (H1)). Y sobre la mitad **lenta**: **(H4) es falsa** para la energía libre
+amortiguación resulta **necesaria para esa vía** (no para la estabilidad rápida). Y sobre la mitad **lenta**: **la acotación casi segura es falsa** para la energía libre
 tal como está escrita, con reparación exacta y cotizada por el *weight decay*. **Ocho archivos
 Coq nuevos**, 0 `Admitted`, `coqc` nativo y `check.sh` en cero los ocho.
 
@@ -36,7 +36,7 @@ que además admitía entre guiones que «§2.2 nombra el *teacher* sin escribir 
 Se subió a §2.2:
 $$p'_{t+1} = (1-\beta_P)p'_t + \beta_P p_t, \qquad E'_{t+1} = (1-\beta_E)E'_t + \beta_E E_t.$$
 
-Sin esto, (H1), el Lema 2 y el Teorema 1 estaban enunciados sobre un objeto sin referente. No
+Sin esto, la estabilidad rápida, el Lema 2 y el Teorema 1 estaban enunciados sobre un objeto sin referente. No
 es un teorema débil: es un enunciado que no habla de nada.
 
 ### 1. La contracción estaba; faltaba iterarla
@@ -46,7 +46,7 @@ es un teorema débil: es un enunciado que no habla de nada.
 * `coupled_strict_contraction` — contracción estricta en max-norm sobre el par $(p,E)$;
 * `coupled_fixed_point_unique` — a lo sumo un punto fijo conjunto.
 
-Y el paper decía, correctamente, «dos de las piezas de (H1), no la hipótesis entera». La
+Y el paper decía, correctamente, «dos de las piezas de la estabilidad rápida, no la hipótesis entera». La
 pieza que faltaba es la que convierte una contracción en **estabilidad asintótica global**, y
 no es corolario sin argumento: **hay que iterarla**. Nadie la había iterado.
 
@@ -58,19 +58,19 @@ con la propiedad de contracción —compone con la max-norm del par y con la euc
 (`coupled_globally_asymptotically_stable` (versión abstracta; la instanciada contra el par real es `real_pair_converges_globally`, `CoupledSmallGainGlobalDecay.v`) ``). Sin la instanciación sería un teorema abstracto y
 no una clausura de nada.
 
-### 2. La misma desigualdad paga (H2) y (H4) rápidas
+### 2. La misma desigualdad paga la Lipschitz global de los campos y la acotación casi segura rápidas
 
 El Hecho 5 pide cuatro hipótesis. Sobre la mitad rápida, tres salen de la misma condición:
 
-* **(H1)** por la iteración de arriba.
-* **(H2)** *por concesión*: las constantes $\|D_pb^P\|,\|D_Eb^P\|,\dots$ que la condición
-  *small-gain* usa **son** las de Lipschitz global que (H2) pide. Suponerla es concederla.
-* **(H4)** *por derivación*: como $q^k\le1$, la órbita nunca se aleja del punto fijo más que
+* **la estabilidad rápida** por la iteración de arriba.
+* **la Lipschitz global de los campos** *por concesión*: las constantes $\|D_pb^P\|,\|D_Eb^P\|,\dots$ que la condición
+  *small-gain* usa **son** las de Lipschitz global que la Lipschitz global de los campos pide. Suponerla es concederla.
+* **la acotación casi segura** *por derivación*: como $q^k\le1$, la órbita nunca se aleja del punto fijo más que
   su distancia inicial. **No hace falta converger para estar acotado — basta no alejarse**
   (`orbit_bounded_by_initial_distance`, `coupled_orbit_bounded`).
 
-Quedan las **mitades lentas** de (H2) y (H4) —hablan de $\theta$, sobre el cual *small-gain*
-no dice nada— y (H3), que es diseño del *schedule*. (Sobre la de (H4) hay respuesta, y es
+Quedan las **mitades lentas** de la Lipschitz global de los campos y la acotación casi segura —hablan de $\theta$, sobre el cual *small-gain*
+no dice nada— y los pasos decrecientes, que son diseño del *schedule*. (Sobre la de la acotación casi segura hay respuesta, y es
 **negativa**: §5 abajo. En este punto de la cadena todavía estaba abierta.)
 
 Que una sola desigualdad cubra las tres mitades rápidas no es accidente de la demostración:
@@ -81,9 +81,9 @@ tres maneras.
 
 El paper guardaba en cajones distintos:
 
-* **K.3**, régimen amortiguado: cierra (H1) de **un** jugador bajo
+* **K.3**, régimen amortiguado: cierra la estabilidad rápida de **un** jugador bajo
   $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$;
-* **K.4**, cuarto aviso: la condición *small-gain*, que con §1 cierra (H1) de **dos**.
+* **K.4**, cuarto aviso: la condición *small-gain*, que con §1 cierra la estabilidad rápida de **dos**.
 
 Nunca se componen. Pero `attention_nonexpansive_paper` prueba que bajo el umbral vale
 $\|(1/T)\mathrm{Cov}_w(V,C)W_q\|_{op}\le1$ — y esa norma **es** $\|D_pb\|$ por la identidad de
@@ -103,7 +103,7 @@ archivo.)*
 Todo se escribió en forma **multiplicada, sin división**: `lra` no encontraba testigo con las
 divisiones, y es el estilo que el resto del proyecto usa por esta misma razón.
 
-### 4. La amortiguación es necesaria — para esta vía, no para (H1)
+### 4. La amortiguación es necesaria — para esta vía, no para la estabilidad rápida
 
 El umbral diverge cuando $\lambda'\to0$. Eso no es artefacto de la cota: con $\lambda'=0$ la
 desigualdad pide $\eta(\|D_pb^P\|+\|D_Eb^P\|)<0$, imposible salvo acoplamiento nulo, y
@@ -117,12 +117,12 @@ sensibilidades; $\lambda'$ entra por la derecha y no se compensa con ella.
 «explica» la Observación 7. **Es falso, y verificarlo lo mostró.** La Observación 7 falla por
 el **signo** de la realimentación ($V_+>V_-$), no por falta de amortiguación, y en la rama
 $V_+<V_-$ da estabilidad **global con $\lambda'=0$**. De modo que $\lambda'>0$ **no** es
-necesario para (H1); es necesario para la **vía** *small-gain*.
+necesario para la estabilidad rápida; es necesario para la **vía** *small-gain*.
 
 Lo correcto, y más interesante: **las dos condiciones suficientes son disjuntas y ninguna
 contiene a la otra.** El criterio de signo mira la dirección y no le importa la magnitud;
 *small-gain* mira la magnitud y no le importa el signo. La rama estable de la Observación 7 es
-un caso donde (H1) vale y *small-gain* no lo ve.
+un caso donde la estabilidad rápida vale y *small-gain* no lo ve.
 
 ## Aparte: el modo neutro de la auto-destilación
 
@@ -144,16 +144,16 @@ la hipótesis de invariancia del bloque.
 
 | archivo | qué cierra | `Qed` |
 |---|---|---|
-| `CoupledSmallGainGlobalDecay.v` | (H1) sobre el mapa acoplado + (H4) rápida | 8 |
+| `CoupledSmallGainGlobalDecay.v` | la estabilidad rápida sobre el mapa acoplado + la acotación casi segura rápida | 8 |
 | `TemperatureImpliesSmallGain.v` | temperatura ⟹ *small-gain*; necesidad de la amortiguación | 8 |
 | `SelfDistillationNeutralMode.v` | el modo neutro y su ruptura por signo | 8 |
 | `TwoRegionRealizesRankOne.v` | realizabilidad de la Observación 10 | — |
 | `CubicRealRootExists.v` | la raíz de la Proposición 14(iii), vía IVT | 6 |
 | `DiagonalGaugeSymmetrization.v` | el bicondicional de la Proposición 7(iii-bis) | 7 |
-| `FreeEnergyUnboundedBelow.v` | (H4) lenta **refutada**, y su reparación coerciva | 10 |
+| `FreeEnergyUnboundedBelow.v` | la acotación casi segura lenta **refutada**, y su reparación coerciva | 10 |
 | `WeightDecayBuysRuleMargin.v` | el *weight decay* cotizado: $\kappa_0\mapsto\kappa_0+\mu$ | 6 |
 
-### 5. La mitad lenta de (H4) no está abierta: es **falsa**
+### 5. La mitad lenta de la acotación casi segura no está abierta: es **falsa**
 
 `FreeEnergyUnboundedBelow.v`. La energía libre $\mathcal F=-\ln Z$ de la Definición 7, sin
 regularizador, **no está acotada por abajo** a lo largo del rayo de escala $W_q\mapsto cW_q$.
@@ -167,8 +167,8 @@ es lo que el objetivo pide. El agente no aprende sobre el mundo: aprende a que e
 importe más, y eso no satura porque **él controla la vara con la que mide la atracción**.
 
 **Qué rompe y qué no, con precisión.** El Teorema 1 es un enunciado sobre la EDO lenta y sólo
-necesita (H1) vía el Lema 2: sigue siendo cierto. Lo que necesita (H4) es el **Hecho 5**, la
-reducción del algoritmo discreto a esa EDO. Sin (H4) la EDO **no es el límite del algoritmo
+necesita la estabilidad rápida vía el Lema 2: sigue siendo cierto. Lo que necesita la acotación casi segura es el **Hecho 5**, la
+reducción del algoritmo discreto a esa EDO. Sin la acotación casi segura la EDO **no es el límite del algoritmo
 real**: el Teorema 1 no se vuelve falso, **deja de hablar del sistema que se corre**. Es la
 diferencia entre un teorema equivocado y un teorema sobre otra cosa, y el paper tiene que
 decir cuál.
@@ -176,7 +176,7 @@ decir cuál.
 ### 6. La reparación, y su precio en la moneda del marco
 
 Mismo archivo, `regularized_energy_coercive`: un término $\tfrac{\mu}{2}\|\theta\|^2$ —*weight
-decay*— vuelve la energía **coerciva** con umbral explícito, y (H4) vale. El *weight decay*
+decay*— vuelve la energía **coerciva** con umbral explícito, y la acotación casi segura vale. El *weight decay*
 deja de ser higiene de entrenamiento y pasa a ser **la condición que hace legítima la
 reducción a dos escalas**.
 
@@ -214,11 +214,11 @@ y el marco tiene el vocabulario para nombrarla.
 
 ## Lo que queda, y no es bookkeeping
 
-La mitad lenta de **(H2)**: Lipschitz global del campo lento. Es lo único abierto sobre este
+La mitad lenta de **la Lipschitz global de los campos**: Lipschitz global del campo lento. Es lo único abierto sobre este
 mapa. Ni la temperatura, ni *small-gain*, ni el criterio de signo dicen nada de ahí, y —a
 diferencia de todo lo de arriba— **no tiene la forma de una pieza que existe y nadie compuso**.
 Es investigación abierta, sin plan de ataque conocido.
 
-Y (H3), que es una decisión de diseño del *schedule* y no un hecho del sistema — lo que sigue
+Y los pasos decrecientes, que son una decisión de diseño del *schedule* y no un hecho del sistema — lo que sigue
 abierto ahí es lo de siempre: un $(\eta_k,\eta_{s,k})$ con convergencia casi segura **sin
 ralentizar el aprendizaje**.

@@ -76,7 +76,7 @@ en L1441).
   la conducta rápida de la Definición 1, no una regla lenta $\Theta$. No se conflaciona
   con $\gamma$ (respuesta del entorno) ni con $\lambda'$ (auto-destilación). ✓
 - **Alcance.** Es el equilibrio rápido a $N,C,T$ fijos (una sola pasada de atención).
-  **No** afirma nada sobre la dinámica lenta (§4.5) ni sobre (H1)–(H4). Es Capa 2
+  **No** afirma nada sobre la dinámica lenta (§4.5) ni sobre las cuatro hipótesis del puente. Es Capa 2
   (puntero conceptual), sin teorema nuevo del cuerpo. ✓
 
 Nada aquí reclama novedad matemática: el principio variacional de Gibbs es clásico

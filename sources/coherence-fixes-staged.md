@@ -42,7 +42,7 @@ desarrolla en su propio archivo, `sources/subjetividad-obras-internas.md`.
 en que ambos jugadores reescriben sus propias reglas."
 
 **Rigor check**: verificado directamente contra §4.5.10 (paper.md:957-968), que dice
-"El Teorema 1 no es un teorema sobre la atención *softmax* real" — ninguna de (H1)-(H4)
+"El Teorema 1 no es un teorema sobre la atención *softmax* real" — ninguna de las cuatro hipótesis del puente
 verificada para la instancia que motiva el marco. "Paso necesario" en el Resumen
 promete más certeza de la que §4.5.10 admite. No requiere Coq (es una cuestión de
 registro epistémico, no una afirmación matemática nueva).

@@ -51,10 +51,11 @@ Conclusión Matemática: El bloque de cálculo de similitud QKT de la atención 
 4. Por qué ClifforNet supera la equivalencia
 
 Si bien podemos probar que contienen la misma matemática base, arquitecturas recientes como ClifforNet difieren del Transformer clásico en cómo escalan esta operación, evitando el cuello de botella de la atención global.
-Característica	Transformers (Self-Attention)	ClifforNet / GATr
-Operación Base	Producto punto (QKT)	Producto geométrico (ab=a⋅b+a∧b)
-Información Capturada	Solo similitud (escalar)	Similitud + Estructura espacial/rotacional (multivector)
-Complejidad Computacional	Cuadrática O(N2) debido al softmax global	Lineal O(N) mediante interacciones de densidad algebraica
+| Característica | Transformers (Self-Attention) | ClifforNet / GATr |
+|---|---|---|
+| Operación Base | Producto punto (QKT) | Producto geométrico (ab=a⋅b+a∧b) |
+| Información Capturada | Solo similitud (escalar) | Similitud + Estructura espacial/rotacional (multivector) |
+| Complejidad Computacional | Cuadrática O(N2) debido al softmax global | Lineal O(N) mediante interacciones de densidad algebraica |
 
 En resumen, mientras que la atención tradicional descarta toda la información geométrica para quedarse solo con un escalar de similitud, ClifforNet utiliza el producto cuña (a∧b) para propagar actualizaciones de estado basadas en conflictos geométricos locales, logrando entender el contexto global sin necesitar una matriz de atención densa.  
 

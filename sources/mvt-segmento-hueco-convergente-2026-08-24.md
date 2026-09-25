@@ -1,5 +1,5 @@
 src: investigación propia (Claude Code, sesión 2026-08-24, pase de "conexiones perdidas")
-title: El mismo hueco MVT/integral-de-segmento bloquea tres cierres distintos de (H1) —
+title: El mismo hueco MVT/integral-de-segmento bloquea tres cierres distintos de la estabilidad rápida —
   y este proyecto ya tiene precedente de trabajo para exactamente esa técnica
 o/: Claude Code
 
@@ -75,7 +75,7 @@ trivial, pero tampoco un muro nuevo: es la MISMA familia de argumento que
 Cerrar ESE lema genérico una sola vez, en un archivo compartido, desbloquearía:
 - `DampedWiringKMConvergence.v`'s `jacobian_bound_implies_nonexpansive` (K.3, régimen
   amortiguado, `N` general) — hoy mismo cerrado en su forma abstracta, este sería el
-  ÚLTIMO hueco genuino que falta para tener (H1) —el umbral rápido-lento, la estabilidad
+  ÚLTIMO hueco genuino que falta para tener la estabilidad rápida —el umbral rápido-lento, la estabilidad
   global de la capa rápida— sin ninguna hipótesis analítica citada más allá de
   Brouwer/Opial mismos.
 - `BaillonHaddadSatiatedConvergence.v`'s `cocoercive_gradient` (Observación 11, rama

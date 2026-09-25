@@ -45,7 +45,7 @@ Y con $M$ **diagonal** el sistema **se desacopla**: el Jacobiano de $b$ es diago
 capa rápida son $n$ copias **independientes** del sistema de la Observación 7.
 
 Eso tiene una consecuencia que conviene decir sin adornos: la Observación 7 es el
-resultado **negativo** del paper —ahí (H1) *falla* para la recursión aditiva, y
+resultado **negativo** del paper —ahí la estabilidad rápida *falla* para la recursión aditiva, y
 `HopfieldResidualInstability.v` lo mecaniza—. Si el sistema de cubo con $M$ diagonal es
 literalmente $n$ copias de ese, entonces **hereda la inestabilidad coordenada a
 coordenada**, y toda la maquinaria ya construida para $R=2$ (criterio exacto de la
@@ -69,7 +69,7 @@ El enunciado correcto y general es el de §1 de este documento.
 
 ## 5. Qué habilita
 
-- **(H1) sobre esta familia deja de ser analíticamente opaca**: la recursión es
+- **la estabilidad rápida sobre esta familia deja de ser analíticamente opaca**: la recursión es
   $p_{t+1}=p_t+\frac{\eta}{\sqrt n}M\tanh(W_qp_t/(T\sqrt n))$, una red tanh recurrente
   clásica. Con $M$ diagonal son $n$ problemas 1-D exactamente resolubles, del tipo que la
   Observación 7 ya resuelve en forma cerrada.

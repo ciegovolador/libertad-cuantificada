@@ -5,7 +5,7 @@ Fecha: 2026-09-03. Estado: `coq/theories/CoupledSmallGain.v`, 30 resultados,
 
 ## Por qué esto y no otra cosa
 
-El cuarto aviso de (H1) (Apéndice K.4) dice dos cosas. Una, que **ninguna** de las
+El cuarto aviso de la estabilidad rápida (Apéndice K.4) dice dos cosas. Una, que **ninguna** de las
 clausuras del apéndice analiza el mapa acoplado $F$ de dos jugadores: todas analizan el
 subsistema de un jugador con el entorno congelado. Dos —y esto es lo que se aprovechó
 aquí— que *«el candidato natural es un argumento tipo small-gain sobre las sensibilidades
@@ -14,7 +14,7 @@ cruzadas $\|D_Eb^P\|,\|D_pb^E\|$»*.
 Ese candidato estaba **nombrado y sin intentar**. Aparecía exactamente una vez en el
 paper, una vez en `TODOS.md` —donde quedó diferido a «una sesión futura dedicada»— y cero
 veces en Coq. Era, con diferencia, el hueco de mayor apalancamiento del proyecto: todo el
-Teorema 1 pasa por (H1), y (H1) está enunciada sobre $F$, no sobre el subsistema reducido.
+Teorema 1 pasa por la estabilidad rápida, y la estabilidad rápida está enunciada sobre $F$, no sobre el subsistema reducido.
 
 Lo que cambió el precio es la cadena de la capa tanh
 ([`cadena-contraccion-capa-tanh-2026-09-03.md`](cadena-contraccion-capa-tanh-2026-09-03.md)).
@@ -44,7 +44,7 @@ $$|1-\lambda'|+\eta(L_{pp}+L_{pe})<1,\qquad |1-\mu'|+\eta(L_{ep}+L_{ee})<1.$$
 Cada jugador amortigua su propia desviación **más** la ganancia que le entra del otro.
 
 Bajo ella: contracción estricta, y **a lo sumo un punto fijo conjunto**. Son las piezas 1
-y 3 de (H1) —unicidad, y el radio espectral, que queda acotado por la norma inducida—,
+y 3 de la estabilidad rápida —unicidad, y el radio espectral, que queda acotado por la norma inducida—,
 esta vez sobre el mapa acoplado.
 
 **Testigo de no vacuidad.** La familia separable
@@ -57,7 +57,7 @@ juego de hipótesis no es vacío, nada más.
 
 Conviene decirlo antes de que alguien lo cite de más:
 
-- **No es (H1) cerrada.** Faltan la pieza 2 —estabilidad asintótica **global** de la EDO,
+- **No es la estabilidad rápida cerrada.** Faltan la pieza 2 —estabilidad asintótica **global** de la EDO,
   que no se sigue de la contracción del mapa— y la verificación de que el abierto
   small-gain sea no vacío para la instancia de atención real, donde $L_{pe}$ y $L_{ep}$
   dependen de $W_q,W_k,W_v$ y de $T$. Esa última es la pregunta interesante que queda.

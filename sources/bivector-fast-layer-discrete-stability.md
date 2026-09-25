@@ -3,12 +3,12 @@ antisimétrico es un arma de doble filo en tiempo discreto, no "nunca desestabil
 
 **Origen**: usuario pide implementar el cruce Clifford/bivector propuesto en la
 conversación anterior — ¿la Proposición 13 ("el bivector nunca desestabiliza solo, a
-veces estabiliza") ayuda a cerrar (H1) para la capa rápida, combinada con la
+veces estabiliza") ayuda a cerrar la estabilidad rápida para la capa rápida, combinada con la
 no-expansividad de $b$ ya derivada en `network-science-combinatorial-bridge.md`?
 
 **Resultado, adelantado**: **no de la forma esperada** — y es un hallazgo genuino, no un
 fracaso vacío. La Proposición 13 es un resultado de **tiempo continuo** (la EDO lenta
-$\dot\theta=-\bar g(\theta)$, criterio de Routh-Hurwitz); (H1) para la capa rápida es sobre
+$\dot\theta=-\bar g(\theta)$, criterio de Routh-Hurwitz); la estabilidad rápida para la capa rápida es sobre
 un **mapa discreto** ($x_{t+1}=F(x;\theta)$, criterio de Schur-Cohn/Jury). Son regímenes
 distintos, y el mismo objeto algebraico (descomposición simétrica+antisimétrica de una
 matriz $2\times2$) da una conclusión **diferente y más matizada** en cada uno — no un
@@ -19,7 +19,7 @@ simple trasplante del resultado ya probado.
 Grep sobre `paper.md`: Teorema 1 y Proposición 13 usan "positivo-estable" ($\min\mathrm{Re}\,\lambda>0$
 para la EDO $\dot\theta=-\bar g$) y el criterio de Routh-Hurwitz $2\times2$ (línea 882,
 892, 898: "tr$(S_J)>0\land$det$(S_J)>0$", "criterio de Routh-Hurwitz $2\times2$
-demostrado desde cero"). Esto es un objeto de **tiempo continuo**. (H1), en cambio, exige
+demostrado desde cero"). Esto es un objeto de **tiempo continuo**. La estabilidad rápida, en cambio, exige
 $\rho(D_xF)<1$ para el **mapa** $F$ (línea 568) — tiempo discreto, criterio de Schur-Cohn,
 no Routh-Hurwitz. Además, $J$ (Proposición 13) vive en el **espacio de reglas** $\Theta$
 (el aviso de homónimo del propio paper, línea 525, ya distingue esto de $D_xF$, que vive

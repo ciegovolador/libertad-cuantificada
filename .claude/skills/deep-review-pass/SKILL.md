@@ -61,16 +61,33 @@ description: Spawn or run a high-effort structural/style review of the paper —
    §6.4 row already said so. The genuine gap was one step *inside* it that the paper itself
    declared ∅, which was smaller, real, and closeable. Verify the finding before ranking it,
    or the punch list attacks the wrong thing.
-10. **After any restructure, run a loss audit — and NOT with a line-level diff.** Moving text
-   reflows it, so `git diff` deletions are mostly noise (one such check produced 95 false
-   positives against 1 real loss). Split the OLD text into sentences, normalize the NEW
-   document into one word stream, and for each old sentence ask whether any ~8-word window
-   of it survives anywhere. Sort the survivors-less candidates into: reformulated / duplicate
-   removed once / redundant with a destination that already says it / **real loss** / **false
-   claim that left with the pruning**. Only the fourth needs action; the fifth is a gain. The
-   real loss is typically a **dependency** claim ("X before Y because if X falls it breaks
-   Y") hidden among ordering rationale — it goes to the dependent site, never back into the
-   index (STYLE_GUIDE §XVIII).
+10. **After any restructure, run `analysis/loss_audit.py` — on EVERY changed file, not the
+   one you think matters.** The tool exists precisely because this step kept being re-improvised
+   as a throwaway script aimed at `manuscript/paper.md`, while the other hundred changed files
+   got a pattern-scan for the bugs already anticipated. A detector built from your own
+   hypotheses can only confirm them. Run:
+
+   ```
+   python3 analysis/loss_audit.py --ref HEAD --map "(old)=new"   # repeatable
+   ```
+
+   It chunks the OLD text, normalises both sides to one word stream, and asks whether any
+   8-word window of each old chunk survives ANYWHERE in the new file — so reflow and
+   reordering are not loss (a line diff once produced 95 false positives against 1 real
+   loss), and a *declared* rename is not loss while an undeclared one that destroys a short
+   chunk is. Exit code 1 if anything is lost, so it can gate a commit.
+
+   Sort the survivors-less chunks into: reformulated / duplicate removed once / redundant with
+   a destination that already says it / **real loss** / **false claim that left with the
+   pruning**. Only the fourth needs action; the fifth is a gain. The real loss is typically a
+   **dependency** claim ("X before Y because if X falls it breaks Y") hidden among ordering
+   rationale — it goes to the dependent site, never back into the index (STYLE_GUIDE §XVIII).
+
+   **Its limit is pinned in `tests/test_loss_audit.py` and matters**: a change *inside* a long
+   sentence leaves other windows intact, so this answers "did a claim disappear", never "did
+   text change". Anything that must detect change needs a diff. Do not read a clean audit as
+   "nothing was altered".
+
 11. **Validate every detector against a hand-read sample BEFORE its output enters a finding.**
    A count is evidence about text, not about defects, and the step between the two is where
    audits go wrong silently. Three findings in one 2026-09-06 pass were artifacts, each with

@@ -4,8 +4,9 @@ src: investigación propia (Claude Code, sesión 2026-09-02), ítem 1 de "go ahe
 title: Corolario 6 nunca usó n=3 — el mismo enunciado, la misma demostración de una
   línea, vale para cualquier vecindario de n bits, verificado hasta n=15
 o/: Claude Code (sesión 2026-09-02)
-coq: no aplica — mismo estatus que Corolario 6 mismo (∅, misma laguna de Fourier-Walsh
-  finito).
+coq: **cerrado el 2026-09-24**. La laguna de Fourier-Walsh finito que esta nota daba por
+  bloqueante se construyó ese día (`FourierWalshGeneralN.v`, `fwcube_fubini`), y con ella
+  Corolario 6 pasa a ⊢ en general n — no por una instancia, sino por (i)/(ii) generales.
 
 # Corolario 6, generalizado — gratis, no nueva matemática
 

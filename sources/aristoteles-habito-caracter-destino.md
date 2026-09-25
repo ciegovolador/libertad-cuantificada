@@ -189,7 +189,7 @@ detalles del formalismo lo hacen literal, no metafórico:
 1. **$g$ se evalúa en $x_k$** — el estado rápido *corriente*, el que la conducta está
    produciendo ahora. La regla se reescribe a partir del comportamiento efectivamente
    ejecutado, no de un objetivo externo. Es exactamente "el comportamiento crea el hábito".
-2. **"Repetido" tiene forma matemática exacta: $b_k/a_k\to0$** (H3, Hecho 5) y
+2. **"Repetido" tiene forma matemática exacta: $b_k/a_k\to0$** (los pasos decrecientes, Hecho 5) y
    $\eta_s\ll\eta$. La separación de escalas *es* la repetición: la capa rápida debe
    completar muchas rondas por cada paso lento, de modo que lo que el paso lento ve no es
    un $b$ suelto sino $x^*(\theta)$, el equilibrio del comportamiento repetido (Lema 1,
@@ -358,7 +358,7 @@ eslabón, Heráclito DK 22 B119 (Kahn 1979, ISBN 9780521286459) — no Aristóte
 |---|---|---|---|---|
 | 1 | pensamiento → acción | $\alpha_i=\langle N,C_i\rangle$ → $w$ → $b$ (Def. 1); $T$ separa "condicionar" de "determinar" (Prop. 9) | $H(w)$; $\mathrm{Var}_w(V)$ (Ap. C) | alta |
 | 2 | acción → comportamiento | $b_t$ vs. órbita de $x_{t+1}=F(x_t;\theta)$, $\theta$ fijo (§2.2, Def. 6 capa rápida) | $\lvert\lambda\rvert$ (Def. 5), $\rho(J)$ (Prop. 3), $\Lambda$ (Ap. B) | alta |
-| 3 | comportamiento repetido → hábito | $\theta_{k+1}=\theta_k-\eta_s g(x_k,\theta_k)$ (Def. 6); "repetido" $=$ $b_k/a_k\to0$ (H3) | $1/\kappa_0$ (Teo. 1(i)); $\eta_s/\eta$ | muy alta |
+| 3 | comportamiento repetido → hábito | $\theta_{k+1}=\theta_k-\eta_s g(x_k,\theta_k)$ (Def. 6); "repetido" $=$ $b_k/a_k\to0$ los pasos decrecientes | $1/\kappa_0$ (Teo. 1(i)); $\eta_s/\eta$ | muy alta |
 | 4 | hábito → carácter | $(\theta^*,S_J,A)$ — no $\theta^*$ solo (Def. 7, Lema 1, Prop. 5, Teo. 1(ii)) | $(\mathrm{tr}\,S_J,\det S_J,\omega=\lVert B_A\rVert)$ (Cor. 4) | alta |
 | 5 | carácter → destino | Definición 9, seis destinos, ya aplicada a $\theta_t$ en §4.5 | rama de Cor. 4; Lema 2 y Prop. 12 recortan el eje | alta |
 

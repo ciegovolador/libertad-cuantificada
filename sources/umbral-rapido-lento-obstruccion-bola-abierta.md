@@ -1,17 +1,17 @@
 src: derivación propia (fase rigurosa)
-title: Ataque a (H1) — obstrucción de Bendixson para la capa rápida (R≥2, d≥1 general) y no-ajuste del umbral T de Apéndice K.3
+title: Ataque a la estabilidad rápida — obstrucción de Bendixson para la capa rápida (R≥2, d≥1 general) y no-ajuste del umbral T de Apéndice K.3
 o/: Claude Code (sesión 2026-08-06)
 
-# Ataque a (H1): una obstrucción general, no un ejemplo más
+# Ataque a la estabilidad rápida: una obstrucción general, no un ejemplo más
 
 ## 0. El problema exacto y qué se prueba aquí
 
 `manuscript/paper.md` Definición 1 (~línea 132) define el campo y la capa rápida
-$p_{t+1}=p_t+\eta\,b(p_t)$, $b(p)=\sum_iw_i(p)V_i$. (H1) (~línea 631, tabla ~línea 1056)
+$p_{t+1}=p_t+\eta\,b(p_t)$, $b(p)=\sum_iw_i(p)V_i$. La estabilidad rápida (~línea 631, tabla ~línea 1056)
 exige que $x^*(\theta)$ exista, sea único y globalmente asintóticamente estable, con
 $\rho(D_xF)<1$. Observación 5 (~línea 1061, prueba en Apéndice K.23, corregido
 2026-08-19 — decía "G.20", número obsoleto tras la renumeración de 2026-08-07) resuelve
-el caso $R=2$, $d=1$ por completo: (H1) es **falsa** cuando $V_+>V_-$, para todo $\eta,T>0$.
+el caso $R=2$, $d=1$ por completo: la estabilidad rápida es **falsa** cuando $V_+>V_-$, para todo $\eta,T>0$.
 Observación 6 (~línea 1070, prueba en Apéndice K.13, corregido 2026-08-19 — decía "G.22",
 mismo motivo) da el criterio local exacto para
 $R$ general pero en la práctica sólo se evalúa en el caso escalar. El párrafo
@@ -30,7 +30,7 @@ cerrada, no simulación):
   **repulsor estricto** ($\rho(D_xF(0))>1$) **para todo $\eta,T>0$**. Esto extiende
   Observación 5 de $(R,d)=(2,1)$ a *cualquier* $R\ge d+1$, $d\ge1$, y convierte la
   observación de codimensión-cero "$V=C$ da varianza no negativa" en un resultado de
-  **codimensión llena, abierto en el espacio de parámetros** — exactamente lo que (H1)
+  **codimensión llena, abierto en el espacio de parámetros** — exactamente lo que la estabilidad rápida
   necesitaría para ser cierta y que aquí se muestra que no puede serlo en ese entorno.
 - **Teorema 2** (secundario, sobre Apéndice K.3, ~línea 2901): el umbral
   $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ que hace a $b$ no-expansiva (vía Popoviciu +
@@ -158,7 +158,7 @@ configuración de Observación 5.
 
 ### 2.5 Teorema 1 (enunciado completo)
 
-> **Teorema 1 (obstrucción abierta a (H1), $R\ge d+1$ general).** Sea $d\ge1$, $R\ge d+1$,
+> **Teorema 1 (obstrucción abierta a la estabilidad rápida, $R\ge d+1$ general).** Sea $d\ge1$, $R\ge d+1$,
 > $\{C_i\}_{i=1}^R\subset\mathbb R^d$ con $\sum_iC_i=0$ y $\Sigma_C:=(1/R)\sum_iC_iC_i^\top
 > \succ0$ (abierto y denso en configuraciones centradas; realizado p.ej. por el simplex
 > regular centrado). Sea
@@ -170,7 +170,7 @@ configuración de Observación 5.
 > **(i)** $p^*=0$ es punto fijo exacto de $b$; **(ii)** $p^*=0$ es un repulsor estricto,
 > $$\rho\big(D_pF(0)\big)\;\ge\;1+\frac\eta T\Big[\lambda_{\min}(\Sigma_C)-
 > \max_i\|\Delta_i\|\max_i\|C_i\|\Big]\;>\;1.$$
-> En particular (H1) es falsa para todo campo en este entorno abierto —no sólo en un
+> En particular la estabilidad rápida es falsa para todo campo en este entorno abierto —no sólo en un
 > punto aislado del espacio de parámetros—.
 >
 > *(Demostración: Lema 2 da (i); Lemas 3–4 dan $\lambda_{\min}(\mathrm{sym}(M))>0$

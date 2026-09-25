@@ -1,11 +1,11 @@
-# (H1) pieza 2: el certificado de Lyapunov
+# la estabilidad rápida pieza 2: el certificado de Lyapunov
 
 Fecha: 2026-09-04. Estado: `coq/theories/LyapunovGlobalStability.v`, 7 resultados,
 0 `Admitted`, `check.sh` código 0.
 
 ## La pieza que nunca se había intentado
 
-(H1) pide tres cosas sobre el campo rápido $h(x)=F(x)-x$:
+la estabilidad rápida pide tres cosas sobre el campo rápido $h(x)=F(x)-x$:
 
 1. equilibrio único,
 2. **globalmente asintóticamente estable** para $\dot x=h(x)$,
@@ -75,7 +75,7 @@ hipótesis tienen `ip u u`: propositionalmente iguales, sintácticamente distint
 responde «Cannot find witness». Hay que **desplegar antes de abreviar**. Es la misma familia
 que la lección ya registrada sobre el orden de los nombres en un `unfold` múltiple.
 
-## Qué queda de (H1)
+## Qué queda de la estabilidad rápida
 
 - **Pieza 2 en max-norm**: derivadas de Dini. Categoría (a), voluminosa.
 - **Pieza 1 y 3 fuera del régimen de pesos uniformes**: sigue pidiendo $D_Eb$, o sea

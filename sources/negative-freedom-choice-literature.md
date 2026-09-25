@@ -38,11 +38,10 @@ Estado real, ítem por ítem:
 | Entradas verificadas en `bibliografia.md §22` | ✅ sí, las cinco (más cinco de otro hilo) |
 | Argumento estático-vs-dinámico | ✅ enunciado en §6.2, **demostrado** en `demo-genero-dinamico-vs-estatico.md` (Prop. A y B) |
 | Berlin | ❌ **ausente del paper entero** (`grep -ci berlin manuscript/paper.md` → 0) |
-| La noción de libertad **negativa**, discutida | ❌ ausente del cuerpo. Única ocurrencia de "negative freedom" en todo el archivo: el **título** de la referencia 125 (van Hees, 1998, "On the analysis of negative
-freedom") en la lista de Referencias. Nunca se usa como concepto. |
+| La noción de libertad **negativa**, discutida | ❌ ausente del cuerpo. Única ocurrencia de "negative freedom" en todo el archivo: el **título** de la referencia 125 (van Hees, 1998, "On the analysis of negative freedom") en la lista de Referencias. Nunca se usa como concepto. |
 | Conexión con $C$ (denominador de $S/C$) | ❌ ausente |
 | Conexión con $R$ y $H(w)$ (cardinalidad / diversidad) | ❌ ausente, y tampoco está en ninguna nota de `sources/` |
-| Conexión con $\mathfrak{E}\le\ln|\mathcal{A}|$ (Apéndice D) | ❌ ausente |
+| Conexión con $\mathfrak{E}\le\ln\vert\mathcal{A}\vert$ (Apéndice D) | ❌ ausente |
 
 **Una imprecisión concreta de §6.2 que conviene corregir.** La frase "rankea o mide
 conjuntos de oportunidad/capacidades" es falsa *para van Hees*. Van Hees (1998)

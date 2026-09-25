@@ -8,7 +8,7 @@ o/: Claude Code (sesión 2026-09-11/12)
 
 `LIBERTAD_REQUIRE_COQ=1 pytest tests/` (45 min): 750 passed, 7 failed, 2 skipped. Ninguno en la
 matemática. Dos míos, corregidos (orden de `_CoqProject` para el build en frío; etiquetas de
-filas «Teorema 1 — …» con ⊢ frente al ◐ de §6.4 → «(H1) local, pieza de la fila Teorema 1»).
+filas «Teorema 1 — …» con ⊢ frente al ◐ de §6.4 → «la estabilidad rápida local, pieza de la fila Teorema 1»).
 Cinco de la otra sesión (dos nativos sin registrar, `CoupledSmallGainVector.v` sin fila y con
 duplicados sin reconocer, ancla de B.4).
 
@@ -17,27 +17,27 @@ dos papers separados en inglés de 20–30 páginas (el núcleo del juego de reg
 operador de ruido). Verificado y compartido por mí, con matices:
 
 - **El cambio único que más sube** (verificado en K.15/K.17): Teorema 1 está enunciado «bajo
-  (H1)–(H4)», pero su prueba usa sólo Lema 2 (función implícita + ρ(D_xF)<1 en el equilibrio)
-  y Hurwitz; (H2)–(H4) son hipótesis del Hecho 5. Y (H1) tal como está definida (l. 3079) es
+  las cuatro hipótesis del puente», pero su prueba usa sólo Lema 2 (función implícita + ρ(D_xF)<1 en el equilibrio)
+  y Hurwitz; las otras tres hipótesis del puente son hipótesis del Hecho 5. Y la estabilidad rápida tal como está definida (l. 3079) es
   la global, que el paper ahora declara falsa para su objeto → el teorema es vacuo para la
-  atención softmax. Fix: definir **(H1-loc)** en K.4 (rama C¹ de puntos fijos en un entorno de
-  θ* con ρ(D_xF)<1), reenunciar Teorema 1 bajo (H1-loc) sin (H2)–(H4), y mover (H1) global +
-  (H2)–(H4) al corolario con Hecho 5. **Decisión del usuario (D1′).**
-- **Cuantificador de (H1)** (árbitro + auditor de contradicciones, coinciden): (H1) es ∃Θ₀
+  atención softmax. Fix: definir **la estabilidad rápida local** en K.4 (rama C¹ de puntos fijos en un entorno de
+  θ* con ρ(D_xF)<1), reenunciar Teorema 1 bajo la estabilidad rápida local sin las otras tres hipótesis del puente, y mover la estabilidad rápida global +
+  las otras tres hipótesis del puente al corolario con Hecho 5. **Decisión del usuario (D1′).**
+- **Cuantificador de la estabilidad rápida** (árbitro + auditor de contradicciones, coinciden): la estabilidad rápida es ∃Θ₀
   abierto; la Observación 7 exhibe una rama abierta donde vale (V₊<V₋) → no «refuta» un
   existencial, localiza Θ₀; la multiestabilidad (7/24 sorteos) excluye esos θ de Θ₀. Fix:
-  (H1) puntual «(H1) en θ», Θ₀ := {θ : (H1) en θ}; los negativos pasan a «θ ∉ Θ₀» y no se ha
-  exhibido ningún θ* del juego de atención dentro de Θ₀. Encaja con (H1-loc). **D1′.**
+  la estabilidad rápida puntual «la estabilidad rápida en θ», Θ₀ := {θ : la estabilidad rápida en θ}; los negativos pasan a «θ ∉ Θ₀» y no se ha
+  exhibido ningún θ* del juego de atención dentro de Θ₀. Encaja con la estabilidad rápida local. **D1′.**
 - **Instrumento de Ap. J** (verificado en `lewin_former.py:174–232`): el mapa medido es la
   transmisión de identidad (adopción escalar logística + identidad vectorial); el campo de E y
   los teachers EMA sólo viven en el entrenamiento. El paper ya dice que la logística es de
   diseño y que lo falsable es el acoplamiento cruzado; pero «dos jugadores de campo de atención
   acoplados con auto-destilación EMA» describe el entrenamiento. Fix de prosa (§4.6, J, §5).
-- **(H4) lenta**: `FreeEnergyUnboundedBelow.v` prueba «sin piso a lo largo del rayo» (dos
+- **la acotación casi segura lenta**: `FreeEnergyUnboundedBelow.v` prueba «sin piso a lo largo del rayo» (dos
   logits); «‖θ_k‖ diverge» no está probado (el descenso puede estancarse). Tres estados
   simultáneos («refutada» K.4/§5/§6.4, «Abierta» K.13 l. 4143, «hipótesis» K.5 l. 3617,
-  «cierra (H4)» Obs. 11 l. 4301). Fix: un solo estado, partido en (H4) rápida (acotada, ⊢) y
-  (H4) lenta (sin coercividad, ⊢; divergencia observada con paso constante, no probada;
+  «cierra la acotación casi segura» Obs. 11 l. 4301). Fix: un solo estado, partido en la acotación casi segura rápida (acotada, ⊢) y
+  la acotación casi segura lenta (sin coercividad, ⊢; divergencia observada con paso constante, no probada;
   weight decay la restaura, ⊢).
 - **Novedad**: lo clásico reempaquetado es la mayoría (MVT, Gelfand, Lyapunov, Bendixson,
   Banach, Baillon-Haddad, Jury). Candidatos a contenido propio: L.4 (atención sobre el
@@ -50,7 +50,7 @@ operador de ruido). Verificado y compartido por mí, con matices:
   monótono-cocoercivo, T_c, multiestabilidad); Def. 7 + Lema 2 + **Teorema 1 reenunciado** +
   Prop. 7/9 + Cor. 2 + puente Hecho 5 como corolario aparte; hilo AC como paper separado.
 - **Apuestas más fuertes**: T_c=σ_min(C) con ley de amplitud; Obs. 8 sobre un modelo ajeno;
-  (H4) lenta sin weight decay; multiestabilidad 7/24 (no está en la tabla de §5 — añadir);
+  la acotación casi segura lenta sin weight decay; multiestabilidad 7/24 (no está en la tabla de §5 — añadir);
   LifeGPT vs temperatura. **Más débiles**: «la brecha se comporta como alineada» (alineación
   de diseño); «weight decay corre el espectro con pendiente 1» (definicional); «dos libertades
   ejes independientes» (Obs. 14: independientes por no especificación); «retardo y signo»
@@ -58,7 +58,7 @@ operador de ruido). Verificado y compartido por mí, con matices:
   desestabilizar (26/400); Corolario 2 (exponente −½ en un toy LQ).
 - **Coq**: «172, 0 Admitted» es literal (2 Axiom declarados). Sobre-afirmaciones en la prosa,
   no en las tablas: «V decae a tasa 2μ a lo largo de la EDO» (el lema es la desigualdad
-  algebraica); T_c «mecanizado» con Hessiana a mano; «(H4) refutada» más fuerte que el archivo.
+  algebraica); T_c «mecanizado» con Hessiana a mano; «la acotación casi segura refutada» más fuerte que el archivo.
   «76 archivos con Hypothesis» (l. ~1338) está desactualizado: 82.
 
 ## 2. Contradicciones internas (auditor 2), verificadas
@@ -71,15 +71,15 @@ que cruza» (λ′+β=2); §4.6/J: λ′ es la **ganancia de transmisión** log�
 incompatibles. Fix: en §2.2 quitar la frase del barrido; en 5ter borrar «hasta 2.0 … ésta es
 la frontera»; en §4.6 y J una frase: «λ′ aquí es la ganancia de transmisión del instrumento,
 no la rigidez EMA de §2.2 (que en el instrumento es τ=0.05)».
-**P1-2/3**: (H1) «abierto» y «falsa» en la misma frase (l. 3004, §1.1 l. 134); cuantificador
-(ver §1). **P1-4/5**: (H4) (ver §1). **P1-6**: mi fila de Teorema 1 en §6.4 atribuye los 7/24 a
+**P1-2/3**: la estabilidad rápida «abierto» y «falsa» en la misma frase (l. 3004, §1.1 l. 134); cuantificador
+(ver §1). **P1-4/5**: la acotación casi segura (ver §1). **P1-6**: mi fila de Teorema 1 en §6.4 atribuye los 7/24 a
 la simetría de intercambio (son repertorios **distintos**; la simetría fuerza espejos con
 repertorio compartido). **P1-7**: §4.6 «0.4–6 %» vs J «0.4–12 %». **P2-8**: «pasos decrecientes
-rescatan (H4)» (K.14) vs «no es artefacto del paso» (K.4). **P2-9/10/11**: K.2 «incondicional»
-vs «con umbral en T»; K.8 cuenta tres rutas donde K.2≡LQ; K.2 «cierra (H1)–(H4)» vs su propia
+rescatan la acotación casi segura» (K.14) vs «no es artefacto del paso» (K.4). **P2-9/10/11**: K.2 «incondicional»
+vs «con umbral en T»; K.8 cuenta tres rutas donde K.2≡LQ; K.2 «cierra las cuatro hipótesis del puente» vs su propia
 tabla (escape no acotado). **P2-12**: §6.2 «Teorema 1 necesario y suficiente». **P2-13**:
 |λ|=1⇔γ=1 vs |γ|=1. **P2-14**: «libertad-de-meta máxima en γ=0» vs 𝓛>1 para γ<0. **P2-15**:
-fila (H1) de K.13, comentario «contracción local (Prop. 4)» contradice su estado. **P2-16**:
+fila la estabilidad rápida de K.13, comentario «contracción local (Prop. 4)» contradice su estado. **P2-16**:
 instrumento ciego 5×10⁻² vs 6×10⁻³–8×10⁻². **P2-17**: LifeGPT 20 vs 17 cabezas. **P2-18**:
 sobrecarga de β (EMA / cocoercividad), μ (monotonía / weight decay / norma), γ (H.1).
 
@@ -100,13 +100,13 @@ sobrecarga de β (EMA / cocoercividad), μ (monotonía / weight decay / norma), 
 - **P0** γ/μ en la cabecera de `GapObservableClosesTheTwoFreedoms.v` y en las dos tablas →
   corregido.
 - **P1** tablas: «no en paper.md» (ya está), ∅ obsoletos una fila arriba del cierre, conteos
-  de Qed (41/15/17/7/6), Clifford (◐ con `check.sh` 0), fila (H4) de K.13, 7/24 mal
+  de Qed (41/15/17/7/6), Clifford (◐ con `check.sh` 0), fila la acotación casi segura de K.13, 7/24 mal
   atribuidos, cabeceras (72→144, 0.99–1.00→0.91–1.02, μ 0.04–0.33, 1.5→0.5–4.6, «Not in
   Coq» cerrado, T_m cota no fórmula, 17 cabezas/9 desplazamientos, ruta nativa), PLAN §13.3
   P1(a) y «cierra la pregunta 3» (medido, no probado), NUCLEO §14 retractación parcial,
   NUCLEO 104, fuentes h1/tasa → todo corregido.
 - **P2 pendiente**: `mu_beta_le_one` y `mu_le_L` como hipótesis (derivables); K.8/K.2
-  enumeración de rutas y «K.2 cierra (H1)–(H4)» vs su tabla (escape); Obs. 14 «ejes
+  enumeración de rutas y «K.2 cierra las cuatro hipótesis del puente» vs su tabla (escape); Obs. 14 «ejes
   independientes» (reformulación, decisión); §5 «weight decay pendiente 1» (definicional,
   decisión).
 - Incidente: un `json.dump` con `int64` truncó el artefacto a mitad de escritura; reparado
@@ -117,14 +117,14 @@ sobrecarga de β (EMA / cocoercividad), μ (monotonía / weight decay / norma), 
 reemplazos intencionales)
 
 λ′ desambiguado (§2.2, 5ter, §4.6, J); instrumento descrito como lo que es (§4.6, J, fila §5);
-(H4) un solo estado en seis sitios; (H1) «abierto/falsa» resuelto (§1.1, l. 3004); 7/24 bien
-atribuidos; 0.4–12 %; 6e-3–8e-2; fila (H1) comentario; 82 archivos; K.2 sin umbral; §6.2
+la acotación casi segura un solo estado en seis sitios; la estabilidad rápida «abierto/falsa» resuelto (§1.1, l. 3004); 7/24 bien
+atribuidos; 0.4–12 %; 6e-3–8e-2; fila la estabilidad rápida comentario; 82 archivos; K.2 sin umbral; §6.2
 «suficiente, salvo el filo necesario»; |γ|=1; «máxima sobre γ≥0»; 17 cabezas; β/μ
 desambiguados en K.4; fila nueva de §5 «multiestabilidad» con refutador.
 
 ## 5. Decisiones pendientes del usuario
 
-- **D1′ (la que más sube)**: (H1) puntual + (H1-loc) + Teorema 1 reenunciado sin (H2)–(H4),
+- **D1′ (la que más sube)**: la estabilidad rápida puntual + la estabilidad rápida local + Teorema 1 reenunciado sin las otras tres hipótesis del puente,
   con el puente Hecho 5 como corolario aparte. Cambia el enunciado del teorema central.
 - **D-estructura**: dividir en dos papers en inglés (núcleo del juego de reglas; hilo AC /
   operador de ruido), cortar apéndices C, D, E, H, I, M, L.1–L.2 y tres de los cuatro
@@ -134,17 +134,17 @@ desambiguados en K.4; fila nueva de §5 «multiestabilidad» con refutador.
 
 ## 6. D1′ aplicado (2026-09-12, visto bueno «vayamos paso a paso»)
 
-- K.4: **(H1) en θ** (puntual; Θ₀ := {θ : (H1) en θ}; refutar es exhibir θ ∉ Θ₀) y
-  **(H1-loc) en θ*** (rama C¹ de equilibrios rápidos con ρ(D_xF)<1 en un entorno; es todo lo
-  que Lema 2 y Teorema 1 consumen; (H1) global la implica y no al revés).
-- Lema 2: «Bajo (H1-loc) en θ*»; prueba: la rama de la función implícita **es** la rama de
-  (H1-loc) (única bajo (H1) global).
-- Teorema 1: «bajo (H1-loc)», sin (H2)–(H4); paréntesis de alcance actualizado (la rama
+- K.4: **la estabilidad rápida en θ** (puntual; Θ₀ := {θ : la estabilidad rápida en θ}; refutar es exhibir θ ∉ Θ₀) y
+  **la estabilidad rápida local en θ*** (rama C¹ de equilibrios rápidos con ρ(D_xF)<1 en un entorno; es todo lo
+  que Lema 2 y Teorema 1 consumen; la estabilidad rápida global la implica y no al revés).
+- Lema 2: «Bajo la estabilidad rápida local en θ*»; prueba: la rama de la función implícita **es** la rama de
+  la estabilidad rápida local (única bajo la estabilidad rápida global).
+- Teorema 1: «bajo la estabilidad rápida local», sin las otras tres hipótesis del puente; paréntesis de alcance actualizado (la rama
   saciada de dos jugadores lo satisface en la cuenca del equilibrio calculado).
 - Puente iterado→EDO: párrafo tras el teorema convertido en corolario explícito (sin número
-  nuevo): (H1) global + (H2)–(H4) se consumen **ahí**; la atención softmax real no las
+  nuevo): la estabilidad rápida global + las otras tres hipótesis del puente se consumen **ahí**; la atención softmax real no las
   satisface: «el Teorema 1 vale ahí, el puente no».
-- Alcance del Teorema 1, §1.1 «estatus de (H1)», §4.5, fila de §6.4: alineados.
+- Alcance del Teorema 1, §1.1 «estatus de la estabilidad rápida», §4.5, fila de §6.4: alineados.
 - Auditoría de pérdida: 0 unidades sin rastro. Guardas verdes.
 
 ## 7. Paso 2 aplicado: las apuestas débiles de §5 (2026-09-12)
@@ -173,6 +173,6 @@ Auditoría de pérdida: 3 candidatos, los tres reemplazos. Guardas verdes.
   después de `Require Import Reals`, o `ring` es el de la stdlib y falla sobre $\mathbb C$.
 - **P2 — rutas de K.8/K.10** (auditor 2, #10/#11): «tres rutas con mecanismos mutuamente
   distintos» → dos mecanismos (núcleo linealizado ≡ LQ; cableado amortiguado) + la rama
-  saciada; K.2 «cierra (H1)–(H4) sin hipótesis pendientes» → (H1)–(H3) sin hipótesis, (H4)
+  saciada; K.2 «cierra las cuatro hipótesis del puente sin hipótesis pendientes» → las tres primeras hipótesis del puente sin hipótesis, la acotación casi segura
   salvo escape, $S_J\succ0$ comprobable; mismo ajuste en K.10.
 Auditoría de pérdida acumulada desde la pasada de apuestas: 7 candidatos, todos reemplazos.

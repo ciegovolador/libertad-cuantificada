@@ -11,6 +11,63 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## HEAD (sin versionar)
 
 ### Añadido
+- **El juego lento de reglas está congelado sobre el mapa acoplado `F`, y se sabe
+  por qué** (2026-09-24/25). En todo punto fijo de `F` con `W_v` inyectiva el campo
+  lento miope se anula —el *teacher* iguala al jugador, el término de
+  auto-destilación se cancela para **todo** `λ'`, y la condición colapsa a `b=0`,
+  que con `b = W_v⟨e⟩_w` mata a la vez los dos gradientes lentos—, luego `J=0` y el
+  cruce de Hopf del Apéndice K.1 **no tiene instancia** ahí.
+  `SlowRuleGameFrozenAtFastEquilibrium.v` (17 `Qed`).
+  **La causa es el orden del momento** (`MomentOrderDecidesTheSlowField.v`, 8 `Qed`):
+  muere exactamente el acoplamiento **lineal homogéneo** en `e` —clasificación
+  completa por argumento de anulador—, y la parametrización de la atención acopla
+  sólo a ese primer momento. Corolario del reparto: la **estabilidad** rápida la
+  decide el **segundo** momento, así que las dos escalas leen momentos distintos de
+  la misma distribución.
+- **La cláusula de existencia de la estabilidad rápida, sobre `F` y en general**
+  (`FastEquilibriumNeedsOriginInHull.v`, 16 `Qed`): un equilibrio rápido exhibe el
+  origen en el casco convexo de las regiones, y una dirección separadora **certifica
+  que no hay equilibrio** — un tercer modo de fallo, por **ausencia**. Además, el
+  conjunto de equilibrios **no depende del canal de valor**, lo que reparte de nuevo
+  las tres cláusulas: existencia y unicidad no dependen de `V`, sólo la estabilidad.
+- **La librería de Fourier-Walsh finito, y con ella la Proposición 21 en general `n`**
+  (`FourierWalshGeneralN.v`, 21 `Qed`): (i) la identidad del operador de ruido para
+  todo `n`, `U` y vector de signos; (ii) las reglas lineales sobreviven sin umbral de
+  temperatura; (iii) en forma **cuantitativa**, más fuerte que el «existe `T`
+  suficientemente grande» del enunciado. El Corolario 6 pasa a ⊢.
+- **La Observación 16, cerrada** (`CharacterCovarianceUnderAttention.v`,
+  `DiscreteDerivativeFromCovariance.v`, `Observacion16ClosedForm.v`): la covarianza
+  de dos caracteres bajo la medida de atención, la instancia del *singleton* con sus
+  dos mitades, y el ensamblaje por linealidad. **La derivada discreta no se postula:
+  sale de una cancelación exacta.** La fila pasa de ∅ a ⊢.
+- **Proposición 22** (la temperatura crítica de una identidad compartida): promovida
+  de celda de tabla a resultado numerado, con ancla estable y las cuatro partes ⊢.
+- `STYLE_GUIDE.md` **§IX-bis** (contra la auto-demolición): conservar toda oración
+  que nombre lo que NO está probado; borrar toda oración que CALIFIQUE lo que sí.
+
+### Corregido
+- **Nueve tablas se renderizaban rotas**: dieciocho filas llevaban `|` sin escapar
+  dentro de matemática (`$|\lambda|=1$` parsea como tres celdas), incluidas siete del
+  ledger §6.4 y cinco de las tablas de falsabilidad de §5. Reescrito a
+  `\vert`/`\Vert`; 28/28 tablas consistentes.
+- **Un número del cuerpo falsado por su propia tabla**: el «desvío de tasa 2–11 %» de
+  §4.6/Apéndice J excluía en silencio la fila de margen espectral más chico, que da
+  **55 %**. Ahora se declara, con su mecanismo.
+- **Cero referencias de conectoma** en la bibliografía pese a citar sus datos:
+  añadidas con DOI (Winding 2023; Berg 2026 / MaleCNS v1.0; Cook 2019).
+  Bibliografía 154→157. Y los guiones de conectoma, ausentes del Material
+  suplementario, ahora listados —con el alcance honesto: el conectoma entra sólo
+  como matriz de repertorio, no se predice ninguna observable del animal.
+- **Tres cifras sin fuente regenerable** (margen de conservadurismo sobre las 256
+  reglas elementales) borradas: ningún guión las produce y contradecían el cartel
+  «todo número es regenerable» de su propia subsección.
+- Dos concesiones del paper que su **propio ledger refuta** —el resumen llamando
+  «aproximación estocástica importada» a un puente que K.12 declara autocontenido, y
+  K.14 diciendo que un resultado suyo ⊢ «exige el teorema de Taylor»—, el signo
+  invertido de la última oración de §7, y la obstrucción de gauge que no aparecía en
+  ninguna de las ~2.000 líneas del Apéndice K. Detalle en
+  `reviews/revision-multifrente-2026-09-24-25.md`.
+
 - **Aislamiento COOP/COEP solo en `/coq/`** (`analysis/server_handler.py`):
   esa ruta se sirve como origen aislado (`Cross-Origin-Opener-Policy:
   same-origin` + `Cross-Origin-Embedder-Policy: require-corp`) para que el
@@ -102,10 +159,10 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## 2026-09-12
 
 ### Paper (+ Coq mecánico)
-- **(H1) local es teorema**: la norma correcta, Banach sobre la bola, una
+- **la estabilidad rápida local es teorema**: la norma correcta, Banach sobre la bola, una
   hipótesis monótono-cocoerciva, `β` acotada, EMA.
 - Infraestructura/Russia: repertorio simétrico compartido rompe la simetría;
-  `T_c = σ_min(C)`; (H1) global falsa / local teorema; Teorema 1 bajo (H1-loc);
+  `T_c = σ_min(C)`; la estabilidad rápida global falsa / local teorema; Teorema 1 bajo la estabilidad rápida local;
   K.8/K.10 (EMA con bloques simétricos, Jury vía Rayleigh).
 - "Las dos libertades se encuentran en el juego": `γ_max (1 − |λ|_lenta) = η`;
   Jacobiano por diferencias finitas; §5 1(b) al día.
@@ -119,8 +176,8 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## 2026-09-10
 
 ### Paper + Coq
-- §1.1 deja de ser la cuarta copia del estado de (H1).
-- (H1) sobre el mapa acoplado y (H4) lenta refutada, con su precio.
+- §1.1 deja de ser la cuarta copia del estado de la estabilidad rápida.
+- la estabilidad rápida sobre el mapa acoplado y la acotación casi segura lenta refutada, con su precio.
 - Retracción disciplinada: una corrección que llega a un solo documento no es
   una retracción (ver `reviews/`).
 

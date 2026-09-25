@@ -126,7 +126,7 @@ Cauchy–Schwarz de `BendixsonGeneralDim.v`), o sea la norma de operador de la c
 Lectura
 para Obs. 10/11: el campo posicional no es saciado ni reforzado — un tercer régimen, sin
 signo y con magnitud acotada por la dureza. Es el **primer dato de un sistema real** sobre
-la cláusula difícil de (H1) (campo libre): en LifeGPT el campo libre no es «libre», es
+la cláusula difícil de la estabilidad rápida (campo libre): en LifeGPT el campo libre no es «libre», es
 posicional, y su Jacobiano de consulta está acotado por $(1-w_t)$.
 
 **(j) El signo del MLP (P1.4, medido, no en el paper).** Jacobiano del sub-mapa por

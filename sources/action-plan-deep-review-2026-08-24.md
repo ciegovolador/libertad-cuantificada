@@ -93,7 +93,7 @@ falsa). Sólo 2 fixes reales sobrevivieron la verificación — se aplicaron, na
 | # | Edit propuesto por el review | Resultado de la verificación | Acción |
 |---|------|---------------------------|--------|
 | 1 | Reemplazar Obs 9 por el criterio general `Cov_w(V,C)<0` | **Ya presente** — `paper.md:3210-3220` ya declara el criterio general-$R$ con el mismo alcance honesto que `FluctuationDissipation.v` prueba (sólo estabilidad local, no existencia/global) | Ninguna — sería un no-op |
-| 2 | Añadir *damped wiring* como 4ta fila en la taxonomía de (H1) | **Ya presente** — Apéndice K.3 (`paper.md:2528` en adelante) ya tiene el Lema de Krasnoselskii-Mann completo, dimensión general, Brouwer/Opial citados, párrafo de honestidad sobre qué se relaja/gana | Ninguna — sería un no-op |
+| 2 | Añadir *damped wiring* como 4ta fila en la taxonomía de la estabilidad rápida | **Ya presente** — Apéndice K.3 (`paper.md:2528` en adelante) ya tiene el Lema de Krasnoselskii-Mann completo, dimensión general, Brouwer/Opial citados, párrafo de honestidad sobre qué se relaja/gana | Ninguna — sería un no-op |
 | 3 | Sección unificada "Dos Ejes de Relajación" | **Diferido** — decisión explícita del usuario (D1): esperar a que el eje *core* (atención lineal) esté realmente respaldado en Coq antes de escribir esta sección | Diferido, no ejecutado |
 | 4 | Reconciliar §6.4 ↔ `sources/coq-verification-table.md` | **2 discrepancias reales encontradas**: (a) conteo de teorías WASM obsoleto (69/16229 → real 72/17054); (b) Apéndice K.3 no tenía entrada propia en el párrafo **◐** de §6.4 pese a que el resto de la sección sí describe su estatus Coq detalladamente | **Aplicado** — ambos fixes en `paper.md:1109` y `paper.md:1132-1137` |
 | 5 | Unificar sistemas de badges (⊢/◐/∅, un solo legend) | **Ya presente** — Apéndice E.3 y §6.4 ya se advierten mutuamente ("mismo glifo, sistema distinto") en ambas direcciones | Ninguna — sería un no-op |
@@ -140,7 +140,7 @@ Notación (κ, Λ, ρ, T, m, e₂), más los 5 fixes triviales de renumeración/
 
 # Qué NO se toca
 
-Igual que el propio review declara fuera de alcance: (H1) —el umbral rápido-lento, la
+Igual que el propio review declara fuera de alcance: la estabilidad rápida —el umbral rápido-lento, la
 estabilidad global de la capa rápida— para el campo libre softmax
 (abierto y falso en bola abierta, ya declarado así); cambiar la Definición 1 al *wiring*
 amortiguado (cambiaría el objeto central del framework); nuevos teoremas matemáticos más

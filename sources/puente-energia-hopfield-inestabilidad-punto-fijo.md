@@ -1,7 +1,7 @@
-# Ditching la ingeniería de Transformers para (H1)/(H4): la energía de Hopfield ya
+# Ditching la ingeniería de Transformers para la estabilidad rápida/la acotación casi segura: la energía de Hopfield ya
 resuelve esto — pero para una recursión distinta a la que el paper usa
 
-**Origen**: usuario pide, explícitamente, dejar de parchar (H1)–(H4) con trucos de
+**Origen**: usuario pide, explícitamente, dejar de parchar las cuatro hipótesis del puente con trucos de
 arquitectura de Transformers (LayerNorm, normalización espectral — la vía de
 `sources/retracted-findings/acotacion-casi-segura-lambda-prime.md`, que un chequeo adversarial ya mostró
 insuficiente) y en vez de eso volver a las dos libertades mismas, pensar como matemático,
@@ -40,7 +40,7 @@ $$\xi^{new} = X\,\operatorname{softmax}(\beta X^\top \xi).$$
 Esto no es una lectura nueva de este archivo — ya está en el paper, citado, Coq-verificado
 para el caso exacto. Lo que este archivo agrega es preguntar: **¿el teorema de
 convergencia global que Ramsauer et al. ya demostraron para esa actualización se aplica
-también a (H1)–(H4) del paper?**
+también a las cuatro hipótesis del puente del paper?**
 
 ## El teorema de Ramsauer et al. (verificado independientemente contra el PDF fuente,
 arXiv:2008.02217v3, ICLR 2021)
@@ -70,7 +70,7 @@ como consecuencia, Lema A1: $0\le E\le 2M^2$):
   Lyapunov bajo la recursión residual del paper** — no es una pregunta abierta, es un
   "no" verificable.
 
-Esto es, punto por punto, lo que (H1) y (H4) piden —existencia+unicidad+estabilidad
+Esto es, punto por punto, lo que la estabilidad rápida y la acotación casi segura piden —existencia+unicidad+estabilidad
 global del equilibrio, y acotación casi segura de los iterados— **ya demostrado, en 2020,
 para exactamente la función $b$ que la Definición 1 usa**, con una prueba que desciende de
 **teoría clásica de sistemas dinámicos (Zangwill, 1969) y de redes de Hopfield clásicas
@@ -127,15 +127,15 @@ $b(0)=0$: el punto fijo **sí existe** ($p^*=0$). La pregunta entonces no es exi
 es estabilidad —y ahí es donde el contraejemplo pega: $F(p)=p+\eta\,\tanh(p/T)$,
 $F'(p)=1+\dfrac{\eta}{T}\,\mathrm{sech}^2(p/T)$, así que
 $$F'(0) = 1+\frac{\eta}{T} > 1 \quad\text{siempre (}\eta,T>0\text{)}.$$
-**$p^*=0$ es un punto fijo repulsor, no atractor, para todo $\eta,T>0$.** Esto no es "(H1)
-no probada" para el ejemplo trabajado del propio paper — es **(H1) falsa, con
+**$p^*=0$ es un punto fijo repulsor, no atractor, para todo $\eta,T>0$.** Esto no es "la estabilidad rápida
+no probada" para el ejemplo trabajado del propio paper — es **la estabilidad rápida falsa, con
 demostración de una línea**, para la única instancia que el paper resuelve en forma
 cerrada. El error de la versión original de esta sección era buscar la brecha en la
 *existencia* (planteando "genéricamente $b\neq0$"); la brecha real, más grave, está en la
 *estabilidad*, y aparece incluso en el caso más simple y más centrado que el paper tiene.
 
 **Esto explica, con precisión matemática y con un contraejemplo verificado —no sólo "no
-se ha probado"— por qué (H1) es genuinamente difícil para la instancia del paper**: la
+se ha probado"— por qué la estabilidad rápida es genuinamente difícil para la instancia del paper**: la
 recursión residual, motivada por imitar la "conexión residual" de Vaswani (línea 147 lo
 dice explícitamente), es —por la cancelación algebraica de arriba— ascenso de gradiente
 sobre la parte no anclada de una energía cuya versión completa Ramsauer et al. sí saben
@@ -143,7 +143,7 @@ hacer descender globalmente. El paper heredó la función $b$ de Hopfield/atenci
 envolverla en "+$p_t$" en vez de dejarla reemplazar a $p_t$, invirtió el signo del término
 que hacía que esa función tuviera un punto fijo atractor.
 
-## La consecuencia constructiva: cerrar (H1)/(H4) exige elegir, explícitamente, qué tipo
+## La consecuencia constructiva: cerrar la estabilidad rápida/la acotación casi segura exige elegir, explícitamente, qué tipo
 de capa rápida se está modelando — y ambas opciones son reales, no una parche y una pura
 
 **Opción A (lo que el paper ya hace): recursión residual.** Motivada por la arquitectura
@@ -158,7 +158,7 @@ análogo al de Hopfield.
 la memoria asociativa clásica (Hopfield, 1982) y su versión moderna continua (Ramsauer et
 al., 2020) — $p_{t+1}=b(p_t,E_t)$, sin el "+$p_t$". Esta es también una lectura real y
 publicada del mismo cómputo de atención —no inventada para este argumento—, con Teorema
-1/2/Lema A1 de Ramsauer et al. dando (H1) y (H4) **como teoremas, genuinamente globales,
+1/2/Lema A1 de Ramsauer et al. dando la estabilidad rápida y la acotación casi segura **como teoremas, genuinamente globales,
 sin condición de acotación previa**, derivados de teoría de sistemas dinámicos clásica
 (Zangwill 1969) sobre una energía con un ancla cuadrática **intrínseca** al modelo (el
 término $\tfrac12\xi^\top\xi$ de la propia definición de Hopfield, no una normalización
@@ -220,7 +220,7 @@ urgente de resolver para que el resto sostenga):
   razón, no depende de la recursión.
 - Proposición 3/4/8 (el caso LQ, la Reina Roja de reglas) usan un **mapa afín** genérico
   $F$, no específicamente la forma residual con atención — no se ven afectadas.
-- El único lugar que sí depende exactamente de la forma residual es (H1)–(H4) mismas
+- El único lugar que sí depende exactamente de la forma residual es las cuatro hipótesis del puente mismas
   (Definición 7, línea 535, $x_{t+1}=F(x;\theta)$, con $F$ instanciado como la recursión
   residual) — que es, precisamente, lo que este archivo investiga.
 
@@ -266,12 +266,12 @@ Corrido antes de cualquier aplicación a `paper.md`, mismo protocolo que en
    explícitamente, ya que la identificación con $\mathrm{Cov}_w(V,C)$ del paper depende de
    esa restricción y no se sostiene en general. **Sigue abierto.**
 4. **Aplicación a `paper.md` — no propuesta todavía, requiere autorización explícita.**
-   Con el Coq listo, el candidato natural es una nota en §4.5 cerca de (H1)/línea 563:
+   Con el Coq listo, el candidato natural es una nota en §4.5 cerca de la estabilidad rápida/línea 563:
    no "estabilidad no probada" sino "estabilidad **falsa**, demostrado, para la instancia
    exacta que el Apéndice C ya resuelve en forma cerrada" — un fortalecimiento honesto del
-   problema abierto existente (§5 ítem correspondiente a (H1)), no una contradicción de
-   nada ya afirmado (el paper nunca reclamó (H1) probada para softmax). Ver la tabla L879
-   ("(H1) Estabilidad capa rápida | Conjeturada") — este resultado la refina a "Conjeturada,
+   problema abierto existente (§5 ítem correspondiente a la estabilidad rápida), no una contradicción de
+   nada ya afirmado (el paper nunca reclamó la estabilidad rápida probada para softmax). Ver la tabla L879
+   ("Estabilidad de la capa rápida | Conjeturada") — este resultado la refina a "Conjeturada,
    falsa en el caso residual N=2 centrado; ver Opción C" en esa misma fila si se aplica.
 
 5. **NUEVO (2026-07-25) — Opción C: relajación, no reemplazo ni residual crudo, motivada
@@ -444,7 +444,7 @@ No hace falta ditchear softmax ni atención —el Apéndice C ya prueba que son 
 matemática que las dos libertades usan, y esa matemática (Gibbs, log-sum-exp, memoria
 asociativa) es más vieja que los Transformers—. Lo que sí hace falta ditchear es la
 **ingeniería específica de cómo se conecta esa matemática al reloj temporal** (residual
-vs. reemplazo vs. iteración promediada): (H1)/(H4) no son difíciles por culpa de softmax,
+vs. reemplazo vs. iteración promediada): la estabilidad rápida/la acotación casi segura no son difíciles por culpa de softmax,
 son difíciles por una elección de wiring —la conexión residual— que hereda la función
 correcta (b, ya con toda la estructura de Hopfield/energía libre) pero no hereda el tipo
 de iteración para el cual esa estructura ya tiene, desde 2020 (y en espíritu desde 1982),
@@ -673,13 +673,13 @@ depende y la demostración subyacente necesita rehacerse.
 | 3 | §2.2 auto-destilación, $p_{t+1}=(1-\lambda')p_t+\lambda'p'_t+\eta b_t$ | 202–211 | **(b)** | ver nota abajo — álgebra sí funciona como caso particular, pero requiere reinterpretar $p'_t$ |
 | 4 | Proposición 3 (juego afín bilateral) | 366–389 | **(a)** | mapa $v_{t+1}=au_t+v_0$ genérico, no usa Definición 1 en absoluto |
 | 5 | Proposición 4 (continuación lineal) | 418–436 | **(a)** | "$F$ el mapa acoplado de §2.2", $C^1$ genérico; Jacobiano $J=\partial F/\partial p$ agnóstico |
-| 6 | (H1) enunciado, Lema 2, Hecho 5, Teorema 1, Proposición 6/7, Definición 8/9 | 563–769, 1933–1940 | **(a)** | todo sobre $F(x;\theta)$ genérico $C^1$; ninguna demostración usa la forma aditiva explícitamente |
+| 6 | la estabilidad rápida enunciado, Lema 2, Hecho 5, Teorema 1, Proposición 6/7, Definición 8/9 | 563–769, 1933–1940 | **(a)** | todo sobre $F(x;\theta)$ genérico $C^1$; ninguna demostración usa la forma aditiva explícitamente |
 | 7 | §4.5.1 "El umbral rápido-lento, con nombre" (párrafo nuevo esta sesión) | 578–597 | **(c)** | dice el segundo eje (relajar el cableado) "sigue abierto" — dejaría de ser cierto |
 | 8 | Proposición 8 (persecución-evasión LQ) | 787–845 | **(a)** | fórmula propia $x_P^{t+1}=a_0x_E^t+\theta_P$, sin término $+x_P^t$; confirma la reclamación previa de este archivo, no la tomo de fe |
-| 9 | Tabla (H1)–(H4) para softmax, fila (H1) | 994 | **(c)** | "la contracción local... no implica globalidad" — Opción C la actualiza (parcial, $N=2$) |
-| 10 | Tabla (H1)–(H4), fila (H2) Lipschitz global | 995 | **(c)** | cita **literalmente** "la estructura residual $x_{t+1}=x_t+\eta b_t$" como la razón de que Lipschitz global no esté probado — bajo relajación, $dF/dp=(1-\eta)+\eta\,db/dp$ es acotada por construcción vía `AttentionNonExpansive.v`; (H2) probablemente se resuelve también, no sólo (H1) |
-| 11 | Tabla (H1)–(H4), fila (H4) acotación | 997 | **(c)** | "acumulación residual... puede derivar sin acotación" — bajo relajación con $\eta\in(0,1]$, $p_{t+1}$ es combinación convexa de $p_t$ y $b_t$ (acotado, promedio de $V$): (H4) se vuelve casi gratis, no sólo abierta |
-| 12 | Observación 9 + Apéndice K.23 (corregido 2026-08-19, decía "G.17"; criterio exacto (H1), $N=2$) | 999–1006, 2069–2086 | **(c)** | la demostración entera deriva $F'(p^*)=1+\eta\,db/dp$ desde la forma aditiva; bajo relajación es $(1-\eta)+\eta\,db/dp$, cálculo distinto — pero ya rehecho este sesión en `RelaxationContraction.v`/`RelaxationGlobalContraction.v`, así que el trabajo duro ya está hecho, falta trasladarlo a prosa |
+| 9 | Tabla las cuatro hipótesis del puente para softmax, fila la estabilidad rápida | 994 | **(c)** | "la contracción local... no implica globalidad" — Opción C la actualiza (parcial, $N=2$) |
+| 10 | Tabla las cuatro hipótesis del puente, fila la Lipschitz global de los campos | 995 | **(c)** | cita **literalmente** "la estructura residual $x_{t+1}=x_t+\eta b_t$" como la razón de que Lipschitz global no esté probado — bajo relajación, $dF/dp=(1-\eta)+\eta\,db/dp$ es acotada por construcción vía `AttentionNonExpansive.v`; la Lipschitz global de los campos probablemente se resuelve también, no sólo la estabilidad rápida |
+| 11 | Tabla las cuatro hipótesis del puente, fila de la acotación casi segura | 997 | **(c)** | "acumulación residual... puede derivar sin acotación" — bajo relajación con $\eta\in(0,1]$, $p_{t+1}$ es combinación convexa de $p_t$ y $b_t$ (acotado, promedio de $V$): la acotación casi segura se vuelve casi gratis, no sólo abierta |
+| 12 | Observación 9 + Apéndice K.23 (corregido 2026-08-19, decía "G.17"; criterio exacto la estabilidad rápida, $N=2$) | 999–1006, 2069–2086 | **(c)** | la demostración entera deriva $F'(p^*)=1+\eta\,db/dp$ desde la forma aditiva; bajo relajación es $(1-\eta)+\eta\,db/dp$, cálculo distinto — pero ya rehecho este sesión en `RelaxationContraction.v`/`RelaxationGlobalContraction.v`, así que el trabajo duro ya está hecho, falta trasladarlo a prosa |
 | 13 | Apéndice C, tabla de tres lecturas, fila "actualización" + entrada glosario $b$ | 1379, 1453 | **(b)** | la fila hoy es **internamente inconsistente** (columna "conexión residual" y columna "relajación al equilibrio" no describen la misma fórmula) — reescribir a la forma de relajación no sólo no rompe nada, **arregla** una inconsistencia preexistente que es, de hecho, el origen mismo de la Opción C |
 | 14 | Apéndice D, lectura autoregresiva ("vida como secuencia") | 1539 | **(b)** | cosmético; el propio texto ya dice "nada del cuerpo depende de esta lectura" |
 | 15 | Apéndice F, Proposición 5 (AC = atención a $T\to0$) + prosa siguiente | 1741–1770 | **(b)** | hoy dice "el AC reemplaza el estado ($p_{t+1}=b$); la conexión residual es la versión suave" — bajo relajación, $\eta=1$ da **exactamente** $p_{t+1}=b$: el puente se vuelve más limpio (un solo parámetro $\eta$ interpola reemplazo duro ↔ nada), no más débil |
@@ -724,8 +724,8 @@ Reescribir Definición 1 entera a la forma de relajación **no es limpiamente me
 (no es sólo (a)+(b)), pero tampoco es una apuesta arriesgada sin red: es
 **mayormente ya hecho**. De los 5 pasajes categoría (c), 4 ya tienen su matemática de
 reemplazo verificada en Coq esta sesión (`RelaxationContraction.v`,
-`RelaxationGlobalContraction.v`, reusando `AttentionNonExpansive.v` para (H2)); sólo
-falta trasladarlos a prosa y, en el caso de (H1)/(H2)/(H4), escribir con cuidado el
+`RelaxationGlobalContraction.v`, reusando `AttentionNonExpansive.v` para la Lipschitz global de los campos); sólo
+falta trasladarlos a prosa y, en el caso de la estabilidad rápida/la Lipschitz global de los campos/la acotación casi segura, escribir con cuidado el
 alcance real (N=2, $2T>|V_+-V_-|$ estricto — **no** general). El único pasaje (c) sin
 matemática ya lista es #7 (§4.5.1, "sigue abierto"), y es descriptivo, no una
 demostración por rehacer.
@@ -739,7 +739,7 @@ caso particular exige, como mínimo, dejar clarísimo en el propio enunciado que
 condición $2T>|V_+-V_-|$ (o su análogo general no probado) es una **hipótesis**, no
 una consecuencia de la nueva forma — de lo contrario el paper pasaría de "abierta" a
 "falsamente cerrada", un error peor que el que corrige; (ii) el plan de
-`FAST_SLOW_THRESHOLD_FINDINGS_INTEGRATION_PLAN.md` ya resuelve (H1) para $N$ **general** por una vía
+`FAST_SLOW_THRESHOLD_FINDINGS_INTEGRATION_PLAN.md` ya resuelve la estabilidad rápida para $N$ **general** por una vía
 distinta (Brouwer + Opial, sin requerir centrado ni Banach), y esa vía es estrictamente
 más fuerte en generalidad aunque más débil en explicitud (condicional a $T$ grande, sin
 constante de contracción exacta). Reescribir Definición 1 alrededor de la vía Banach/N=2

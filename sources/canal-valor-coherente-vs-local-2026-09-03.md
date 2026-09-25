@@ -77,7 +77,7 @@ la línea del mapa acoplado en un estado donde lo que falta está nombrado y es 
    argumento de norma del máximo es **imposible**, no difícil. Ver
    [`small-gain-ponderado-obstruccion-ema-2026-09-04.md`](small-gain-ponderado-obstruccion-ema-2026-09-04.md).
    Sigue siendo categoría (a), pero por la ruta ponderada y con $\rho(G)<1$ por delante.
-3. La pieza 2 de (H1), estabilidad asintótica global de la EDO, que no se sigue de la
+3. La pieza 2 de la estabilidad rápida, estabilidad asintótica global de la EDO, que no se sigue de la
    contracción del mapa. Categoría (a) con técnica estándar (función de Lyapunov), pero no
    intentada.
 4. El caso vectorial por norma inducida. Categoría (a), mecánico.

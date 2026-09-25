@@ -48,8 +48,8 @@ retraction landed in the document the skeptic doesn't consult.
 5. **Expect roughly a quarter of a reviewer's findings to be detector artifacts, including
    your own.** Verify each one against the live file before editing — this project's rate has
    held at about that across several audits (2026-09-06: three of an audit's findings were
-   right-count/wrong-interpretation; 2026-09-10: "§6.4 marks (H4)-slow as ∅" was wrong
-   because §6.4 has no (H4) row at all). A finding that dissolves on inspection is normal and
+   right-count/wrong-interpretation; 2026-09-10: "§6.4 marks the slow half of a.s. boundedness as ∅" was wrong
+   because §6.4 has no row for it at all). A finding that dissolves on inspection is normal and
    costs one `sed -n`; an unverified finding applied as an edit costs a false retraction.
 
 6. **Then close the class mechanically, not just the instances.** Six instances of one
@@ -63,7 +63,7 @@ retraction landed in the document the skeptic doesn't consult.
 
 7. **Watch the subject-extraction trap when writing such a guard.** The first version fired
    nine times and seven were noise: it matched any result label a row's prose *mentioned*
-   (the (H1) coupled-map row cites "Definición 7" without being about it), and it collapsed
+   (the fast-stability coupled-map row cites "Definición 7" without being about it), and it collapsed
    part specifications, comparing §6.4's ∅ for "Proposición 3(ii)" against the table's ⊢ for
    "Proposición 3(i,iii–iv)" — different clauses of one statement. Take the label only from
    the **leading run** of the first column, and keep the part spec so different parts never

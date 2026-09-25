@@ -1,7 +1,7 @@
-# Hacia un criterio exacto, no sólo un ejemplo: (H1) para atención aditiva, $N=2$,
+# Hacia un criterio exacto, no sólo un ejemplo: la estabilidad rápida para atención aditiva, $N=2$,
 resuelto por completo — y una analogía estructural genuina con $\gamma$
 
-**Origen**: el usuario, tras revisar que ningún hallazgo previo cierra ni refuta (H1) en
+**Origen**: el usuario, tras revisar que ningún hallazgo previo cierra ni refuta la estabilidad rápida en
 general, pide seguir afilando con el objetivo explícito de **cerrar la brecha o
 refutarla del todo** — no quedarse en "un ejemplo la refuta". Este archivo generaliza el
 contraejemplo de `puente-energia-hopfield-inestabilidad-punto-fijo.md` (válido sólo para $V_\pm=\pm1$) a
@@ -71,8 +71,8 @@ $V_+-V_-$**, sin excepción, para cualquier $p^*$ que exista:
   original, ningún $\eta$ pequeño rescataba nada—.
 
 **Conclusión — un criterio exacto, no una refutación total ni un cierre total.** Para
-$N=2$, (H1) —existencia y estabilidad local del punto fijo— se resuelve enteramente:
-$$\text{(H1) se cumple} \iff |V_++V_-|<|V_+-V_-| \ \land\ V_+<V_- \ \land\ 0<\eta<\frac{2}{s}.$$
+$N=2$, la estabilidad rápida —existencia y estabilidad local del punto fijo— se resuelve enteramente:
+$$\text{la estabilidad rápida se cumple} \iff |V_++V_-|<|V_+-V_-| \ \land\ V_+<V_- \ \land\ 0<\eta<\frac{2}{s}.$$
 Ni "siempre falla" ni "siempre se cumple": depende de una condición de **signo** (¿el
 valor hacia el que empuja la atención cuando $p$ crece es mayor o menor que el que
 empujaba antes?) y, sólo en el caso favorable, de una condición de **magnitud** en
@@ -117,7 +117,7 @@ mismo tipo de precaución que ya descartó la unificación del segundo momento
 instancia explícita con multiplicidad real (2026-07-28)
 
 **Disparador.** El usuario pidió, explícitamente, seguir la línea de $N$ general para
-(H1) — este archivo ya marcaba la conjetura de alternancia como "el paso más valioso
+la estabilidad rápida — este archivo ya marcaba la conjetura de alternancia como "el paso más valioso
 pendiente". Se la revisó con cuidado en vez de dejarla como conjetura.
 
 ### El lema de alternancia (demostrado, sin hipótesis extra más allá de "cruce simple")
@@ -157,7 +157,7 @@ extra). Por la simetría par de $b$ (luego impar de $b'$): en $p^*_+$, $b$ decre
 ($b'<0$, **estable**); en $p^*_-=-p^*_+$, $b$ crece ($b'>0$, **inestable**) — alternancia
 confirmada en esta instancia concreta, no sólo en el lema abstracto.
 
-**Lo que esto cierra, con precisión.** Para $N\ge3$, (H1) —que exige unicidad global,
+**Lo que esto cierra, con precisión.** Para $N\ge3$, la estabilidad rápida —que exige unicidad global,
 no sólo estabilidad local— **falla** en esta instancia, y falla por la razón exacta que
 la conjetura proponía: multiplicidad con alternancia, no ausencia de puntos estables.
 Es una instancia, no un teorema de genericidad —no se afirma que *toda* configuración de
@@ -250,7 +250,7 @@ Con $N\to\infty$ y $(C_i,V_i)$ densificándose en una medida continua, $b(p)=\su
 pasa a $b(p)=\int V(c)\,w_p(c)\,dc$ (un promedio bajo una medida de Gibbs inclinada por
 $p$) — la misma fórmula de fluctuación-disipación vale con la suma reemplazada por una
 integral, $Db(p)=(1/T)\mathrm{Cov}_{w_p}(V,C)$, sin cambiar de naturaleza. **$N\to\infty$
-no es, por sí solo, un régimen cualitativamente distinto para (H1)** — la riqueza vino de
+no es, por sí solo, un régimen cualitativamente distinto para la estabilidad rápida** — la riqueza vino de
 otro lado, ya identificado: $N\ge3$ (discreto, alcanzable con 3) permite que $b(p)$ deje
 de ser monótona, y $V\neq C$ permite que $\mathrm{Cov}_w(V,C)$ cambie de signo. Ninguno
 de los dos necesita $N$ infinito.

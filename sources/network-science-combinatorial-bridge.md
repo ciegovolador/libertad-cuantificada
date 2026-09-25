@@ -14,7 +14,7 @@ descritos. El **segundo** chequeo adversarial —sobre la síntesis nueva que es
 construye encima de esas citas, no sobre las citas mismas— encontró **tres problemas
 reales**, uno de ellos un error de categoría genuino que yo mismo no había notado: el
 colapso de rango es un fenómeno sobre **múltiples** filas/tokens colapsando entre sí; el
-recorrido $p_t\to p^*$ que (H1)–(H4) analiza es sobre un **único** estado. "Colapso de
+recorrido $p_t\to p^*$ que las cuatro hipótesis del puente analizan es sobre un **único** estado. "Colapso de
 rango" literalmente no aplica a un sistema de una sola fila. La tabla de tres vías y la
 Fase 2/3 de abajo están **retiradas en las partes que ese error contamina** — marcadas
 inline — y reemplazadas por una versión corregida, más angosta pero honesta. Reporte
@@ -29,7 +29,7 @@ incondicional de punto fijo vía Brouwer (gratis, de la estructura de combinaci�
 de $b$). Un **tercer** chequeo adversarial revisó esta derivación específicamente: la
 sobrevivió casi intacta (sólo corrigió una cita — Opial 1967, no Browder-Petryshyn 1966 —
 y pidió declarar explícitamente que débil=fuerte en dimensión finita, ya incorporado).
-Resultado neto: (H1) —existencia y convergencia global— queda **cerrado, derivado aquí,
+Resultado neto: la estabilidad rápida —existencia y convergencia global— queda **cerrado, derivado aquí,
 no sólo citado**, para la iteración amortiguada tipo PageRank/KM, condicional sólo a $T$
 grande (una condición sobre un escalar libre, siempre satisfacible) y sin necesitar
 $W_v=W_k$. No cierra nada para la recursión aditiva que el paper usa hoy — eso permanece
@@ -82,7 +82,7 @@ Opción B/Hopfield de reemplazo— colapsa: **todas las filas** (representacione
 los tokens) convergen a la misma fila, a una tasa doblemente exponencial. **Corrección
 importante, encontrada por el segundo chequeo adversarial**: esto es un fenómeno
 **multi-fila** — "colapso de rango" no está ni definido para un sistema de una sola fila.
-La recursión que (H1)–(H4) analizan, $p_{t+1}=p_t+\eta\,b(p_t,E_t)$, es sobre un **único**
+La recursión que las cuatro hipótesis del puente analizann, $p_{t+1}=p_t+\eta\,b(p_t,E_t)$, es sobre un **único**
 estado $p$ (la Definición 7 lo llama $x=(p,p',E,E')$, pero incluso ahí cada componente es
 un vector, no una matriz de muchos tokens). El colapso de rango de Dong et al. explica
 —correctamente— por qué **Transformers en general** (que sí procesan muchas filas/tokens
@@ -203,7 +203,7 @@ para **todo** $p$, sin importar $T$ ni los pesos—. $K$ es compacto y convexo (
 convexa de un conjunto finito), y $b$ es continua ($C^\infty$, de hecho). Con la
 convención $d=d_p$ de la Definición 1 (ya declarada, no nueva), $b:K\to K$ —el teorema del
 punto fijo de **Brouwer** da, sin ninguna hipótesis adicional, **al menos un punto fijo**
-$p^*\in K$ con $b(p^*)=p^*$. Esto cierra la mitad de **existencia** de (H1)
+$p^*\in K$ con $b(p^*)=p^*$. Esto cierra la mitad de **existencia** de la estabilidad rápida
 —incondicionalmente, para cualquier instancia de la Definición 1— dejando sólo unicidad y
 estabilidad condicionadas a $T$ grande (vía no-expansividad, arriba) o a $W_v=W_k$ (vía la
 energía de Hopfield, ya establecido en `puente-energia-hopfield-inestabilidad-punto-fijo.md`).
@@ -223,7 +223,7 @@ $\mathbb{R}^{d_p}$ (dimensión finita, exactamente el caso de la Definición 1),
 débil y fuerte coinciden —un paso que el chequeo adversarial notó que esta sección omitía
 declarar explícitamente—, así que aquí la convergencia es genuinamente fuerte, no sólo
 débil: converge a un punto fijo de $b$ en $K$, para **todo** punto inicial en $K$. Esto es,
-genuinamente, (H1) —existencia, y ahora también convergencia global— para la iteración
+genuinamente, la estabilidad rápida —existencia, y ahora también convergencia global— para la iteración
 amortiguada, **derivado aquí a partir de la identidad ya establecida del Apéndice C, no
 sólo citado**, y sin necesitar $W_v=W_k$ (a diferencia de la vía Hopfield). **Lo que esto
 NO hace**: no dice nada sobre la recursión ADITIVA que el paper realmente usa
@@ -241,7 +241,7 @@ que §4.5.7 ya hace — un segundo eje de relajación, no un modelo ajeno
 equivalente, usa eso". Verificado contra el propio paper: §4.5.7 ("Régimen linealizado:
 atención lineal + energía libre cuadrática", líneas 868–898) **ya hace exactamente esto**
 —presenta una instancia alternativa (atención lineal en vez de *softmax*) que cierra
-(H1), (H4), pasos constantes y $S_J\succ0$ **como teoremas**, con una tabla componente a
+la estabilidad rápida, la acotación casi segura, pasos constantes y $S_J\succ0$ **como teoremas**, con una tabla componente a
 componente, un párrafo de honestidad ("Interpretación de Lewin preservada... las brechas
 del *softmax* permanecen como problemas abiertos para el régimen no lineal"), y sin
 pretender que esto resuelve el caso *softmax* real —lo declara abierto explícitamente—.
@@ -261,7 +261,7 @@ declara legítima —no dos cosas de categoría distinta—.
 | Núcleo de atención | *Softmax* real | *Softmax* real (sin cambios) |
 | Cableado de capa rápida | $p_{t+1}=p_t+\eta\,b(p_t)$ | $p_{t+1}=(1-\alpha)p_t+\alpha\,b(p_t)$ |
 | Existencia de punto fijo | No incondicional | **Teorema** (Brouwer, $b:K\to K$ siempre) |
-| (H1) Estabilidad global | **Falsa** en el ejemplo trabajado (contraejemplo explícito, Coq) | **Teorema condicional**: $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ (Opial 1967) |
+| Estabilidad global | **Falsa** en el ejemplo trabajado (contraejemplo explícito, Coq) | **Teorema condicional**: $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ (Opial 1967) |
 | Mecanismo de prueba | — | Punto fijo clásico (Brouwer + Opial), no energía ni normalización externa |
 | Requiere $W_v=W_k$ | — | **No** (a diferencia de la vía Hopfield/Ramsauer) |
 
@@ -278,7 +278,7 @@ una reinterpretación natural de un mecanismo que el paper ya tiene, no una impo
 un tercer término aditivo $\eta b_t$ que la lectura amortiguada de arriba no tiene — el
 caso especial exacto necesita $p'_t:=b(p_t)$ **y** $\eta:=0$, no sólo la primera
 sustitución.
-La brecha (H1)/(H4) para la recursión **aditiva real** (lo que la Definición 1 escribe
+La brecha la estabilidad rápida/la acotación casi segura para la recursión **aditiva real** (lo que la Definición 1 escribe
 hoy) permanece exactamente como el archivo `puente-energia-hopfield-inestabilidad-punto-fijo.md` la dejó:
 **refutada** en el ejemplo trabajado, no cerrada en general.
 
@@ -311,7 +311,7 @@ enlace débil-fuerte explícito, ambos ya incorporados). Estado real:**
    Además, existencia de punto fijo de $b$ es **incondicional** (Brouwer, $b:K\to K$
    siempre, $K=\mathrm{conv}\{V_i\}$). Con ambas piezas, la iteración amortiguada
    converge globalmente (Opial 1967, corregido tras el chequeo adversarial) — cierra
-   (H1) para la vía amortiguada, condicional a $T$ grande, sin necesitar $W_v=W_k$.
+   la estabilidad rápida para la vía amortiguada, condicional a $T$ grande, sin necesitar $W_v=W_k$.
 3. **Hecho.** Formalizado en `coq/theories/AttentionNonExpansive.v`: el caso $N=2$
    concreto de la cota (valores $V_+,V_-$ generales, claves fijas en $\pm1$, mismo
    patrón de `HopfieldResidualInstability.v`), con la cota exacta
@@ -357,7 +357,7 @@ información útil y correctamente acotada.
 > **3. Category error between single-state and multi-token rank collapse —
 > SIGNIFICANT, correctly flagged by the file but then blurred.** Dong et al.'s theorem is
 > about a matrix of many token rows collapsing to a common row. The paper's Definición 1
-> / (H1)-(H4) is about a single state `p` converging to its own fixed point — rank
+> / las cuatro hipótesis del puente is about a single state `p` converging to its own fixed point — rank
 > collapse is undefined/trivial for a single vector. Citing rank collapse as "the reason
 > the paper needs residual for its own p-recursion" is not established.
 >

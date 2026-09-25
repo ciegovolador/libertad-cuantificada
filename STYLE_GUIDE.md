@@ -137,6 +137,48 @@ corresponde.
 
 ---
 
+## IX-bis. El Alcance Se Declara, el Mérito No Se Juzga (Contra la Auto-Demolición)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-09-24, después de una revisión
+     independiente que encontró trece sitios donde el paper argumenta contra su propia
+     importancia. §IX ya prohibía que el documento "suene más inseguro de sí mismo de lo que
+     su matemática lo es", pero acotaba la regla a SÍMBOLOS y CAUTELAS. El registro que
+     faltaba es el del MÉRITO, y es donde más daño hace: cinco de los seis sitios peores
+     estaban en §6.1, la sección de contribuciones. -->
+
+§IX cubre la cautela que se repite. Esta cubre la cautela que se **generaliza**: el
+documento enuncia un límite de alcance correcto sobre **un** resultado y después agrega una
+segunda oración que convierte ese límite en un **veredicto sobre el valor de todo el
+trabajo**. Lo primero es un hecho; lo segundo es una opinión que el ledger refuta.
+
+*   **La regla, en una línea.** **Conservar toda oración que nombre lo que NO está probado;
+    borrar toda oración que CALIFIQUE lo que sí lo está.** "Mecanizado sólo para $n=2$" se
+    queda. "Elemental", "no es un teorema profundo", "análisis de primer curso", "modesta",
+    "maquinaria técnica", "a su peso real" se van: ninguna es una afirmación sobre el
+    contenido, todas son una nota de calificación que el autor no tiene por qué poner.
+*   **La sección de contribuciones enuncia, no gradúa.** Un ítem de §6.1 dice qué se hizo y
+    con qué estatus (⊢/◐/∅). El lector gradúa. Un paréntesis que funde las dos cosas
+    —"(elementales, demostradas)"— hay que partirlo: el estatus se queda, el juicio de
+    dificultad se va.
+*   **Antes de escribir una concesión, mirar el ledger.** Tres de las concesiones
+    encontradas eran **falsas** contra §6.4: el resumen llamaba "aproximación estocástica
+    importada" a un puente que el propio Apéndice K.12 declara *autocontenido* y que elimina
+    una constante que la ruta clásica ni siquiera puede enunciar. Una concesión no
+    verificada es un error, no humildad.
+*   **No regalar autoría.** Si un resultado coincide con uno de la literatura *como está
+    enunciado* pero la versión propia es más fuerte (cuantitativa donde la otra es
+    existencial, general donde la otra es una instancia), la atribución va **con el delta en
+    la misma oración**. Detector: `grep -n "no como resultados propios\|no como resultados
+    nuevos\|no es de este trabajo"` y contrastar cada golpe con la fila de §6.4.
+*   **Detector de registro.** `grep -cniE "elemental|trivial|modesta|no es un teorema|primer
+    curso|maquinaria (técnica|de soporte)|a su peso real|sin inflar"` — y **leer cada golpe
+    a mano antes de contarlo**: en la pasada que originó esta sección, 24 de 30 apariciones
+    de "elemental" eran el término técnico legítimo (autómata celular elemental, función
+    simétrica elemental, álgebra elemental). Un número correcto con una lectura falsa es el
+    modo de fallo de §XII.
+
+---
+
 ## X. Cerrar la Causa, No Sólo Nombrarla (Contra el Aviso como Sustituto del Arreglo)
 
 <!-- Nota para el usuario: esta sección se agrega después de la revisión de coherencia
@@ -200,7 +242,9 @@ breve en español llano que un lector pueda memorizar".
 *   **Toda hipótesis, régimen o sigla que se repita más de una vez recibe, en su primera
     aparición, un nombre corto en español llano** —no una definición matemática completa
     (eso ya lo exige la Capa 0/§VII), sino algo memorable que sobreviva sin que el lector
-    vuelva atrás—. Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
+    vuelva atrás—. **Nota de mantenimiento (2026-09-19).** Los rótulos `(H1)`–`(H4)` se retiraron del proyecto y se reemplazaron por sus nombres en prosa. Las apariciones **en esta sección** sobreviven a propósito: la regla es *sobre* rótulos pelados, así que reescribirlas destruye el ejemplo y deja la regla circular («…ya decía Pasos decrecientes para los pasos decrecientes»). No renombrar acá. Misma exención que `reviews/`.
+
+Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
     `**(H2) Lipschitz global de $h,g$**` en su primera aparición (Hecho 5); igual para
     (H3)/(H4); `RR1`/`RR2` pasaron a decir explícitamente "abreviatura de la Reina Roja
     escalar / de reglas"; `TTT` pasó a desplegar "*test-time training* (TTT: reentrenar
@@ -681,3 +725,59 @@ per-archivo y puede cubrir parte de un resultado); lo contrario es el sobre-anun
 guarda se verificó no vacua inyectando el defecto, y en su primera corrida encontró un caso
 que **ninguno de los dos revisores independientes había reportado** (la Proposición 5, ⊢ en
 la tabla y ◐ en el paper porque su parte (a) no está mecanizada).
+
+## XX. Una Fila Que Se Contradice a Sí Misma, y un Conteo Que Mezcla Protocolos
+
+El 2026-09-22 una pasada de refutación encontró, entre nueve hallazgos reales, dos
+mecanismos nuevos —ninguno era matemática falsa, los dos eran prosa que no se había
+leído a sí misma—:
+
+**Una fila de §6.4 puede contradecir su propia cláusula ∅.** El caso: la fila del
+Teorema 1 afirmaba el eslabón Jacobiano→bola «sin muestrear nada» mientras su propio
+∅ enumeraba la constante de Lipschitz de $DG$ en forma cerrada como abierta —la
+premisa de la vía sin muestreo—. La guarda de glifos (§XIX) no lo ve: compara
+veredictos entre documentos, no coherencia dentro de una celda. **Regla**: al tocar
+una fila, leer su ⊢ contra su propio ∅ antes de confiar en cualquiera de los dos; si
+el ∅ nombra la premisa del ⊢, el ⊢ es condicional y se escribe como tal.
+
+**Una mitad analítica no es una instancia, y un conteo no mezcla protocolos.** El
+caso: «36 instancias» sumaba 12 de umbral —bisección que invierte el operador del
+propio teorema, circular por construcción— con 24 de amplitud sobre 9
+configuraciones compartidas (27 distintas); y «7 bancos» mezclaba presupuesto fijo
+(0/6, superseded por enlentecimiento crítico) con asentamiento por gradiente (3/3).
+**Regla**: lo analítico se declara circular y no cuenta como confirmación empírica;
+todo conteo nombra su protocolo y su denominador por protocolo («10 corridos, 3
+asentados»), nunca un total mezclado.
+
+## XXI. Una Lección Que Vive Sólo en Prosa No Se Vuelve a Correr (Y una Guarda Nueva Barre Toda su Clase)
+
+El 2026-09-24 siete revisores independientes leyeron `manuscript/paper.md` entero buscando
+contradicciones y **ninguno** vio que dieciocho filas de nueve tablas estaban rotas al
+renderizar: un `|` sin escapar dentro de matemática —`$|\lambda|=1$`— parte la celda en
+tres, y una de las tablas afectadas era el ledger §6.4, la que un árbitro mira primero. Lo
+encontró `awk -F'|' '{print NF}'` en un segundo. La conclusión se escribió en el review
+—«para integridad de formato, un chequeo determinista gana a cualquier número de lectores
+cuidadosos»— y ahí habría muerto.
+
+**Regla, dos mitades.**
+
+**(a) Si la lección es un chequeo, se escribe como guarda, no como oración.** Una frase en
+`reviews/` no se ejecuta nunca más; un `tests/test_*.py` se ejecuta en cada corrida. Es el
+mismo movimiento que §X (cerrar la causa, no nombrarla) aplicado al proceso en vez de al
+texto. Y la guarda se verifica **no vacua** inyectando el defecto real que la motivó —no un
+defecto de juguete— y viéndola fallar.
+
+**(b) La guarda barre toda la clase del archivo, no el archivo que la motivó.** Al
+automatizar la de arriba apareció lo que la pasada a mano nunca había mirado: el mismo
+defecto estaba en `coq/TEST_SUMMARY.md` (60 filas) y en `sources/coq-verification-table.md`
+(45), **las dos tablas que registran qué está demostrado**. Arreglar sólo el paper habría
+dejado el defecto exactamente donde más caro sale — §XIX otra vez, con otro disfraz. Un
+detector escrito contra un archivo es una hipótesis sobre un archivo; corrido sobre su
+clase entera es evidencia.
+
+**Corolario para lo viejo e intocable.** Cuando quedan casos legítimamente congelados
+(archivo histórico, superficie de otra sesión), no se baja el alcance de la guarda: se
+registran con su número en un archivo de reconocimiento —`tests/known-broken-tables.txt`,
+igual que `coq/known-stdlib-collisions.txt` y `known-duplicate-names.txt`— de modo que el
+conjunto **no pueda crecer** en silencio, y que una entrada obsoleta también falle. Un
+alcance recortado esconde; un registro declara.

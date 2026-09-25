@@ -21,9 +21,9 @@ local** `φ` (vecindario → próximo estado de la celda) que se aplica en paral
 |---|---|
 | entorno `E` | la configuración global `c` (todo el tablero) |
 | persona `P` | un **subconjunto** de celdas `Σ ⊂ L` que seguimos como entidad coherente (un patrón) |
-| estado `p` | la sub-configuración `c|Σ` (el patrón y su soporte) |
+| estado `p` | la sub-configuración `c\|Σ` (el patrón y su soporte) |
 | interacción / acoplamiento `γ` | cómo la regla `φ` acopla las celdas de `P` con las de `E` en su vecindario |
-| conducta `b` | la transformación del patrón por paso (su *output*): `b = Φ(c)|Σ` recentrado |
+| conducta `b` | la transformación del patrón por paso (su *output*): `b = Φ(c)\|Σ` recentrado |
 | locomoción | el patrón se traslada: el soporte `Σ` se desplaza |
 
 La regla es **única y global**, pero la dinámica *efectiva* de `P` depende de `E`: sus

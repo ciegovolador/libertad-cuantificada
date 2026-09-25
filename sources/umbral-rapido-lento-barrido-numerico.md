@@ -1,11 +1,11 @@
 src: exploración numérica (simulación reproducible)
-title: Mapa empírico de (H1) para la capa rápida — barrido numérico del mapa no amortiguado
+title: Mapa empírico de la estabilidad rápida para la capa rápida — barrido numérico del mapa no amortiguado
 o/: Claude Code (sesión 2026-08-06), agente dedicado a exploración puramente numérica
 
-# Mapa empírico de (H1): qué hace en la práctica $p_{t+1}=p_t+\eta\,b(p_t)$
+# Mapa empírico de la estabilidad rápida: qué hace en la práctica $p_{t+1}=p_t+\eta\,b(p_t)$
 
 **Encargo y alcance.** Esta nota es terreno común empírico para dos líneas de trabajo
-analítico sobre (H1) — una intentando probarla, otra intentando refutarla, para la capa
+analítico sobre la estabilidad rápida — una intentando probarla, otra intentando refutarla, para la capa
 rápida de la Definición 1 con paso constante. No prueba ni refuta nada: es un barrido
 numérico reproducible que reporta qué se observó, honestamente, incluidos los límites de
 lo que un barrido finito puede establecer. **No toca** `manuscript/paper.md` ni
@@ -166,7 +166,7 @@ parámetros **aleatorios** genéricos, la mayoría de las instancias simplemente
 un punto fijo atractor accesible desde ningún punto de arranque razonable. Esto contrasta
 con la instancia $R=3$ construida a mano del §1 (Sanity check 2), donde el punto fijo
 estable atrae desde una cuenca amplia y verificable. La lectura honesta: **la
-estabilidad de (H1) no es "rara pero existe si buscas", es "genérica-en-contra bajo
+estabilidad de la estabilidad rápida no es "rara pero existe si buscas", es "genérica-en-contra bajo
 parámetros aleatorios, pero alcanzable con instancias construidas a propósito"** — el
 mismo patrón cualitativo que Observación 5 ya establece para $R=2$, extendido
 empíricamente (no analíticamente) a $R,d$ generales.
@@ -189,11 +189,11 @@ arranques.
 **Lectura honesta y precisa** (esto es lo más informativo de todo el barrido para la
 pregunta del ítem 5, §1a del paper):
 
-- **El *schedule* $p=1.0$ rescata (H4) — acotación — de forma dramática**: sólo 2/70
+- **El *schedule* $p=1.0$ rescata la acotación casi segura — acotación — de forma dramática**: sólo 2/70
   (3%) siguen divergiendo, contra prácticamente ninguno acotado espontáneamente bajo
   $\eta$ constante en este subconjunto. Con paso decreciente lo bastante rápido, casi
   toda trayectoria termina asentada en algún punto.
-- **Pero NO rescata (H1) — unicidad — en absoluto**: 0/70 combinaciones llegaron a un
+- **Pero NO rescata la estabilidad rápida — unicidad — en absoluto**: 0/70 combinaciones llegaron a un
   punto fijo único compartido por los 6 arranques. Al contrario: el efecto dominante
   (84% con $p=1.0$) es convertir comportamiento que antes era cíclico/mixto/caótico en
   **multiplicidad confirmada y limpia** — cada arranque converge (ya no oscila, ya no
@@ -205,10 +205,10 @@ pregunta del ítem 5, §1a del paper):
 sugiere como arreglo (§5, ítem 1a) es empíricamente prometedor **sólo para la mitad del
 problema** — convierte trayectorias no acotadas o cíclicas en trayectorias que sí se
 asientan, evidencia directa a favor de que un *schedule* tipo Robbins-Monro puede cerrar
-(H4). Pero **no hay evidencia de que rescate la unicidad global de (H1)**: si el mapa
+la acotación casi segura. Pero **no hay evidencia de que rescate la unicidad global de la estabilidad rápida**: si el mapa
 subyacente tiene múltiples cuencas de atracción (lo cual el barrido de §2 confirma que
 ocurre), decaer $\eta$ sólo determina *dónde* se congela cada trayectoria dentro de su
-propia cuenca — no fusiona las cuencas. Cualquier prueba de (H1) que dependa de un
+propia cuenca — no fusiona las cuencas. Cualquier prueba de la estabilidad rápida que dependa de un
 *schedule* decreciente necesitará un argumento aparte para la unicidad (p. ej. convexidad
 global de algún potencial, que Observación 6bis muestra que sólo existe bajo la
 restricción muy particular $V_i=cW_q^\top C_i$).
@@ -294,7 +294,7 @@ menos no vía el mismo umbral — la señal empírica apunta más bien al revés
 |---|---|
 | ¿El simulador reproduce Observación 5 (R=2 repulsor) y el R=3 estable? | Sí, ambos, exactamente (§1). |
 | ¿Qué fracción del espacio de parámetros converge a un único punto fijo? | ~6.5% del barrido principal (720 combinaciones); domina la divergencia (87.4%, en su mayoría escape lineal lento, no detectado a simple vista). |
-| ¿Un *schedule* decreciente rescata la convergencia donde falla el paso constante? | Rescata **acotación** (H4) casi por completo con $p=1.0$ (de 70 casos fallidos, sólo 2 siguen divergiendo); **no rescata unicidad** (H1): 0/70 llegan a punto fijo único, 84% se resuelve en multiplicidad confirmada. |
+| ¿Un *schedule* decreciente rescata la convergencia donde falla el paso constante? | Rescata **acotación** la acotación casi segura casi por completo con $p=1.0$ (de 70 casos fallidos, sólo 2 siguen divergiendo); **no rescata unicidad** la estabilidad rápida: 0/70 llegan a punto fijo único, 84% se resuelve en multiplicidad confirmada. |
 | ¿Hay un umbral empírico limpio en $T$, y coincide con la fórmula K.3? | No se observó transición hacia unicidad en ningún punto del rango barrido (0.01×–30× el umbral, 4 instancias). En 2 de 4 instancias sí hay una transición limpia, pero en la dirección **contraria** a K.3 (más divergencia al subir T, no menos). |
 
 **Archivos**: script `analysis/h1_exploration.py` (cuatro fases, ver cabecera del

@@ -1,16 +1,16 @@
 src: investigación propia (Claude Code, sesión 2026-08-31), respondiendo al hallazgo de
   una cuarta ronda de revisión ruthless (Opus, vía subagente): Apéndice K.3 afirmaba que
-  el cableado amortiguado "cierra (H1) como teorema condicional" para R general, pero su
+  el cableado amortiguado "cierra la estabilidad rápida como teorema condicional" para R general, pero su
   propio Lema (Krasnoselskii-Mann/Opial, no-expansividad) sólo da existencia +
   convergencia a *un* punto fijo, nunca unicidad — salvo en la fila R=2, donde sí se
   invoca contracción de Banach explícitamente. La unicidad es una cláusula literal de
-  (H1) ("tiene un único equilibrio"), así que la fila general-R del teorema no estaba
-  realmente cerrada como (H1) exige.
-title: El cableado amortiguado cierra (H1) completo para R general — el mismo umbral,
+  la estabilidad rápida ("tiene un único equilibrio"), así que la fila general-R del teorema no estaba
+  realmente cerrada como la estabilidad rápida exige.
+title: El cableado amortiguado cierra la estabilidad rápida completa para R general — el mismo umbral,
   hecho estricto, da Banach en vez de sólo Krasnoselskii-Mann
 o/: Claude Code (sesión 2026-08-31)
 
-# Cierre de (H1) para R general en el régimen amortiguado, vía Banach
+# Cierre de la estabilidad rápida para R general en el régimen amortiguado, vía Banach
 
 ## 1. El hueco encontrado
 
@@ -19,7 +19,7 @@ Cauchy-Schwarz ponderada) para dar **no-expansividad** de b cuando T ≥ umbral,
 invoca Brouwer (existencia) + Opial (convergencia de Krasnoselskii-Mann a un punto fijo).
 Eso no da unicidad: un mapa no-expansivo puede tener muchos puntos fijos (el caso extremo,
 la identidad, es trivialmente no-expansiva con todo K como conjunto de puntos fijos). La
-tabla de K.3 llamaba a esto "Teorema condicional" para (H1) en general, cuando (H1) exige
+tabla de K.3 llamaba a esto "Teorema condicional" para la estabilidad rápida en general, cuando la estabilidad rápida exige
 "único equilibrio" como cláusula literal — sólo la fila R=2 (con "T estricto") invoca
 Banach genuinamente, y sólo ahí se obtiene la unicidad de verdad.
 
@@ -49,7 +49,7 @@ Cadena completa:
    estabilidad exponencial global, Lyapunov de un renglón.
 5. **ρ(D_xF(p*))<1 estricto**: D_xF(p*)=(1-α)I+α·Db(p*), ‖D_xF(p*)‖≤(1-α)+αc<1.
 
-Las cuatro cláusulas de (H1) —único equilibrio (paso 3), estabilidad global (paso 4),
+Las cuatro cláusulas de la estabilidad rápida —único equilibrio (paso 3), estabilidad global (paso 4),
 ρ(D_xF)<1 (paso 5)— quedan cubiertas, para R **general**, sin restricción a R=2.
 
 ## 3. Verificación numérica (no Coq — sanity check independiente)
@@ -158,5 +158,5 @@ paper como UN SOLO teorema empaquetado (`AttentionNonExpansivePaperThreshold.v` 
 $c<1$ concreta; `BanachContractionDecay.v` la consume como hipótesis abstracta — no hay
 un lema que encadene ambos archivos en un solo `Theorem`, aunque matemáticamente la
 composición es directa). Tampoco se tocó el cierre para el mapa acoplado de dos
-jugadores (Definición 7) — sigue siendo la brecha real y conocida de (H1), ver
+jugadores (Definición 7) — sigue siendo la brecha real y conocida de la estabilidad rápida, ver
 `sources/estado-nucleo-libertad-dinamica-y-trabajo-pendiente-2026-08-31.md`.

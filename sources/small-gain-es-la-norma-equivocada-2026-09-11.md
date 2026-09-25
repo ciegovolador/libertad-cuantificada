@@ -7,7 +7,7 @@ o/: Claude Code (sesión 2026-09-11)
 ## 0. Qué se preguntó
 
 La decisión D1 de la revisión (`sources/accion-sobre-deep-review-publishability-2026-09-11.md`)
-ofrecía la ruta B: «una instancia softmax completa de $F$ que satisfaga (H1)», por la cadena
+ofrecía la ruta B: «una instancia softmax completa de $F$ que satisfaga la estabilidad rápida», por la cadena
 (i) cota cruzada $\|D_e b^P\|$, (ii) *small-gain* vectorial (`CoupledSmallGain*.v`, y la
 otra sesión escribió `CoupledSmallGainVector.v` esta tarde), (iii) Banach. Antes de
 mecanizar (i) se midió si la hipótesis de (ii) —contracción en la norma del máximo por
@@ -18,7 +18,7 @@ cumple en la instancia que la ruta B quiere cubrir**.
 
 | Certificado en $\eta=\eta_0/2$ | Cumple |
 |---|---|
-| $\rho(J)<1$ (Schur, lo que (H1) pide localmente) | 24/24 |
+| $\rho(J)<1$ (Schur, lo que la estabilidad rápida pide localmente) | 24/24 |
 | $\|J\|_2<1$ (contracción euclídea del mapa conjunto) | 24/24 |
 | $\|\mathrm{sym}\,J\|_2+\|\mathrm{antisym}\,J\|_2<1$ (margen de Bendixson) | 24/24 |
 | $\max(a+b,\,c+d)<1$ (*small-gain* por bloques) | **4/24** |
@@ -34,7 +34,7 @@ simétrica ($\kappa\le0.01$, medido ayer para el retardo).
 
 ## 2. Qué significa
 
-1. **La ruta B tal como estaba planeada no puede cerrar (H1) para la instancia titular.**
+1. **La ruta B tal como estaba planeada no puede cerrar la estabilidad rápida para la instancia titular.**
    `CoupledSmallGainVector.v` demuestra un teorema correcto cuya hipótesis la instancia no
    cumple. *Small-gain* es suficiente, nunca necesario, y la instancia vive en el hueco.
 2. **La norma correcta es la euclídea del mapa conjunto**, y contraer ahí es exactamente
@@ -42,7 +42,7 @@ simétrica ($\kappa\le0.01$, medido ayer para el retardo).
    $J=I-\eta\,DG$, $\|J\|_2\le\|I-\eta\,\mathrm{sym}(DG)\|_2+\eta\|\mathrm{antisym}(DG)\|_2$,
    que es **la misma cantidad** $\rho+\kappa$ de `DelayBendixsonMargin.v`. Conexión de
    tercer orden: el margen que ayer explicaba por qué el retardo no desestabiliza es el
-   certificado local de (H1) para el mismo juego. Y conecta con los archivos de operador
+   certificado local de la estabilidad rápida para el mismo juego. Y conecta con los archivos de operador
    monótono de un jugador (`SatiatedMonotoneGradientDischarge.v`, `BaillonHaddad…`,
    `KrasnoselskiiMann…`): la extensión a dos jugadores no pasa por separar ganancias sino
    por la parte simétrica del Jacobiano conjunto.
@@ -71,7 +71,7 @@ $D_e b^P=w_e\,(I+(e-b)p^{\top}/T)$ ya está en el script y verificada por difere
 finitas), (ii') monotonía fuerte local del pseudo-gradiente en $x^*$ con margen
 $\rho+\kappa<1$ **medido** (24/24), (iii') Banach sobre bola invariante con certificado a
 posteriori. Con eso Teorema 1 vale para **esta** instancia con parámetros explícitos y
-certificado numérico verificable — no «(H1) en general», que la Observación 7 refuta.
+certificado numérico verificable — no «la estabilidad rápida en general», que la Observación 7 refuta.
 
 ## 5. Ejecutado la misma tarde (17:30–19:00)
 
@@ -102,7 +102,7 @@ numérico en teorema por instancia. No es investigación abierta; es un día de 
 **Corrección a §5**: el eslabón «constante de Lipschitz del Jacobiano sobre la bola» no hace
 falta. Puesta la hipótesis sobre $G$ mismo —$\mu$-monotonía fuerte y $\beta$-cocoercividad en
 la bola, sin derivadas—, `MonotoneGameClosesH1OnBall.v` (17 Qed) cierra existencia, unicidad,
-(H2) rápida y la tasa de la EDO. Dos formas: Lipschitz ($\eta L^2<2\mu$, **falla 24/24** a
+la Lipschitz global de los campos rápida y la tasa de la EDO. Dos formas: Lipschitz ($\eta L^2<2\mu$, **falla 24/24** a
 $\eta_0/2$: la cota ignora que el juego es casi un flujo de gradiente) y cocoerciva
 ($\eta<2\beta$, factor $1-2\eta\mu+\eta^2\mu/\beta$, **vale 24/24**). Hallazgo colateral:
 $\eta_0/(2\beta)\in[0.91,1.02]$ — el umbral del retardo de K.13 es la cocoercividad.
@@ -113,7 +113,7 @@ $(1-\tau)^2+\tau^2<1$ (`ema_row_contracts_in_euclidean_norm`). Con el puente map
 («el certificado de Lyapunov no se aplica a la norma del máximo»), son **tres obstrucciones
 que eran una**: la norma. Plan: `PLAN-FALSABILIDAD.md` §12.
 
-**Texto propuesto para K.4 (a visto bueno)**, reemplazando «una de las tres piezas de (H1),
+**Texto propuesto para K.4 (a visto bueno)**, reemplazando «una de las tres piezas de la estabilidad rápida,
 sobre un subsistema reducido, con la existencia supuesta y el paso mapa→EDO pendiente»:
 «Las tres carencias que este aviso listaba tenían una causa común: la norma del máximo por
 bloques. En norma euclídea, con el pseudo-gradiente $\mu$-monótono y $\beta$-cocoercivo sobre
@@ -222,7 +222,7 @@ definicionalmente $v$, lo que evita `derive_pt_eq`; los términos de integrabili
 intercambian con `RiemannInt_P5`; `rewrite <- sum_f_R0_zero_const` reescribe todos los ceros
 (usar `transitivity`).
 
-**Estado exacto de la cadena (H1) local ahora**: teorema en Coq de punta a punta desde
+**Estado exacto de la cadena la estabilidad rápida local ahora**: teorema en Coq de punta a punta desde
 (i) el campo Jacobiano $DG$ del softmax explícito con su regla de la cadena y continuidad
 [a mano; el script lo usa y lo verifica por diferencias finitas], (ii) $L_{DG}\le16R_c^3$
 [a mano, medido con 100× de holgura], (iii) el centro calculado con su residuo. Nada más.

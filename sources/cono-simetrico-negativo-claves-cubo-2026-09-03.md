@@ -56,14 +56,14 @@ simétrica de $\mathrm{Cov}_w(V,C)W_q$ definida negativa en un punto fijo?* Para
 familia de claves y transporte lineal, la respuesta es completa y explícita: **exactamente
 las $M$ definidas negativas**.
 
-Y sitúa la rama saciada: la Observación 11 cierra (H1) con
+Y sitúa la rama saciada: la Observación 11 cierra la estabilidad rápida con
 $V_i=cW_q^\top C_i$, $c<0$ —es decir $M=cI$—, que es **el rayo diagonal** de un cono de
 dimensión $n(n+1)/2$. Todo el cono simétrico negativo satisface el criterio local, no sólo
 ese rayo.
 
 ## 5. Alcance honesto — lo que esto NO dice
 
-- Es el criterio **local** (Observación 9). **No** es (H1) completa: no dice nada sobre
+- Es el criterio **local** (Observación 9). **No** es la estabilidad rápida completa: no dice nada sobre
   existencia del punto fijo ni sobre estabilidad **global**, que son las otras dos piezas.
   La Observación 11 cierra las tres en el rayo saciado, y lo hace por **convexidad**
   (Baillon–Haddad/Opial), no por el signo de la covarianza. Que el cono entero herede la
@@ -85,5 +85,5 @@ ese rayo.
 Candidato natural: extender la Observación 16 con un inciso, o una Observación breve
 inmediatamente después, dando el caso lineal $V=MC$ y las dos equivalencias. Es corto,
 exacto, y responde una instancia de la pregunta abierta que el paper ya formula — con el
-alcance de §5 dicho explícitamente, sobre todo que es el criterio local y no (H1) entera.
+alcance de §5 dicho explícitamente, sobre todo que es el criterio local y no la estabilidad rápida entera.
 **No aplicado; pendiente de autorización.**

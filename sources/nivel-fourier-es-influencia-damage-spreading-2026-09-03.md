@@ -9,6 +9,16 @@ coq: no aplica todavía — no hay enunciado demostrado que mecanizar.
 
 # El invariante sin nombre tiene nombre: influencia = damage spreading
 
+> **RETRACTACIÓN (2026-09-19).** El criterio que este documento propone —«sobrevive syss la
+> influencia total está por debajo de 2»— es **falso** fuera de la familia de 3 bits donde se
+> observó. La propiedad se llama *uniform self-prediction* en teoría de la información
+> (Weinberger y Shayevitz, arXiv:1801.04103), y su **Teorema 3.5** prueba que *Majority* es USP
+> para todo $n$ impar; como $I[\mathrm{Maj}_7]=2{,}1875$ e $I[\mathrm{Maj}_9]=2{,}4609$, el
+> umbral cae ya en $n=7$. **Lo que NO cae** es la identificación de este documento —nivel de
+> Fourier promedio **es** influencia total, por Parseval—: eso sigue siendo correcto aunque siga
+> pendiente de mecanizar. Lo refutado es el umbral, no el observable.
+
+
 ## 1. Las dos puntas
 
 - `sources/balanced-nonaffine-robustness-level-distribution-2026-09-02.md` §3: dentro de

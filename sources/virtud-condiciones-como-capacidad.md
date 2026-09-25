@@ -43,7 +43,7 @@ refuta. Este es el punto más importante de esta sección: la correspondencia bu
 **(R2) Atadura lineal transportada: $V_i = c\,W_q^{\top}C_i$, o sea
 $W_v = c\,W_q^{\top}W_k$, con $c<0$.** Es la lectura anti-atada de
 `sources/lectura-anti-atada-umbral-rapido-lento-reina-roja.md` con $c=-\mu$. **[YA]** Es la única de las tres
-que produce saciedad, y es lo que cierra (H1) para la capa rápida de un agente.
+que produce saciedad, y es lo que cierra la estabilidad rápida para la capa rápida de un agente.
 
 **(R3) Semántica sin álgebra: $W_v$ se *lee* como "el efecto de invocar la región", sin
 imponer relación con $W_k$.** Es la opción barata: renombra el rol de $W_v$ en la prosa,
@@ -398,7 +398,7 @@ porque la Definición 1 ya deja $V_i$ libre y esto sólo nombra su papel. Coste 
 Agregar (§4.5, junto a Observación 6 y §4.5.10) el resultado de §1.3 + §1.4:
 entre todas las ataduras $V_i=AC_i$, exactamente una salvo escalar —$A=cW_q^{\top}$— hace
 de la capa rápida un flujo gradiente sobre $\Psi=T\ln Z$; $c>0$ es §4.5.10 (autoatención
-pura, repulsor), $c<0$ es saciedad y cierra (H1) para la capa rápida de **un** agente
+pura, repulsor), $c<0$ es saciedad y cierra la estabilidad rápida para la capa rápida de **un** agente
 (condiciones exactas y alcance: `anti-tied-read` §2). $W_v$ **sigue libre en la Definición
 1**; la atadura es una subvariedad distinguida del espacio de parámetros, no una
 definición.
@@ -415,7 +415,7 @@ Coq junto a los lemas ya verificados de `FluctuationDissipation.v`), y decidir n
 
 ### Etapa 2 — redefinir la Definición 1 con $W_v:=-\mu W_q^{\top}W_k$
 
-Beneficios: (H1) cerrada para la capa rápida de un agente con *softmax* real y recursión
+Beneficios: la estabilidad rápida cerrada para la capa rápida de un agente con *softmax* real y recursión
 aditiva real —la única de las cuatro rutas que conserva ambas—; el signo de Observación 6
 pasa de hipótesis a consecuencia estructural; $J$ deja de ser estructuralmente singular y
 la Reina Roja rotacional se vuelve alcanzable en la instancia de atención
@@ -424,7 +424,7 @@ Costos: los siete ítems de §3.3, de los cuales **dos son nuevos de esta pasada
 triviales** — el repertorio deja de ser fijo a escala lenta (§3.3.2) y la partición $S/C$
 deja de ser entre objetos independientes (§3.3.7) — más el colapso de la red de $S$ sobre
 la red de $C$ (§2.3).
-Sigue **[ABIERTO]**: (H1) para el juego rápido a dos agentes (pseudo-gradiente);
+Sigue **[ABIERTO]**: la estabilidad rápida para el juego rápido a dos agentes (pseudo-gradiente);
 mecanización de $0\in\mathrm{int\,conv}\{c_j\}$.
 
 ### Recomendación

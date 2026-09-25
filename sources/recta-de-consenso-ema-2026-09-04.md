@@ -35,7 +35,7 @@ neutra.
 Consecuencia, y es fuerte: sin término de conducta, **todo** punto de la diagonal es fijo
 (`ema_diagonal_is_fixed`) y no hay otros (`ema_fixed_implies_diagonal`). El conjunto de
 equilibrios de la auto-destilación libre es una **recta**, no un punto. Luego
-`ema_free_uniqueness_fails`: la pieza 1 de (H1) —unicidad del equilibrio— falla de entrada.
+`ema_free_uniqueness_fails`: la pieza 1 de la estabilidad rápida —unicidad del equilibrio— falla de entrada.
 
 Eso reencuadra el problema. No es que el método de small-gain sea débil: **ninguna norma
 puede dar contracción donde hay un continuo de puntos fijos**. Buscar mejores pesos era
@@ -53,7 +53,7 @@ contracción, sino contando **ceros de $b$**.
 Y ahí aparece la conexión que vale la pena registrar: la cadena de la capa tanh probó
 —`FixedPointUniquenessOrbit.v`, por otra vía y para otra cosa— que sobre la familia de
 claves-cubo la conducta tiene un **único** cero. Es decir, el resultado que rescata la
-unicidad de (H1) bajo auto-destilación ya estaba probado, en el otro extremo de esta línea
+unicidad de la estabilidad rápida bajo auto-destilación ya estaba probada, en el otro extremo de esta línea
 de trabajo, antes de que se supiera para qué servía.
 
 ## Alcance honesto
