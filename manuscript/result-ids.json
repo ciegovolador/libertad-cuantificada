@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 62,
+  "count": 63,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -202,6 +202,7 @@
         "ConstantStepTrackingLemma.v",
         "CoupledSmallGainGlobalDecay.v",
         "EulerTruncationFromLipschitz.v",
+        "SlowRuleGameFrozenAtFastEquilibrium.v",
         "TwoTimescaleTracking.v"
       ]
     },
@@ -264,11 +265,10 @@
       "kind": "Teorema",
       "display": "Teorema 1",
       "number": "1",
-      "title": "estabilidad local del juego lento — bajo (H1-loc",
+      "title": "estabilidad local del juego lento — bajo la estabilidad rápida local",
       "coq": [
         "BanachOnInvariantBall.v",
         "CoupledSmallGainInstance.v",
-        "DelaySymmetricBlocksSafe.v",
         "EmaObservationNeverDestabilizes.v",
         "EuclideanContractionWithoutBlockSmallGain.v",
         "GronwallExponentialDecay.v",
@@ -276,7 +276,7 @@
         "LyapunovRayleighSandwich.v",
         "MonotoneGameClosesH1OnBall.v",
         "PerturbedBaillonHaddad.v",
-        "SeparabilityFromCubeKeys.v",
+        "RuleSpaceGaugeRedundancy.v",
         "SlowGameStability.v",
         "SlowRuleGameLQ.v",
         "Teorema1InstabilityGrowth.v",
@@ -372,14 +372,18 @@
       "display": "Observación 16",
       "number": "16",
       "title": "la covarianza, en forma cerrada, sobre las claves de cubo",
-      "coq": []
+      "coq": [
+        "CharacterCovarianceUnderAttention.v",
+        "DiscreteDerivativeFromCovariance.v",
+        "Observacion16ClosedForm.v"
+      ]
     },
     {
       "id": "6e5dc71d-f2bd-46be-93c4-9b933466d7ec",
       "kind": "Observación",
       "display": "Observación 7",
       "number": "7",
-      "title": "criterio exacto de (H1",
+      "title": "criterio exacto de la estabilidad rápida para $R=2$, más fuerte que \"abierta\"",
       "coq": [
         "AttentionNonExpansiveGeneralDim.v",
         "AttentionStabilityExactCriterionN2.v",
@@ -438,11 +442,23 @@
       "kind": "Observación",
       "display": "Observación 11",
       "number": "11",
-      "title": "la rama saciada de Observación 10 cierra (H1",
+      "title": "la rama saciada de Observación 10 cierra la estabilidad rápida, la Lipschitz global de los campos y la mitad rápida de la acotación casi segura de un jugador — K.4, aviso del mapa acoplado",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
         "SatiatedConvexity.v",
         "ZeroKnowledgeProofSystem.v"
+      ]
+    },
+    {
+      "id": "db9f2cfc-0c81-4537-b77f-c68f1dcf830e",
+      "kind": "Proposición",
+      "display": "Proposición 22",
+      "number": "22",
+      "title": "la temperatura crítica de una identidad compartida",
+      "coq": [
+        "SharedIdentityCriticalTemperature.v",
+        "SharedRepertoireSwapSymmetry.v",
+        "SharedRepertoireSymmetryBreaking.v"
       ]
     },
     {
@@ -499,8 +515,7 @@
       "number": "11",
       "title": "el bivector de la Reina Roja es retroalimentación pura",
       "coq": [
-        "BendixsonGeneralDim.v",
-        "DisonanciaBlockSymmetry.v"
+        "BendixsonGeneralDim.v"
       ]
     },
     {
@@ -609,6 +624,7 @@
       "number": "21",
       "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador de ruido de Boole; robustez incondicional para reglas lineales",
       "coq": [
+        "FourierWalshGeneralN.v",
         "Proposicion21RuidoPositividad.v",
         "Proposicion21iInstanciaRegla30.v"
       ]
@@ -618,7 +634,7 @@
       "kind": "Corolario",
       "display": "Corolario 6",
       "number": "6",
-      "title": "las reglas separables por coordenada fallan necesariamente",
+      "title": "las reglas separables por coordenada fallan necesariamente; corolario de Weinberger y Shayevitz, 2018/19, Proposición 3.9",
       "coq": [
         "Corolario6InstanciaRegla30.v"
       ]
@@ -971,7 +987,7 @@
       "kind": "subsección",
       "display": "K.10",
       "number": "K.10",
-      "title": "Tres regímenes cierran (H1) de un jugador: uno de naturaleza distinta, dos condicionales"
+      "title": "Tres regímenes cierran la estabilidad rápida de un jugador: uno de naturaleza distinta, dos condicionales"
     },
     {
       "id": "206afe49-5094-44db-ae7e-a29cb463f915",
@@ -992,7 +1008,7 @@
       "kind": "subsección",
       "display": "K.13",
       "number": "K.13",
-      "title": "Verificación de (H1)–(H4) para la atención *softmax*"
+      "title": "Verificación de las cuatro hipótesis del puente para la atención *softmax*"
     },
     {
       "id": "0a1194e5-5bf1-45c5-a43f-b08835a1ff8a",
@@ -1062,7 +1078,7 @@
       "kind": "subsección",
       "display": "K.23",
       "number": "K.23",
-      "title": "Observación 7 (criterio exacto de (H1) para $R=2$)"
+      "title": "Observación 7 (criterio exacto de la estabilidad rápida para $R=2$)"
     },
     {
       "id": "258ae7cb-2e5f-4234-8f88-4433c08796c7",
