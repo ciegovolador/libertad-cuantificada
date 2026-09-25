@@ -1,0 +1,142 @@
+{
+ "protocol": "delay_general_softmax.critical_temperature + universal_amplitude; banks = top-d right-singular projection of column-centered connectome",
+ "args": {
+  "ds": [
+   "larval"
+  ],
+  "dims": [
+   4,
+   6,
+   8
+  ],
+  "block": 0,
+  "max_iters": 40000000,
+  "eta": 0.05,
+  "seed_dynamics": 0,
+  "gtol": 1e-10,
+  "numpy": "2.5.1",
+  "scipy": "1.18.1"
+ },
+ "bands": {
+  "relative_threshold_tolerance": 0.0001,
+  "amplitude_band": [
+   1.95,
+   2.15
+  ]
+ },
+ "rows": [
+  {
+   "case": "larval-full/d=4",
+   "n_regions": 2952,
+   "d": 4,
+   "sigma_min": 332.45712719617063,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 4,
+   "predicted_critical_strength": 0.00300790663877071,
+   "bisected_critical_strength": 0.0030079066387707107,
+   "relative_threshold_error": 2.883605916515023e-16,
+   "origin_gradient_norm": 1.5733010044424307e-18,
+   "asymmetry_at_0_95_critical": 0.64071985439475,
+   "asymmetry_at_0.95": 0.6407198543947512,
+   "amplitude_at_0.95": 2.051945747809915,
+   "iters_at_0.95": 21960000,
+   "grad_at_0.95": 9.949864326864995e-11,
+   "asymmetry_at_0.9": 0.9182815743511054,
+   "amplitude_at_0.9": 2.106682412795737,
+   "iters_at_0.9": 25140000,
+   "grad_at_0.9": 9.956310190143124e-11,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": true,
+    "differentiates_below_threshold": true,
+    "settled": true
+   },
+   "PASS": true
+  },
+  {
+   "case": "larval-full/d=6",
+   "n_regions": 2952,
+   "d": 6,
+   "sigma_min": 204.95069831265687,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063,
+    232.39056778255167,
+    204.95069831265693
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 6,
+   "predicted_critical_strength": 0.0048792222140881785,
+   "bisected_critical_strength": 0.0048792222140881785,
+   "relative_threshold_error": 0.0,
+   "origin_gradient_norm": 6.4567844897649874e-18,
+   "asymmetry_at_0_95_critical": 0.6404737237656382,
+   "asymmetry_at_0.95": 0.6404737237656382,
+   "amplitude_at_0.95": 2.0511574989452197,
+   "iters_at_0.95": 9800000,
+   "grad_at_0.95": 9.611440652403431e-11,
+   "asymmetry_at_0.9": 0.918027417341073,
+   "amplitude_at_0.9": 2.106099336625988,
+   "iters_at_0.9": 5420000,
+   "grad_at_0.9": 9.843405582427074e-11,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": true,
+    "differentiates_below_threshold": true,
+    "settled": true
+   },
+   "PASS": true
+  },
+  {
+   "case": "larval-full/d=8",
+   "n_regions": 2952,
+   "d": 8,
+   "sigma_min": 193.69960549059977,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063,
+    232.39056778255167,
+    204.95069831265693,
+    196.67490742175215,
+    193.6996054905998
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 8,
+   "predicted_critical_strength": 0.005162633127038196,
+   "bisected_critical_strength": 0.005162633127038194,
+   "relative_threshold_error": 3.3601525293198945e-16,
+   "origin_gradient_norm": 8.822710892477176e-18,
+   "asymmetry_at_0_95_critical": 0.6401809048639665,
+   "asymmetry_at_0.95": 0.6401809048639641,
+   "amplitude_at_0.95": 2.0502197279427334,
+   "iters_at_0.95": 23480000,
+   "grad_at_0.95": 9.926690239223348e-11,
+   "asymmetry_at_0.9": 0.9176604256675416,
+   "amplitude_at_0.9": 2.105257399984912,
+   "iters_at_0.9": 26820000,
+   "grad_at_0.9": 9.920447605249746e-11,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": true,
+    "differentiates_below_threshold": true,
+    "settled": true
+   },
+   "PASS": true
+  }
+ ],
+ "n_pass": 3,
+ "n_total": 3
+}

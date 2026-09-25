@@ -1,0 +1,148 @@
+{
+ "protocol": "delay_general_softmax.critical_temperature + universal_amplitude; banks = top-d right-singular projection of column-centered connectome",
+ "args": {
+  "ds": [
+   "malecns"
+  ],
+  "dims": [
+   4,
+   6,
+   8
+  ],
+  "block": 600,
+  "max_iters": 12000000,
+  "eta": 0.05,
+  "seed_dynamics": 0,
+  "gtol": 1e-10,
+  "tol": 1e-06,
+  "svds_maxiter": null,
+  "method": "randomized",
+  "numpy": "2.5.1",
+  "scipy": "1.18.1"
+ },
+ "bands": {
+  "relative_threshold_tolerance": 0.0001,
+  "amplitude_band": [
+   1.95,
+   2.15
+  ]
+ },
+ "rows": [
+  {
+   "case": "malecns-b600/d=4",
+   "n_regions": 600,
+   "d": 4,
+   "sigma_min": 2591.5287092627323,
+   "top_singular_values": [
+    3459.8495596578778,
+    3194.6672058081294,
+    2815.512200819628,
+    2591.5287092627336
+   ],
+   "path": "sparse-randomized",
+   "substrate": "drosophila-malecns",
+   "n_neurons": 600,
+   "d_regions_dim": 4,
+   "predicted_critical_strength": 0.0003858726304770482,
+   "bisected_critical_strength": 0.0003858726304770482,
+   "relative_threshold_error": 0.0,
+   "origin_gradient_norm": 1.6117824032161586e-18,
+   "asymmetry_at_0_95_critical": 0.6671884014450649,
+   "asymmetry_at_0.95": 0.6671884014450649,
+   "amplitude_at_0.95": 2.1367129392713107,
+   "iters_at_0.95": 2040000,
+   "grad_at_0.95": 8.52903697928161e-11,
+   "asymmetry_at_0.9": 0.9546416247737536,
+   "amplitude_at_0.9": 2.1900980893085618,
+   "iters_at_0.9": 1300000,
+   "grad_at_0.9": 8.695873140792957e-11,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": true,
+    "settled": true
+   },
+   "PASS": false
+  },
+  {
+   "case": "malecns-b600/d=6",
+   "n_regions": 600,
+   "d": 6,
+   "sigma_min": 2362.309679994346,
+   "top_singular_values": [
+    3459.849559679847,
+    3194.6672059512866,
+    2815.512204428153,
+    2591.52871619406,
+    2378.268424236158,
+    2362.3096799943455
+   ],
+   "path": "sparse-randomized",
+   "substrate": "drosophila-malecns",
+   "n_neurons": 600,
+   "d_regions_dim": 6,
+   "predicted_critical_strength": 0.00042331452496202507,
+   "bisected_critical_strength": 0.0004233145249620251,
+   "relative_threshold_error": 1.2806106435667033e-16,
+   "origin_gradient_norm": 2.800097734005843e-18,
+   "asymmetry_at_0_95_critical": 0.6486804938720814,
+   "asymmetry_at_0.95": 0.6486804938720819,
+   "amplitude_at_0.95": 2.077440197862172,
+   "iters_at_0.95": 11980000,
+   "grad_at_0.95": 1.470356649410587e-10,
+   "asymmetry_at_0.9": 0.9309796348202238,
+   "amplitude_at_0.9": 2.135813761408293,
+   "iters_at_0.9": 11980000,
+   "grad_at_0.9": 7.870575786880502e-10,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": true,
+    "differentiates_below_threshold": true,
+    "settled": true
+   },
+   "PASS": true
+  },
+  {
+   "case": "malecns-b600/d=8",
+   "n_regions": 600,
+   "d": 8,
+   "sigma_min": 1792.2413623978464,
+   "top_singular_values": [
+    3459.849559678486,
+    3194.6672059214243,
+    2815.512206657298,
+    2591.5287274240377,
+    2378.268458486437,
+    2362.309688751013,
+    2050.9476464953113,
+    1792.2413623978468
+   ],
+   "path": "sparse-randomized",
+   "substrate": "drosophila-malecns",
+   "n_neurons": 600,
+   "d_regions_dim": 8,
+   "predicted_critical_strength": 0.0005579605632257568,
+   "bisected_critical_strength": 0.0005579605632257564,
+   "relative_threshold_error": 5.829455936190376e-16,
+   "origin_gradient_norm": 3.3179066586404632e-18,
+   "asymmetry_at_0_95_critical": 0.6532508301557961,
+   "asymmetry_at_0.95": 0.6532508301557934,
+   "amplitude_at_0.95": 2.0920769880897545,
+   "iters_at_0.95": 1920000,
+   "grad_at_0.95": 9.744741903962147e-11,
+   "asymmetry_at_0.9": 0.9357329543457001,
+   "amplitude_at_0.9": 2.146718624280877,
+   "iters_at_0.9": 1100000,
+   "grad_at_0.9": 6.50155341823773e-11,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": true,
+    "differentiates_below_threshold": true,
+    "settled": true
+   },
+   "PASS": true
+  }
+ ],
+ "n_pass": 2,
+ "n_total": 3
+}

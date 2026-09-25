@@ -1,0 +1,186 @@
+{
+ "args": {
+  "tau": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "cycles": 3,
+  "episodes": 2,
+  "cap": 60,
+  "no_null": false,
+  "colnorm": true,
+  "plasticity": false,
+  "lr": 0.05,
+  "seed": 3,
+  "cache": "/home/m/Documents/lab/libertad/artifacts/malecns_signed_csr.npz",
+  "out": "fly_loop_pilot.json"
+ },
+ "results": [
+  {
+   "control": "real",
+   "tau": 0.2,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.015323202926112027,
+     "density_mean": 0.015737033369045618
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.014193101520776246,
+     "density_mean": 0.014435374604312613
+    }
+   ],
+   "median_steps": 8.5,
+   "mean_action0": 8.5,
+   "mean_density": 0.015086203986679116
+  },
+  {
+   "control": "real",
+   "tau": 0.5,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.012224537782449404,
+     "density_mean": 0.012227913234675616
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012219980921944016
+    }
+   ],
+   "median_steps": 8.5,
+   "mean_action0": 8.5,
+   "mean_density": 0.012223947078309816
+  },
+  {
+   "control": "real",
+   "tau": 1.0,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012215761606661251
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012219980921944016
+    }
+   ],
+   "median_steps": 8.5,
+   "mean_action0": 8.5,
+   "mean_density": 0.012217871264302634
+  },
+  {
+   "control": "shuffled",
+   "tau": 0.2,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.012297447550535584,
+     "density_mean": 0.012314999902111885
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.012297447550535584,
+     "density_mean": 0.012322510283315206
+    }
+   ],
+   "median_steps": 8.5,
+   "mean_action0": 8.5,
+   "mean_density": 0.012318755092713546
+  },
+  {
+   "control": "shuffled",
+   "tau": 0.5,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012215761606661251
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012219980921944016
+    }
+   ],
+   "median_steps": 8.5,
+   "mean_action0": 8.5,
+   "mean_density": 0.012217871264302634
+  },
+  {
+   "control": "shuffled",
+   "tau": 1.0,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012215761606661251
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.01221238615443504,
+     "density_mean": 0.012219980921944016
+    }
+   ],
+   "median_steps": 8.5,
+   "mean_action0": 8.5,
+   "mean_density": 0.012217871264302634
+  }
+ ],
+ "n_neurons": 164587,
+ "nnz": 25563197,
+ "note": "structure matters iff real != shuffled under identical loop"
+}

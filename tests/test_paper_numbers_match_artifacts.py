@@ -84,12 +84,14 @@ RANDOM_ROW = re.compile(
 COOL_ROW = re.compile(
     r"\| \$\\le(?P<T>[0-9.]+)\$ \| \$\\ge(?P<acc>[0-9.]+)\$ \| enfriar no daña \|"
 )
-COOL_BODY = re.compile(r"enfriar \(\$T\\le(?P<T>[0-9.]+)\$, \$\\ge(?P<acc>[0-9.]+)\$\) no daña")
-# 2026-09-19: the prose used to name only the plateau FLOOR ("meseta 0.65"), which
-# understated two of its three points (0.6702, 0.6732, 0.654). It now names the range,
-# and this guard pins BOTH endpoints instead of just the minimum.
+# The temperature numbers have ONE carrier: the F.6.1 table. They used to be repeated in
+# §2.3's prose, and the guards pinned both copies; §2.3 now states the direction
+# qualitatively and points at F.6.1, so a second pattern would only pin a copy that no
+# longer exists. Both guards read the table rows.
+# The plateau row must name BOTH endpoints: naming only the floor ("meseta 0.65")
+# understated two of its three points (0.6702, 0.6732, 0.654).
 PLATEAU = re.compile(
-    r"calentar \(\$T\\ge(?P<T>[0-9.]+)\$, meseta \$(?P<lo>[0-9.]+)\$–\$(?P<hi>[0-9.]+)\$\)"
+    r"\| \$\\ge(?P<T>[0-9.]+)\$ \| meseta \$(?P<lo>[0-9.]+)\$–\$(?P<hi>[0-9.]+)\$ \| calentar destruye \|"
 )
 GATHER_ROW = re.compile(
     r"\| 17 cabezas específicas \(las de recolección\) \| \$(?P<acc>[0-9.]+)\$ \|"
@@ -136,7 +138,7 @@ def _check_lifegpt(text: str, art: dict) -> None:
     assert m and float(m["acc"]) == round(min(mlp["single_mlp_zeroed"]), 2)
 
     temps = {float(k): v for k, v in art["accuracy_vs_attention_temperature"].items()}
-    for rx in (COOL_ROW, COOL_BODY):
+    for rx in (COOL_ROW,):
         m = rx.search(text)
         assert m, f"cooling claim not found for {rx.pattern[:30]}"
         T, acc = float(m["T"]), float(m["acc"])  # noqa: N806
@@ -187,10 +189,6 @@ def test_lifegpt_guard_is_not_vacuous():
 # neighbourhood. §2.3 called 20 a head count; F.6.1 put all twenty inside Moore. The
 # accuracy rows above were guarded; the counts describing the same artifact were not.
 
-GATHER_BODY = re.compile(
-    r"(?P<heads>\d+) de sus (?P<total>\d+) cabezas concentran más de 0\.4 de su masa "
-    r"en un solo desplazamiento, (?P<readings>\w+) lecturas en total"
-)
 GATHER_DETAIL = re.compile(
     r"(?P<readings>\w+) lecturas de recolección —(?P<heads>\d+) cabezas distintas de "
     r"sus (?P<total>\d+), (?P<dupes>\w+) de ellas con dos desplazamientos cada una— "
@@ -231,14 +229,11 @@ def _check_lifegpt_counts(text: str, art: dict) -> None:
     assert f["readings"] == art["n_gather_heads"]
     assert f["min_mass"] > 0.4, f"a gather reading holds only {f['min_mass']} of its mass"
 
-    m = GATHER_BODY.search(text)
-    assert m, "§2.3 no longer states the gather counts in the guarded form"
-    assert int(m["heads"]) == f["heads"], (
-        f"§2.3 says {m['heads']} heads, the probe has {f['heads']} distinct "
-        f"({f['readings']} readings) -- readings are not heads"
-    )
-    assert _word(m["readings"]) == f["readings"]
-
+    # The gather counts have ONE carrier: F.6.1. §2.3 used to repeat them and this guard
+    # pinned both copies -- including the heads-vs-readings distinction (17 distinct heads,
+    # 20 readings; three heads carry two offsets each), which is the error this test exists
+    # to catch. GATHER_DETAIL below pins both numbers against the artifact, so the
+    # distinction stays guarded at the place that now states it.
     m = GATHER_DETAIL.search(text)
     assert m, "F.6.1 no longer states the gather counts in the guarded form"
     assert _word(m["readings"]) == f["readings"]
@@ -263,14 +258,15 @@ def test_lifegpt_gather_counts_match_the_probe_artifact():
 def test_lifegpt_gather_count_guard_is_not_vacuous():
     art = _lifegpt()
     text = _paper()
-    # the §2.3 error the referee caught: readings reported as a head count
+    # the error the referee caught: readings reported as a head count. It was found in
+    # §2.3, which used to repeat these numbers; F.6.1 is now their only carrier, so the
+    # same defect is injected there.
     bad = text.replace(
-        "17 de sus 96 cabezas concentran más de 0.4 de su masa en un solo desplazamiento, "
-        "veinte lecturas en total",
-        "20 de sus 96 cabezas concentran más de 0.4 de su masa en un solo desplazamiento, "
-        "veinte lecturas en total",
+        "—17 cabezas distintas de sus 96,",
+        "—20 cabezas distintas de sus 96,",
         1,
     )
+    assert bad != text, "the head count is no longer stated in the injectable form"
     with pytest.raises(AssertionError):
         _check_lifegpt_counts(bad, art)
     # the F.6.1 error: all twenty readings placed inside the Moore neighbourhood

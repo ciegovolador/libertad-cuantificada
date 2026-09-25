@@ -332,7 +332,7 @@ def test_symmetry_breaking_is_a_supercritical_pitchfork_in_repertoire_strength()
 
 
 def test_global_uniqueness_fails_in_the_satiated_game():
-    """(H1) asks for a UNIQUE, globally stable fast equilibrium.  In the satiated
+    """the fast-stability hypothesis asks for a UNIQUE, globally stable fast equilibrium.  In the satiated
     two-player softmax game that is false: 7 of the 24 generic instances have at
     least two stable fixed points reachable from random starts (and with identical
     banks the swap symmetry forces a mirror pair whenever the symmetric point is a
@@ -404,6 +404,9 @@ def test_paper_ratios_match_the_artifact():
         r["amplitude_at_0.95"] for r in ua
     ]
     assert 1.95 < min(amps) and max(amps) < 2.15
+    obs = [r[f"amplitude_at_{f}"] for r in ua for f in (0.95, 0.90)]
+    assert len(obs) == 48
+    assert min(obs) >= 2.009 and max(obs) <= 2.127, (min(obs), max(obs))  # §5 "[2.009,2.127]"
     cb = art["cocoercivity_bounds"]
     assert min(r["tightness"] for r in cb) > 0.93  # "94–100 %"
     assert (
@@ -468,7 +471,7 @@ def test_jacobian_ball_and_closed_form_certificates():
 
 
 def test_jacobian_formula_matches_finite_differences():
-    """The one hand-derived fact left in the (H1)-local chain is the Jacobian field
+    """The one hand-derived fact left in the the local fast-stability hypothesis chain is the Jacobian field
     DG of the explicit softmax game (blocks(): own covariance H = Cov_w(C, C) and
     cross w_e (I + (e - b) p^T)).  This pins it against a central finite difference
     of step() at random points -- not at the fixed point, where b = 0 hides the

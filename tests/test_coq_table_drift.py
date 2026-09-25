@@ -55,7 +55,12 @@ _CANON = {
     "Hecho": "Hecho",
     "Hechos": "Hecho",
 }
-GROUP_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)")
+# A trailing "." + digit means an EXTERNAL numbered result (e.g. Weinberger y
+# Shayevitz's "Teorema 3.5", "Proposición 3.9"), not one of this paper's. Without the
+# negative lookahead the guard read "Teorema 3.5" as a reference to a "Teorema 3" that
+# this paper does not have, and demanded a verification-table row for it.
+GROUP_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in _CANON)
+                      + r")\s+([\d,\s–-]*\d)(?!\.\d)")
 
 
 def _labels_in_text(text: str) -> set[str]:
@@ -370,7 +375,7 @@ def test_every_theory_cited_in_the_paper_has_a_detailed_row():
 _VERDICT_RANK = {"∅": 0, "◐": 1, "⊢": 2}
 
 # El sujeto de una fila es lo que su primera columna nombra **al principio**,
-# no cualquier resultado que la prosa mencione de paso: la fila de (H1) sobre el
+# no cualquier resultado que la prosa mencione de paso: la fila de la estabilidad rápida sobre el
 # mapa acoplado cita la Definición 7 sin ser una fila sobre la Definición 7.
 _SUBJECT_RUN_RE = re.compile(r"^\W*(?:" + "|".join(re.escape(k) for k in _KINDS) + r")\b[^:—|]*")
 

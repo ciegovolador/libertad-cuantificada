@@ -48,8 +48,12 @@ LABEL_PREFIX = {
     "Corolario": "cor",
     "Hecho": "hecho",
 }
+# The (?!\.\d) guard keeps EXTERNAL decimal-numbered results out: a citation of
+# Weinberger y Shayevitz's "Teorema 3.5" or "Proposición 3.9" is not a reference to
+# this paper's "Teorema 3", and linking it as one produced a wrong anchor in the
+# built site and a spurious missing-row failure in tests/test_coq_table_drift.py.
 LABEL_RE = re.compile(
-    r"\b(Definición|Observación|Proposición|Teorema|Lema|Corolario|Hecho)\s+(\d+)\b"
+    r"\b(Definición|Observación|Proposición|Teorema|Lema|Corolario|Hecho)\s+(\d+)\b(?!\.\d)"
 )
 
 

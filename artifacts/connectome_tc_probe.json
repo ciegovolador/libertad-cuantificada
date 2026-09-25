@@ -1,0 +1,207 @@
+{
+ "protocol": "delay_general_softmax.critical_temperature + universal_amplitude; banks = top-d right-singular projection of column-centered connectome",
+ "bands": {
+  "relative_threshold_tolerance": 0.0001,
+  "amplitude_band": [
+   1.95,
+   2.15
+  ]
+ },
+ "rows": [
+  {
+   "case": "worm-full/d=4",
+   "n_regions": 299,
+   "d": 4,
+   "sigma_min": 45.685738983230245,
+   "top_singular_values": [
+    61.94236821930932,
+    51.37342209290468,
+    47.645135896706144,
+    45.68573898323021
+   ],
+   "substrate": "c-elegans",
+   "n_neurons": 299,
+   "d_regions_dim": 4,
+   "predicted_critical_strength": 0.02188866859233836,
+   "bisected_critical_strength": 0.021888668592338355,
+   "relative_threshold_error": 1.5850424786311658e-16,
+   "origin_gradient_norm": 1.6036161979275972e-17,
+   "asymmetry_at_0_95_critical": 0.0003205390239571441,
+   "asymmetry_at_0.95": 0.0005996617633267113,
+   "amplitude_at_0.95": 0.0019204546213801874,
+   "asymmetry_at_0.9": 0.0038322499136743855,
+   "amplitude_at_0.9": 0.008791784263210064,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": false
+   },
+   "PASS": false
+  },
+  {
+   "case": "worm-full/d=6",
+   "n_regions": 299,
+   "d": 6,
+   "sigma_min": 42.11498305929083,
+   "top_singular_values": [
+    61.94236821930932,
+    51.37342209290468,
+    47.645135896706144,
+    45.68573898323021,
+    44.24512590605867,
+    42.11498305929081
+   ],
+   "substrate": "c-elegans",
+   "n_neurons": 299,
+   "d_regions_dim": 6,
+   "predicted_critical_strength": 0.023744518633479393,
+   "bisected_critical_strength": 0.023744518633479397,
+   "relative_threshold_error": 1.4611569960663466e-16,
+   "origin_gradient_norm": 1.0630132973299085e-17,
+   "asymmetry_at_0_95_critical": 0.00013332927182347596,
+   "asymmetry_at_0.95": 0.0002288408747593563,
+   "amplitude_at_0.95": 0.0007328773358071376,
+   "asymmetry_at_0.9": 0.0014768238383329525,
+   "amplitude_at_0.9": 0.003388066246686942,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": false
+   },
+   "PASS": false
+  },
+  {
+   "case": "worm-full/d=8",
+   "n_regions": 299,
+   "d": 8,
+   "sigma_min": 40.524862085434954,
+   "top_singular_values": [
+    61.94236821930932,
+    51.37342209290468,
+    47.645135896706144,
+    45.68573898323021,
+    44.24512590605867,
+    42.11498305929081,
+    40.90191143255724,
+    40.52486208543495
+   ],
+   "substrate": "c-elegans",
+   "n_neurons": 299,
+   "d_regions_dim": 8,
+   "predicted_critical_strength": 0.02467620982624911,
+   "bisected_critical_strength": 0.024676209826249112,
+   "relative_threshold_error": 1.4059885924065289e-16,
+   "origin_gradient_norm": 1.7218825761653944e-17,
+   "asymmetry_at_0_95_critical": 0.0009740708809131308,
+   "asymmetry_at_0.95": 0.0017434725076359828,
+   "amplitude_at_0.95": 0.005583580677153511,
+   "asymmetry_at_0.9": 0.01130694651702316,
+   "amplitude_at_0.9": 0.02593991433038061,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": false
+   },
+   "PASS": false
+  },
+  {
+   "case": "larval-full/d=4",
+   "n_regions": 2952,
+   "d": 4,
+   "sigma_min": 332.45712719617063,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 4,
+   "predicted_critical_strength": 0.00300790663877071,
+   "bisected_critical_strength": 0.0030079066387707107,
+   "relative_threshold_error": 2.883605916515023e-16,
+   "origin_gradient_norm": 1.5733010044424307e-18,
+   "asymmetry_at_0_95_critical": 0.00013628019147718192,
+   "asymmetry_at_0.95": 0.00013958080576272807,
+   "amplitude_at_0.95": 0.0004470163346682422,
+   "asymmetry_at_0.9": 0.00017043585069440604,
+   "amplitude_at_0.9": 0.0003910066576491066,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": false
+   },
+   "PASS": false
+  },
+  {
+   "case": "larval-full/d=6",
+   "n_regions": 2952,
+   "d": 6,
+   "sigma_min": 204.95069831265687,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063,
+    232.39056778255167,
+    204.95069831265693
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 6,
+   "predicted_critical_strength": 0.0048792222140881785,
+   "bisected_critical_strength": 0.0048792222140881785,
+   "relative_threshold_error": 0.0,
+   "origin_gradient_norm": 6.4567844897649874e-18,
+   "asymmetry_at_0_95_critical": 4.774020615882382e-05,
+   "asymmetry_at_0.95": 4.1107835439117827e-05,
+   "amplitude_at_0.95": 0.0001316504359157854,
+   "asymmetry_at_0.9": 5.129262743832235e-05,
+   "amplitude_at_0.9": 0.00011767335765912036,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": false
+   },
+   "PASS": false
+  },
+  {
+   "case": "larval-full/d=8",
+   "n_regions": 2952,
+   "d": 8,
+   "sigma_min": 193.69960549059977,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063,
+    232.39056778255167,
+    204.95069831265693,
+    196.67490742175215,
+    193.6996054905998
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 8,
+   "predicted_critical_strength": 0.005162633127038196,
+   "bisected_critical_strength": 0.005162633127038194,
+   "relative_threshold_error": 3.3601525293198945e-16,
+   "origin_gradient_norm": 8.822710892477176e-18,
+   "asymmetry_at_0_95_critical": 0.00036457753871373333,
+   "asymmetry_at_0.95": 0.0003753855407734647,
+   "amplitude_at_0.95": 0.001202195872183583,
+   "asymmetry_at_0.9": 0.00045761034422733935,
+   "amplitude_at_0.9": 0.0010498301294767547,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": false,
+    "differentiates_below_threshold": false
+   },
+   "PASS": false
+  }
+ ],
+ "n_pass": 0,
+ "n_total": 6,
+ "status": "SUPERSEDED protocol (fixed 80k/120k iters): 0/6 \u2014 transverse escape on full graphs is slower than the fixed budget (critical slowing down), not a refutation; the same cases under settle-to-gradient pass (see connectome_tc_probe_larval_block.json and the paper \u00a75 Tc row). Do not cite without this note."
+}

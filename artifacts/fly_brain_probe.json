@@ -1,0 +1,17 @@
+{
+  "n_neurons": 2952,
+  "n_synapses_total": 352611.0,
+  "nnz_edges": 110677,
+  "out_degree": {
+    "min": 0,
+    "median": 32.0,
+    "max": 160
+  },
+  "in_degree": {
+    "min": 0,
+    "median": 32.0,
+    "max": 210
+  },
+  "graph_ca_attention_agreement": 0.9441056910569106,
+  "note": "exploration probe only; graph neighborhoods overlap, so the paper's one-hot bisimulation does not trivially extend. See source note \u00a76."
+}

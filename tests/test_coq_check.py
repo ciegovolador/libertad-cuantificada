@@ -84,7 +84,31 @@ BACKOFF_FACTOR = 3
 # suite scale. Set LIBERTAD_REQUIRE_COQ=1 for an authoritative run (release,
 # pre-merge, any moment you intend to TRUST the result) and a missing toolchain
 # becomes a FAILURE instead of a silent pass.
-_MISSING = shutil.which("npx") is None or not (ROOT / "wasm" / "node_modules").is_dir()
+def _jscoq_is_resolvable():
+    """La MISMA pregunta que hace coq/check.sh, hecha del mismo modo.
+
+    Antes esto era `(ROOT / "wasm" / "node_modules").is_dir()`, un directorio que en este
+    repo **no existe ni existió**: jsCoq se instala en `analysis/node_modules` (lo pone
+    `analysis/build_coq_web.py`) y `check.sh` lo localiza con `require.resolve`. La ruta
+    fija daba `_MISSING = True` siempre, con dos caras y ninguna visible: sin
+    `LIBERTAD_REQUIRE_COQ` se salteaban las 197 teorías —una pantalla de `s` que se lee
+    como verde, que es exactamente el fallo que este archivo dice combatir— y con la
+    variable la corrida autoritativa fallaba por «toolchain ausente» mientras las mismas
+    197 teorías compilaban a su lado. Preguntar como pregunta `check.sh` no puede
+    desincronizarse de `check.sh`.
+    """
+    if shutil.which("npx") is None or shutil.which("node") is None:
+        return False
+    try:
+        return subprocess.run(
+            ["node", "-e", "require.resolve('jscoq/package.json')"],
+            cwd=ROOT / "analysis", capture_output=True, timeout=30,
+        ).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+_MISSING = not _jscoq_is_resolvable()
 _REQUIRED = os.environ.get("LIBERTAD_REQUIRE_COQ", "") not in ("", "0", "false")
 
 if _MISSING and _REQUIRED:

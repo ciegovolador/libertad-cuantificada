@@ -1,0 +1,183 @@
+{
+ "n_obs": 15,
+ "n_inits": 3,
+ "T": 0.3,
+ "cycles": 8,
+ "readout": "seeded Rademacher proj over vnc_motor (708) ; DNp20-DNpe017 for reference",
+ "per_cycle": {
+  "real": {
+   "1": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.1309,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "2": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.1747,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "3": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.2005,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "4": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.2135,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "5": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.2179,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "6": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.2188,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "7": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.2187,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "8": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.2187,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   }
+  },
+  "config_shuffle": {
+   "1": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.1266,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "2": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0048,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0048,
+    "mot_absval_mean": 0.2038,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0014
+   },
+   "3": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0042,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0042,
+    "mot_absval_mean": 0.2284,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0012
+   },
+   "4": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.004,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.004,
+    "mot_absval_mean": 0.2345,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0012
+   },
+   "5": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0039,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0039,
+    "mot_absval_mean": 0.2357,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0011
+   },
+   "6": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0039,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0039,
+    "mot_absval_mean": 0.236,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0011
+   },
+   "7": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0039,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0039,
+    "mot_absval_mean": 0.2361,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0011
+   },
+   "8": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0039,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0039,
+    "mot_absval_mean": 0.2361,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0011
+   }
+  },
+  "random_weights": {
+   "1": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0,
+    "mot_absval_mean": 0.129,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0
+   },
+   "2": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.002,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.002,
+    "mot_absval_mean": 0.171,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0012
+   },
+   "3": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0017,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0017,
+    "mot_absval_mean": 0.1839,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0009
+   },
+   "4": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0015,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0015,
+    "mot_absval_mean": 0.1879,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0008
+   },
+   "5": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0015,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0015,
+    "mot_absval_mean": 0.189,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0008
+   },
+   "6": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0015,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0015,
+    "mot_absval_mean": 0.1893,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0008
+   },
+   "7": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0015,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0015,
+    "mot_absval_mean": 0.1893,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0008
+   },
+   "8": {
+    "mot_contractive_delta_mean_over_init_std_over_obs": 0.0015,
+    "mot_resp_amp_mean_over_init_std_over_obs": 0.0015,
+    "mot_absval_mean": 0.1894,
+    "mot_sign_entropy_mean": 0.0,
+    "dn_std_over_obs": 0.0008
+   }
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "real_dn": 0.032,
+ "real_density": 0.744,
+ "weight_null_dn_per_seed": {
+  "seed0": 0.072,
+  "seed1": 0.115,
+  "seed2": 0.064,
+  "seed3": 0.001,
+  "seed4": 0.0017,
+  "seed5": 0.095,
+  "seed6": 0.125,
+  "seed7": 0.0046
+ },
+ "weight_null_seed3_density": 0.813,
+ "topology_null_dn": 0.0233,
+ "topology_null_density": 0.813,
+ "random_weights_dn": 0.0143,
+ "random_weights_density": 0.837,
+ "motor_probe": {
+  "real": {
+   "cyc3": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0
+   },
+   "cyc8": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0
+   }
+  },
+  "weight_null_s3": {
+   "cyc3": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0048
+   },
+   "cyc8": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0044
+   }
+  },
+  "topology_null": {
+   "cyc3": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0019
+   },
+   "cyc8": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0018
+   }
+  },
+  "random_weights": {
+   "cyc3": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0009
+   },
+   "cyc8": {
+    "sign_entropy_mean": 0.0,
+    "mot_std_over_obs_mean": 0.0008
+   }
+  }
+ }
+}

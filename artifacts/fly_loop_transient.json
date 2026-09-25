@@ -1,0 +1,107 @@
+{
+ "n_obs": 7,
+ "kind": "transient I(E;B) probe, graded T=0.3, 8 cycles, same init",
+ "readout": "DNp20 mean - DNpe017 mean",
+ "controls": {
+  "real": [
+   {
+    "cycle": 1,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0398
+   },
+   {
+    "cycle": 2,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0479
+   },
+   {
+    "cycle": 3,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0424
+   },
+   {
+    "cycle": 4,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0362
+   },
+   {
+    "cycle": 5,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0334
+   },
+   {
+    "cycle": 6,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0324
+   },
+   {
+    "cycle": 7,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0321
+   },
+   {
+    "cycle": 8,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.032
+   }
+  ],
+  "shuffled": [
+   {
+    "cycle": 1,
+    "std_lr": 0.0,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": 0.0048
+   },
+   {
+    "cycle": 2,
+    "std_lr": 0.0013,
+    "sign_entropy_bits": 0.0,
+    "mean_lr": -0.0187
+   },
+   {
+    "cycle": 3,
+    "std_lr": 0.001,
+    "sign_entropy_bits": 0.985,
+    "mean_lr": -0.0001
+   },
+   {
+    "cycle": 4,
+    "std_lr": 0.0009,
+    "sign_entropy_bits": 0.863,
+    "mean_lr": 0.0008
+   },
+   {
+    "cycle": 5,
+    "std_lr": 0.0009,
+    "sign_entropy_bits": 0.592,
+    "mean_lr": 0.0011
+   },
+   {
+    "cycle": 6,
+    "std_lr": 0.0009,
+    "sign_entropy_bits": 0.592,
+    "mean_lr": 0.0011
+   },
+   {
+    "cycle": 7,
+    "std_lr": 0.0009,
+    "sign_entropy_bits": 0.592,
+    "mean_lr": 0.0011
+   },
+   {
+    "cycle": 8,
+    "std_lr": 0.0009,
+    "sign_entropy_bits": 0.592,
+    "mean_lr": 0.0011
+   }
+  ]
+ }
+}
