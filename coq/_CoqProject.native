@@ -57,3 +57,9 @@
 # vacío; papel: 1 de las teorías del bloque nativo).
 -theories_native/Proposicion14ivClosed.v
 -theories_native/ZZZCliffordGeneralM.v
+# 2026-09-24: ZZZRuidoCuboScaffold cierra la Proposición 21(i) en GENERAL n bajo la
+# convención NATIVA (primitivos re-derivados, sin imports WASM): 10 lemmas de soporte
+# (atomo_par/atomo_impar/atomo_factor, denom_nz, marginal, fubini_cubo, big_mkcond_S,
+# big_mul_cond, eq_bigr_cube, denom_factor) más `proposicion21i_general` Qed. Contraparte
+# mathcomp de `FourierWalshGeneralN.v` (track WASM); papel: 1 de las teorías del bloque nativo.
+-theories_native/ZZZRuidoCuboScaffold.v

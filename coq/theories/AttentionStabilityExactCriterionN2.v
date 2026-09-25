@@ -1,5 +1,5 @@
 (**********************************************************************)
-(* The complete N=2 dichotomy for (H1): Case A (V+>V-, always unstable, *)
+(* The complete N=2 dichotomy for la estabilidad rapida: Case A (V+>V-, always unstable, *)
 (* already in HopfieldResidualInstability.v) plus Case B (V+<V-,        *)
 (* stable for eta small enough) -- completing the exact criterion.      *)
 (*                                                                     *)

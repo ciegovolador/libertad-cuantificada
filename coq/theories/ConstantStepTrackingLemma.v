@@ -40,7 +40,7 @@
 (* truncation-error bound `tau_k=O(eta_s^2)` was, until 2026-09-18, the one   *)
 (* piece of Step (ii) left as an imported hypothesis here; it is now proved   *)
 (* in `EulerTruncationFromLipschitz.v`, which DERIVES `M2 := L*G` from the    *)
-(* Lipschitz and boundedness constants (A2) already declares -- so the `M2`   *)
+(* Lipschitz and boundedness constants la Lipschitz uniforme en K already declares -- so the `M2`   *)
 (* this file still takes as a parameter is a derived constant, not an extra   *)
 (* assumption. That file is kept separate (and this one unchanged) because    *)
 (* the two live at different levels: this is discrete algebra over `nat`      *)
@@ -55,7 +55,7 @@
 (* as `TwoTimescaleTracking.v`'s own honest-scope note                        *)
 (* already flagged for the whole of Step (ii). Nor does it prove            *)
 (* existence/uniqueness/C^1 regularity of the slow ODE's solution           *)
-(* `theta(t)` itself -- (A1)-(A3)'s own content, imported at the same       *)
+(* `theta(t)` itself -- las tres hipotesis uniformes's own content, imported at the same       *)
 (* level of abstraction this project already imports Brouwer/Opial/          *)
 (* Baillon-Haddad.                                                           *)
 (*                                                                        *)
@@ -137,10 +137,10 @@ Qed.
 End GeometricToExponential.
 
 (* --- [4]: the assembly -- K.14's Steps (ii)-(iii), general purpose,     --- *)
-(* --- taking the paper's own (A1)-(A3)-derived scalar recurrences as     --- *)
+(* --- taking the paper's own las tres hipotesis uniformes-derived scalar recurrences as     --- *)
 (* --- hypotheses (exactly what a vector TVM/Lipschitz argument on a       --- *)
 (* --- compact `K` produces -- not re-derived here, imported at the same   --- *)
-(* --- level of abstraction the paper itself uses for (A1)-(A3)).          --- *)
+(* --- level of abstraction the paper itself uses for las tres hipotesis uniformes).          --- *)
 
 Section TrackingAssembly.
 
@@ -255,7 +255,7 @@ Qed.
 (* The end-to-end composition: chains Step (i) (`fast_residual_tracking`)   *)
 (* through the Lipschitz half of Step (ii) (`rho_uniform_bound`) into        *)
 (* Step (iii)'s Gronwall assembly (`slow_tracking_bound`), taking the         *)
-(* Euler-truncation bound `M2` as a parameter (matching (A2)'s own            *)
+(* Euler-truncation bound `M2` as a parameter (matching la Lipschitz uniforme en K's own            *)
 (* statement; the analytic half of Step (ii) that supplies an admissible       *)
 (* value for it is `EulerTruncationFromLipschitz.v`).                          *)
 Theorem constant_step_tracking_end_to_end

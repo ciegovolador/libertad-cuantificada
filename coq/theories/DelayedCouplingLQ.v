@@ -5,7 +5,7 @@
 (* 2026-08-28.md §2(c) -- "delayed coupling," the exploration's own       *)
 (* highest-novelty, lowest-pedigree candidate (no existing paper text      *)
 (* names or gestures at this direction at all, unlike the free-field       *)
-(* (H1) problem, which is the paper's own well-known standing open         *)
+(* la estabilidad rapida problem, which is the paper's own well-known standing open         *)
 (* question). The exploration's own speculative question: does observing   *)
 (* the other player's state with a k-step delay break the fast layer's      *)
 (* stability -- possibly via a Hopf bifurcation -- even at parameters        *)

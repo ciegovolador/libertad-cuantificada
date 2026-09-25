@@ -207,7 +207,7 @@ coq/
 │   ├── ConsensusLineEMA.v         # la recta de consenso: no hay ponderado
 │   ├── SelfDistillationSpectrum.v # espectro {1, 1-(lam+beta)}; Obs 5ter
 │   ├── SlowFlowCannotLearnStability.v # Obs 5 + criterio: no se aprende
-│   ├── LyapunovGlobalStability.v  # (H1) pieza 2: certificado V=||x-x*||^2
+│   ├── LyapunovGlobalStability.v  # estabilidad rápida, pieza 2: certificado V=||x-x*||^2
 │   ├── PredictionErrorMovesWv.v   # que objetivo mueve Wv, y hacia donde
 │   ├── AgreementCeiling.v        # el techo del acuerdo; el minimo lo pone
 │   │                      # el mas fragil; la EMA colapsa la banda
@@ -286,7 +286,7 @@ coq/
 │   │        # monotonicity lemma and the stdlib's exp_le_3 (exp 1 <= 3,
 │   │        # confirmed present via check.sh before trusting the name)
 │   │        # to bound exp(1/3)<2 via cubing.
-│   ├── LayerNormBound.v # two survivors of the retracted (H1)/(H2)/(H4)
+│   ├── LayerNormBound.v # two survivors of the retracted fast-stability/global-Lipschitz/a.s.-boundedness
 │   │        # LayerNorm+spectral-norm investigation (registered here
 │   │        # 2026-08-21 -- the file existed and compiled already, but
 │   │        # was never added to this list or TEST_SUMMARY.md, an
@@ -295,7 +295,7 @@ coq/
 │   │        # "LayerNorm output has fixed norm sqrt(n)") and
 │   │        # `residual_growth_bound` (self-distillation accumulation is
 │   │        # linear, not exponential, in t -- confirming lambda' alone
-│   │        # does NOT close (H4)). Both are exactly what the source
+│   │        # does NOT close a.s. boundedness). Both are exactly what the source
 │   │        # file's own independent adversarial check names as
 │   │        # surviving clean ("lo unico que sobrevive limpio para
 │   │        # Coq"); everything else in that investigation (the Banach
@@ -318,6 +318,48 @@ coq/
 │   │        # being a load-bearing dependency of three other files
 │   │        # already in the project, an orphaned-registration gap
 │   │        # matching the one LayerNormBound.v had (see below).
+│   ├── SlowRuleGameFrozenAtFastEquilibrium.v # the slow rule game has NO
+│   │        # dynamics on the coupled map F of 2.2: at ANY fixed point of F
+│   │        # with W_v injective, gbar == 0.  Free field, any lambda'.
+│   │        # Chain: teacher_equals_player (p'=p at a fixed point) ->
+│   │        # residual_fixed_point_forces_zero_behaviour (the self-
+│   │        # distillation term cancels EXACTLY, so b=0 for every lambda')
+│   │        # -> freeb_is_Wv_of_centroid (b = W_v <e>_w) ->
+│   │        # free_slow_field_vanishes (both slow gradients are multiples
+│   │        # of the same <e>_w); assembled in
+│   │        # fixed_point_of_F_freezes_the_slow_game.  Hence J = D gbar = 0,
+│   │        # so the Hopf crossing of Apendice K.1 (det J > 0) and
+│   │        # Definicion 8 (0 not in spec J) have no instance on F.
+│   │        # Built on RankOnePrimitives.v's delta/sum_delta.  Carries its
+│   │        # own counterexample (w_slow_field_nonzero), so pruning the
+│   │        # injectivity hypothesis breaks the build.  Added 2026-09-24.
+│   ├── FourierWalshGeneralN.v # the finite Fourier-Walsh library the
+│   │        # project declared it did not have, and with it Proposicion 21
+│   │        # (i)/(ii)/(iii) at GENERAL n instead of one instance.
+│   │        # The missing piece was a single step: the cube sum of a
+│   │        # coordinatewise product FACTORIZES (fwcube_fubini).  The
+│   │        # per-coordinate atoms were already in
+│   │        # FourierWalshAtomosCoordenada.v; the product over the n
+│   │        # coordinates was not.  prop21i_general_n gives the noise
+│   │        # operator rho^|U| chi_U(istar) for every n/U/sign vector;
+│   │        # prop21ii_* the threshold-free linear case;
+│   │        # prop21iii_mean_dominates_general_n a QUANTITATIVE minority
+│   │        # bound (stronger than the paper's limit argument).
+│   │        # Not in ALL_THEORIES: its dependency isn't shipped either.
+│   │        # Added 2026-09-24.
+│   ├── FastEquilibriumNeedsOriginInHull.v # the EXISTENCE clause of fast
+│   │        # stability, on F itself, general d and region count.  At a
+│   │        # fixed point b = W_v <e>_w = 0, and <e>_w is a convex
+│   │        # combination with STRICTLY POSITIVE softmax weights -- so an
+│   │        # equilibrium exhibits the origin inside the regions' convex
+│   │        # hull.  separated_regions_have_no_fast_equilibrium is a
+│   │        # checkable NON-EXISTENCE certificate: exhibit one direction u
+│   │        # seeing every region positively.  A third failure mode for
+│   │        # fast stability, distinct from the repeller (R=2) and the
+│   │        # multistability (satiated branch): failure by ABSENCE.
+│   │        # The general converse needs coercive-minimum/compactness and
+│   │        # is NOT proved; a witness shows it is not vacuous.
+│   │        # Added 2026-09-24.
 │   ├── DisonanciaRankChain.v # WASM port of rank(A_PE)<=1 under S_J=0
 │   │        # (`rank_JPE_le1`, `APE_eq_JPE`, `rank_APE_le1`) -- registered
 │   │        # here 2026-08-21, same orphaned-registration gap as
@@ -390,7 +432,7 @@ coq/
 │   │        # (weaker hypothesis, no L needed).
 │   ├── FluctuationDissipationGeneralDim.v # Tier 0 of
 │   │        # sources/campo-libre-ataque-plan-2026-08-22.md (attacking the
-│   │        # free-field (H1) problem): generalizes
+│   │        # free-field la estabilidad rápida problem): generalizes
 │   │        # FluctuationDissipation.v's scalar (d=1) Jacobian identity to
 │   │        # general dimension, entry by entry
 │   │        # (`fluctuation_dissipation_general_dim`), for a genuinely FREE
@@ -694,7 +736,7 @@ coq/
 │   │        # sources/coupling-modification-exploration-2026-08-28.md
 │   │        # §2(c), the exploration's own highest-novelty/lowest-
 │   │        # pedigree candidate -- no existing paper text names this
-│   │        # direction at all (unlike the free-field (H1) problem,
+│   │        # direction at all (unlike the free-field fast-stability problem,
 │   │        # checked first and confirmed the paper's own standing open
 │   │        # question, referenced 8+ times). Answers the exploration's
 │   │        # speculative question for k=1 (LQ case): does observing the

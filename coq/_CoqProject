@@ -59,6 +59,7 @@
 -theories/PerturbationMeasurementAxisProbe.v
 -theories/PerturbationMeasurementSegmentTFC.v
 -theories/ProductMeasureCubeKeysN2.v
+-theories/FourierWalshAtomosCoordenada.v
 -theories/TransportSignDichotomy.v
 -theories/TanhBoundGlobalContraction.v
 -theories/FixedPointUniquenessOrbit.v
@@ -184,3 +185,14 @@
 -theories/DegeneracyNeedsNoClosedForm.v
 -theories/QuantitativeFrontier.v
 -theories/OnsetSlopeForcesOscillation.v
+-theories/SlowFieldNotGloballyLipschitz.v
+-theories/RuleSpaceGaugeRedundancy.v
+-theories/BalanceContractsAlongTheSlowStep.v
+-theories/WeightDecaySetsTheBasinRadius.v
+-theories/SlowRuleGameFrozenAtFastEquilibrium.v
+-theories/FourierWalshGeneralN.v
+-theories/FastEquilibriumNeedsOriginInHull.v
+-theories/MomentOrderDecidesTheSlowField.v
+-theories/CharacterCovarianceUnderAttention.v
+-theories/DiscreteDerivativeFromCovariance.v
+-theories/Observacion16ClosedForm.v

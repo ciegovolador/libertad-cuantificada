@@ -2,7 +2,7 @@
 (* SMALL-GAIN PARA EL MAPA ACOPLADO DE DOS JUGADORES                  *)
 (*                                                                    *)
 (* Ataca, por primera vez en el proyecto, el objeto del CUARTO AVISO   *)
-(* de (H1) (Apendice K.4): el mapa acoplado F de DOS jugadores. Todo   *)
+(* de la estabilidad rapida (Apendice K.4): el mapa acoplado F de DOS jugadores. Todo   *)
 (* lo mecanizado hasta hoy analiza el subsistema de UN jugador con el  *)
 (* entorno congelado; el aviso dice, literalmente, que el cierre del   *)
 (* mapa acoplado real sigue abierto y que "el candidato natural es un  *)
@@ -29,7 +29,7 @@
 (*      |1-mu|  + eta*(Lep + Lee) < 1.                                 *)
 (*    Bajo ella: coupled_strict_contraction (contraccion estricta,     *)
 (*    factor < 1) y coupled_fixed_point_unique (hay A LO SUMO UN       *)
-(*    punto fijo CONJUNTO). Son las piezas 3 y 1 de (H1), sobre el     *)
+(*    punto fijo CONJUNTO). Son las piezas 3 y 1 de la estabilidad rapida, sobre el     *)
 (*    mapa de dos jugadores, no sobre el subsistema reducido.          *)
 (*                                                                    *)
 (* 4. mytanh_1_lipschitz: |tanh x - tanh y| <= |x - y|. Sale de        *)
@@ -47,7 +47,7 @@
 (*                                                                    *)
 (* ALCANCE HONESTO -- LEER ANTES DE CITAR                              *)
 (*                                                                    *)
-(* - NO es (H1) cerrada. (H1) pide un abierto Theta_0 y las TRES       *)
+(* - NO es la estabilidad rapida cerrada. la estabilidad rapida pide un abierto Theta_0 y las TRES       *)
 (*   piezas; aqui hay dos (unicidad y contraccion/radio espectral via  *)
 (*   norma inducida) y la tercera -estabilidad asintotica GLOBAL de la *)
 (*   EDO- no se deriva aqui. Ademas todo vale bajo la condicion        *)
@@ -273,7 +273,7 @@ Proof.
   apply Rmax_lub_lt; unfold aP, bP_x, cE_x, dE; nra.
 Qed.
 
-(* (H1), pieza 3 sobre este par: contraccion ESTRICTA en max-norm.    *)
+(* la estabilidad rapida, pieza 3 sobre este par: contraccion ESTRICTA en max-norm.    *)
 Theorem coupled_strict_contraction (p e p' e' : R) :
   dinf (mapP p e) (mapE p e) (mapP p' e') (mapE p' e')
   <= Rmax (aP + bP_x) (cE_x + dE) * dinf p e p' e'
@@ -282,7 +282,7 @@ Proof.
   split; [apply coupled_small_gain_contraction | apply small_gain_factor_lt_1].
 Qed.
 
-(* (H1), pieza 1 sobre este par: a lo sumo UN punto fijo conjunto.     *)
+(* la estabilidad rapida, pieza 1 sobre este par: a lo sumo UN punto fijo conjunto.     *)
 Theorem coupled_fixed_point_unique (p e p' e' : R)
   (H1 : mapP p e = p) (H2 : mapE p e = e)
   (H3 : mapP p' e' = p') (H4 : mapE p' e' = e') :

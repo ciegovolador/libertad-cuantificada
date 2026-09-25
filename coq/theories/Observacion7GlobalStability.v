@@ -2,12 +2,12 @@
 (* OBSERVACION 7: LA CLAUSULA GLOBAL QUE FALTABA                      *)
 (*                                                                    *)
 (* EL HUECO, encontrado por la revision independiente del 2026-09-05. *)
-(* El paper define (H1) como estabilidad GLOBAL de la capa rapida     *)
+(* El paper define la estabilidad rapida como estabilidad GLOBAL de la capa rapida     *)
 (* ("x_star(theta) unico, globalmente asintoticamente estable"), pero el  *)
 (* enunciado de la Observacion 7 la glosa como "existencia y          *)
 (* estabilidad LOCAL del punto fijo" y sobre esa glosa monta un       *)
 (* "si y solo si". El propio paper se contradice dos veces: la fila   *)
-(* de (H1) dice que la Observacion 7 es "no una resolucion completa   *)
+(* de la estabilidad rapida dice que la Observacion 7 es "no una resolucion completa   *)
 (* de existencia/unicidad/estabilidad global", y la Observacion 9     *)
 (* lleva el matiz correcto. TODOS.md registra el arreglo como hecho;  *)
 (* git muestra que la frase entro una vez y nunca se toco.            *)
@@ -24,16 +24,16 @@
 (*  - `b_strictly_decreasing`: b es estrictamente decreciente. Sale   *)
 (*    de `mytanh_increasing` (UniformDecreaseRate.v) mas B < 0.       *)
 (*  - `fixed_point_unique`: hay a lo sumo UN punto fijo -- la pieza   *)
-(*    de unicidad de (H1), sin hipotesis extra.                       *)
+(*    de unicidad de la estabilidad rapida, sin hipotesis extra.                       *)
 (*  - `lyapunov_strict_decrease`: (p - pstar) * b(p) < 0 para todo       *)
 (*    p <> pstar. O sea: la derivada de V(p) := (1/2)*(p - pstar)^2 a lo     *)
 (*    largo de p' = b(p) es ESTRICTAMENTE NEGATIVA en todo el         *)
 (*    espacio, no en un entorno. Eso es estabilidad asintotica        *)
-(*    GLOBAL de la EDO, que es la forma en que (H1) se enuncia (el    *)
-(*    segundo aviso del paper: "(H1) se enuncia para la EDO porque    *)
+(*    GLOBAL de la EDO, que es la forma en que la estabilidad rapida se enuncia (el    *)
+(*    segundo aviso del paper: "la estabilidad rapida se enuncia para la EDO porque    *)
 (*    es lo que consume el teorema importado").                       *)
 (*                                                                    *)
-(* Con esto la Observacion 7 puede decir "(H1)" sin glosa que la      *)
+(* Con esto la Observacion 7 puede decir "la estabilidad rapida" sin glosa que la      *)
 (* recorte: sobre la rama V+ < V- se tiene existencia (ya en el       *)
 (* paper), unicidad y estabilidad asintotica global.                  *)
 (*                                                                    *)
@@ -90,7 +90,7 @@ Proof.
   pose proof Bhalf_neg as HB. nra.
 Qed.
 
-(* PIEZA DE UNICIDAD DE (H1): a lo sumo un punto fijo, sin hipotesis extra. *)
+(* PIEZA DE UNICIDAD DE la estabilidad rapida: a lo sumo un punto fijo, sin hipotesis extra. *)
 Theorem fixed_point_unique (p q : R) : bR2 p = 0 -> bR2 q = 0 -> p = q.
 Proof.
   intros Hp Hq.
@@ -105,7 +105,7 @@ Section GlobalAttraction.
 Variable pstar : R.
 Hypothesis Hfix : bR2 pstar = 0.
 
-(* PIEZA DE ESTABILIDAD GLOBAL DE (H1). La derivada de la funcion de
+(* PIEZA DE ESTABILIDAD GLOBAL DE la estabilidad rapida. La derivada de la funcion de
    Lyapunov V(p) := (1/2)*(p - pstar)^2 a lo largo de p' = b(p) es
    (p - pstar) * b(p), y es estrictamente negativa para TODO p distinto
    de pstar. No hay entorno: es toda la recta. *)

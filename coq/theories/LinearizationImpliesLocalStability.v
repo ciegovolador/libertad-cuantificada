@@ -2,7 +2,7 @@
 (* LinearizationImpliesLocalStability.v                                *)
 (*                                                                      *)
 (* The corrected Tier 2 of sources/campo-libre-ataque-plan-2026-08-22.md *)
-(* (the free-field (H1) attack). What was originally sketched for Tier  *)
+(* (the free-field la estabilidad rapida attack). What was originally sketched for Tier  *)
 (* 2 -- turn Tier 1's Jacobian bound into a GLOBAL Lipschitz bound via   *)
 (* the mean-value inequality, then invoke Banach's fixed-point theorem  *)
 (* -- was found, on closer reading of `NearTiedLineLocalStability.v`'s  *)

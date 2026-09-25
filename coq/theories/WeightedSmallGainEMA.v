@@ -52,7 +52,7 @@
 (*   prueba de las cuatro filas son las cotas fila a fila que deciden *)
 (*   si tal d puede existir, no su existencia.                        *)
 (* - Sigue siendo escalar por componente, y sigue sin tocar la pieza  *)
-(*   2 de (H1) (estabilidad asintotica global de la EDO).             *)
+(*   2 de la estabilidad rapida (estabilidad asintotica global de la EDO).             *)
 (*                                                                    *)
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)
 (**********************************************************************)

@@ -5,7 +5,7 @@
 (* Jacobian bounds on a ball to the function-level hypotheses of       *)
 (* MonotoneGameClosesH1OnBall.v.                                       *)
 (*                                                                    *)
-(* That file closes (H1) locally from two FUNCTION-level facts on the  *)
+(* That file closes la estabilidad rapida locally from two FUNCTION-level facts on the  *)
 (* ball -- <G x - G y, x - y> >= mu |x - y|^2 (monotone) and             *)
 (* >= beta |G x - G y|^2 (cocoercive).  What one can compute is the     *)
 (* JACOBIAN: DG = S + K with mu I <= S <= L I symmetric and |K| <= kappa *)
@@ -24,7 +24,7 @@
 (*   cocoercive_on_ball : <G x - G y, x - y> >= beta |G x - G y|^2 with   *)
 (*                        beta = 1 / (sqrt L + kappa / sqrt mu)^2       *)
 (*                        (PerturbedBaillonHaddad.v applied to Mbar)    *)
-(*   (H1) local for the step x - eta G x, eta < 2 beta, via              *)
+(*   la estabilidad rapida local for the step x - eta G x, eta < 2 beta, via              *)
 (*   cocoercive_fixed_point_certified.                                  *)
 (* So the whole chain -- Jacobian bounds on the ball + residual at the  *)
 (* centre => existence, uniqueness, contraction -- is mechanized modulo *)
@@ -120,7 +120,7 @@ Proof.
   exact Hpbh.
 Qed.
 
-(* THE CHAIN: Jacobian bounds on the ball + step condition + residual => (H1) local *)
+(* THE CHAIN: Jacobian bounds on the ball + step condition + residual => la estabilidad rapida local *)
 Theorem jacobian_bounds_give_local_H1 (eta : R) :
   0 < eta -> eta < 2 * beta_link -> m * m * beta_link <= 1 ->
   nrm n (vsub (stepF G eta xh) xh) <= (1 - ccoco (m * m) beta_link eta) * r ->

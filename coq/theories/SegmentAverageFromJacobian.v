@@ -28,7 +28,7 @@
 (* int_form).  Kbar's operator bound uses the w-trick: <w, Kbar v> <=    *)
 (* kappa |v||w| for every w, then w := Kbar v.                            *)
 (*                                                                    *)
-(* What is now the ONLY hand fact in the (H1)-local chain: that the    *)
+(* What is now the ONLY hand fact in the la estabilidad rapida-local chain: that the    *)
 (* explicit softmax pseudo-gradient has the Jacobian field DG written   *)
 (* in analysis/delay_general_softmax.py (chain rule through exp), and   *)
 (* a Lipschitz constant for it on the ball (L_DG <= 16 R_c^3).           *)

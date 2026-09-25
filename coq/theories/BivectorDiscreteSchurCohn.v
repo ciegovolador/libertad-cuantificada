@@ -11,7 +11,7 @@
 (* rule Jacobian J = S_J + A "never destabilizes alone, sometimes      *)
 (* stabilizes" -- a Routh-Hurwitz fact (continuous stability only      *)
 (* needs det > 0, unbounded above, so adding alpha^2 >= 0 to det can   *)
-(* only help). (H1) for the paper's FAST layer is a DIFFERENT,         *)
+(* only help). la estabilidad rapida for the paper's FAST layer is a DIFFERENT,         *)
 (* DISCRETE-time map (x_{t+1}=F(x;theta)), governed by Schur-Cohn      *)
 (* conditions instead, which DO have an upper cap on the determinant.  *)
 (* The source file derives (and this file formalizes) that the same   *)

@@ -113,6 +113,34 @@ Proof.
   unfold Rdiv. nra.
 Qed.
 
+(* El regimen de escape, ESPECTRALMENTE. Cerrado 2026-09-24.
+   El ledger de §6.4 registraba la brecha exacta: "el lema de escape prueba
+   tr J < 0, NO que ambos autovalores tengan parte real negativa". Con
+   det J > 0 (detJ_pos) el signo de la parte real es el signo de la traza,
+   y eso es el mismo argumento 2x2 que root_real_part_pos ya hace para el
+   caso positivo, espejado. Con esto los TRES regimenes del trilema son
+   enunciados espectrales, no dos espectrales y uno de traza. *)
+Theorem regime_escape_spectral (H : c0 - a0 > 2) :
+  Cre (root1 trJ detJ) < 0 /\ Cre (root2 trJ detJ) < 0.
+Proof.
+  assert (Htr : trJ < 0) by (apply regime_escape; exact H).
+  assert (Hdet : detJ > 0) by apply detJ_pos.
+  unfold Cre, root1, root2.
+  destruct (Rle_dec 0 (disc trJ detJ)) as [Hd | Hd]; simpl.
+  - assert (Hs2 : sqrt (disc trJ detJ) * sqrt (disc trJ detJ) = disc trJ detJ)
+      by (apply sqrt_sqrt; lra).
+    assert (Hsd : sqrt (disc trJ detJ) < - trJ).
+    { apply Rsqr_incrst_0.
+      - unfold Rsqr. rewrite Hs2. unfold disc.
+        assert (Hid : (- trJ) * (- trJ) = trJ * trJ) by ring.
+        rewrite Hid. lra.
+      - apply sqrt_pos.
+      - lra. }
+    assert (Hsp : sqrt (disc trJ detJ) >= 0) by (apply Rle_ge, sqrt_pos).
+    split; lra.
+  - unfold disc in Hd. split; lra.
+Qed.
+
 (* la frecuencia del ciclo exacto, omega = sqrt(2/D) (Proposicion 8(iv)) *)
 Theorem ciclo_omega (H : c0 - a0 = 2) :
   snd (root1 trJ detJ) = sqrt detJ.

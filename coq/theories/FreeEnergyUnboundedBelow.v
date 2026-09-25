@@ -1,15 +1,15 @@
 (**********************************************************************)
 (* FreeEnergyUnboundedBelow.v                                          *)
 (*                                                                     *)
-(* (H4) para la instancia softmax no es una conjetura abierta: es       *)
+(* la acotacion casi segura para la instancia softmax no es una conjetura abierta: es       *)
 (* FALSA, y por una razon de una linea.                                *)
 (*                                                                     *)
-(* POR QUE ESTO IMPORTA. El Hecho 5 exige (H4), acotacion casi segura   *)
+(* POR QUE ESTO IMPORTA. El Hecho 5 exige la acotacion casi segura   *)
 (* de sup_k (||x_k|| + ||theta_k||). El paper la marca "conjeturada"    *)
 (* para softmax y teorema solo en el caso lineal-cuadratico. Este       *)
 (* archivo muestra que para la energia libre F = -ln Z de la            *)
 (* Definicion 7, tal como esta escrita y sin regularizacion, la mitad   *)
-(* LENTA de (H4) falla siempre que alguna valencia sea positiva -- que  *)
+(* LENTA de la acotacion casi segura falla siempre que alguna valencia sea positiva -- que  *)
 (* es el caso generico.                                                *)
 (*                                                                     *)
 (* EL MECANISMO. Escalar la regla, W_q -> c W_q, escala todas las       *)
@@ -29,7 +29,7 @@
 (* sus reglas divergen. No es una patologia numerica -- es lo que el    *)
 (* objetivo pide.                                                      *)
 (*                                                                     *)
-(* ALCANCE, declarado. Es sobre la mitad LENTA de (H4) (el ||theta_k||),*)
+(* ALCANCE, declarado. Es sobre la mitad LENTA de la acotacion casi segura (el ||theta_k||),*)
 (* sobre la energia libre EXACTAMENTE como la Definicion 7 la escribe   *)
 (* (sin termino de regularizacion, que es lo que el algoritmo real      *)
 (* hace), y a lo largo del rayo de escala. No dice nada sobre la mitad  *)
@@ -85,7 +85,7 @@ Qed.
 
 (* ================================================================== *)
 (* 2. NO ESTA ACOTADA POR ABAJO: para cualquier cota B hay un c que la *)
-(*    perfora. Es la negacion literal de la mitad lenta de (H4).       *)
+(*    perfora. Es la negacion literal de la mitad lenta de la acotacion casi segura.       *)
 (* ================================================================== *)
 
 Theorem free_energy_unbounded_below (T a1 a2 : R) (HT : 0 < T) (Ha1 : 0 < a1) :
@@ -153,9 +153,9 @@ Qed.
 (*    implementacion.                                                  *)
 (*                                                                     *)
 (* Lo de arriba rompe el PUENTE, no el Teorema 1. El Teorema 1 es un    *)
-(* enunciado sobre la EDO lenta y solo necesita (H1) via el Lema 2. Lo  *)
-(* que necesita (H4) es el Hecho 5, la reduccion del algoritmo discreto *)
-(* a esa EDO. Sin (H4), la EDO lenta NO es el limite del algoritmo      *)
+(* enunciado sobre la EDO lenta y solo necesita la estabilidad rapida via el Lema 2. Lo  *)
+(* que necesita la acotacion casi segura es el Hecho 5, la reduccion del algoritmo discreto *)
+(* a esa EDO. Sin la acotacion casi segura, la EDO lenta NO es el limite del algoritmo      *)
 (* real: el Teorema 1 sigue siendo cierto de la EDO y deja de hablar    *)
 (* del sistema que se corre.                                           *)
 (*                                                                     *)
@@ -164,7 +164,7 @@ Qed.
 (* termino cuadratico (mu/2)||theta||^2 -- weight decay. Con el, la     *)
 (* energia pasa a ser COERCIVA: el cuadratico le gana al lineal, la     *)
 (* energia tiende a +infinito, los conjuntos de subnivel son acotados y *)
-(* (H4) vale.                                                          *)
+(* la acotacion casi segura vale.                                                          *)
 (*                                                                     *)
 (* Enunciado asi, el weight decay deja de ser higiene de entrenamiento  *)
 (* y pasa a ser LA CONDICION QUE HACE LEGITIMA LA REDUCCION A DOS       *)
@@ -207,7 +207,7 @@ Qed.
 
 (* COERCIVIDAD: pasado un umbral explicito, la energia regularizada
    supera cualquier cota. Los conjuntos de subnivel son acotados, que es
-   lo que (H4) pide. *)
+   lo que la acotacion casi segura pide. *)
 Theorem regularized_energy_coercive (T a1 a2 mu M : R)
   (HT : 0 < T) (Hmu : 0 < mu) :
   forall B : R, exists C : R, 0 < C /\

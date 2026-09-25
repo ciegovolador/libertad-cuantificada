@@ -37,7 +37,7 @@
 (* y Coq lo rechazo hasta corregirlo.                                  *)
 (*                                                                    *)
 (* Alcance honesto. Una coordenada, transporte diagonal, capa rapida.  *)
-(* NO prueba (H1): esta pide ademas unicidad del equilibrio y          *)
+(* NO prueba la estabilidad rapida: esta pide ademas unicidad del equilibrio y          *)
 (* estabilidad global del mapa acoplado de DOS jugadores (K.4, aviso   *)
 (* del mapa acoplado), y aca hay un solo jugador con el entorno        *)
 (* congelado. Para M llena no hay desacople y esto no aplica.          *)
