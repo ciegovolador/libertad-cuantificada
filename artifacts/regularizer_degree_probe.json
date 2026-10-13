@@ -1,0 +1,181 @@
+{
+  "params": {
+    "T": 1.0,
+    "lam": 0.3,
+    "beta": 0.3,
+    "eta": 0.1,
+    "mu": 0.05,
+    "d": 2,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "factorized_mapped_to_A": {
+    "n_points_found": 11,
+    "n_points_with_a_trivial_player": 8,
+    "n_points": 3,
+    "max_imbalance": 9.763551078734167e-12,
+    "max_rank_one_ratio": 4.005083065746482e-17,
+    "max_half_theta_sq_minus_normA": 1.1102230246251565e-16,
+    "max_degree1_residual": 5.681678465385333e-13,
+    "max_kappa0_degree1": -0.9499440466394536,
+    "points": [
+      {
+        "seed": 0,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "E"
+        ]
+      },
+      {
+        "seed": 0,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "E"
+        ]
+      },
+      {
+        "seed": 1,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "E"
+        ]
+      },
+      {
+        "seed": 1,
+        "value_sign": -1.0,
+        "imbalance": 9.763551078734167e-12,
+        "rank_one_ratio": 0.0,
+        "half_theta_sq_minus_normA": 2.7755575615628914e-17,
+        "degree1_residual": 4.798124639397505e-13,
+        "kappa0_degree1": -0.9499440466394536
+      },
+      {
+        "seed": 2,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "P"
+        ]
+      },
+      {
+        "seed": 4,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "E"
+        ]
+      },
+      {
+        "seed": 5,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "P"
+        ]
+      },
+      {
+        "seed": 8,
+        "value_sign": -1.0,
+        "imbalance": 4.2629233476532136e-12,
+        "rank_one_ratio": 1.4693036639763887e-17,
+        "half_theta_sq_minus_normA": 0.0,
+        "degree1_residual": 5.681678465385333e-13,
+        "kappa0_degree1": -1.8300943870776807
+      },
+      {
+        "seed": 9,
+        "value_sign": -1.0,
+        "imbalance": 3.652633751016765e-14,
+        "rank_one_ratio": 4.005083065746482e-17,
+        "half_theta_sq_minus_normA": 1.1102230246251565e-16,
+        "degree1_residual": 3.3966699302635064e-14,
+        "kappa0_degree1": -40.65446923132292
+      },
+      {
+        "seed": 9,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "E"
+        ]
+      },
+      {
+        "seed": 10,
+        "value_sign": -1.0,
+        "trivial_players": [
+          "P"
+        ]
+      }
+    ]
+  },
+  "A_degree1_multistart": {
+    "summary": {
+      "n_points": 3,
+      "n_kappa0_positive": 0,
+      "n_theorem1_i_instances": 0,
+      "max_kappa0": -1.8300943765293922,
+      "kappa0_sorted": [
+        -2.4584,
+        -1.8301,
+        -1.8301
+      ]
+    },
+    "points": [
+      {
+        "seed": 2,
+        "value_sign": 1.0,
+        "norm_theta": 0.16357,
+        "rho_leaf": 1.0047072864107647,
+        "joint_residual": 2.7997591724261826e-16,
+        "kappa0": -2.458392851078135,
+        "hurwitz_margin": 0.09341852116290934,
+        "hurwitz_margin_coarse_h": 0.0934185211651252,
+        "max_weight": 0.31283142031683747
+      },
+      {
+        "seed": 8,
+        "value_sign": -1.0,
+        "norm_theta": 5.23816,
+        "rho_leaf": 0.9943359418722838,
+        "joint_residual": 1.4908053181132e-16,
+        "kappa0": -1.8300943783298524,
+        "hurwitz_margin": -0.0942658765531651,
+        "hurwitz_margin_coarse_h": -0.09426587646185074,
+        "max_weight": 0.8305787990164006
+      },
+      {
+        "seed": 8,
+        "value_sign": 1.0,
+        "norm_theta": 5.23816,
+        "rho_leaf": 1.0037849713940168,
+        "joint_residual": 2.2676683847120114e-16,
+        "kappa0": -1.8300943765293922,
+        "hurwitz_margin": 0.09426587647173412,
+        "hurwitz_margin_coarse_h": 0.09426587646503765,
+        "max_weight": 0.8305787990164009
+      }
+    ]
+  },
+  "A_degree2_from_scale_ray_no_nash_probe": {
+    "n_points": 25,
+    "n_theorem1_i_instances": 3,
+    "instances_min_max_weight": 0.2940001370977757,
+    "n_soft_points_max_weight_below_0_9": 6,
+    "n_soft_instances": 1
+  },
+  "factorized_from_scale_ray_no_nash_probe": {
+    "n_points": 12,
+    "max_direct_minus_predicted": 4.2879921835492496e-10,
+    "max_ray_full": 0.21499567326363941,
+    "max_kappa0": -0.030401103361000777,
+    "max_min_abs_eig": 2.009864816301318e-09
+  }
+}

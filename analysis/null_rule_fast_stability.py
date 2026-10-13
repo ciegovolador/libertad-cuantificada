@@ -1,0 +1,78 @@
+"""Is the null rule fast-stable on the coupled map F?
+
+At theta = 0 every valence is zero, so attention is uniform for any state, and each player's
+behaviour depends only on the region it reads from the other player:
+b^P = c_P E + const, b^E = c_E p + const, with c_X = eta * W_v^X / R. F is then affine in
+x = (p, p', E, E'), and its linearization is the block matrix built below (exactly, not to
+first order).
+
+The scalar case is mechanized in coq/theories/NullRuleFastStability.v: the characteristic
+polynomial at z = 1 is -c_P c_E beta_P beta_E, so a same-sign cross value loop gives a real
+eigenvalue above 1 and no loop gives eigenvalue 1. This script measures the general-d
+statement the paper quotes, sorting draws by the spectrum of the cross value loop W_v^P W_v^E:
+some eigenvalue with nonnegative real part (never fast-stable in the census), all in the open
+left half-plane and real, or all in it with a complex pair (rarely fast-stable: the first-order expansion in
+eta predicts that a complex pair destabilizes, so only second-order damping can save it).
+
+Run: python3 analysis/null_rule_fast_stability.py
+"""
+
+import numpy as np
+
+SEED = 3
+N_DRAWS = 20_000
+ETA_MAX = 0.05
+
+
+def linearization(d, R, lam, mu, beta_p, beta_e, eta, Wv_p, Wv_e):
+    I = np.eye(d)
+    Z = np.zeros((d, d))
+    Cp = eta * Wv_p / R
+    Ce = eta * Wv_e / R
+    return np.block([
+        [(1 - lam) * I, lam * I, Cp, Z],
+        [beta_p * I, (1 - beta_p) * I, Z, Z],
+        [Ce, Z, (1 - mu) * I, mu * I],
+        [Z, Z, beta_e * I, (1 - beta_e) * I],
+    ])
+
+
+CLASSES = ("some Re>=0", "left, complex", "left, real")
+
+
+def loop_class(A, tol=1e-9):
+    ev = np.linalg.eigvals(A)
+    if not np.all(ev.real < 0):
+        return "some Re>=0"
+    if np.all(np.abs(ev.imag) < tol):
+        return "left, real"
+    return "left, complex"
+
+
+def census(n_draws=N_DRAWS, seed=SEED):
+    """Counts of (class of the cross value loop's spectrum, fast-stable) over random draws."""
+    rng = np.random.default_rng(seed)
+    counts = {(a, b): 0 for a in CLASSES for b in (False, True)}
+    for _ in range(n_draws):
+        d = int(rng.integers(1, 4))
+        R = int(rng.integers(2, 6))
+        lam, mu, beta_p, beta_e = rng.uniform(0.05, 1.0, 4)
+        eta = rng.uniform(0, ETA_MAX)
+        Wv_p = rng.normal(size=(d, d))
+        Wv_e = rng.normal(size=(d, d))
+        cls = loop_class(Wv_p @ Wv_e)
+        rho = max(abs(np.linalg.eigvals(linearization(d, R, lam, mu, beta_p, beta_e, eta, Wv_p, Wv_e))))
+        counts[(cls, bool(rho < 1))] += 1
+    return counts
+
+
+def main():
+    c = census()
+    print(f"draws: {N_DRAWS} (d<=3, R<=5, eta<={ETA_MAX}, seed {SEED})")
+    for cls in CLASSES:
+        tot = c[(cls, True)] + c[(cls, False)]
+        print(f"spec(W_v^P W_v^E) {cls:14s}: fast-stable in {c[(cls, True)]} of {tot}")
+
+
+if __name__ == "__main__":
+    main()

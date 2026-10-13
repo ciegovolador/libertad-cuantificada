@@ -69,10 +69,10 @@ def test_the_coq_file_carries_its_own_counterexample():
     for name in (
         "satiated_equilibrium_forces_zero_centroid",
         "satiated_slow_field_vanishes",
-        "identity_rule_is_injective",   # the hypothesis is satisfiable
-        "w_is_fast_equilibrium",        # the witness really is at equilibrium
-        "w_slow_field_nonzero",         # ... and its slow field is not zero
-        "w_WqT_not_injective",          # ... for exactly the stated reason
+        "identity_rule_is_injective",  # the hypothesis is satisfiable
+        "w_is_fast_equilibrium",  # the witness really is at equilibrium
+        "w_slow_field_nonzero",  # ... and its slow field is not zero
+        "w_WqT_not_injective",  # ... for exactly the stated reason
     ):
         assert name in text, name
     # the header says "0 Admitted" in prose, so match the vernacular, not the word
@@ -91,8 +91,10 @@ def test_free_field_slow_game_is_frozen_and_its_jacobian_is_zero():
     rows = art["free_field_cases"]
     assert len(rows) >= 3, "need several free-field instances"
     for c in rows:
-        assert c["p_star_norm"] > 0.5, ("fixed point must be NON-trivial; p=0 on a "
-                                        "centred bank makes b=0 hold vacuously", c)
+        assert c["p_star_norm"] > 0.5, (
+            "fixed point must be NON-trivial; p=0 on a centred bank makes b=0 hold vacuously",
+            c,
+        )
         assert c["centroid_norm"] < 1e-8, c
         assert c["slow_field_norm"] < 1e-7, c
         assert c["slow_jacobian_norm"] < 1e-6, c
@@ -107,8 +109,10 @@ def test_the_zero_jacobian_is_a_cancellation_not_a_pair_of_zeros():
     are not, so this test pins the cancellation itself."""
     art = _art()
     for c in art["free_field_cases"]:
-        assert c["chain_rule_term_norm"] > 1.0, ("the chain-rule term must be LARGE, "
-                                                 "otherwise there is no cancellation", c)
+        assert c["chain_rule_term_norm"] > 1.0, (
+            "the chain-rule term must be LARGE, otherwise there is no cancellation",
+            c,
+        )
         assert c["direct_term_norm"] > 1.0, c
         # they cancel by many orders of magnitude
         assert c["cancellation_residual"] < 1e-6 * c["chain_rule_term_norm"], c

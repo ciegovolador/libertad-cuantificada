@@ -147,64 +147,6 @@ def project_bank_sparse(W, d: int, seed: int = 0, tol: float = 1e-6,
                   "sigma_min": smin,
                   "top_singular_values": [float(x) for x in S[:d]],
                   "path": f"sparse-{method}"}
-    """Same contract as project_bank, without densifying.
-
-    C = A - 1 m^T (column-centered) never materializes: svds runs on a
-    LinearOperator whose matvec/rmatvec apply the centering implicitly.
-    Needed past ~10k neurons (MaleCNS is 164k^2 dense = 200 GB).
-    """
-    import scipy.sparse as sp
-    from scipy.sparse.linalg import LinearOperator, svds
-
-    A = W.tocsr() if hasattr(W, "tocsr") else sp.csr_matrix(W)
-    n = A.shape[0]
-    assert A.shape[0] == A.shape[1], "square connectome expected"
-    col_sum = np.asarray(A.sum(axis=0)).ravel()
-    m = col_sum / n  # column means; C = A - 1 m^T
-
-    # C = A - 1 m^T, nunca formada. Las cuatro caras se dan EXPLICITAS: la ruta
-    # randomizada evalua C.T @ Y con Y de (n,p), y el matmat por defecto de scipy
-    # aplica rmatvec columna a columna -- ahi `m * y.sum()` es (n,) contra un y de
-    # (n,1), que NO falla: difunde a (n,n) y revienta al reshape ("cannot reshape
-    # array of size 89401 into shape (299,1)"). Un bloque de dos dimensiones no es
-    # un vector con una columna de mas.
-    ones = np.ones(n)
-
-    def matvec(x):
-        x = np.asarray(x).reshape(-1)
-        return A @ x - m @ x
-
-    def rmatvec(y):
-        y = np.asarray(y).reshape(-1)
-        return A.T @ y - m * y.sum()
-
-    def matmat(X):
-        X = np.asarray(X)
-        return A @ X - np.outer(ones, m @ X)
-
-    def rmatmat(Y):
-        Y = np.asarray(Y)
-        return A.T @ Y - np.outer(m, Y.sum(axis=0))
-
-    C = LinearOperator((n, n), matvec=matvec, rmatvec=rmatvec,
-                       matmat=matmat, rmatmat=rmatmat, dtype=np.float64)
-    k = d + 1  # one spare: the top-d cut must not sit on a tie
-    rng = np.random.default_rng(seed)
-    v0 = rng.normal(size=n)
-    U, S, Vt = svds(C, k=k, which="LM", v0=v0,
-                    maxiter=(maxiter or n), tol=tol)
-    order = np.argsort(S)[::-1]
-    S, U = S[order], U[:, order]
-    assert S[d - 1] > 1e-10, f"rank-deficient projection at d={d}"
-    assert S[d - 1] > S[d] * (1.0 + 1e-6), (
-        f"top-{d} cut sits on a near-tie: {S[d-1]:.6g} vs {S[d]:.6g}")
-    bank = U[:, :d] * S[:d]
-    bank = bank - bank.mean(axis=0)
-    smin = float(np.linalg.svd(bank, compute_uv=False).min())
-    return bank, {"n_regions": int(bank.shape[0]), "d": d,
-                  "sigma_min": smin,
-                  "top_singular_values": [float(x) for x in S[:d]],
-                  "path": "sparse-svds"}
 
 
 def transverse_min(cp: np.ndarray, sc: float) -> float:

@@ -162,7 +162,6 @@ def col_norm(W: sp.sparray) -> sp.sparray:
     with w_i the softmax attention weights. All-zero columns (pure-source
     neurons) are left at zero: they receive no attention, so no normalization."""
     s = np.asarray(np.abs(W).sum(axis=0)).ravel()
-    z = np.where(s > 0)[0]
     with np.errstate(divide="ignore"):
         d_inv = np.where(s > 0, 1.0 / s, 0.0)
     Wn = W @ sp.diags(d_inv, 0)

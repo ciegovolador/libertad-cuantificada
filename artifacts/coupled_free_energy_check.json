@@ -1,0 +1,70 @@
+{
+ "satiated_K13": {
+  "instances": 24,
+  "identity_max_error": 1.7763568394002505e-15,
+  "runs": 288,
+  "ode_Phi_increases": 0,
+  "map_Phi_increases_eta_0p05": 0,
+  "equilibria": 31,
+  "max_imaginary_part_of_spectrum": 0.0,
+  "stable_vs_hessian_pd_mismatches": 0,
+  "multistable_instances": 7,
+  "raw_block_asymmetry_max": 0.009605065022117325,
+  "rescaled_block_asymmetry_max": 2.744893895512135e-11,
+  "eta0_vs_2_over_lambda_max_rel_error": 9.273692924693933e-13
+ },
+ "reciprocal_dissipative": {
+  "runs": 80,
+  "Phi_increases": 0,
+  "slow_runs_reintegrated": 26,
+  "worst_final_residual": 9.61835934978552e-07
+ },
+ "nonreciprocal_pursuit_evasion": {
+  "runs": 40,
+  "reached_equilibrium": 40,
+  "equilibria_with_complex_spectrum": 38,
+  "min_abs_imaginary_part": 0.0
+ },
+ "reciprocity_is_not_sign_d1": {
+  "c=1": {
+   "equilibria": 568,
+   "complex_spectrum": 0,
+   "sign_formula_agrees": 568
+  },
+  "c=0.2": {
+   "equilibria": 559,
+   "complex_spectrum": 22,
+   "sign_formula_agrees": 559
+  },
+  "c=5": {
+   "equilibria": 572,
+   "complex_spectrum": 36,
+   "sign_formula_agrees": 572
+  },
+  "c=-1": {
+   "equilibria": 526,
+   "complex_spectrum": 486,
+   "sign_formula_agrees": 526
+  }
+ },
+ "planar_divergence_d1": {
+  "points": 400,
+  "trace_vs_minus_variances_max_error": 2.522455133657786e-09,
+  "max_trace": 0.0
+ },
+ "morse_count_K13": {
+  "instances": 24,
+  "poincare_hopf_violations": 0,
+  "multistable": 7,
+  "multistable_with_saddles": 7,
+  "index_patterns": {
+   "[0, 0, 1]": 7,
+   "[0]": 17
+  }
+ },
+ "cycle_search_nonreciprocal": {
+  "instances": 108,
+  "flagged_by_short_test": 1,
+  "sustained_oscillations": 0
+ }
+}

@@ -1,6 +1,6 @@
 """The finite Fourier-Walsh library, and Proposicion 21 at general n.
 
-Coq:    coq/theories/FourierWalshGeneralN.v (21 Qed, 0 Admitted)
+Coq:    coq/theories/FourierWalshGeneralN.v (25 Qed, 0 Admitted)
 Script: analysis/fourierwalsh_general_n_check.py (independent brute-force cube sum)
 
 The gap this closes was stated in the ledger as "una librería de Fourier-Walsh
@@ -22,11 +22,11 @@ SCRIPT = ROOT / "analysis" / "fourierwalsh_general_n_check.py"
 def test_the_three_clauses_are_present_at_general_n():
     text = COQ.read_text(encoding="utf-8")
     for name in (
-        "fwcube_fubini",                        # the missing library piece itself
-        "prop21i_general_n",                    # (i)  noise operator, every n
-        "prop21ii_ratio_general_n",             # (ii) linear rules, no threshold
+        "fwcube_fubini",  # the missing library piece itself
+        "prop21i_general_n",  # (i)  noise operator, every n
+        "prop21ii_ratio_general_n",  # (ii) linear rules, no threshold
         "prop21ii_positive_general_n",
-        "prop21iii_mean_dominates_general_n",   # (iii) quantitative minority bound
+        "prop21iii_mean_dominates_general_n",  # (iii) quantitative minority bound
     ):
         assert name in text, name
     assert "\nAdmitted." not in text
@@ -45,7 +45,8 @@ def test_the_master_lemma_is_not_assumed_away():
 
 
 def test_numerical_cross_check_still_passes():
-    r = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True,
-                       cwd=str(ROOT), timeout=600)
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT)], capture_output=True, text=True, cwd=str(ROOT), timeout=600
+    )
     assert r.returncode == 0, r.stderr[-2000:]
     assert "OK" in r.stdout, r.stdout[-2000:]

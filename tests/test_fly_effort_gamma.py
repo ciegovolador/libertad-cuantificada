@@ -62,6 +62,5 @@ def test_effort_guard_is_not_vacuous():
         for lv in op["levels"]:
             lv["bulk_density"] = d0
     with pytest.raises(AssertionError):
-        all_ds2 = [lv["bulk_density"] for op in broken2["operating_points"]
-                   for lv in op["levels"]]
+        all_ds2 = [lv["bulk_density"] for op in broken2["operating_points"] for lv in op["levels"]]
         assert max(all_ds2) - min(all_ds2) > 0.01

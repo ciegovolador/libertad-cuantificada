@@ -38,7 +38,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-import scipy.sparse as sp
 
 _HERE = Path(__file__).parent
 sys.path.insert(0, str(_HERE))

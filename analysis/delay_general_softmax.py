@@ -52,6 +52,14 @@ and B block-off-diagonal, so S=diag(I,-I) conjugates A+B into A-B and the
 flip mode lambda=-1 does not see the delay (even k: A+B; odd k: A-B).  The
 "nothing crosses earlier" half (no Neimark-Sacker before the flip) is measured,
 not proved.
+
+UPDATE (2026-10-10, Proposicion 25): both halves now follow at every equilibrium.
+The game is a preconditioned gradient flow of the joint log-partition function
+Phi (union of both banks plus the encounter, counted once), so the Jacobian is
+D H with H symmetric and D the positive block-scalar ratios Z/Z_P, Z/Z_E.  In the
+units D^(1/2) the own and cross blocks are EXACTLY symmetric (kappa = 0, see
+analysis/coupled_free_energy_check.py), so DelaySymmetricBlocksSafe.v applies to
+the instance and the measured margin rho + kappa < 1 is not needed.
 """
 
 from __future__ import annotations

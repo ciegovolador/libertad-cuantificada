@@ -1,0 +1,12 @@
+{
+ "n_configs": 60,
+ "ode_runs": 60,
+ "ode_phi_increases": 0,
+ "recursion_phi_increases": 0,
+ "max_relative_distance_at_end_of_ode": 0.7378812445603782,
+ "converse_tested": 57,
+ "converse_without_unstable_eigenvalue": 0,
+ "ema_linearizations_unstable": 0,
+ "ema_runs": 60,
+ "ema_V_increases": 0
+}
