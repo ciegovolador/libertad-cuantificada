@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/ac-blando-lab.html — el AC a temperatura T (Apéndice I).
+"""Write artifacts/web/ac-blando-lab.html — el AC a temperatura T ([[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] y [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]]).
 
 Modelo 5 de reviews/NETLOGO_MODELS_PLAN.md. Reusa la regla elemental 0-255 de
 ac-lab.html, pero cada celda es continua (b in [0,1]) y su próximo valor es
@@ -8,8 +8,8 @@ vecindario, con la distancia euclídea al patrón como logit y T como
 temperatura — la misma mecánica de atención de campo-lab.html, aplicada
 vecindario-por-vecindario en vez de región-por-región. En T->0 el softmax
 colapsa al patrón más cercano y, sobre una condición inicial binaria, el AC
-blando reproduce exactamente la regla dura (el puente de la Proposición 5 y
-la Proposición 14: semi-conjugación en el límite, con umbral T* de
+blando reproduce exactamente la regla dura (el puente de la [[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] y
+la [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]]: semi-conjugación en el límite, con umbral T* de
 conjugación puntual). No duplica ac-lab.html — ahí está el AC duro
 "congelado"; esto es su descongelamiento.
 
@@ -206,7 +206,7 @@ LAB_BODY = r"""
   <p class="eli5">Una foto puede estar nítida o desenfocada. Este laboratorio muestra cómo
   una de las reglas de casillas del laboratorio anterior se "desenfoca" con la temperatura —
   y cómo, al enfocar de nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
-  <p class="sub">Apéndice I, Proposiciones 5 y 14: un autómata celular clásico es la misma
+  <p class="sub">[[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] (§2.3) y [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]] ([[ref:a6c36731-9442-42b9-accb-18a347274c1b]]): un autómata celular clásico es la misma
   computación de atención a temperatura cero. Cada celda blanda promedia por softmax sobre
   los 8 patrones de vecindario posibles (igual mecánica que campo-lab.html, aplicada a un
   vecindario 3-celdas); bajando T el softmax colapsa al patrón más cercano y, desde una
@@ -246,8 +246,9 @@ LAB_BODY = r"""
       <div>umbral T* aprox. <b id="ro-tstar">—</b></div>
     </div>
     <p class="note">La divergencia media entre columnas es una versión casera (L1, no la
-    definición formal) de la distancia que el problema abierto 2 (§5) pide definir en serio
-    — la "métrica de bisimulación a T>0" queda abierta en el paper. Acá: con T bajo debería
+    definición formal) de la métrica de bisimulación a T>0: el paper la da en forma cerrada
+    para un paso ([[ref:932ae7c9-744f-488e-b42d-017742047896]]) y para trayectorias de tablero acotado ([[ref:6a944442-c4ce-488f-9b12-f76cfeafdad0]]);
+    el tablero no acotado queda abierto (Apéndice N, ítem 2). Acá: con T bajo debería
     mantenerse en cero (semi-conjugación exacta); al subir T crece. T* es donde deja de ser
     exactamente cero en esta corrida.</p>
   </div>

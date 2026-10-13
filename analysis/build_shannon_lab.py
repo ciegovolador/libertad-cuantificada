@@ -2,15 +2,13 @@
 """Write artifacts/web/shannon-lab.html — Shannon Information Theory Lab.
 
 Visualizes channel capacity, mutual information, Blahut-Arimoto algorithm,
-and the connection to attention entropy H(w) from §2.1.
+and the connection to attention entropy H(w) from Apéndice C.
 
 Uses shared components: Heatmap, TourEngine, ExportManager.
 """
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,9 +52,9 @@ CSS = """
 BODY = r"""<div class="wrap" tabindex="-1">
   <h1>Laboratorio de Shannon — capacidad de canal y entropía</h1>
   <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
-  <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1. · v4</p>
+  <p class="sub">Basado en <strong>Apéndice C</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ del Apéndice C. · v4</p>
   <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: la identificación de la atención como canal de comunicación es una analogía propuesta, no un resultado probado del paper.
-  <div class="warning-banner">⚠ Este laboratorio explora analogías con la teoría de Shannon. La identificación H(w) = entropía de la atención (§2.1) está fundamentada; la capacidad de canal de la atención es una analogía propuesta.
+  <div class="warning-banner">⚠ Este laboratorio explora analogías con la teoría de Shannon. La identificación H(w) = entropía de la atención (Apéndice C) está fundamentada; la capacidad de canal de la atención es una analogía propuesta.
   <div class="tabs" style="display:flex; gap:.5rem; margin-bottom:1rem;">
     <button class="tab-btn active" data-tab="canal">Canal</button>
     <button class="tab-btn" data-tab="conexion">Conexión atención</button>

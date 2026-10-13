@@ -44,6 +44,14 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # torch idiom: `torch.nn.functional as F`
 "lewin_former.py" = ["N812"]
+# Notacion matematica: `W` es una matriz de conectoma y `Q` un factor QR. Bajarlas
+# a minuscula para complacer a pep8-naming perjudica la lectura en un repo cuyo
+# objeto son matrices; se declara la excepcion en vez de renombrar (2026-09-26).
+"test_connectome_tc_probe.py" = ["N806"]
+# Los nombres de estos dos tests CONTRASTAN a proposito: `..._is_NOT_reported` vs
+# `..._IS_reported`, que es el limite documentado de la auditoria de perdida. La
+# mayuscula es el contenido del test, no un descuido.
+"test_loss_audit.py" = ["N802"]
 
 [tool.ruff.format]
 quote-style = "double"

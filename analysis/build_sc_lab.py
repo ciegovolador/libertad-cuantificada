@@ -6,8 +6,8 @@ named, §2.1) and meta-lab (which dives straight into the gamma-tricotomy).
 Scrollytelling page, six scenes, vanilla JS/canvas, self-contained — same
 policy as every other build_*_lab.py.
 
-Sources: §1 eslogan line ~127 (S/C=(V·N)/C), Corolario 1 / Apéndice H (the
-gamma-tricotomy: Zenón/cinta/Reina Roja), Apéndice I.1-I.3 ("la regla de un
+Sources: §2.1 eslogan (S/C=(V·N)/C), §3.1 and [[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]] (the
+gamma-tricotomy: Zenón/cinta/Reina Roja), §2.3 and Apéndice F ("la regla de un
 AC es su subjetividad S, su forma es C"), fig_tricotomia.py, fig_ca_regimes.py.
 
 Two widgets are near-verbatim ports (cited inline, not re-derived):
@@ -15,7 +15,7 @@ Two widgets are near-verbatim ports (cited inline, not re-derived):
   - Scene 3/4's 1D CA ruleTable()/step() <- build_ac_lab.py's AC1D tab
 Scene 4 adds one genuinely new dimension ac-lab.html doesn't have: a
 shape/boundary selector (anillo acotado / cinta abierta / ancho grande),
-plus a cheap period-detector, worded to respect Lema 1 (a bounded CA is
+plus a cheap period-detector, worded to respect [[ref:e41510d1-c767-4a21-ad66-8f141ac7209b]] (a bounded CA is
 always eventually periodic, so "no periodicity visible in N rows" is not
 the same claim as literal unbounded escape).
 
@@ -316,7 +316,7 @@ LAB_JS = r"""
       for (var i = 0; i < row.length; i++) if (row[i] !== targetRow[i]) dist++;
       out.textContent = 'Distancia a la fila objetivo: ' + dist + ' celdas (Hamming — caso ' +
         'particular de la distancia de Levenshtein cuando ambas filas tienen el mismo ancho; ' +
-        'Apéndice J.9).';
+        '[[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]).';
     }
 
     function drawRow() {
@@ -352,7 +352,7 @@ LAB_JS = r"""
         if (history[k] === h) { period = history.length - k; break; }
       }
       if (period > 0) return { cls: 'cycle', text: 'Ciclo — período detectado: ' + period + ' filas.' };
-      return { cls: 'escape', text: 'Sin período detectado en las ' + (y + 1) + ' filas visibles (no es escape literal — Lema 1: un tablero acotado siempre termina siendo periódico).' };
+      return { cls: 'escape', text: 'Sin período detectado en las ' + (y + 1) + ' filas visibles (no es escape literal — [[ref:e41510d1-c767-4a21-ad66-8f141ac7209b]]: un tablero acotado siempre termina siendo periódico).' };
     }
 
     function step() {
@@ -447,8 +447,8 @@ LAB_BODY = r"""
 
 <div class="wrap" tabindex="-1">
   <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
-  <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§3, Apéndice H,
-  Apéndice I). Bajá con scroll: cada escena agrega una pieza.</p>
+  <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§2.3,
+  Apéndice F). Bajá con scroll: cada escena agrega una pieza.</p>
 
   <section id="scene-0">
     <p class="eli5">Una fila de casillitas prendidas y apagadas puede perseguir, empatar o escapar — como vos corriendo atrás de una pelota. Esos tres destinos son dos tipos de libertad que vas a ver en la Escena 2.</p>
@@ -458,7 +458,7 @@ LAB_BODY = r"""
     <h2>Escena 1 · ¿Qué es S? ¿Qué es C?</h2>
     <p class="sub">S = V·N: cuántas cosas te importan y cuán enfocada está esa necesidad
     ("subjetividad"). C: cuánta capacidad material tenés para actuar ("sustrato"). El
-    eslogan del paper (§1): la libertad instantánea es S/C. Todavía no dice qué destino
+    eslogan del paper (§2.1): la libertad instantánea es S/C. Todavía no dice qué destino
     te espera — eso viene en la Escena 2.</p>
     <div class="grid2">
       <div class="card">
@@ -488,7 +488,7 @@ LAB_BODY = r"""
 
 <section id="scene-2">
     <h2>Escena 2 · Los tres destinos</h2>
-    <p class="sub">Libertad-de-meta (§3, Definición 4, Figura 1). La persona invierte esfuerzo
+    <p class="sub">Libertad-de-meta (§3, [[ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0]], Figura 1). La persona invierte esfuerzo
     <var>v</var>; el entorno reacciona con <var>u(v) = c + γv</var>. Si γ<1, la brecha se
     cierra (Zenón). Si γ=1, queda constante (cinta). Si γ>1, crece sin cota (Reina Roja).
     γ mide cuánto reacciona el otro cuando vos empujás un poco más — no es S ni C directamente,
@@ -511,7 +511,7 @@ LAB_BODY = r"""
 
   <section id="scene-3">
     <h2>Escena 3 · El puente: un autómata celular es S=regla, C=forma</h2>
-    <p class="sub">Apéndice I: "la regla [de un autómata celular] es su subjetividad S = V·N
+    <p class="sub">Apéndice F: "la regla [de un autómata celular] es su subjetividad S = V·N
     ... y su forma es C." Misma forma, distinta regla, distinto destino — mirá dos reglas
     corriendo lado a lado sobre el mismo tablero.</p>
     <div class="mini-pair">
@@ -532,10 +532,10 @@ LAB_BODY = r"""
   <section id="scene-4">
     <h2>Escena 4 · El sandbox: elegí regla y forma</h2>
     <p class="sub">Ahora vos elegís S (la regla) y C (la forma del tablero) y ves qué
-    destino emerge. Importante (Lema 1): un tablero <em>acotado</em> siempre termina siendo
+    destino emerge. Importante ([[ref:e41510d1-c767-4a21-ad66-8f141ac7209b]]): un tablero <em>acotado</em> siempre termina siendo
     periódico — nunca "escapa" en sentido literal. Por eso la lectura de más abajo dice "sin
     período visible en las filas renderizadas", no "escapó para siempre". Más abajo podés
-    fijar una fila objetivo y medir la distancia (Apéndice J.9) — y el
+    fijar una fila objetivo y medir la distancia ([[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]) — y el
     <a href="ac-lab.html">laboratorio de autómatas celulares</a> tiene la misma idea en 2D,
     con un cañón de gliders incluido.</p>
     <div class="card">
@@ -563,7 +563,7 @@ LAB_BODY = r"""
       </div>
       <div class="controls">
         <span class="note" style="margin:0">Forma objetivo — vos elegís una fila para medir
-        contra ella, el tablero no "sabe" que existe ni la busca (Apéndice J.9):</span>
+        contra ella, el tablero no "sabe" que existe ni la busca ([[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]):</span>
         <button class="act secondary" id="sandbox-target-set">Fijar fila actual como objetivo</button>
         <button class="act secondary" id="sandbox-target-clear">Borrar objetivo</button>
       </div>

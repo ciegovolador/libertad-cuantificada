@@ -16,7 +16,7 @@ OUT = ROOT / "artifacts" / "web" / "site.webmanifest"
 MANIFEST = {
     "name": "Libertad cuantificada",
     "short_name": "Libertad",
-    "description": "La libertad como acoplamiento dinámico: el paper completo, laboratorios interactivos y una tabla periódica de sistemas.",
+    "description": "Libertad cuantificada y reglas de autómatas: el paper completo, laboratorios interactivos y una tabla periódica de sistemas.",
     "lang": "es",
     "start_url": "./",
     "display": "standalone",

@@ -3,13 +3,13 @@
 
 Modelo 2 de reviews/NETLOGO_MODELS_PLAN.md. Dos pestañas:
 
-  (a) Escalar (Definiciones 3-4, Proposición 2): persecución 1D donde la
+  (a) Escalar ([[ref:d3826d50-5363-4b67-8da6-008ff5eee5ce]] y [[ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0]], [[ref:b207168f-0c50-49be-9ff5-405ed65f722b]]): persecución 1D donde la
       persona invierte esfuerzo v y el entorno reacciona con u(v) = c + γv;
       la brecha s(t) evoluciona como ds/dt = u(v) - v. A v fijo, Zenón
       (γ<1), cinta (γ=1) y Reina Roja (γ>1) se *sienten* igual — el botón
       "Sondear" corre el test de dos niveles (mueve v, mide Δ(ds/dt)/Δv) y
       estima γ̂.
-  (b) Vectorial (Proposición 5, Apéndice B): mismo principio en R², donde
+  (b) Vectorial ([[ref:4b07ec5c-e9ee-4b60-aea4-33aa18e942ca]], Apéndice B): mismo principio en R², donde
       u(v) ya no es una curva sino un campo Γ(v)=Du(v) que puede variar
       punto a punto. Sondeo eje por eje en v0 reconstruye Γ(v0) exacto (2
       sondeos, una columna cada uno); un único par (v0,v2) fuera de eje
@@ -418,19 +418,19 @@ VEC_JS = r"""
 LAB_BODY = r"""
   <h1>Laboratorio de persecución</h1>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="escalar">Escalar (§3, Proposición 2)</button>
-    <button class="tab-btn" data-tab="vectorial">Vectorial (Apéndice B, Proposición 5)</button>
+    <button class="tab-btn active" data-tab="escalar">Escalar (§3, [[ref:b207168f-0c50-49be-9ff5-405ed65f722b]])</button>
+    <button class="tab-btn" data-tab="vectorial">Vectorial (Apéndice B, [[ref:4b07ec5c-e9ee-4b60-aea4-33aa18e942ca]])</button>
   </div>
 
   <div class="tab-panel active" id="panel-escalar">
   <p class="eli5">Perseguís algo que se aleja: a veces lo alcanzás, a veces empatan para
   siempre, y a veces —por más que corras— se aleja cada vez más rápido. Este laboratorio
   te deja sentir la diferencia entre las tres.</p>
-  <p class="sub">Libertad-de-meta (§3, Definiciones 3–4, Observación 2, Proposición 2, Figura 1).
+  <p class="sub">Libertad-de-meta (§3, [[ref:d3826d50-5363-4b67-8da6-008ff5eee5ce]] y [[ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0]], [[ref:35364ed1-13ac-413e-abb4-b55e4dc26f5a]], [[ref:b207168f-0c50-49be-9ff5-405ed65f722b]], Figura 1).
   La persona invierte esfuerzo <var>v</var>; el entorno reacciona con una curva
   <var>u(v) = c + γv</var>. A un único nivel de esfuerzo, Zenón, cinta y Reina Roja
   <em>se sienten idénticos</em> — sólo variar el esfuerzo y medir la respuesta
-  (el sondeo de la Proposición 2) revela γ.</p>
+  (el sondeo de la [[ref:b207168f-0c50-49be-9ff5-405ed65f722b]]) revela γ.</p>
 
   <div class="grid">
     <div class="card">
@@ -465,7 +465,7 @@ LAB_BODY = r"""
     <div class="card">
       <div class="controls">
         <button class="act" id="sondear-btn">Probar empujando distinto</button>
-        <span class="note" style="margin:0">corre a v y a v+Δv, mide Δ(ds/dt)/Δv (Proposición 2)</span>
+        <span class="note" style="margin:0">corre a v y a v+Δv, mide Δ(ds/dt)/Δv ([[ref:b207168f-0c50-49be-9ff5-405ed65f722b]])</span>
       </div>
       <div id="sondeo-out"></div>
     </div>
@@ -481,7 +481,7 @@ LAB_BODY = r"""
   el mundo puede responder distinto según hacia dónde empujás — y esa respuesta puede cambiar
   según dónde estés parado. Con un solo empujón no alcanza para saber cómo reacciona el mundo;
   con dos empujones bien elegidos, sí.</p>
-  <p class="sub">Caso vectorial (Apéndice B, Proposición 5). El acoplamiento escalar
+  <p class="sub">Caso vectorial (Apéndice B, [[ref:4b07ec5c-e9ee-4b60-aea4-33aa18e942ca]]). El acoplamiento escalar
   <var>γ=u'(v)</var> generaliza a un Jacobiano <var>Γ(v)=Du(v)∈ℝ<sup>2×2</sup></var> que ya
   no es un número sino una matriz — y que, si <var>u</var> no es lineal, cambia de punto a
   punto. <strong>Sondear eje por eje</strong> en un punto <var>v₀</var> (mover sólo la

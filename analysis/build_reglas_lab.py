@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Write artifacts/web/reglas-lab.html — el juego lento LQ (§4.5).
 
-Modelo 4 de reviews/NETLOGO_MODELS_PLAN.md, el resultado central del paper:
-Proposición 8's closed form for the slow rule-game. Two sliders a0, c0
+Modelo 4 de reviews/NETLOGO_MODELS_PLAN.md: the closed-form LQ instance of the slow
+rule-game ([[ref:fd9648e7-6f62-40a1-921b-3c7b501027ff]]). Two sliders a0, c0
 (|a0 c0| < 1) place the reader anywhere in parameter space; the phase plane
 animates theta(t) evolving under theta_dot = -J theta with
 
@@ -12,11 +12,11 @@ animates theta(t) evolving under theta_dot = -J theta with
     A   = (2+c0-a0)/(2D) * [[0,-1],[1,0]]  ("Reina Roja de reglas" grows with c0-a0).
 
 Regime boundary is exactly c0 - a0 = 2 (convergent / ciclo exacto / escape),
-all lifted verbatim from Proposición 8(ii)-(iv) in manuscript/paper.md. The
-"Sondear reglas" button implements the Lema 2 protocol: perturb theta along
+all lifted verbatim from [[ref:fd9648e7-6f62-40a1-921b-3c7b501027ff]](ii)-(iv) in manuscript/paper.md. The
+"Sondear reglas" button implements the [[ref:ab937ad4-2858-4607-bfee-fe57377d74ea]] protocol: perturb theta along
 each axis, remeasure the fast-layer fixed point, and recover an estimate of J
 numerically — showing the same non-identifiability of A at a single resting
-theta that Observación 7 proves algebraically.
+theta that [[ref:813c0cf1-fba7-4044-809b-65eec9502e7d]] proves algebraically.
 
 Pure vanilla JS/canvas, self-contained, same theme scaffolding as
 build_ac_lab.py.
@@ -250,7 +250,7 @@ LAB_JS = r"""
       '<div>Ĵ₂₂ <b>' + Jhat[1][1].toFixed(3) + '</b> (real ' + info[1][1].toFixed(3) + ')</div>' +
       '</div>' +
       '<p class="note">Sondear en un único θ₀ en reposo recupera J entero — incluida su parte' +
-      ' antisimétrica A. La Observación 7 dice lo contrario para la lectura <em>estática</em>' +
+      ' antisimétrica A. La [[ref:813c0cf1-fba7-4044-809b-65eec9502e7d]] dice lo contrario para la lectura <em>estática</em>' +
       ' (θ fijo, sólo un x* observado): ahí A es indistinguible de una reparametrización de' +
       ' K. La diferencia es sondear activamente vs. mirar un único punto de reposo.</p>';
   });
@@ -264,7 +264,7 @@ LAB_BODY = r"""
 <p class="eli5">Dos personas ajustan su comportamiento mutuo sin ver la regla completa. A veces
 se sincronizan, a veces entran en ciclos perfectos, y a veces se disparan sin control.
 Este laboratorio te deja sentir el límite exacto entre esos tres destinos.</p>
-<p class="sub">§4.5, Proposición 8, Observación 7, Lema 2. Juego LQ de dos tiempos:
+<p class="sub">§4.5, [[ref:fd9648e7-6f62-40a1-921b-3c7b501027ff]], [[ref:813c0cf1-fba7-4044-809b-65eec9502e7d]], [[ref:ab937ad4-2858-4607-bfee-fe57377d74ea]]. Juego LQ de dos tiempos:
 capa rápida fija θ, capa lenta ve θ̇ = −Jθ. Sliders a₀, c₀ (|a₀c₀|<1) recorren el plano;
 la frontera c₀−a₀=2 es exacta (no aproximada).</p>
 <p class="note" style="background:var(--code-bg); padding:.6em .8em; border-radius:6px; margin:.6rem 0 .8rem;">Imaginá dos amigos que copian lo que hace el otro. Si uno copia poco y el otro mucho, se calman y llegan a un acuerdo. Si los dos copian demasiado, giran en ronda sin parar. Eso es <code>a₀</code> y <code>c₀</code>: cuánto copia cada uno.</p>
@@ -307,7 +307,7 @@ la frontera c₀−a₀=2 es exacta (no aproximada).</p>
   </div>
 
   <div class="controls">
-    <button class="act" id="sondear-btn">Sondear reglas (Lema 2)</button>
+    <button class="act" id="sondear-btn">Sondear reglas ([[ref:ab937ad4-2858-4607-bfee-fe57377d74ea]])</button>
   </div>
   <div id="sondeo-out"></div>
 </div>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write artifacts/web/attention-lab.html — Attention/Transformer Lab (Encoder-Decoder).
 
-Visualizes the encoder-decoder attention mechanism from Definición 1 / Observación 1.
+Visualizes the encoder-decoder attention mechanism from [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]] / [[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]].
 Shows encoder self-attention, cross-attention, and decoder self-attention with
 interactive step-through visualization.
 
@@ -12,6 +12,7 @@ from pathlib import Path
 
 import lab_theme
 import nav_map
+import paper_refs
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,9 +92,9 @@ HTML = r"""<!doctype html>
   <!--KICKER-->
   <h1>Laboratorio de Atención Encoder-Decoder</h1>
   <p class="eli5">El encoder procesa la entrada y el decoder genera la salida paso a paso usa lo que el encoder vio — así es como el traductor o el generador de texto decide qué escribir a continuación.
-  <p class="sub">Basado en <strong>Definición 1</strong> y <strong>Observación 1</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
-  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: este lab muestra la arquitectura; la instancia softmax del juego lento (§4.5.10, Problema 5.1a) queda abierta.
-  <div class="warning-banner">⚠ Este laboratorio muestra la arquitectura encoder-decoder. La identidad conducta=atención (§2.1) está demostrada; la instancia softmax del juego lento (§4.5.10) queda abierta.
+  <p class="sub">Basado en <strong>[[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]]</strong> y <strong>[[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
+  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: este lab muestra la arquitectura; la estabilidad rápida de la instancia softmax libre (§5) queda abierta.
+  <div class="warning-banner">⚠ Este laboratorio muestra la arquitectura encoder-decoder. La identidad conducta=atención (§2.1) está demostrada; la estabilidad rápida de la instancia softmax libre (§5) queda abierta.
   <div class="tabs" style="display:flex; gap:.5rem; margin-bottom:1rem;">
     <button class="tab-btn active" data-tab="enc">Encoder</button>
     <button class="tab-btn" data-tab="cross">Cross</button>
@@ -264,7 +265,7 @@ def render() -> str:
         + " · v4 e090223</p>"
     )
 
-    return (
+    return paper_refs.resolve(
         HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
         .replace("/*__REGISTER_CSS__*/", lab_theme.REGISTER_CSS + lab_theme.STATION_CSS)
         .replace('href="site.css"', 'href="' + lab_theme.site_css_href() + '"')

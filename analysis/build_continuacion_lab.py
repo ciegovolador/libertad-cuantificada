@@ -4,10 +4,10 @@
 Modelo 3 de reviews/NETLOGO_MODELS_PLAN.md. Dos pestañas:
 
   (a) Autovector: E 2x2 editable, una nube de vectores iterada por E, con las
-      autodirecciones superpuestas — Definición 5's |lambda|<1 absorbe /
+      autodirecciones superpuestas — [[ref:a63e28d0-0f17-4805-8dc2-1264b499e795]]'s |lambda|<1 absorbe /
       |lambda|=1 preserva / |lambda|>1 amplifica, seen directly as the point
       cloud contracting, holding shape, or blowing up.
-  (b) Bilateral (Corolario 1): a=1, slider gamma in [-2,2], animates
+  (b) Bilateral ([[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]]): a=1, slider gamma in [-2,2], animates
       (v_t, u_t) under v_{t+1}=u_t+v0, u_{t+1}=gamma*v_t+u0 and reads off the
       six destinies of the paper's table verbatim (oscilación creciente,
       rotación neutra periodo 4, oscilación amortiguada, contrae monótona,
@@ -241,7 +241,7 @@ LAB_JS = r"""
   resetBtn.addEventListener('click', resetEv);
   [e11, e12, e21, e22].forEach(function (el) { el.addEventListener('input', resetEv); });
 
-  // --- pestaña Bilateral (Corolario 1) ---
+  // --- pestaña Bilateral ([[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]]) ---
   var gSlider = document.getElementById('bl-gamma'), gVal = document.getElementById('bl-gamma-val');
   var v0 = document.getElementById('bl-v0'), u0 = document.getElementById('bl-u0');
   var runBtn2 = document.getElementById('bl-run'), resetBtn2 = document.getElementById('bl-reset');
@@ -359,13 +359,13 @@ LAB_BODY = r"""
 <p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
 intacto, a veces te apaga poco a poco, y a veces te amplifica hasta romperte. Este
 laboratorio muestra los tres destinos, en vivo.</p>
-<p class="sub">Libertad-de-continuación (§4.1–4.4, Definición 5, Proposiciones 3–4,
-Corolario 1). El módulo espectral decide todo: absorción, preservación o amplificación —
+<p class="sub">Libertad-de-continuación (§4.1–4.4, [[ref:a63e28d0-0f17-4805-8dc2-1264b499e795]], [[ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f]] y [[ref:3dcb503c-93d8-4dbb-95cf-871040121ebf]],
+[[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]]). El módulo espectral decide todo: absorción, preservación o amplificación —
 y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno cede).</p>
 
 <div class="tabs">
   <button class="tab-btn active" data-tab="autovector">Caso E 2×2 (autodirecciones)</button>
-  <button class="tab-btn" data-tab="bilateral">Caso bilateral (eje γ, Corolario 1)</button>
+  <button class="tab-btn" data-tab="bilateral">Caso bilateral (eje γ, [[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]])</button>
 </div>
 
 <div class="panel active" id="panel-autovector">
@@ -403,7 +403,7 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
 </div>
 
 <div class="panel" id="panel-bilateral">
-  <p class="note">Corolario 1: a=1 fijo, γ variable. La tabla del paper dice seis destinos;
+  <p class="note">[[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]]: a=1 fijo, γ variable. La tabla del paper dice seis destinos;
   arrastrá γ y mirá cuál se enciende (fila .hit).</p>
   <div class="controls">
     <label>γ <input type="range" id="bl-gamma" min="-2" max="2" step="0.05" value="-0.5"></label>
@@ -420,7 +420,7 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
   </div>
   <table class="cor1" id="cor1-table">
     <thead>
-      <tr><th>γ range</th><th>Destino (Corolario 1)</th></tr>
+      <tr><th>γ range</th><th>Destino ([[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]])</th></tr>
     </thead>
     <tbody>
       <tr data-lo="-2" data-hi="-1.01"><td>γ < −1</td><td>oscilación creciente: escape</td></tr>

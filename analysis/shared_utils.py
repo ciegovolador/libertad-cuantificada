@@ -20,12 +20,17 @@ def slugify(text: str) -> str:
 def compute_paper_anchor(text: str) -> str:
     """Compute the anchor ID that build_web.py's retag_headers() would assign.
 
-    This mirrors the logic in build_web.py:retag_headers() for consistency
-    between validation and actual HTML generation.
+    This mirrors the SLUG logic in build_web.py:retag_headers() for consistency
+    between validation and actual HTML generation: `F.n` entries get the
+    `f-{letter}-{n}` scheme, everything else falls through to slugify()[:80].
+
+    Deliberately NOT mirrored (verified 2026-09-26): retag_headers also matches
+    `^(\d+(?:\.\d+)*)[\.\s]` and `^Apéndice\s+([A-Z])\b`, but only to populate
+    its sec_map/apx_map lookup tables -- neither affects the slug. Copies of
+    those two regexes lived here unused; removing them changes nothing, and
+    this note exists so they do not get restored as if they were missing.
     """
     f_match = re.match(r"^(F)\.(\d+)\b", text)
-    num_match = re.match(r"^(\d+(?:\.\d+)*)[\.\s]", text)
-    apx_match = re.match(r"^Apéndice\s+([A-Z])\b", text)
 
     if f_match:
         return f"f-{f_match.group(1).lower()}-{f_match.group(2)}"

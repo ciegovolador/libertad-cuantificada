@@ -4,13 +4,15 @@ A loss audit that never fires reads exactly like a clean tree. Each test here
 injects a defect the project has ACTUALLY suffered and asserts the tool reports
 it, plus the two false positives that made earlier hand-rolled audits useless.
 """
+
 import importlib.util
 import pathlib
 
 import pytest
 
 SPEC = importlib.util.spec_from_file_location(
-    "loss_audit", pathlib.Path(__file__).resolve().parents[1] / "analysis" / "loss_audit.py")
+    "loss_audit", pathlib.Path(__file__).resolve().parents[1] / "analysis" / "loss_audit.py"
+)
 la = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(la)
 
@@ -26,7 +28,9 @@ def test_detects_a_deleted_sentence():
     """Non-vacuity: the whole point of the tool."""
     new = PARA.replace(
         "La version global es falsa en un entorno abierto de parametros, "
-        "no en un punto aislado del espacio. ", "")
+        "no en un punto aislado del espacio. ",
+        "",
+    )
     lost = la.lost_chunks(PARA, new, {})
     assert len(lost) == 1
     assert "version global es falsa" in lost[0]
@@ -34,7 +38,7 @@ def test_detects_a_deleted_sentence():
 
 def test_detects_a_truncated_paragraph_tail():
     """The documented sed -n 'N,Mp' bug: the tail vanishes, silently."""
-    new = PARA[:PARA.index("Tres regimenes")]
+    new = PARA[: PARA.index("Tres regimenes")]
     lost = la.lost_chunks(PARA, new, {})
     assert any("Tres regimenes" in c for c in lost)
 
@@ -52,8 +56,10 @@ def test_reordering_is_not_loss():
 
 def test_declared_rename_is_not_loss():
     old = "Bajo (H1) el teorema vale, y (H1) global es falsa en un abierto de parametros."
-    new = ("Bajo la estabilidad rapida el teorema vale, y la estabilidad rapida "
-           "global es falsa en un abierto de parametros.")
+    new = (
+        "Bajo la estabilidad rapida el teorema vale, y la estabilidad rapida "
+        "global es falsa en un abierto de parametros."
+    )
     assert la.lost_chunks(old, new, {"(H1)": "la estabilidad rapida"}) == []
 
 
@@ -66,8 +72,10 @@ def test_a_rename_inside_a_long_sentence_is_NOT_reported():
     is pinned here so nobody later reads a clean audit as "nothing was altered".
     """
     old = "Bajo (H1) el teorema vale, y (H1) global es falsa en un abierto de parametros."
-    new = ("Bajo la estabilidad rapida el teorema vale, y la estabilidad rapida "
-           "global es falsa en un abierto de parametros.")
+    new = (
+        "Bajo la estabilidad rapida el teorema vale, y la estabilidad rapida "
+        "global es falsa en un abierto de parametros."
+    )
     assert la.lost_chunks(old, new, {}) == []
 
 
@@ -81,8 +89,10 @@ def test_a_rename_that_consumes_a_short_chunk_IS_reported():
 
 def test_a_rename_does_not_hide_a_deletion_in_the_same_file():
     """The dangerous case: a real deletion riding along with a declared rename."""
-    old = ("Bajo (H1) el teorema vale en la bola calculada. La version global es "
-           "falsa en un entorno abierto de parametros, no en un punto aislado.")
+    old = (
+        "Bajo (H1) el teorema vale en la bola calculada. La version global es "
+        "falsa en un entorno abierto de parametros, no en un punto aislado."
+    )
     new = "Bajo la estabilidad rapida el teorema vale en la bola calculada."
     lost = la.lost_chunks(old, new, {"(H1)": "la estabilidad rapida"})
     assert any("entorno abierto" in c for c in lost)

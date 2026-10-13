@@ -1,13 +1,14 @@
 # Tablas Markdown con filas rotas que se reconocen a proposito.
 # Son reviews fechados de julio/agosto: registro historico, no prosa viva. El numero es la
-# cantidad de filas desalineadas; si crece, si baja, o si aparece un archivo nuevo, falla
-# tests/test_markdown_tables_are_wellformed.py. Arreglar una es bienvenido: bajar el numero.
+# cantidad de filas desalineadas -- en CELDAS, que es lo que GFM ve, no en pipes. Si crece,
+# si baja, o si aparece un archivo nuevo, falla tests/test_markdown_tables_are_wellformed.py.
+# Arreglar una es bienvenido: bajar el numero.
 UX-REVIEW-SUMMARY.md 1
 review-lab-table.md 1
 reviews/coherence-review-2026-07-28.md 3
 reviews/comprehensive-audit-2026-08-08.md 2
 reviews/content/IMPROVEMENT_REPORT_2026-07-07.md 4
 reviews/math/PEER_REVIEW_2026-07-14.md 6
-reviews/math/math_review_combined.md 2
-reviews/math/math_review_updated.md 2
+reviews/math/math_review_combined.md 3
+reviews/math/math_review_updated.md 3
 reviews/tier4-and-contradiction-plan-2026-07-30.md 1

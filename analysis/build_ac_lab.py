@@ -141,7 +141,7 @@ LAB_JS = r"""
       var options = Object.keys(visitedRows).length;
       out.textContent = 'complejidad: ' + dist + ' celdas distintas de la fila inicial · ' +
         'optionalidad: ' + options + ' filas distintas visitadas (contador simple; no validado ' +
-        'como métrica de complejidad combinatoria — ver Apéndice J.8 y TODOS.md)';
+        'como métrica de complejidad combinatoria — ver [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]] y TODOS.md)';
     }
     function step() {
       var table = ruleTable(ruleForGen(y));
@@ -275,8 +275,8 @@ LAB_JS = r"""
       for (var i = 0; i < grid.length; i++) if (grid[i] !== startGrid[i]) dist++;
       var options = Object.keys(visitedShapes).length;
       out.textContent = 'Generación ' + genCount + ' — complejidad: ' + dist + ' celdas ' +
-        'distintas de la forma inicial (Hamming/Levenshtein, Apéndice J.9) · optionalidad: ' +
-        options + ' formas distintas visitadas (Apéndice J.8). Ninguna forma es "la meta" —' +
+        'distintas de la forma inicial (Hamming/Levenshtein, [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]) · optionalidad: ' +
+        options + ' formas distintas visitadas ([[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]). Ninguna forma es "la meta" —' +
         ' son versiones posibles del mismo espacio vital.';
     }
     function step() {
@@ -357,9 +357,9 @@ LAB_BODY = r"""
   <div class="panel active" id="panel-ac1d">
     <p class="eli5">256 reglas, un tablero. Algunas se apagan, otras ciclan, otras explotan en fractales.
     Este laboratorio te deja ver el destino de cada regla, en vivo.</p>
-    <p class="sub">Apéndice H, I, G: regímenes de Wolfram (ordenado, periódico, caótico, Clase 4).
+    <p class="sub">[[ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69]] y [[ref:e6b97a10-1dbd-4782-931c-105661bbea16]]: regímenes de Wolfram (ordenado, periódico, caótico, Clase 4).
     Regla 110 (Clase 4) es universal — cualquier computación cabe aquí. La regla "combinar" alterna
-    dos reglas cada N filas (Apéndice J.8).</p>
+    dos reglas cada N filas ([[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]).</p>
     <div class="controls">
       <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
       <input type="range" id="rule-slider" min="0" max="255" value="110">
@@ -393,7 +393,7 @@ LAB_BODY = r"""
   <div class="panel" id="panel-life">
     <p class="eli5">El juego más famoso de Conway: cuatro reglas simples, infinitos destinos.
     Dibujá con el mouse, elegí un preset, y mirá si la vida se apaga, cicla, o escapa.</p>
-    <p class="sub">Apéndice G, J: patrones canónicos (glider, blinker, block, pulsar, sopa).
+    <p class="sub">§2.3 y [[ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69]]: patrones canónicos (glider, blinker, block, pulsar, sopa).
     La complejidad y optionalidad son métricas caseras (Ap. J.9) — no demuestran la tesis del J.8
     (saturan en caos, fallan en regla 128+90), sirven solo como lectura ilustrativa.</p>
     <div class="controls">

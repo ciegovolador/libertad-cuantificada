@@ -30,7 +30,6 @@ def _copy_js_dir(src_dir: Path, rel_path: str) -> int:
 
 def build_lab_components():
     components_src = ROOT / "analysis" / "shared" / "components"
-    sync_src = ROOT / "analysis" / "shared" / "sync"
     utils_src = ROOT / "analysis" / "shared" / "utils.js"
 
     c = _copy_js_dir(components_src, "components")

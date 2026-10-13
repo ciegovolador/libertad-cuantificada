@@ -4,10 +4,10 @@
 Modelo 1 de reviews/NETLOGO_MODELS_PLAN.md. Un plano 2D con la persona p
 (arrastrable) y R regiones e_i (arrastrables), cada una con una etiqueta de
 "valor" V_i fija; la valencia alpha_i = <p, e_i> (producto interno como
-proxy directo de la lectura Q/K de la Definición 1, con W_q=W_k=I para que
+proxy directo de la lectura Q/K de la [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]], con W_q=W_k=I para que
 arrastrar sea legible), los pesos softmax w_i = exp(alpha_i/T)/Z, y la
 conducta b = sum w_i V_i se recalculan en vivo mientras se arrastra —
-Observación 1's "la conducta es atención" hecha táctil: bajar T hace que
+[[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]'s "la conducta es atención" hecha táctil: bajar T hace que
 los pesos colapsen al argmax (softmax -> arg max), subir T los empareja.
 
 Pure vanilla JS/canvas, self-contained, same theme scaffolding as
@@ -224,7 +224,7 @@ fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
 <span style="color:var(--accent)">●</span> (vos) más cerca de una de las
 <span style="color:var(--wichi)">●</span> (una cosa que te llama la atención) y mirá cómo
 cambian los pesos de la derecha — después probá "Dar un paso".</p>
-<p class="sub">§2.1–2.2, Definiciones 1–2, Observación 1: la conducta <var>b = (V·N)/C</var>
+<p class="sub">§2.1–2.2, [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]] y [[ref:35dbd699-649e-49cc-9e73-bf265112f2d8]], [[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]: la conducta <var>b = (V·N)/C</var>
 es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
 <span style="color:var(--accent)">●</span> y las regiones <span style="color:var(--wichi)">●</span>
 — la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide

@@ -85,6 +85,19 @@ jobs:
       - name: Ruff (blocking, on tests/)
         run: .venv/bin/ruff check ../tests && .venv/bin/ruff format --check ../tests
 
+      # The blanket "reported, not blocking" above is right for STYLE in analysis/
+      # -- N806/N803 are 316 of the 450 findings and they flag `W`, `J`, `T`, `C`
+      # in a mathematics codebase, where lowercasing hurts readability. But it
+      # also silenced CORRECTNESS rules, and that cost real defects: F811
+      # (redefinition) was sitting on 49 unreachable lines in build_living_paper.py
+      # -- two functions each defined twice, Python keeping only the last -- and
+      # the same paste-over-instead-of-replace shape had already produced 58 dead
+      # lines in connectome_tc_probe.py. Both found by hand on 2026-09-26, both
+      # flagged by a rule that was already in `select` and never enforced.
+      # So: style stays advisory, the correctness subset is blocking everywhere.
+      - name: Ruff correctness subset (blocking, repo-wide)
+        run: .venv/bin/ruff check . ../tests --select F401,F811,F841
+
       # Hand-written workflow edits must not wait for a deploy run to fail
       # before being caught: actionlint validates workflow YAML structure
       # (indentation, unknown keys, expression typos) on every push. The canary

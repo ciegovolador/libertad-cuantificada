@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Write artifacts/web/lewin-lab.html — Live Empirical Slow-Game (Lewin-former).
 
-Interactive S-curve simulator of the identity-transmission slow game, the
-empirical instance of §4.6 ("La instancia softmax, medida") and Appendix K.13:
+Interactive S-curve simulator of the identity-transmission instrument, the
+empirical instance of §4.6 ("La instancia softmax, leída") and Appendix J -- not the
+slow rule game of Appendix K (the paper says so in §4.6):
 
     d(u)/dt = g * lambda' * u * (1 - u/cap) - mu' * u ,   cap = 1
     fixed point  u* = max(0, 1 - 1/R0),   R0 = g*lambda' / mu'
-    continuation gain |lambda| = R0   (unit frontier = transcritical point)
+    reading R0 is NOT |lambda|: it says on which side of the unit circle the
+    no-culture multiplier |lambda_0| = 1 + eta*(g*lambda' - mu') falls, and
+    |lambda_0| crosses 1 exactly at R0 = 1 (the transcritical point)
     gap rate           g*lambda' - mu'  (= mu'*(R0-1); slope at u=0)
 
 with g = ||b_P|| the magnitude of P's attention field (where W_q, W_k, W_v, T
@@ -17,8 +20,9 @@ Euler multiplier at the neutral state, 1 + eta*(g*lambda' - mu'), crosses the
 unit circle exactly at R0 = 1, while "rate = 1" moves with the time unit
 (RateIsNotAMultiplier.v).
 
-Regime trichotomy by |lambda| (Section 5 / K.10): |lambda| < 1 socialization,
-= 1 equilibrium, > 1 leadership.  The evolution of u(t) is a bounded logistic
+Regime reading by R0 (Appendix J): R0 < 1 socialization, about 1 equilibrium,
+> 1 leadership -- reading thresholds on one stable fixed point per setting, not
+dynamic regime transitions.  The evolution of u(t) is a bounded logistic
 S-curve (leadership SATURATES at a finite carrying capacity; it is not an
 explosion).  mu' actively dissolves the adopted identity (identity vs norm).
 
@@ -97,19 +101,22 @@ LAB_CSS = r"""
 """
 
 LAB_BODY = r"""
-  <h1>Laboratorio del juego lento — la identidad que se transmite</h1>
+  <h1>Laboratorio de la instancia softmax — la identidad que se transmite</h1>
   <p class="eli5">Cuando tu identidad empieza a cambiar el entorno y el entorno empieza a cambiarte a vos,
   ¿quién gana? Esta simulación muestra cómo una identidad se transmite a la cultura que la rodea y se satura
   en forma de S — nunca explota, se asienta.</p>
-  <p class="sub">Basado en la <strong>instancia softmax, medida</strong> (§4.6) y el <strong>juego lento</strong>
-  (Apéndice K.13): la identidad <var>λ′</var> del jugador se transmite al entorno <var>u′</var> con un techo de
+  <p class="sub">Basado en la <strong>instancia softmax, leída</strong> (§4.6, Apéndice J) —no el juego lento
+  de reglas del Apéndice K—: la identidad <var>λ′</var> del jugador se transmite al entorno <var>u′</var> con un techo de
   capacidad <var>cap</var>, mientras la norma del entorno <var>μ′</var> disuelve activamente esa identidad adoptada.
-  El régimen se lee en la ganancia de transmisión realizada
-  <var>|λ| = R₀ = g·λ′ / μ′</var>, con <var>g = ‖b_P‖</var> la magnitud del campo de atención de la persona: por debajo de la frontera <var>|λ| = 1</var> la identidad se socializa (se desvanece
+  El régimen se lee en la razón
+  <var>R₀ = g·λ′ / μ′</var>, con <var>g = ‖b_P‖</var> la magnitud del campo de atención de la persona. <var>R₀</var> no es
+  un multiplicador: dice de qué lado del círculo unitario cae el del estado sin cultura,
+  <var>|λ₀| = 1 + η(g·λ′ − μ′)</var>, que cruza 1 exactamente en <var>R₀ = 1</var>. Por debajo la identidad se socializa (se desvanece
   en el entorno); en la frontera hay equilibrio; por encima, liderazgo — la identidad se transmite y <em>se satura</em>
   en una curva-S acotada, con capacidad finita, no como una explosión.
   <div class="warning-banner">⚠ Resultado empírico, no teorema: esta es la primera instancia <em>softmax real</em>
-  donde se leen los tres regímenes desde <var>|λ| = γ̂</var> en el estacionario de atención (§4.6). Estatus en §6.1.
+  donde el multiplicador <var>|λ₀|</var> se mide como autovalor del Jacobiano acoplado y su frontera cae donde <var>R₀ = 1</var> (§4.6);
+  <var>γ = u′(v)</var> no se mide en este laboratorio.
 
   <div class="controls card">
     <div class="sl">
@@ -150,7 +157,7 @@ LAB_BODY = r"""
        <div class="readout" id="ts-readout" aria-live="polite">
         <div>u* (estacionario)<b id="ro-ustar">—</b></div>
         <div>tasa g·λ′−μ′<b id="ro-gamma">—</b></div>
-        <div>|λ| = R₀<b id="ro-lam">—</b></div>
+        <div>R₀ = g·λ′/μ′<b id="ro-lam">—</b></div>
         <div>régimen<b id="ro-phase">—</b></div>
       </div>
     </div>
@@ -173,8 +180,8 @@ LAB_BODY = r"""
   <div class="card">
     <div id="verdict">Arrastrá los controles para ver el régimen.</div>
     <p class="note"><strong>Qué mide esto.</strong> El instrumento (el <em>Lewin-former</em>, §4.6) entrena un
-    campo de atención <var>softmax</var> real y lee, en su punto fijo, la ganancia de transmisión
-    <var>|λ| = R₀ = g·λ′ / μ′</var>, con <var>g = ‖b_P‖</var> medida en el campo entrenado (≈0.55). Los puntos del
+    campo de atención <var>softmax</var> real y lee, en su punto fijo, la razón
+    <var>R₀ = g·λ′ / μ′</var> —no un multiplicador—, con <var>g = ‖b_P‖</var> medida en el campo entrenado (≈0.55). Los puntos del
     diagrama de fases son los trece del barrido real (PyTorch, <var>run_sweep.py</var>, Apéndice J): la identidad
     se establece si y sólo si <var>R₀ &gt; 1</var>, y ahí el multiplicador medido del estado neutro —un autovalor
     del Jacobiano del mapa acoplado, <var>1 + η(g·λ′ − μ′)</var>— cruza el círculo unitario: ésa es la frontera
@@ -207,13 +214,13 @@ LAB_JS = r"""
   function mu() { return parseFloat(muSlider.value); }
   function gmag() { return parseFloat(gSlider.value); }
   function gapRate() { return gmag() * lam() - mu(); }   // slope at u=0: g*lambda' - mu'
-  function gammaHat() { return gmag() * lam() / Math.max(mu(), 1e-9); }   // |lambda| = R0 = g*lambda'/mu'
+  function r0() { return gmag() * lam() / Math.max(mu(), 1e-9); }   // R0 = g*lambda'/mu' (not |lambda|)
   function uStar() { var g = gapRate(); return g > 0 ? (1 - mu() / (gmag() * lam())) : 0; }
 
   function regimeFor(g) {
-    // g = |lambda| = R0 = g*lambda'/mu'; the frontier R0 = 1 is the transcritical point
+    // g here is R0 = g*lambda'/mu'; the frontier R0 = 1 is the transcritical point
     if (g > 1.02) return { cls: 'escape',  text: 'Liderazgo — tu identidad se transmite al entorno y se satura en una curva-S, con capacidad finita (R₀ > 1: el estado sin cultura es inestable).' };
-    if (g >= 0.98) return { cls: 'converge', text: 'Equilibrio — identidad y norma se compensan exactamente: la cultura no crece ni se disuelve (R₀ = 1, el multiplicador del estado neutro vale 1: |λ| = 1, §4.4).' };
+    if (g >= 0.98) return { cls: 'converge', text: 'Equilibrio — identidad y norma se compensan exactamente: la cultura no crece ni se disuelve (R₀ = 1, el multiplicador del estado sin cultura vale 1: |λ₀| = 1, §4.6).' };
     return { cls: 'cycle', text: 'Socialización — la norma del entorno supera tu identidad pesada por el campo (R₀ < 1): la cultura adoptada se disuelve y te absorbe la norma (u* = 0).' };
   }
 
@@ -272,7 +279,7 @@ LAB_JS = r"""
 
     // frontier |lambda| = 1 marker (R0 == 1, the transcritical point)
     var ufront = uStar();
-    if (Math.abs(gammaHat() - 1) < 0.05) {
+    if (Math.abs(r0() - 1) < 0.05) {
       ctx.fillStyle = cssVar('--ochre');
       ctx.beginPath(); ctx.arc(X(MAXT), Y(ufront), 5, 0, 7); ctx.fill();
     }
@@ -337,12 +344,12 @@ LAB_JS = r"""
       return pts[Math.floor(pts.length * 0.8)];
     }
 
-    // frontier |lambda| = R0 = 1  ->  mu = g*lambda  (transcritical, u* = 0)
+    // frontier R0 = 1 (|lambda_0| = 1)  ->  mu = g*lambda  (transcritical, u* = 0)
     ctx.strokeStyle = cssVar('--ochre');
     ctx.lineWidth = 2;
     var pf = clipLine(function (l) { return G * l; });
     ctx.fillStyle = cssVar('--ochre');
-    if (pf) ctx.fillText('|λ|=R₀=1', X(pf[0]), Y(pf[1]) - 6);
+    if (pf) ctx.fillText('R₀=1 (|λ₀|=1)', X(pf[0]), Y(pf[1]) - 6);
 
     // where the RATE g*lambda - mu equals 1: not a frontier of the dynamics
     ctx.strokeStyle = 'rgba(128,128,128,.4)';
@@ -378,7 +385,7 @@ LAB_JS = r"""
   }
 
   function updateReadout() {
-    var g = gammaHat(), us = uStar();
+    var g = r0(), us = uStar();
     var vd = regimeFor(g);
     function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
     set('ro-ustar', us.toFixed(2));
@@ -421,10 +428,10 @@ def render() -> str:
     slug = "lewin-lab"
     js = LAB_JS % {"ref_json": json.dumps(load_reference())}
     return template_base.render_lab_page(
-        title="Laboratorio del juego lento — la identidad que se transmite",
+        title="Laboratorio de la instancia softmax — la identidad que se transmite",
         description=(
             "La instancia softmax medida: cómo la identidad (λ′) se transmite al entorno y se satura en una "
-            "curva-S frente a la norma (μ′). Socialización, equilibrio y liderazgo en |λ| = R₀ = g·λ′ / μ′."
+            "curva-S frente a la norma (μ′). Socialización, equilibrio y liderazgo según R₀ = g·λ′ / μ′."
         ),
         body_html=LAB_BODY,
         slug=slug,

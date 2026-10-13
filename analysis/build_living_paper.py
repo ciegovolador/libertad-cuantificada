@@ -13,8 +13,6 @@ Uses shared components: FormulaWidget, TourEngine, SyncClient, ExportManager.
 from pathlib import Path
 
 import markdown
-import lab_theme
-import nav_map
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -173,7 +171,6 @@ def build() -> int:
 
 def parse_front_matter(text: str):
     """Parse YAML front matter from markdown."""
-    import re
     if text.startswith("---"):
         parts = text.split("---", 2)
         if len(parts) >= 3:
@@ -184,57 +181,8 @@ def parse_front_matter(text: str):
     return {}, text
 
 
-def inject_formula_widgets(html: str) -> str:
-    """Replace key equations with interactive FormulaWidgets."""
-    # FormulaWidget for γ (libertad-de-meta margin)
-    html = html.replace(
-        r'$\mathcal{L}=1-\gamma$',
-        '<div class="formula-widget"><label>γ</label><input type="range" min="0" max="5" step="0.01" value="0.3" oninput="this.nextElementSibling.textContent=this.value; syncFormula(\'gamma-margin\', {γ: this.value})"><output>0.30</output></div>'
-    )
-    
-    # FormulaWidget for H(w) entropy
-    html = html.replace(
-        r'$H(w)$',
-        '<div class="formula-widget"><label>T</label><input type="range" min="0.05" max="5" step="0.05" value="1.0" oninput="this.nextElementSibling.textContent=this.value; syncFormula(\'attention-entropy\', {T: this.value})"><output>1.00</output></div>'
-    )
-    
-    # FormulaWidget for softmax temperature
-    html = html.replace(
-        r'$\operatorname{softmax}(QK^{\top}/T)\,V$',
-        '<div class="formula-widget"><label>T</label><input type="range" min="0.1" max="5" step="0.1" value="1.0" oninput="this.nextElementSibling.textContent=this.value; syncFormula(\'softmax-temp\', {T: this.value})"><output>1.00</output></div>'
-    )
-    
-    # FormulaWidget for channel capacity
-    html = html.replace(
-        r'$C = \max I(X;Y)$',
-        '<div class="formula-widget"><label>C</label><output>—</output></div>'
-    )
-    
-    return html
 
 
-def inject_verification_panels(html: str) -> str:
-    """Add verification status panels for theorems/propositions."""
-    # This would be more sophisticated in production
-    # For now, add a verification panel after the first h2
-    import re
-    
-    # Add verification panel after abstract
-    verification_panel = '''
-<div class="verification-panel">
-<summary>📋 Estado de verificación de teoremas y proposiciones</summary>
-<div id="verification-list">
-  <div class="status proven"><span class="dot"></span> Teorema 1 (Estabilidad local): <strong>Probado en Coq</strong> (SlowRuleGameLQ.v)</div>
-  <div class="status open"><span class="dot"></span> Proposición 8 (Juego lento LQ): <strong>Probado en Coq</strong> (Corolario 5)</div>
-  <div class="status open"><span class="dot"></span> Instancia softmax (§4.5.10): <strong>Abierto</strong> — H1-H4 no verificadas</div>
-  <div class="status open"><span class="dot"></span> Métrica Levenshtein (Ap. J.9): <strong>Conjetura</strong> — Candidata para I.1/I.4</div>
-  <div class="status open"><span class="dot"></span> ECI como grounding de C (Ap. J.8): <strong>Conjetura</strong></div>
-</div>
-</div>
-'''
-    # Insert after first h2 or after abstract
-    html = re.sub(r'(</h2>\s*<p class="eli5">)', r'\1' + verification_panel, html, count=1)
-    return html
 
 
 def inject_formula_widgets(html: str) -> str:

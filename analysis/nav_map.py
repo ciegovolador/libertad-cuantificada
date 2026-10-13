@@ -108,13 +108,13 @@ ROUTE: list[NavEntry] = [
     {
         "slug": "attention-lab",
         "title": "Laboratorio de Atención Encoder-Decoder",
-        "next_phrase": "el juego lento medido: la identidad que se transmite",
+        "next_phrase": "la instancia softmax, leída: la identidad que se transmite",
         "paper_anchor": "21-el-campo-y-la-conducta",
         "has_rail": True,
     },
     {
         "slug": "lewin-lab",
-        "title": "Laboratorio del juego lento — la identidad que se transmite",
+        "title": "Laboratorio de la instancia softmax — la identidad que se transmite",
         "next_phrase": "Shannon: capacidad de canal y entropía",
         "paper_anchor": "46-la-instancia-softmax-leída",
         "has_rail": True,
