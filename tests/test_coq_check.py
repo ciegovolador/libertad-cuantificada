@@ -77,6 +77,7 @@ ATTEMPTS = 4
 BACKOFF_SECONDS = 5
 BACKOFF_FACTOR = 3
 
+
 # A guard that skips is a guard that does not exist. These two skip when their
 # toolchain is absent -- which is EVERY environment except an author laptop:
 # CI installs pip/npm, not opam, so both evaluate to a screen of "s" and pytest
@@ -89,21 +90,32 @@ def _jscoq_is_resolvable():
 
     Antes esto era `(ROOT / "wasm" / "node_modules").is_dir()`, un directorio que en este
     repo **no existe ni existió**: jsCoq se instala en `analysis/node_modules` (lo pone
-    `analysis/build_coq_web.py`) y `check.sh` lo localiza con `require.resolve`. La ruta
-    fija daba `_MISSING = True` siempre, con dos caras y ninguna visible: sin
+    `analysis/build_coq_web.py`) y `check.sh` lo localiza con `require.resolve` **desde
+    `wasm/`**, que es su cwd. La ruta fija daba `_MISSING = True` siempre, con dos caras y ninguna visible: sin
     `LIBERTAD_REQUIRE_COQ` se salteaban las 197 teorías —una pantalla de `s` que se lee
     como verde, que es exactamente el fallo que este archivo dice combatir— y con la
     variable la corrida autoritativa fallaba por «toolchain ausente» mientras las mismas
-    197 teorías compilaban a su lado. Preguntar como pregunta `check.sh` no puede
-    desincronizarse de `check.sh`.
+    197 teorías compilaban a su lado. Y preguntar hay que preguntarlo **desde el mismo cwd**: la
+    resolucion de Node depende del directorio, y en la maquina de autor `wasm/` y
+    `analysis/` resuelven a **instalaciones distintas** (una global fuera del repo, una
+    dentro). Una primera version de este arreglo sondeaba desde `analysis/` y por eso
+    seguia sin preguntar lo que pregunta `check.sh`: sobre la instalacion DOCUMENTADA
+    —jsCoq solo en `analysis/node_modules`— daba presente, `check.sh` salia 2 en cada
+    archivo, y con el bug de abajo las 197 pasaban. Una pantalla de `s` se cambio por una
+    pantalla de `.`, que es peor. Se sondea desde `wasm/`.
     """
     if shutil.which("npx") is None or shutil.which("node") is None:
         return False
     try:
-        return subprocess.run(
-            ["node", "-e", "require.resolve('jscoq/package.json')"],
-            cwd=ROOT / "analysis", capture_output=True, timeout=30,
-        ).returncode == 0
+        return (
+            subprocess.run(
+                ["node", "-e", "require.resolve('jscoq/package.json')"],
+                cwd=COQ_DIR.parent / "wasm",
+                capture_output=True,
+                timeout=30,
+            ).returncode
+            == 0
+        )
     except (OSError, subprocess.SubprocessError):
         return False
 
@@ -137,6 +149,17 @@ def _compile_errors(theory_file):
     )
     raw = result.stdout.splitlines() + result.stderr.splitlines()
     errors = [line for line in raw if "[Error]" in line or "error resolving dependencies" in line]
+    # Un codigo de salida no cero SIN linea `[Error]` es el caso peligroso: `check.sh`
+    # sale 2 con «jsCoq no esta instalado (no se resuelve desde wasm/).», que no contiene
+    # `[Error]`, asi que filtrar por texto daba `errors == []` y las 197 teorias PASABAN
+    # vacuamente — la guarda no podia distinguir «compilo» de «no arranco». El gemelo
+    # `test_coq_native_build.py` si exigia `returncode == 0`; se habia reparado uno solo.
+    # Se sintetiza una linea de error para que el reporte diga que fue del proceso.
+    if result.returncode != 0 and not errors:
+        errors = [
+            f"[Error] check.sh salio con codigo {result.returncode} sin emitir "
+            f"ninguna linea `[Error]`: no compilo, no arranco."
+        ]
     return errors, raw
 
 

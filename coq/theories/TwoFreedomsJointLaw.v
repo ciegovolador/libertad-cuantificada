@@ -44,24 +44,30 @@
 (* cerrada, y gamma_hat * R0^2 = 5.994 contra 6 (error 9.5e-4),       *)
 (* `artifacts/gamma_two_level.json`.                                  *)
 (*                                                                    *)
-(* Y LA CARGA UTIL ES EL CONTRASTE, no la identidad. El Corolario 1   *)
-(* da, para el juego bilateral afin, |lambda|^2 = |gamma|: las dos    *)
-(* libertades ligadas de forma DIRECTA. Aca la ligadura es INVERSA,   *)
-(* R0^2 = (lambda'/mu')/gamma, y las dos afirmaciones no pueden valer *)
-(* juntas mas que en un punto:                                        *)
+(* LO QUE LA LEY DICE DE LAS DOS LIBERTADES depende de leerlas con la *)
+(* misma vara. R0 no es un multiplicador: es la ganancia en el estado  *)
+(* DEGENERADO sin cultura, y crecer R0 es alejarse de la disolucion. La *)
+(* vara del paper para continuar es el margen 1 - rho en la identidad  *)
+(* (Proposicion 4). En la identidad u* = 1 - 1/R0 de la logistica, la  *)
+(* pendiente del campo es -mu'(R0 - 1)                                 *)
+(* (logistic_slope_at_the_identity), asi que con paso eta el margen es *)
 (*                                                                    *)
-(*   linear_pattern_holds_at_most_once: si el patron lineal valiera   *)
-(*     en dos esfuerzos distintos de este instrumento, los dos serian *)
-(*     el mismo esfuerzo. Se cruzan en un punto, no sobre una curva.  *)
+(*   margin(v) = eta mu' (R0(v) - 1)                                  *)
+(*             = eta mu' (sqrt(lam'/(mu' gamma(v))) - 1)              *)
 (*                                                                    *)
-(*   effort_buys_both_freedoms: y el signo se invierte. Aca empujar   *)
-(*     mas BAJA gamma (sube la libertad-de-meta 1-gamma) y SUBE R0 a  *)
-(*     la vez; en el caso lineal gamma y |lambda| se mueven juntas.   *)
-(*     Mismos dos ejes, dependencia de signo opuesto.                 *)
+(* (margin_in_terms_of_gamma), decreciente en gamma como el margen     *)
+(* 1 - sqrt(gamma) del caso lineal (linear_margin_decreasing): en las  *)
+(* dos instancias, mas libertad-de-meta 1 - gamma va con mas margen de *)
+(* continuacion (effort_buys_goal_freedom_and_margin). Comparar        *)
+(* |lambda| con R0 directamente daria una «ligadura inversa» que solo  *)
+(* dice que uno mide cercania al filo desde la identidad y el otro     *)
+(* distancia a la disolucion desde el vacio.                          *)
 (*                                                                    *)
-(* O sea: la concavidad del caso lineal NO generaliza a la instancia  *)
-(* softmax, y §5 item 10 puede dejar de decir que no hay restriccion  *)
-(* conjunta demostrada — hay una, con su contraejemplo al lado.       *)
+(*   linear_pattern_holds_at_most_once: la igualdad R0^2 = gamma -- la *)
+(*     del Corolario 1 con R0 en lugar de |lambda| -- vale a lo sumo   *)
+(*     en un esfuerzo. Es algebra sobre las dos formulas, no una       *)
+(*     afirmacion sobre las libertades, porque R0 y |lambda| no son la *)
+(*     misma cantidad.                                                 *)
 (*                                                                    *)
 (* ALCANCE. Es la forma cerrada del punto fijo del instrumento, no la *)
 (* dinamica entrenada (el enlace empirico es el 9.5e-4 de arriba); es *)
@@ -158,7 +164,7 @@ Proof.
   apply Rmult_lt_compat_r; lra.
 Qed.
 
-(* THE PAYLOAD, PART 1. *)
+(* Algebra of the two formulas: if R0^2 = gamma held, gamma would be pinned. *)
 Theorem linear_pattern_pins_gamma (v : R) (Hv : 0 < v) (Hfront : mu / lam < v) :
   R0_inst v * R0_inst v = gamma_above v ->
   gamma_above v * gamma_above v = lam / mu.
@@ -166,8 +172,9 @@ Proof.
   intro H. pose proof (joint_law v Hv Hfront) as J. rewrite H in J. exact J.
 Qed.
 
-(* THE PAYLOAD, PART 2: Corolario 1's |lambda|^2 = |gamma| can meet this
-   instrument at most at ONE effort -- a point, not a curve. *)
+(* ... and R0^2 = gamma holds at most at ONE effort.  Algebra about the two
+   formulas, not a claim about the freedoms: R0 is a gain at the degenerate
+   state, |lambda| in Corolario 1 a multiplier. *)
 Theorem linear_pattern_holds_at_most_once (v w : R)
     (Hv : 0 < v) (Hw : 0 < w)
     (Hfv : mu / lam < v) (Hfw : mu / lam < w) :
@@ -187,8 +194,8 @@ Proof.
   - pose proof (gamma_strictly_decreasing w v Hw Hgt). lra.
 Qed.
 
-(* THE PAYLOAD, PART 3: opposite sign to the linear case. *)
-Theorem effort_buys_both_freedoms (v w : R)
+(* Effort lowers gamma and raises R0. *)
+Theorem effort_lowers_gamma_and_raises_R0 (v w : R)
     (Hv : 0 < v) (Hw : v < w) (Hfront : mu / lam < v) :
   gamma_above w < gamma_above v /\ R0_inst v < R0_inst w.
 Proof.
@@ -197,7 +204,53 @@ Proof.
   - apply R0_strictly_increasing; assumption.
 Qed.
 
+(* THE READING.  The instrument's adoption field is u (v lam (1 - u) - mu);
+   its slope at the identity u* = 1 - 1/R0 is -mu (R0 - 1). *)
+Definition logistic_slope (v u : R) : R := v * lam * (1 - u) - mu - v * lam * u.
+
+Lemma logistic_slope_at_the_identity (v : R) (Hv : 0 < v) :
+  logistic_slope v (1 - 1 / R0_inst v) = - (mu * (R0_inst v - 1)).
+Proof. unfold logistic_slope, R0_inst. field. split; lra. Qed.
+
+(* With step eta the identity's multiplier is 1 - eta mu (R0 - 1), so its
+   continuation margin (Proposicion 4) is eta mu (R0 - 1). *)
+Definition margin_inst (eta v : R) : R := eta * mu * (R0_inst v - 1).
+
+Theorem margin_in_terms_of_gamma (eta v : R) (Hv : 0 < v) :
+  margin_inst eta v = eta * mu * (sqrt (lam / (mu * gamma_above v)) - 1).
+Proof.
+  unfold margin_inst.
+  assert (HR : 0 < R0_inst v).
+  { unfold R0_inst, Rdiv. apply Rmult_lt_0_compat;
+      [apply Rmult_lt_0_compat; lra | apply Rinv_0_lt_compat; lra]. }
+  assert (Hsq : lam / (mu * gamma_above v) = R0_inst v * R0_inst v).
+  { unfold gamma_above, R0_inst. field. split; lra. }
+  rewrite Hsq, sqrt_square by lra. reflexivity.
+Qed.
+
+(* In this instance, as in the linear case, more goal-freedom (lower gamma)
+   comes with MORE continuation margin. *)
+Theorem effort_buys_goal_freedom_and_margin (eta v w : R)
+    (Heta : 0 < eta) (Hv : 0 < v) (Hw : v < w) :
+  gamma_above w < gamma_above v /\ margin_inst eta v < margin_inst eta w.
+Proof.
+  split.
+  - apply gamma_strictly_decreasing; assumption.
+  - unfold margin_inst.
+    pose proof (R0_strictly_increasing v w Hv Hw) as H.
+    assert (Hem : 0 < eta * mu) by (apply Rmult_lt_0_compat; lra).
+    apply Rmult_lt_compat_l; lra.
+Qed.
+
 End TwoFreedomsJointLaw.
+
+(* The linear case's margin 1 - sqrt(gamma) is decreasing in gamma too. *)
+Lemma linear_margin_decreasing (g1 g2 : R) (H0 : 0 <= g1) (H : g1 < g2) :
+  1 - sqrt g2 < 1 - sqrt g1.
+Proof.
+  assert (sqrt g1 < sqrt g2) by (apply sqrt_lt_1_alt; lra).
+  lra.
+Qed.
 
 (* The configuration actually measured (lambda' = 3, mu' = 1/2), whose frontier
    sits at v = 1/6 and whose measured effort was v = 0.5506 -- comfortably above

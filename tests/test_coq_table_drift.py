@@ -59,8 +59,9 @@ _CANON = {
 # Shayevitz's "Teorema 3.5", "Proposición 3.9"), not one of this paper's. Without the
 # negative lookahead the guard read "Teorema 3.5" as a reference to a "Teorema 3" that
 # this paper does not have, and demanded a verification-table row for it.
-GROUP_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in _CANON)
-                      + r")\s+([\d,\s–-]*\d)(?!\.\d)")
+GROUP_RE = re.compile(
+    r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)(?!\.\d)"
+)
 
 
 def _labels_in_text(text: str) -> set[str]:

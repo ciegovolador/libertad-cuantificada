@@ -2,12 +2,13 @@
 
 (package
  (name libertad-coq)
- (synopsis "Coq formalization of La libertad como acoplamiento")
+ (synopsis "Coq formalization of Libertad cuantificada y reglas de automatas")
  (license MIT)
  (authors "Proyecto libertad"))
 
 ; No MathComp/Coquelicot dependency: every proof in theories/ uses only
-; Coq.Reals (stdlib). See README.md "Why no MathComp/Coquelicot".
+; Coq.Reals (stdlib). The MathComp block is theories_native/, built from
+; _CoqProject.native; see README.md.
 ; Not verified against a real coq+dune install in this environment (no
 ; system Coq, no sudo) -- verified instead via coq/check.sh (jsCoq/WASM),
 ; file by file. If a real toolchain becomes available, this stanza is the

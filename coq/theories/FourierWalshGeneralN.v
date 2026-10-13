@@ -48,11 +48,11 @@
 (* ALCANCE, sin inflar. Esto NO toca la herencia de la inestabilidad de  *)
 (* la Observacion 7 al caso diagonal, que sigue comprobada numericamente *)
 (* y no demostrada (Apendice F.6). Y (iii) se prueba en la forma         *)
-(* cuantitativa de arriba; la formulacion existe i* minoritario pide   *)
-(* ademas el paso combinatorio de que la media no puede tener signo      *)
-(* opuesto a todos los valores, que aqui no se mecaniza.                 *)
+(* cuantitativa de arriba; la formulacion existe i* minoritario la da   *)
+(* MinorityNeighbourhoodFails.v: una regla que toma los dos valores +-1  *)
+(* toma el signo opuesto a c0 en algun vecindario.                       *)
 (*                                                                      *)
-(* 21 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                           *)
+(* 25 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                           *)
 (* ==================================================================== *)
 
 Require Import Reals Lra Lia.

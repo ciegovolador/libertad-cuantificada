@@ -19,8 +19,17 @@
     Honest scope: numerical range of A +- B in (-1, 1) as the k = 0 hypothesis
     (as in the delay file); the 4-component softmax game is measured to be
     Schur-stable 144/144 (artifacts/delay_general_softmax.json, ema_extended)
-    but its blocks are only nearly symmetric (kappa ~ 1 %), so this theorem
-    covers the symmetric idealization, not the instance itself. *)
+    and its blocks look only nearly symmetric (kappa ~ 1 %).  CORRECTED
+    (2026-10-10): that kappa is a choice of units.  At every equilibrium the
+    satiated game's Jacobian is D H with H symmetric and D the positive
+    block-scalar ratios Z/Z_P, Z/Z_E of the joint partition function, and the
+    block-diagonal rescaling S = D^(1/2) makes the own and cross blocks
+    EXACTLY symmetric while keeping them own and cross
+    (CoupledFreeEnergyIsLyapunov.v: cfe_rescaled_symmetric,
+    cfe_rescaled_block_entry; measured 9.6e-3 -> 2.7e-11 on the 24
+    instances, analysis/coupled_free_energy_check.py).  So this theorem
+    applies to the instance itself, in those units; the 144/144 is its
+    corollary, not its only evidence. *)
 
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq choice.
 From mathcomp Require Import fintype finfun bigop order.

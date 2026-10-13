@@ -32,7 +32,7 @@
 (* de las claves de cubo. La fila de la Observacion 16 sigue ◐, con ese  *)
 (* resto nombrado.                                                       *)
 (*                                                                      *)
-(* 6 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
+(* 7 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
 (* ==================================================================== *)
 
 Require Import Reals Lra Lia.

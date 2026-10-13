@@ -29,10 +29,12 @@
 (*   [exp(ta)-exp(-ta)] / [exp t + exp(-t)] = a * mytanh(t),        *)
 (* de modo que el producto sobre las coordenadas de S da             *)
 (* chi_S(istar)*tanh(theta)^{|S|}, por Z = prod_l (2 cosh) -> el rho.  *)
-(* La pieza que falta (registrada como ∅, no clausurada): ensamblar  *)
-(* la suma sobre el cubo {-1,+1}^n completo via Fubini finito —      *)
-(* indentices indexados sobre coordenadas — que este bundle Coq.Reals *)
-(* no tiene comodo. La instancia n=2 ya esta en                        *)
+(* La pieza que faltaba —ensamblar la suma sobre el cubo {-1,+1}^n   *)
+(* completo via Fubini finito, indexado sobre coordenadas— se CERRO   *)
+(* el 2026-09-24 en FourierWalshGeneralN.v (fwcube_fubini), y con     *)
+(* ella el general n de la Proposicion 21(i)/(ii). Este archivo es la *)
+(* capa de UNA coordenada sobre la que aquel se apoya, no una pieza   *)
+(* suelta. La instancia n=2 ya esta en                                *)
 (* ProductMeasureCubeKeysN2.v (Z2_factors, mean_coord1_is_tanh) y la  *)
 (* instancia Regla 30 T=2 de la identidad completa en                  *)
 (* Proposicion21iInstanciaRegla30.v.                                  *)
@@ -143,8 +145,8 @@ Qed.
 
 (* rho(t) > 0 para t > 0: la monotonia positiva que conduciria al
    caso (iii) T -> oo (el limite necesita pasar primero por la suma
-   finita sobre el cubo -- registrado como gap del general n, no
-   cerrado por este lema). *)
+   finita sobre el cubo, que cerro fwcube_fubini en
+   FourierWalshGeneralN.v el 2026-09-24 -- no este lema). *)
 Lemma rho_small_param_vanish (t : R) (Ht : 0 < t) :
   0 < mytanh t.
 Proof. apply tanh_pos; exact Ht. Qed.

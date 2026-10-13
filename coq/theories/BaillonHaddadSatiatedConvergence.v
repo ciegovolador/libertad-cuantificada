@@ -52,39 +52,39 @@
 (* cocoercivity, no L needed) imported as a hypothesis, pure algebra    *)
 (* for the reduction.                                                    *)
 (*                                                                      *)
+(* Section 2b: the generic section 2 assumes cocoercivity; section 2b  *)
+(* instantiates it with the REAL satiated field, whose cocoercivity    *)
+(* `satiated_cocoercive` (SatiatedDescentLemma.v) proves. So          *)
+(* [satiated_branch_converges_real_field] imports only Opial and the   *)
+(* existence of the fixed point, not Baillon-Haddad. To make that      *)
+(* composition possible this file takes `Vec`/`dotp`/`vsub`/`vscal`/    *)
+(* `sum_f_R0_ext` from that chain instead of redefining them.          *)
+(*                                                                      *)
 (* Verification: run                                                    *)
 (* `./coq/check.sh theories/BaillonHaddadSatiatedConvergence.v`.        *)
 (**********************************************************************)
 
 Require Import Reals Lra.
+Require Import Libertad.FluctuationDissipationGeneralDirection.
+Require Import Libertad.SatiatedGradientMonotone.
+Require Import Libertad.SatiatedHessianPointwiseBound.
+Require Import Libertad.SatiatedMonotoneGradientDischarge.
+Require Import Libertad.SatiatedDescentLemma.
 Open Scope R_scope.
 
 (* ================================================================== *)
-(* 0. Vector algebra: same nat -> R / sum_f_R0 convention as the rest  *)
-(*    of this project's WASM files (RankOnePrimitives.v,                *)
-(*    KrasnoselskiiMannConvergence.v). Redefined locally rather than    *)
-(*    imported -- see header comment on the collision this avoids.      *)
+(* 0. Vector algebra. `Vec`, `dotp`, `vsub`, `vscal` and `sum_f_R0_ext` *)
+(*    come from the satiated-field chain imported above (the same       *)
+(*    definitions, character for character), so that section 2b can    *)
+(*    instantiate the convergence theorem with the concrete field. The  *)
+(*    rest is local because the chain does not define it.              *)
 (* ================================================================== *)
 
-Definition Vec := nat -> R.
-
-Definition dotp (n : nat) (u v : Vec) : R := sum_f_R0 (fun i => u i * v i) n.
 Definition nsq (n : nat) (u : Vec) : R := dotp n u u.
-Definition vsub (u v : Vec) : Vec := fun i => u i - v i.
 Definition vadd (u v : Vec) : Vec := fun i => u i + v i.
-Definition vscal (c : R) (u : Vec) : Vec := fun i => c * u i.
 Definition dist2 (n : nat) (u v : Vec) : R := nsq n (vsub u v).
 Definition vneq (n : nat) (u v : Vec) : Prop := exists k, (k <= n)%nat /\ u k <> v k.
 
-Lemma sum_f_R0_ext (f g : nat -> R) (k : nat) :
-  (forall i, (i <= k)%nat -> f i = g i) -> sum_f_R0 f k = sum_f_R0 g k.
-Proof.
-  induction k as [|k IH]; intro Hfg.
-  - simpl. apply Hfg, le_n.
-  - simpl. rewrite IH, (Hfg (S k) (le_n _)).
-    + reflexivity.
-    + intros i Hi. apply Hfg, le_S, Hi.
-Qed.
 
 Lemma dotp_sym (n : nat) (u v : Vec) : dotp n u v = dotp n v u.
 Proof.
@@ -159,23 +159,23 @@ Section SatiatedBranch.
 
 Variable n : nat.
 Variable L : R.
-Variable grad : Vec -> Vec.
+Variable gf : Vec -> Vec.
 Hypothesis HL : L > 0.
 
 (* Baillon-Haddad (1977): imported, not re-derived -- see header. *)
 Hypothesis cocoercive_gradient :
-  forall x y, dotp n (vsub (grad x) (grad y)) (vsub x y)
-              >= (1 / L) * nsq n (vsub (grad x) (grad y)).
+  forall x y, dotp n (vsub (gf x) (gf y)) (vsub x y)
+              >= (1 / L) * nsq n (vsub (gf x) (gf y)).
 
-Definition S (x : Vec) : Vec := vsub x (vscal (2 / L) (grad x)).
+Definition S (x : Vec) : Vec := vsub x (vscal (2 / L) (gf x)).
 
 Lemma S_diff_pointwise (x y : Vec) (i : nat) :
-  vsub (S x) (S y) i = vsub (vsub x y) (vscal (2 / L) (vsub (grad x) (grad y))) i.
+  vsub (S x) (S y) i = vsub (vsub x y) (vscal (2 / L) (vsub (gf x) (gf y))) i.
 Proof. unfold S, vsub, vscal. ring. Qed.
 
 Lemma S_diff_nsq (x y : Vec) :
   nsq n (vsub (S x) (S y))
-  = nsq n (vsub (vsub x y) (vscal (2 / L) (vsub (grad x) (grad y)))).
+  = nsq n (vsub (vsub x y) (vscal (2 / L) (vsub (gf x) (gf y)))).
 Proof.
   unfold nsq, dotp. apply sum_f_R0_ext. intros i _.
   rewrite (S_diff_pointwise x y i). reflexivity.
@@ -190,17 +190,17 @@ Theorem cocoercive_gradient_gives_nonexpansive :
 Proof.
   intros x y.
   unfold dist2 at 1. rewrite S_diff_nsq.
-  rewrite (dist2_gradient_step_expand n (vsub x y) (vsub (grad x) (grad y)) (2 / L)).
+  rewrite (dist2_gradient_step_expand n (vsub x y) (vsub (gf x) (gf y)) (2 / L)).
   set (r := 1 / L).
   assert (Hr : 2 / L = 2 * r) by (unfold r; field; lra).
   rewrite Hr.
   assert (Hcc := cocoercive_gradient x y).
   fold r in Hcc.
-  rewrite (dotp_sym n (vsub x y) (vsub (grad x) (grad y))).
+  rewrite (dotp_sym n (vsub x y) (vsub (gf x) (gf y))).
   assert (Hrpos : r > 0) by (unfold r; apply Rlt_gt, Rdiv_lt_0_compat; lra).
   assert (Hmul :
-    4 * r * dotp n (vsub (grad x) (grad y)) (vsub x y)
-    >= 4 * r * (r * nsq n (vsub (grad x) (grad y)))).
+    4 * r * dotp n (vsub (gf x) (gf y)) (vsub x y)
+    >= 4 * r * (r * nsq n (vsub (gf x) (gf y)))).
   { apply Rmult_ge_compat_l; [lra | exact Hcc]. }
   unfold dist2. nra.
 Qed.
@@ -231,6 +231,48 @@ Qed.
 End SatiatedBranch.
 
 (* ================================================================== *)
+(* 2b. The satiated branch of the REAL field, with no imported          *)
+(*     cocoercivity. `satiated_cocoercive` (SatiatedDescentLemma.v)    *)
+(*     proves, for the concrete gradient of phi = ln Z, exactly the     *)
+(*     shape section 2 assumes as `cocoercive_gradient`, with L the     *)
+(*     explicit constant `Lc T bq RE2`. Composing the two removes       *)
+(*     Baillon-Haddad from the list of imported facts behind            *)
+(*     Observacion 11's convergence: what remains imported is Opial     *)
+(*     (`opial_convergence`) and the existence of the fixed point,      *)
+(*     which the native block proves under the geometric hypotheses.    *)
+(* ================================================================== *)
+
+Section ConcreteSatiatedBranch.
+
+Variable nR : nat.
+Variable d : nat.
+Variable Ccal : nat -> nat -> R.
+Variable Wq : nat -> nat -> R.
+Variable T : R.
+Hypothesis HT : T > 0.
+Variable bq RE2 : R.
+Hypothesis hq : forall v : nat -> R, dotv d (mv d Wq v) (mv d Wq v) <= bq * dotv d v v.
+Hypothesis hRE : forall j : nat, dotv d (Ccal j) (Ccal j) <= RE2.
+Hypothesis bq0 : 0 <= bq.
+Hypothesis HLc : 0 < Lc T bq RE2.
+
+Definition S_real : Vec -> Vec := S (Lc T bq RE2) (grad nR d Ccal Wq T).
+
+Hypothesis real_minimizer_is_fixed_point : exists xstar, S_real xstar = xstar.
+
+Theorem satiated_branch_converges_real_field :
+  forall alpha p0, 0 < alpha < 1 ->
+    exists xstar, S_real xstar = xstar /\ km_converges_to d S_real alpha p0 xstar.
+Proof.
+  intros alpha p0 Halpha.
+  exact (satiated_branch_converges d (Lc T bq RE2) (grad nR d Ccal Wq T) HLc
+           (fun x y => satiated_cocoercive nR d Ccal Wq T HT bq RE2 hq hRE bq0 x y HLc)
+           real_minimizer_is_fixed_point alpha p0 Halpha).
+Qed.
+
+End ConcreteSatiatedBranch.
+
+(* ================================================================== *)
 (* 3. The complementary branch, c>0: total expansivity. Mechanizes     *)
 (*    sources/umbral-rapido-lento-cierre-regimen-saciado.md section 6, *)
 (*    "Proposicion (expansividad total de la rama c>0)" -- the exact   *)
@@ -250,19 +292,19 @@ End SatiatedBranch.
 Section ExpansiveBranch.
 
 Variable n : nat.
-Variable grad : Vec -> Vec.
+Variable gf : Vec -> Vec.
 
 (* Elementary monotonicity of the gradient of a convex differentiable
    function -- a first-order convex-analysis fact, imported (see header
    above this section). *)
 Hypothesis monotone_gradient :
-  forall x y, dotp n (vsub (grad x) (grad y)) (vsub x y) >= 0.
+  forall x y, dotp n (vsub (gf x) (gf y)) (vsub x y) >= 0.
 
-Definition F (eta_eff : R) (x : Vec) : Vec := vadd x (vscal eta_eff (grad x)).
+Definition F (eta_eff : R) (x : Vec) : Vec := vadd x (vscal eta_eff (gf x)).
 
 Lemma F_diff_nsq (eta_eff : R) (x y : Vec) :
   nsq n (vsub (F eta_eff x) (F eta_eff y))
-  = nsq n (vadd (vsub x y) (vscal eta_eff (vsub (grad x) (grad y)))).
+  = nsq n (vadd (vsub x y) (vscal eta_eff (vsub (gf x) (gf y)))).
 Proof.
   unfold nsq, dotp, F. apply sum_f_R0_ext. intros i _.
   unfold vsub, vadd, vscal. ring.
@@ -275,10 +317,10 @@ Proof.
   intros eta_eff x y Heta.
   unfold dist2. rewrite F_diff_nsq, dist2_gradient_step_expand_add.
   assert (Hm := monotone_gradient x y).
-  assert (Hg := nsq_nonneg n (vsub (grad x) (grad y))).
-  assert (Hcross : eta_eff * dotp n (vsub x y) (vsub (grad x) (grad y)) >= 0).
-  { rewrite (dotp_sym n (vsub x y) (vsub (grad x) (grad y))). nra. }
-  assert (Hquad : eta_eff * eta_eff * nsq n (vsub (grad x) (grad y)) >= 0) by nra.
+  assert (Hg := nsq_nonneg n (vsub (gf x) (gf y))).
+  assert (Hcross : eta_eff * dotp n (vsub x y) (vsub (gf x) (gf y)) >= 0).
+  { rewrite (dotp_sym n (vsub x y) (vsub (gf x) (gf y))). nra. }
+  assert (Hquad : eta_eff * eta_eff * nsq n (vsub (gf x) (gf y)) >= 0) by nra.
   nra.
 Qed.
 
@@ -289,7 +331,7 @@ Qed.
    imported here directly). *)
 Hypothesis strict_monotone_gradient :
   forall x y, vneq n x y ->
-    dotp n (vsub (grad x) (grad y)) (vsub x y) > 0.
+    dotp n (vsub (gf x) (gf y)) (vsub x y) > 0.
 
 Theorem strict_monotone_gradient_gives_strictly_expansive :
   forall eta_eff x y, eta_eff > 0 -> vneq n x y ->
@@ -298,10 +340,10 @@ Proof.
   intros eta_eff x y Heta Hneq.
   unfold dist2. rewrite F_diff_nsq, dist2_gradient_step_expand_add.
   assert (Hm := strict_monotone_gradient x y Hneq).
-  assert (Hg := nsq_nonneg n (vsub (grad x) (grad y))).
-  assert (Hcross : eta_eff * dotp n (vsub x y) (vsub (grad x) (grad y)) > 0).
-  { rewrite (dotp_sym n (vsub x y) (vsub (grad x) (grad y))). nra. }
-  assert (Hquad : eta_eff * eta_eff * nsq n (vsub (grad x) (grad y)) >= 0) by nra.
+  assert (Hg := nsq_nonneg n (vsub (gf x) (gf y))).
+  assert (Hcross : eta_eff * dotp n (vsub x y) (vsub (gf x) (gf y)) > 0).
+  { rewrite (dotp_sym n (vsub x y) (vsub (gf x) (gf y))). nra. }
+  assert (Hquad : eta_eff * eta_eff * nsq n (vsub (gf x) (gf y)) >= 0) by nra.
   nra.
 Qed.
 

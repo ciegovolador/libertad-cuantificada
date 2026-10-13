@@ -7,7 +7,11 @@
     random scan finds the block-level condition: A and B SYMMETRIC (0/400
     destabilized) against any rotation inside a player (26/400).  This is
     Proposicion 7's axis -- the antisymmetric part must vanish over the whole
-    coupled map, not only across the players.
+    coupled map, not only across the players.  The satiated softmax game is
+    an INSTANCE, not an approximation: in the units S = D^(1/2) given by its
+    joint partition function its own and cross blocks are exactly symmetric
+    (CoupledFreeEnergyIsLyapunov.v, 2026-10-10), so the measured margin
+    rho + kappa < 1 is not needed there.
 
     Setting.  A, B : 'M[R]_n real symmetric.  Delayed system
     x_{t+1} = A x_t + B x_{t-k}; a delayed mode is a complex lambda and a

@@ -52,14 +52,19 @@
 -theories_native/DelayBendixsonMargin.v
 -theories_native/EmaSymmetricBlocksSafe.v
 # 2026-09-14: Proposicion14ivClosed cierra la Proposición 14(iv) en forma cerrada
-# (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba; ZZZ es un
-# scaffold de hand-derivation para la construcción Cl(m) de m general (compila
+# (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba;
+# CliffordGeneralMDerivation es una derivacion a mano para la construcción Cl(m) de m general (compila
 # vacío; papel: 1 de las teorías del bloque nativo).
 -theories_native/Proposicion14ivClosed.v
--theories_native/ZZZCliffordGeneralM.v
-# 2026-09-24: ZZZRuidoCuboScaffold cierra la Proposición 21(i) en GENERAL n bajo la
+-theories_native/CliffordGeneralMDerivation.v
+# 2026-09-24: CubeNoiseOperatorGeneralN cierra la Proposición 21(i) en GENERAL n bajo la
 # convención NATIVA (primitivos re-derivados, sin imports WASM): 10 lemmas de soporte
 # (atomo_par/atomo_impar/atomo_factor, denom_nz, marginal, fubini_cubo, big_mkcond_S,
 # big_mul_cond, eq_bigr_cube, denom_factor) más `proposicion21i_general` Qed. Contraparte
 # mathcomp de `FourierWalshGeneralN.v` (track WASM); papel: 1 de las teorías del bloque nativo.
--theories_native/ZZZRuidoCuboScaffold.v
+-theories_native/CubeNoiseOperatorGeneralN.v
+# 2026-10-09: FastEquilibriumExistsInteriorHull cierra la recíproca del criterio del casco
+# (origen interior ⇒ existe equilibrio rápido) y la unicidad, con las regiones dadas.
+# mathcomp-analysis sólo para el minimizador (EVT_min_rV sobre una caja, rV_compact);
+# la condición de primer orden sin derivadas. Generalizado a logits con prior s (24 Qed).
+-theories_native/FastEquilibriumExistsInteriorHull.v

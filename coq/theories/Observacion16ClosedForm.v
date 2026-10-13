@@ -22,7 +22,7 @@
 (* evita enumerar el conjunto potencia y deja el enunciado general en n, *)
 (* en el numero de terminos, y sin hipotesis de simetria sobre la regla. *)
 (*                                                                      *)
-(* 2 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
+(* 4 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
 (* ==================================================================== *)
 
 Require Import Reals Lra Lia.
@@ -83,8 +83,14 @@ Qed.
 
 (* The paper's cube keys are normalized, C_j = s(j)/sqrt n, so the coordinate
    functional is chi_{l}/sqrt n.  Covariance is linear in that argument, so the
-   normalized identity is the one above scaled on BOTH sides -- stated explicitly
-   so the 1/sqrt n is not left as an unmechanized step. *)
+   normalized identity is the one above scaled on BOTH sides.
+
+   ALCANCE, corregido 2026-09-25: este corolario NO mecaniza el escalar 1/sqrt n.
+   `c` es un real arbitrario, `n` no aparece, y la prueba es `ring`: multiplicar
+   los dos lados de una igualdad ya probada por un escalar no aporta informacion.
+   La matematica es correcta -- el 1/sqrt n cancela porque esta en los dos lados --
+   pero llamar a esto "mecanizar el escalar" era una sobreafirmacion. Se deja
+   porque documenta la invariancia por escala, no porque cierre un paso. *)
 Corollary obs16_with_key_normalization
   (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) (c : R) :
   Forall fwpm1 a -> (l < length a)%nat ->
@@ -95,4 +101,61 @@ Proof.
   intros Ha Hl Hterms.
   rewrite (rule_covariance_is_the_smoothed_discrete_derivative t a l terms Ha Hl Hterms).
   ring.
+Qed.
+
+
+(* ------------------------------------------------------------------ *)
+(* La BILINEALIDAD, que antes se tomaba por construccion.               *)
+(*                                                                      *)
+(* La revision independiente del 2026-09-25 observo, con razon, que     *)
+(* `rule_cov` esta DEFINIDA como la suma termino a termino de           *)
+(* covarianzas por caracter, de modo que el paso de bilinealidad que la *)
+(* demostracion del paper invoca -- Cov(sum c_U chi_U, chi_l) =         *)
+(* sum c_U Cov(chi_U, chi_l) -- quedaba asumido por la definicion y no  *)
+(* demostrado.  Esto lo demuestra: `rule_cov` ES la covarianza de la    *)
+(* combinacion lineal, expresada con las esperanzas de cubo `fwE`.      *)
+(*                                                                      *)
+(* Lo que SIGUE sin mecanizar, y ahora es lo unico: que la esperanza de *)
+(* cubo de la regla ENTERA evaluada punto a punto coincida con la       *)
+(* combinacion lineal de las esperanzas por caracter.  `fwE` esta       *)
+(* definida por caracter (`u : list bool`), asi que enunciarlo pide     *)
+(* primero una esperanza de cubo para una funcion arbitraria y el       *)
+(* intercambio de las dos sumas finitas -- misma forma que              *)
+(* `fwcube_fubini`, pero para suma-de-productos.  Blanco acotado, con   *)
+(* nombre, y NO es un solo lema.                                        *)
+Lemma fwRsum_map_cons (A : Type) (f : A -> R) (x : A) (xs : list A) :
+  fwRsum (map f (x :: xs)) = f x + fwRsum (map f xs).
+Proof. reflexivity. Qed.
+
+(* E[phi * chi_l] por linealidad sobre la expansion presentada. *)
+Definition rule_Eprod (t : R) (a : list R) (l : nat)
+                      (terms : list (R * list bool)) : R :=
+  fwRsum (map (fun q => fst q
+                 * fwE t a (xorl (snd q) (fwsingleton (length a) l))) terms).
+
+(* E[phi] por linealidad sobre la misma expansion. *)
+Definition rule_Emean (t : R) (a : list R)
+                      (terms : list (R * list bool)) : R :=
+  fwRsum (map (fun q => fst q * fwE t a (snd q)) terms).
+
+Theorem rule_cov_is_the_bilinear_covariance
+  (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  Forall (fun q => length (snd q) = length a) terms ->
+  rule_cov t a l terms
+  = rule_Eprod t a l terms
+    - rule_Emean t a terms * fwE t a (fwsingleton (length a) l).
+Proof.
+  intros Hlen.
+  induction terms as [| q qs IH].
+  - unfold rule_cov, rule_Eprod, rule_Emean. simpl. ring.
+  - pose proof (Forall_inv Hlen) as Hq.
+    pose proof (Forall_inv_tail Hlen) as Hqs.
+    specialize (IH Hqs).
+    unfold rule_cov, rule_Eprod, rule_Emean in IH.
+    unfold rule_cov, rule_Eprod, rule_Emean.
+    rewrite !fwRsum_map_cons.
+    rewrite IH.
+    unfold term_cov, sing_of.
+    simpl in Hq. rewrite Hq.
+    ring.
 Qed.

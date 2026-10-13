@@ -6,7 +6,7 @@ set -e
 
 cd /home/m/Documents/lab/libertad/coq
 
-echo "=== Coq Formalization: La libertad como acoplamiento ==="
+echo "=== Coq Formalization: Libertad cuantificada y reglas de autómatas ==="
 echo ""
 
 # Check if coqc is available
