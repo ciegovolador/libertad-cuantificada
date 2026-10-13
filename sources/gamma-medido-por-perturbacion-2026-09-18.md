@@ -126,8 +126,17 @@ el patrón generalice». Ahora hay una, y **contradice el patrón**:
 - las dos relaciones no pueden valer juntas en más de un punto del rayo de esfuerzo
   (`linear_pattern_holds_at_most_once`);
 - y el **signo** se invierte: acá empujar más **baja** $\gamma$ (sube $\mathcal L=1-\gamma$)
-  **y** sube $R_0$ a la vez (`effort_buys_both_freedoms`), mientras en el caso lineal las dos
+  **y** sube $R_0$ a la vez (`effort_lowers_gamma_and_raises_R0`), mientras en el caso lineal las dos
   se mueven juntas.
+
+**Corrección posterior (12ª pasada de revisión).** La «inversión» compara $|\lambda|$, un
+multiplicador, con $R_0$, una ganancia en el estado degenerado sin cultura, que corren en
+sentidos opuestos por construcción. Leídas con la misma vara —el margen de continuación
+$1-\rho$ en la identidad, Proposición 4— el margen del instrumento es
+$\eta\mu'(R_0-1)=\eta\mu'(\sqrt{\lambda'/(\mu'\gamma)}-1)$, decreciente en $\gamma$ como el
+$1-\sqrt\gamma$ del caso lineal: en las dos instancias más libertad-de-meta va con más margen
+(`effort_buys_goal_freedom_and_margin`). Las viñetas de arriba quedan como álgebra sobre las dos
+fórmulas, no como una afirmación sobre las libertades.
 
 Mecanizado en `coq/theories/TwoFreedomsJointLaw.v` (8 `Qed`, 0 `Admitted`, las dos toolchains),
 con la configuración medida dentro del archivo para que podar la generalidad rompa un chequeo

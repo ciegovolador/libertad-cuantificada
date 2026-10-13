@@ -227,9 +227,12 @@ La honestidad que queda en pie para T2:
   definición de "cada vez aprende menos por paso"; el *tradeoff* es el de la literatura de
   pasos decrecientes. T2 no lo elimina; lo hace explícito y teoremático.
 - **la acotación casi segura sigue siendo hipótesis.** T2 no la prueba. La evidencia numérica del propio proyecto
-  (`analysis/h1_exploration.py`, 720 combinaciones) muestra que los pasos decrecientes
-  **rescatan la acotación** en la gran mayoría de los casos que divergían con paso constante,
-  pero **no** rescatan la unicidad del punto fijo rápido —la estabilidad rápida sigue siendo el umbral real—.
+  (`analysis/h1_exploration.py`, 720 combinaciones de la capa rápida) muestra que los pasos
+  decrecientes **no** la rescatan: detienen la trayectoria lejos de todo punto fijo
+  ($\Vert b\Vert\ge10^{-2}$ al final en 3410 de 3726 arranques que divergían con paso constante),
+  y no dan unicidad en ningún caso —la estabilidad rápida sigue siendo el umbral real; ver
+  `sources/umbral-rapido-lento-barrido-numerico.md` §3, que corrige una lectura anterior basada en
+  un clasificador por incremento—.
 - **No toca la estabilidad rápida.** T1 y T2 presuponen la unicidad/estabilidad global de la capa rápida. El
   hueco de la instancia *softmax* libre (Observación 5/6) no cambia: el *tracking* cierra el
   puente discreto→EDO, no la puerta de entrada la estabilidad rápida.

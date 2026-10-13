@@ -5,8 +5,10 @@ title: Sobre claves de cubo el softmax es un producto de monedas independientes 
   conducta tiene forma cerrada tanh, y con transporte diagonal el sistema se desacopla en
   n copias de la Observación 7.
 o/: Claude Code (sesión 2026-09-03)
-coq: no mecanizado. La media y la covarianza salen de independencia por coordenada, que
-  es la misma factorización ya demostrada en la Proposición 21(i).
+coq: **mecanizado para la instancia $n=2$** en `ProductMeasureCubeKeysN2.v` (7 resultados,
+  0 `Admitted`): la media y la covarianza salen de independencia por coordenada, que es la
+  misma factorización de la Proposición 21(i) —hoy cerrada en general $n$ por
+  `FourierWalshGeneralN.v`—. El encabezado decía «no mecanizado» y era falso.
 
 # El softmax sobre claves de cubo es una medida producto
 

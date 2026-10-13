@@ -176,7 +176,7 @@ que los introdujo (última escritura 14:22).
 | 7: «vacío para el campo libre» | Prosa sin referente. | Reemplazado por el hecho: la estabilidad rápida falla en un entorno abierto del campo libre, Observación 7. |
 | 6: fila de apuestas §5 presenta un teorema como apuesta | Confusión teorema/hipótesis-de-instancia. | Reescrita: la apuesta es que **la instancia cumple la condición** (alineación aproximada, residuo $\propto\mu'$), no el teorema. |
 
-**Queda de la otra sesión** (no toco): `CoupledSmallGainVector.v` sin registrar y con `dotp/nsq/nrm/nrm_nonneg` duplicados; `Proposicion14ivClosed.v` / `ZZZCliffordGeneralM.v` nativos sin registrar; B.4 sin ancla y única subsección numerada; P1-1 duplicado; §VIII en F.6.1; pieza/cláusula; §4.6 «0.4–6 %» vs Ap. J. Conteos de §6.4 sincronizados con el disco (163/34607, 36/6799) — incluyen sus archivos sin registrar.
+**Queda de la otra sesión** (no toco): `CoupledSmallGainVector.v` sin registrar y con `dotp/nsq/nrm/nrm_nonneg` duplicados; `Proposicion14ivClosed.v` / `ZZZCliffordGeneralM.v` (renombrado `CliffordGeneralMDerivation.v` el 2026-09-25) nativos sin registrar; B.4 sin ancla y única subsección numerada; P1-1 duplicado; §VIII en F.6.1; pieza/cláusula; §4.6 «0.4–6 %» vs Ap. J. Conteos de §6.4 sincronizados con el disco (163/34607, 36/6799) — incluyen sus archivos sin registrar.
 
 ## 6. D1, recalibrada por medición (19:00)
 

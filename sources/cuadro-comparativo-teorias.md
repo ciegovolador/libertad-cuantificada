@@ -107,7 +107,7 @@ Tres lecturas la acompañan, en orden de rigor:
    |---|---|---|
    | término de `S/C` | numerador **`S=V·N`** (revalorar `V`, re-necesitar `N`) | denominador **`C`** (actuar sobre `E`) |
    | el acoplamiento | **`μ'/λ'`**: la cultura (`μ'`) moldea la subjetividad —**memes** como priors (Dawkins 1976)— ⇄ la subjetividad moldea la percepción (aprendizaje clásico) | **`γ`**: el entorno reacciona al esfuerzo |
-   | la libertad (**H1**) | **continuación `|λ|`** (¿cambiarse sin disolverse en la cultura?) | **de-meta `1−γ`** (¿puedo cambiar el mundo?) |
+   | la libertad (la estabilidad rápida) | **continuación `\|λ\|`** (¿cambiarse sin disolverse en la cultura?) | **de-meta `1−γ`** (¿puedo cambiar el mundo?) |
    | timescale / LLM | **parámetros/pesos** (lento; el aprendizaje que la cultura imprime) | **tokens/contexto** (rápido) |
    | complejidad | **combinatoria de `S`** (modos de valorar/necesitar) | **combinatoria de `C`** (capacidades; Hidalgo–Hausmann 2009) |
    | criticidad | **insight** (percolación en `S`) | **tipping point** (percolación en `C`; Granovetter 1978) |

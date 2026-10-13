@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 63,
+  "count": 66,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -46,7 +46,11 @@
       "display": "Proposición 1",
       "number": "1",
       "title": "el AC clásico es atención a temperatura cero",
-      "coq": []
+      "coq": [
+        "ContentBlindHeadCannotComputeLife.v",
+        "SingleSoftmaxHeadCannotComputeLife.v",
+        "SoftmaxGatherMargin.v"
+      ]
     },
     {
       "id": "d3826d50-5363-4b67-8da6-008ff5eee5ce",
@@ -127,7 +131,8 @@
       "number": "1",
       "title": "el eje $\\gamma$, con signo",
       "coq": [
-        "Continuation.v"
+        "Continuation.v",
+        "Prop3iiBilateralFixedPoint.v"
       ]
     },
     {
@@ -261,11 +266,26 @@
       "coq": []
     },
     {
+      "id": "4a57d885-f1c2-431a-bee0-4619970f141a",
+      "kind": "Proposición",
+      "display": "Proposición 23",
+      "number": "23",
+      "title": "el rayo de escala: el juego de $-\\ln Z$ no tiene Nash miope no trivial",
+      "coq": [
+        "GaugeQuotientBalanced.v",
+        "RayDegreeLaw.v",
+        "ReducedSlowObjectiveIsConvex.v",
+        "RotationGaugeGeneralDim.v",
+        "ScaleRayNoMyopicNash.v",
+        "WeightDecayFloorThreshold.v"
+      ]
+    },
+    {
       "id": "d3eedbcc-131e-4d62-8af1-cc5caa667c09",
       "kind": "Teorema",
       "display": "Teorema 1",
       "number": "1",
-      "title": "estabilidad local del juego lento — bajo la estabilidad rápida local",
+      "title": "estabilidad local del juego lento",
       "coq": [
         "BanachOnInvariantBall.v",
         "CoupledSmallGainInstance.v",
@@ -367,6 +387,32 @@
       "coq": []
     },
     {
+      "id": "f642847a-f06b-420c-9f9a-ce45ff377422",
+      "kind": "Proposición",
+      "display": "Proposición 24",
+      "number": "24",
+      "title": "la energía libre es la función de Lyapunov de la capa rápida; el lazo consulta–valor decide su signo",
+      "coq": [
+        "FastEquilibriumExistsInteriorHull.v",
+        "FastEquilibriumNeedsOriginInHull.v",
+        "FreeEnergyIsFastLyapunov.v"
+      ]
+    },
+    {
+      "id": "2e8d8441-42ff-4aee-bd64-5b577bfb0c8e",
+      "kind": "Proposición",
+      "display": "Proposición 25",
+      "number": "25",
+      "title": "dos jugadores, una energía libre; con lazos simétricos, la reciprocidad excluye la rotación",
+      "coq": [
+        "CoupledFreeEnergyIsLyapunov.v",
+        "FastEquilibriumExistsInteriorHull.v",
+        "FastEquilibriumNeedsOriginInHull.v",
+        "FreeEnergyIsFastLyapunov.v",
+        "SharedRepertoireSwapSymmetry.v"
+      ]
+    },
+    {
       "id": "d69b169c-9f5c-4d56-9a0a-14b19b4c7e3a",
       "kind": "Observación",
       "display": "Observación 16",
@@ -374,6 +420,7 @@
       "title": "la covarianza, en forma cerrada, sobre las claves de cubo",
       "coq": [
         "CharacterCovarianceUnderAttention.v",
+        "CubeExpectationIsLinear.v",
         "DiscreteDerivativeFromCovariance.v",
         "Observacion16ClosedForm.v"
       ]
@@ -383,7 +430,7 @@
       "kind": "Observación",
       "display": "Observación 7",
       "number": "7",
-      "title": "criterio exacto de la estabilidad rápida para $R=2$, más fuerte que \"abierta\"",
+      "title": "criterio exacto de la estabilidad rápida para $R=2$",
       "coq": [
         "AttentionNonExpansiveGeneralDim.v",
         "AttentionStabilityExactCriterionN2.v",
@@ -442,7 +489,7 @@
       "kind": "Observación",
       "display": "Observación 11",
       "number": "11",
-      "title": "la rama saciada de Observación 10 cierra la estabilidad rápida, la Lipschitz global de los campos y la mitad rápida de la acotación casi segura de un jugador — K.4, aviso del mapa acoplado",
+      "title": "la rama saciada cierra la estabilidad rápida de un jugador",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
         "SatiatedConvexity.v",
@@ -466,7 +513,7 @@
       "kind": "Observación",
       "display": "Observación 11bis",
       "number": "11bis",
-      "title": "la estabilidad local sobrevive a salir de la rama saciada, en un entorno abierto de $V$ y de $p$ — el espejo positivo de Observación 8",
+      "title": "la estabilidad local sobrevive a salir de la rama saciada, en un entorno abierto de $V$ y de $p$",
       "coq": [
         "FluctuationDissipationGeneralDim.v",
         "LinearizationImpliesLocalStability.v",
@@ -547,7 +594,9 @@
       "display": "Proposición 13",
       "number": "13",
       "title": "a $m=2$, el caos acotado es imposible; Poincaré–Bendixson",
-      "coq": []
+      "coq": [
+        "CoupledFreeEnergyIsLyapunov.v"
+      ]
     },
     {
       "id": "6eccdce2-387c-42bc-9aec-b4b8877872db",
@@ -624,7 +673,10 @@
       "number": "21",
       "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador de ruido de Boole; robustez incondicional para reglas lineales",
       "coq": [
+        "CubeExpectationIsLinear.v",
         "FourierWalshGeneralN.v",
+        "MeanCannotOpposeEveryValue.v",
+        "MinorityNeighbourhoodFails.v",
         "Proposicion21RuidoPositividad.v",
         "Proposicion21iInstanciaRegla30.v"
       ]
@@ -636,7 +688,8 @@
       "number": "6",
       "title": "las reglas separables por coordenada fallan necesariamente; corolario de Weinberger y Shayevitz, 2018/19, Proposición 3.9",
       "coq": [
-        "Corolario6InstanciaRegla30.v"
+        "Corolario6InstanciaRegla30.v",
+        "MinorityNeighbourhoodFails.v"
       ]
     },
     {
@@ -987,7 +1040,7 @@
       "kind": "subsección",
       "display": "K.10",
       "number": "K.10",
-      "title": "Tres regímenes cierran la estabilidad rápida de un jugador: uno de naturaleza distinta, dos condicionales"
+      "title": "Cuatro regímenes cierran la estabilidad rápida de un jugador: uno de naturaleza distinta, tres condicionales"
     },
     {
       "id": "206afe49-5094-44db-ae7e-a29cb463f915",

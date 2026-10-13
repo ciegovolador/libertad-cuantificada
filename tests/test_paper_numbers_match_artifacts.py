@@ -305,7 +305,7 @@ CROSSING_BODY = re.compile(
     r"18 cruces y (?P<runs>\d+) corridas, sobre \$\\mu'\\in\[0\.1,\\,2\.2\]\$ \(un\s*\n?"
     r"rango de \$(?P<span>\d+)\\times\$\).*?"
     r"escala como \$\\mu'\^\{(?P<exponent>[0-9.]+)\}\$.*?"
-    r"\$\\rho\\in\[(?P<lo>[0-9.]+),\\,\s*(?P<hi>[0-9.]+)\]\\times10\^\{-4\}\$ en las "
+    r"entre \$(?P<lo>[0-9.]+)\$ y \$(?P<hi>[0-9.]+)\\times10\^\{-4\}\$ en las "
     r"(?P<configs>\d+) configuraciones, un\s*\n?\$\\pm(?P<spread>[0-9.]+)\\,\\%\$ alrededor de "
     r"\$(?P<centre>[0-9.]+)\\times10\^\{-4\}\$, con desplazamiento peor de\s*\n?"
     r"\$(?P<worst>[0-9.]+)\\times10\^\{-5\}\$ en unidades de multiplicador contra un presupuesto "
@@ -437,7 +437,7 @@ def test_crossing_budget_guard_is_not_vacuous():
     text = _paper()
     # the shape of the original defect: a claim stated more tightly than measured
     bad = text.replace(
-        r"$\rho\in[1.98,\,2.15]\times10^{-4}$", r"$\rho\in[1.98,\,2.00]\times10^{-4}$", 1
+        r"entre $1.98$ y $2.15\times10^{-4}$", r"entre $1.98$ y $2.00\times10^{-4}$", 1
     )
     assert bad != text, "the injection no longer matches the paper"
     with pytest.raises(AssertionError):
