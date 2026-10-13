@@ -32,9 +32,9 @@
 
 - **L610-633**: Precisión sobre el Hecho 5: se admite que el paper usa pasos constantes $(\eta, \eta_s)$ mientras que el teorema importado (Borkar) exige pasos decrecientes. Luego se dice "con pasos constantes se espera tracking con error... que **no probamos aquí**". Esto significa que el resultado central (Teorema 1) no está demostrado para el sistema que el paper analiza. **🚩**
 
-- **L955-965**: "Aviso crítico": el Teorema 1 es condicional a (H1)-(H4), y para la instancia *softmax* que motiva todo el marco, **ninguna** de las hipótesis está verificada. Esto es una admisión devastadora: el resultado central del paper no aplica a su caso de uso principal. **🚩**
+- **L955-965**: "Aviso crítico": el Teorema 1 es condicional a las cuatro hipótesis del puente, y para la instancia *softmax* que motiva todo el marco, **ninguna** de las hipótesis está verificada. Esto es una admisión devastadora: el resultado central del paper no aplica a su caso de uso principal. **🚩**
 
-- **L978-985**: Observación 9 — en el único caso resuelto en forma cerrada con softmax, (H1) es **falsa**, no sólo abierta. **💀**
+- **L978-985**: Observación 9 — en el único caso resuelto en forma cerrada con softmax, la estabilidad rápida es **falsa**, no sólo abierta. **💀**
 
 ### Sección 4.5.11 — Pasos constantes
 

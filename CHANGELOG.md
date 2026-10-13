@@ -11,6 +11,19 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## HEAD (sin versionar)
 
 ### Añadido
+- **El Teorema 1 tiene instancia sobre `F` mismo, y el delta con Mazumdar–Ratliff–Sastry es un enunciado**
+  (2026-10-01). Tres obstrucciones estructurales, cada una con reparación exacta:
+  (1) con `W_v` singular, `ℓ·(βp+λ'p')` se conserva para todo `ℓ ∈ ker W_vᵀ`, así que
+  `ρ(D_xF)<1` es imposible en el espacio entero —junto con el congelamiento a `W_v`
+  inyectiva, «ρ<1» y «J≠0» nunca valen a la vez— y la estabilidad rápida se enuncia
+  **relativa a la hoja**, que no depende de θ; (2) **Proposición 23**: con reglas
+  factorizadas `(W_q,W_k)` la valencia es de grado 2 y en todo estacionario
+  `f''(1) = −4 Var_w(α)/T²` sobre el rayo de escala, luego **ningún estacionario no
+  trivial es Nash miope**, en ningún estado; (3) aprender el invariante de gauge
+  `A = W_qᵀW_k` (grado 1) quita la silla y el gauge, y con él el Teorema 1(i) tiene una
+  instancia **medida** sobre `F` con EMA vivas y atención blanda. `ScaleRayNoMyopicNash.v`
+  (27 `Qed`), `analysis/scale_ray_no_nash_probe.py`, `tests/test_scale_ray_no_nash_probe.py`,
+  `sources/rayo-de-escala-sin-nash-miope-2026-10-01.md`.
 - **El juego lento de reglas está congelado sobre el mapa acoplado `F`, y se sabe
   por qué** (2026-09-24/25). En todo punto fijo de `F` con `W_v` inyectiva el campo
   lento miope se anula —el *teacher* iguala al jugador, el término de
@@ -34,7 +47,10 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
   (`FourierWalshGeneralN.v`, 21 `Qed`): (i) la identidad del operador de ruido para
   todo `n`, `U` y vector de signos; (ii) las reglas lineales sobreviven sin umbral de
   temperatura; (iii) en forma **cuantitativa**, más fuerte que el «existe `T`
-  suficientemente grande» del enunciado. El Corolario 6 pasa a ⊢.
+  suficientemente grande» del enunciado. **El Corolario 6 NO pasa a ⊢** —una primera versión de
+  esta entrada lo afirmaba y era falso—: su demostración aplica 21(iii) directamente a $g$, y el
+  paso combinatorio de (iii) sigue ∅, así que el corolario queda ◐ con la instancia Regla 30
+  ⊢. Lo que se cerró es su insumo, 21(i)/(ii) en general $n$.
 - **La Observación 16, cerrada** (`CharacterCovarianceUnderAttention.v`,
   `DiscreteDerivativeFromCovariance.v`, `Observacion16ClosedForm.v`): la covarianza
   de dos caracteres bajo la medida de atención, la instancia del *singleton* con sus
@@ -55,7 +71,9 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
   **55 %**. Ahora se declara, con su mecanismo.
 - **Cero referencias de conectoma** en la bibliografía pese a citar sus datos:
   añadidas con DOI (Winding 2023; Berg 2026 / MaleCNS v1.0; Cook 2019).
-  Bibliografía 154→157. Y los guiones de conectoma, ausentes del Material
+  Bibliografía 154→158 (la tercera tanda añade Wolfram 1983, *Statistical mechanics of
+  cellular automata*, doi:10.1103/RevModPhys.55.601, verificado contra Crossref: la cita
+  «(Wolfram, 1983)» del cuerpo no resolvía contra ninguna entrada). Y los guiones de conectoma, ausentes del Material
   suplementario, ahora listados —con el alcance honesto: el conectoma entra sólo
   como matriz de repertorio, no se predice ninguna observable del animal.
 - **Tres cifras sin fuente regenerable** (margen de conservadurismo sobre las 256

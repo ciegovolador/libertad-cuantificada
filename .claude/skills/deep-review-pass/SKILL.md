@@ -97,3 +97,14 @@ description: Spawn or run a high-effort structural/style review of the paper —
    paragraph splitter that merged consecutive markdown list items and reported 1.000-word
    "walls" where the per-item median was 113. Two of the three had already been built into
    structural recommendations before anyone read the underlying text.
+
+12. **When a fix names something an instance of a conditional theorem, check every hypothesis at
+   that point before editing — and treat a census "0 of N" as one sample.** The fourteenth pass
+   (2026-10-13) mechanized J = μI at the null rule and wrote "Theorem 1(i) applies" in eight places,
+   without checking Theorem 1's own hypothesis, local fast stability, which fails there unless the
+   cross value loop opposes (`NullRuleFastStability.v`). The next pass caught it, and its own first
+   general-d statement ("only when the spectrum is real negative", from 0 of 15 545 draws) was then
+   refuted by a second seed inside the guard test. Before any "X applies / is an instance / only
+   when / never": list X's hypotheses and check each (Coq or computation), check the quantifier
+   order ("with the regions given, iff" is not "over all configurations, iff"), and rerun a census
+   with another seed, preferably from a test so the claim stays checked.

@@ -1,5 +1,135 @@
 # TODOs
 
+## 2026-10-12: undécima pasada — la confusión persona/perturbación, un piso más abajo
+
+Lista (E1–E15 + P2) y resolución en `reviews/revision-conceptual-publicacion-2026-10-08.md`,
+undécima pasada. Lo central: continuar se define por destino (banda central de E.1), con la
+Definición 5 y la Proposición 4 como dos lecturas con alcance; el Corolario 1 dice cuál usa.
+La reciprocidad excluye la rotación sólo con lazos simétricos (`cfe_nonsymmetric_loop_rotates`).
+El *weight decay* restaura el piso y acota los iterados del juego sólo por encima de
+μ > sup‖p‖R_E/T (K.4, en prosa — **pendiente**: mecanizar esa cota de un paso).
+Guardas nuevas: afirmaciones con alcance (global falsa / rotación / continuación) y conteo de
+líneas de Coq.
+
+## 2026-10-12: décima pasada — contradicciones y sinsentidos, arreglados por la causa
+
+Encargo: «look for contradictions and non sense in the whole project, enfasis on paper», luego
+«fix them all» y «solve root causes, not patches». Lista completa (D1–D44 + P2) y su resolución en
+`reviews/revision-conceptual-publicacion-2026-10-08.md`, décima pasada.
+
+- **Lo conceptual (D1)**: la Proposición 4 leía «la perturbación muere» como «la persona se
+  disuelve» y pedía $\rho(J)=1$ para continuar, sobre el **mismo** Jacobiano cuya $\rho<1$ es la
+  hipótesis del Teorema 1. Se separó persona de perturbación: disolverse es converger al estado
+  **degenerado** (Definición 5); alrededor de una identidad, sostenerse es $\rho<1$.
+- **Arreglos con prueba nueva**: `rotation_destabilizes_a_stable_game` (Proposición 14(v) no
+  tenía testigo de desestabilización: su ejemplo partía de una silla); `cor1_converges_iff` y
+  `cor1_gamma_zero_two_steps` (el Corolario 1 era ◐ sin eslabón abierto: su fila daba la
+  Proposición 3(ii) por ∅ cuando estaba cerrada desde el 2026-09-14) → Corolario 1 ⊢.
+- **Definiciones reparadas**: caos-acotado (Definición 6) se define por el conjunto ω-límite, no
+  por $\Lambda>0$ sola (que admite una órbita hacia una silla); el bloque A de E.3 se lee en
+  tablero infinito (en finito el Lema 1 vacía c-marginal y caos).
+- **Guardas nuevas** (`tests/test_paper_restated_facts.py`, 9 pruebas, no vacuas contra la copia
+  previa): conteo de regímenes único en K.10; negritas que no cruzan párrafos; conteos de `Qed`
+  citados junto a un archivo (encontró 4 filas nativas viejas en la tabla de verificación); conteo
+  de amplitud de $T_c$ contra el artefacto; censo de E.3 contra §6.1; conteos de teorías en
+  README/CLAUDE/AGENTS.
+- **Hallazgo, no arreglado**: el exponente de Lyapunov por derivada booleana (conteo de caminos de
+  defecto, al modo de Bagnoli et al.) sobre la simulación de la Figura 2 **no** ordena las clases:
+  regla 110 ≈ regla 30 ≈ 0.66, regla 108 ≈ 0.77, regla 128 = −∞. La Figura 2 ya no afirma medir
+  $\Lambda$; el orden es de clase de Wolfram. Si se quiere una medición de verdad, hay que elegir
+  el exponente (velocidades de frente de daño, no Hamming: en 1D el daño crece a lo sumo lineal).
+- **Pendiente**: `artifacts/web/paper.html` (producto de build) sigue con el texto anterior.
+
+## 2026-10-01: los tres primeros bloqueos de publicabilidad, atacados por la causa raíz
+
+Encargo: «fix the first 3» —(1) estabilidad rápida, (2) juego lento congelado sobre `F`,
+(3) delta con Mazumdar–Ratliff–Sastry—. Resultaron ser **una** cadena de tres obstrucciones,
+cada una con reparación exacta (`sources/rayo-de-escala-sin-nash-miope-2026-10-01.md`):
+hoja conservada con `W_v` singular (estabilidad rápida relativa a la hoja), Proposición 23
+(rayo de escala: sin Nash miope con reglas factorizadas), y la parametrización de gauge
+`A = W_qᵀW_k`, con la que el Teorema 1(i) tiene una instancia **medida** sobre `F`.
+
+**Pendiente, en orden** (1–3 atacados el mismo día; ver la fuente §3bis–§3quater):
+1. ~~Certificar la instancia blanda~~ — **hecho**: prueba asistida por computadora en aritmética de
+   intervalos (`analysis/certify_theorem1_instance.py`, re-ejecutada por la guarda, con un control
+   que el certificador rechaza).
+2. ~~Familia que cruce `κ₀ = 0`~~ — **hecho, y la respuesta es otra**: espectro de `J` real ⇒ no hay
+   Hopf en esta clase; lo que hay es un **nodo-silla** rápido-estable, en una rama **vecina** de la
+   silla de partida (la rama propia pliega con `ρ > 1`). Abierto: probar la realidad del espectro;
+   certificar el nodo-silla.
+3. ~~¿Atractores no-Nash con reglas factorizadas?~~ — **imposibles en sentido hiperbólico**: el gauge
+   de rotación sobrevive al *weight decay* y pone un cero en `J` (Proposición 23(iii), Coq a `d=2`).
+4. Bloqueos 4–6 de la revisión de publicabilidad (inglés, longitud, autoría) siguen intactos.
+
+## 2026-09-26: housekeeping y adherencia SOLID/DRY/KISS/YAGNI — y el gate de CI estaba rojo
+
+Encargo: «keep looking for improvement opportunities, on house keeping, and standard
+aderence SOLID DRY KISS YAGNI».
+
+**El gate bloqueante de lint de CI estaba ROJO, y lo rompió mi propio commit.** `lint-and-test`
+corre `ruff check ../tests && ruff format --check ../tests` como paso **bloqueante**; los dos
+salían 1 (8 errores y **9** archivos sin formatear), y **ocho de los nueve** entraron a git en
+`0eb7a3e`. 685 tests verdes no importan si el job muere en lint. Arreglado: formateados los 9,
+y los 8 errores resueltos como **excepciones declaradas con su motivo** —`N806` para `W`/`Q`
+(matrices y factor QR: bajarlas a minúscula perjudica la lectura en un repo cuyo objeto son
+matrices) y `N802` para los dos tests que **contrastan** `..._is_NOT_reported` con
+`..._IS_reported`, donde la mayúscula **es** el contenido del test—, siguiendo el precedente
+del idiom de torch que ya estaba en el config. Renombrar habría sido peor que declarar.
+
+**49 líneas inalcanzables más, tercera instancia del mismo patrón en un día.**
+`analysis/build_living_paper.py` definía `inject_formula_widgets` **dos veces** (187 y 240) y
+`inject_verification_panels` **dos veces** (216 y 275); Python conserva la última. Diffeadas
+las dos copias: las vivas son mejoras reales (`re.sub` en lugar de un `str.replace` literal),
+así que las muertas eran borradores superados y borrarlas no cambia comportamiento.
+
+**El barrido del patrón, que era el pedido.** Buscado en las **115** `.py` del repo, en las
+tres formas de «un nombre ligado dos veces donde sólo sobrevive el último»: definiciones
+duplicadas (2 sitios, los de arriba), claves repetidas en literales `dict` (**ninguna**), y
+constantes de módulo asignadas dos veces (**ninguna**). En Coq el caso no puede ocurrir dentro
+de un archivo —rechaza nombres duplicados—, y entre archivos es el registro de
+`known-duplicate-names.txt`, que ya tiene guarda.
+
+**Lo que NO es accionable, y por qué se dice.** El análogo en Coq sería «resultado probado y
+nunca referenciado»: hay **199**. No es blanco de borrado masivo. Primero porque el detector
+tiene artefactos —`sign_dichotomy_neg_side` SÍ está citado en `TEST_SUMMARY.md`, abreviado como
+`` `_neg_side` ``, y el grep del nombre completo no lo ve—, y segundo y más importante porque la
+categoría **mezcla** cruft con los lemas *testigo* que este proyecto agrega a propósito, cuyo
+valor es existir, no ser usados. Un conteo correcto con lectura falsa, otra vez.
+
+**YAGNI propio, de una hora antes.** `fwRsum_map_plus` y `fwRsum_map_scal` quedaron con **cero
+usos**: los escribí pensando en armar `fwRsum_map_lin` a partir de ellos y después lo probé por
+inducción directa. Y `fwRsum_map_scal` **duplicaba** `fwRsum_scal`, que ya existía y se compone
+con `map_map` — exactamente la re-derivación contra la que advierte el skill. Borrados, con nota
+de por qué. Menos nombres de nivel superior es ganancia real acá.
+
+**Un bug latente que resultó no serlo, verificado antes de reportarlo.**
+`shared_utils.compute_paper_anchor` dice espejar `build_web.py:retag_headers()` y computaba
+`num_match`/`apx_match` sin usarlos: olía a validador divergente del generador. Leído el
+generador: ahí esas dos regex **no** participan del slug, sólo llenan `sec_map`/`apx_map`. El
+espejo es fiel y la validación es correcta; las dos variables eran residuo de copiar el bloque
+entero. Se borraron y se dejó la nota de qué **no** se espeja, para que no vuelvan como si
+faltaran.
+
+**Las dos convenciones de conteo de líneas ahora coinciden.** Siete `.v` no terminaban en
+newline, que era exactamente por qué `cat|wc -l` daba 42906 y la guarda 42913. Agregado el
+newline: las dos dan **42913**. Se borra la nota al pie en vez de conservarla — un archivo de
+texto termina en newline y listo.
+
+**Regla nueva en CI, que es el hallazgo de política.** «Reportar sin bloquear» en `analysis/`
+es correcto para **estilo** —`N806`/`N803` son 316 de 450 y marcan notación matemática— pero
+además silenciaba las reglas de **corrección**, y eso costó defectos: `F811` estaba encima de
+las 49 líneas muertas de arriba, y la misma forma había producido las 58 de
+`connectome_tc_probe.py`. Una regla que ya estaba en `select` y nunca se hizo cumplir. Ahora el
+subconjunto de corrección (`F401`, `F811`, `F841`) es **bloqueante en todo el repo**; el estilo
+sigue siendo advisory. Pasa hoy en verde.
+
+**Y un bug mío de proceso**: el *waiter* que lancé para esperar la corrida quedó colgado nueve
+horas porque su **propia línea de comando contenía el patrón que grepeaba**
+(`pgrep -f "pytest tests/ -q --deselect"`), así que se encontraba a sí mismo y
+`/proc/<self>` siempre existía. Con `head -1` pasó además a tapar la corrida real en cada
+chequeo posterior, y por eso reporté «9:42:40 transcurridos» de una corrida que llevaba 5:25.
+Matado. Regla: matchear `^python3 -m pytest`, nunca una cadena que el propio wrapper contiene.
+
 ## 2026-09-25 (8): «review all and reconciliate» — y el defecto de las tablas estaba en las DOS tablas que registran qué está demostrado
 
 Encargo: «review all and reconciliate». Salió más que reconciliación.
@@ -88,7 +218,7 @@ maquinaria**, no por lo que vigilan — y las dos estaban así desde antes de es
 invisibles porque nadie había leído una corrida autoritativa completa hasta el final. Correr
 la guarda cara **y leer su salida** es parte de la guarda.
 
-**Sigue deliberadamente sin tocar**: `coq/theories_native/ZZZRuidoCuboScaffold.v` (trabajo
+**Sigue deliberadamente sin tocar**: `coq/theories_native/CubeNoiseOperatorGeneralN.v` (trabajo
 vivo de otra sesión — cierra la Proposición 21(i) en la convención mathcomp del bloque
 nativo; con él en su lugar las 21 guardas pasan).
 
@@ -168,7 +298,7 @@ Conteos al día (197/42463); 21 guardas verdes.
 
 ## 2026-09-25 (5): la derivada discreta no se postula — sale de una cancelación
 
-`coq/theories/DiscreteDerivativeFromCovariance.v`, 6 `Qed`, 0 `Admitted`, ambas cadenas.
+`coq/theories/DiscreteDerivativeFromCovariance.v`, 7 `Qed`, 0 `Admitted`, ambas cadenas.
 Cierra la **mitad del singleton** que ayer quedaba nombrada como lo que faltaba.
 
 **`obs16_per_character`, con las dos mitades**:
@@ -350,7 +480,7 @@ error. Al insertar un enunciado, verificar que la primera línea empieza en colu
 ### CORRECCIÓN: las «tres guardas rojas» eran mi propia interferencia
 
 Durante todo el 2026-09-24 reporté que tres guardas fallaban por
-`coq/theories_native/ZZZRuidoCuboScaffold.v`, «un scratch sin trackear de otra sesión», y
+`coq/theories_native/CubeNoiseOperatorGeneralN.v`, «un scratch sin trackear de otra sesión», y
 que apartándolo pasaban todas. **Era al revés.** Ese archivo es trabajo **vivo y en curso**
 de otra sesión: `_CoqProject.native` lleva ahora una entrada del 2026-09-24 que lo describe
 como la **contraparte mathcomp** de mi `FourierWalshGeneralN.v` — cierra la Proposición 21(i)
@@ -592,6 +722,50 @@ estabilidad rápida, y **sobre $F$ mismo**, no sobre un objeto reducido.
   $\mathbb R^d$, que este build no tiene. Y **unicidad** y **estabilidad asintótica global**
   siguen abiertas, la global falsa en los subsistemas analizados. Se cierra **una de tres
   cláusulas, en una dirección**.
+  **Cerrada 2026-10-09** (revisión conceptual, C17): la razón «este build no tiene
+  compacidad» era falsa para el bloque nativo —mathcomp-analysis está instalado y da
+  `bounded_closed_compact`/`EVT_min_rV`—. `coq/theories_native/FastEquilibriumExistsInteriorHull.v`
+  (22 `Qed`) prueba la recíproca **y la unicidad**, con las regiones dadas. Queda la existencia
+  conjunta sobre el mapa acoplado y la estabilidad asintótica global.
+  **Estabilidad asintótica global, con regiones dadas: 2026-10-10** (revisión conceptual,
+  C21–C23). Con canal de valor lineal la energía libre es función de Lyapunov,
+  $\dot\varphi=g^\top Kg/T$ con $K=W_qW_v$: global **syss** el lazo es disipativo, también
+  con la copia EMA ($\varphi(p)+(\lambda'/\beta)\varphi(p')$). Proposición 24;
+  `coq/theories/FreeEnergyIsFastLyapunov.v` (20 `Qed`, ◐). **Pendiente**: (1) mecanizar el
+  paso al límite en el bloque nativo (presupuesto finito $\Rightarrow g\to0\Rightarrow
+  p\to p^*$, con la compacidad de `FastEquilibriumExistsInteriorHull.v`); (2) mecanizar la
+  recíproca (iii) —hoy numérica, `analysis/fast_lyapunov_check.py`—; (3) el umbral de paso
+  en tiempo discreto **con** la copia EMA; (4) medir la inercia de
+  $\mathrm{sym}(W_K^\top W_QW_OW_V)$ en las 96 cabezas de LifeGPT; (5) investigación: si
+  $V_P+V_E$ con un término cruzado es Lyapunov sobre el mapa acoplado bajo *small-gain* en
+  $\partial R_P/\partial E$.
+  **Objetivo reducido lento: 2026-10-10** (C24–C26). Proposición 23(vi): $L=\min_q\ln Z$ convexa
+  en las inclinaciones, desborde sin penalización, umbral $2\mu>R_e^4$;
+  `coq/theories/ReducedSlowObjectiveIsConvex.v` (12 `Qed`, ◐). **Pendiente**: mecanizar el umbral
+  (cota del Hessiano por complemento de Schur, bloque nativo); el experimento de la cabeza iterada
+  con lazo disipativo frente a uno libre (C25); la inercia del lazo en LifeGPT.
+  **Mapa acoplado, dos jugadores: 2026-10-10** (C27–C29). El pendiente (5) de arriba tenía otra
+  respuesta: no $V_P+V_E$ sino la log-partición de la **unión** de los dos repertorios con el
+  encuentro recíproco contado una vez. Proposición 25: existencia conjunta, convergencia global
+  sin unicidad (la multiestabilidad son sus mínimos locales), espectro real en la rama saciada,
+  rotación sólo sin reciprocidad; la asimetría $\kappa$ de K.13 es de unidades, así que los
+  teoremas de retardo y copia EMA con bloques simétricos cubren la instancia.
+  `coq/theories/CoupledFreeEnergyIsLyapunov.v` (25 `Qed` desde el 2026-10-11, ◐; decía 13 y
+  tenía 16);
+  `analysis/coupled_free_energy_check.py`. **Pendiente**: (a) existencia del mínimo y paso al
+  límite en el bloque nativo (con Łojasiewicz, a un solo punto); (b) la cota de paso explícita
+  del mapa **simultáneo** sobre un conjunto de nivel (el incremento bilineal
+  $\Delta p^\top M\Delta e$) — **por turnos ya no hace falta** (C32, `cfe_alternating_step`); (c) las
+  copias EMA **vivas** sobre el par: $\Phi$ no es conjuntamente convexa y el argumento de la
+  Proposición 24(iv) no transfiere; (d) un ciclo límite bajo acoplamiento no recíproco **en
+  dimensión dos o más**: en el canal escalar está excluido para todo acoplamiento (C31,
+  Bendixson–Dulac, la traza es $-(\mathrm{Var}_P+\mathrm{Var}_E)$), y la búsqueda dirigida en
+  dimensión dos y tres no encontró ninguno. Si no existe, la frase de Nature se queda en «girar
+  requiere no reciprocidad»; si existe, en qué régimen (Rosen 1965 excluye el de covarianzas
+  propias dominantes).
+  **2026-10-11 (C30–C33)**: el eje es la reciprocidad, no el signo (con $c>0$, $c\neq1$ hay
+  espectro complejo: el encuentro entra como lugar y como puntuación); potencial ordinal de
+  Monderer–Shapley; una silla por mínimo de más (7/7, Poincaré–Hopf 24/24).
 - Registrado en los cinco puntos; §6.4 con fila propia; §5 problema 1(b) reescrito con la
   novedad y 1(c) corregido (la prescripción «calcular el coeficiente de Hopf» ya no aplica
   sobre $F$, porque ahí no hay instancia). Guarda `tests/test_fast_equilibrium_hull.py`
@@ -610,7 +784,7 @@ Fourier-Walsh finito que este proyecto no tiene». **La pieza que faltaba era un
 la suma sobre el hipercubo de un producto por coordenada **factoriza**. Los átomos por
 coordenada ya estaban desde antes (`atomo_par`/`atomo_impar` en
 `FourierWalshAtomosCoordenada.v`); lo que nunca se había escrito era el producto sobre las
-$n$ coordenadas. `coq/theories/FourierWalshGeneralN.v`, 21 `Qed`, 0 `Admitted`, 0 `Axiom`,
+$n$ coordenadas. `coq/theories/FourierWalshGeneralN.v`, 25 `Qed`, 0 `Admitted`, 0 `Axiom`,
 0 `Hypothesis`; `check.sh` y `coqc` nativo, ambos código 0.
 
 - **(i)** `prop21i_general_n`: $\sum_jw_j\chi_U(j)=\rho^{|U|}\chi_U(i^\star)$ con
@@ -752,7 +926,7 @@ puntuales.
 por el modo de fallo de AGENTS.md §6c — 7 caracteres de control (`\alpha` -> BEL+`lpha`,
 `\theta` -> TAB+`heta`, `\tanh` -> TAB+`anh`) más varios `$...$` comidos. El detector de
 TABs la marca; arreglar sólo los TABs la silenciaría dejándola corrupta, así que hay que
-reconstruirla desde el `.v`. **Registrado el 2026-09-24**: `coq/theories_native/ZZZRuidoCuboScaffold.v`
+reconstruirla desde el `.v`. **Registrado el 2026-09-24**: `coq/theories_native/CubeNoiseOperatorGeneralN.v`
  (Proposición 21(i) general-$n$ en convención nativa, `proposicion21i_general` Qed) entró en
  `_CoqProject.native`, `TEST_SUMMARY.md`, `known-duplicate-names.txt` (duplicaciones deliberadas
  `atomo_par`/`atomo_impar`/`mytanh`), el conteo de §6.4 (38 teorías / 7198 líneas) y la fila 249
@@ -5666,7 +5840,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   sobre la bola (valor medio). Fuente: `sources/small-gain-es-la-norma-equivocada-2026-09-11.md`.
   §6.4 fila Teorema 1 actualizada; conteos 165/35080. Fallos de guardas restantes = archivos
   sin registrar de la otra sesión (CoupledSmallGainVector/Instance, Proposicion14ivClosed,
-  ZZZCliffordGeneralM).
+  CliffordGeneralMDerivation).
 
 - **2026-09-11 noche tardía — una hipótesis, la norma correcta**: `MonotoneGameClosesH1OnBall.v`
   (17 Qed): μ-monotonía + β-cocoercividad en la bola ⇒ contracción, existencia, la Lipschitz global de los campos rápida,
@@ -5790,7 +5964,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   revisión aparte, anotado en tabla y plan). `sources/series-plan.md` P1 marcado CERRADO.
   **Fallos de guardas preexistentes arreglados (los que TODOS.md anotaba el 2026-09-11)**: los
   cuatro quedan en verde — `Proposicion14ivClosed.v` (cierre 14(iv), `Qed`, fue la "brecha de
-  23 archivos nativos") y `ZZZCliffordGeneralM.v` (scaffold de hand-derivation Cl(m), compila
+  23 archivos nativos") y `CliffordGeneralMDerivation.v` (scaffold de hand-derivation Cl(m), compila
   vacío; es 1 de las 37 teorías que el paper ya cuenta) registrados en `_CoqProject.native`;
   filas de TEST_SUMMARY para `CoupledSmallGainInstance.v` (testigo factible 0.12 de small-gain
   sobre claves-cubo, `cross_gain_nonzero`) y `CoupledSmallGainVector.v` (small-gain vectorial,

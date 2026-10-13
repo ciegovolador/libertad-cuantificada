@@ -258,6 +258,11 @@ Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
     primera aparición en el cuerpo**, aun si también vive en el glosario de términos
     externos (Apéndice I) — el glosario es de consulta, no lectura lineal (nota del propio
     Apéndice A), así que no sustituye al despliegue local.
+*   **Mecanizada (2026-10-13).** `tests/test_acronyms_spelled_out.py` exige que toda sigla del
+    cuerpo del paper esté registrada con su forma desplegada y que ésta aparezca junto a su
+    primer uso; una sigla nueva sin registrar llega como test rojo. Hacía falta: con la regla
+    sólo escrita se habían vuelto a juntar quince siglas huérfanas (EMA usada en §1.1 y
+    desplegada recién en §2.2; MLP, KL, LTF, KKL, QK/OV, nunca).
 *   **No hace falta nombrar símbolos matemáticos puros** ($\gamma$, $J$, $S_J$,
     $\Lambda$...) que ya tienen su entrada en el Apéndice A — esta regla es sobre códigos
     **conceptuales** (hipótesis, regímenes, abreviaturas), no sobre notación.
@@ -781,3 +786,24 @@ registran con su número en un archivo de reconocimiento —`tests/known-broken-
 igual que `coq/known-stdlib-collisions.txt` y `known-duplicate-names.txt`— de modo que el
 conjunto **no pueda crecer** en silencio, y que una entrada obsoleta también falle. Un
 alcance recortado esconde; un registro declara.
+
+
+**Corolario, aprendido el mismo día que se escribió §XXI.** La revisión independiente del
+2026-09-25 encontró que la guarda recién escrita (a) no veía el defecto en las **dos** tablas
+que registran qué está demostrado —contaba **pipes** cuando lo que GFM cuenta son **celdas**, y
+una fila con un `|` interno de más *y* sin `|` de cierre tiene los mismos pipes que la cabecera
+y una celda de sobra, que GFM descarta en silencio—, (b) no veía las tablas indentadas ni las
+que viven dentro de un blockquote, porque exigía `|` en la columna cero, y (c) al mismo tiempo
+el arreglo hermano, a la guarda de Coq, cambió una pantalla de `s` por una pantalla de `.`:
+seguía sin leer el código de salida de `check.sh`, y sondeaba la instalación de jsCoq **desde
+otro directorio** que el que usa `check.sh`.
+
+El patrón no es «faltó una guarda». Es **una guarda que mide una cosa parecida a la que dice
+medir**: un conteo de pipes no es un conteo de celdas; resolver un paquete desde `analysis/` no
+es resolverlo desde `wasm/`; filtrar `[Error]` no es leer un código de salida.
+
+**Regla**: una guarda nueva se valida inyectando **dos** defectos — el que la motivó y el
+**vecino que ella no cubre**. Si el vecino pasa, eso se declara en el registro o en el
+docstring, en vez de descubrirse en la revisión siguiente. Y la pregunta que hay que hacerse en
+voz alta antes de confiar en el verde es **«¿qué mide exactamente esto, y en qué se diferencia
+de lo que quiero saber?»** — no «¿pasa?».

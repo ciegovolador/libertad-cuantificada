@@ -8,6 +8,44 @@ bueno explícito**. Los ítems de abajo están ordenados, no ejecutados.
 
 ---
 
+## PRIORIDAD — nota separada: atención a temperatura $T$ = operador de ruido · **abierto 2026-10-08**
+
+Origen: `reviews/revision-conceptual-publicacion-2026-10-08.md`, C4. Decisión del usuario
+(2026-10-08): guardar como prioridad. **No ejecutado.**
+
+**Por qué es la pieza más publicable por separado.** La cadena ya es autocontenida —§1 lo
+dice: no depende de K ni de L.1/L.2 más allá de la Definición 10—, el resultado central es
+**incondicional**, está mecanizado en $n$ general, y vive en un campo (análisis de funciones
+booleanas) con revistas que publican notas cortas y exactas. No necesita el vocabulario de
+libertad ni el juego lento.
+
+**Contenido (todo ya en `paper.md`, nada nuevo que inventar):**
+
+| Pieza | Resultado | Estado |
+|---|---|---|
+| Teorema A | Sobre claves de cubo, el kernel de atención a $T$ **es** $T_\rho$, $\rho=\tanh(1/(nT))$ (Proposición 21(i)) | ⊢ general $n$ |
+| Teorema B | Segundo momento: $\mathrm{Cov}_w(V,C)_l=((1-\rho^2)/\sqrt n)\,(T_\rho D_l\varphi)(i^\star)$ (Observación 16) — las dos escalas diagonales en Fourier–Walsh | ⊢ |
+| Proposición | AC clásico = atención a $T\to0$ con claves one-hot (Proposición 1); la ortonormalidad no hace falta, umbral $T^\star$ (Proposición 16) | ◐ / ∅ |
+| Corolario | Umbral **cuantitativo** de auto-predicción $\rho\sum\vert\hat\varphi(U)\vert<\vert\hat\varphi(\emptyset)\vert$ donde Weinberger–Shayevitz es existencial; reglas separables por coordenada fallan (Corolario 6) | ◐ |
+| Ancla empírica | LifeGPT: exactitud vs $T$ (F.6.1) | medida; correr con `LIBERTAD_REQUIRE_LIFEGPT=1` |
+
+**Bloqueantes, en orden:**
+1. **Posicionamiento antes que nada** (regla aprendida: P2.2 de abajo se creyó abierto y lo
+   cerraba Weinberger–Shayevitz). Búsqueda de arte previo de «kernel de *softmax*/atención sobre
+   el hipercubo = operador de ruido / Bonami–Beckner» en análisis booleano y en teoría de
+   transformers. Si ya está, la nota no existe; si no, el delta es el diccionario mismo.
+2. El paso **combinatorio** de 21(iii) —existe un vecindario minoritario— en Coq: es lo único
+   que deja al Corolario 6 en ◐.
+3. Mecanizar la Proposición 16 (hoy ∅).
+4. Redacción en inglés, ~10–15 páginas, sin el vocabulario $P/E$.
+
+**Venue candidato:** *Discrete Analysis*, *Electronic Journal of Combinatorics*, o ISIT/IEEE
+Trans. Inf. Theory (donde publicaron Weinberger–Shayevitz). **Dirección inversa como sección de
+cierre**: importar hipercontractividad/KKL/Friedgut a «qué puede implementar una cabeza de
+atención» —el carril que el Apéndice N, ítem 11, prescribe y que Weinberger–Shayevitz no tienen—.
+
+---
+
 ## ~~P0 — partir el paper en dos~~ · **RETIRADO 2026-09-06**
 
 **Este P0 estaba mal, y lo refutó la revisión independiente.** Lo dejo con la corrección

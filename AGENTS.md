@@ -124,8 +124,8 @@ stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico se
 toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
-**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 177 teorias de
-`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 37 de
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 213 teorias de
+`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 39 de
 `coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
 siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
@@ -138,8 +138,10 @@ estaban en la maquinaria que deberia detectar defectos: la suite entera no corri
 espurios bajo contencion, y 47 archivos no eran autocontenidos. La causa comun es
 **bookkeeping entre el trabajo y lo que revisa el trabajo**, asi que esa capa tambien se
 verifica: todo `.v` esta en `_CoqProject` (fallo que este proyecto redescubrio tres
-veces), `_CoqProject` no tiene entradas fantasma, todo `.v` tiene fila en
-`TEST_SUMMARY.md`, y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
+veces), `_CoqProject` no tiene entradas fantasma, todo `.v` **de `coq/theories/`** tiene fila en
+`TEST_SUMMARY.md` —**el bloque nativo NO esta cubierto**: 30 de sus 39 archivos no tienen
+fila, y la guarda mira solo `coq/theories/`, asi que la frase «todo `.v`» era falsa como
+estaba escrita (encontrado en la revision independiente del 2026-09-25), y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
 verificaron **no vacuas** inyectando el defecto correspondiente. Son baratas a proposito:
 las guardas caras (`test_coq_check.py`, `test_coq_native_build.py`) no valen nada si un
 descuido de registro hace que no se ejecuten o que no vean un archivo.
@@ -153,6 +155,24 @@ una pantalla de `s` y `pytest` igual dice que paso todo — que es exactamente e
 la ausencia del toolchain pasa a ser **fallo**, no salteo. Usarla siempre que se vaya a
 **confiar** en el resultado (release, pre-merge, cierre de sesion). Sin la variable el
 comportamiento es el de antes.
+
+**Y una segunda variable, por el mismo motivo**: `LIBERTAD_REQUIRE_LIFEGPT=1`.
+`tests/test_lifegpt_probe.py` se saltea a **nivel de modulo** cuando falta el checkpoint de
+LifeGPT (~51 MB, artefacto externo), y ese unico `s` esconde **diez** funciones de prueba —
+las que re-derivan los numeros del Apendice F.6.1, que sin ellas se comparan solo contra el
+JSON commiteado, que nada regenera. O sea: «4 salteados» en la corrida autoritativa son en
+realidad **13 pruebas** que no corrieron. El modulo ya trae la variable; lo que faltaba era
+decir cuando usarla. **Usarla siempre que se vaya a confiar en F.6.1**, igual que
+`LIBERTAD_REQUIRE_COQ=1` para Coq. Sin el checkpoint en disco la corrida con la variable
+**falla**, y eso es lo correcto: un numero del paper sin su re-derivacion es una afirmacion,
+no una medicion.
+
+Corrida autoritativa completa, entonces:
+
+```bash
+LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 pytest tests/
+```
+
 
 **Colisiones con la stdlib**: `coq/known-stdlib-collisions.txt` +
 `tests/test_stdlib_name_collisions.py`. Diez identificadores del proyecto tambien existen en

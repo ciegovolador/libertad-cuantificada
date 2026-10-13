@@ -1,18 +1,24 @@
 # Libertad cuantificada y reglas de autómatas
 
-Un marco que define, formaliza y **cuantifica** una noción de libertad para sistemas
-dinámicos acoplados de dos jugadores — persona y entorno, cada uno con su propia
-subjetividad `S` sobre sus condiciones `C`. Dos libertades medibles emergen:
-**libertad-de-meta** (`1-γ`: ¿puedo cambiar el mundo?) y **libertad-de-continuación**
-(el filo espectral `|λ|=1`: ¿puedo seguir siendo yo mientras lo intento?). El resultado
-central es un criterio de estabilidad exacto y demostrado para el "juego lento" en que
-ambos jugadores reescriben sus propias reglas con el tiempo.
+Un marco que define, formaliza y **cuantifica** una noción de libertad para un jugador
+acoplado a su entorno —que puede ser inerte o, él mismo, otro jugador que también reescribe
+sus reglas—, cada uno con su propia subjetividad `S` sobre sus condiciones `C`. La libertad
+tiene dos componentes medibles, cada una con su umbral: la **libertad-de-meta** `1-γ`
+(¿puedo cambiar el mundo?), con `γ` la pendiente de la reacción del entorno al esfuerzo,
+que no se ve a esfuerzo constante y sí sondeando; y la **libertad-de-continuación** (¿puedo
+seguir siendo yo mientras lo intento?), cuyo umbral es el círculo unidad del radio espectral.
+Lo nuevo es la definición operativa de punta a punta, con el estatus de cada pieza
+—demostrado, condicional, conjetura o vacío— declarado donde se usa. Cuando además cambian
+las reglas aparece un "juego lento" con su propio criterio local de estabilidad (Teorema 1,
+condicional a la estabilidad rápida local): es el aparato que mide las dos libertades en ese
+régimen, no una tercera. El problema abierto que motivó el marco —la estabilidad rápida para
+el campo *softmax* libre sobre el mapa acoplado— queda nombrado como tal.
 
 Un segundo hilo, autocontenido, instancia el marco en **reglas de autómatas celulares**:
 un autómata celular clásico es exactamente la atención a temperatura cero, y de ahí sale
-una caracterización de qué reglas sobreviven el redondeo por temperatura —las lineales
-siempre, las separables-por-coordenada-no-balanceadas nunca— vía el operador de ruido de
-Boole (Apéndices E, F y L.3–L.4 del paper).
+qué reglas sobreviven el redondeo por temperatura —las lineales a toda temperatura; las
+separables por coordenada cuyo factor restante no es balanceado ni constante fallan— vía el
+operador de ruido de Boole (Apéndices E, F y L.3–L.4 del paper).
 
 El texto completo está en `manuscript/paper.md` — todo lo demás en este repositorio
 (`sources/`, `NUCLEO.md`, `MAPA_CONCEPTUAL.md`, `coq/`) es material de trabajo o
@@ -70,8 +76,8 @@ todo queda en `artifacts/`:
 | `artifacts/web/sc-lab.html` | Laboratorio de S/C (§1–§2.2): scrollytelling de las dos libertades y el puente al autómata (regla=S, forma=C). |
 | `artifacts/web/meta-lab.html` | Laboratorio de persecución (§3): la tricotomía Zenón/cinta/Reina Roja, con un botón "Sondear" que estima γ como en la Proposición 2. |
 | `artifacts/web/continuacion-lab.html` | Laboratorio de continuación (§4.1–4.4): iteración vectorial bajo una matriz E editable, y el eje γ con signo del Corolario 1. |
-| `artifacts/web/reglas-lab.html` | Laboratorio del juego lento (§4.5): el resultado central del paper en forma cerrada — plano de fases θ, el umbral exacto c₀−a₀=2, Reina Roja de reglas. |
-| `artifacts/web/ac-blando-lab.html` | Laboratorio del AC blando (Apéndice I): el mismo AC elemental, ahora a temperatura T, mostrando el descongelamiento hacia la regla dura. |
+| `artifacts/web/reglas-lab.html` | Laboratorio del juego lento (§4.5): su instancia lineal-cuadrática en forma cerrada (Proposición 9) — plano de fases θ, el umbral exacto c₀−a₀=2 (β_fast−α_fast=2 en el paper), Reina Roja de reglas. |
+| `artifacts/web/ac-blando-lab.html` | Laboratorio del AC blando (§2.3 y Apéndice L.3, Proposiciones 1 y 16): el mismo AC elemental, ahora a temperatura T, mostrando el descongelamiento hacia la regla dura. |
 | `artifacts/web/coq/` | Coq real, compilado a WASM, corriendo en el navegador: elegís una demostración del paper y la evaluás paso a paso, viendo cambiar el estado de la prueba. Necesita servirse por http — ver abajo. |
 | `artifacts/mapa-conceptual.html` | Grafo interactivo de los 52 objetos del marco y sus 69 relaciones (arrastrable, con filtros). |
 | `artifacts/tabla-periodica.html` | Mapa epistémico regla×destino de sistemas guiados por reglas. |
@@ -129,7 +135,7 @@ The script runs `build_all.sh --html-only`, copies `artifacts/web/` to a temp di
 
 ```bash
 ./analysis/build_all.sh --html-only     # todo menos el PDF (salta el paso de Chromium)
-./analysis/build_all.sh --verify-coq    # además, verifica las 177 teorías de coq/theories/*.v (+ 37 nativas)
+./analysis/build_all.sh --verify-coq    # además, verifica las 213 teorías de coq/theories/*.v (+ 39 nativas)
 ./analysis/build_all.sh --skip-coq-web  # salta el Coq interactivo (evita el install de jsCoq, ~140MB, la primera vez)
 ```
 
@@ -143,7 +149,7 @@ manuscript/paper.md    el paper — fuente única de verdad
 analysis/               scripts que construyen artifacts/ desde las fuentes (ver su README)
 artifacts/               salidas regenerables: PDF, web, mapa, tabla, figuras
 sources/                 notas de trabajo (una idea por archivo, material de apoyo)
-coq/                     formalización parcial en Coq (177 + 37 teorías, 0 admits — ver coq/README.md)
+coq/                     formalización parcial en Coq (213 + 39 teorías, 0 admits — ver coq/README.md)
 reviews/                 auditorías de rigor matemático y de estilo, y sus planes de acción
 CHANGELOG.md             historial de cambios por fecha
 CONTRIBUTING.md          cómo aportar (issues, teoremas nuevos, suite)
@@ -155,10 +161,10 @@ STYLE_GUIDE.md           convenciones de escritura del proyecto
 
 ## Verificación matemática (Coq)
 
-177 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 37 en mathcomp nativo, cero
-`Admitted`, verificadas con un checker real vía jsCoq/WASM (las 37 nativas requieren
+213 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 39 en mathcomp nativo, cero
+`Admitted`, verificadas con un checker real vía jsCoq/WASM (las 39 nativas requieren
 `coqc` de opam y no compilan bajo el bundle jsCoq/WASM). El showroom web
-(`artifacts/web/coq/`) expone hoy una curaduría de 25 de las 177; todas las teorías son
+(`artifacts/web/coq/`) expone hoy una curaduría de 27 (`ALL_THEORIES` en `analysis/build_coq_web.py`); todas las teorías son
 autocontenidas y las que faltan se agregan a `ALL_THEORIES` al instante (ver `coq/README.md`):
 
 ```bash

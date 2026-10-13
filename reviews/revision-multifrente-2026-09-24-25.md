@@ -180,7 +180,7 @@ líneas) y se había comido la cláusula de los dos cocientes normalizados, rees
 **ya falso** («el ensamblaje sobre el cubo sigue ∅»), cerrado el día anterior. Hoy el repo
 tiene **cero** TABs y cero caracteres de control en `.md`.
 
-Queda **deliberadamente sin tocar** `coq/theories_native/ZZZRuidoCuboScaffold.v`
+Queda **deliberadamente sin tocar** `coq/theories_native/CubeNoiseOperatorGeneralN.v`
 (trabajo vivo de otra sesión: cierra la Proposición 21(i) en la convención mathcomp), y en
 `tests/known-broken-tables.txt` quedan nueve reviews fechados de julio/agosto con tablas
 rotas — registro histórico, congelado por la guarda para que no crezca.
