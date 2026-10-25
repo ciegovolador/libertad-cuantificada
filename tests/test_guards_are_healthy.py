@@ -33,6 +33,7 @@ bookkeeping slip means they never execute or never see a file.
 """
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -338,6 +339,46 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
         f'row does not disclose. "0 Admitted" is not the measure of trust; an '
         f"undisclosed axiom is:\n  " + "\n  ".join(undisclosed)
     )
+
+
+_LIBRARY_AXIOM_IMPORT = re.compile(
+    r"^\s*(?:From\s+\S+\s+)?Require\s+(?:Import\s+|Export\s+)?[^\n]*?\b"
+    r"(ClassicalChoice|ChoiceFacts|ClassicalEpsilon|IndefiniteDescription|ClassicalDescription|"
+    r"ClassicalUniqueChoice|RelationalChoice)\b",
+    re.M,
+)
+
+
+def _library_axiom_imports() -> list[tuple[str, str]]:
+    out = []
+    for f in sorted((ROOT / "coq" / "theories").glob("*.v")) + sorted((ROOT / "coq" / "theories_native").glob("*.v")):
+        for m in _LIBRARY_AXIOM_IMPORT.finditer(f.read_text(encoding="utf-8")):
+            out.append((f.name, m.group(1)))
+    return out
+
+
+def test_library_axiom_imports_are_disclosed():
+    """A stdlib axiom beyond those Coq.Reals already uses (choice, description) must be
+    named in the file's TEST_SUMMARY row and in §6.4. Added 2026-10-25 with the first
+    such import (ClassicalChoice, for the existence half of Proposición 23(vi)): until
+    then «axiomas sólo del stdlib» was a sentence no test checked."""
+    summary = TEST_SUMMARY.read_text(encoding="utf-8")
+    paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    problems = []
+    for fname, module in _library_axiom_imports():
+        row = next((ln for ln in summary.splitlines() if ln.strip().startswith(f"| `{fname}`")), None)
+        content = [c.strip() for c in row.strip().strip("|").split("|")][-1] if row else ""
+        if module not in content:
+            problems.append(f"{fname}: imports {module}, its TEST_SUMMARY row does not say so")
+        if module not in paper:
+            problems.append(f"{fname}: imports {module}, §6.4 never names it")
+    assert not problems, "\n".join(problems)
+
+
+def test_library_axiom_detector_is_not_vacuous():
+    sample = "Require Import Reals Lra.\nRequire Import Coq.Logic.ClassicalChoice Classical.\n"
+    assert [m.group(1) for m in _LIBRARY_AXIOM_IMPORT.finditer(sample)] == ["ClassicalChoice"]
+    assert not list(_LIBRARY_AXIOM_IMPORT.finditer("(* ClassicalChoice is not imported here *)\n"))
 
 
 def test_service_worker_is_current_with_the_assets_it_caches():

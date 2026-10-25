@@ -16,13 +16,20 @@
 (*     global minimizer: the tilts are linear so the first-order      *)
 (*     terms cancel at the midpoint, and the parallelogram identity   *)
 (*     gives curvature mu/2 against R_e^4/4.                          *)
-(* Not here: EXISTENCE of the minimizer, which needs a compactness    *)
-(* argument (coercivity in R^((d+1)^2)).                              *)
+(*   proposicion23_vi_minimizer_exists: the minimizer EXISTS.  The    *)
+(*     midpoint gap makes every minimizing sequence Cauchy; R is      *)
+(*     complete (R_complete), and the subgradient inequality shows    *)
+(*     the limit attains the infimum.  Picking the sequence uses the  *)
+(*     standard-library axiom of choice, Coq.Logic.ClassicalChoice    *)
+(*     (registered in coq/known-extra-axioms.txt).                    *)
+(*   proposicion23_vi_self_consistent: it is the self-consistent      *)
+(*     covariance, 2 mu Theta*_ab = sum_i w*_i e_ia e_ib.             *)
 (*                                                                    *)
-(* Nothing admitted, no axioms of its own.                            *)
+(* Nothing admitted; no axioms of its own beyond ClassicalChoice.     *)
 (**********************************************************************)
 
 Require Import Reals Lra Lia FunctionalExtensionality.
+Require Import Coq.Logic.ClassicalChoice Classical.
 Require Import Libertad.EquilibriumIsIProjection.
 Require Import Libertad.FreeEnergyIsFastLyapunov.
 Require Import Libertad.ReducedSlowObjectiveIsConvex.
@@ -454,6 +461,330 @@ Proof.
   assert (Hpos : 0 < 2 * mu - R4) by lra.
   assert (D <= 0) by (apply (Rmult_le_reg_l (2 * mu - R4)); [exact Hpos | lra]).
   lra.
+Qed.
+
+(* ---------- existence: minimizing sequences are Cauchy (choice + completeness of R) ---------- *)
+
+Definition th_zero : nat -> nat -> R := fun _ _ => 0.
+Definition th_L (Th : nat -> nat -> R) : R := rso_lnZ n d e (th_s Th) (qs Th).
+
+(* the midpoint gap, the inequality inside the uniqueness proof *)
+Lemma th_midpoint_gap (Th1 Th2 : nat -> nat -> R) :
+  (2 * mu - R4) / 4 * th_fro (fun a b => Th1 a b - Th2 a b)
+  <= th_f Th1 + th_f Th2 - 2 * th_f (fun a b => (Th1 a b + Th2 a b) / 2).
+Proof.
+  set (Thm := fun a b => (Th1 a b + Th2 a b) / 2).
+  set (D := th_fro (fun a b => Th1 a b - Th2 a b)).
+  pose proof (th_upper Thm Th1 (qs Thm) (qs Th1) (Hqs Th1)) as U1.
+  pose proof (th_upper Thm Th2 (qs Thm) (qs Th2) (Hqs Th2)) as U2.
+  assert (F1 : th_fro (fun a b => Th1 a b - Thm a b) = D / 4) by (unfold Thm, D; apply th_fro_half_diff).
+  assert (F2 : th_fro (fun a b => Th2 a b - Thm a b) = D / 4).
+  { transitivity (th_fro (fun a b => Th2 a b - (Th2 a b + Th1 a b) / 2)).
+    - unfold th_fro. apply th_dsum_ext. intros a b. unfold Thm. field.
+    - rewrite th_fro_half_diff. unfold D. f_equal. unfold th_fro. apply th_dsum_ext. intros; ring. }
+  rewrite F1 in U1. rewrite F2 in U2.
+  assert (Ht : rso_tilt n d e (th_s Thm) (th_s Th1) (qs Thm) + rso_tilt n d e (th_s Thm) (th_s Th2) (qs Thm) = 0).
+  { unfold rso_tilt.
+    transitivity (sum_f_R0 (fun i => fel_w n d (th_s Thm) e (qs Thm) i * (th_s Th1 i - th_s Thm i)
+                            + 1 * (fel_w n d (th_s Thm) e (qs Thm) i * (th_s Th2 i - th_s Thm i))) n).
+    - rewrite th_ss_lin. ring.
+    - rewrite (mej_sum_ext _ (fun _ => 0 * 0)).
+      + rewrite mej_sum_scal. ring.
+      + intros i _. unfold Thm. rewrite th_s_mid. field. }
+  pose proof (th_parallelogram Th1 Th2) as P. fold Thm D in P.
+  unfold th_f. fold Thm.
+  assert (mu * th_fro Th1 + mu * th_fro Th2 = mu * (2 * th_fro Thm) + mu * (D / 2)) by (rewrite <- Rmult_plus_distr_l, P; ring).
+  lra.
+Qed.
+
+(* |tilt| <= r when every tilt moves by at most r *)
+Lemma th_tilt_abs (s s' q : nat -> R) (r : R) :
+  (forall i, (i <= n)%nat -> - r <= s' i - s i <= r) -> Rabs (rso_tilt n d e s s' q) <= r.
+Proof.
+  intro H. unfold rso_tilt. apply Rabs_le. split.
+  - replace (- r) with (sum_f_R0 (fun i => fel_w n d s e q i * (- r)) n).
+    + apply sum_Rle. intros i Hi. apply Rmult_le_compat_l; [left; apply fel_w_pos | apply H; exact Hi].
+    + rewrite (mej_sum_ext _ (fun i => (- r) * fel_w n d s e q i)) by (intros; ring). rewrite mej_sum_scal, fel_w_sum. ring.
+  - replace r with (sum_f_R0 (fun i => fel_w n d s e q i * r) n).
+    + apply sum_Rle. intros i Hi. apply Rmult_le_compat_l; [left; apply fel_w_pos | apply H; exact Hi].
+    + rewrite (mej_sum_ext _ (fun i => r * fel_w n d s e q i)) by (intros; ring). rewrite mej_sum_scal, fel_w_sum. ring.
+Qed.
+
+(* the tilts move by at most sqrt(R4 |dTheta|^2) *)
+Lemma th_tilt_range (Th Th' : nat -> nat -> R) :
+  forall i, (i <= n)%nat ->
+    - sqrt (R4 * th_fro (fun a b => Th' a b - Th a b)) <= th_s Th' i - th_s Th i
+      <= sqrt (R4 * th_fro (fun a b => Th' a b - Th a b)).
+Proof.
+  intros i Hi. set (beta := R4 * th_fro (fun a b => Th' a b - Th a b)).
+  assert (Hb0 : 0 <= beta) by (unfold beta; apply Rmult_le_pos; [exact HR0 | apply th_fro_nonneg]).
+  pose proof (sqrt_pos beta) as Hr0. pose proof (sqrt_sqrt beta Hb0) as Hrr.
+  pose proof (th_s_change Th Th' i) as Hc. pose proof (HR i Hi) as Hn.
+  assert (Hf := th_fro_nonneg (fun a b => Th' a b - Th a b)).
+  assert (th_nsq i * th_nsq i * th_fro (fun a b => Th' a b - Th a b) <= beta) by (unfold beta; apply Rmult_le_compat_r; lra).
+  set (x := th_s Th' i - th_s Th i) in *. set (r := sqrt beta) in *. split; nra.
+Qed.
+
+Hypothesis Hmu : R4 < 2 * mu.
+Definition th_c : R := mu - R4 / 2.
+Lemma th_c_pos : 0 < th_c.
+Proof. unfold th_c. lra. Qed.
+
+(* coercivity: f(Theta) >= K0 + (c/2) |Theta|^2 *)
+Definition th_K0 : R := - th_L th_zero - R4 / (2 * th_c).
+
+Lemma th_coercive (Th : nat -> nat -> R) : th_K0 + th_c / 2 * th_fro Th <= th_f Th.
+Proof.
+  pose proof th_c_pos as Hc.
+  pose proof (th_upper th_zero Th (qs th_zero) (qs Th) (Hqs Th)) as U.
+  assert (Fz : th_fro (fun a b => Th a b - th_zero a b) = th_fro Th) by (unfold th_fro, th_zero; apply th_dsum_ext; intros; ring).
+  rewrite Fz in U.
+  set (F := th_fro Th) in *. assert (HF : 0 <= F) by apply th_fro_nonneg.
+  set (r := sqrt (R4 * F)).
+  assert (Hr0 : 0 <= r) by apply sqrt_pos.
+  assert (Hrr : r * r = R4 * F) by (apply sqrt_sqrt; apply Rmult_le_pos; lra).
+  pose proof (th_tilt_abs (th_s th_zero) (th_s Th) (qs th_zero) r) as Ta.
+  assert (Hrange : forall i, (i <= n)%nat -> - r <= th_s Th i - th_s th_zero i <= r).
+  { intros i Hi. pose proof (th_tilt_range th_zero Th i Hi) as Hx. rewrite Fz in Hx. exact Hx. }
+  specialize (Ta Hrange). pose proof (Rle_abs (rso_tilt n d e (th_s th_zero) (th_s Th) (qs th_zero))) as Ta2.
+  (* AM-GM: r <= R4/(2c) + c F / 2 *)
+  assert (Ham : r <= R4 / (2 * th_c) + th_c * F / 2).
+  { destruct (Rle_lt_or_eq_dec 0 R4 HR0) as [HRp | HR4].
+    - assert (Hsq : 0 <= (R4 - th_c * r) * (R4 - th_c * r)) by (pose proof (Rle_0_sqr (R4 - th_c * r)); unfold Rsqr in *; lra).
+      assert (E : R4 / (2 * th_c) + th_c * F / 2 - r = (R4 - th_c * r) * (R4 - th_c * r) / (2 * th_c * R4)).
+      { replace F with (r * r / R4) by (field_simplify_eq; [lra | lra]). field. split; lra. }
+      assert (0 <= (R4 - th_c * r) * (R4 - th_c * r) / (2 * th_c * R4)).
+      { unfold Rdiv. apply Rmult_le_pos; [exact Hsq | left; apply Rinv_0_lt_compat; nra]. }
+      lra.
+    - rewrite <- HR4 in Hrr. assert (Hr : r = 0) by nra. rewrite Hr, <- HR4.
+      assert (0 <= th_c * F) by (apply Rmult_le_pos; lra).
+      replace (0 / (2 * th_c)) with 0 by (field; lra). lra. }
+  unfold th_f, th_K0, th_L. fold F.
+  unfold th_c in *. lra.
+Qed.
+
+(* the infimum of f, by completeness of R *)
+Lemma th_inf : exists m, (forall Th, m <= th_f Th) /\ (forall eps, 0 < eps -> exists Th, th_f Th < m + eps).
+Proof.
+  pose proof th_c_pos as Hc.
+  set (E := fun y => exists Th, y = - th_f Th).
+  assert (HB : bound E).
+  { exists (- th_K0). intros y [Th ->]. pose proof (th_coercive Th). pose proof (th_fro_nonneg Th).
+    assert (0 <= th_c / 2 * th_fro Th) by (apply Rmult_le_pos; lra). lra. }
+  assert (HE : exists y, E y) by (exists (- th_f th_zero); exists th_zero; reflexivity).
+  destruct (completeness E HB HE) as [M [Hub Hlub]].
+  exists (- M). split.
+  - intro Th. assert (E (- th_f Th)) by (exists Th; reflexivity). specialize (Hub _ H). lra.
+  - intros eps He. destruct (classic (exists Th, th_f Th < - M + eps)) as [Hx | Hn]; [exact Hx | exfalso].
+    assert (Hup : is_upper_bound E (M - eps)).
+    { intros y [Th ->]. destruct (Rlt_le_dec (th_f Th) (- M + eps)) as [Hl | Hg].
+      - exfalso. apply Hn. exists Th. exact Hl.
+      - lra. }
+    specialize (Hlub _ Hup). lra.
+Qed.
+
+Lemma th_sum_nonneg (f : nat -> R) (m : nat) : (forall i, (i <= m)%nat -> 0 <= f i) -> 0 <= sum_f_R0 f m.
+Proof.
+  intro H. induction m as [| m IH]; simpl; [apply H; lia |].
+  assert (0 <= sum_f_R0 f m) by (apply IH; intros; apply H; lia). assert (0 <= f (S m)) by (apply H; lia). lra.
+Qed.
+
+Lemma th_term_le (f : nat -> R) (k m : nat) : (forall i, (i <= m)%nat -> 0 <= f i) -> (k <= m)%nat -> f k <= sum_f_R0 f m.
+Proof.
+  intros H Hk. induction m as [| m IH].
+  - assert (k = 0)%nat by lia. subst. simpl. lra.
+  - simpl. destruct (Nat.eq_dec k (S m)) as [-> | Hne].
+    + assert (0 <= sum_f_R0 f m) by (apply th_sum_nonneg; intros; apply H; lia). lra.
+    + assert (f k <= sum_f_R0 f m) by (apply IH; [intros; apply H; lia | lia]). assert (0 <= f (S m)) by (apply H; lia). lra.
+Qed.
+
+(* limits of finite sums *)
+Lemma th_cv_sum (h : nat -> nat -> R) (l : nat -> R) (N : nat) :
+  (forall i, (i <= N)%nat -> Un_cv (fun k => h k i) (l i)) -> Un_cv (fun k => sum_f_R0 (h k) N) (sum_f_R0 l N).
+Proof.
+  intro H. induction N as [| N IH]; simpl.
+  - apply H. lia.
+  - apply (CV_plus (fun k => sum_f_R0 (h k) N) (fun k => h k (S N))); [apply IH; intros; apply H; lia | apply H; lia].
+Qed.
+
+Lemma th_cv_dsum (g : nat -> nat -> nat -> R) (l : nat -> nat -> R) :
+  (forall a b, (a <= d)%nat -> (b <= d)%nat -> Un_cv (fun k => g k a b) (l a b)) ->
+  Un_cv (fun k => th_dsum d d (g k)) (th_dsum d d l).
+Proof.
+  intro H. unfold th_dsum.
+  apply (th_cv_sum (fun k a => sum_f_R0 (fun b => g k a b) d) (fun a => sum_f_R0 (fun b => l a b) d) d).
+  intros a Ha. apply (th_cv_sum (fun k b => g k a b) (l a) d). intros b Hb. apply H; assumption.
+Qed.
+
+Lemma th_cv_const (c : R) : Un_cv (fun _ => c) c.
+Proof. intros eps He. exists 0%nat. intros k _. unfold R_dist. rewrite Rminus_diag_eq, Rabs_R0 by reflexivity. exact He. Qed.
+
+(* squeeze: x_k^2 <= y_k -> 0 gives x_k -> 0 *)
+Lemma th_cv_sq_zero (x y : nat -> R) : (forall k, x k * x k <= y k) -> Un_cv y 0 -> Un_cv x 0.
+Proof.
+  intros Hxy Hy eps He.
+  destruct (Hy (eps * eps) ltac:(nra)) as [N HN]. exists N. intros k Hk.
+  specialize (HN k Hk). unfold R_dist in *. rewrite Rminus_0_r in *.
+  pose proof (Hxy k) as H1. pose proof (Rle_abs (y k)) as H2.
+  destruct (Rlt_le_dec (Rabs (x k)) eps) as [Hl | Hg]; [exact Hl | exfalso].
+  assert (Rabs (x k) * Rabs (x k) = x k * x k) by (rewrite <- Rabs_mult; apply Rabs_pos_eq; pose proof (Rle_0_sqr (x k)); unfold Rsqr in *; lra).
+  assert (eps * eps <= Rabs (x k) * Rabs (x k)) by (apply Rmult_le_compat; lra).
+  lra.
+Qed.
+
+Lemma th_dsum_zero : th_dsum d d (fun _ _ => 0) = 0.
+Proof. rewrite (th_dsum_ext _ (fun a b => 0 * 0)) by (intros; ring). rewrite th_dsum_scal. ring. Qed.
+
+(* EXISTENCE: with 2 mu > R_e^4 the regularized objective attains its infimum *)
+Theorem proposicion23_vi_minimizer_exists : exists Ths, forall Th, th_f Ths <= th_f Th.
+Proof.
+  destruct th_inf as [m [Hm Heps]].
+  assert (Hseq : forall k : nat, exists Th, th_f Th < m + / (INR k + 1)).
+  { intro k. apply Heps. apply Rinv_0_lt_compat. pose proof (pos_INR k). lra. }
+  destruct (choice (fun (k : nat) (Th : nat -> nat -> R) => th_f Th < m + / (INR k + 1)) Hseq) as [sq Hsq].
+  set (c4 := (2 * mu - R4) / 4). assert (Hc4 : 0 < c4) by (unfold c4; lra).
+  (* the minimizing sequence is Cauchy in Frobenius norm *)
+  assert (Hcau : forall k j, c4 * th_fro (fun a b => sq k a b - sq j a b) <= / (INR k + 1) + / (INR j + 1)).
+  { intros k j. pose proof (th_midpoint_gap (sq k) (sq j)) as G. pose proof (Hm (fun a b => (sq k a b + sq j a b) / 2)) as M.
+    pose proof (Hsq k). pose proof (Hsq j). fold c4 in G. lra. }
+  (* entries of the truncated sequence are Cauchy in R *)
+  set (U := fun (a b : nat) (k : nat) => if andb (Nat.leb a d) (Nat.leb b d) then sq k a b else 0).
+  assert (HC : forall a b, Cauchy_crit (U a b)).
+  { intros a b eps He. unfold U. destruct (andb (Nat.leb a d) (Nat.leb b d)) eqn:Hab.
+    - apply andb_prop in Hab. destruct Hab as [Ha Hb]. apply Nat.leb_le in Ha. apply Nat.leb_le in Hb.
+      destruct (archimed_cor1 (c4 * (eps * eps) / 2)) as [N [HN HN0]].
+      { unfold Rdiv. apply Rmult_lt_0_compat; [apply Rmult_lt_0_compat; nra | lra]. }
+      exists N. intros k j Hk Hj. unfold R_dist.
+      assert (HNp : 0 < INR N) by (apply lt_0_INR; exact HN0).
+      assert (Hkb : / (INR k + 1) <= / INR N).
+      { apply Rinv_le_contravar; [exact HNp |]. pose proof (le_INR N k Hk). lra. }
+      assert (Hjb : / (INR j + 1) <= / INR N).
+      { apply Rinv_le_contravar; [exact HNp |]. pose proof (le_INR N j Hj). lra. }
+      pose proof (Hcau k j) as Hkj.
+      assert (Hent : (sq k a b - sq j a b) * (sq k a b - sq j a b) <= th_fro (fun a b => sq k a b - sq j a b)).
+      { unfold th_fro, th_dsum.
+        apply Rle_trans with (sum_f_R0 (fun b0 => (sq k a b0 - sq j a b0) * (sq k a b0 - sq j a b0)) d).
+        - apply (th_term_le (fun b0 => (sq k a b0 - sq j a b0) * (sq k a b0 - sq j a b0)) b d); [| exact Hb].
+          intros; pose proof (Rle_0_sqr (sq k a i - sq j a i)); unfold Rsqr in *; lra.
+        - apply (th_term_le (fun a0 => sum_f_R0 (fun b0 => (sq k a0 b0 - sq j a0 b0) * (sq k a0 b0 - sq j a0 b0)) d) a d); [| exact Ha].
+          intros; apply th_sum_nonneg; intros; pose proof (Rle_0_sqr (sq k i i0 - sq j i i0)); unfold Rsqr in *; lra. }
+      assert (Hsm : (sq k a b - sq j a b) * (sq k a b - sq j a b) < eps * eps).
+      { assert (c4 * ((sq k a b - sq j a b) * (sq k a b - sq j a b)) < c4 * (eps * eps)).
+        { assert (c4 * ((sq k a b - sq j a b) * (sq k a b - sq j a b)) <= c4 * th_fro (fun a b => sq k a b - sq j a b))
+            by (apply Rmult_le_compat_l; lra).
+          lra. }
+        apply (Rmult_lt_reg_l c4); assumption. }
+      destruct (Rlt_le_dec (Rabs (sq k a b - sq j a b)) eps) as [Hl | Hg]; [exact Hl | exfalso].
+      assert (Rabs (sq k a b - sq j a b) * Rabs (sq k a b - sq j a b) = (sq k a b - sq j a b) * (sq k a b - sq j a b))
+        by (rewrite <- Rabs_mult; apply Rabs_pos_eq; pose proof (Rle_0_sqr (sq k a b - sq j a b)); unfold Rsqr in *; lra).
+      assert (eps * eps <= Rabs (sq k a b - sq j a b) * Rabs (sq k a b - sq j a b)) by (apply Rmult_le_compat; lra).
+      lra.
+    - exists 0%nat. intros k j _ _. unfold R_dist. rewrite Rminus_diag_eq, Rabs_R0 by reflexivity. exact He. }
+  set (Ths := fun a b => proj1_sig (R_complete (U a b) (HC a b))).
+  assert (Hcv : forall a b, (a <= d)%nat -> (b <= d)%nat -> Un_cv (fun k => sq k a b) (Ths a b)).
+  { intros a b Ha Hb. pose proof (proj2_sig (R_complete (U a b) (HC a b))) as P. fold (Ths a b) in P.
+    unfold U in P. apply Nat.leb_le in Ha. apply Nat.leb_le in Hb. rewrite Ha, Hb in P. exact P. }
+  exists Ths.
+  (* the pieces converge *)
+  assert (Hd : Un_cv (fun k => th_fro (fun a b => Ths a b - sq k a b)) 0).
+  { rewrite <- th_dsum_zero. unfold th_fro.
+    apply (th_cv_dsum (fun k a b => (Ths a b - sq k a b) * (Ths a b - sq k a b)) (fun _ _ => 0)).
+    intros a b Ha Hb. replace 0 with (0 * 0) by ring.
+    assert (Hz : Un_cv (fun k => Ths a b - sq k a b) 0).
+    { intros eps He. destruct (Hcv a b Ha Hb eps He) as [N HN]. exists N. intros k Hk. specialize (HN k Hk).
+      unfold R_dist in *. replace (Ths a b - sq k a b - 0) with (- (sq k a b - Ths a b)) by ring. rewrite Rabs_Ropp. exact HN. }
+    exact (CV_mult _ _ 0 0 Hz Hz). }
+  assert (Hfro : Un_cv (fun k => th_fro (sq k)) (th_fro Ths)).
+  { unfold th_fro. apply (th_cv_dsum (fun k a b => sq k a b * sq k a b) (fun a b => Ths a b * Ths a b)).
+    intros a b Ha Hb. exact (CV_mult _ _ _ _ (Hcv a b Ha Hb) (Hcv a b Ha Hb)). }
+  set (tl := fun k => rso_tilt n d e (th_s (sq k)) (th_s Ths) (qs (sq k))).
+  assert (Htl : Un_cv tl 0).
+  { apply (th_cv_sq_zero tl (fun k => R4 * th_fro (fun a b => Ths a b - sq k a b))).
+    - intro k. set (r := sqrt (R4 * th_fro (fun a b => Ths a b - sq k a b))).
+      assert (Hb0 : 0 <= R4 * th_fro (fun a b => Ths a b - sq k a b)) by (apply Rmult_le_pos; [exact HR0 | apply th_fro_nonneg]).
+      pose proof (sqrt_sqrt _ Hb0) as Hrr. pose proof (sqrt_pos (R4 * th_fro (fun a b => Ths a b - sq k a b))) as Hr0.
+      pose proof (th_tilt_abs (th_s (sq k)) (th_s Ths) (qs (sq k)) r (th_tilt_range (sq k) Ths)) as Ta. fold r in Hrr, Hr0.
+      unfold tl. set (t := rso_tilt n d e (th_s (sq k)) (th_s Ths) (qs (sq k))) in *.
+      replace (t * t) with (Rabs t * Rabs t) by (rewrite <- Rabs_mult; apply Rabs_pos_eq; pose proof (Rle_0_sqr t); unfold Rsqr in *; lra).
+      rewrite <- Hrr. apply Rmult_le_compat; [apply Rabs_pos | apply Rabs_pos | exact Ta | exact Ta].
+    - replace 0 with (R4 * 0) by ring. exact (CV_mult (fun _ => R4) _ R4 0 (th_cv_const R4) Hd). }
+  assert (Hf : Un_cv (fun k => th_f (sq k)) m).
+  { intros eps He. destruct (archimed_cor1 eps He) as [N [HN HN0]]. exists N. intros k Hk.
+    assert (HNp : 0 < INR N) by (apply lt_0_INR; exact HN0).
+    assert (Hkb : / (INR k + 1) <= / INR N) by (apply Rinv_le_contravar; [exact HNp | pose proof (le_INR N k Hk); lra]).
+    pose proof (Hsq k). pose proof (Hm (sq k)). unfold R_dist. rewrite Rabs_pos_eq by lra. lra. }
+  assert (Hle : forall k, th_f Ths <= th_f (sq k) - tl k + mu * (th_fro Ths - th_fro (sq k))).
+  { intro k. pose proof (rso_subgradient n d e (th_s (sq k)) (qs (sq k)) (th_s Ths) (qs Ths) (Hqs (sq k))) as Sg.
+    unfold th_f, tl. lra. }
+  assert (Hrhs : Un_cv (fun k => th_f (sq k) - tl k + mu * (th_fro Ths - th_fro (sq k))) (m - 0 + mu * (th_fro Ths - th_fro Ths))).
+  { apply CV_plus; [apply CV_minus; [exact Hf | exact Htl] |].
+    apply (CV_mult (fun _ => mu) (fun k => th_fro Ths - th_fro (sq k)) mu (th_fro Ths - th_fro Ths) (th_cv_const mu)).
+    apply CV_minus; [apply th_cv_const | exact Hfro]. }
+  assert (Hlim : th_f Ths <= m - 0 + mu * (th_fro Ths - th_fro Ths)).
+  { eapply Rle_cv_lim; [exact Hle | apply th_cv_const | exact Hrhs]. }
+  intro Th. pose proof (Hm Th). lra.
+Qed.
+
+(* the minimizer is the self-consistent covariance: 2 mu Theta*_ab = sum_i w*_i e_ia e_ib *)
+Definition th_ind (j k : nat) : R := if Nat.eq_dec k j then 1 else 0.
+
+Lemma th_sum_ind (f : nat -> R) (j m : nat) : (j <= m)%nat -> sum_f_R0 (fun k => f k * th_ind j k) m = f j.
+Proof.
+  intro Hj. induction m as [| m IH].
+  - assert (j = 0)%nat by lia. subst. simpl. unfold th_ind. destruct (Nat.eq_dec 0 0); [ring | contradiction].
+  - simpl. destruct (Nat.eq_dec j (S m)) as [-> | Hne].
+    + rewrite (mej_sum_ext _ (fun _ => 0 * 0)).
+      * rewrite mej_sum_scal. unfold th_ind. destruct (Nat.eq_dec (S m) (S m)); [ring | contradiction].
+      * intros k Hk. unfold th_ind. destruct (Nat.eq_dec k (S m)); [lia | ring].
+    + rewrite IH by lia. unfold th_ind. destruct (Nat.eq_dec (S m) j); [lia | ring].
+Qed.
+
+Lemma th_dsum_ind (g : nat -> nat -> R) (a b : nat) : (a <= d)%nat -> (b <= d)%nat ->
+  th_dsum d d (fun a' b' => g a' b' * (th_ind a a' * th_ind b b')) = g a b.
+Proof.
+  intros Ha Hb. unfold th_dsum.
+  rewrite (mej_sum_ext _ (fun a' => g a' b * th_ind a a')).
+  - exact (th_sum_ind (fun a0 => g a0 b) a d Ha).
+  - intros a' _. rewrite (mej_sum_ext _ (fun b' => (g a' b' * th_ind a a') * th_ind b b')) by (intros; ring).
+    rewrite (th_sum_ind (fun b' => g a' b' * th_ind a a') b d Hb). ring.
+Qed.
+
+Theorem proposicion23_vi_self_consistent (Ths : nat -> nat -> R) :
+  (forall Th, th_f Ths <= th_f Th) -> forall a b, (a <= d)%nat -> (b <= d)%nat ->
+  2 * mu * Ths a b = sum_f_R0 (fun i => fel_w n d (th_s Ths) e (qs Ths) i * (e i a * e i b)) n.
+Proof.
+  intros Hmin a b Ha Hb.
+  set (S := sum_f_R0 (fun i => fel_w n d (th_s Ths) e (qs Ths) i * (e i a * e i b)) n).
+  set (C := 2 * mu * Ths a b - S).
+  assert (Hmu0 : 0 < mu) by lra.
+  set (Et := fun t (a' b' : nat) => Ths a' b' + t * (th_ind a a' * th_ind b b')).
+  assert (Hs : forall t i, th_s (Et t) i - th_s Ths i = t * (e i a * e i b)).
+  { intros t i. unfold th_s, Et.
+    rewrite (th_dsum_ext _ (fun a' b' => e i a' * Ths a' b' * e i b' + t * ((e i a' * e i b') * (th_ind a a' * th_ind b b'))))
+      by (intros; ring).
+    rewrite th_dsum_lin, (th_dsum_ind (fun a' b' => e i a' * e i b') a b Ha Hb). ring. }
+  assert (Hfro : forall t, th_fro (Et t) = th_fro Ths + 2 * t * Ths a b + t * t).
+  { intro t. unfold th_fro, Et.
+    rewrite (th_dsum_ext _ (fun a' b' => Ths a' b' * Ths a' b'
+               + (2 * t) * (Ths a' b' * (th_ind a a' * th_ind b b'))
+               + (t * t) * ((fun _ _ => 1) a' b' * (th_ind a a' * th_ind b b')))).
+    - rewrite th_dsum_lin, th_dsum_lin, (th_dsum_ind Ths a b Ha Hb), (th_dsum_ind (fun _ _ => 1) a b Ha Hb). ring.
+    - intros a' b'. unfold th_ind. destruct (Nat.eq_dec a' a), (Nat.eq_dec b' b); ring. }
+  assert (Hq : forall t, 0 <= t * C + mu * (t * t)).
+  { intro t. pose proof (Hmin (Et t)) as M.
+    pose proof (rso_subgradient n d e (th_s Ths) (qs Ths) (th_s (Et t)) (qs (Et t)) (Hqs Ths)) as Sg.
+    assert (Ht : rso_tilt n d e (th_s Ths) (th_s (Et t)) (qs Ths) = t * S).
+    { unfold rso_tilt, S. rewrite (mej_sum_ext _ (fun i => t * (fel_w n d (th_s Ths) e (qs Ths) i * (e i a * e i b)))).
+      - apply mej_sum_scal.
+      - intros i _. rewrite Hs. ring. }
+    rewrite Ht in Sg. unfold th_f in M. rewrite Hfro in M. unfold C. lra. }
+  pose proof (Hq (- C / (2 * mu))) as H.
+  replace (- C / (2 * mu) * C + mu * (- C / (2 * mu) * (- C / (2 * mu)))) with (- (C * C) / (4 * mu)) in H by (field; lra).
+  assert (HC : C * C <= 0).
+  { assert (0 <= - (C * C) / (4 * mu)) by exact H.
+    apply (Rmult_le_reg_r (/ (4 * mu))); [apply Rinv_0_lt_compat; lra |]. rewrite Rmult_0_l. unfold Rdiv in H. lra. }
+  assert (C = 0) by (pose proof (Rle_0_sqr C); unfold Rsqr in *; nra).
+  unfold C in *. lra.
 Qed.
 
 End Threshold.

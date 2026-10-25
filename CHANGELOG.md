@@ -11,6 +11,7 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## HEAD (sin versionar)
 
 ### Añadido (2026-10-25)
+- **Proposición 23(vi) entera (◐ → ⊢)**: el mínimo existe y es la covarianza autoconsistente (`proposicion23_vi_minimizer_exists`, `proposicion23_vi_self_consistent`). Primer uso del axioma de elección de la biblioteca estándar (`ClassicalChoice`), declarado en el archivo, en su fila y en §6.4, y guardado por `test_library_axiom_imports_are_disclosed`. §6.4: 51/15/2.
 - **La lectura de EDO de la ley reducida** (`WeightDecayObservableDynamics.v`): decaimiento exponencial del desbalance a lo largo de toda solución, las dos ramas invariantes, la ley y el umbral de la rama $q=-k$, y los autovalores del campo decaído.
 - **El umbral $2\mu>R_e^4$ de la Proposición 23(vi), para la unicidad** (`ReducedObjectiveUniqueBelowThreshold.v`): el lema de Hoeffding en forma finita y la cota de suavidad con su constante exacta; falta la existencia del mínimo.
 - **Apéndice K.3 sin hipótesis de Jacobiano** (`SoftmaxAttentionNonExpansive.v`): la cota que antes se importaba sale de la propia *softmax*; $b$ es no expansiva bajo el umbral del paper, contracción con factor $K/T^2<1$ bajo el estricto, y ahí tiene punto fijo único (Banach). La fila sigue ◐ sólo por Brouwer y Opial en el régimen no estricto.
