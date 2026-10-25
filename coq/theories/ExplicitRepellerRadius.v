@@ -79,21 +79,21 @@ Lemma rsum_swap (f : nat -> nat -> R) (k m : nat) :
   = sum_f_R0 (fun j => sum_f_R0 (fun i => f i j) k) m.
 Proof.
   induction k as [|k IH]; simpl.
-  - apply sum_f_R0_ext. intros j Hj. reflexivity.
-  - rewrite IH. rewrite <- sum_f_R0_plus. apply sum_f_R0_ext. intros j Hj. reflexivity.
+  - apply fdg_sum_f_R0_ext. intros j Hj. reflexivity.
+  - rewrite IH. rewrite <- fdg_sum_f_R0_plus. apply fdg_sum_f_R0_ext. intros j Hj. reflexivity.
 Qed.
 
 Lemma rdot_sym (x y : nat -> R) : rdot x y = rdot y x.
-Proof. unfold rdot. apply sum_f_R0_ext. intros i Hi. ring. Qed.
+Proof. unfold rdot. apply fdg_sum_f_R0_ext. intros i Hi. ring. Qed.
 
 Lemma rdot_add_l (x y z : nat -> R) : rdot (fun i => x i + y i) z = rdot x z + rdot y z.
-Proof. unfold rdot. rewrite <- sum_f_R0_plus. apply sum_f_R0_ext. intros i Hi. ring. Qed.
+Proof. unfold rdot. rewrite <- fdg_sum_f_R0_plus. apply fdg_sum_f_R0_ext. intros i Hi. ring. Qed.
 
 Lemma rdot_add_r (x y z : nat -> R) : rdot z (fun i => x i + y i) = rdot z x + rdot z y.
-Proof. unfold rdot. rewrite <- sum_f_R0_plus. apply sum_f_R0_ext. intros i Hi. ring. Qed.
+Proof. unfold rdot. rewrite <- fdg_sum_f_R0_plus. apply fdg_sum_f_R0_ext. intros i Hi. ring. Qed.
 
 Lemma rdot_sub_r (x y z : nat -> R) : rdot z (fun i => x i - y i) = rdot z x - rdot z y.
-Proof. unfold rdot. rewrite <- sum_f_R0_minus. apply sum_f_R0_ext. intros i Hi. ring. Qed.
+Proof. unfold rdot. rewrite <- fdg_sum_f_R0_minus. apply fdg_sum_f_R0_ext. intros i Hi. ring. Qed.
 
 Lemma rsum_nonneg (f : nat -> R) (k : nat) :
   (forall i, (i <= k)%nat -> 0 <= f i) -> 0 <= sum_f_R0 f k.
@@ -131,7 +131,7 @@ Proof.
         [intros; apply Rle_0_sqr | exact Hy0 | exact Hi]. }
     nra. }
   transitivity (sum_f_R0 (fun _ => 0) n).
-  - apply sum_f_R0_ext. intros i Hi. rewrite (Hyi i Hi). ring.
+  - apply fdg_sum_f_R0_ext. intros i Hi. rewrite (Hyi i Hi). ring.
   - rewrite sum_cte. ring.
 Qed.
 
@@ -143,8 +143,8 @@ Proof.
            + t * t * sum_f_R0 (fun i => y i * y i) n)
     with (sum_f_R0 (fun i => (x i - t * y i) * (x i - t * y i)) n).
   - apply rsum_nonneg. intros i Hi. apply Rle_0_sqr.
-  - rewrite <- sum_f_R0_scal, <- sum_f_R0_scal, <- sum_f_R0_minus.
-    rewrite <- sum_f_R0_plus. apply sum_f_R0_ext. intros i Hi. nra.
+  - rewrite <- fdg_sum_f_R0_scal, <- fdg_sum_f_R0_scal, <- fdg_sum_f_R0_minus.
+    rewrite <- fdg_sum_f_R0_plus. apply fdg_sum_f_R0_ext. intros i Hi. nra.
 Qed.
 
 Theorem rcauchy_schwarz (x y : nat -> R) : rdot x y * rdot x y <= rnsq x * rnsq y.
@@ -218,17 +218,17 @@ Lemma dotp_region_lincomb (x : nat -> R) (W : nat -> nat -> R) (a : nat -> R) (s
 Proof.
   unfold rdot.
   transitivity (sum_f_R0 (fun i => s * sum_f_R0 (fun k => x i * W k i * a k) R_) n).
-  - apply sum_f_R0_ext. intros i Hi.
+  - apply fdg_sum_f_R0_ext. intros i Hi.
     transitivity (s * (x i * sum_f_R0 (fun k => W k i * a k) R_)); [ring |].
-    f_equal. rewrite <- sum_f_R0_scal. apply sum_f_R0_ext. intros k Hk. ring.
-  - pose proof (sum_f_R0_scal (fun i => sum_f_R0 (fun k => x i * W k i * a k) R_) s n) as H1.
+    f_equal. rewrite <- fdg_sum_f_R0_scal. apply fdg_sum_f_R0_ext. intros k Hk. ring.
+  - pose proof (fdg_sum_f_R0_scal (fun i => sum_f_R0 (fun k => x i * W k i * a k) R_) s n) as H1.
     cbv beta in H1. rewrite H1. f_equal.
     pose proof (rsum_swap (fun i k => x i * W k i * a k) n R_) as H2.
     cbv beta in H2. rewrite H2.
-    apply sum_f_R0_ext. intros k Hk.
-    pose proof (sum_f_R0_scal (fun i => x i * W k i) (a k) n) as H3. cbv beta in H3.
+    apply fdg_sum_f_R0_ext. intros k Hk.
+    pose proof (fdg_sum_f_R0_scal (fun i => x i * W k i) (a k) n) as H3. cbv beta in H3.
     transitivity (a k * sum_f_R0 (fun i => x i * W k i) n); [| ring].
-    rewrite <- H3. apply sum_f_R0_ext. intros i Hi. ring.
+    rewrite <- H3. apply fdg_sum_f_R0_ext. intros i Hi. ring.
 Qed.
 
 Lemma form_split (x : nat -> R) :
@@ -247,7 +247,7 @@ Proof.
   transitivity (/ Nr * sum_f_R0 (fun k => rdot n x (Vrad k) * rdot n (C k) (Q x)) R_).
   - reflexivity.
   - f_equal.
-    rewrite <- !sum_f_R0_plus. apply sum_f_R0_ext. intros k _.
+    rewrite <- !fdg_sum_f_R0_plus. apply fdg_sum_f_R0_ext. intros k _.
     rewrite Edot, EV, (rdot_sym n x (C k)). ring.
 Qed.
 
@@ -353,9 +353,9 @@ Proof.
     transitivity (rdot n (fun i => x i + h * Mop x i) (fun i => x i + h * Mop x i)); [reflexivity |].
     rewrite rdot_add_l, rdot_add_r, rdot_add_r.
     assert (Es : forall y, rdot n (fun i => h * Mop x i) y = h * rdot n (Mop x) y).
-    { intro y. unfold rdot. rewrite <- sum_f_R0_scal. apply sum_f_R0_ext. intros i _. ring. }
+    { intro y. unfold rdot. rewrite <- fdg_sum_f_R0_scal. apply fdg_sum_f_R0_ext. intros i _. ring. }
     assert (Es' : forall y, rdot n y (fun i => h * Mop x i) = h * rdot n y (Mop x)).
-    { intro y. unfold rdot. rewrite <- sum_f_R0_scal. apply sum_f_R0_ext. intros i _. ring. }
+    { intro y. unfold rdot. rewrite <- fdg_sum_f_R0_scal. apply fdg_sum_f_R0_ext. intros i _. ring. }
     rewrite Es, Es, Es', Es'. rewrite (rdot_sym n (Mop x) x). ring. }
   rewrite E.
   (* |M x|^2 >= margin^2 |x|^2 from Cauchy-Schwarz and the form bound *)
@@ -390,16 +390,16 @@ Theorem every_eigenvalue_outside_the_disc (u v : nat -> R) (alpha beta : R) :
 Proof.
   intros Hm Huv Hu Hv.
   assert (Eu : rnsq n (DF u) = rnsq n (fun i => alpha * u i - beta * v i)).
-  { unfold rnsq, rdot. apply sum_f_R0_ext. intros i Hi. rewrite (Hu i Hi). reflexivity. }
+  { unfold rnsq, rdot. apply fdg_sum_f_R0_ext. intros i Hi. rewrite (Hu i Hi). reflexivity. }
   assert (Ev : rnsq n (DF v) = rnsq n (fun i => beta * u i + alpha * v i)).
-  { unfold rnsq, rdot. apply sum_f_R0_ext. intros i Hi. rewrite (Hv i Hi). reflexivity. }
+  { unfold rnsq, rdot. apply fdg_sum_f_R0_ext. intros i Hi. rewrite (Hv i Hi). reflexivity. }
   assert (Esum : rnsq n (fun i => alpha * u i - beta * v i) + rnsq n (fun i => beta * u i + alpha * v i)
                  = (alpha * alpha + beta * beta) * (rnsq n u + rnsq n v)).
-  { unfold rnsq, rdot. rewrite <- sum_f_R0_plus.
+  { unfold rnsq, rdot. rewrite <- fdg_sum_f_R0_plus.
     transitivity (sum_f_R0 (fun i => (alpha * alpha + beta * beta) * (u i * u i) +
                                       (alpha * alpha + beta * beta) * (v i * v i)) n).
-    - apply sum_f_R0_ext. intros i _. ring.
-    - rewrite sum_f_R0_plus, sum_f_R0_scal, sum_f_R0_scal. ring. }
+    - apply fdg_sum_f_R0_ext. intros i _. ring.
+    - rewrite fdg_sum_f_R0_plus, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal. ring. }
   pose proof (every_direction_expands u Hm) as Gu.
   pose proof (every_direction_expands v Hm) as Gv.
   rewrite Eu in Gu. rewrite Ev in Gv.
@@ -439,7 +439,7 @@ Lemma sum_f_R0_all_zero (f : nat -> R) (m : nat) :
   (forall i, (i <= m)%nat -> f i = 0) -> sum_f_R0 f m = 0.
 Proof.
   intro H. transitivity (sum_f_R0 (fun _ => 0) m).
-  - apply sum_f_R0_ext. exact H.
+  - apply fdg_sum_f_R0_ext. exact H.
   - rewrite sum_cte. ring.
 Qed.
 
@@ -449,7 +449,7 @@ Lemma centered_values (n R_ : nat) (C D : nat -> nat -> R) :
   (forall i, (i <= n)%nat -> sum_f_R0 (fun k => D k i) R_ = 0) ->
   forall i, (i <= n)%nat -> sum_f_R0 (fun k => Vrad C D k i) R_ = 0.
 Proof.
-  intros HC HD i Hi. unfold Vrad. rewrite sum_f_R0_plus, (HC i Hi), (HD i Hi). ring.
+  intros HC HD i Hi. unfold Vrad. rewrite fdg_sum_f_R0_plus, (HC i Hi), (HD i Hi). ring.
 Qed.
 
 (* the real slow map: p -> p + eta b(p), b the attention field of
@@ -466,13 +466,13 @@ Hypothesis T_pos : 0 < T.
 Hypothesis eta_pos : 0 < eta.
 Hypothesis centered_V : forall i, (i <= n)%nat -> sum_f_R0 (fun k => Vrad C D k i) R_ = 0.
 
-Definition Qw (x : nat -> R) : nat -> R := mv n W x.
+Definition Qw (x : nat -> R) : nat -> R := fdg_mv n W x.
 Definition field (p : nat -> R) (i : nat) : R := behaviorvec R_ n C (Vrad C D) W T p i.
 Definition origin : nat -> R := fun _ => 0.
 
 Lemma expw_origin (k : nat) : expwvec n C W T origin k = 1.
 Proof.
-  unfold expwvec, alphavec, dotv, mv, origin.
+  unfold expwvec, alphavec, dotv, fdg_mv, origin.
   rewrite (sum_f_R0_all_zero (fun i => sum_f_R0 (fun l => W i l * 0) n * C k i) n).
   - unfold Rdiv. rewrite Rmult_0_l. apply exp_0.
   - intros i Hi. rewrite (sum_f_R0_all_zero (fun l => W i l * 0) n); [ring |]. intros l Hl. ring.
@@ -483,7 +483,7 @@ Proof.
   unfold weightvec, Zpartvec. rewrite expw_origin.
   assert (EZ : sum_f_R0 (expwvec n C W T origin) R_ = Nr R_).
   { transitivity (sum_f_R0 (fun _ => 1) R_).
-    - apply sum_f_R0_ext. intros j Hj. apply expw_origin.
+    - apply fdg_sum_f_R0_ext. intros j Hj. apply expw_origin.
     - rewrite sum_cte. unfold Nr. ring. }
   rewrite EZ. unfold Rdiv. ring.
 Qed.
@@ -494,14 +494,14 @@ Proof.
   intro Hi.
   unfold field, behaviorvec.
   transitivity (sum_f_R0 (fun k => / Nr R_ * Vrad C D k i) R_).
-  - apply sum_f_R0_ext. intros k Hk. rewrite weight_origin. reflexivity.
-  - rewrite sum_f_R0_scal, (centered_V i Hi). ring.
+  - apply fdg_sum_f_R0_ext. intros k Hk. rewrite weight_origin. reflexivity.
+  - rewrite fdg_sum_f_R0_scal, (centered_V i Hi). ring.
 Qed.
 
 Lemma Ctilde_is_dotp (x : nat -> R) (k : nat) :
   Ctilde n C W origin x k = rdot n (C k) (Qw x).
 Proof.
-  unfold Ctilde, dotv, rdot, Qw. apply sum_f_R0_ext. intros i Hi. ring.
+  unfold Ctilde, dotv, rdot, Qw. apply fdg_sum_f_R0_ext. intros i Hi. ring.
 Qed.
 
 (* (2) the derivative of the field at the origin, along any direction x, is (1/T) M x *)
@@ -515,7 +515,7 @@ Proof.
   assert (E1 : sum_f_R0 (fun i => weightvec R_ n C W T origin i * Vrad C D i k
                                   * Ctilde n C W origin x i) R_
                = / Nr R_ * sum_f_R0 (fun i => Vrad C D i k * rdot n (C i) (Qw x)) R_).
-  { rewrite <- sum_f_R0_scal. apply sum_f_R0_ext. intros i Hi.
+  { rewrite <- fdg_sum_f_R0_scal. apply fdg_sum_f_R0_ext. intros i Hi.
     rewrite weight_origin, Ctilde_is_dotp. ring. }
   rewrite E1 in H.
   replace (/ T * Mop n R_ C D Qw x k)
@@ -622,8 +622,8 @@ End Bridge.
 Lemma field_at_origin_is_mean (n R_ : nat) (C D W : nat -> nat -> R) (T : R) (i : nat) :
   field n R_ C D W T origin i = / Nr R_ * sum_f_R0 (fun k => Vrad C D k i) R_.
 Proof.
-  unfold field, behaviorvec. rewrite <- sum_f_R0_scal.
-  apply sum_f_R0_ext. intros k Hk. rewrite weight_origin. reflexivity.
+  unfold field, behaviorvec. rewrite <- fdg_sum_f_R0_scal.
+  apply fdg_sum_f_R0_ext. intros k Hk. rewrite weight_origin. reflexivity.
 Qed.
 
 Theorem origin_is_equilibrium_iff_values_centered (n R_ : nat) (C D W : nat -> nat -> R) (T : R) :
@@ -665,7 +665,7 @@ Proof.
     + subst.
       assert (Z : sum_f_R0 (fun j => kron (S m) j * x j) m = 0).
       { transitivity (sum_f_R0 (fun _ => 0) m).
-        - apply sum_f_R0_ext. intros j Hj. unfold kron.
+        - apply fdg_sum_f_R0_ext. intros j Hj. unfold kron.
           destruct (Nat.eqb (S m) j) eqn:E.
           + apply Nat.eqb_eq in E. lia.
           + ring.
@@ -709,7 +709,7 @@ Lemma rdot_Ccross_even (n i : nat) (x : nat -> R) :
   (i <= n)%nat -> rdot n (Ccross (2 * i)) x = x i.
 Proof.
   intro Hi. unfold rdot. rewrite <- (kron_sum x n i Hi).
-  apply sum_f_R0_ext. intros j Hj. rewrite Ccross_even. reflexivity.
+  apply fdg_sum_f_R0_ext. intros j Hj. rewrite Ccross_even. reflexivity.
 Qed.
 
 Lemma rdot_Ccross_odd (n i : nat) (x : nat -> R) :
@@ -717,8 +717,8 @@ Lemma rdot_Ccross_odd (n i : nat) (x : nat -> R) :
 Proof.
   intro Hi. unfold rdot. rewrite <- (kron_sum x n i Hi).
   transitivity (sum_f_R0 (fun j => -1 * (kron i j * x j)) n).
-  - apply sum_f_R0_ext. intros j Hj. rewrite Ccross_odd. ring.
-  - rewrite sum_f_R0_scal. ring.
+  - apply fdg_sum_f_R0_ext. intros j Hj. rewrite Ccross_odd. ring.
+  - rewrite fdg_sum_f_R0_scal. ring.
 Qed.
 
 Lemma Ccross_centered (n j : nat) : sum_f_R0 (fun k => Ccross k j) (2 * n + 1) = 0.
@@ -736,9 +736,9 @@ Proof.
                                + rdot n (Ccross (2 * i + 1)) x * rdot n (Ccross (2 * i + 1)) x) n
               = 2 * rnsq n x).
   { transitivity (sum_f_R0 (fun i => 2 * (x i * x i)) n).
-    - apply sum_f_R0_ext. intros i Hi.
+    - apply fdg_sum_f_R0_ext. intros i Hi.
       rewrite (rdot_Ccross_even n i x Hi), (rdot_Ccross_odd n i x Hi). ring.
-    - rewrite sum_f_R0_scal. reflexivity. }
+    - rewrite fdg_sum_f_R0_scal. reflexivity. }
   rewrite E.
   assert (EN : Nr (2 * n + 1) = 2 * INR (S n)).
   { unfold Nr. replace (S (2 * n + 1)) with (2 * S n)%nat by lia. rewrite mult_INR. simpl. ring. }
@@ -754,7 +754,7 @@ Lemma Ccross_unit (n k : nat) : rnsq n (Ccross k) <= 1 * 1.
 Proof.
   unfold rnsq, rdot.
   apply Rle_trans with (sum_f_R0 (fun j => kron (Nat.div2 k) j * kron (Nat.div2 k) j) n).
-  - right. apply sum_f_R0_ext. intros j Hj. unfold Ccross.
+  - right. apply fdg_sum_f_R0_ext. intros j Hj. unfold Ccross.
     transitivity ((csign k * csign k) * (kron (Nat.div2 k) j * kron (Nat.div2 k) j)); [ring |].
     rewrite csign_sq. ring.
   - destruct (Compare_dec.le_lt_dec (Nat.div2 k) n) as [Hin | Hout].
@@ -768,7 +768,7 @@ Qed.
 
 Lemma kron_is_identity (n : nat) (x : nat -> R) (i : nat) :
   (i <= n)%nat -> Qw n kron x i = x i.
-Proof. intro Hi. unfold Qw, mv. apply kron_sum. exact Hi. Qed.
+Proof. intro Hi. unfold Qw, fdg_mv. apply kron_sum. exact Hi. Qed.
 
 (* Observacion 8 at the cross-polytope, d = n+1: every centered perturbation with
    max |Delta_k| < 1/d leaves the origin a fixed point and a strict repeller *)
@@ -802,7 +802,7 @@ Proof. unfold kron. rewrite Nat.eqb_sym. reflexivity. Qed.
 Lemma kron_col_sum (m j : nat) : (j <= m)%nat -> sum_f_R0 (fun k => kron k j) m = 1.
 Proof.
   intro Hj. rewrite <- (kron_sum (fun _ => 1) m j Hj).
-  apply sum_f_R0_ext. intros k Hk. rewrite (kron_sym k j). ring.
+  apply fdg_sum_f_R0_ext. intros k Hk. rewrite (kron_sym k j). ring.
 Qed.
 
 Section Simplex.
@@ -898,15 +898,15 @@ Lemma rdot_Csimp_low (k : nat) (x : nat -> R) : (k <= n)%nat ->
 Proof.
   intro Hk. unfold rdot.
   transitivity (sum_f_R0 (fun j => kS * (kron k j * x j) - (kS * bS) * x j) n).
-  - apply sum_f_R0_ext. intros j Hj. rewrite (Csimp_low k j Hk Hj). ring.
-  - rewrite sum_f_R0_minus, sum_f_R0_scal, sum_f_R0_scal, (kron_sum x n k Hk). ring.
+  - apply fdg_sum_f_R0_ext. intros j Hj. rewrite (Csimp_low k j Hk Hj). ring.
+  - rewrite fdg_sum_f_R0_minus, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal, (kron_sum x n k Hk). ring.
 Qed.
 
 Lemma rdot_Csimp_high (k : nat) (x : nat -> R) : (n < k)%nat ->
   rdot n (Csimp k) x = - (kS * / sS) * sum_f_R0 x n.
 Proof.
-  intro Hk. unfold rdot. rewrite <- sum_f_R0_scal.
-  apply sum_f_R0_ext. intros j Hj. rewrite (Csimp_high k j Hk Hj). reflexivity.
+  intro Hk. unfold rdot. rewrite <- fdg_sum_f_R0_scal.
+  apply fdg_sum_f_R0_ext. intros j Hj. rewrite (Csimp_high k j Hk Hj). reflexivity.
 Qed.
 
 Lemma Csimp_row_sum_low (k : nat) : (k <= n)%nat ->
@@ -914,7 +914,7 @@ Lemma Csimp_row_sum_low (k : nat) : (k <= n)%nat ->
 Proof.
   intro Hk.
   transitivity (rdot n (Csimp k) (fun _ => 1)).
-  - unfold rdot. apply sum_f_R0_ext. intros j Hj. ring.
+  - unfold rdot. apply fdg_sum_f_R0_ext. intros j Hj. ring.
   - rewrite (rdot_Csimp_low k (fun _ => 1) Hk), sum_cte.
     fold dS. replace (1 - bS * (1 * dS)) with (1 - dS * bS) by ring.
     rewrite bS_d. ring.
@@ -925,7 +925,7 @@ Lemma Csimp_row_sum_high (k : nat) : (n < k)%nat ->
 Proof.
   intro Hk.
   transitivity (rdot n (Csimp k) (fun _ => 1)).
-  - unfold rdot. apply sum_f_R0_ext. intros j Hj. ring.
+  - unfold rdot. apply fdg_sum_f_R0_ext. intros j Hj. ring.
   - rewrite (rdot_Csimp_high k (fun _ => 1) Hk), sum_cte. fold dS. ring.
 Qed.
 
@@ -937,8 +937,8 @@ Proof.
     rewrite (Csimp_high (S n) j (Nat.lt_succ_diag_r n) Hj).
     assert (E : sum_f_R0 (fun k => Csimp k j) n = kS * (1 - bS * dS)).
     { transitivity (sum_f_R0 (fun k => kS * kron k j - kS * bS) n).
-      - apply sum_f_R0_ext. intros k Hk. rewrite (Csimp_low k j Hk Hj). ring.
-      - rewrite sum_f_R0_minus, sum_f_R0_scal, (kron_col_sum n j Hj), sum_cte.
+      - apply fdg_sum_f_R0_ext. intros k Hk. rewrite (Csimp_low k j Hk Hj). ring.
+      - rewrite fdg_sum_f_R0_minus, fdg_sum_f_R0_scal, (kron_col_sum n j Hj), sum_cte.
         fold dS. ring. }
     rewrite E. replace (1 - bS * dS) with (1 - dS * bS) by ring. rewrite bS_d. ring.
   - apply sum_f_R0_all_zero. intros k Hk. unfold Csimp.
@@ -957,8 +957,8 @@ Proof.
               = kS * kS * rnsq n x - 2 * kS * kS * bS * sg * sg + kS * kS * bS * bS * sg * sg * dS).
   { transitivity (sum_f_R0 (fun k => kS * kS * (x k * x k) - (2 * kS * kS * bS * sg) * x k
                                       + kS * kS * bS * bS * sg * sg) n).
-    - apply sum_f_R0_ext. intros k Hk. rewrite (rdot_Csimp_low k x Hk). fold sg. ring.
-    - rewrite sum_f_R0_plus, sum_f_R0_minus, sum_f_R0_scal, sum_f_R0_scal, sum_cte.
+    - apply fdg_sum_f_R0_ext. intros k Hk. rewrite (rdot_Csimp_low k x Hk). fold sg. ring.
+    - rewrite fdg_sum_f_R0_plus, fdg_sum_f_R0_minus, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal, sum_cte.
       fold sg. fold dS. unfold rnsq, rdot. ring. }
   rewrite E.
   pose proof simplex_identity as Hi.
@@ -1111,7 +1111,7 @@ Lemma sum_of_readings (A : nat -> nat -> R) (i : nat) :
 Proof.
   unfold rmv, esum.
   rewrite (rsum_swap (fun k j => A i j * e k j) R_ m).
-  apply sum_f_R0_ext. intros j Hj. rewrite sum_f_R0_scal. reflexivity.
+  apply fdg_sum_f_R0_ext. intros j Hj. rewrite fdg_sum_f_R0_scal. reflexivity.
 Qed.
 
 Theorem values_centered_iff :
@@ -1120,7 +1120,7 @@ Theorem values_centered_iff :
 Proof.
   assert (E : forall i, sum_f_R0 (fun k => Vrad Ce De k i) R_ = rmv Wv esum i).
   { intro i. rewrite <- (sum_of_readings Wv i).
-    apply sum_f_R0_ext. intros k Hk. apply values_are_C_plus_D. }
+    apply fdg_sum_f_R0_ext. intros k Hk. apply values_are_C_plus_D. }
   split; intros H i Hi; [rewrite <- E | rewrite E]; apply H; exact Hi.
 Qed.
 
@@ -1207,7 +1207,7 @@ Proof.
 Qed.
 
 Lemma rnsq_opp (n : nat) (x : nat -> R) : rnsq n (fun i => - x i) = rnsq n x.
-Proof. unfold rnsq, rdot. apply sum_f_R0_ext. intros i Hi. ring. Qed.
+Proof. unfold rnsq, rdot. apply fdg_sum_f_R0_ext. intros i Hi. ring. Qed.
 
 Lemma coercive_shift (n R_ : nat) (C0 E : nat -> nat -> R) (ell c eps : R) :
   0 <= c -> 0 <= eps ->
@@ -1238,7 +1238,7 @@ Proof.
                <= sum_f_R0 (fun k => rdot n (fun i => C0 k i + E k i) x
                                       * rdot n (fun i => C0 k i + E k i) x) R_).
   { apply sum_Rle. intros k Hk'. apply Hk. }
-  rewrite sum_f_R0_minus, sum_cte in Hs.
+  rewrite fdg_sum_f_R0_minus, sum_cte in Hs.
   assert (HN : 0 < / Nr R_) by (apply Rinv_0_lt_compat; apply Nr_pos).
   pose proof (Hco x) as H0.
   assert (Hm : / Nr R_ * (sum_f_R0 (fun k => rdot n (C0 k) x * rdot n (C0 k) x) R_
@@ -1284,7 +1284,7 @@ Proof.
   intros HT Heta Hc Hd He Hw HV Hco HC HE HD Hclose Hm Ck Dk.
   assert (HVr : forall k i, Vrad Ck Dk k i = V k i) by (intros k i; unfold Vrad, Ck, Dk; ring).
   assert (HcV : forall i, (i <= n)%nat -> sum_f_R0 (fun k => Vrad Ck Dk k i) R_ = 0).
-  { intros i Hi. rewrite <- (HV i Hi). apply sum_f_R0_ext. intros k Hk. apply HVr. }
+  { intros i Hi. rewrite <- (HV i Hi). apply fdg_sum_f_R0_ext. intros k Hk. apply HVr. }
   assert (HCk : forall k, rnsq n (Ck k) <= (c + eps) * (c + eps)).
   { intro k. apply rnsq_add_le; [lra | exact He | apply HC | apply HE]. }
   assert (HDk : forall k, rnsq n (Dk k) <= (delta + eps) * (delta + eps)).
@@ -1362,7 +1362,7 @@ Lemma lift_sol_dot (n : nat) (y a b : nat -> R) (p : R) :
 Proof.
   unfold rdot at 1. rewrite tech5.
   assert (Ef : sum_f_R0 (fun j => b j * lift_sol n y a p j) n = rdot n b y).
-  { unfold rdot. apply sum_f_R0_ext. intros j Hj. unfold lift_sol.
+  { unfold rdot. apply fdg_sum_f_R0_ext. intros j Hj. unfold lift_sol.
     replace (Nat.leb j n) with true by (symmetry; apply Nat.leb_le; exact Hj). reflexivity. }
   rewrite Ef. unfold lift_sol.
   replace (Nat.leb (S n) n) with false by (symmetry; apply Nat.leb_gt; lia).
@@ -1402,7 +1402,7 @@ Proof.
       exists (fun j => kron (S n) j). split.
       * exists (S n). split; [lia |]. unfold kron. rewrite Nat.eqb_refl. lra.
       * intros r Hr. unfold rdot.
-        rewrite (sum_f_R0_ext (fun j => A r j * kron (S n) j) (fun j => kron (S n) j * A r j))
+        rewrite (fdg_sum_f_R0_ext (fun j => A r j * kron (S n) j) (fun j => kron (S n) j * A r j))
           by (intros; ring).
         rewrite kron_sum by lia. apply Hzero. exact Hr.
 Qed.
@@ -1425,8 +1425,8 @@ Proof.
   { assert (Hsum : sum_f_R0 (fun k => rdot n (V k) x) R_ = 0).
     { unfold rdot. rewrite rsum_swap.
       apply sum_f_R0_all_zero. intros i Hi.
-      rewrite (sum_f_R0_ext (fun k => V k i * x i) (fun k => x i * V k i)) by (intros; ring).
-      rewrite (sum_f_R0_scal (fun k => V k i) (x i) R_). rewrite (Hc i Hi). ring. }
+      rewrite (fdg_sum_f_R0_ext (fun k => V k i * x i) (fun k => x i * V k i)) by (intros; ring).
+      rewrite (fdg_sum_f_R0_scal (fun k => V k i) (x i) R_). rewrite (Hc i Hi). ring. }
     intros k Hk. rewrite rdot_sym.
     destruct (Nat.eq_dec k R_) as [-> | Hne]; [| apply Hx; lia].
     destruct R_ as [|q]; [simpl in Hsum; exact Hsum |].

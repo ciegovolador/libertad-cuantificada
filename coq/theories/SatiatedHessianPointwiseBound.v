@@ -19,7 +19,7 @@
 (* free construction -- `nsq_zero_dotp_zero`/`quad_in_t_nonneg`, same       *)
 (* technique as `BendixsonGeneralDim.v`'s own `cauchy_schwarz`, re-derived  *)
 (* locally for `dotv`/`d` to avoid that file's `nat -> nat -> R` matrix     *)
-(* convention colliding with this project's `mv`/`dotv` one).               *)
+(* convention colliding with this project's `fdg_mv`/`dotv` one).               *)
 (*                                                                        *)
 (* HONEST SCOPE: still the pointwise bound only (fixed `w`, i.e. fixed      *)
 (* point along the segment at a time) -- this is exactly "Pista B step 1"   *)
@@ -49,7 +49,7 @@ Variable Wq : nat -> nat -> R.
 Variable T : R.
 Hypothesis HT : T > 0.
 Variable bq RE2 : R.
-Hypothesis hq : forall v : nat -> R, dotv d (mv d Wq v) (mv d Wq v) <= bq * dotv d v v.
+Hypothesis hq : forall v : nat -> R, dotv d (fdg_mv d Wq v) (fdg_mv d Wq v) <= bq * dotv d v v.
 Hypothesis hRE : forall j : nat, dotv d (Ccal j) (Ccal j) <= RE2.
 Hypothesis bq0 : 0 <= bq.
 Hypothesis RE2_0 : 0 <= RE2.
@@ -101,7 +101,7 @@ Proof.
     nra. }
   assert (Hzero : forall k : nat, sum_f_R0 (fun _ : nat => 0) k = 0).
   { induction k as [|k IH]; simpl; [reflexivity | rewrite IH; ring]. }
-  rewrite (sum_f_R0_ext (fun i => u i * v i) (fun _ => 0) d).
+  rewrite (fdg_sum_f_R0_ext (fun i => u i * v i) (fun _ => 0) d).
   - apply Hzero.
   - intros i Hi. rewrite (Hvi i Hi). ring.
 Qed.
@@ -164,11 +164,11 @@ Proof.
                    = sum_f_R0 (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (((fun jj => Ctilde d Ccal Wq p0 u jj / T) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j))) nR - (Susc nR d Ccal Wq T p0 u t0) * (Susc nR d Ccal Wq T p0 u t0)).
   { assert (He : sum_f_R0 (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (((fun jj => Ctilde d Ccal Wq p0 u jj / T) j) - (Susc nR d Ccal Wq T p0 u t0)) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j)) nR
                = sum_f_R0 (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (((fun jj => Ctilde d Ccal Wq p0 u jj / T) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j)) - (Susc nR d Ccal Wq T p0 u t0) * ((weightvec nR d Ccal Wq T (alongu p0 u t0) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j))) nR).
-    { apply sum_f_R0_ext. intros j _. ring. }
+    { apply fdg_sum_f_R0_ext. intros j _. ring. }
     rewrite He.
-    rewrite (sum_f_R0_minus (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (((fun jj => Ctilde d Ccal Wq p0 u jj / T) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j))) (fun j => (Susc nR d Ccal Wq T p0 u t0) * ((weightvec nR d Ccal Wq T (alongu p0 u t0) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j))) nR).
+    rewrite (fdg_sum_f_R0_minus (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (((fun jj => Ctilde d Ccal Wq p0 u jj / T) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j))) (fun j => (Susc nR d Ccal Wq T p0 u t0) * ((weightvec nR d Ccal Wq T (alongu p0 u t0) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j))) nR).
     f_equal.
-    rewrite (sum_f_R0_scal (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j)) (Susc nR d Ccal Wq T p0 u t0) nR).
+    rewrite (fdg_sum_f_R0_scal (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j)) (Susc nR d Ccal Wq T p0 u t0) nR).
     rewrite <- Hs. reflexivity. }
   rewrite Hdecomp.
   assert (Hs2 : 0 <= (Susc nR d Ccal Wq T p0 u t0) * (Susc nR d Ccal Wq T p0 u t0)) by (apply Rle_0_sqr).
@@ -179,21 +179,21 @@ Proof.
   { intros j Hj.
     change ((fun jj => Ctilde d Ccal Wq p0 u jj / T) j) with (Ctilde d Ccal Wq p0 u j / T).
     unfold Ctilde.
-    assert (HCS := dotv_cauchy_schwarz (mv d Wq u) (Ccal j)).
-    assert (Hmv : dotv d (mv d Wq u) (mv d Wq u) <= bq * dotv d u u) by (apply hq).
+    assert (HCS := dotv_cauchy_schwarz (fdg_mv d Wq u) (Ccal j)).
+    assert (Hmv : dotv d (fdg_mv d Wq u) (fdg_mv d Wq u) <= bq * dotv d u u) by (apply hq).
     assert (Hj0 : dotv d (Ccal j) (Ccal j) <= RE2) by (apply hRE).
     assert (Hu0 : 0 <= dotv d u u) by (apply dotv_nonneg).
-    assert (Hmv0 : 0 <= dotv d (mv d Wq u) (mv d Wq u)) by (apply dotv_nonneg).
-    assert (Hprod : dotv d (mv d Wq u) (Ccal j) * dotv d (mv d Wq u) (Ccal j)
+    assert (Hmv0 : 0 <= dotv d (fdg_mv d Wq u) (fdg_mv d Wq u)) by (apply dotv_nonneg).
+    assert (Hprod : dotv d (fdg_mv d Wq u) (Ccal j) * dotv d (fdg_mv d Wq u) (Ccal j)
                    <= bq * dotv d u u * RE2).
-    { apply (Rle_trans _ (dotv d (mv d Wq u) (mv d Wq u) * dotv d (Ccal j) (Ccal j)) _ HCS).
+    { apply (Rle_trans _ (dotv d (fdg_mv d Wq u) (fdg_mv d Wq u) * dotv d (Ccal j) (Ccal j)) _ HCS).
       apply (Rle_trans _ (bq * dotv d u u * dotv d (Ccal j) (Ccal j)) _).
       - apply Rmult_le_compat_r; [apply dotv_nonneg | exact Hmv].
       - apply Rmult_le_compat_l; [apply Rmult_le_pos; [exact bq0 | exact Hu0] | exact Hj0]. }
     assert (HTT : 0 < T * T) by nra.
     unfold Rdiv.
-    replace (dotv d (mv d Wq u) (Ccal j) * / T * (dotv d (mv d Wq u) (Ccal j) * / T))
-      with (dotv d (mv d Wq u) (Ccal j) * dotv d (mv d Wq u) (Ccal j) * (/ T * / T)) by ring.
+    replace (dotv d (fdg_mv d Wq u) (Ccal j) * / T * (dotv d (fdg_mv d Wq u) (Ccal j) * / T))
+      with (dotv d (fdg_mv d Wq u) (Ccal j) * dotv d (fdg_mv d Wq u) (Ccal j) * (/ T * / T)) by ring.
     replace (bq * RE2 * dotv d u u * / (T * T))
       with (bq * dotv d u u * RE2 * (/ T * / T))
       by (rewrite Rinv_mult; ring).
@@ -206,10 +206,10 @@ Proof.
     apply Rmult_le_compat_l; [ | apply Hcj2; exact Hj].
     apply Rlt_le, weightvec_pos. }
   apply (Rle_trans _ (sum_f_R0 (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (bq * RE2 * dotv d u u / (T * T))) nR) _ Hbound).
-  rewrite (sum_f_R0_ext (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (bq * RE2 * dotv d u u / (T * T)))
+  rewrite (fdg_sum_f_R0_ext (fun j => (weightvec nR d Ccal Wq T (alongu p0 u t0) j) * (bq * RE2 * dotv d u u / (T * T)))
                          (fun j => (bq * RE2 * dotv d u u / (T * T)) * (weightvec nR d Ccal Wq T (alongu p0 u t0) j)) nR)
     by (intros j0 _; ring).
-  rewrite (sum_f_R0_scal (weightvec nR d Ccal Wq T (alongu p0 u t0)) (bq * RE2 * dotv d u u / (T * T)) nR).
+  rewrite (fdg_sum_f_R0_scal (weightvec nR d Ccal Wq T (alongu p0 u t0)) (bq * RE2 * dotv d u u / (T * T)) nR).
   rewrite Hw1. lra.
 Qed.
 

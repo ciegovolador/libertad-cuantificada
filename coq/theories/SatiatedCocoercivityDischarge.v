@@ -49,7 +49,7 @@ Variable Wq : nat -> nat -> R.
 Variable T : R.
 Hypothesis HT : T > 0.
 Variable bq RE2 : R.
-Hypothesis hq : forall v : nat -> R, dotv d (mv d Wq v) (mv d Wq v) <= bq * dotv d v v.
+Hypothesis hq : forall v : nat -> R, dotv d (fdg_mv d Wq v) (fdg_mv d Wq v) <= bq * dotv d v v.
 Hypothesis hRE : forall j : nat, dotv d (Ccal j) (Ccal j) <= RE2.
 Hypothesis bq0 : 0 <= bq.
 Hypothesis RE2_0 : 0 <= RE2.
@@ -92,7 +92,7 @@ Lemma S_diff_nsq (x y : Vec) :
                 (vscal (2 / Lc T bq RE2)
                        (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)))).
 Proof.
-  unfold nsq, dotp. apply sum_f_R0_ext. intros i _.
+  unfold nsq, dotp. apply fdg_sum_f_R0_ext. intros i _.
   rewrite (S_diff_pointwise x y i). reflexivity.
 Qed.
 

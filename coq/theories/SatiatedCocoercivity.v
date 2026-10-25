@@ -75,7 +75,7 @@ Variable Wq : nat -> nat -> R.
 Variable T : R.
 Hypothesis HT : T > 0.
 Variable bq RE2 : R.
-Hypothesis hq : forall v : nat -> R, dotv d (mv d Wq v) (mv d Wq v) <= bq * dotv d v v.
+Hypothesis hq : forall v : nat -> R, dotv d (fdg_mv d Wq v) (fdg_mv d Wq v) <= bq * dotv d v v.
 Hypothesis hRE : forall j : nat, dotv d (Ccal j) (Ccal j) <= RE2.
 Hypothesis bq0 : 0 <= bq.
 Hypothesis RE2_0 : 0 <= RE2.
@@ -115,21 +115,21 @@ Proof.
                   - 2 * t * sum_f_R0 (fun i => W i * (A i * B i)) k
                   + t * t * sum_f_R0 (fun i => W i * (B i * B i)) k
                 = sum_f_R0 (fun i => W i * ((A i - t * B i) * (A i - t * B i))) k).
-  { rewrite (sum_f_R0_ext
+  { rewrite (fdg_sum_f_R0_ext
                (fun i => W i * (A i * A i))
                (fun i => W i * ((A i - t*B i)*(A i - t*B i))
                          + (2*t*(W i*(A i*B i)) - t*t*(W i*(B i*B i)))) k)
       by (intros i _; ring).
-    rewrite (sum_f_R0_plus
+    rewrite (fdg_sum_f_R0_plus
                (fun i => W i * ((A i - t*B i)*(A i - t*B i)))
                (fun i => 2*t*(W i*(A i*B i)) - t*t*(W i*(B i*B i))) k).
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun i => 2*t*(W i*(A i*B i)) - t*t*(W i*(B i*B i)))
                (fun i => 2*t*(W i*(A i*B i)) + (- (t*t)) * (W i*(B i*B i))) k)
       by (intros i _; ring).
-    rewrite (sum_f_R0_plus (fun i => 2*t*(W i*(A i*B i))) (fun i => (- (t*t)) * (W i*(B i*B i))) k).
-    rewrite (sum_f_R0_scal (fun i => W i*(A i*B i)) (2*t) k).
-    rewrite (sum_f_R0_scal (fun i => W i*(B i*B i)) (- (t*t)) k).
+    rewrite (fdg_sum_f_R0_plus (fun i => 2*t*(W i*(A i*B i))) (fun i => (- (t*t)) * (W i*(B i*B i))) k).
+    rewrite (fdg_sum_f_R0_scal (fun i => W i*(A i*B i)) (2*t) k).
+    rewrite (fdg_sum_f_R0_scal (fun i => W i*(B i*B i)) (- (t*t)) k).
     ring. }
   rewrite Hcomb.
   apply sfr0_nonneg'. intros i Hi.
@@ -147,7 +147,7 @@ Proof.
       { apply sfr0_nonneg_zero'; [intros; apply Rmult_le_pos; [apply HW; assumption | apply Rle_0_sqr] | exact HB0]. }
       assert (Hz : forall k' : nat, sum_f_R0 (fun _ : nat => 0) k' = 0).
       { induction k' as [|k' IHk']; simpl; [reflexivity | rewrite IHk'; ring]. }
-      rewrite (sum_f_R0_ext (fun i => W i * (A i * B i)) (fun _ => 0) k).
+      rewrite (fdg_sum_f_R0_ext (fun i => W i * (A i * B i)) (fun _ => 0) k).
       - apply Hz.
       - intros i Hi.
         assert (HWB := Hterm i Hi).
@@ -241,17 +241,17 @@ Proof.
                                     * (Ctilde d Ccal Wq p0 u j / T)) nR
                  - sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
                                       * Susc nR d Ccal Wq T p0 u t0) nR).
-  { rewrite <- sum_f_R0_minus. apply sum_f_R0_ext. intros j _. ring. }
+  { rewrite <- fdg_sum_f_R0_minus. apply fdg_sum_f_R0_ext. intros j _. ring. }
   rewrite Hexp, <- Hs.
   assert (Hws : sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
                                     * Susc nR d Ccal Wq T p0 u t0) nR
               = Susc nR d Ccal Wq T p0 u t0
                 * sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j) nR).
-  { rewrite (sum_f_R0_ext
+  { rewrite (fdg_sum_f_R0_ext
                (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j * Susc nR d Ccal Wq T p0 u t0)
                (fun j => Susc nR d Ccal Wq T p0 u t0 * weightvec nR d Ccal Wq T (alongu p0 u t0) j)
                nR) by (intros j _; ring).
-    exact (sum_f_R0_scal (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j)
+    exact (fdg_sum_f_R0_scal (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j)
                           (Susc nR d Ccal Wq T p0 u t0) nR). }
   rewrite Hws, Hw1. ring.
 Qed.
@@ -277,8 +277,8 @@ Proof.
                  - Susc nR d Ccal Wq T p0 u t0
                    * (weightvec nR d Ccal Wq T (alongu p0 u t0) j
                       * (Ctilde d Ccal Wq p0 u j / T - Susc nR d Ccal Wq T p0 u t0))) nR).
-  { apply sum_f_R0_ext. intros j _. ring. }
-  rewrite He, sum_f_R0_minus, sum_f_R0_scal, Hz. ring.
+  { apply fdg_sum_f_R0_ext. intros j _. ring. }
+  rewrite He, fdg_sum_f_R0_minus, fdg_sum_f_R0_scal, Hz. ring.
 Qed.
 
 Lemma Susc_var_bound (p0 u : nat -> R) (t0 : R) :
@@ -322,12 +322,12 @@ Proof.
                                           * (RE2 * dotv d w w / (T * T))) nR) _).
   - apply sum_f_R0_le. intros j Hj.
     apply Rmult_le_compat_l; [apply Rlt_le, weightvec_pos | apply Hcj2; exact Hj].
-  - rewrite (sum_f_R0_ext (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
+  - rewrite (fdg_sum_f_R0_ext (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
                                      * (RE2 * dotv d w w / (T * T)))
                            (fun j => (RE2 * dotv d w w / (T * T))
                                      * weightvec nR d Ccal Wq T (alongu p0 u t0) j) nR)
       by (intros j0 _; ring).
-    rewrite (sum_f_R0_scal (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j)
+    rewrite (fdg_sum_f_R0_scal (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j)
                             (RE2 * dotv d w w / (T * T)) nR).
     rewrite Hw1. lra.
 Qed.
@@ -370,7 +370,7 @@ Proof.
                                 * (Ctilde d Ccal Wq p0 u j / T - Susc nR d Ccal Wq T p0 u t0)
                                 * (dotv d w (Ccal j) / T)) nR
                     = sum_f_R0 (fun j => W j * (A j * B j)) nR).
-  { apply sum_f_R0_ext. intros j _. unfold W, A, B. ring. }
+  { apply fdg_sum_f_R0_ext. intros j _. unfold W, A, B. ring. }
   rewrite Hgoal_eq.
   pose (X := sum_f_R0 (fun j => W j * (A j * B j)) nR).
   pose (VA := sum_f_R0 (fun j => W j * (A j * A j)) nR).
@@ -387,7 +387,7 @@ Proof.
                = sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
                                       * (Ctilde d Ccal Wq p0 u j / T - Susc nR d Ccal Wq T p0 u t0)
                                       * (Ctilde d Ccal Wq p0 u j / T - Susc nR d Ccal Wq T p0 u t0)) nR).
-    { apply sum_f_R0_ext. intros j _. ring. }
+    { apply fdg_sum_f_R0_ext. intros j _. ring. }
     rewrite Heq. apply Susc_var_bound. }
   assert (HVB : VB <= RE2 * dotv d w w / (T * T)) by (unfold VB, W, B; apply Susc_w_var_bound).
   assert (HVA0 : 0 <= VA).
@@ -520,38 +520,38 @@ Proof.
             sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * (dotv d w (Ccal j) / T)) nR
             = dotv d w (behaviorvec nR d Ccal Ccal Wq T (alongu x u t)) / T).
   { intro t. unfold behaviorvec.
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * (dotv d w (Ccal j) / T))
                (fun j => (weightvec nR d Ccal Wq T (alongu x u t) j / T) * dotv d w (Ccal j)) nR)
       by (intros j _; unfold Rdiv; ring).
     unfold dotv.
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun j => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
                          * sum_f_R0 (fun k => w k * Ccal j k) d)
                (fun j => sum_f_R0 (fun k => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
                                              * (w k * Ccal j k)) d) nR)
-      by (intros j _; rewrite sum_f_R0_scal; reflexivity).
+      by (intros j _; rewrite fdg_sum_f_R0_scal; reflexivity).
     rewrite (sum_f_R0_swap
                (fun j k => (weightvec nR d Ccal Wq T (alongu x u t) j / T) * (w k * Ccal j k))
                nR d).
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun k => sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j / T
                                              * (w k * Ccal j k)) nR)
                (fun k => w k * (sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k) nR)
                          / T) d).
-    - rewrite (sum_f_R0_ext
+    - rewrite (fdg_sum_f_R0_ext
                  (fun k => w k * sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k) nR / T)
                  (fun k => / T * (w k
                            * sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k) nR))
                  d)
         by (intros k0 _; unfold Rdiv; ring).
-      rewrite sum_f_R0_scal. unfold Rdiv. ring.
+      rewrite fdg_sum_f_R0_scal. unfold Rdiv. ring.
     - intros k0 _.
-      rewrite (sum_f_R0_ext
+      rewrite (fdg_sum_f_R0_ext
                  (fun j => weightvec nR d Ccal Wq T (alongu x u t) j / T * (w k0 * Ccal j k0))
                  (fun j => (w k0 * / T) * (weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k0)) nR)
         by (intros j _; unfold Rdiv; ring).
-      rewrite sum_f_R0_scal. unfold Rdiv. ring. }
+      rewrite fdg_sum_f_R0_scal. unfold Rdiv. ring. }
   assert (P0 : Susc_w x u w 0 = dotv d w (behaviorvec nR d Ccal Ccal Wq T (alongu x u 0)) / T)
     by (unfold Susc_w; apply (Key 0)).
   assert (P1 : Susc_w x u w 1 = dotv d w (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1)) / T)
@@ -559,7 +559,7 @@ Proof.
   rewrite P0, P1 in HB.
   assert (Hcollapse : dotv d w (behaviorvec nR d Ccal Ccal Wq T (alongu x u 0))
                      = dotv d w (behaviorvec nR d Ccal Ccal Wq T x)).
-  { unfold dotv. apply sum_f_R0_ext. intros k0 _.
+  { unfold dotv. apply fdg_sum_f_R0_ext. intros k0 _.
     rewrite (behaviorvec_pointwise_eq nR d Ccal Wq T Ccal (alongu x u 0) x (alongu0 x u) k0).
     reflexivity. }
   rewrite Hcollapse in HB.
@@ -568,22 +568,22 @@ Proof.
                 = dotv d w (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1)) / T
                   - dotv d w (behaviorvec nR d Ccal Ccal Wq T x) / T).
   { unfold dotv.
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun k => w k * ((behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k
                                   - behaviorvec nR d Ccal Ccal Wq T x k) / T))
                (fun k => w k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k / T
                          - w k * behaviorvec nR d Ccal Ccal Wq T x k / T) d)
       by (intros k0 _; unfold Rdiv; ring).
-    rewrite sum_f_R0_minus.
-    rewrite (sum_f_R0_ext
+    rewrite fdg_sum_f_R0_minus.
+    rewrite (fdg_sum_f_R0_ext
                (fun k => w k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k / T)
                (fun k => / T * (w k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k))
                d) by (intros k0 _; unfold Rdiv; ring).
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun k => w k * behaviorvec nR d Ccal Ccal Wq T x k / T)
                (fun k => / T * (w k * behaviorvec nR d Ccal Ccal Wq T x k))
                d) by (intros k0 _; unfold Rdiv; ring).
-    rewrite !sum_f_R0_scal. unfold Rdiv. ring. }
+    rewrite !fdg_sum_f_R0_scal. unfold Rdiv. ring. }
   rewrite Hgoal. lra.
 Qed.
 

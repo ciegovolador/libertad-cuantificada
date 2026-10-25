@@ -58,7 +58,7 @@
 (* [satiated_branch_converges_real_field] imports only Opial and the   *)
 (* existence of the fixed point, not Baillon-Haddad. To make that      *)
 (* composition possible this file takes `Vec`/`dotp`/`vsub`/`vscal`/    *)
-(* `sum_f_R0_ext` from that chain instead of redefining them.          *)
+(* `fdg_sum_f_R0_ext` from that chain instead of redefining them.          *)
 (*                                                                      *)
 (* Verification: run                                                    *)
 (* `./coq/check.sh theories/BaillonHaddadSatiatedConvergence.v`.        *)
@@ -73,7 +73,7 @@ Require Import Libertad.SatiatedDescentLemma.
 Open Scope R_scope.
 
 (* ================================================================== *)
-(* 0. Vector algebra. `Vec`, `dotp`, `vsub`, `vscal` and `sum_f_R0_ext` *)
+(* 0. Vector algebra. `Vec`, `dotp`, `vsub`, `vscal` and `fdg_sum_f_R0_ext` *)
 (*    come from the satiated-field chain imported above (the same       *)
 (*    definitions, character for character), so that section 2b can    *)
 (*    instantiate the convergence theorem with the concrete field. The  *)
@@ -177,7 +177,7 @@ Lemma S_diff_nsq (x y : Vec) :
   nsq n (vsub (S x) (S y))
   = nsq n (vsub (vsub x y) (vscal (2 / L) (vsub (gf x) (gf y)))).
 Proof.
-  unfold nsq, dotp. apply sum_f_R0_ext. intros i _.
+  unfold nsq, dotp. apply fdg_sum_f_R0_ext. intros i _.
   rewrite (S_diff_pointwise x y i). reflexivity.
 Qed.
 
@@ -251,7 +251,7 @@ Variable Wq : nat -> nat -> R.
 Variable T : R.
 Hypothesis HT : T > 0.
 Variable bq RE2 : R.
-Hypothesis hq : forall v : nat -> R, dotv d (mv d Wq v) (mv d Wq v) <= bq * dotv d v v.
+Hypothesis hq : forall v : nat -> R, dotv d (fdg_mv d Wq v) (fdg_mv d Wq v) <= bq * dotv d v v.
 Hypothesis hRE : forall j : nat, dotv d (Ccal j) (Ccal j) <= RE2.
 Hypothesis bq0 : 0 <= bq.
 Hypothesis HLc : 0 < Lc T bq RE2.
@@ -306,7 +306,7 @@ Lemma F_diff_nsq (eta_eff : R) (x y : Vec) :
   nsq n (vsub (F eta_eff x) (F eta_eff y))
   = nsq n (vadd (vsub x y) (vscal eta_eff (vsub (gf x) (gf y)))).
 Proof.
-  unfold nsq, dotp, F. apply sum_f_R0_ext. intros i _.
+  unfold nsq, dotp, F. apply fdg_sum_f_R0_ext. intros i _.
   unfold vsub, vadd, vscal. ring.
 Qed.
 

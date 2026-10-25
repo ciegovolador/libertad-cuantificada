@@ -6,7 +6,7 @@
 (* `monotone_gradient_discharged`, exactly the shape                     *)
 (* `BaillonHaddadSatiatedConvergence.v`'s `Hypothesis monotone_gradient` *)
 (* needs -- but importing that file directly collides (both              *)
-(* independently define `Vec`/`dotp`/`vsub`/`sum_f_R0_ext` at top level,  *)
+(* independently define `Vec`/`dotp`/`vsub`/`fdg_sum_f_R0_ext` at top level,  *)
 (* the same flat-inlining collision this project has hit before, e.g.    *)
 (* `PsdRepeller.v`'s own documented reason for re-deriving Cauchy-        *)
 (* Schwarz locally instead of importing). Rather than edit that already- *)
@@ -47,7 +47,7 @@ Hypothesis HT : T > 0.
 
 (* Re-derived verbatim from BaillonHaddadSatiatedConvergence.v's own
    top-level definitions/lemmas -- same proofs, kept local to avoid the
-   Vec/dotp/vsub/sum_f_R0_ext collision noted above. *)
+   Vec/dotp/vsub/fdg_sum_f_R0_ext collision noted above. *)
 
 Lemma dotp_sym (n : nat) (u v : Vec) : dotp n u v = dotp n v u.
 Proof.
@@ -81,7 +81,7 @@ Lemma F_diff_nsq (eta_eff : R) (x y : Vec) :
   nsq d (vsub (F eta_eff x) (F eta_eff y))
   = nsq d (vadd (vsub x y) (vscal eta_eff (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)))).
 Proof.
-  unfold nsq, dotp, F. apply sum_f_R0_ext. intros i _.
+  unfold nsq, dotp, F. apply fdg_sum_f_R0_ext. intros i _.
   unfold vsub, vadd, vscal. ring.
 Qed.
 

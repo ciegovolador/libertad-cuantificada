@@ -54,7 +54,7 @@ Hypothesis T_pos : 0 < T.
 Hypothesis eta_pos : 0 < eta.
 
 (* the loop W_qv = W_q W_v applied to u, and how much it expands along u *)
-Definition cvA : nat -> R := mv n Wq (mv n Wv u).
+Definition cvA : nat -> R := fdg_mv n Wq (fdg_mv n Wv u).
 Definition cvS : R := rnsq n cvA.
 Definition cvMu : R := rdot n u cvA.
 Hypothesis mu_pos : 0 < cvMu.
@@ -79,7 +79,7 @@ Definition cvF (p : nat) : nat -> R := match p with O => u | S j => cvG j end.
 (* the keys: +F_p and -F_p, p = 0..n+1, so 2(n+2) regions, indices 0..2(n+1)+1 *)
 Definition cvKey (k i : nat) : R := csign k * cvF (Nat.div2 k) i.
 (* the linear value channel of Definition 1: V_k = W_v C_k *)
-Definition cvVal (k i : nat) : R := mv n Wv (cvKey k) i.
+Definition cvVal (k i : nat) : R := fdg_mv n Wv (cvKey k) i.
 Definition cvDel (k i : nat) : R := cvVal k i - cvKey k i.
 Definition cvR : nat := (2 * S n + 1)%nat.
 
@@ -101,10 +101,10 @@ Qed.
 
 Lemma cvVal_centered (i : nat) : sum_f_R0 (fun k => cvVal k i) cvR = 0.
 Proof.
-  unfold cvVal, mv.
+  unfold cvVal, fdg_mv.
   rewrite (rsum_swap (fun k l => Wv i l * cvKey k l) cvR n).
   apply sum_f_R0_all_zero. intros l Hl.
-  rewrite sum_f_R0_scal, cvKey_centered. ring.
+  rewrite fdg_sum_f_R0_scal, cvKey_centered. ring.
 Qed.
 
 Lemma cvVrad (k i : nat) : Vrad cvKey cvDel k i = cvVal k i.
@@ -113,7 +113,7 @@ Proof. unfold Vrad, cvDel. ring. Qed.
 Lemma cv_centered_V : forall i, (i <= n)%nat -> sum_f_R0 (fun k => Vrad cvKey cvDel k i) cvR = 0.
 Proof.
   intros i Hi. rewrite <- (cvVal_centered i).
-  apply sum_f_R0_ext. intros k Hk. apply cvVrad.
+  apply fdg_sum_f_R0_ext. intros k Hk. apply cvVrad.
 Qed.
 
 (* the second moment of the keys, applied to z *)
@@ -124,13 +124,13 @@ Lemma rdot_cvKey_odd (p : nat) (z : nat -> R) :
   rdot n (cvKey (2 * p + 1)) z = - rdot n (cvF p) z.
 Proof.
   unfold rdot. rewrite <- (Rmult_1_l (sum_f_R0 (fun i => cvF p i * z i) n)).
-  rewrite Ropp_mult_distr_l, <- sum_f_R0_scal.
-  apply sum_f_R0_ext. intros i Hi. rewrite cvKey_odd. ring.
+  rewrite Ropp_mult_distr_l, <- fdg_sum_f_R0_scal.
+  apply fdg_sum_f_R0_ext. intros i Hi. rewrite cvKey_odd. ring.
 Qed.
 
 Lemma rdot_cvKey_even (p : nat) (z : nat -> R) :
   rdot n (cvKey (2 * p)) z = rdot n (cvF p) z.
-Proof. unfold rdot. apply sum_f_R0_ext. intros i Hi. rewrite cvKey_even. reflexivity. Qed.
+Proof. unfold rdot. apply fdg_sum_f_R0_ext. intros i Hi. rewrite cvKey_even. reflexivity. Qed.
 
 Lemma cvKey_moment (z : nat -> R) (i : nat) :
   sum_f_R0 (fun k => cvKey k i * rdot n (cvKey k) z) cvR
@@ -138,9 +138,9 @@ Lemma cvKey_moment (z : nat -> R) (i : nat) :
 Proof.
   unfold cvR. rewrite rsum_pairs.
   transitivity (sum_f_R0 (fun p => 2 * (cvF p i * rdot n (cvF p) z)) (S n)).
-  - apply sum_f_R0_ext. intros p Hp.
+  - apply fdg_sum_f_R0_ext. intros p Hp.
     rewrite cvKey_even, cvKey_odd, rdot_cvKey_even, rdot_cvKey_odd. ring.
-  - rewrite sum_f_R0_scal, rsum_shift. simpl cvF. reflexivity.
+  - rewrite fdg_sum_f_R0_scal, rsum_shift. simpl cvF. reflexivity.
 Qed.
 
 Lemma rdot_cvG (j : nat) (z : nat -> R) : (j <= n)%nat ->
@@ -149,8 +149,8 @@ Proof.
   intro Hj. unfold rdot, cvG.
   transitivity (sum_f_R0 (fun l => kron j l * z l) n
                 - cvA j / cvS * sum_f_R0 (fun l => cvA l * z l) n).
-  - rewrite <- sum_f_R0_scal, <- sum_f_R0_minus.
-    apply sum_f_R0_ext. intros l Hl. unfold Rdiv. ring.
+  - rewrite <- fdg_sum_f_R0_scal, <- fdg_sum_f_R0_minus.
+    apply fdg_sum_f_R0_ext. intros l Hl. unfold Rdiv. ring.
   - rewrite (kron_sum z n j Hj). unfold Rdiv. ring.
 Qed.
 
@@ -158,7 +158,7 @@ Lemma kron_col (x : nat -> R) (i : nat) : (i <= n)%nat ->
   sum_f_R0 (fun j => kron j i * x j) n = x i.
 Proof.
   intro Hi. rewrite <- (kron_sum x n i Hi).
-  apply sum_f_R0_ext. intros j Hj. unfold kron. rewrite Nat.eqb_sym. reflexivity.
+  apply fdg_sum_f_R0_ext. intros j Hj. unfold kron. rewrite Nat.eqb_sym. reflexivity.
 Qed.
 
 (* sum_j g_j <g_j, z> is the projection of z off a *)
@@ -171,10 +171,10 @@ Proof.
   transitivity (sum_f_R0 (fun j => kron j i * z j - (az / cvS) * (kron j i * cvA j)
                                    - (cvA i / cvS) * (cvA j * z j)
                                    + (cvA i * az / (cvS * cvS)) * (cvA j * cvA j)) n).
-  - apply sum_f_R0_ext. intros j Hj. rewrite (rdot_cvG j z Hj). fold az. unfold cvG.
+  - apply fdg_sum_f_R0_ext. intros j Hj. rewrite (rdot_cvG j z Hj). fold az. unfold cvG.
     field; repeat split; auto using cvS_neq, INR_SSn_neq.
-  - rewrite sum_f_R0_plus, sum_f_R0_minus, sum_f_R0_minus.
-    rewrite sum_f_R0_scal, sum_f_R0_scal, sum_f_R0_scal.
+  - rewrite fdg_sum_f_R0_plus, fdg_sum_f_R0_minus, fdg_sum_f_R0_minus.
+    rewrite fdg_sum_f_R0_scal, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal.
     rewrite (kron_col z i Hi), (kron_col cvA i Hi).
     fold (rdot n cvA z). fold az.
     replace (sum_f_R0 (fun j => cvA j * cvA j) n) with cvS by reflexivity.
@@ -203,9 +203,9 @@ Proof.
   { unfold rdot at 1.
     transitivity (sum_f_R0 (fun i => / INR (S (S n)) * (uz * (u i * z i) + z i * z i
                                        - (az / cvS) * (cvA i * z i))) n).
-    - apply sum_f_R0_ext. intros i Hi. rewrite (cvSig_formula z i Hi). fold uz az.
+    - apply fdg_sum_f_R0_ext. intros i Hi. rewrite (cvSig_formula z i Hi). fold uz az.
       field; repeat split; auto using cvS_neq, INR_SSn_neq.
-    - rewrite sum_f_R0_scal, sum_f_R0_minus, sum_f_R0_plus, sum_f_R0_scal, sum_f_R0_scal.
+    - rewrite fdg_sum_f_R0_scal, fdg_sum_f_R0_minus, fdg_sum_f_R0_plus, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal.
       change (sum_f_R0 (fun i => u i * z i) n) with uz.
       change (sum_f_R0 (fun i => cvA i * z i) n) with az.
       change (sum_f_R0 (fun i => z i * z i) n) with (rnsq n z).
@@ -220,8 +220,8 @@ Proof.
   { unfold rnsq, rdot, w.
     transitivity (sum_f_R0 (fun i => cvS * cvS * (z i * z i) - (2 * cvS * az) * (cvA i * z i)
                                      + az * az * (cvA i * cvA i)) n).
-    - apply sum_f_R0_ext. intros i Hi. ring.
-    - rewrite sum_f_R0_plus, sum_f_R0_minus, sum_f_R0_scal, sum_f_R0_scal, sum_f_R0_scal.
+    - apply fdg_sum_f_R0_ext. intros i Hi. ring.
+    - rewrite fdg_sum_f_R0_plus, fdg_sum_f_R0_minus, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal, fdg_sum_f_R0_scal.
       fold (rdot n cvA z). fold az.
       replace (sum_f_R0 (fun i => z i * z i) n) with (rnsq n z) by reflexivity.
       replace (sum_f_R0 (fun i => cvA i * cvA i) n) with cvS by reflexivity.
@@ -258,8 +258,8 @@ Proof.
     (* s (u.z) = (a.z) mu *)
     assert (Hsu : cvS * uz = az * cvMu).
     { change uz with (rdot n u z). unfold cvMu, rdot.
-      rewrite <- sum_f_R0_scal, <- sum_f_R0_scal.
-      apply sum_f_R0_ext. intros i Hi.
+      rewrite <- fdg_sum_f_R0_scal, <- fdg_sum_f_R0_scal.
+      apply fdg_sum_f_R0_ext. intros i Hi.
       pose proof (Hwi i Hi) as H0. unfold w in H0.
       assert (E1 : cvS * z i = az * cvA i) by lra.
       replace (cvS * (u i * z i)) with (u i * (cvS * z i)) by ring.
@@ -300,7 +300,7 @@ Proof.
 Qed.
 
 (* the direction that grows: y = W_v u *)
-Definition cvY : nat -> R := mv n Wv u.
+Definition cvY : nat -> R := fdg_mv n Wv u.
 
 Lemma cvSig_at_a (l : nat) : (l <= n)%nat -> cvSig cvA l = cvLam * u l.
 Proof.
@@ -320,14 +320,14 @@ Proof.
                     (fun k => cvKey k l * rdot n (cvKey k) cvA) cvR) n).
     + f_equal.
       transitivity (sum_f_R0 (fun k => sum_f_R0 (fun l => Wv i l * (cvKey k l * rdot n (cvKey k) cvA)) n) cvR).
-      * apply sum_f_R0_ext. intros k Hk. rewrite cvVrad. unfold cvVal, mv.
-        rewrite Rmult_comm, <- sum_f_R0_scal. apply sum_f_R0_ext. intros l Hl. ring.
+      * apply fdg_sum_f_R0_ext. intros k Hk. rewrite cvVrad. unfold cvVal, fdg_mv.
+        rewrite Rmult_comm, <- fdg_sum_f_R0_scal. apply fdg_sum_f_R0_ext. intros l Hl. ring.
       * rewrite (rsum_swap (fun k l => Wv i l * (cvKey k l * rdot n (cvKey k) cvA)) cvR n).
-        apply sum_f_R0_ext. intros l Hl. rewrite sum_f_R0_scal. reflexivity.
-    + rewrite <- sum_f_R0_scal. apply sum_f_R0_ext. intros l Hl. ring.
+        apply fdg_sum_f_R0_ext. intros l Hl. rewrite fdg_sum_f_R0_scal. reflexivity.
+    + rewrite <- fdg_sum_f_R0_scal. apply fdg_sum_f_R0_ext. intros l Hl. ring.
   - transitivity (sum_f_R0 (fun l => cvLam * (Wv i l * u l)) n).
-    + apply sum_f_R0_ext. intros l Hl. rewrite (cvSig_at_a l Hl). ring.
-    + rewrite sum_f_R0_scal. reflexivity.
+    + apply fdg_sum_f_R0_ext. intros l Hl. rewrite (cvSig_at_a l Hl). ring.
+    + rewrite fdg_sum_f_R0_scal. reflexivity.
 Qed.
 
 Lemma cvY_nonzero : 0 < rnsq n cvY.
@@ -343,7 +343,7 @@ Proof.
   assert (cvS = 0).
   { unfold cvS, rnsq, rdot. apply sum_f_R0_all_zero. intros i Hi.
     assert (cvA i = 0).
-    { unfold cvA. fold cvY. unfold mv. apply sum_f_R0_all_zero. intros l Hl.
+    { unfold cvA. fold cvY. unfold fdg_mv. apply sum_f_R0_all_zero. intros l Hl.
       rewrite (Hyi l Hl). ring. }
     rewrite H1. ring. }
   pose proof cvS_pos. lra.
@@ -358,7 +358,7 @@ Theorem expansive_loop_has_unstable_configuration :
   (forall i, sum_f_R0 (fun k => cvKey k i) cvR = 0) /\
   (forall z, 0 < rnsq n z -> 0 < rdot n z (cvSig z)) /\
   (forall z, 0 < rnsq n z -> ~ (forall k, (k <= cvR)%nat -> 0 <= rdot n (cvKey k) z)) /\
-  (forall k i, Vrad cvKey cvDel k i = mv n Wv (cvKey k) i) /\
+  (forall k i, Vrad cvKey cvDel k i = fdg_mv n Wv (cvKey k) i) /\
   (forall i, (i <= n)%nat -> field n cvR cvKey cvDel Wq T origin i = 0) /\
   (forall x k, (k <= n)%nat ->
      derivable_pt_lim (fun t => alongu origin x t k + eta * field n cvR cvKey cvDel Wq T (alongu origin x t) k) 0
