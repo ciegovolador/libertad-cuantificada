@@ -224,3 +224,5 @@
 -theories/ExplicitRepellerRadius.v
 -theories/ExpansiveLoopConverse.v
 -theories/SoftmaxAttentionNonExpansive.v
+-theories/WeightDecayObservableDynamics.v
+-theories/ReducedObjectiveUniqueBelowThreshold.v
