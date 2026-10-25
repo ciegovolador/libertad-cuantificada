@@ -21,7 +21,9 @@
 (*   k3_softmax_nonexpansive: |b(v2) - b(v1)| <= |v2 - v1|;           *)
 (*   k3_softmax_contractive, k3_contraction_factor_lt_1: with         *)
 (*     K = bv RE2 bk RE2 bq, |b(v2) - b(v1)|^2 <= (K/T^2)|v2 - v1|^2, *)
-(*     and K/T^2 < 1 below the strict threshold.                      *)
+(*     and K/T^2 < 1 below the strict threshold;                      *)
+(*   k3_strict_regime_fixed_point: there b has a unique fixed point   *)
+(*     (Banach, BanachContractionDecay.v).                            *)
 (*                                                                    *)
 (* Nothing admitted, no axioms of its own.                            *)
 (**********************************************************************)
@@ -33,6 +35,7 @@ Require Import Libertad.JacobianSegmentIntegralBound.
 Require Import Libertad.AttentionNonExpansiveGeneralDim.
 Require Import Libertad.AttentionNonExpansivePaperThreshold.
 Require Import Libertad.FluctuationDissipationGeneralDirection.
+Require Import Libertad.BanachContractionDecay.
 Open Scope R_scope.
 
 Section SoftmaxNonExpansive.
@@ -226,7 +229,7 @@ Proof.
 Qed.
 
 Theorem k3_softmax_nonexpansive (v1 v2 : nat -> R) :
-  nsq d (vsub (fun k => k3_b k v2) (fun k => k3_b k v1)) <= nsq d (vsub v2 v1).
+  nsq d (jsb_vsub (fun k => k3_b k v2) (fun k => k3_b k v1)) <= nsq d (jsb_vsub v2 v1).
 Proof.
   apply (nonexpansive_from_jacobian_bound d k3_b k3_Gamma v1 v2).
   - intros k t _. apply k3_chain.
@@ -254,8 +257,8 @@ Proof.
 Qed.
 
 Theorem k3_softmax_contractive (v1 v2 : nat -> R) :
-  nsq d (vsub (fun k => k3_b k v2) (fun k => k3_b k v1)) <=
-  (/ T * / T * (bv * RE2 * (bk * RE2) * bq)) * nsq d (vsub v2 v1).
+  nsq d (jsb_vsub (fun k => k3_b k v2) (fun k => k3_b k v1)) <=
+  (/ T * / T * (bv * RE2 * (bk * RE2) * bq)) * nsq d (jsb_vsub v2 v1).
 Proof.
   apply (contractive_from_jacobian_bound d k3_b k3_Gamma v1 v2).
   - assert (0 < / T) by (apply Rinv_0_lt_compat; lra).
@@ -276,6 +279,32 @@ Proof.
   intro H. assert (HT2 : 0 < T * T) by nra.
   replace (/ T * / T * (bv * RE2 * (bk * RE2) * bq)) with ((bv * RE2 * (bk * RE2) * bq) / (T * T)) by (field; lra).
   apply (Rmult_lt_reg_r (T * T)); [exact HT2 |]. unfold Rdiv. rewrite Rmult_assoc, Rinv_l by lra. lra.
+Qed.
+
+(* the strict regime, end to end: below K < T^2 the softmax field has a unique fixed point
+   (Banach, BanachContractionDecay.v, fed with k3_softmax_contractive) *)
+Theorem k3_strict_regime_fixed_point :
+  bv * RE2 * (bk * RE2) * bq < T * T ->
+  exists p, nsq d (vsub (fun k => k3_b k p) p) = 0 /\
+    forall q, nsq d (vsub (fun k => k3_b k q) q) = 0 -> nsq d (vsub q p) = 0.
+Proof.
+  intro Hs.
+  set (K' := / T * / T * (bv * RE2 * (bk * RE2) * bq)).
+  assert (HK1 : K' < 1) by (apply k3_contraction_factor_lt_1; exact Hs).
+  assert (HK0 : 0 <= K').
+  { unfold K'. assert (0 < / T) by (apply Rinv_0_lt_compat; lra).
+    pose proof (hRE 0%nat (Nat.le_0_l m)) as H0. pose proof (nsq_nonneg d (e 0%nat)) as Hn.
+    assert (0 <= RE2) by lra. assert (0 <= bv * RE2 * (bk * RE2) * bq) by (repeat apply Rmult_le_pos; lra).
+    assert (0 <= / T * / T) by nra. apply Rmult_le_pos; lra. }
+  set (c := sqrt K').
+  assert (Hcc : c * c = K') by (apply sqrt_sqrt; exact HK0).
+  assert (c0 : 0 <= c) by apply sqrt_pos.
+  assert (c1 : c < 1) by nra.
+  set (bb := fun p (k : nat) => k3_b k p).
+  assert (Hcontract : forall x y, nsq d (vsub (bb x) (bb y)) <= c * c * nsq d (vsub x y)).
+  { intros x y. rewrite Hcc. exact (k3_softmax_contractive y x). }
+  exists (pstar d bb c c0 c1 Hcontract (fun _ => 0)).
+  exact (banach_fixed_point_exists_unique d bb c c0 c1 Hcontract (fun _ => 0)).
 Qed.
 
 End SoftmaxNonExpansive.
