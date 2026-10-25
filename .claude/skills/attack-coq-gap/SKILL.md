@@ -339,6 +339,10 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
       `sum_f_R0 (Csimp k) n`, no `sum_f_R0 (fun j => Csimp k j) n`. Un lema enunciado con el
       lambda no encuentra el subtérmino («Found no subterm matching»). Enunciar los lemas de
       suma en la forma eta-reducida cuando el sumando es una aplicación parcial.
+    - `Rmult_le_0_r` **no existe** en este stdlib (dos veces el 2026-10-25). Para `x <= 0` y `0 < y` ⟹
+      `x * y <= 0`: `assert (x * y <= 0 * y) by (apply Rmult_le_compat_r; lra)` y después `lra`.
+      Y en una fila de tabla para un resultado que queda ◐, abrir con ◐ aunque la parte nueva sea ⊢:
+      `test_coq_table_drift.py` compara la marca inicial con §6.4.
     - `exp_ineq1` cambió de firma entre stdlibs: `0 < x -> 1 + x < exp x` en el jsCoq del
       bundle, `x <> 0 -> …` en el de opam. Un `exact Hp` compila en uno y no en el otro.
       Portable: `apply exp_ineq1; (lra || (apply Rgt_not_eq; lra))`. (2026-10-25.)

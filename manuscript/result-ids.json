@@ -284,6 +284,7 @@
       "coq": [
         "GaugeQuotientBalanced.v",
         "RayDegreeLaw.v",
+        "ReducedObjectiveUniqueBelowThreshold.v",
         "ReducedSlowObjectiveIsConvex.v",
         "RotationGaugeGeneralDim.v",
         "ScaleRayNoMyopicNash.v",

@@ -184,7 +184,7 @@ El script corre `build_all.sh --html-only`, copia `artifacts/web/` a un director
 
 ```bash
 ./analysis/build_all.sh --html-only     # todo menos el PDF (salta pandoc/typst)
-./analysis/build_all.sh --verify-coq    # además, verifica las 225 teorías de coq/theories/*.v en jsCoq (las 39 nativas piden coqc: ver coq/README.md)
+./analysis/build_all.sh --verify-coq    # además, verifica las 227 teorías de coq/theories/*.v en jsCoq (las 39 nativas piden coqc: ver coq/README.md)
 ./analysis/build_all.sh --skip-coq-web  # salta el Coq interactivo (evita el install de jsCoq, ~140MB, la primera vez)
 ```
 
@@ -198,7 +198,7 @@ manuscript/paper.md    el paper — fuente única de verdad
 analysis/               scripts que construyen artifacts/ desde las fuentes (ver su README)
 artifacts/               salidas regenerables: PDF, web, mapa, tabla, figuras
 sources/                 notas de trabajo (una idea por archivo; índice en sources/INDEX.md)
-coq/                     formalización parcial en Coq (225 + 39 teorías, 0 admits — ver coq/README.md)
+coq/                     formalización parcial en Coq (227 + 39 teorías, 0 admits — ver coq/README.md)
 reviews/                 auditorías y revisiones con fecha, registro histórico (índice en reviews/INDEX.md)
 review/                  una auditoría de claridad de otra sesión de trabajo (registro histórico)
 tests/                   la suite de pytest: guardas del paper, del sitio y de Coq
@@ -228,7 +228,7 @@ sitio, registro histórico).
 
 ## Verificación matemática (Coq)
 
-225 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 39 en mathcomp nativo, cero
+227 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 39 en mathcomp nativo, cero
 `Admitted`, verificadas con un checker real vía jsCoq/WASM (las 39 nativas requieren
 `coqc` de opam y no compilan bajo el bundle jsCoq/WASM). El showroom web
 (`artifacts/web/coq/`) expone hoy una curaduría de 30 (`ALL_THEORIES` en `analysis/build_coq_web.py`); todas las teorías son
