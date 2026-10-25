@@ -97,6 +97,15 @@ class BaseLabTest:
 
     @pytest.fixture
     def lab_page(self, page: Page, http_server: str):
+        # These tests exercise the labs, not the first-visit lesson tour; a fresh browser
+        # profile has never "seen" the tour, so TourEngine opens it and its tooltip can sit
+        # over the control under test (2026-10-15: a title change moved the layout and the
+        # continuation lab's tab became unclickable). Mark the page's tour as done before any
+        # script runs, the same flag TourEngine sets when a visitor finishes or skips it.
+        page.add_init_script(
+            "try { var s = location.pathname.split('/').pop().replace('.html', '');"
+            " localStorage.setItem('libertad-tour-lab-' + s + '-done', '1'); } catch (e) {}"
+        )
         page.goto(http_server + self.BASE)
         page.wait_for_load_state("networkidle")
         return page

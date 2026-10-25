@@ -394,10 +394,10 @@ def test_paper_coq_preamble_side_counts_match_the_tree():
     with_hypothesis = sum(
         1 for f in theories if re.search(r"^Hypothesis ", f.read_text(encoding="utf-8"), re.M)
     )
-    m = re.search(r"Más \*\*(\d+) archivos\*\* que importan hechos externos", text)
-    assert m, "§6.4 no longer states the Hypothesis-importing file count in the guarded form"
+    m = re.search(r"Más \*\*(\d+) archivos\*\* que declaran premisas como `Hypothesis`", text)
+    assert m, "§6.4 no longer states the Hypothesis-declaring file count in the guarded form"
     assert int(m.group(1)) == with_hypothesis, (
-        f"§6.4 says {m.group(1)} files import external facts as Hypothesis; "
+        f"§6.4 says {m.group(1)} files declare premises as Hypothesis; "
         f"the tree has {with_hypothesis}"
     )
 

@@ -60,6 +60,8 @@ BANNED = [
     "la ligadura es **inversa**",
     "concavidad del caso lineal **no** generaliza",
     "existencia ∅; EDO ∅",
+    "existencia ∅; ecuación diferencial ∅",
+    "existencia ∅; ecuación lenta ∅",
     "no se deriva de la contracción del mapa",
     "pide valor intermedio",
     "reparada syss $m>k$",
@@ -70,6 +72,7 @@ BANNED = [
     "ninguna regla que sea\n   producto de",
     "con las que el Teorema 1(i) tiene instancia (Proposición 23)",
     "con las regiones dadas, la estabilidad rápida global vale, también con la copia EMA viva, **syss**",
+    "con las regiones dadas, la estabilidad rápida global vale, también con la copia lenta viva, **syss**",
     "atracción global syss el lazo es disipativo",
 ]
 
@@ -85,7 +88,8 @@ def test_banned_readings_do_not_return():
 
 
 FLOOR = re.compile(
-    r"(restaura|devuelve|restaurando)[^.|]{0,40}\bpiso|\brepara\W+(?:\*\*)?\s*la acotación", re.I)
+    r"(restaura|devuelve|restaurando)[^.|]{0,40}\bpiso|\brepara\W+(?:\*\*)?\s*la acotación", re.I
+)
 QUALIFIER = re.compile(r"umbral|un factor|\\mu>|μ >|mu >", re.I)
 
 
@@ -94,7 +98,7 @@ def floor_claims_without_threshold(text: str) -> list[str]:
     ray) within the same sentence-sized window."""
     bad = []
     for m in FLOOR.finditer(text):
-        window = text[max(0, m.start() - 300): m.end() + 300]
+        window = text[max(0, m.start() - 300) : m.end() + 300]
         if not QUALIFIER.search(window):
             bad.append(window[250:420].replace("\n", " "))
     return bad
@@ -112,7 +116,8 @@ def test_floor_detector_is_not_vacuous():
     assert floor_claims_without_threshold("el *weight decay* restaura el piso, y listo.")
     assert floor_claims_without_threshold("lo que **repara** la acotación casi segura, y listo.")
     assert not floor_claims_without_threshold(
-        "el *weight decay* restaura el piso por encima del umbral de K.4.")
+        "el *weight decay* restaura el piso por encima del umbral de K.4."
+    )
 
 
 def _field_that_always_escapes():
@@ -137,38 +142,47 @@ def test_a_dying_step_is_not_a_fixed_point():
 def test_sweep_seeds_are_stable_across_processes():
     h1, _ = _field_that_always_escapes()
     assert h1.stable_seed(2, 1, "random", 0.2, 0.01, "sweep-v1") == h1.stable_seed(
-        2, 1, "random", 0.2, 0.01, "sweep-v1")
+        2, 1, "random", 0.2, 0.01, "sweep-v1"
+    )
     src = (ROOT / "analysis" / "h1_exploration.py").read_text(encoding="utf-8")
     assert not re.search(r"\bhash\(\(", src), "salted hash() used as a seed"
 
 
-NO_STATIONARY = re.compile(r"ning[uú]n (?:estacionario|equilibrio)(?! no trivial)(?! \*\*no trivial)[^.]{0,80}"
-                           r"(?:Nash|hiperb[oó]lico)")
+NO_STATIONARY = re.compile(
+    r"ning[uú]n (?:estacionario|equilibrio)(?! no trivial)(?! \*\*no trivial)[^.]{0,80}"
+    r"(?:Nash|hiperb[oó]lico)"
+)
 
 
 def unqualified_no_stationary_claims(text: str) -> list[str]:
     """'ningún estacionario ... Nash/hiperbólico' must say 'no trivial': the null rule is one."""
     out = []
     for m in NO_STATIONARY.finditer(text):
-        window = text[max(0, m.start() - 200): m.end() + 200]
+        window = text[max(0, m.start() - 200) : m.end() + 200]
         if "no trivial" not in window and "sin regularizar" not in window:
-            out.append(text[m.start(): m.end()].replace("\n", " "))
+            out.append(text[m.start() : m.end()].replace("\n", " "))
     return out
 
 
 def test_no_stationary_claims_say_nontrivial():
-    bad = unqualified_no_stationary_claims((ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8"))
+    bad = unqualified_no_stationary_claims(
+        (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    )
     assert not bad, "\n".join(bad)
 
 
 def test_no_stationary_detector_is_not_vacuous():
-    assert unqualified_no_stationary_claims("con reglas factorizadas ningún estacionario es Nash miope.")
+    assert unqualified_no_stationary_claims(
+        "con reglas factorizadas ningún estacionario es Nash miope."
+    )
     assert not unqualified_no_stationary_claims(
-        "con reglas factorizadas ningún estacionario no trivial es Nash miope.")
+        "con reglas factorizadas ningún estacionario no trivial es Nash miope."
+    )
 
 
 NULL_RULE_INSTANCE = re.compile(
-    r"(?:regla nula|en el origen)[^.]{0,160}?(?:Teorema 1\(i\)|s[ií] se aplica|la satisface|aplica —)")
+    r"(?:regla nula|en el origen)[^.]{0,160}?(?:Teorema 1\(i\)|s[ií] se aplica|la satisface|aplica —)"
+)
 FAST_QUALIFIER = re.compile(r"r[aá]pid|signos opuestos")
 
 
@@ -176,23 +190,26 @@ def null_rule_instance_claims_without_fast_stability(text: str) -> list[str]:
     """'the null rule is a Theorem 1(i) instance' must name its fast-stability condition."""
     bad = []
     for m in NULL_RULE_INSTANCE.finditer(text):
-        window = text[max(0, m.start() - 250): m.end() + 250]
+        window = text[max(0, m.start() - 250) : m.end() + 250]
         if not FAST_QUALIFIER.search(window):
-            bad.append(text[m.start(): m.end()].replace("\n", " "))
+            bad.append(text[m.start() : m.end()].replace("\n", " "))
     return bad
 
 
 def test_null_rule_instance_claims_name_fast_stability():
     bad = null_rule_instance_claims_without_fast_stability(
-        (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8"))
+        (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    )
     assert not bad, "\n".join(bad)
 
 
 def test_null_rule_detector_is_not_vacuous():
     assert null_rule_instance_claims_without_fast_stability(
-        "en la regla nula, con weight decay, sí se aplica, y es la única instancia trivial.")
+        "en la regla nula, con weight decay, sí se aplica, y es la única instancia trivial."
+    )
     assert not null_rule_instance_claims_without_fast_stability(
-        "en la regla nula sí se aplica donde la capa rápida es estable en ella.")
+        "en la regla nula sí se aplica donde la capa rápida es estable en ella."
+    )
 
 
 def test_null_rule_census_matches_the_scalar_dichotomy():
@@ -213,9 +230,12 @@ def test_null_rule_census_matches_the_scalar_dichotomy():
         lam, mu, bp, be = rng.uniform(0, 1, 4)
         cp, ce = rng.normal(size=2)
         z = complex(rng.normal(), rng.normal())
-        M = np.array([[1 - lam, lam, cp, 0], [bp, 1 - bp, 0, 0],
-                      [ce, 0, 1 - mu, mu], [0, 0, be, 1 - be]])
-        chi = (z - 1) ** 2 * (z - 1 + lam + bp) * (z - 1 + mu + be) - cp * ce * (z - 1 + bp) * (z - 1 + be)
+        M = np.array(
+            [[1 - lam, lam, cp, 0], [bp, 1 - bp, 0, 0], [ce, 0, 1 - mu, mu], [0, 0, be, 1 - be]]
+        )
+        chi = (z - 1) ** 2 * (z - 1 + lam + bp) * (z - 1 + mu + be) - cp * ce * (z - 1 + bp) * (
+            z - 1 + be
+        )
         assert abs(np.linalg.det(z * np.eye(4) - M) - chi) < 1e-9
 
 
@@ -223,8 +243,10 @@ def test_cocoercivity_claim_has_its_composition():
     """The paper says Baillon-Haddad is no longer imported for Observation 11's convergence;
     that is true only while the convergence theorem is instantiated with the proved lemma."""
     paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
-    coq = (ROOT / "coq" / "theories" / "BaillonHaddadSatiatedConvergence.v").read_text(encoding="utf-8")
-    if "ya no se importa" in paper:
+    coq = (ROOT / "coq" / "theories" / "BaillonHaddadSatiatedConvergence.v").read_text(
+        encoding="utf-8"
+    )
+    if "Baillon–Haddad no se importa" in paper or "ya no se importa" in paper:
         assert "Theorem satiated_branch_converges_real_field" in coq
         assert "satiated_cocoercive nR d Ccal Wq T" in coq
 
@@ -257,6 +279,9 @@ def test_proposition_21_existential_step_is_mechanized():
     """The paper marks Proposition 21 and Corollary 6 as fully mechanized; that is true only
     while the existential step and the general-n corollary exist in Coq."""
     coq = (ROOT / "coq" / "theories" / "MinorityNeighbourhoodFails.v").read_text(encoding="utf-8")
-    for name in ("prop21iii_minority_neighbourhood_fails", "cor6_separable_rule_fails_general_n",
-                 "cor6_product_identity"):
+    for name in (
+        "prop21iii_minority_neighbourhood_fails",
+        "cor6_separable_rule_fails_general_n",
+        "cor6_product_identity",
+    ):
         assert f"Theorem {name}" in coq or f"Lemma {name}" in coq, name

@@ -44,15 +44,17 @@ def _sweep_config_defaults() -> dict:
 
 # ---------------------------------------------------------------- Lewin sweep (§2.2)
 
+# The sweep parameters left §2.2's notation note when the instrument got its own symbols
+# (λ_cult, μ_cult, 2026-10-15); their one carrier is now Apéndice J's description of the run.
 SWEEP_SENTENCE = re.compile(
-    r"barrido de J con \$\\beta=\\tau=(?P<tau>[0-9.]+)\$, \$\\eta=(?P<eta>[0-9.]+)\$, "
-    r"\$T=(?P<T>[0-9.]+)\$, \$d=(?P<d>\d+),R=(?P<R>\d+)\$"
+    r"barrido usa \$\\beta=\\tau=(?P<tau>[0-9.]+)\$, \$\\eta=(?P<eta>[0-9.]+)\$, "
+    r"\$T=(?P<T>[0-9.]+)\$, \$d=(?P<d>\d+)\$, \$R=(?P<R>\d+)\$"
 )
 
 
 def _check_sweep_sentence(text: str, cfg: dict) -> None:
     m = SWEEP_SENTENCE.search(text)
-    assert m, "§2.2 no longer states the sweep parameters in the guarded form"
+    assert m, "Apéndice J no longer states the sweep parameters in the guarded form"
     got = {k: float(v) for k, v in m.groupdict().items()}
     want = {
         "tau": cfg["tau"],
@@ -61,16 +63,16 @@ def _check_sweep_sentence(text: str, cfg: dict) -> None:
         "d": cfg["d"],
         "R": cfg["nregions"],
     }
-    assert got == want, f"§2.2 sweep parameters {got} != SweepConfig defaults {want}"
+    assert got == want, f"Apéndice J sweep parameters {got} != SweepConfig defaults {want}"
 
 
-def test_sweep_parameters_in_section_2_2_match_the_instrument():
+def test_sweep_parameters_in_appendix_j_match_the_instrument():
     _check_sweep_sentence(_paper(), _sweep_config_defaults())
 
 
 def test_sweep_parameter_guard_is_not_vacuous():
     cfg = _sweep_config_defaults()
-    bad = r"(barrido de J con $\beta=\tau=0.5$, $\eta=0.05$, $T=2$, $d=16,R=8$; ver §4.6)"
+    bad = r"barrido usa $\beta=\tau=0.5$, $\eta=0.05$, $T=2$, $d=16$, $R=8$"
     with pytest.raises(AssertionError):
         _check_sweep_sentence(bad, cfg)
 
@@ -79,7 +81,7 @@ def test_sweep_parameter_guard_is_not_vacuous():
 
 RANDOM_ROW = re.compile(
     r"\| 17 cabezas al azar \| \$(?P<lo>[0-9.]+)\$–\$(?P<hi>[0-9.]+)\$ \| "
-    r"(?P<n>\w+) sorteos \(.*?\): media \$(?P<mean>[0-9.]+)\$, DE \$(?P<sd>[0-9.]+)\$ \|"
+    r"(?P<n>\w+) sorteos \(.*?\): media \$(?P<mean>[0-9.]+)\$, (?:DE|desviación estándar) \$(?P<sd>[0-9.]+)\$ \|"
 )
 COOL_ROW = re.compile(
     r"\| \$\\le(?P<T>[0-9.]+)\$ \| \$\\ge(?P<acc>[0-9.]+)\$ \| enfriar no daña \|"
@@ -302,9 +304,9 @@ CROSSING = ROOT / "artifacts" / "lewin_crossing_budget.json"
 
 #: Appendix J's paragraph, and the two prose sites that quote its constant.
 CROSSING_BODY = re.compile(
-    r"18 cruces y (?P<runs>\d+) corridas, sobre \$\\mu'\\in\[0\.1,\\,2\.2\]\$ \(un\s*\n?"
+    r"18 cruces y (?P<runs>\d+) corridas, sobre \$\\mu_\{\\mathrm\{cult\}\}\\in\[0\.1,\\,2\.2\]\$ \(un\s*\n?"
     r"rango de \$(?P<span>\d+)\\times\$\).*?"
-    r"escala como \$\\mu'\^\{(?P<exponent>[0-9.]+)\}\$.*?"
+    r"escala como \$\\mu_\{\\mathrm\{cult\}\}\^\{(?P<exponent>[0-9.]+)\}\$.*?"
     r"entre \$(?P<lo>[0-9.]+)\$ y \$(?P<hi>[0-9.]+)\\times10\^\{-4\}\$ en las "
     r"(?P<configs>\d+) configuraciones, un\s*\n?\$\\pm(?P<spread>[0-9.]+)\\,\\%\$ alrededor de "
     r"\$(?P<centre>[0-9.]+)\\times10\^\{-4\}\$, con desplazamiento peor de\s*\n?"
@@ -443,7 +445,7 @@ def test_crossing_budget_guard_is_not_vacuous():
     with pytest.raises(AssertionError):
         _check_crossing(bad, art)
     # a scaling exponent copied from the hypothesis instead of the measurement
-    bad = text.replace(r"escala como $\mu'^{0.96}$", r"escala como $\mu'^{2.00}$", 1)
+    bad = text.replace(r"escala como $\mu_{\mathrm{cult}}^{0.96}$", r"escala como $\mu_{\mathrm{cult}}^{2.00}$", 1)
     with pytest.raises(AssertionError):
         _check_crossing(bad, art)
     # a configuration count that outruns the sweep

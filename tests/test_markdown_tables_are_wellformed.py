@@ -119,7 +119,20 @@ def broken_rows(text: str) -> list[tuple[int, int, int]]:
                 break
             row = _normalise(lines[j])
             if row is None:
-                break
+                # GFM ends a table only at a blank line or another block (heading, fence,
+                # a blockquote boundary); any other line is RENDERED as a row of the table.
+                # Breaking here hid ~200 rows of coq-verification-table.md behind one
+                # wrapped row (found 2026-10-25), and a paper proof line rendered as a
+                # table cell.
+                stripped = lines[j].strip()
+                inner = stripped.lstrip(">").strip()
+                if not stripped or not inner or inner.startswith("#") or FENCE.match(inner):
+                    break
+                if stripped.startswith(">") != lines[i].lstrip().startswith(">"):
+                    break
+                bad.append((j + 1, 1, width))
+                j += 1
+                continue
             got = cell_count(row)
             if got != width:
                 bad.append((j + 1, got, width))
@@ -190,6 +203,10 @@ def test_every_markdown_table_renders_with_its_header_columns():
         ("> | a | b |\n> |---|---|\n> | 1 | 2 |\n", 0),  # tabla en blockquote
         ("```\n| a | b |\n|---|---|\n| $|x|$ | 2 |\n```\n", 0),  # dentro de un fence
         ("| $|x|$ | b |\n|---|---|\n| 1 | 2 |\n", 1),  # la CABECERA es la rota
+        ("| a | b |\n|---|---|\n| 1 | 2 |\nsigue la fila\n| 3 | 4 |\n", 1),  # linea sin pipe DENTRO
+        ("| a | b |\n|---|---|\n| 1 | 2 |\n\nparrafo\n", 0),  # tras linea en blanco: no
+        ("> | a | b |\n> |---|---|\n> | 1 | 2 |\n> *(Dem.)*\n", 1),  # el caso del paper
+        ("> | a | b |\n> |---|---|\n> | 1 | 2 |\n>\n> *(Dem.)*\n", 0),  # su correccion
     ],
 )
 def test_detector_is_not_vacuous(table, expected):

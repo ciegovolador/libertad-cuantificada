@@ -13,7 +13,7 @@ Three claims, one test each, plus the re-derivation that keeps the artifact hone
    direct own-Hessian along the scale ray is -4 Var_w(alpha)/T^2 (per unit |theta|^2):
    the Coq theorem, read off the numbers.  The FULL reduced J need not be: the indirect
    term through x*(theta) can rescue the ray (it does at one point), but kappa_0 < 0 holds.
-3. With gauge-invariant rules A = W_q^T W_k the sign is not forced, and joint fixed
+3. With gauge-invariant rules W̄ = W_q^T W_k (the paper's \\overline W) the sign is not forced, and joint fixed
    points with a Hurwitz fast layer and kappa_0 > 0 exist: Teorema 1(i) has an
    instance on F (relative to the leaf).
 """

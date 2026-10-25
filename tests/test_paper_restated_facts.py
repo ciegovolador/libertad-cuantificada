@@ -88,9 +88,7 @@ def stale_qed_citations(text: str, counts: dict):
     bad = []
     for m in QED_CITE.finditer(text):
         name, n = m.group(1), int(m.group(3))
-        if "→" in m.group(
-            2
-        ):  # an explicit history ("11→15 Qed") cites the new value last
+        if "→" in m.group(2):  # an explicit history ("11→15 Qed") cites the new value last
             continue
         if name in counts and counts[name] != n:
             bad.append(f"{name}: says {n}, has {counts[name]}")
@@ -103,9 +101,7 @@ def test_cited_qed_counts_match_files():
     for rel in LIVING:
         bad += [
             f"{rel}: {b}"
-            for b in stale_qed_citations(
-                (ROOT / rel).read_text(encoding="utf-8"), counts
-            )
+            for b in stale_qed_citations((ROOT / rel).read_text(encoding="utf-8"), counts)
         ]
     assert not bad, "\n".join(bad)
 
@@ -136,7 +132,7 @@ def same_line_qed_mismatches(text: str, counts: dict):
     bad = []
     for m in re.finditer(r"`([A-Za-z0-9_]+)\.v`", text):
         end = text.find("\n", m.end())
-        window = text[m.end(): end if end != -1 else len(text)]
+        window = text[m.end() : end if end != -1 else len(text)]
         nxt = re.search(r"`[A-Za-z0-9_]+\.v`", window)
         if nxt:
             window = window[: nxt.start()]
@@ -180,8 +176,7 @@ def test_tc_amplitude_counts_match_artifact():
     per = sum(1 for k in art["universal_amplitude"][0] if k.startswith("amplitude_at_"))
     t = _paper()
     measured = [
-        int(m.group(1))
-        for m in re.finditer(r"(\d+) mediciones (?:de amplitud|no circulares)", t)
+        int(m.group(1)) for m in re.finditer(r"(\d+) mediciones (?:de amplitud|no circulares)", t)
     ]
     assert measured, "the paper must cite the amplitude measurements"
     assert all(n == configs * per for n in measured), (measured, configs * per)
@@ -194,10 +189,10 @@ def test_tc_amplitude_counts_match_artifact():
 def e3_census(text: str):
     rows = re.findall(r"^\| \*\*F\d\*\*[^\n]*", text, re.M)
     cells = [c.strip() for r in rows for c in r.split("|")[2:-1]]
-    rest = [c for c in cells if "⊢" not in c and c not in ("∅", "—")]
+    rest = [c for c in cells if "✓" not in c and c not in ("∅", "—")]
     return {
         "cells": len(cells),
-        "proved": sum("⊢" in c for c in cells),
+        "proved": sum("✓" in c for c in cells),
         "empty": sum(c == "∅" for c in cells),
         "impossible": sum(c == "—" for c in cells),
         "rest": len(rest),
@@ -213,7 +208,7 @@ def test_e3_census_in_section_6_1_matches_tables():
     t = _paper()
     c = e3_census(t)
     m = re.search(
-        r"De las\s+(\d+) celdas de las dos tablas \(E\.3\): (\d+) llevan al menos una marca \*\*⊢\*\*, "
+        r"De las\s+(\d+) celdas de las dos tablas \((?:Apéndice )?E\.3\): (\d+) llevan al menos una marca \*\*✓\*\*, "
         r"(\d+) son \*\*∅\*\* puro y (\d+)\s+son \*\*—\*\*.*?Las \*\*(\d+)\*\* restantes se reparten en "
         r"(\d+) de sólo\s+\*\*~\*\*.*?(\d+) de sólo \*\*≈\*\*.*?y (\d+) que llevan ambas\.\s+"
         r"Contadas como marcas y no como celdas, \*\*~\*\* aparece (\d+) veces y \*\*≈\*\* (\d+)",
@@ -271,20 +266,16 @@ def sentences(text: str):
     for par in text.split("\n\n"):
         flat = " ".join(par.split())
         # table cells are separate claims: a row title is not scoped by a later cell
-        yield from re.split(
-            r"(?:(?<=[.;])|(?<=[.;]\*\*))\s+(?=[A-ZÁÉÍÓÚ*¿(«])|\s\|\s", flat
-        )
+        yield from re.split(r"(?:(?<=[.;])|(?<=[.;]\*\*))\s+(?=[A-ZÁÉÍÓÚ*¿(«])|\s\|\s", flat)
 
 
 def unscoped(text: str, trigger, scope):
-    return [
-        s[:160]
-        for s in sentences(text)
-        if re.search(trigger, s) and not re.search(scope, s)
-    ]
+    return [s[:160] for s in sentences(text) if re.search(trigger, s) and not re.search(scope, s)]
 
 
-GLOBAL_FALSE = r"(?i)estabilidad rápida global[^.;]{0,40}\bfalsa\b|\bglobal, falsa\b|falsa en los subsistemas"
+GLOBAL_FALSE = (
+    r"(?i)estabilidad rápida global[^.;]{0,40}\bfalsa\b|\bglobal, falsa\b|falsa en los subsistemas"
+)
 GLOBAL_SCOPE = r"(?i)instancias concretas|unicidad|entorno abierto|R=2|Observaci[oó]n(?:es)? [78]|como están enunciadas|tal como están|según el subsistema|en su forma global"
 ROTATION = r"(?i)excluye la rotaci[oó]n|(?:ni siquiera|no) pueden girar|rec[ií]proc[^.;]*espectro es real|espectro es real[^.;]*rec[ií]proc"
 ROTATION_SCOPE = r"(?i)sim[eé]tric|saciad"
@@ -339,6 +330,93 @@ def test_scoped_claim_detectors_are_not_vacuous():
     )
 
 
+# --- restatements that dropped a hypothesis (coherence audit, 2026-10-15) ---------------
+# Four independent reviewers found the same mechanism seven times: a plain-language
+# restatement of a formal result, written by hand in §1.1/§5/§6.1/the abstract, that
+# silently lost a hypothesis the statement carries. Each pair below is (claim, the scope
+# that must travel with it in the same sentence), and each was verified to fire on the
+# paper as it stood before the fix (test_restatement_detectors_are_not_vacuous).
+RESTATEMENTS = {
+    # Teorema 1's bridge has two routes; "three more hypotheses" is only the imported one
+    "bridge": (r"otras tres hipótesis", r"(?i)importad|K\.14"),
+    # K.14's own bridge gives finite-horizon tracking, not long-time behavior
+    "own_bridge": (r"(?i)v[ií]a propia|propia, a pasos|teorema propio a pasos constantes", r"(?i)horizonte finito"),
+    # the third obstruction needs the quotient AND the quadratic penalty (K.6)
+    "reparam": (
+        r"(?i)reparametriz\w+ (?:las )?reglas|parametrizadas por el invariante",
+        r"(?i)penaliz",
+    ),
+    # Corolario 6 needs g neither balanced nor constant
+    "cor6": (r"no balanceada", r"(?i)no constante"),
+    # Proposición 24 is about admissible regions (origin inside the hull, affine span)
+    "admissible": (
+        r"(?i)(?:cualesquiera regiones|toda configuración)[^.;|]{0,160}"
+        r"(?:lazo|disipativ|estabilidad rápida)|(?:lazo|disipativ|estabilidad rápida)"
+        r"[^.;|]{0,160}(?:cualesquiera regiones|toda configuración)",
+        r"(?i)admisible",
+    ),
+    # Proposición 24(iii)'s "iff" has a semidefinite edge
+    "iff_edge": (
+        r"(?i)syss[^.;|]{0,80}(?:lazo|disipativ)|(?:lazo|disipativ)[^.;|]{0,60}\bsyss\b",
+        r"(?i)borde semidefinido",
+    ),
+    # A≠0 is necessary for rotation, not sufficient: the criterion is Definición 9
+    "rotation": (r"(?i)se pierde girando", r"(?i)Definici[oó]n 9"),
+    # Definición 6 partitions only because complejidad-marginal is the bounded remainder
+    "partition": (r"parten las órbitas", r"por definición"),
+    # Proposición 23 rules out only NON-TRIVIAL myopic Nash points (θ=0 is a candidate)
+    "no_nash": (
+        r"(?i)ningún (?:punto )?(?:de reposo|estacionario)[^.;]{0,60}(?:Nash|equilibrio)"
+        r"|no hay ningún Nash miope",
+        r"(?i)no trivial",
+    ),
+    # Apéndice O mechanizes the opposite pushes at the frontier, not that the loop oscillates
+    "oscillation": (
+        r"(?i)(?:el lazo|el bucle|la prescripci[oó]n)[^.;]{0,160}\boscil|\boscila\b[^.;]{0,40}(?:mecanizad|Apéndice O)",
+        r"(?i)no está probad|∅|no se prueba|no está mecanizad",
+    ),
+}
+
+
+def test_restatements_carry_their_hypotheses():
+    text = _paper()
+    bad = [f"{k}: {s}" for k, (trig, scope) in RESTATEMENTS.items() for s in unscoped(text, trig, scope)]
+    assert not bad, "\n".join(bad)
+
+
+def test_restatement_detectors_are_not_vacuous():
+    # The sentences as they stood before the 2026-10-15 fix.
+    old = {
+        "bridge": "Llevarlo a esa ecuación pide además la estabilidad rápida en todo el espacio y otras tres hipótesis.",
+        "reparam": "la segunda se repara midiendo la estabilidad, y la tercera se quita reparametrizando las reglas.",
+        "cor6": "las que se factorizan como una vecina por una función no balanceada de las demás fallan.",
+        "admissible": "si el lazo es disipativo vale con cualesquiera regiones dadas, y pedirla exige que lo sea.",
+        "iff_edge": "vale sobre toda configuración **syss** el lazo consulta–valor es disipativo.",
+        "rotation": "con parte antisimétrica no removible, se pierde girando.",
+        "partition": "con esa precedencia los seis destinos parten las órbitas.",
+        "own_bridge": "la vía propia, a pasos constantes (Apéndice K.14), pide sólo la estabilidad rápida local.",
+        "no_nash": "ningún punto de reposo es un equilibrio del que a ningún jugador le convenga apartarse.",
+        "oscillation": "el lazo manda aumentar de un lado y reducirlo del otro, y oscila (mecanizado, Apéndice O).",
+        "no_nash_old": "ningún punto estacionario no-cero es un equilibrio de Nash.",
+        "oscillation_bucle": "el bucle de §3.2 oscila a través de la frontera (Apéndice O).",
+    }
+    for k, sentence in old.items():
+        trig, scope = RESTATEMENTS[k.removesuffix("_old").removesuffix("_bucle")]
+        assert unscoped(sentence, trig, scope), k
+
+
+def test_no_hand_typed_range_of_definitions_outside_table_labels():
+    # "no consecuencia de las Definiciones 1–4" twice named a range where the reason was one
+    # definition, and the range left out Definición 5. A range is a hand-typed list that a
+    # renumbering silently changes; a table row may still group results by range.
+    hits = [
+        line[:120]
+        for line in _paper().split("\n")
+        if re.search(r"Definiciones \d+\s*[–-]\s*\d+", line) and not line.startswith("| Definiciones")
+    ]
+    assert not hits, "\n".join(hits)
+
+
 def test_coq_line_count_in_paper_matches_theories():
     # The §6.4 headline line count drifted twice in one session (2026-10-12) as proofs were
     # added; it is recomputed here from the files it describes.
@@ -349,3 +427,43 @@ def test_coq_line_count_in_paper_matches_theories():
     m = re.search(r"\d{3} teorías, (\d+) líneas", _paper())
     assert m, "the §6.4 headline must state the line count"
     assert int(m.group(1)) == n, (int(m.group(1)), n)
+
+
+# --- the site's periodic table shows the paper's E.3 (2026-10-16) -----------------------
+# sources/tabla-periodica-extensiva.md feeds artifacts/web/tabla-periodica.html. Its F6 row had
+# stayed at «~ ⊢ ~ ∅ ~ ⊢» after the paper proved F6's vacío and ciclo (Proposición 3): the site
+# showed a weaker claim than the paper. Same rows, same marks, both directions.
+def e3_rows(text: str) -> dict[str, list[str]]:
+    return {
+        m.group(1): [c.strip() for c in m.group(0).split("|")[2:-1]]
+        for m in re.finditer(r"^\| \*\*(F\d)\*\*[^\n]*", text, re.M)
+    }
+
+
+def test_site_periodic_table_matches_appendix_e3():
+    tabla = (ROOT / "sources" / "tabla-periodica-extensiva.md").read_text(encoding="utf-8")
+    paper, site = e3_rows(_paper()), e3_rows(tabla)
+    assert paper and paper.keys() == site.keys(), (sorted(paper), sorted(site))
+    diff = {k: (paper[k], site[k]) for k in paper if paper[k] != site[k]}
+    assert not diff, diff
+
+
+def test_e3_rows_detector_is_not_vacuous():
+    old = "| **F6** 2 mapas fijos | ~ | ✓ | ~ | ∅ | ~ | ✓ |"
+    new = "| **F6** 2 mapas fijos | ✓ | ✓ | ✓ | ∅ | ~ | ✓ |"
+    assert e3_rows(old)["F6"] != e3_rows(new)["F6"]
+
+
+def test_web_showcase_count_in_readme_matches_build_list():
+    # README.md said «curaduría de 27» while ALL_THEORIES held 29 (found 2026-10-25); nothing
+    # tied the number to the list it names.
+    import ast
+
+    src = (ROOT / "analysis" / "build_coq_web.py").read_text(encoding="utf-8")
+    m = re.search(r"ALL_THEORIES\s*=\s*(\[.*?\])", src, re.S)
+    assert m, "ALL_THEORIES not found in analysis/build_coq_web.py"
+    n = len(ast.literal_eval(m.group(1)))
+    t = (ROOT / "README.md").read_text(encoding="utf-8")
+    got = [int(x) for x in re.findall(r"curaduría de (\d+)", t)]
+    assert got, "README.md no longer states the showcase size; update this guard"
+    assert all(g == n for g in got), (got, n)
