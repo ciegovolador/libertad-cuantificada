@@ -39,7 +39,7 @@ L1051-1058 (Observación 5).**
   pero eso significa que **lo único probado es sobre un objeto idealizado** que el paper
   no implementa. Esto ya lo decía la revisión previa y sigue vivo. **🚩→💀** por
   acumulación con lo siguiente.
-- Para la instancia softmax que motiva todo el marco, el paper prueba que **la estabilidad rápida es
+- Para la instancia softmax que motiva todo el marco, el paper prueba que **(H1) es
   falsa** en el único caso resuelto en forma cerrada: `V_+=1, V_-=-1` (denoiser de
   difusión, Apéndice C) da `F'(p*) = 1 + η/T > 1` para todo `η,T>0` (Observación 5,
   G.20). Es decir: no es que el teorema "no se haya verificado" para su caso principal —
@@ -47,8 +47,8 @@ L1051-1058 (Observación 5).**
   con honestidad (L1100, §6.1 ítem 1), pero la estructura argumentativa entera
   (Resumen, Introducción, §4.5) sigue presentando el softmax como la "instancia que
   motiva todo el marco" mientras el resultado demostrado la excluye.
-- **Fix mínimo**: el Resumen debe abrir con "El resultado es condicional a las cuatro hipótesis del puente;
-  la instancia softmax aditiva real está abierta, y la estabilidad rápida es falsa en el único caso
+- **Fix mínimo**: el Resumen debe abrir con "El resultado es condicional a (H1)-(H4);
+  la instancia softmax aditiva real está abierta, y (H1) es falsa en el único caso
   resuelto en forma cerrada (§4.5.10)". Reencuadrar §4.5 para que la Proposición 7
   (LQ, instancia **verificada**) sea el ejemplo protagonista y el softmax sea el
   problema abierto, no la motivación. El plan-fix.md Tramo 3 ya lo prescribe
@@ -61,7 +61,7 @@ El Resumen dice que "dos regímenes lo cierran por completo". El texto real (§4
 dice: el régimen K.2 (núcleo linealizado) compra un teorema **incondicional**; el
 régimen K.3 (cableado amortiguado, softmax intacto) compra un teorema **condicional
 sobre T**: `T ≥ ‖W_q‖‖W_k‖‖W_v‖R_E²` (Apéndice K.3, L2829). "Condicional sobre T" no
-es "cerrar por completo": es demostrar la estabilidad rápida en un subconjunto de parámetros de la
+es "cerrar por completo": es demostrar (H1) en un subconjunto de parámetros de la
 instancia amortiguada, que **además no es la recursión de la Definición 1** (cambia el
 cableado). El Resumen borra esa distinción de grado. **🚩** (el cuerpo es correcto;
 el Resumen vende más de lo que hay).
@@ -147,12 +147,12 @@ asumir. No es error, pero el título del §3.2 es más categórico que el conten
 
 ## C. Hallazgos nuevos (no en la revisión previa)
 
-### C.1 Observación 5 y Apéndice C: la instancia "denoiser" celebrada es la que mata la estabilidad rápida
+### C.1 Observación 5 y Apéndice C: la instancia "denoiser" celebrada es la que mata (H1)
 **Apéndice C L1561-1579; Observación 5 L1051-1058; G.20 L2232-2249.**
 
 El Apéndice C celebra que el denoiser exacto de difusión (`V_+=1, V_-=-1`) **es** la
 conducta de la Definición 1. Pero esa instancia exacta es la que la Observación 5 usa
-para demostrar que la estabilidad rápida es falsa: `F'(p*) = 1 + η/T > 1`, repulsor para todo η,T>0.
+para demostrar que (H1) es falsa: `F'(p*) = 1 + η/T > 1`, repulsor para todo η,T>0.
 Es decir, la identidad más vistosa del paper (atención = denoiser exacto) vive
 **precisamente** en el único punto del espacio de parámetros donde el resultado central
 falla. El paper no lo oculta (Observación 5 lo cita explícitamente), pero la **lectura
@@ -178,7 +178,7 @@ bilateral con γ≥0; para γ<0 se separan (Corolario 1)".
 **§6.1 ítem 6 L1278; Observación 9 L3197.**
 
 El §6.1 cita "(Observación 9)" refiriéndose al vínculo grado-2↔entropía del Apéndice
-L. Correcto — pero en la versión previa "Observación 9" era el contraejemplo de la estabilidad rápida
+L. Correcto — pero en la versión previa "Observación 9" era el contraejemplo de (H1)
 (ahora Observación 5). La re-numeración está consistente; no es error, pero es un
 recordatorio de que el paper creció con re-numeraciones y convendría un chequeo
 automático de referencias cruzadas antes de enviar.
@@ -190,7 +190,7 @@ En el cuerpo está: K.2 "se reduce al caso LQ de la Proposición 7". En el Resum
 hace esa identificación; el lector del Resumen no sabe que el régimen "incondicional"
 es el mismo LQ ya resuelto. Esto es parte del sobre-anuncio A.2. **Fix**: en el
 Resumen, una frase: "el régimen linealizado coincide con el caso LQ resuelto en forma
-cerrada (Proposición 7); el régimen amortiguado mantiene el softmax y cierra la estabilidad rápida
+cerrada (Proposición 7); el régimen amortiguado mantiene el softmax y cierra (H1)
 condicionalmente a temperatura suficientemente alta".
 
 ### C.5 La clasificación del Apéndice E promete "estatus epistémico de cada celda" y el §5 reconoce celdas abiertas

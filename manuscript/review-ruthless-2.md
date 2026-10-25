@@ -1,6 +1,6 @@
 # Revisión de árbitro (2ª ronda) — "Libertad cuantificada" (paper.md actual, 4094 líneas)
 
-Fecha: 2026-08-08. Base: **paper.md actual** (post-cierre del arco de ataque la estabilidad rápida,
+Fecha: 2026-08-08. Base: **paper.md actual** (post-cierre del arco de ataque (H1),
 commit `7edec4e`; 4094 líneas, 48 teorías Coq / ~9890 líneas, 0 `Admitted` + 4 teorías
 nativas mathcomp). La revisión previa (`review-ruthless.md`, 2026-08-01) se hizo sobre la
 versión de 3575 líneas; esta revisión **actualiza** su veredicto, marca qué banderas se
@@ -16,9 +16,9 @@ estructural de rigor que un árbitro de revista exigiría cerrar antes de acepta
 
 El paper mejoró de forma **sustancial** desde la ronda anterior y es hoy
 matemáticamente sólido y **notablemente honesto** sobre su propio alcance. El arco de
-ataque la estabilidad rápida produjo progreso real, no cosmético: la Observación 8/9 (rama **saciada** del
+ataque (H1) produjo progreso real, no cosmético: la Observación 8/9 (rama **saciada** del
 campo, $V_i=cW_q^\top C_i$, $c<0$) convierte la recursión de la Definición 1 **sin
-reescritura** en descenso de gradiente convexo y cierra la estabilidad rápida–las otras tres hipótesis del puente en un subconjunto
+reescritura** en descenso de gradiente convexo y cierra (H1)–(H2)–(H4) en un subconjunto
 real de campos —el primer cierre no amortiguado, no $R=2$, de la hipótesis que motivó el
 marco. El Resumen ahora declara la condicionalidad del Teorema 1, degrada el softmax
 libre a problema abierto, y anuncia su propia **falsedad** en un entorno abierto
@@ -28,7 +28,7 @@ epistémica da conteos.
 
 **El problema que queda es exactamente el mismo de la ronda anterior, y recurre en el
 lugar más visible del paper nuevo**: el Resumen —y la caja "Alcance del Teorema 1" que lo
-sigue palabra por palabra— dice que la rama saciada cierra la estabilidad rápida "**incondicionalmente en
+sigue palabra por palabra— dice que la rama saciada cierra (H1) "**incondicionalmente en
 $\eta$**", y la Observación 9 que cita exige $0<\eta<\eta^*$ con un umbral explícito.
 Es el mismo patrón de sobre-anuncio que la ronda anterior marcó como A.2, en un claim
 nuevo. La honestidad mejoró en lo declarado; el hábito de redondear hacia arriba en el
@@ -55,7 +55,7 @@ son horas, no semanas.
   cableado **exactamente como los escribe la Definición 1** —sin relajar nada—".
 - La Observación 9 (misma sección que se cita, Apéndice K.13) dice literalmente: "para
   todo $0<\eta<\eta^*:=2T/(|c|\,\|W_q\|^2\|W_k\|^2R_E^2)$: existe un **único** punto fijo
-  $p^*$, la recursión converge a él desde **cualquier** arranque… la estabilidad rápida se cumple…".
+  $p^*$, la recursión converge a él desde **cualquier** arranque… (H1) se cumple…".
 
 "Descenso de gradiente convexo" no converge para todo $\eta$: converge para
 $\eta_{\mathrm{ef}}<2/L$, y la Observación 9 da exactamente esa cota. El Resumen y la
@@ -126,14 +126,14 @@ entonces el tracking es el problema abierto número uno, como está).
 
 ## C. Hallazgos nuevos (⚠️)
 
-### C.1 "Tres regímenes cierran la estabilidad rápida" agrupa cosas de distinta naturaleza
+### C.1 "Tres regímenes cierran (H1)" agrupa cosas de distinta naturaleza
 **Resumen L63-73; caja de Alcance L2422-2438.**
 
 La lista agrupa: (1) el núcleo linealizado, que "se reduce exactamente al caso LQ de la
 Proposición 7" — esto es el **modelo afín** LQ, *otro modelo*, no un subconjunto del
 espacio de parámetros softmax; (2) el cableado amortiguado — subconjunto softmax, condicional
 a $T$; (3) la rama saciada — subconjunto softmax, condicional a $\eta$. El Resumen revela
-la reducción a LQ en un paréntesis, pero el titular "Tres regímenes cierran la estabilidad rápida" suena a
+la reducción a LQ en un paréntesis, pero el titular "Tres regímenes cierran (H1)" suena a
 tres regímenes de la **instancia motivadora**, y sólo dos lo son. Un lector del Resumen
 sale con la impresión de que el problema softmax quedó casi cerrado cuando, del espacio
 softmax real, se ha cerrado un subconjunto medible (atadura $V$–$C$) y un cableado
@@ -147,7 +147,7 @@ El "si y sólo si $A=cW_q^\top$" (unicidad de $c$) se apoya en que las covarianz
 1 realizables abarquen $\mathrm{Sym}(d)$ al variar $\{e_i\}$ y $R$ con
 $\mathrm{rank}(W_k)=d$. El propio texto declara que eso "sigue sin mecanizar" (realizabilidad
 combinatoria, no álgebra lineal). La **suficiencia** (atadura ⇒ gradiente) es directa y no
-necesita el abarcado, así que el cierre de la estabilidad rápida no depende de ello; pero el "único escalar
+necesita el abarcado, así que el cierre de (H1) no depende de ello; pero el "único escalar
 $c$" sí. Es honesto; quede como ⚠️: el Resumen dice "es literalmente un paso de descenso
 de gradiente", y eso es cierto por suficiencia, pero el lector no distingue el eslabón no
 mecanizado.
@@ -188,14 +188,14 @@ costaría una línea y cerraría A.3 de la ronda anterior.
 
 | Hallazgo previo (2026-08-01) | Estado actual |
 |---|---|
-| **A.1** El resultado central condicional y la instancia softmax que lo motiva lo incumple, sin decirlo | **Resuelto en honestidad**: el Resumen declara la condicionalidad a las cuatro hipótesis del puente, dice que es sobre la EDO límite, degrada el softmax libre a problema abierto y anuncia que la estabilidad rápida es **falsa** en un entorno abierto (L70-78) ✓ |
+| **A.1** El resultado central condicional y la instancia softmax que lo motiva lo incumple, sin decirlo | **Resuelto en honestidad**: el Resumen declara la condicionalidad a (H1)–(H4), dice que es sobre la EDO límite, degrada el softmax libre a problema abierto y anuncia que (H1) es **falsa** en un entorno abierto (L70-78) ✓ |
 | **A.2** "Dos regímenes lo cierran por completo" borraba grados | **Resuelto en parte**: ahora se distinguen "incondicional / condicional a T" — pero ver A.1 (el grado se vuelve a borrar en la rama saciada) 🚩 |
 | **A.3** Título vende de más | **Persistente**: ver C.5 ⚠️ |
 | **B.1** Pasos constantes vs. Hecho 5 | **Declarado con honestidad** en Resumen + §5.1a + K.14; el hueco matemático persiste (B.4) ✓ (parcial) |
 | **B.2** Cobertura Coq no comprobable ("las tres rutas verificadas") | **Resuelto**: §6.4 lista ⊢/◐/∅ explícito por resultado; Teorema 1 general ◐, Prop. 7(i)(vi) ∅, K.2/K.3 trazables ✓ |
 | **B.3** Apéndice H sin podar (15 entradas) | **Resuelto**: 6 entradas con criterio explícito + un lema demostrado (H.9'); los paralelismos de nombre viven en §6.2 ✓ |
 | **B.4** Observación 6bis "no verificado mecánicamente" | **Resuelto**: re-numerada a Observación 8 y ahora verificada en Coq (`GradientTiedReadUniqueness.v`, 0 `Admitted`) ✓ |
-| **C.1** Apéndice C celebraba la instancia que mata la estabilidad rápida | **Resuelto**: la conexión estratégica está explícita en la Observación 5 (L2947-2948) y en el Resumen (L74-78) ✓ |
+| **C.1** Apéndice C celebraba la instancia que mata (H1) | **Resuelto**: la conexión estratégica está explícita en la Observación 5 (L2947-2948) y en el Resumen (L74-78) ✓ |
 | **C.2** "Tres umbrales, una frontera" se rompe para γ<0 | **Resuelto**: Apéndice B L1180-1181 añade la salvedad γ<0 (Corolario 1) ✓ |
 | **C.3** Referencias cruzadas tras re-numeración | **Resuelto**: rename H1-style completo en `7edec4e`; muestreo sin referencias rotas ✓ |
 | **C.4** Resumen no identificaba el núcleo linealizado con el LQ | **Resuelto**: el Resumen dice "se reduce exactamente al caso LQ de la Proposición 7" ✓ |
@@ -220,7 +220,7 @@ costaría una línea y cerraría A.3 de la ronda anterior.
    hessiano ⟦T^2 x^T Hess x ≤ (bq bk RE2) nsq x⟧ y nota de mecanización en el paper §5.
 4. **(Presentación, 15 min)** Título con subtítulo de marco/condicionalidad. (C.5) — **Resuelto
    2026-08-08**: subtítulo añadido al título.
-5. **(Precisión, 30 min)** Reescribir "Tres regímenes cierran la estabilidad rápida" para distinguir
+5. **(Precisión, 30 min)** Reescribir "Tres regímenes cierran (H1)" para distinguir
    instancias del marco de subconjuntos de la instancia softmax. (C.1) — **Resuelto 2026-08-08**:
    Resumen y caja de Alcance ahora distinguen los dos subconjuntos *softmax* del modelo LQ
    distinto.
@@ -257,6 +257,6 @@ Observación 6, tablero no acotado) y un ítem de proceso (B.1: auditoría de cl
 checklist). Para matemática pura de revista top el desajuste núcleo-elemental/alcance-vasto
 sigue siendo el punto discutible; para una revista interdisciplinaria o aplicada el marco
 es defendible. El progreso desde la ronda anterior es real: 12 banderas previas + 7 más
-cerradas en esta ronda (A.1, B.2, B.3, C.1, C.3, C.4, C.5), y el cierre de la estabilidad rápida en la rama
+cerradas en esta ronda (A.1, B.2, B.3, C.1, C.3, C.4, C.5), y el cierre de (H1) en la rama
 saciada es un resultado genuino — empaquetado, otra vez, un peldaño por encima de lo
 demostrado.
