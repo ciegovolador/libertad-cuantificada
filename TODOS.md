@@ -1,5 +1,24 @@
 # TODOs
 
+## PENDIENTE (diferido 2026-10-25, a pedido): cerrar Apéndice K.3 — no-expansividad de $b$ desde la *softmax*
+
+**Qué falta, exactamente.** La fila de K.3 está ◐ porque la cota de Jacobiano entra como hipótesis. Las tres piezas ya existen y sólo falta componerlas:
+
+1. **La derivada** (⊢): `fluctuation_dissipation_general_direction` (`FluctuationDissipationGeneralDirection.v`) da, en todo punto $p_0$ y toda dirección $u$, la derivada de $b_k(p_0+tu)$ en $t=0$: $\big(\sum_i w_iV_{ik}\tilde C_i-b_k\sum_jw_j\tilde C_j\big)/T$ con $\tilde C_i=\langle W_qu,C_i\rangle$. Es $(\tfrac1T\mathrm{Cov}_w(V,C)W_q\,u)_k$.
+2. **De cota de Jacobiano a no-expansividad** (⊢): `nonexpansive_from_jacobian_bound` (`JacobianSegmentIntegralBound.v`), con tres hipótesis sobre el segmento $\mathrm{seg}\,v_1\,v_2\,t$:
+   - `Hchain`: la derivada de $t\mapsto b_k(\mathrm{seg}\,t)$ es $\sum_l\Gamma(\mathrm{seg}\,t)_{kl}(v_2-v_1)_l$. Sale de (1) con $p_0:=\mathrm{seg}\,t_0$, $u:=v_2-v_1$, un corrimiento $t=t_0+s$ y la linealidad de $\tilde C_i$ en $u$ (intercambio de sumas).
+   - `Hcont_entry`: continuidad de cada entrada de $\Gamma$ a lo largo del segmento. Sale de que los pesos son derivables a lo largo de toda recta (`weight_along_deriv`, en todo $t_0$) más `derivable_continuous_pt` y continuidad de sumas finitas, productos y constantes.
+   - `Hbound`: $\Gamma(p)$ con norma de operador $\le1$. Es `attention_nonexpansive_paper` (`AttentionNonExpansivePaperThreshold.v`) con $w:=$ los pesos *softmax* en $p$ (positivos, suman 1), $V_j=W_ve_j$, $C_j=W_ke_j$, bajo el umbral $T\ge\Vert W_q\Vert\Vert W_k\Vert\Vert W_v\Vert R_E^2$. Hay que probar que la $\Gamma$ de `Hchain` es literalmente `mscale (/T) (mmul d (covmat m w vC cC) Wq)` (centrado: $\sum_iw_i(V_i-\bar V)(C_i-\bar C)^\top=\sum_iw_iV_iC_i^\top-\bar V\bar C^\top$).
+3. **El resultado**: $\Vert b(v_2)-b(v_1)\Vert\le\Vert v_2-v_1\Vert$ para la *softmax* real, sin hipótesis de Jacobiano. Cierra el **∅** de K.3 en los dos regímenes (el no estricto sigue importando Brouwer y Opial).
+
+**El obstáculo, y por qué se difirió.** `FluctuationDissipationGeneralDirection.v` y `BendixsonGeneralDim.v` definen los mismos cinco auxiliares (`mv`, `sum_f_R0_ext`, `sum_f_R0_scal`, `sum_f_R0_plus`, `sum_f_R0_minus`), **idénticos** en enunciado y cuerpo. `JacobianSegmentIntegralBound.v` y `AttentionNonExpansivePaperThreshold.v` importan `BendixsonGeneralDim.v`, así que ningún archivo puede importar las dos mitades: aplanado por `check.sh` falla con «already exists», y en nativo gana en silencio el último import. Diez archivos usan esos nombres **a través** del archivo de fluctuación-disipación (274 usos: `ExplicitRepellerRadius`, `ExpansiveLoopConverse`, `SatiatedGradientMonotone`, `SatiatedDescentLemma`, `SatiatedCocoercivity`, `SatiatedMonotoneGradientDischarge`, `SatiatedHessianPointwiseBound`, `BaillonHaddadSatiatedConvergence`, `SatiatedBranchExpansive`, `SatiatedCocoercivityDischarge`), y ninguno importa `BendixsonGeneralDim.v`.
+
+**Dos rutas, cada una con su riesgo:**
+- (a) `FluctuationDissipationGeneralDirection.v` importa `BendixsonGeneralDim.v` y borra sus cinco copias; dentro del archivo `mv Wq p` pasa a `mv d Wq p` (12 usos). Los diez importadores agregan `Require Import Libertad.BendixsonGeneralDim.` — **antes**, intersecar los nombres de nivel superior de cada uno con los de Bendixson (`dotp`, `nsq`, `qform`, …) contra `coq/known-duplicate-names.txt`, porque un nombre compartido con firma compatible resolvería al de Bendixson sin error.
+- (b) Un módulo base mínimo con los cinco auxiliares, que los dos archivos re-exporten (`Require Export`). Ningún llamador cambia, pero `coq/resolve_deps.py` sólo inlinea `Require Import Libertad.X`: habría que enseñarle `Require Export` y verificarlo con un archivo que lo use.
+
+**Orden sugerido**: commit de lo verificado primero (paso 8 de la skill attack-coq-gap), después la ruta (a) con la intersección de nombres hecha antes de editar, `tests/test_stdlib_name_collisions.py` y la compilación nativa en orden de `_CoqProject` tras cada importador, y recién entonces el archivo de composición. Al cerrar: fila de K.3 en Apéndice O y en `sources/coq-verification-table.md`, la frase del cuerpo («lo que no, es componerlas…») y §6.4.
+
 ## 2026-10-25 (tercera vuelta): Proposiciones 1 y 18 ⊢, el autómata como objeto de Coq
 
 - **Cerrado**: la Proposición 1 entera (`proposicion1_bridge`, `AutomatonBridgeSampledChain.v`), uniforme en configuraciones y celdas, con instancias cerradas para las 256 reglas elementales y el Juego de la Vida sobre ℤ². El motivo del ∅, «`Coq.Reals` no tiene alfabetos finitos ni autómatas», era falso: un autómata son configuraciones, celdas, una regla local y la numeración de vecindarios que el enunciado ya usa.
@@ -8,7 +27,7 @@
 - Un archivo nuevo con `Hypothesis` mueve el conteo de §6.4 («N archivos que declaran premisas»); lo atrapó `test_guards_are_healthy.py` antes de la corrida larga (paso 6l).
 - **Proposición 13 ◐** (`PlanarLinearNoBoundedChaos.v`): ⊢ el caso de la Proposición 9, que es el que el paper usa; el campo es lineal, así que una forma cuadrática por Cayley–Hamilton reemplaza a Poincaré–Bendixson. Sigue ∅ el enunciado $C^1$ general: pide curva de Jordan y secciones transversales, una librería que el proyecto no tiene.
 - **Ocho ∅ más, cerrados o a ◐** (Observación 6, 13; Proposición 6, 10; Definiciones 5, 6, 8, 9): sus motivos eran estados («no intentado», «nunca construido»), no obstáculos. §6.4: 47/19/2. **Quedan ∅**: el Lema 2 (teorema de la función implícita en $n$ dimensiones) y la Proposición 4 (radio espectral en $n$ dimensiones, que pide autovalores sobre ℂ y la forma de Jordan o de Schur); las dos son librerías que el proyecto no tiene, no pasos que falten.
-- **Proposiciones 5, 9 y Observación 15 ⊢** (§6.4: 50/16/2). Siguiente objetivo: Apéndice K.3, diferido; el plan vive en la rama `coq/k3-softmax-nonexpansive`.
+- **Proposiciones 5, 9 y Observación 15 ⊢** (§6.4: 50/16/2). Siguiente objetivo: Apéndice K.3, diferido; ver la sección de abajo.
 - La guarda de tablas no miraba nada después de una fila partida en varias líneas; ahora sí, y destapó ocho filas rotas en la tabla de verificación (arregladas).
 - La corrida 10 (1087 pasaron, 1 falló): dos filas de tabla con $|\theta|^2$ sin escapar. Corregido a `\vert`; la guarda de tablas va ahora en la lista barata.
 - La corrida 9 (1086 pasaron, 0 fallaron) verificó las Proposiciones 1 y 18. En la pasada de la 13, un `sed` por número de línea erró el conteo de README porque una edición previa había corrido las líneas, y una cita a mano en NUCLEO («Proposición 9») rompió `test_doc_refs.py`; las dos las atraparon las guardas baratas antes de la corrida larga.
