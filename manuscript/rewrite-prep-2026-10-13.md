@@ -118,3 +118,17 @@ Quince tests leen `manuscript/paper.md` y fallan si la reescritura rompe lo que 
   1. condensar el párrafo de estado de §1.1 (629 palabras, unos quince términos técnicos antes
      de que §2 defina nada) a un resumen corto, con el detalle donde ya vive (K.13, N, §5);
   2. partir §6.1 ítem 3 (671 palabras) y la entrada «Delta» de §6.2 (509).
+
+## Addendum (pasada de accesibilidad, mismo día)
+
+Lo de arriba describe el texto antes de esta pasada. Cambió, y la reescritura parte de esto:
+
+- La **convención de lectura** pasó al final de §1 («Cómo está repartido el texto», con las marcas
+  ⊢/◐/∅); §6.3 quedó como «Orden de los apéndices».
+- El **estatus de la estabilidad rápida** tiene un solo hogar en el cuerpo, §5; §1.1 lo dice en un
+  párrafo llano y apunta ahí, y §4.5 carga las obstrucciones del juego lento sobre $F$.
+- La **tabla de verificación** salió del cuerpo al **Apéndice O**; §6.4 lleva sólo los conteos.
+- El Resumen, §1 y §7 nombran el **hilo de los autómatas** con su resultado (Proposición 21,
+  Corolario 6); el título ya no promete algo que el cuerpo deja a los apéndices.
+- Las **siglas propias** (EDO, EMA, LQ, AC, RR1/RR2…) se escriben con palabras siempre, no sólo al
+  primer uso; los términos propios del marco tienen tabla en el Apéndice A.

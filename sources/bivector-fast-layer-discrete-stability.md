@@ -1,6 +1,8 @@
 # El bivector, aplicado a la capa rápida (no a las reglas): el acoplamiento
 antisimétrico es un arma de doble filo en tiempo discreto, no "nunca desestabiliza"
 
+> **Numeración (nota 2026-10-24):** esta nota usa la numeración de su fecha. Su «Proposición 13» es la **Proposición 12** actual del paper (criterio exacto en $m=2$: la parte rotacional nunca desestabiliza sola); la Proposición 13 actual es Poincaré–Bendixson.
+
 **Origen**: usuario pide implementar el cruce Clifford/bivector propuesto en la
 conversación anterior — ¿la Proposición 13 ("el bivector nunca desestabiliza solo, a
 veces estabiliza") ayuda a cerrar la estabilidad rápida para la capa rápida, combinada con la

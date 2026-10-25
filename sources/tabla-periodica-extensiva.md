@@ -10,7 +10,7 @@ Mapa de los casos "regla × destino", con el estado de conocimiento de cada uno.
 proyecto: la teoría entra recién al final, como capa de interpretación (§8). Está escrito
 para leerse **sin renderizar**: tablas cortas (sólo la marca) y el detalle en las notas.
 
-Marcas: **⊢** demostrable · **~** conjetura · **≈** heurística / empírico · **∅** vacío
+Marcas: **✓** demostrable · **~** conjetura · **≈** heurística / empírico · **∅** vacío (otro eje que el ⊢/◐/∅ de mecanización en Coq del Apéndice O del paper)
 · **—** imposible por construcción.
 
 **Convención de celda** (vale para los dos bloques): cada celda afirma *existe un ejemplar
@@ -64,29 +64,29 @@ Por eso la regla 30 es **caos-acotado**, nunca escape.
 
 | fila | vacío | atractor-fijo | ciclo | c-marginal | caos-acotado | escape |
 |---|---|---|---|---|---|---|
-| **F1** 1 AC fijo | ⊢ | ⊢ | ⊢ | ⊢ ~ | ≈ ~ | — |
-| **F2** 2 AC distintos | ∅ | ∅ | ≈ | ∅ | ≈ | — |
+| **F1** 1 autómata fijo | ✓ | ✓ | ✓ | ✓ ~ | ≈ ~ | — |
+| **F2** 2 autómatas distintos | ∅ | ∅ | ≈ | ∅ | ≈ | — |
 | **F3** barrido `λ_L` | ≈ | ≈ | ≈ | ≈ ~ | ≈ | — |
 | **F4** adapt·hetero | ∅ | ∅ | ≈ | ≈ | ∅ | — |
 
 Notas:
 
 - **F1** (Conway/Wolfram). vacío: regla 128 se apaga. atractor-fijo: still-life. ciclo:
-  blinker, pulsar. c-marginal: regla 110 y *Life* — 110 es universal (⊢, Cook 2004), pero
+  blinker, pulsar. c-marginal: regla 110 y el Juego de la Vida — 110 es universal (✓, Cook 2004), pero
   "marginal ↔ cómputo" es conjetura (~, Langton; objetada). caos-acotado: regla 30 —
   `Λ>0` es **medición** empírica (≈), y su aperiodicidad es un problema abierto (~).
-- **F2** (dos AC fijos distintos). La literatura de **AC no uniforme / híbrido** da
-  ejemplares empíricos: ciclos largos en AC híbridos aditivos (p. ej. reglas 90/150,
+- **F2** (dos autómatas fijos distintos). La literatura de **autómatas no uniformes / híbridos** da
+  ejemplares empíricos: ciclos largos en autómatas híbridos aditivos (p. ej. reglas 90/150,
   usados como generadores) → ciclo ≈; dinámica desordenada en mezclas de reglas →
   caos-acotado ≈. Lo genuinamente inexplorado (∅) es la **interfaz espacial** de dos
   reglas: qué borra, qué captura, qué cruza. La versión **escalar** de la interacción
-  (la curva de reacción, `γ`) sí está probada: Prop. 2 (⊢).
+  (la curva de reacción, `γ`) sí está probada: Prop. 2 (✓).
 - **F3** (barrido de un parámetro). Recorre las columnas al mover una sola regla — el
   barrido de Wolfram/Langton. Sus fases son **empíricas/estadísticas** (≈), no teoremas.
   El borde (`λ_L≈λ_c`) suma la conjetura "borde ↔ cómputo" (~, objetada por
   Mitchell–Hraber–Crutchfield 1993).
 - **F4** (reglas discretas que co-adaptan). **No** es imposible: la co-adaptación
-  **evolutiva** de reglas discretas existe — AC evolucionados por algoritmo genético
+  **evolutiva** de reglas discretas existe — autómatas evolucionados por algoritmo genético
   (Mitchell–Hraber–Crutchfield 1993) y la programación celular de Sipper (reglas
   heterogéneas por celda que co-adaptan). Tareas resueltas: sincronización (→ ciclo, ≈)
   y cómputo por partículas (→ c-marginal, ≈). Lo mal formado es sólo la vía por
@@ -99,36 +99,39 @@ El estado no está acotado: el escape sí aplica.
 
 | fila | vacío | atractor-fijo | ciclo | c-marginal | caos-acotado | escape |
 |---|---|---|---|---|---|---|
-| **F5** 1 mapa fijo | ⊢ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
-| **F6** 2 mapas fijos | ~ | ⊢ | ~ | ∅ | ~ | ⊢ |
-| **F7** barrido / aprendizaje | ~ | ⊢ | ⊢ | ⊢ ≈ | ⊢ | ⊢ |
-| **F8** co-aprendizaje | ∅ | ⊢ | ⊢ | ∅ | ~ | ⊢ |
+| **F5** 1 mapa fijo | ✓ | ✓ | ✓ | ✓ ≈ | ✓ | ✓ |
+| **F6** 2 mapas fijos | ✓ | ✓ | ✓ | ∅ | ~ | ✓ |
+| **F7** barrido / aprendizaje | ~ | ✓ | ✓ | ✓ ≈ | ✓ | ✓ |
+| **F8** co-aprendizaje | ∅ | ✓ | ✓ | ∅ | ~ | ✓ |
 
 Notas:
 
-- **F5** (un mapa suave fijo). Punto fijo estable (⊢) y escape (⊢) son estándar. ciclo:
-  ⊢ — ciclos atractores son triviales de exhibir (logístico `r=3.2`, 2-ciclo estable).
-  caos-acotado: ⊢ — el caos en mapas suaves es **teorema**: Jakobson 1981 (conjunto de
+- **F5** (un mapa suave fijo). Punto fijo estable (✓) y escape (✓) son estándar. ciclo:
+  ✓ — ciclos atractores son triviales de exhibir (logístico `r=3.2`, 2-ciclo estable).
+  caos-acotado: ✓ — el caos en mapas suaves es **teorema**: Jakobson 1981 (conjunto de
   parámetros de medida positiva del logístico con medida invariante absolutamente
   continua, `Λ>0`); en dimensión 2, Benedicks–Carleson 1991 (atractor de Hénon).
   c-marginal: dos afirmaciones — el **inicio del caos** (punto de Feigenbaum, `Λ=0`)
-  está rigurosamente establecido (⊢, Lanford 1982, prueba asistida por computadora);
+  está rigurosamente establecido (✓, Lanford 1982, prueba asistida por computadora);
   leerlo como "complejidad tipo Clase 4" es heurística (≈).
 - **F6** (dos mapas acoplados). El punto fijo acoplado, en el caso lineal, es Prop. 3
-  (⊢). escape: ⊢ — la **misma** Prop. 3 que da estabilidad para `ac<1` da divergencia
-  para `ac>1`. Ciclo acoplado y caos acoplado: posibles, no probados aquí (~).
+  (✓). escape: ✓ — la **misma** Prop. 3 que da estabilidad para `ac<1` da divergencia
+  para `ac>1`. También están probados el vacío —sin términos independientes el punto fijo es
+  el origen, y con `|ac|<1` toda órbita converge a él— y el ciclo —con `ac=−1` toda
+  trayectoria es periódica de período 4, un ciclo **neutro**— (✓, como en el Apéndice E.3 del
+  paper). El caos acoplado sigue siendo ~.
 - **F7** (una regla continua que cambia: barrido de parámetro, o aprendizaje
   compartido). El **barrido continuo de un parámetro** es el ejemplar canónico de
   continua·adaptativa·homogénea, y ahí casi todo es teorema: cascada de doblaje de
-  periodo (⊢, Feigenbaum 1978), inicio del caos con `Λ=0` (⊢, Lanford 1982; la lectura
-  "marginal = complejo" queda ≈), parámetros caóticos de medida positiva (⊢, Jakobson
-  1981). La lectura de **aprendizaje** aporta: convergencia en el caso convexo (⊢),
-  divergencia con paso grande (⊢); sus ciclos y caos *de aprendizaje* siguen siendo
+  periodo (✓, Feigenbaum 1978), inicio del caos con `Λ=0` (✓, Lanford 1982; la lectura
+  "marginal = complejo" queda ≈), parámetros caóticos de medida positiva (✓, Jakobson
+  1981). La lectura de **aprendizaje** aporta: convergencia en el caso convexo (✓),
+  divergencia con paso grande (✓); sus ciclos y caos *de aprendizaje* siguen siendo
   conjetura (~, en la nota, no en la celda: la celda la sostiene el barrido).
 - **F8** (co-aprendizaje: dos reglas continuas que co-adaptan — la frontera).
   La Proposición 8 del paper (§4.5, 2026-07-05) resuelve el caso **lineal-cuadrático** y
-  puebla tres celdas con teorema: atractor-fijo (⊢, `c₀−a₀<2`), ciclo (⊢, órbitas
-  cerradas **exactas** en `c₀−a₀=2`; ciclo neutro, no atractor) y escape (⊢, `c₀−a₀>2`).
+  puebla tres celdas con teorema: atractor-fijo (✓, `c₀−a₀<2`), ciclo (✓, órbitas
+  cerradas **exactas** en `c₀−a₀=2`; ciclo neutro, no atractor) y escape (✓, `c₀−a₀>2`).
   El caos de aprendizaje lo **apoya** Sato–Crutchfield 2003 (~), no lo prueba para
   atención.
 
@@ -163,17 +166,17 @@ Su relación con el destino, por Prop. 3 con `a=1`: los autovalores satisfacen `
 de módulo `|λ| = √|γ|`. Para `γ<0` son **imaginarios** (`λ=±i·√|γ|` — escribir `√γ` ahí no
 tiene sentido), pero el **módulo sigue decidiendo** el destino. La Prop. 3 del paper
 (versión 2026-07-05) ya cubre `a,c ∈ ℝ` —autovalores `±√(ac)` si `ac≥0`, `±i·√|ac|` si
-`ac<0`, módulo `√|ac|` siempre—, así que las filas `γ<0` son **⊢** (Corolario 1 del paper,
+`ac<0`, módulo `√|ac|` siempre—, así que las filas `γ<0` son **✓** (Corolario 1 del paper,
 `a=1`).
 
 | `γ` | `\|λ\|=√\|γ\|` | destino | marca |
 |---|---|---|---|
-| `γ<−1` | `>1` | oscilación **creciente** → escape (muerte) | ⊢ |
-| `γ=−1` | `=1` | rotación neutra: oscila sin crecer ni decaer | ⊢ |
-| `−1<γ<0` | `<1` | oscilación **amortiguada** → contrae | ⊢ |
-| `0≤γ<1` | `<1` | contrae, monótono (`γ=0`: inerte, `\|λ\|=0`) | ⊢ |
-| `γ=1` | `=1` | filo | ⊢ |
-| `γ>1` | `>1` | expande (muerte) | ⊢ |
+| `γ<−1` | `>1` | oscilación **creciente** → escape (muerte) | ✓ |
+| `γ=−1` | `=1` | rotación neutra: oscila sin crecer ni decaer | ✓ |
+| `−1<γ<0` | `<1` | oscilación **amortiguada** → contrae | ✓ |
+| `0≤γ<1` | `<1` | contrae, monótono (`γ=0`: inerte, `\|λ\|=0`) | ✓ |
+| `γ=1` | `=1` | filo | ✓ |
+| `γ>1` | `>1` | expande (muerte) | ✓ |
 
 **Qué se conserva y qué se invierte en `γ<0`.** La relación de módulo `|λ|=√|γ|`
 **persiste**, espejada — no se "rompe" nada del módulo; lo nuevo es la **fase**
@@ -221,7 +224,7 @@ no el mapa:
   acota esa lectura: la ayuda **oscila**, y con `γ<−1` **escapa**. "Más ayuda" no es un
   régimen mejor: el mínimo de `|λ|` está exactamente en `γ=0`.
 - **etapa 4** del marco ↔ F8 (co-aprendizaje); su sombra discreta es F4 (vía evolutiva).
-- **regla = `S=V·N`, forma = `C`**; el AC es la computación a temperatura cero
+- **regla = `S=V·N`, forma = `C`**; el autómata es la computación a temperatura cero
   (`regla-forma-el-puente-ca.md`).
 
 ## Fuentes
