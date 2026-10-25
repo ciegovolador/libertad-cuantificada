@@ -14,7 +14,7 @@
 (* es una cota de Jacobiano de la softmax, y DECAE COMO 1/T^2. Tienta  *)
 (* concluir "subiendo T las sensibilidades se van a cero, luego la     *)
 (* region small-gain es no vacia". Es FALSO, y lo dice la Observacion  *)
-(* 5bis del propio paper: el acoplamiento tiene DOS canales            *)
+(* 17 del propio paper: el acoplamiento tiene DOS canales            *)
 (* estructuralmente independientes -enrutamiento (w_i, via Wq,Wk,T) y  *)
 (* paso de valor (V_i = Wv e_i)- y con pesos uniformes (T -> infinito) *)
 (* "el canal de valor se preserva exactamente, solo reescalado por     *)
@@ -40,13 +40,13 @@
 (* Por difusa que sea la atencion, el paso de valor los mantiene       *)
 (* acoplados; para estabilizar el juego hay que debilitar Wv, achicar  *)
 (* el paso eta, o repartir sobre mas regiones R. Es la Observacion     *)
-(* 5bis -"ninguno de los dos canales puede sustituir al otro"- con     *)
+(* 17 -"ninguno de los dos canales puede sustituir al otro"- con     *)
 (* consecuencia dinamica, no solo estructural.                        *)
 (*                                                                    *)
 (* ALCANCE HONESTO                                                     *)
 (*                                                                    *)
 (* - Ltot es una FORMA SUPUESTA (K/T^2 + cV), justificada por la cota  *)
-(*   mecanizada del canal de enrutamiento y por la Observacion 5bis    *)
+(*   mecanizada del canal de enrutamiento y por la Observacion 17    *)
 (*   para el de valor, pero la identidad de fluctuacion-disipacion en  *)
 (*   la direccion CRUZADA -D_E b^P, no D_p b^P- no esta mecanizada.    *)
 (*   Mientras no lo este, cV es un parametro con lectura, no una       *)
@@ -72,7 +72,7 @@ Hypothesis HcV  : 0 <= cV.
 Hypothesis HK   : 0 <= K.
 
 (* Sensibilidad total = canal de ENRUTAMIENTO (decae como K/T^2, es la
-   cota de Jacobiano softmax) + canal de VALOR (constante cV, Obs. 5bis) *)
+   cota de Jacobiano softmax) + canal de VALOR (constante cV, Obs. 17) *)
 Definition Ltot (T : R) : R := K / (T * T) + cV.
 
 (* La condicion small-gain, en la forma exacta que consume CoupledSmallGain *)

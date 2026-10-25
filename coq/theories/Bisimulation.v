@@ -1,7 +1,6 @@
 (*
  * Corresponds to: Lema 1 (Apendice F.15 of the paper, referenced from
- * Apendice H.1) and Proposicion 5 (Apendice I.1), the AC <-> attention
- * bridge.
+ * Apendice H.1).
  *
  * What is formalized here, honestly:
  *   - Lema 1 (acotado implica eventualmente periodico): a genuine, from
@@ -9,16 +8,14 @@
  *     list enumerating every state" (the standard constructive notion of
  *     a finite type), "determinista" as an ordinary function phi : X -> X.
  *
- * What is NOT formalized here, and why:
- *   - Proposicion 5 (el AC clasico es atencion a temperatura cero) and
- *     the bisimulation-metric material at T>0 (Larsen-Skou 1991; Ferns,
- *     Panangaden y Precup, 2004) need a probabilistic-transition-system
- *     and Kantorovich-metric library well beyond Coq.Reals; a prior
- *     version of this file declared such a library inline (Ensembles,
- *     an ad hoc "sup" and "kantorovich" with no definition, an Axiom
- *     standing in for Proposicion 5) which is not a formalization, just
- *     scaffolding. Removed rather than left broken: the honest state of
- *     this direction is "not mechanized", not "mechanized via Axiom".
+ * Not here: the AC <-> attention bridge itself (Proposicion 1, el AC
+ * clasico es atencion a temperatura cero) and the bisimulation metric
+ * at T>0 (Proposiciones 17 and 18).  They are mechanized from
+ * Definicion 2 in Proposicion16GramSelfDominance.v and
+ * AutomatonBridgeSampledChain.v, with no transition-system or
+ * Kantorovich library: finite sums over the neighbourhoods and over
+ * the boards suffice.  A prior version of this file stood in for the
+ * bridge with an Axiom; it was removed, not replaced by one.
  *)
 
 Require Import List Arith Lia Classical.

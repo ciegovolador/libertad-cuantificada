@@ -125,6 +125,14 @@
 -theories/ConstantStepTrackingLemma.v
 -theories/SatiatedCocoercivityDischarge.v
 -theories/AggregateWedgeNormObservacion12.v
+-theories/Proposicion16GramSelfDominance.v
+-theories/AutomatonBridgeSampledChain.v
+-theories/PlanarLinearNoBoundedChaos.v
+-theories/RuleSensitivityProbe.v
+-theories/MyopicNashFirstOrder.v
+-theories/EmpowermentDeterministicChannel.v
+-theories/ContinuationAndRedQueenDefinitions.v
+-theories/Proposicion9FromTheFastFixedPoint.v
 -theories/Observacion5GradWvZero.v
 -theories/Observacion14GenericIndependence.v
 -theories/CouplingNonMyopicLQ.v
@@ -173,6 +181,7 @@
 -theories/SharedRepertoireSwapSymmetry.v
 -theories/SymmetricExpansionIsInstability.v
 -theories/SharedIdentityCriticalTemperature.v
+-theories/TransverseNonExpansionBelowCriticalTemperature.v
 -theories/JacobianBoundsOnBallGiveMonotoneCocoercive.v
 -theories/SegmentAverageFromJacobian.v
 -theories/GoalFreedomMeetsContinuation.v
@@ -212,3 +221,5 @@
 -theories/FreeEnergyIsFastLyapunov.v
 -theories/ReducedSlowObjectiveIsConvex.v
 -theories/CoupledFreeEnergyIsLyapunov.v
+-theories/ExplicitRepellerRadius.v
+-theories/ExpansiveLoopConverse.v

@@ -155,9 +155,9 @@ Proof.
 Qed.
 
 (* ================================================================== *)
-(* 4. Consistencia con la Observacion 5ter.                            *)
+(* 4. Consistencia con la Observacion 18.                            *)
 (*                                                                     *)
-(*    Con la conducta apagada, Obs 5ter da espectro {1, 1-(l+beta)}.   *)
+(*    Con la conducta apagada, Obs 18 da espectro {1, 1-(l+beta)}.     *)
 (*    Se comprueba contra traza y determinante, sin autovalores.       *)
 (* ================================================================== *)
 

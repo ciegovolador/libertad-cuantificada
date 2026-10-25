@@ -546,7 +546,7 @@ Proof.
 Qed.
 
 (* ============================================================ *)
-(* bounded rho-perturbation robustness (bridges Observación 11bis's   *)
+(* bounded rho-perturbation robustness (bridges Observación 19's   *)
 (* bounded-Delta mechanism onto this file's own scalar rho threshold: *)
 (* satiated_delay_general_k_root_inside above is already stated for   *)
 (* ARBITRARY rho in (0,1), not tied to one value from the exact       *)

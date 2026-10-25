@@ -20,7 +20,7 @@ cd "$COQ_DIR/../wasm"
 # check.sh depends on wasm/../analysis's npm install having run.)
 if ! node -e "require.resolve('jscoq/package.json')" >/dev/null 2>&1; then
   echo "jsCoq no está instalado (no se resuelve desde wasm/)."
-  echo "Instalalo una vez con:  python3 analysis/build_coq_web.py   (o: cd analysis && npm install)"
+  echo "Instalalo una vez con:  python3 analysis/build_coq_web.py   (o: cd wasm && npm install)"
   echo "El bundle WASM sirve el mismo motor; sin él, check.sh no puede correr."
   exit 2
 fi

@@ -1,86 +1,112 @@
-# Coq formalization: *Libertad cuantificada y reglas de autómatas*
+# Formalización en Coq: *Libertad cuantificada y reglas de autómatas*
 
-This directory mechanizes results of the paper `manuscript/paper.md`. The paper's §6.4 gives the
-per-result status (⊢ mechanized, ◐ partial with the open link named, ∅ not mechanized), and
-this file says where everything lives and how to check it.
+Este directorio mecaniza resultados del paper `manuscript/paper.md`. El Apéndice O del paper da
+el estado resultado por resultado (⊢ mecanizado, ◐ parcial con el eslabón abierto nombrado,
+∅ no mecanizado); este archivo dice dónde vive cada cosa y cómo verificarla.
 
-## Two blocks
+## Dos bloques
 
-| Block | Contents | Library | Checked by |
+| Bloque | Contenido | Biblioteca | Lo verifica |
 |---|---|---|---|
-| `theories/` | the main block, listed in build order in `_CoqProject` | `Coq.Reals` / `Stdlib` only | native `coqc` **and** jsCoq/WASM (`check.sh`) |
-| `theories_native/` | results that need linear algebra or compactness, listed in `_CoqProject.native` | MathComp, mathcomp-analysis | native `coqc` only |
+| `theories/` | el bloque principal, en orden de compilación en `_CoqProject` | sólo `Coq.Reals` / `Stdlib` | `coqc` nativo **y** jsCoq/WASM (`check.sh`) |
+| `theories_native/` | resultados que necesitan álgebra lineal o compacidad, en `_CoqProject.native` | MathComp, mathcomp-analysis | sólo `coqc` nativo |
 
-The WASM bundle (`artifacts/web/coq/`) is the artifact readers run in the browser; native
-`coqc` is author-time tooling. A file can pass one checker and fail the other: `check.sh`
-inlines its `Require Import Libertad.*` dependencies and runs an older stdlib, while `coqc`
-links `.vo` files. Every `.v` therefore imports everything it uses. The rules, and the guards
-that enforce them, are in the root `CLAUDE.md` ("Los archivos `.v` deben ser AUTOCONTENIDOS").
+El bundle WASM (`artifacts/web/coq/`) es el artefacto que los lectores corren en el navegador;
+`coqc` nativo es herramienta de autor. Un archivo puede pasar un verificador y fallar el otro:
+`check.sh` inlinea las dependencias `Require Import Libertad.*` y usa una stdlib más vieja,
+mientras que `coqc` enlaza archivos `.vo`, y `Require Import` no re-exporta lo que el módulo
+importado importó a su vez.
 
-## Where the status lives
+**Regla: cada `.v` es autocontenido.** Declara `Require Import` de todo lo que usa —`Reals`,
+`Lra`, `Lia` y cada módulo `Libertad.*` del que toma un símbolo—, aunque «ya funcione». El
+peligro no es el error ruidoso: un nombre del proyecto que también existe en la stdlib (`disc`
+fue el caso real) resuelve en silencio a otro objeto matemático según el verificador. Cuando un
+nombre puede colisionar, se importa el módulo que lo define **después** de `Reals`, para que la
+definición del proyecto sea la que sombrea. Las guardas que lo hacen cumplir están abajo, en
+«Cómo verificar».
 
-- **`TEST_SUMMARY.md`**: one row per file of `theories/`, with what it proves and its scope.
-  `tests/test_guards_are_healthy.py` fails if a file of `theories/` has no row, or if
-  `_CoqProject` lists a file that does not exist. The native block is **not** fully covered by
-  this table.
-- **`sources/coq-verification-table.md`**: the paper ↔ Coq map, by result.
-- **`manuscript/result-ids.json`**: stable ids of the paper's numbered results, with the Coq
-  files that support each one.
+## Dónde vive el estado
 
-The file lists are not repeated here on purpose. A hand-kept copy of them drifted (by the
-time it was replaced it listed about half the files), and the two sources above are kept
-complete by tests.
+- **`TEST_SUMMARY.md`**: una fila por archivo de `theories/`, con lo que demuestra y su alcance.
+  `tests/test_guards_are_healthy.py` falla si un archivo de `theories/` no tiene fila, o si
+  `_CoqProject` lista un archivo que no existe. El bloque nativo **no** está cubierto entero por
+  esta tabla.
+- **`sources/coq-verification-table.md`**: el mapa paper ↔ Coq, por resultado.
+- **`manuscript/result-ids.json`**: identificadores estables de los resultados numerados del
+  paper, con los archivos Coq que sostienen cada uno.
 
-## What "0 `Admitted`" does and does not say
+Las listas de archivos no se repiten acá a propósito. Una copia mantenida a mano se desvió
+(cuando se la reemplazó listaba más o menos la mitad de los archivos), y las dos fuentes de
+arriba las mantienen completas los tests.
 
-- `theories/` and `theories_native/` contain no `Admitted`.
-- Two `Axiom`s carry content:
-  - `opial_convergence` (`BaillonHaddadSatiatedConvergence.v`) is Opial's theorem, imported.
-  - `non_identifiability` (`ZeroKnowledgeProofSystem.v`) supports no numbered result of the
-    paper.
-- Files that import an external fact as a section `Hypothesis` say so in their
-  `TEST_SUMMARY.md` row and in the paper's §6.4.
-- `Coq.Reals` itself rests on the stdlib's classical axioms (`ClassicalDedekindReals`,
-  functional extensionality, excluded middle). `Print Assumptions` shows them for every real
-  number theorem.
+## Qué dice y qué no dice «0 `Admitted`»
 
-## How to check
+- `theories/` y `theories_native/` no contienen ningún `Admitted`.
+- Dos `Axiom` tienen contenido:
+  - `opial_convergence` (`BaillonHaddadSatiatedConvergence.v`) es el teorema de Opial, importado.
+  - `non_identifiability` (`ZeroKnowledgeProofSystem.v`) no sostiene ningún resultado numerado
+    del paper.
+- Los archivos que importan un hecho externo como `Hypothesis` de sección lo dicen en su fila de
+  `TEST_SUMMARY.md` y en el Apéndice O del paper.
+- `Coq.Reals` descansa a su vez en los axiomas clásicos de la stdlib (`ClassicalDedekindReals`,
+  extensionalidad funcional, tercero excluido). `Print Assumptions` los muestra para todo
+  teorema sobre reales.
 
-**Native** (Rocq 9.1 with MathComp, opam switch `libertad-coq`):
+## Cómo verificar
+
+**Nativo** (Rocq 9.1 con MathComp, switch de opam `libertad-coq`). El switch se crea una vez; las
+versiones son las que usa el proyecto:
+
+```bash
+opam init                                    # sólo si opam nunca se usó en esta máquina
+opam switch create libertad-coq ocaml-base-compiler.4.14.2
+opam repo add coq-released https://coq.inria.fr/opam/released --switch libertad-coq
+opam install --switch libertad-coq coq.9.1.1 coq-mathcomp-algebra.2.6.0 coq-mathcomp-analysis.1.16.0 coq-mathcomp-reals-stdlib.1.16.0 rocq-mathcomp-real-closed.2.0.6
+```
 
 ```bash
 export PATH=$HOME/.opam/libertad-coq/bin:$PATH
 cd coq
-coqc -Q theories Libertad theories/FieldTheory.v                  # one file; build its deps first
+coqc -Q theories Libertad theories/FieldTheory.v                  # un archivo; antes, sus dependencias
+# el bloque mathcomp nativo, en el orden de _CoqProject.native:
+( for f in $(sed -n 's/^-\(theories_native\/.*\.v\)$/\1/p' _CoqProject.native); do
+    coqc -Q theories_native Libertad "$f" || { echo "✗ $f" >&2; exit 1; }; done )   # sale con 1 en el primer fallo
+# o, todo junto y desde un build en frío, como lo verifica la suite:
+LIBERTAD_REQUIRE_COQ=1 ../.venv/bin/pytest ../tests/test_coq_native_build.py
 ```
 
-**WASM** (no native toolchain; needs `npm install` once in `wasm/`, jsCoq 0.17.1):
+**WASM** (sin toolchain nativo; necesita `npm install` una vez en `wasm/`, jsCoq 0.17.1):
 
 ```bash
 cd coq && ./check.sh theories/FieldTheory.v
 ```
 
-Do not run `check.sh` while the full test suite runs: they contend for the same engine.
+No correr `check.sh` mientras corre la suite completa de tests: compiten por el mismo motor.
 
-**Everything, as the project trusts it** (from the repository root):
+**Todo, como el proyecto lo da por verificado** (desde la raíz del repositorio):
 
 ```bash
 LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 pytest tests/
 ```
 
-`tests/test_coq_check.py` runs `check.sh` on every file of `theories/`.
-`tests/test_coq_native_build.py` builds both blocks from scratch in `_CoqProject` order.
-`tests/test_stdlib_name_collisions.py` checks the name-collision registries
-(`known-stdlib-collisions.txt`, `known-duplicate-names.txt`). Without the variables, a missing
-toolchain turns those tests into skips; with them it is a failure.
+`LIBERTAD_REQUIRE_LIFEGPT=1` además exige el clon de LifeGPT con su checkpoint de 51 MB
+(<https://github.com/lamm-mit/LifeGPT>, ruta en `LIFEGPT_DIR`, por defecto `../scratch/LifeGPT`) y el paquete de Python `x-transformers`: sin él, esa corrida falla a
+propósito. Sin la variable, esas pruebas se saltean.
 
-## Unmaintained scaffolding in this directory
+`tests/test_coq_check.py` corre `check.sh` sobre cada archivo de `theories/`.
+`tests/test_coq_native_build.py` compila los dos bloques desde cero en el orden de
+`_CoqProject` y falla si alguno no es autocontenido. `tests/test_stdlib_name_collisions.py`
+revisa los registros de colisiones de nombres (`known-stdlib-collisions.txt`,
+`known-duplicate-names.txt`). Sin las variables, la falta de toolchain convierte esos tests en
+salteados; con ellas, en fallo.
 
-None of these is used by the test suite, and none is evidence about `theories/`:
+## Andamiaje sin mantenimiento en este directorio
 
-- `tests/`: old smoke files that do not compile, one of them with an `Admitted`.
-- `run_tests.sh`, `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`: an
-  early setup around Coq 8.17 with MathComp and Coquelicot. The project now builds with Rocq
-  9.1 as above.
-- `dune`: never run.
-- `lib/`: empty.
+Nada de esto lo usa la suite de tests, y nada es evidencia sobre `theories/`:
+
+- `tests/`: archivos de prueba viejos que no compilan, uno de ellos con un `Admitted`.
+- `run_tests.sh`, `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`: una configuración
+  temprana en torno a Coq 8.17 con MathComp y Coquelicot. El proyecto hoy compila con Rocq 9.1
+  como arriba.
+- `dune`: nunca se corrió.
+- `lib/`: vacío.

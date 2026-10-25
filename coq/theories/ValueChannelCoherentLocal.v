@@ -19,7 +19,7 @@
 (*                                                                    *)
 (* EL HALLAZGO: EL 1/R NO SIEMPRE DESCUENTA                           *)
 (*                                                                    *)
-(* La Observacion 5bis dice que a pesos uniformes el canal de valor   *)
+(* La Observacion 17 dice que a pesos uniformes el canal de valor   *)
 (* se preserva "reescalado por 1/R". Calculado exactamente, ese       *)
 (* reescalado depende de COMO cambia el entorno:                      *)
 (*                                                                    *)
@@ -57,7 +57,7 @@
 (* ALCANCE HONESTO                                                    *)
 (*                                                                    *)
 (* - Pesos uniformes EXACTOS, no aproximados: es el limite idealizado *)
-(*   de la Observacion 5bis (T -> infinito o Wk -> 0), no una         *)
+(*   de la Observacion 17 (T -> infinito o Wk -> 0), no una         *)
 (*   afirmacion sobre T grande finita. Para T finita hay que sumarle  *)
 (*   el termino de enrutamiento K/T^2, que ValueChannelCriterion.v ya *)
 (*   lleva.                                                           *)
@@ -139,7 +139,7 @@ Proof.
 Qed.
 
 (* --- (b) Perturbacion LOCALIZADA: cambia UNA region.
-       Ahi si aparece el descuento 1/R de la Observacion 5bis.     --- *)
+       Ahi si aparece el descuento 1/R de la Observacion 17.     --- *)
 Theorem value_gain_local (e e' : nat -> R) (d : R) (j : nat) :
   (j <= n)%nat -> e' j = e j + d ->
   (forall i, (i <= n)%nat -> i <> j -> e' i = e i) ->
