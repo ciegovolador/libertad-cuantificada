@@ -1,6 +1,10 @@
 # TODOs
 
-## PENDIENTE (diferido 2026-10-25, a pedido): cerrar Apéndice K.3 — no-expansividad de $b$ desde la *softmax*
+## CERRADO (2026-10-25, rama `coq/k3-softmax-nonexpansive`): Apéndice K.3 — no-expansividad de $b$ desde la *softmax*
+
+**Cómo se cerró.** `SoftmaxAttentionNonExpansive.v` (17 `Qed`): `k3_softmax_nonexpansive`, `k3_softmax_contractive` (factor $K/T^2$), `k3_contraction_factor_lt_1` y `k3_strict_regime_fixed_point` (Banach). La fila de K.3 sigue ◐ sólo por Brouwer/Opial en el régimen no estricto. **Ruta tomada: ninguna de las dos de abajo.** Antes de editar se intersecaron los nombres, y la ruta (a) habría roto 8 de los 10 importadores (`dotp`, `nsq`, `sum_f_R0_swap` de Bendixson chocan con los suyos); la (b) pedía cambiar el resolvedor. Se renombraron en cambio los cinco auxiliares de `FluctuationDissipationGeneralDirection.v` con prefijo `fdg_` en ese archivo y sus diez importadores, que los toman sólo de ahí, y el `vsub` de `JacobianSegmentIntegralBound.v` a `jsb_vsub` (un solo importador). La guarda de nombres duplicados ahora también falla cuando un nombre pierde un dueño. El plan original queda abajo como registro.
+
+### El plan, tal como se escribió
 
 **Qué falta, exactamente.** La fila de K.3 está ◐ porque la cota de Jacobiano entra como hipótesis. Las tres piezas ya existen y sólo falta componerlas:
 
@@ -27,7 +31,7 @@
 - Un archivo nuevo con `Hypothesis` mueve el conteo de §6.4 («N archivos que declaran premisas»); lo atrapó `test_guards_are_healthy.py` antes de la corrida larga (paso 6l).
 - **Proposición 13 ◐** (`PlanarLinearNoBoundedChaos.v`): ⊢ el caso de la Proposición 9, que es el que el paper usa; el campo es lineal, así que una forma cuadrática por Cayley–Hamilton reemplaza a Poincaré–Bendixson. Sigue ∅ el enunciado $C^1$ general: pide curva de Jordan y secciones transversales, una librería que el proyecto no tiene.
 - **Ocho ∅ más, cerrados o a ◐** (Observación 6, 13; Proposición 6, 10; Definiciones 5, 6, 8, 9): sus motivos eran estados («no intentado», «nunca construido»), no obstáculos. §6.4: 47/19/2. **Quedan ∅**: el Lema 2 (teorema de la función implícita en $n$ dimensiones) y la Proposición 4 (radio espectral en $n$ dimensiones, que pide autovalores sobre ℂ y la forma de Jordan o de Schur); las dos son librerías que el proyecto no tiene, no pasos que falten.
-- **Proposiciones 5, 9 y Observación 15 ⊢** (§6.4: 50/16/2). Siguiente objetivo: Apéndice K.3, diferido; ver la sección de abajo.
+- **Proposiciones 5, 9 y Observación 15 ⊢** (§6.4: 50/16/2). Apéndice K.3 cerrado después (sección de abajo).
 - La guarda de tablas no miraba nada después de una fila partida en varias líneas; ahora sí, y destapó ocho filas rotas en la tabla de verificación (arregladas).
 - La corrida 10 (1087 pasaron, 1 falló): dos filas de tabla con $|\theta|^2$ sin escapar. Corregido a `\vert`; la guarda de tablas va ahora en la lista barata.
 - La corrida 9 (1086 pasaron, 0 fallaron) verificó las Proposiciones 1 y 18. En la pasada de la 13, un `sed` por número de línea erró el conteo de README porque una edición previa había corrido las líneas, y una cita a mano en NUCLEO («Proposición 9») rompió `test_doc_refs.py`; las dos las atraparon las guardas baratas antes de la corrida larga.

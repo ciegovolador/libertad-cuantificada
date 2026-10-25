@@ -491,6 +491,14 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    types differed). Before combining imports, intersect their names with
    `coq/known-duplicate-names.txt`; drop an import you only need one helper from and define the
    helper locally (MyopicNashFirstOrder.v's `p6_delta`).
+   **When two modules repeat identical helpers and both must be imported, rename the copy in the
+   module with fewer importers, with a prefix, in it and in its importers only.** Do NOT make it
+   import the other module instead: that pulls in all of the other module's names. On 2026-10-25
+   that route would have broken 8 of 10 importers of FluctuationDissipationGeneralDirection.v
+   (`dotp`, `nsq`, `sum_f_R0_swap`). Measure first: intersect the other module's top-level names
+   with each importer's names and its other imports. The prefix rename (`fdg_`, `jsb_vsub`) is safe
+   when the importers take the names only from the renamed module. Then remove the module from
+   the owner lists in `coq/known-duplicate-names.txt`; the guard now fails on a lost owner too.
    A new file moves more than the theory count: the total line count in §6.4, the count of
    files that declare `Hypothesis` (§6.4, guarded by `test_guards_are_healthy.py`), and, if it
    ships, the README's showcase count (`curaduría de N`). All four are guarded; run the list above.
