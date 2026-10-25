@@ -219,6 +219,7 @@
 -theories/RayDegreeLaw.v
 -theories/EquilibriumIsIProjection.v
 -theories/FreeEnergyIsFastLyapunov.v
+-theories/FreeEnergyRecursionConverges.v
 -theories/ReducedSlowObjectiveIsConvex.v
 -theories/CoupledFreeEnergyIsLyapunov.v
 -theories/ExplicitRepellerRadius.v
