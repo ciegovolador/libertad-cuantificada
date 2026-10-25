@@ -223,3 +223,4 @@
 -theories/CoupledFreeEnergyIsLyapunov.v
 -theories/ExplicitRepellerRadius.v
 -theories/ExpansiveLoopConverse.v
+-theories/SoftmaxAttentionNonExpansive.v
