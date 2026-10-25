@@ -8,6 +8,7 @@ dependencies = [
     "numpy>=1.26",
     "matplotlib>=3.8",
     "markdown>=3.5",
+    "scipy>=1.11",   # analysis/connectome_probe.py and four other probes; their tests import them
 ]
 
 [project.optional-dependencies]
@@ -18,6 +19,19 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=4.0",
 ]
+# The model probes: LifeGPT (Apéndice F.6.1, tests/test_lifegpt_probe.py), the coupled-spectrum
+# and Lewin-former tests. Without them those tests skip, or fail under LIBERTAD_REQUIRE_LIFEGPT=1.
+models = [
+    "torch>=2.0",
+    "x-transformers>=1.27",
+]
+
+# These are build scripts, not a distributable package: the install exists only to pull the
+# dependencies above. Without this, setuptools' flat-layout discovery treats analysis/shared/
+# and (after `npm install`) analysis/node_modules/ as packages and the editable install fails.
+[tool.setuptools]
+packages = []
+py-modules = []
 
 [tool.ruff]
 line-length = 100

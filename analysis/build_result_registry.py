@@ -26,6 +26,7 @@ Nunca reasigna uno existente.
 Uso:
     python3 analysis/build_result_registry.py            # escribe el registro
     python3 analysis/build_result_registry.py --check    # falla si está desactualizado
+    (sin --check, también escribe en paper.md el ancla de toda sección que no la tenga)
 """
 import json, re, sys, uuid
 from pathlib import Path
@@ -112,7 +113,9 @@ def coq_files_by_display():
 
 SECTION = re.compile(
     r"(?:^(?:>\s*)*<!-- id: ([0-9a-f-]{36}) -->\n)?"
-    r"^(?:### ([A-M])\.([0-9]+)\s+(.*?)$|\*\*([A-M])\.([0-9]+)\s*\(([\s\S]*?)\)\.?\*\*)",
+    # [A-Z], not the [A-M] of when the paper ended at M: a subsection of Apéndice N or O
+    # would otherwise be silently left out of the registry.
+    r"^(?:### ([A-Z])\.([0-9]+)\s+(.*?)$|\*\*([A-Z])\.([0-9]+)\s*\(([\s\S]*?)\)\.?\*\*)",
     re.M)
 
 
@@ -137,6 +140,97 @@ def parse_sections(paper_text):
             "title": re.sub(r"\s+", " ", title),
         })
     return out
+
+
+HEADING = re.compile(
+    r"(?:^<!-- id: ([0-9a-f-]{36}) -->\n)?"
+    r"^(##|###) (?:([0-9]+(?:\.[0-9]+)?)\.? |Apéndice ([A-Z])\. )(.*)$",
+    re.M)
+
+
+def parse_headings(paper_text):
+    """Secciones del cuerpo (`## 4.`, `### 4.6`) y apéndices enteros (`## Apéndice F.`).
+
+    Mismo problema que las subsecciones, en las páginas generadas: la portada citaba
+    «Ap. I» por el apéndice de autómatas (que es F) y «§5.4» (que no existe), porque un
+    número escrito a mano no se entera de una renumeración. Con ID, la página cita
+    `[[ref:<uuid>]]` y el número se resuelve al construir.
+    """
+    out = []
+    for m in HEADING.finditer(paper_text):
+        anchored, num, letter = m.group(1), m.group(3), m.group(4)
+        display = f"§{num}" if num else f"Apéndice {letter}"
+        out.append({
+            "id": anchored or str(uuid.uuid4()),
+            "kind": "sección" if num else "apéndice",
+            "display": display,
+            "number": num or letter,
+            "title": re.sub(r"\s+", " ", m.group(5)).strip(),
+        })
+    return out
+
+
+def insert_heading_anchors(paper_text, headings):
+    """Escribe el ancla de cada sección que todavía no la tiene (idempotente).
+
+    Antes había que correr el builder, copiar el UUID del JSON y pegarlo a mano encima del
+    encabezado; un ancla inventada o mal copiada quedaba huérfana. Acá lo hace el builder.
+    """
+    ids = iter(h["id"] for h in headings)
+
+    def sub(m):
+        uid = next(ids)
+        return m.group(0) if m.group(1) else f"<!-- id: {uid} -->\n{m.group(0)}"
+
+    return HEADING.sub(sub, paper_text)
+
+
+# Apéndices whose top-level numbered items are cited from outside the paper. Apéndice N is
+# the list of open problems "en orden de importancia": reordering it is expected, and
+# NUCLEO.md's "§5 ítem 9" pointers already broke once when the list moved out of §5.
+# The anchor goes right after the list marker ("9. <!-- id: … -->**…"): rendered with the
+# site's python-markdown extensions, the appendix is byte-identical once comments are
+# removed, and the list structure is unchanged (verified 2026-10-15).
+ITEM_APPENDICES = ("N",)
+ITEM = re.compile(r"^(\d+)\. (?:<!-- id: ([0-9a-f-]{36}) -->)?\*\*([\s\S]*?)\*\*", re.M)
+
+
+def _appendix_span(paper_text, letter):
+    m = re.search(rf"^## Apéndice {letter}\. .*$", paper_text, re.M)
+    if not m:
+        return None
+    nxt = re.search(r"^## ", paper_text[m.end():], re.M)
+    return m.end(), (m.end() + nxt.start()) if nxt else len(paper_text)
+
+
+def parse_items(paper_text):
+    """Ítems numerados de los apéndices en ITEM_APPENDICES («Apéndice N, ítem 9»)."""
+    out = []
+    for letter in ITEM_APPENDICES:
+        span = _appendix_span(paper_text, letter)
+        if not span:
+            continue
+        for m in ITEM.finditer(paper_text, *span):
+            out.append({
+                "id": m.group(2) or str(uuid.uuid4()),
+                "kind": "ítem",
+                "display": f"Apéndice {letter}, ítem {m.group(1)}",
+                "number": m.group(1),
+                "title": re.sub(r"\s+", " ", m.group(3)).strip(),
+                "_anchored": bool(m.group(2)),
+                "_start": m.start(),
+            })
+    return out
+
+
+def insert_item_anchors(paper_text, items):
+    """Escribe el ancla de cada ítem que no la tiene, de atrás hacia adelante (idempotente)."""
+    for it in sorted(items, key=lambda i: -i["_start"]):
+        if it["_anchored"]:
+            continue
+        pos = it["_start"] + len(it["number"]) + 2  # after "9. "
+        paper_text = paper_text[:pos] + f"<!-- id: {it['id']} -->" + paper_text[pos:]
+    return paper_text
 
 
 def parse(paper_text):
@@ -171,11 +265,36 @@ def dedupe(entries):
 
 
 def main():
-    entries = dedupe(parse(PAPER.read_text(encoding="utf-8")))
+    # One read: the anchors are matched to headings by position, so parsing and writing must
+    # see the same text (a concurrent edit between two reads would misattach ids).
+    paper_text = PAPER.read_text(encoding="utf-8")
+    entries = dedupe(parse(paper_text))
     coq = coq_files_by_display()
     for e in entries:
         e["coq"] = coq.get(e["display"], [])
-    sections = parse_sections(PAPER.read_text(encoding="utf-8"))
+    sections = parse_sections(paper_text)
+    headings = parse_headings(paper_text)
+    missing = [h["display"] for h, m in zip(headings, HEADING.finditer(paper_text)) if not m.group(1)]
+    if missing:
+        if "--check" in sys.argv:
+            print("secciones sin ancla en paper.md: " + ", ".join(missing)
+                  + " — correr analysis/build_result_registry.py (sin --check) para escribirlas")
+            return 1
+        # A heading without an anchor would get a fresh uuid on every run that exists nowhere
+        # in the paper; the builder writes the anchor instead of leaving it to be pasted by hand.
+        paper_text = insert_heading_anchors(paper_text, headings)
+        PAPER.write_text(paper_text, encoding="utf-8")
+        print("anclas escritas en paper.md: " + ", ".join(missing))
+    items = parse_items(paper_text)
+    missing_items = [i["display"] for i in items if not i["_anchored"]]
+    if missing_items:
+        if "--check" in sys.argv:
+            print("ítems sin ancla en paper.md: " + ", ".join(missing_items)
+                  + " — correr analysis/build_result_registry.py (sin --check) para escribirlas")
+            return 1
+        PAPER.write_text(insert_item_anchors(paper_text, items), encoding="utf-8")
+        print("anclas escritas en paper.md: " + ", ".join(missing_items))
+    items = [{k: v for k, v in i.items() if not k.startswith("_")} for i in items]
     payload = {
         "_comment": ("ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. "
                      "Citar por 'id' desde sources/, coq/ y herramientas; el número es "
@@ -186,6 +305,10 @@ def main():
         "results": entries,
         "sections_count": len(sections),
         "sections": sections,
+        "headings_count": len(headings),
+        "headings": headings,
+        "items_count": len(items),
+        "items": items,
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
@@ -196,7 +319,20 @@ def main():
         return 0
     REGISTRY.write_text(text, encoding="utf-8")
     print(f"escrito {REGISTRY.relative_to(ROOT)}: {len(entries)} resultados")
-    return 0
+    # NUCLEO.md cita por ID con la etiqueta en caché: una renumeración se propaga acá mismo,
+    # en vez de depender de que alguien se acuerde de correr analysis/doc_refs.py.
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import doc_refs
+    failed = False
+    for path in doc_refs.DOCS:
+        old, new, stale, errors = doc_refs.sync_file(path)
+        if new != old:
+            path.write_text(new, encoding="utf-8")
+            print(f"{path.name}: {stale} etiquetas actualizadas")
+        for e in errors:
+            print(f"{path.name}: {e}")
+        failed |= bool(errors)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

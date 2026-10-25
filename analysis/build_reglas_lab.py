@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/reglas-lab.html — el juego lento LQ (§4.5).
+"""Write artifacts/web/reglas-lab.html — el juego lento lineal-cuadrático ([[ref:3c0c1930-2ea5-4fd5-8483-fe65521c9445]]).
 
-Modelo 4 de reviews/NETLOGO_MODELS_PLAN.md: the closed-form LQ instance of the slow
+Modelo 4 de reviews/NETLOGO_MODELS_PLAN.md: the closed-form linear-quadratic instance of the slow
 rule-game ([[ref:fd9648e7-6f62-40a1-921b-3c7b501027ff]]). Two sliders a0, c0
 (|a0 c0| < 1) place the reader anywhere in parameter space; the phase plane
 animates theta(t) evolving under theta_dot = -J theta with
@@ -241,7 +241,7 @@ LAB_JS = r"""
     var info = J();
     var out = document.getElementById('sondeo-out');
     out.innerHTML =
-      '<p class="note">θ₀ fijo, se perturba eje por eje (Δ=' + delta + '), la capa rápida reequilibra ((H1)),' +
+      '<p class="note">θ₀ fijo, se perturba eje por eje (Δ=' + delta + '), la capa rápida reequilibra (estabilidad rápida: con las reglas quietas, el estado vuelve a su equilibrio),' +
       ' y se mide x*(θ′) − x*(θ₀) para reconstruir Ĵ numéricamente:</p>' +
       '<div class="readout">' +
       '<div>Ĵ₁₁ <b>' + Jhat[0][0].toFixed(3) + '</b> (real ' + info[0][0].toFixed(3) + ')</div>' +
@@ -264,7 +264,7 @@ LAB_BODY = r"""
 <p class="eli5">Dos personas ajustan su comportamiento mutuo sin ver la regla completa. A veces
 se sincronizan, a veces entran en ciclos perfectos, y a veces se disparan sin control.
 Este laboratorio te deja sentir el límite exacto entre esos tres destinos.</p>
-<p class="sub">§4.5, [[ref:fd9648e7-6f62-40a1-921b-3c7b501027ff]], [[ref:813c0cf1-fba7-4044-809b-65eec9502e7d]], [[ref:ab937ad4-2858-4607-bfee-fe57377d74ea]]. Juego LQ de dos tiempos:
+<p class="sub">[[ref:3c0c1930-2ea5-4fd5-8483-fe65521c9445]], [[ref:fd9648e7-6f62-40a1-921b-3c7b501027ff]], [[ref:813c0cf1-fba7-4044-809b-65eec9502e7d]], [[ref:ab937ad4-2858-4607-bfee-fe57377d74ea]]. Juego lineal-cuadrático de dos tiempos:
 capa rápida fija θ, capa lenta ve θ̇ = −Jθ. Sliders a₀, c₀ (|a₀c₀|<1) recorren el plano;
 la frontera c₀−a₀=2 es exacta (no aproximada).</p>
 <p class="note" style="background:var(--code-bg); padding:.6em .8em; border-radius:6px; margin:.6rem 0 .8rem;">Imaginá dos amigos que copian lo que hace el otro. Si uno copia poco y el otro mucho, se calman y llegan a un acuerdo. Si los dos copian demasiado, giran en ronda sin parar. Eso es <code>a₀</code> y <code>c₀</code>: cuánto copia cada uno.</p>

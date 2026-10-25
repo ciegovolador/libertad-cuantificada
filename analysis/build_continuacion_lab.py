@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/continuacion-lab.html — libertad-de-continuación (§4.1–4.4).
+"""Write artifacts/web/continuacion-lab.html — libertad-de-continuación ([[ref:05638003-1e15-4d0b-a1c2-74ceb340a599]]–[[ref:196f61aa-1cae-4a97-b660-5b160800d6ec]]).
 
 Modelo 3 de reviews/NETLOGO_MODELS_PLAN.md. Dos pestañas:
 
@@ -187,7 +187,7 @@ LAB_JS = r"""
     drawMini();
   }
 
-  // Mini p → E·p — toddler-readable: two arrows, same origin
+  // Mini p → L_E·p — toddler-readable: two arrows, same origin
   var miniCanvas = document.getElementById('mini-pq');
   var miniCtx = miniCanvas ? miniCanvas.getContext('2d') : null;
   function drawMini() {
@@ -212,7 +212,7 @@ LAB_JS = r"""
     miniCtx.strokeStyle = cssVar('--wichi'); miniCtx.lineWidth = 3;
     miniCtx.beginPath(); miniCtx.moveTo(cx2, cy); miniCtx.lineTo(cx2 + qx*sc, cy - qy*sc); miniCtx.stroke();
     miniCtx.fillStyle = cssVar('--wichi'); miniCtx.beginPath(); miniCtx.arc(cx2 + qx*sc, cy - qy*sc, 4, 0, Math.PI*2); miniCtx.fill();
-    miniCtx.fillStyle = cssVar('--ink'); miniCtx.fillText('E·p', cx2 + qx*sc + 6, cy - qy*sc - 6);
+    miniCtx.fillStyle = cssVar('--ink'); miniCtx.fillText('L_E·p', cx2 + qx*sc + 6, cy - qy*sc - 6);
     // scale readout
     var lam = Math.hypot(qx,qy) / Math.hypot(px,py);
     var ang = Math.atan2(py,px) - Math.atan2(qy,qx);
@@ -359,12 +359,12 @@ LAB_BODY = r"""
 <p class="eli5">¿Qué te pasa a "vos" cuando el mundo te empuja? A veces te devuelve
 intacto, a veces te apaga poco a poco, y a veces te amplifica hasta romperte. Este
 laboratorio muestra los tres destinos, en vivo.</p>
-<p class="sub">Libertad-de-continuación (§4.1–4.4, [[ref:a63e28d0-0f17-4805-8dc2-1264b499e795]], [[ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f]] y [[ref:3dcb503c-93d8-4dbb-95cf-871040121ebf]],
+<p class="sub">Libertad-de-continuación ([[ref:05638003-1e15-4d0b-a1c2-74ceb340a599]]–[[ref:196f61aa-1cae-4a97-b660-5b160800d6ec]], [[ref:a63e28d0-0f17-4805-8dc2-1264b499e795]], [[ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f]] y [[ref:3dcb503c-93d8-4dbb-95cf-871040121ebf]],
 [[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]]). El módulo espectral decide todo: absorción, preservación o amplificación —
 y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno cede).</p>
 
 <div class="tabs">
-  <button class="tab-btn active" data-tab="autovector">Caso E 2×2 (autodirecciones)</button>
+  <button class="tab-btn active" data-tab="autovector">Caso L<sub>E</sub> 2×2 (autodirecciones)</button>
   <button class="tab-btn" data-tab="bilateral">Caso bilateral (eje γ, [[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]])</button>
 </div>
 
@@ -374,15 +374,15 @@ y "más ayuda no es más libre" (γ<−1 escapa oscilando pese a que el entorno 
   de abajo y mirá qué le pasa a la nube de puntos. La tarjetita de abajo te muestra “vos → lo que el mundo te devuelve” con dos flechas.</p>
   <div class="card" style="margin-top:.6rem; background: var(--code-bg);">
     <h3 style="margin:0 0 .4em;font-size:.95rem; font-family:var(--font-display);">Vos → el mundo te devuelve</h3>
-    <canvas id="mini-pq" width="320" height="120" role="img" aria-label="Flecha roja sos vos (p), flecha azul es lo que el mundo te devuelve (E por p), factor |λ| como escala"></canvas>
-    <p class="note" style="margin:.4rem 0 0;">Flecha <span style="color:var(--accent)">roja sos vos (p)</span>, flecha <span style="color:var(--wichi)">azul es E·p</span>. Si van en misma dirección y miden igual, |λ|=1 — te preserva. Si la azul se achica, te absorbe; si se agranda, te amplifica.</p>
+    <canvas id="mini-pq" width="320" height="120" role="img" aria-label="Flecha roja sos vos (p), flecha azul es lo que el mundo te devuelve (L_E por p), factor |λ| como escala"></canvas>
+    <p class="note" style="margin:.4rem 0 0;">Flecha <span style="color:var(--accent)">roja sos vos (p)</span>, flecha <span style="color:var(--wichi)">azul es L<sub>E</sub>·p</span>: lo que el entorno hace con vos. Si van en misma dirección y miden igual, |λ|=1 — te preserva. Si la azul se achica, te absorbe; si se agranda, te amplifica.</p>
     <div class="readout" style="margin-top:.4rem;"><div>Escala |λ| aprox <b id="mini-lam">—</b></div><div>Dirección <b id="mini-dir">—</b></div></div>
   </div>
   <div class="controls" style="margin-top:.8rem;">
-    <label>E₁₁ <input type="number" id="e11" value="0.6" step="0.1" aria-label="E11"></label>
-    <label>E₁₂ <input type="number" id="e12" value="0.2" step="0.1" aria-label="E12"></label>
-    <label>E₂₁ <input type="number" id="e21" value="0.3" step="0.1" aria-label="E21"></label>
-    <label>E₂₂ <input type="number" id="e22" value="0.4" step="0.1" aria-label="E22"></label>
+    <label>L<sub>E</sub>[1,1] <input type="number" id="e11" value="0.6" step="0.1" aria-label="L_E fila 1 columna 1"></label>
+    <label>L<sub>E</sub>[1,2] <input type="number" id="e12" value="0.2" step="0.1" aria-label="L_E fila 1 columna 2"></label>
+    <label>L<sub>E</sub>[2,1] <input type="number" id="e21" value="0.3" step="0.1" aria-label="L_E fila 2 columna 1"></label>
+    <label>L<sub>E</sub>[2,2] <input type="number" id="e22" value="0.4" step="0.1" aria-label="L_E fila 2 columna 2"></label>
     <button class="act" id="ev-run">Correr</button>
     <button class="act secondary" id="ev-reset">Reiniciar</button>
   </div>
@@ -442,9 +442,9 @@ oscilante que escapa.</p>
 def render() -> str:
     slug = "continuacion-lab"
     return template_base.render_lab_page(
-        title="Laboratorio de continuación — |λ|, ρ(J) y el eje γ",
+        title="Laboratorio de continuación — |λ|, el radio espectral y el eje γ",
 
-        description="Laboratorio de continuación: |λ|, ρ(J) y el eje γ para medir si seguís siendo vos.",        body_html=LAB_BODY,
+        description="Laboratorio de continuación: |λ|, el radio espectral y el eje γ para medir si seguís siendo vos.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

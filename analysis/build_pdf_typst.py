@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render manuscript/paper.md to a publication-quality PDF via Typst.
 
-Replaces the previous Chromium/CSS-Paged-Media pipeline (still available as
-the HTML build in build_pdf.py) with a real typesetting engine. CSS Paged
+Replaces the previous Chromium/CSS-Paged-Media pipeline (removed; build_pdf.py now
+writes only the HTML and delegates the PDF here) with a real typesetting engine. CSS Paged
 Media is a best-effort browser approximation of pagination; it required five
 separate rounds of patching (orphan headings, oversized blocks forced onto
 fresh pages, lazy-loaded images never decoding under headless print, orphan/

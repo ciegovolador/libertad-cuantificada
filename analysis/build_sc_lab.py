@@ -2,13 +2,13 @@
 """Write artifacts/web/sc-lab.html — the S/C tricotomy + CA-bridge explorable.
 
 The connective-tissue lab between campo-lab (where S=V·N and C are first
-named, §2.1) and meta-lab (which dives straight into the gamma-tricotomy).
+named, [[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]]) and meta-lab (which dives straight into the gamma-tricotomy).
 Scrollytelling page, six scenes, vanilla JS/canvas, self-contained — same
 policy as every other build_*_lab.py.
 
-Sources: §2.1 eslogan (S/C=(V·N)/C), §3.1 and [[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]] (the
-gamma-tricotomy: Zenón/cinta/Reina Roja), §2.3 and Apéndice F ("la regla de un
-AC es su subjetividad S, su forma es C"), fig_tricotomia.py, fig_ca_regimes.py.
+Sources: [[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]] eslogan (S/C=(V·N)/C), [[ref:feebe5cc-d460-4f50-a1c5-6f691d56e042]] and [[ref:35871d6b-82cf-4460-9e81-e050cfc4eb51]] (the
+gamma-tricotomy: Zenón/cinta/Reina Roja), [[ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70]] and [[ref:f70f4550-1d54-4342-88d8-60c0ed1937bd]] ("la regla de un
+autómata celular es su subjetividad S, su forma es C"), fig_tricotomia.py, fig_ca_regimes.py.
 
 Two widgets are near-verbatim ports (cited inline, not re-derived):
   - Scene 2's gamma-curve canvas + verdictFor() <- build_meta_lab.py
@@ -447,8 +447,8 @@ LAB_BODY = r"""
 
 <div class="wrap" tabindex="-1">
   <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
-  <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§2.3,
-  Apéndice F). Bajá con scroll: cada escena agrega una pieza.</p>
+  <p class="sub">S y C ([[ref:927c002a-30bf-48f6-8ce2-79bf659ecf36]], [[ref:71c3ff50-b662-4b20-a910-4687d21959e8]]) y el puente al autómata celular ([[ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70]],
+  [[ref:f70f4550-1d54-4342-88d8-60c0ed1937bd]]). Bajá con scroll: cada escena agrega una pieza.</p>
 
   <section id="scene-0">
     <p class="eli5">Una fila de casillitas prendidas y apagadas puede perseguir, empatar o escapar — como vos corriendo atrás de una pelota. Esos tres destinos son dos tipos de libertad que vas a ver en la Escena 2.</p>
@@ -457,8 +457,9 @@ LAB_BODY = r"""
   <section id="scene-1">
     <h2>Escena 1 · ¿Qué es S? ¿Qué es C?</h2>
     <p class="sub">S = V·N: cuántas cosas te importan y cuán enfocada está esa necesidad
-    ("subjetividad"). C: cuánta capacidad material tenés para actuar ("sustrato"). El
-    eslogan del paper (§2.1): la libertad instantánea es S/C. Todavía no dice qué destino
+    ("subjetividad": los bits, lo que hacés con lo que encontrás). C: lo que el mundo te presenta,
+    tal como lo reconocés ("condiciones": los átomos; en un autómata, la forma). El
+    eslogan del paper ([[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]]): la libertad instantánea es S/C. Todavía no dice qué destino
     te espera — eso viene en la Escena 2.</p>
     <div class="grid2">
       <div class="card">
@@ -470,10 +471,10 @@ LAB_BODY = r"""
       </div>
       <div class="card">
         <div class="controls">
-          <label>C — cuánto podés <input type="range" id="c-slider" min="1" max="100" value="50"></label>
+          <label>C — cuánto mundo encaja <input type="range" id="c-slider" min="1" max="100" value="50"></label>
           <input type="number" id="c-num" min="1" max="100" value="50">
         </div>
-        <div class="note">Capacidad material: cuánto podés efectivamente mover.</div>
+        <div class="note">Condiciones: cuánto de lo que hay encaja con lo que necesitás; tu S se reparte sobre eso.</div>
       </div>
     </div>
 <div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem;">
@@ -488,7 +489,7 @@ LAB_BODY = r"""
 
 <section id="scene-2">
     <h2>Escena 2 · Los tres destinos</h2>
-    <p class="sub">Libertad-de-meta (§3, [[ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0]], Figura 1). La persona invierte esfuerzo
+    <p class="sub">Libertad-de-meta ([[ref:3680067f-018e-4eb9-9463-2700e93dbe6d]], [[ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0]], Figura 1). La persona invierte esfuerzo
     <var>v</var>; el entorno reacciona con <var>u(v) = c + γv</var>. Si γ<1, la brecha se
     cierra (Zenón). Si γ=1, queda constante (cinta). Si γ>1, crece sin cota (Reina Roja).
     γ mide cuánto reacciona el otro cuando vos empujás un poco más — no es S ni C directamente,
@@ -511,8 +512,9 @@ LAB_BODY = r"""
 
   <section id="scene-3">
     <h2>Escena 3 · El puente: un autómata celular es S=regla, C=forma</h2>
-    <p class="sub">Apéndice F: "la regla [de un autómata celular] es su subjetividad S = V·N
-    ... y su forma es C." Misma forma, distinta regla, distinto destino — mirá dos reglas
+    <p class="sub">[[ref:f70f4550-1d54-4342-88d8-60c0ed1937bd]]: "la regla [de un autómata celular] es su subjetividad S = V·N
+    ... y su forma es C." La forma son átomos —configuraciones de celdas—; la regla, bits:
+    qué hace con cada configuración. Misma forma, distinta regla, distinto destino — mirá dos reglas
     corriendo lado a lado sobre el mismo tablero.</p>
     <div class="mini-pair">
       <div>
@@ -577,10 +579,10 @@ LAB_BODY = r"""
     <h2>Escena 5 · Cierre</h2>
     <p class="sub">La regla y la forma inducen un γ — cuánto responde el mundo cuando empujás
     un poco más — y ese γ decide el destino. En un autómata celular, la regla es S y la
-    forma es C; la Reina Roja de reglas del laboratorio anterior y el AC del laboratorio
+    forma es C; la Reina Roja de reglas del laboratorio anterior y el autómata del laboratorio
     siguiente son las dos mitades de esta misma idea.</p>
     <p class="sub">Esto es lo que sentís cuando no sabés si vas a lograr lo que querés: no
-    alcanza con mirar cuánto querés (S) ni cuánto podés (C) por separado — importa cómo
+    alcanza con mirar cuánto querés (S) ni lo que el mundo te presenta (C) por separado — importa cómo
     reacciona el mundo cuando empujás, y esa reacción es lo que este laboratorio te dejó ver
     en vivo. · v4</p>
   </section>
@@ -593,7 +595,7 @@ def render() -> str:
     return template_base.render_lab_page(
         title="Laboratorio de S/C — las dos libertades y el puente al autómata",
 
-        description="Laboratorio interactivo de S/C: cuánto querés y cuánto podés, la fracción subjetividad/sustrato.",        body_html=LAB_BODY,
+        description="Laboratorio interactivo de S/C: cuánto querés y lo que el mundo te presenta, la fracción subjetividad/condiciones.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

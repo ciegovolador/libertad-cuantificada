@@ -72,6 +72,9 @@ ALL_THEORIES = [
     "SatiatedConvexity.v",
     "GronwallExponentialDecay.v",
     "BendixsonGeneralDim.v",
+    "ExplicitRepellerRadius.v",
+    "ExpansiveLoopConverse.v",
+    "AutomatonBridgeSampledChain.v",
 ]
 FEATURED = "SlowRuleGameLQ.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 
@@ -81,7 +84,8 @@ HAS_DEPS = {
     "SlowRuleGameLQ.v", "ZeroKnowledgeProofSystem.v",
     "GradientTiedReadUniqueness.v", "DisonanciaRankChain.v",
     "PsdRepeller.v", "SatiatedConvexity.v",
-    "HopfKappa0Crossing.v",
+    "HopfKappa0Crossing.v", "ExplicitRepellerRadius.v", "ExpansiveLoopConverse.v",
+    "AutomatonBridgeSampledChain.v",
 }
 # "LinearAttention.v" removed 2026-08-21 (deep audit I.6): dead entry — the
 # file is never in ALL_THEORIES, so this dependency flag was never read.
@@ -131,6 +135,7 @@ def copy_vendor() -> None:
 sys.path.insert(0, str(ROOT / "analysis"))
 import lab_theme  # noqa: E402
 import nav_map  # noqa: E402
+import json  # noqa: E402
 
 
 def build_coq_nav(current: str) -> str:
@@ -153,16 +158,37 @@ def build_coq_nav(current: str) -> str:
     )
 
 
+def results_backed_by() -> dict[str, list[str]]:
+    """File -> paper results it backs, from manuscript/result-ids.json (whose `coq` field is
+    derived from the verification table). The picker used to list 27 bare English file names;
+    a newcomer could not tell which proof belongs to which result, or that some back none."""
+    data = json.loads((ROOT / "manuscript" / "result-ids.json").read_text(encoding="utf-8"))
+    out: dict[str, list[str]] = {}
+    for r in data["results"]:
+        for f in r["coq"]:
+            out.setdefault(f, []).append(r["display"])
+    return out
+
+
 def build_theory_picker(current: str) -> str:
-    """Chip list linking to the other standalone theories, so a reader who
-    lands on one proof (e.g. via the featured index.html) can see the other
-    7 exist instead of having to guess URLs."""
-    chips = []
+    """Chips linking to every standalone theory, grouped by whether the file backs a numbered
+    result of the paper; the chip's tooltip names those results."""
+    backed = results_backed_by()
+    groups: dict[bool, list[str]] = {True: [], False: []}
     for f in STANDALONE:
         name = f[:-2]
         cls = " current" if name == current else ""
-        chips.append(f'<a class="theory-chip{cls}" href="{name}.html">{name}</a>')
-    return f'<div id="theory-picker"><span class="label">Otras demostraciones:</span>{"".join(chips)}</div>'
+        results = backed.get(f, [])
+        tip = ("sostiene: " + ", ".join(results)) if results else "no sostiene ningún resultado numerado del paper"
+        groups[bool(results)].append(
+            f'<a class="theory-chip{cls}" href="{name}.html" title="{tip}">{name}</a>')
+    return (
+        '<div id="theory-picker">'
+        f'<span class="label">Demostraciones de resultados del paper:</span>{"".join(groups[True])}'
+        '</div><div id="theory-picker-other" class="theory-picker">'
+        f'<span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span>{"".join(groups[False])}'
+        "</div>"
+    )
 
 
 def page_html(theory_name: str, source: str) -> str:
@@ -174,7 +200,9 @@ def page_html(theory_name: str, source: str) -> str:
         source=escaped,
         nav_html=nav_html,
         theory_picker=theory_picker,
-        font_links=lab_theme.FONT_LINKS,
+        # FONT_LINKS carries the site favicon relative to the site root; this page sits
+        # one level down and links ../favicon.svg itself.
+        font_links=lab_theme.FONT_LINKS.replace('<link rel="icon" type="image/svg+xml" href="favicon.svg">\n', ""),
         theme="",
         nav_css="",
         nav_head_js=lab_theme.NAV_HEAD_JS,
@@ -239,16 +267,16 @@ def main() -> int:
 
 
 COQ_TEMPLATE = """<!doctype html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
 <head>
 <meta http-equiv="content-type" content="text/html;charset=utf-8" />
 <meta name="theme-color" content="#fbfaf7">
-<meta name="description" content="Verificación interactiva de las pruebas formales de libertad cuantificada en Coq (jsCoq/WASM).">
-<meta property="og:title" content="Coq interactivo — {theory} — libertad cuantificada">
-<meta property="og:description" content="Verificación interactiva de las pruebas formales de libertad cuantificada en Coq (jsCoq/WASM).">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — {theory} — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<title>Coq interactivo — {theory} — libertad cuantificada</title>
+<title>Coq interactivo — {theory} — Libertad cuantificada</title>
 <link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 {font_links}
@@ -295,8 +323,8 @@ COQ_TEMPLATE = """<!doctype html>
   #doc-title kbd {{ background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
     padding: .05em .4em; font-family: monospace; font-size: .85em; }}
 
-  #theory-picker {{ padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }}
-  #theory-picker .label {{ font-size: .85rem; color: var(--muted); margin-right: .2rem; }}
+  #theory-picker, #theory-picker-other {{ padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }}
+  #theory-picker .label, #theory-picker-other .label {{ font-size: .85rem; color: var(--muted); margin-right: .2rem; }}
   .theory-chip {{ font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
     color: var(--muted); text-decoration: none; background: var(--panel); }}
   .theory-chip:hover {{ border-color: var(--accent); color: var(--accent); }}
@@ -406,8 +434,8 @@ COQ_TEMPLATE = """<!doctype html>
       <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
       <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
       bloquea el Worker que usa). Desde la raíz del repo:
-      <code>cd artifacts/web && python3 -m http.server</code>, después abrí
-      <code>http://localhost:8000/coq/</code>.
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
       <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
       <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
     </div>
@@ -416,6 +444,11 @@ COQ_TEMPLATE = """<!doctype html>
         document.write('<style>#banner{{display:none}}</style>');
       }}
     </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
     <div id="doc-title"><code>coq/theories/{theory}.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
     {theory_picker}
     <div class="coq-shell" id="ide-wrapper">

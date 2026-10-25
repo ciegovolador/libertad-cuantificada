@@ -376,7 +376,7 @@ def register_kicker(slug: str) -> str:
     except ValueError:
         return ""
     return (
-        f'<p class="lab-kicker">la libertad como acoplamiento · '
+        f'<p class="lab-kicker">{paper_refs.front_matter()["title"]} · '
         f'parada <span class="stop-n">{n:02d}</span> de {len(stops)}</p>'
     )
 

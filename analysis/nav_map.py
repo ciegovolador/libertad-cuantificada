@@ -26,7 +26,17 @@ into libertad-de-meta's γ; keep `next_phrase`/titles below phrased as "S y C"
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TypedDict
+
+# The PDF is an on-demand artifact (gitignored; CI builds --html-only), so a page links it only
+# when this build has one. Linking it unconditionally shipped a dead "Descargar PDF" on every
+# html-only build and made the post-publish canary demand a file CI never produces.
+PAPER_PDF = Path(__file__).resolve().parent.parent / "artifacts" / "paper.pdf"
+
+
+def paper_pdf_available() -> bool:
+    return PAPER_PDF.is_file()
 
 
 class NavEntry(TypedDict):
@@ -85,7 +95,7 @@ ROUTE: list[NavEntry] = [
     {
         "slug": "ac-lab",
         "title": "Laboratorio de autómatas celulares",
-        "next_phrase": "el AC blando: el puente a temperatura T",
+        "next_phrase": "el autómata blando: el puente a temperatura T",
         "paper_anchor": (
             "apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero"
         ),
@@ -93,21 +103,21 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "ac-blando-lab",
-        "title": "Laboratorio del AC blando",
-        "next_phrase": "Levenshtein + ECI: tokens, distancia, complejidad",
+        "title": "Laboratorio del autómata blando",
+        "next_phrase": "Levenshtein y complejidad económica: tokens, distancia, complejidad",
         "paper_anchor": "f-f-1",
         "has_rail": True,
     },
     {
         "slug": "levenshtein-lab",
-        "title": "Laboratorio de Levenshtein + ECI",
+        "title": "Laboratorio de Levenshtein y complejidad económica",
         "next_phrase": "la tabla periódica: el mapa de todos los casos",
         "paper_anchor": "resumen",
         "has_rail": True,
     },
     {
         "slug": "attention-lab",
-        "title": "Laboratorio de Atención Encoder-Decoder",
+        "title": "Laboratorio de atención codificador-decodificador",
         "next_phrase": "la instancia softmax, leída: la identidad que se transmite",
         "paper_anchor": "21-el-campo-y-la-conducta",
         "has_rail": True,
@@ -193,8 +203,8 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "4-la-libertad-de-continuación": "continuacion-lab",
     "41-el-caso-ideal": "continuacion-lab",
     "42-el-caso-lineal-bilateral-completo": "continuacion-lab",
-    "43-el-criterio-general-linealizado-con-sus-limites": "continuacion-lab",
-    "44-las-dos-libertades-no-son-simetricas": "continuacion-lab",
+    "43-el-criterio-general-linealizado-con-sus-límites": "continuacion-lab",
+    "44-las-dos-libertades-no-son-simétricas": "continuacion-lab",
     "45-el-juego-lento-de-las-reglas-un-teorema-local-en-el-apéndice-k": "reglas-lab",
     "46-la-instancia-softmax-leída": "lewin-lab",
     "apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero": "ac-lab",

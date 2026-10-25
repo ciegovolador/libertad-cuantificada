@@ -1,10 +1,9 @@
 {
   "name": "libertad-analysis",
   "private": true,
-  "description": "Node dependency for build_pdf.py's server-side KaTeX rendering.",
+  "description": "KaTeX, for server-side math rendering in paper.html (build_web.py) and the PDF (build_pdf.py). jsCoq lives in wasm/.",
   "type": "commonjs",
   "dependencies": {
-    "jscoq": "^0.17.1",
     "katex": "^0.17.0"
   }
 }

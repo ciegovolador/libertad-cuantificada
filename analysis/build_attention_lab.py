@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/attention-lab.html — Attention/Transformer Lab (Encoder-Decoder).
+"""Write artifacts/web/attention-lab.html — laboratorio de atención codificador-decodificador.
 
 Visualizes the encoder-decoder attention mechanism from [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]] / [[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]].
 Shows encoder self-attention, cross-attention, and decoder self-attention with
@@ -24,13 +24,13 @@ HTML = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fbfaf7">
-<meta name="description" content="Laboratorio de atención encoder-decoder: la atención como variable de libertad.">
-<meta property="og:title" content="Laboratorio de Atención Encoder-Decoder — libertad cuantificada">
-<meta property="og:description" content="Laboratorio de atención encoder-decoder: la atención como variable de libertad.">
+<meta name="description" content="Laboratorio de atención codificador-decodificador: la atención como variable de libertad.">
+<meta property="og:title" content="Laboratorio de atención codificador-decodificador — Libertad cuantificada">
+<meta property="og:description" content="Laboratorio de atención codificador-decodificador: la atención como variable de libertad.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <!--NAV_HEAD_JS-->
-<title>Laboratorio de Atención Encoder-Decoder — libertad cuantificada</title>
+<title>Laboratorio de atención codificador-decodificador — Libertad cuantificada</title>
 <!--FONT_LINKS-->
 <link rel="stylesheet" href="site.css">
 <style>
@@ -90,50 +90,49 @@ HTML = r"""<!doctype html>
 <!--NAV-->
 <div class="wrap" id="contenido" tabindex="-1">
   <!--KICKER-->
-  <h1>Laboratorio de Atención Encoder-Decoder</h1>
-  <p class="eli5">El encoder procesa la entrada y el decoder genera la salida paso a paso usa lo que el encoder vio — así es como el traductor o el generador de texto decide qué escribir a continuación.
-  <p class="sub">Basado en <strong>[[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]]</strong> y <strong>[[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: encoder self-attention, cross-attention, decoder self-attention.
-  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: este lab muestra la arquitectura; la estabilidad rápida de la instancia softmax libre (§5) queda abierta.
-  <div class="warning-banner">⚠ Este laboratorio muestra la arquitectura encoder-decoder. La identidad conducta=atención (§2.1) está demostrada; la estabilidad rápida de la instancia softmax libre (§5) queda abierta.
+  <h1>Laboratorio de atención codificador-decodificador</h1>
+  <p class="eli5">El codificador lee la entrada; el decodificador escribe la salida paso a paso, mirando lo que el codificador vio — así es como el traductor o el generador de texto decide qué escribir a continuación.
+  <p class="sub">Basado en <strong>[[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]]</strong> y <strong>[[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]</strong>: la atención de producto escalar escalado <var>softmax(QK<sup>⊤</sup>/T)V</var> es exactamente la conducta <var>b = f(P,E)</var> del campo de Lewin. Este lab visualiza los tres bloques: autoatención del codificador, atención cruzada y autoatención del decodificador.
+  <div class="warning-banner">⚠ Este laboratorio muestra la arquitectura codificador-decodificador. La identidad conducta=atención ([[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]]) está demostrada; la estabilidad rápida de la instancia softmax libre ([[ref:e2d1392b-3925-4686-b533-e54eed710af3]]) queda abierta.
   <div class="tabs" style="display:flex; gap:.5rem; margin-bottom:1rem;">
-    <button class="tab-btn active" data-tab="enc">Encoder</button>
+    <button class="tab-btn active" data-tab="enc">Codificador</button>
     <button class="tab-btn" data-tab="cross">Cross</button>
-    <button class="tab-btn" data-tab="dec">Decoder</button>
+    <button class="tab-btn" data-tab="dec">Decodificador</button>
   </div>
   <div class="grid">
     <div class="panel active" id="panel-enc">
-      <h3>Encoder Self-Attention</h3>
+      <h3>Autoatención del codificador</h3>
       <div class="controls-row">
         <label>Longitud <input type="number" id="enc-len" min="4" max="32" value="8"></label>
         <label>Heads <input type="number" id="enc-heads" min="1" max="8" value="4"></label>
         <label>Temperatura <input type="number" id="enc-temp" min="0.1" max="5" step="0.1" value="1.0"></label>
       </div>
       <div class="heatmap-wrap">
-        <canvas class="heatmap-canvas" id="enc-heatmap" width="480" height="480" role="img" aria-label="Mapa de atención del encoder: pesos softmax entre posiciones query y key"></canvas>
+        <canvas class="heatmap-canvas" id="enc-heatmap" width="480" height="480" role="img" aria-label="Mapa de atención del codificador: pesos softmax entre posiciones query y key"></canvas>
         <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
       </div>
     </div>
     <div class="panel" id="panel-cross">
-      <h3>Cross-Attention (Encoder → Decoder)</h3>
+      <h3>Atención cruzada (codificador → decodificador)</h3>
       <div class="controls-row">
-        <label>Decoder len <input type="number" id="cross-dec-len" min="4" max="24" value="6"></label>
-        <label>Encoder len <input type="number" id="cross-enc-len" min="4" max="24" value="8"></label>
+        <label>Largo del decodificador <input type="number" id="cross-dec-len" min="4" max="24" value="6"></label>
+        <label>Largo del codificador <input type="number" id="cross-enc-len" min="4" max="24" value="8"></label>
         <label>Heads <input type="number" id="cross-heads" min="1" max="8" value="4"></label>
       </div>
       <div class="heatmap-wrap">
-        <canvas class="heatmap-canvas" id="cross-heatmap" width="480" height="360" role="img" aria-label="Mapa de atención cruzada entre posiciones del decoder y del encoder"></canvas>
-        <div class="heatmap-labels"><span>Decoder queries</span><span>Encoder keys</span></div>
+        <canvas class="heatmap-canvas" id="cross-heatmap" width="480" height="360" role="img" aria-label="Mapa de atención cruzada entre posiciones del decodificador y del codificador"></canvas>
+        <div class="heatmap-labels"><span>Consultas del decodificador</span><span>Claves del codificador</span></div>
       </div>
     </div>
     <div class="panel" id="panel-dec">
-      <h3>Decoder Self-Attention (causal)</h3>
+      <h3>Autoatención del decodificador (causal)</h3>
       <div class="controls-row">
-        <label>Decoder len <input type="number" id="dec-len" min="4" max="24" value="6"></label>
+        <label>Largo del decodificador <input type="number" id="dec-len" min="4" max="24" value="6"></label>
         <label>Heads <input type="number" id="dec-heads" min="1" max="8" value="4"></label>
         <label>Temperatura <input type="number" id="dec-temp" min="0.1" max="5" step="0.1" value="1.0"></label>
       </div>
       <div class="heatmap-wrap">
-        <canvas class="heatmap-canvas" id="dec-heatmap" width="480" height="480" role="img" aria-label="Mapa de atención del decoder: pesos softmax con enmascaramiento causal"></canvas>
+        <canvas class="heatmap-canvas" id="dec-heatmap" width="480" height="480" role="img" aria-label="Mapa de atención del decodificador: pesos softmax con enmascaramiento causal"></canvas>
         <div class="heatmap-labels"><span>Query positions</span><span>Key positions</span></div>
       </div>
     </div>

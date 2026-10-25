@@ -41,7 +41,7 @@ PHASES: Final = [
         "description": "Copies shared JS components (SequenceEditor, Heatmap, etc.) to lab output dirs.",
     },
     {
-        "name": "Phase 3: Labs (10 builders)",
+        "name": "Phase 3: Labs",
         "builders": [
             "build_campo_lab.py",
             "build_sc_lab.py",
@@ -104,8 +104,8 @@ def run_builder(builder: str) -> tuple[bool, str]:
         return False, f"{builder}: {e}"
 
 
-def run_phase(phase_num: int, dry_run: bool = False) -> bool:
-    """Run all builders in a phase. Returns True if all succeeded."""
+def run_phase(phase_num: int, dry_run: bool = False, skip: frozenset[str] = frozenset()) -> bool:
+    """Run all builders in a phase, except those in `skip`. Returns True if all succeeded."""
     if phase_num not in PHASE_MAP:
         print(f"ERROR: Unknown phase {phase_num}")
         return False
@@ -118,6 +118,9 @@ def run_phase(phase_num: int, dry_run: bool = False) -> bool:
 
     all_ok = True
     for builder in phase["builders"]:
+        if builder in skip:
+            print(f"  - {builder} (skipped)")
+            continue
         if dry_run:
             print(f"  [DRY-RUN] Would run: {builder}")
             continue
@@ -165,7 +168,15 @@ def main():
     parser.add_argument("--phase", type=int, help="Run only a specific phase (1-6)")
     parser.add_argument("--check", action="store_true", help="Verify all builders exist")
     parser.add_argument("--dry-run", action="store_true", help="Show what would run without executing")
+    # build_all.sh --skip-coq-web passes --skip build_coq_web.py: without it the flag only
+    # skipped build_all's own step 6 while this orchestrator still built the Coq page.
+    parser.add_argument("--skip", action="append", default=[], metavar="BUILDER",
+                        help="Builder script to leave out (repeatable), e.g. build_coq_web.py")
     args = parser.parse_args()
+    unknown = set(args.skip) - {b for ph in PHASES for b in ph["builders"]}
+    if unknown:
+        parser.error(f"--skip: unknown builder(s) {sorted(unknown)}")
+    skip = frozenset(args.skip)
 
     if args.check:
         ok = check_dependencies()
@@ -174,16 +185,16 @@ def main():
     if args.dry_run:
         print("DRY RUN — no builders will be executed")
         for i, phase in enumerate(PHASES, 1):
-            print(f"\nPhase {i}: {phase['name']}")
+            print(f"\n{phase['name']}")
             for b in phase["builders"]:
-                print(f"  - {b}")
+                print(f"  - {b}" + (" (skipped)" if b in skip else ""))
         return
 
     if args.phase:
         if args.phase < 1 or args.phase > len(PHASES):
             print(f"ERROR: Phase must be 1-{len(PHASES)}")
             sys.exit(1)
-        ok = run_phase(args.phase, dry_run=args.dry_run)
+        ok = run_phase(args.phase, dry_run=args.dry_run, skip=skip)
         sys.exit(0 if ok else 1)
 
     # Full build
@@ -192,7 +203,7 @@ def main():
     print("=" * 60)
 
     for i in range(1, len(PHASES) + 1):
-        if not run_phase(i):
+        if not run_phase(i, skip=skip):
             print(f"\n✗ BUILD FAILED at phase {i}")
             sys.exit(1)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/ac-lab.html — AC elemental 1D + Juego de la Vida.
+"""Write artifacts/web/ac-lab.html — autómata elemental 1D + Juego de la Vida.
 
 Dos pestañas:
-  - AC elemental 1D (regla 0-255, diagrama espacio-tiempo, presets 30/90/108/110/128/150)
+  - autómata elemental 1D (regla 0-255, diagrama espacio-tiempo, presets 30/90/108/110/128/150)
   - Juego de la Vida 2D (click para dibujar, presets glider/blinker/block/pulsar/sopa)
 
 Vanilla JS/canvas, sin dependencias, funciona abriendo el archivo directo.
@@ -75,7 +75,7 @@ LAB_JS = r"""
     });
   });
 
-  // ---------------- AC 1D ----------------
+  // ---------------- autómata 1D ----------------
   (function () {
     var canvas = document.getElementById('ac1d-canvas'), ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -140,7 +140,7 @@ LAB_JS = r"""
       for (var i = 0; i < row.length; i++) if (row[i] !== startRow[i]) dist++;
       var options = Object.keys(visitedRows).length;
       out.textContent = 'complejidad: ' + dist + ' celdas distintas de la fila inicial · ' +
-        'optionalidad: ' + options + ' filas distintas visitadas (contador simple; no validado ' +
+        'opcionalidad: ' + options + ' filas distintas visitadas (contador simple; no validado ' +
         'como métrica de complejidad combinatoria — ver [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]] y TODOS.md)';
     }
     function step() {
@@ -275,7 +275,7 @@ LAB_JS = r"""
       for (var i = 0; i < grid.length; i++) if (grid[i] !== startGrid[i]) dist++;
       var options = Object.keys(visitedShapes).length;
       out.textContent = 'Generación ' + genCount + ' — complejidad: ' + dist + ' celdas ' +
-        'distintas de la forma inicial (Hamming/Levenshtein, [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]) · optionalidad: ' +
+        'distintas de la forma inicial (Hamming/Levenshtein, [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]) · opcionalidad: ' +
         options + ' formas distintas visitadas ([[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]). Ninguna forma es "la meta" —' +
         ' son versiones posibles del mismo espacio vital.';
     }
@@ -348,9 +348,9 @@ LAB_JS = r"""
 """
 
 LAB_BODY = r"""
-  <h1>Laboratorio de AC — autómatas celulares elementales 1D y Juego de la Vida</h1>
+  <h1>Laboratorio de autómatas celulares — elementales 1D y Juego de la Vida</h1>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="ac1d">AC elemental 1D</button>
+    <button class="tab-btn active" data-tab="ac1d">Autómata elemental 1D</button>
     <button class="tab-btn" data-tab="life">Juego de la Vida</button>
   </div>
 
@@ -384,17 +384,17 @@ LAB_BODY = r"""
     </div>
     <canvas id="ac1d-canvas" width="1000" height="480" role="img" aria-label="Tablero del autómata celular elemental 1D, reglas de Wolfram"></canvas>
     <p class="note">Click en "Correr" pinta fila a fila. La fila actual usa el color de acento.
-    "Combinar" alterna entre dos reglas para ver complejidad combinatoria (Ap. J.8).</p>
+    "Combinar" alterna entre dos reglas para ver complejidad combinatoria ([[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]).</p>
     <p id="ac1d-shape-readout" class="readout"></p>
-    <p class="note">complejidad = distancia (Hamming/Levenshtein, Ap. J.9) a la fila 0;
-    optionalidad = filas distintas visitadas (contador simple; no validado — ver Ap. J.8 y TODOS.md).</p>
+    <p class="note">complejidad = distancia (Hamming/Levenshtein, [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]) a la fila 0;
+    opcionalidad = filas distintas visitadas (contador simple; no validado — ver [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]).</p>
   </div>
 
   <div class="panel" id="panel-life">
     <p class="eli5">El juego más famoso de Conway: cuatro reglas simples, infinitos destinos.
     Dibujá con el mouse, elegí un preset, y mirá si la vida se apaga, cicla, o escapa.</p>
-    <p class="sub">§2.3 y [[ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69]]: patrones canónicos (glider, blinker, block, pulsar, sopa).
-    La complejidad y optionalidad son métricas caseras (Ap. J.9) — no demuestran la tesis del J.8
+    <p class="sub">[[ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70]] y [[ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69]]: patrones canónicos (glider, blinker, block, pulsar, sopa).
+    La complejidad y opcionalidad son métricas caseras ([[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]) — no demuestran la tesis del [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]
     (saturan en caos, fallan en regla 128+90), sirven solo como lectura ilustrativa.</p>
     <div class="controls">
       <label>Tamaño <input type="number" id="life-size" min="10" max="120" value="50"></label>
@@ -415,8 +415,8 @@ LAB_BODY = r"""
     <canvas id="life-canvas" width="600" height="600" role="img" aria-label="Tablero del Juego de la Vida de Conway"></canvas>
     <p class="note">Click y arrastrá para dibujar. "Paso" avanza una generación. Velocidad controla fps.</p>
     <p id="life-shape-readout" class="readout"></p>
-    <p class="note">complejidad = celdas distintas de la forma inicial; optionalidad = formas distintas visitadas.
-    (contador simple; no validado como métrica — ver Ap. J.8 y TODOS.md) · v4</p>
+    <p class="note">complejidad = celdas distintas de la forma inicial; opcionalidad = formas distintas visitadas.
+    (contador simple; no validado como métrica — ver [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]) · v4</p>
   </div>
 """
 
@@ -424,7 +424,7 @@ LAB_BODY = r"""
 def render() -> str:
     slug = "ac-lab"
     return template_base.render_lab_page(
-        title="Laboratorio de AC — autómatas celulares elementales 1D y Juego de la Vida",
+        title="Laboratorio de autómatas celulares — elementales 1D y Juego de la Vida",
 
         description="Laboratorio de autómatas celulares: reglas elementales 1D y el Juego de la Vida.",        body_html=LAB_BODY,
         slug=slug,

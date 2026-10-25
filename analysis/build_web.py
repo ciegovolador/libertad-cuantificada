@@ -57,6 +57,22 @@ LABEL_RE = re.compile(
 )
 
 
+def toolbar_links() -> str:
+    """One toolbar link per page of the site route, read from nav_map.ROUTE.
+
+    The list was typed by hand and had fallen four labs behind the route; now a page added
+    to the route shows up here without anyone remembering this file.
+    """
+    links = []
+    for entry in nav_map.ROUTE:
+        if entry["slug"] in ("portada", "coq"):
+            continue
+        label = entry["title"].split(" — ")[0].replace("Laboratorio", "Lab.", 1)
+        label = label.split(" de sistemas")[0]  # "Tabla periódica de sistemas acoplados…"
+        links.append(f'      <a class="tb-link" href="{entry["slug"]}.html">{label}</a>')
+    return "\n".join(links)
+
+
 def build_body_html(md_text: str):
     """Same math/figure protection pipeline as build_pdf.py's build_html(),
     factored out so ids can be assigned afterwards in retag_headers()."""
@@ -204,16 +220,33 @@ def tag_theorem_blocks(html: str) -> tuple[str, dict[str, str]]:
 
 
 def link_demostracion_pointers(html: str) -> str:
-    """'(Demostración: Apéndice F.9.)' -> jump link, wherever it appears
-    (inside or outside a blockquote — always safe, distinctive shape)."""
+    """'(Demostración: Apéndice G.6.)' -> jump link, wherever it appears
+    (inside or outside a blockquote — always safe, distinctive shape).
+
+    The target is read from the header ids retag_headers() already wrote, not built from a
+    naming scheme: the old ``f-{x}-{n}`` scheme assumed every proof lived in Apéndice F,
+    and when the proofs moved to G and K, 22 jump links pointed at ids that did not exist.
+    An unknown subsection now fails the build instead of shipping a dead link."""
+    targets = {}
+    for hid, inner in re.findall(r'<h[23] id="([^"]+)">(.*?)</h[23]>', html, flags=re.DOTALL):
+        m = re.match(r"([A-Z])\.(\d+)\b", _TAG_TEXT_RE.sub("", inner).strip())
+        if m:
+            targets.setdefault(f"{m.group(1)}.{m.group(2)}", hid)
     pat = re.compile(r"\((Demostración|Verificación|Formalización):\s*Apéndice\s+([A-Z])\.(\d+)")
+    missing = []
 
     def repl(m: re.Match) -> str:
         kind, apx, n = m.group(1), m.group(2), m.group(3)
-        target = f"f-{apx.lower()}-{n}"
+        target = targets.get(f"{apx}.{n}")
+        if target is None:
+            missing.append(f"Apéndice {apx}.{n}")
+            return m.group(0)
         return f'(<a class="proof-jump" href="#{target}">{kind}: Apéndice {apx}.{n}</a>'
 
-    return pat.sub(repl, html)
+    out = pat.sub(repl, html)
+    if missing:
+        raise SystemExit(f"proof pointers to subsections with no header: {sorted(set(missing))}")
+    return out
 
 
 def split_blockquotes(html: str):
@@ -301,6 +334,17 @@ def inject_paper_lab_chips(html: str) -> str:
     return html
 
 
+def stale_chip_keys(html: str) -> list[str]:
+    """PAPER_LAB_CHIPS keys that match no heading of the built paper.
+
+    The keys are pandoc heading slugs typed by hand; an accent dropped from one
+    ("con-sus-limites" for "con-sus-límites") silently left §4.3 and §4.4 without
+    their chip. main() makes a stale key a build error, not a missing chip.
+    """
+    ids = set(re.findall(r'<h[23]\s+id="([^"]+)"', html))
+    return [k for k in nav_map.PAPER_LAB_CHIPS if k not in ids]
+
+
 def main() -> int:
     md_text = SRC.read_text(encoding="utf-8")
     meta, html = build_body_html(md_text)
@@ -310,6 +354,9 @@ def main() -> int:
     html = link_demostracion_pointers(html)
     html = autolink_xrefs(html, label_ids, sec_map, apx_map)
     html = inject_paper_lab_chips(html)
+    stale = stale_chip_keys(html)
+    if stale:
+        raise SystemExit("PAPER_LAB_CHIPS: claves sin encabezado en paper.html: " + ", ".join(stale))
 
     sidebar = build_sidebar(flat_toc)
 
@@ -326,6 +373,9 @@ def main() -> int:
         .replace("{date}", date)
         .replace("{katex_css}", inline_katex_css())
         .replace("{sidebar}", sidebar)
+        .replace("{toolbar_links}", toolbar_links())
+        .replace("{pdf_link}", '      <a class="tb-link" href="paper.pdf" rel="noopener" '
+                 'title="Descargar el paper en PDF">⭳ PDF</a>\n' if nav_map.paper_pdf_available() else "")
         .replace("{body}", html)
     )
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -481,17 +531,8 @@ TEMPLATE = """<!doctype html>
       <button id="theme-toggle" title="Modo claro/oscuro" aria-label="Alternar modo claro/oscuro">◐</button>
       <input type="search" id="search-box" placeholder="Buscar en el paper… (Enter = siguiente)">
       <span class="search-count" id="search-count"></span>
-      <a class="tb-link" href="paper.pdf" rel="noopener" title="Descargar el paper en PDF">⭳ PDF</a>
-      <a class="tb-link" href="index.html" title="Punto de entrada">⌂ Portada</a>
-      <a class="tb-link" href="mapa-conceptual.html">Mapa conceptual</a>
-      <a class="tb-link" href="tabla-periodica.html">Tabla periódica</a>
-      <a class="tb-link" href="campo-lab.html">Lab. de campo</a>
-      <a class="tb-link" href="sc-lab.html">Lab. de S/C</a>
-      <a class="tb-link" href="meta-lab.html">Lab. de persecución</a>
-      <a class="tb-link" href="continuacion-lab.html">Lab. de continuación</a>
-      <a class="tb-link" href="reglas-lab.html">Lab. del juego lento</a>
-      <a class="tb-link" href="ac-lab.html">Lab. de AC</a>
-      <a class="tb-link" href="ac-blando-lab.html">Lab. de AC blando</a>
+{pdf_link}      <a class="tb-link" href="index.html" title="Punto de entrada">⌂ Portada</a>
+{toolbar_links}
       <a class="tb-link" href="coq/index.html" rel="noopener">Coq interactivo</a>
     </div>
     <header class="title">

@@ -8,7 +8,8 @@ already gives each numbered result and each appendix subsection a stable UUID ("
 
     [[ref:<uuid>]]
 
-and `resolve()` replaces it with the current display ("Proposición 9", "Apéndice H.6").
+and `resolve()` replaces it with the current display ("Proposición 9", "Apéndice H.6", "§4.6",
+"Apéndice F", "Apéndice N, ítem 9").
 An unknown id raises, so a stale reference fails the build instead of shipping.
 """
 
@@ -29,16 +30,57 @@ def displays() -> dict[str, str]:
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
     out = {r["id"]: r["display"] for r in data["results"]}
     out.update({s["id"]: "Apéndice " + s["display"] for s in data.get("sections", [])})
+    out.update({h["id"]: h["display"] for h in data.get("headings", [])})
+    out.update({i["id"]: i["display"] for i in data.get("items", [])})
     return out
+
+
+# The readable form the concept documents use (NUCLEO.md, MAPA_CONCEPTUAL.md): a markdown link
+# whose text is a cached label and whose target is the id. The page always shows the current
+# label, whatever the cached text says; analysis/doc_refs.py keeps the cache itself in sync.
+REFLINK = re.compile(r"\[([^\]\n]+)\]\[([0-9a-f]{8})\]")
+LINK = re.compile(r"\[([^\]\n]+)\]\(ref:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\)")
 
 
 def resolve(text: str) -> str:
     table = displays()
 
-    def sub(m: re.Match) -> str:
-        uid = m.group(1)
+    def lookup(uid: str) -> str:
         if uid not in table:
             raise KeyError(f"unknown paper reference id {uid} (not in {REGISTRY.name})")
         return table[uid]
 
-    return TOKEN.sub(sub, text)
+    def link(m: re.Match) -> str:
+        label, uid = m.group(1), m.group(2)
+        full = lookup(uid)
+        # a number-only label ("Proposiciones [3](ref:…)") keeps its short form
+        return full if " " in label.strip() else full.split()[-1]
+
+    text = LINK.sub(link, text)
+    # reference-style form «[Proposición 6][187a887c]»: the key is the id's first 8 hex digits
+    by_prefix = {uid[:8]: uid for uid in table}
+
+    def reflink(m: re.Match) -> str:
+        label, key = m.group(1), m.group(2)
+        if key not in by_prefix:
+            raise KeyError(f"unknown paper reference key {key} (not in {REGISTRY.name})")
+        full = table[by_prefix[key]]
+        return full if " " in label.strip() else full.split()[-1]
+
+    text = REFLINK.sub(reflink, text)
+    return TOKEN.sub(lambda m: lookup(m.group(1)), text)
+
+
+@lru_cache(maxsize=1)
+def front_matter() -> dict[str, str]:
+    """`title`/`subtitle`/… of manuscript/paper.md, the one place the title lives.
+
+    The project had carried three subtitles at once (paper, CITATION.cff + README, living
+    paper), each typed by hand; pages read it from here instead.
+    """
+    text = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    block = text.split("---", 2)[1]
+    return {
+        m.group(1): m.group(2)
+        for m in re.finditer(r'^(\w+):\s*"?(.*?)"?\s*$', block, re.M)
+    }

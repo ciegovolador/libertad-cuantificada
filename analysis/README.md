@@ -6,8 +6,8 @@ Scripts que regeneran todo lo de `../artifacts/` a partir de `../manuscript/` y
 ## Entorno (una vez)
 
 ```bash
-uv venv --system-site-packages .venv          # reutiliza torch del sistema si está
-uv pip install -p .venv numpy matplotlib markdown
+uv venv --system-site-packages .venv          # torch del sistema sólo se ve si es la misma versión de Python
+uv pip install -p .venv -e "analysis[dev]"     # desde la raíz; el mismo .venv que crea build_all.sh
 ```
 
 El PDF (`artifacts/paper.pdf`) se genera con Pandoc + Typst (ver
@@ -15,22 +15,22 @@ El PDF (`artifacts/paper.pdf`) se genera con Pandoc + Typst (ver
 hace falta root ni TeXLive):
 
 ```bash
-curl -sL https://github.com/jgm/pandoc/releases/latest/download/pandoc-3.10-linux-amd64.tar.gz \
+curl -sL https://github.com/jgm/pandoc/releases/download/3.10/pandoc-3.10-linux-amd64.tar.gz \
   | tar xz -C /tmp && cp /tmp/pandoc-*/bin/pandoc ~/.local/bin/
-curl -sL https://github.com/typst/typst/releases/latest/download/typst-x86_64-unknown-linux-musl.tar.xz \
+curl -sL https://github.com/typst/typst/releases/download/v0.12.0/typst-x86_64-unknown-linux-musl.tar.xz \
   | tar xJ -C /tmp && cp /tmp/typst-*/typst ~/.local/bin/
 ```
 
-(La versión exacta del tarball de pandoc puede cambiar entre releases —
-`https://github.com/jgm/pandoc/releases/latest` para el nombre real.) El
-HTML interactivo (`artifacts/web/paper.html`) sigue usando Node/KaTeX vía el
-Chromium ya cacheado por Playwright de gstack — eso no cambió.
+(Versiones fijas a propósito: typst v0.12.0 es la que usa la integración continua; un
+`latest` rompe el build el día que sale otra versión.) El
+HTML interactivo (`artifacts/web/paper.html`) usa Node/KaTeX; no hace falta un navegador
+para construir nada.
 
 ## Regenerar todo: `build_all.sh`
 
 ```bash
-analysis/build_all.sh              # figuras + paper.pdf, en orden de dependencia
-analysis/build_all.sh --html-only  # paper.html, sin el paso de Chromium/PDF
+analysis/build_all.sh              # figuras + paper.pdf + sitio web, en orden de dependencia
+analysis/build_all.sh --html-only  # paper.html, sin el paso del PDF
 analysis/build_all.sh --verify-coq # además, corre coq/check.sh sobre cada theories/*.v
 analysis/build_all.sh --skip-coq-web  # salta la instalación/jsCoq (~140 MB, primera vez)
 ```
@@ -54,14 +54,14 @@ También podés usar el orquestador directamente:
 .venv/bin/python analysis/build_orchestrator.py --phase 1   # solo una fase (1-6)
 ```
 
-Orquesta las 6 fases (core web → shared components → labs → sync/embed → páginas de referencia → portada + service worker) con dependencias entre fases y paralelismo
-intra-fase. El orden de fases y builders vive en `PHASES` al inicio del orquestador:
+Orquesta las 6 fases (core web → shared components → labs → sync/embed → páginas de referencia → portada + service worker) en secuencia, builder por builder
+(sin paralelismo, aunque la fase de labs lo admitiría). El orden de fases y builders vive en `PHASES` al inicio del orquestador:
 
 | Fase | Builders | Qué produce |
 |---|---|---|
 | 1. Core web | `build_buildinfo`, `build_manifest`, `build_web`, `build_portada`, `build_404` | `build.json` (revisión git), `site.webmanifest`, `paper.html`, `index.html` (1ª pasada), `404.html` |
 | 2. Shared components | `build_lab_components` | `shared/components/` copiado a cada lab |
-| 3. Labs (10) | `build_campo_lab`, `build_sc_lab`, `build_meta_lab`, `build_continuacion_lab`, `build_reglas_lab`, `build_ac_lab`, `build_ac_blando_lab`, `build_levenshtein_lab`, `build_attention_lab`, `build_lewin_lab`, `build_shannon_lab` | los `<lab>.html` interactivos |
+| 3. Labs (11) | `build_campo_lab`, `build_sc_lab`, `build_meta_lab`, `build_continuacion_lab`, `build_reglas_lab`, `build_ac_lab`, `build_ac_blando_lab`, `build_levenshtein_lab`, `build_attention_lab`, `build_lewin_lab`, `build_shannon_lab` | los `<lab>.html` interactivos |
 | 4. Sync + embed | `build_sync_client`, `build_embed` | `SyncClient.js`, snippets `embed/` |
 | 5. Reference | `build_tabla`, `build_mapa`, `build_coq_web` | tabla periódica, mapa conceptual, páginas Coq |
 | 6. Portada + SW | `build_portada`, `build_sw` (**último** — su hash cubre todos los assets) | `index.html` final (con ELI5), `sw.js` |
@@ -91,14 +91,14 @@ los 26 assets que cachea — si un asset cambió después, el guard
 |---|---|
 | `build_all.sh` | Orquestador: corre todo lo de abajo en el orden correcto, un solo comando. |
 | `fig_tricotomia.py` | Figura 1: tricotomía del acoplamiento (Zenón / cinta / Reina Roja). Paleta divergente validada con el skill `/dataviz`. |
-| `fig_ca_regimes.py` | Figura 2 (§8): los cuatro regímenes de Wolfram como diagramas espacio-tiempo (reglas 128/108/110/30), ordenados por el signo de Λ. Simulación exacta desde una condición inicial aleatoria fija. |
+| `fig_ca_regimes.py` | Figura 2 del paper: los cuatro regímenes de Wolfram como diagramas espacio-tiempo (reglas 128/108/110/30), ordenados por el signo de Λ. Simulación exacta desde una condición inicial aleatoria fija. |
 | `build_pdf.py` | Escribe `artifacts/paper.html` (usado por `build_web.py`) y delega el PDF a `build_pdf_typst.py`. |
 | `build_pdf_typst.py` | El PDF real: `manuscript/paper.md` → Pandoc → Typst → `artifacts/paper.pdf` (+ copia automática a `artifacts/web/`). Reemplaza el pipeline anterior de Chromium/CSS Paged Media — ver el docstring del archivo para el porqué y los fixups conocidos (glue bugs de Pandoc→Typst, unwrap de `figure()` en tablas). |
 | `check_pdf_layout.py` | Auditoría reusable del PDF: headings huérfanos, huecos en blanco grandes, drift entre `artifacts/paper.pdf` y `artifacts/web/paper.pdf`. `python analysis/check_pdf_layout.py --rebuild`. |
 | `_render_pdf.mjs` | Sin uso actualmente (quedó del pipeline Chromium/PDF anterior); `render_katex_batch` en `build_pdf.py` sigue usando Node/KaTeX para el HTML. |
 | `build_web.py` | Versión web interactiva de `manuscript/paper.md` — ver abajo. |
-| `build_mapa.py` | Regenera `artifacts/mapa-conceptual.html` desde `MAPA_CONCEPTUAL.md` — ver abajo. |
-| `build_tabla.py` | Regenera `artifacts/tabla-periodica.html` desde `sources/tabla-periodica-extensiva.md` — ver abajo. |
+| `build_mapa.py` | Regenera `artifacts/web/mapa-conceptual.html` desde `MAPA_CONCEPTUAL.md` — ver abajo. |
+| `build_tabla.py` | Regenera `artifacts/web/tabla-periodica.html` desde `sources/tabla-periodica-extensiva.md` — ver abajo. |
 | `build_ac_lab.py` | Laboratorio interactivo de autómatas celulares (`artifacts/web/ac-lab.html`) — ver abajo. |
 | `build_campo_lab.py` | Laboratorio del campo (`artifacts/web/campo-lab.html`) — ver abajo. |
 | `build_meta_lab.py` | Laboratorio de persecución (`artifacts/web/meta-lab.html`) — ver abajo. |
@@ -106,9 +106,9 @@ los 26 assets que cachea — si un asset cambió después, el guard
 | `build_reglas_lab.py` | Laboratorio del juego lento (`artifacts/web/reglas-lab.html`) — ver abajo. |
 | `build_ac_blando_lab.py` | Laboratorio del AC blando (`artifacts/web/ac-blando-lab.html`) — ver abajo. |
 | `build_coq_web.py` | Coq real corriendo en el navegador (`artifacts/web/coq/`) — ver abajo. |
-| `build_coq_pkg.py` | Compila `.v` → `.vo` con `coqc` y los empaqueta en `libertad.coq-pkg` para que jsCoq resuelva `Require Import Libertad.*`. Necesita Coq 8.17. |
+| `build_coq_pkg.py` | Compila `.v` → `.vo` con `coqc` y los empaqueta en `libertad.coq-pkg` para que jsCoq resuelva `Require Import Libertad.*`. Necesita el `coqc` de la versión de jsCoq (Coq 8.17), no el Rocq 9.1 del switch nativo. |
 | `build_sc_lab.py` | Laboratorio de S/C — tricotomía + puente al autómata (`artifacts/web/sc-lab.html`). |
-| `build_portada.py` | Portada/entry point (`artifacts/web/index.html`) con hero, grilla de 9 tarjetas, banner "continuar". |
+| `build_portada.py` | Portada/entry point (`artifacts/web/index.html`) con hero, grilla de tarjetas, banner "continuar". |
 | `shared_utils.py` | Utilidades compartidas: `slugify()`, validación de `paper_anchor` contra headings vivos del paper. |
 | `template_base.py` | Template base real compartido (`render_page()`/`render_lab_page()`/`render_paper_page()`/`render_coq_page()`, tema+nav+metas de todos los builders de web). |
 | `build_orchestrator.py` | Orquesta `build_sw`/labs/reference en 6 fases (ver tabla arriba); `--dry-run`/`--phase N`. |
@@ -122,27 +122,26 @@ los 26 assets que cachea — si un asset cambió después, el guard
 | `nav_map.py` | Single source of truth para navegación cross-page (11 rutas, paper_anchors, rail). |
 | `lab_theme.py` | Tema compartido (CSS vars, fuentes, nav rail) — DESIGN.md aplicado. |
 | `_render_katex.mjs` | Helper Node: KaTeX batch render server-side. |
-| `_render_pdf.mjs` | Helper Node: Chromium/Playwright print to PDF. |
-| `package.json` / `package-lock.json` | Node deps (KaTeX, Playwright/Chromium, jsCoq). |
+| `package.json` / `package-lock.json` | Node deps (KaTeX; jsCoq vive en `wasm/`). |
 
 ## Tests
 
 ```bash
 # Python tests (pytest)
-python -m pytest tests/ -v
+.venv/bin/pytest tests/ -v   # desde la raíz
 
-# JS tests (Jest)
+# JS tests (Jest; no es dependencia del proyecto, npx lo descarga)
 npx jest --config=jest.config.js
 ```
 
-**Tests Python (`tests/`):** `test_nav.py` (28 tests nav/portada/labs), `test_lab_theme.py` (6 tests tema/fuentes), `test_build_web.py` (24 tests funciones puras de `build_web.py`).
+**Tests Python (`tests/`):** `test_nav.py` (nav/portada/labs), `test_lab_theme.py` (tema/fuentes), `test_build_web.py` (funciones puras de `build_web.py`).
 
 **Tests JS (`tests/`):** `simulation.test.js` (22 tests AC 1D / Game of Life lógica pura).
 
 ## La versión web interactiva (`build_web.py`)
 
 ```bash
-.venv/bin/python analysis/build_web.py   # -> artifacts/web/index.html (autocontenido)
+.venv/bin/python analysis/build_web.py   # -> artifacts/web/paper.html (autocontenido)
 ```
 
 Reusa el mismo pipeline de math/figuras que `build_pdf.py` (mismo KaTeX server-side,
@@ -154,8 +153,8 @@ una sola página con:
 *   **Referencias cruzadas clicables**: cada mención en prosa de "Proposición N",
     "Definición N", "§N.M" o "Apéndice X" es un link interno al enunciado exacto —
     computado automáticamente a partir del propio texto, no a mano.
-*   **Punteros de demostración navegables**: cada `*(Demostración: Apéndice F.n.)*`
-    salta directo a la prueba en Apéndice F.
+*   **Punteros de demostración navegables**: cada `*(Demostración: Apéndice G.n.)*`
+    salta directo a la prueba en el Apéndice G.
 *   **Modo claro/oscuro** persistente (`localStorage`), con paleta separada de la
     del PDF (pensada para pantalla, no para imprimir).
 *   **Búsqueda en el cliente** (`/` o `Cmd/Ctrl+K` para enfocar), con conteo de
@@ -175,22 +174,21 @@ de `retag_headers()` en `build_web.py` si se toca este archivo.
 ## El mapa conceptual (`build_mapa.py`)
 
 ```bash
-.venv/bin/python analysis/build_mapa.py   # -> artifacts/mapa-conceptual.html
+.venv/bin/python analysis/build_mapa.py   # -> artifacts/web/mapa-conceptual.html
 ```
 
-`MAPA_CONCEPTUAL.md` es la fuente de verdad (52 objetos, 69 relaciones en tablas pipe,
+`MAPA_CONCEPTUAL.md` es la fuente de verdad (objetos y relaciones en tablas pipe,
 agrupadas por `### racimo`). El grafo interactivo (canvas, force-directed, arrastrable,
-tooltips, filtros por racimo/estatus — motor vanilla JS hecho a mano, sin librerías) no
-se reescribe desde cero: el script **parsea la tabla y sustituye únicamente los arrays
-`nodes`/`edges`** dentro del `.html` existente, byte-a-byte idéntico en todo lo demás
-(CSS, fuentes embebidas, motor de dibujo). Para agregar un nodo o arista: editá
-`MAPA_CONCEPTUAL.md`, corré el script — nunca edites los arrays del `.html` a mano, se
-pierden en la próxima corrida.
+tooltips, filtros por racimo/estatus — motor vanilla JS hecho a mano, sin librerías) se
+reconstruye entero en cada corrida: el script **parsea las tablas** y arma la página con el
+motor de `analysis/mapa_engine.js` y `analysis/mapa_engine.css`. Para agregar un nodo o
+arista: editá `MAPA_CONCEPTUAL.md` y corré el script — nunca edites el `.html` a mano, se
+pierde en la próxima corrida.
 
 ## La tabla periódica (`build_tabla.py`)
 
 ```bash
-.venv/bin/python analysis/build_tabla.py   # -> artifacts/tabla-periodica.html
+.venv/bin/python analysis/build_tabla.py   # -> artifacts/web/tabla-periodica.html
 ```
 
 Fuente: `sources/tabla-periodica-extensiva.md` (tablas compactas fila×destino, marca por
@@ -212,9 +210,9 @@ Contenido puramente estático (no hay markdown fuente que parsear — el script 
 escribe el archivo), pero pasa igual por `analysis/` y por `build_all.sh` para no ser el
 único rincón hecho a mano. Dos modos, un tab cada uno: **AC elemental 1D** (256 reglas,
 canvas de diagrama espacio-tiempo, presets 30/90/108/110/128/150 — las reglas que el
-paper nombra en Apéndice I y en `fig_ca_regimes.py`) y **Juego de la Vida** de Conway
+paper nombra en el Apéndice F y en `fig_ca_regimes.py`) y **Juego de la Vida** de Conway
 (2D, click para dibujar, presets glider/blinker/block/pulsar/sopa aleatoria — los
-patrones que §2.1 y Apéndice G nombran). Vanilla JS/canvas, sin dependencias, funciona
+patrones que §2.3 y el Apéndice F nombran). Vanilla JS/canvas, sin dependencias, funciona
 abriendo el archivo directo.
 
 ## Los cinco laboratorios de conceptos (`build_campo_lab.py`, `build_meta_lab.py`, `build_continuacion_lab.py`, `build_reglas_lab.py`, `build_ac_blando_lab.py`)
@@ -227,7 +225,7 @@ abriendo el archivo directo.
 .venv/bin/python analysis/build_ac_blando_lab.py      # -> artifacts/web/ac-blando-lab.html
 ```
 
-Origen: `reviews/NETLOGO_MODELS_PLAN.md` — un Fable subagent decidió, tras investigar
+Origen: `reviews/architecture/NETLOGO_MODELS_PLAN.md` — un Fable subagent decidió, tras investigar
 NetLogo Web (no es WASM, exige Scala/sbt o un servicio externo de export) y agentscript
 (módulos ES, mismo bloqueo `file://` que jsCoq), que ninguno de los dos vale su costo
 para conceptos que son casi todos sistemas dinámicos de baja dimensión, no colectivos de
@@ -256,7 +254,8 @@ tiene un umbral cualitativo:
     convergente/ciclo exacto/escape cruzando el umbral c₀−a₀=2. El botón "Sondear reglas"
     implementa el protocolo del Lema 2 (perturbar θ eje por eje, reequilibrar la capa
     rápida, reestimar Ĵ numéricamente).
-*   **`ac-blando-lab.html`** — Apéndice I, Proposiciones 5 y 14. Reusa la regla 0-255 de
+*   **`ac-blando-lab.html`** — el autómata blando: el puente de §2.3 a temperatura positiva
+    (Apéndice F). Reusa la regla 0-255 de
     ac-lab.html, pero cada celda es continua y su próximo valor es un softmax sobre los 8
     patrones de vecindario (misma mecánica de campo-lab.html, aplicada vecindario a
     vecindario); columna a columna compara el AC duro contra el blando y mide la
@@ -317,8 +316,8 @@ el install la primera vez).
 
 `make-pdf` (gstack) es una herramienta de memos: no renderiza LaTeX/math, no
 parsea YAML front matter y no embebe imágenes locales. El paper es denso en
-ecuaciones, así que `build_pdf.py` arma el HTML con KaTeX y lo imprime con
-Chromium headless.
+ecuaciones, así que `build_pdf.py` arma el HTML con KaTeX y `build_pdf_typst.py` hace el PDF
+con Pandoc + Typst.
 
 ## Pendiente (fuera del alcance actual)
 

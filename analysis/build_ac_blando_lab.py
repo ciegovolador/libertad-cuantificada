@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/ac-blando-lab.html — el AC a temperatura T ([[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] y [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]]).
+"""Write artifacts/web/ac-blando-lab.html — el autómata a temperatura T ([[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] y [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]]).
 
 Modelo 5 de reviews/NETLOGO_MODELS_PLAN.md. Reusa la regla elemental 0-255 de
 ac-lab.html, pero cada celda es continua (b in [0,1]) y su próximo valor es
@@ -7,10 +7,10 @@ un promedio pesado por softmax sobre los 8 patrones binarios posibles de
 vecindario, con la distancia euclídea al patrón como logit y T como
 temperatura — la misma mecánica de atención de campo-lab.html, aplicada
 vecindario-por-vecindario en vez de región-por-región. En T->0 el softmax
-colapsa al patrón más cercano y, sobre una condición inicial binaria, el AC
+colapsa al patrón más cercano y, sobre una condición inicial binaria, el autómata
 blando reproduce exactamente la regla dura (el puente de la [[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] y
 la [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]]: semi-conjugación en el límite, con umbral T* de
-conjugación puntual). No duplica ac-lab.html — ahí está el AC duro
+conjugación puntual). No duplica ac-lab.html — ahí está el autómata duro
 "congelado"; esto es su descongelamiento.
 
 Pure vanilla JS/canvas, self-contained, same theme scaffolding as
@@ -202,15 +202,15 @@ LAB_JS = r"""
 """
 
 LAB_BODY = r"""
-  <h1>Laboratorio del AC blando</h1>
+  <h1>Laboratorio del autómata blando</h1>
   <p class="eli5">Una foto puede estar nítida o desenfocada. Este laboratorio muestra cómo
   una de las reglas de casillas del laboratorio anterior se "desenfoca" con la temperatura —
   y cómo, al enfocar de nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
-  <p class="sub">[[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] (§2.3) y [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]] ([[ref:a6c36731-9442-42b9-accb-18a347274c1b]]): un autómata celular clásico es la misma
+  <p class="sub">[[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]] ([[ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70]]) y [[ref:4cc3f233-fedc-4cde-8247-31c484c1f32f]] ([[ref:a6c36731-9442-42b9-accb-18a347274c1b]]): un autómata celular clásico es la misma
   computación de atención a temperatura cero. Cada celda blanda promedia por softmax sobre
   los 8 patrones de vecindario posibles (igual mecánica que campo-lab.html, aplicada a un
   vecindario 3-celdas); bajando T el softmax colapsa al patrón más cercano y, desde una
-  semilla binaria, el AC blando reproduce el duro exactamente por debajo de un umbral T*.</p>
+  semilla binaria, el autómata blando reproduce el duro exactamente por debajo de un umbral T*.</p>
 
   <div class="card">
     <div class="controls">
@@ -219,7 +219,7 @@ LAB_BODY = r"""
       <label>T <input type="range" id="t-slider" min="0.01" max="2" step="0.01" value="0.5"></label>
       <span id="t-val" class="note" style="margin:0"></span>
       <button class="act secondary" id="t-zero-btn" title="Baja T al mínimo para ver el puente T→0 (duro)">Ver a T→0 (duro)</button>
-      <label><input type="checkbox" id="round-box"> redondear salida (Prop. 14)</label>
+      <label><input type="checkbox" id="round-box"> redondear salida ([[ref:63d1f692-786f-4cd6-8873-cb2f79a4a405]])</label>
       <button class="act" id="run-btn">Correr</button>
       <button class="act secondary" id="reset-btn">Reiniciar</button>
     </div>
@@ -232,11 +232,11 @@ LAB_BODY = r"""
     </div>
     <div class="cols">
       <div class="col">
-        <h3>AC duro (T=0 exacto)</h3>
+        <h3>Autómata duro (T=0 exacto)</h3>
         <canvas id="hard-canvas" width="440" height="360" role="img" aria-label="Autómata celular duro, temperatura exacta T=0"></canvas>
       </div>
       <div class="col">
-        <h3>AC blando (temperatura T)</h3>
+        <h3>Autómata blando (temperatura T)</h3>
         <canvas id="soft-canvas" width="440" height="360" role="img" aria-label="Autómata celular blando, con temperatura T que suaviza las transiciones"></canvas>
       </div>
     </div>
@@ -248,7 +248,7 @@ LAB_BODY = r"""
     <p class="note">La divergencia media entre columnas es una versión casera (L1, no la
     definición formal) de la métrica de bisimulación a T>0: el paper la da en forma cerrada
     para un paso ([[ref:932ae7c9-744f-488e-b42d-017742047896]]) y para trayectorias de tablero acotado ([[ref:6a944442-c4ce-488f-9b12-f76cfeafdad0]]);
-    el tablero no acotado queda abierto (Apéndice N, ítem 2). Acá: con T bajo debería
+    el tablero no acotado queda abierto ([[ref:c8ccb8bd-bf4e-441d-8e03-260b16e452a7]], ítem 2). Acá: con T bajo debería
     mantenerse en cero (semi-conjugación exacta); al subir T crece. T* es donde deja de ser
     exactamente cero en esta corrida.</p>
   </div>
@@ -262,9 +262,9 @@ LAB_BODY = r"""
 def render() -> str:
     slug = "ac-blando-lab"
     return template_base.render_lab_page(
-        title="Laboratorio del AC blando — el puente a temperatura T",
+        title="Laboratorio del autómata blando — el puente a temperatura T",
 
-        description="Laboratorio del AC blando: el puente entre reglas discretas y temperatura.",        body_html=LAB_BODY,
+        description="Laboratorio del autómata blando: el puente entre reglas discretas y temperatura.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

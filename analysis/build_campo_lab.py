@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write artifacts/web/campo-lab.html — el campo es atención (§2, Def. 1–2, Obs. 1).
+"""Write artifacts/web/campo-lab.html — el campo es atención ([[ref:603d8e61-c6a6-4e3f-ad64-59b56a1a0ca0]], [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]]–[[ref:35dbd699-649e-49cc-9e73-bf265112f2d8]], [[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]).
 
 Modelo 1 de reviews/NETLOGO_MODELS_PLAN.md. Un plano 2D con la persona p
 (arrastrable) y R regiones e_i (arrastrables), cada una con una etiqueta de
@@ -224,7 +224,7 @@ fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
 <span style="color:var(--accent)">●</span> (vos) más cerca de una de las
 <span style="color:var(--wichi)">●</span> (una cosa que te llama la atención) y mirá cómo
 cambian los pesos de la derecha — después probá "Dar un paso".</p>
-<p class="sub">§2.1–2.2, [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]] y [[ref:35dbd699-649e-49cc-9e73-bf265112f2d8]], [[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]: la conducta <var>b = (V·N)/C</var>
+<p class="sub">[[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]]–[[ref:71c3ff50-b662-4b20-a910-4687d21959e8]], [[ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8]] y [[ref:35dbd699-649e-49cc-9e73-bf265112f2d8]], [[ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c]]: la conducta <var>b = (V·N)/C</var>
 es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
 <span style="color:var(--accent)">●</span> y las regiones <span style="color:var(--wichi)">●</span>
 — la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide
@@ -251,7 +251,7 @@ de los valores V<sub>i</sub>.</p>
     <div class="readout">
       <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">Atención repartida (H) <b id="ro-h">—</b></div>
     </div>
-    <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
+    <p class="note">La entropía H(w) mide cuán repartida está la atención ([[ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa]]): 0 =
     colapsada en una región, log R = uniforme.</p>
   </div>
 </div>
@@ -287,7 +287,7 @@ def render() -> str:
     return template_base.render_lab_page(
         title="Laboratorio del campo — la conducta es atención",
 
-        description="Laboratorio del campo: el escenario base de la libertad cuantificada.",        body_html=LAB_BODY,
+        description="Laboratorio del campo: el escenario base de Libertad cuantificada.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
         body_js=f"<script>{LAB_JS}</script>",

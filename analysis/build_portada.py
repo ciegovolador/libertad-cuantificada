@@ -8,6 +8,9 @@ and the same localStorage keys for theme + visited tracking.
 
 from pathlib import Path
 
+import build_mapa
+import nav_map
+import paper_refs
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +66,7 @@ ELI5_MAP = {
         "Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró."
     ),
     "mapa-conceptual": (
-        "52 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar."
+        f"{len(build_mapa.parse_nodes(build_mapa.SRC.read_text(encoding='utf-8')))} ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar."
     ),
     "coq": (
         "Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso."
@@ -75,7 +78,7 @@ ELI5_MAP = {
         "Tenés que traducir una frase larguísima pero solo podés recordar 3 palabras: ¿cuáles elegís mirar? El brillo = cuánto pesa cada palabra."
     ),
     "lewin-lab": (
-        "Tu identidad (λ′) se transmite al entorno y se satura en una curva-S frente a la norma (μ′): socialización, equilibrio o liderazgo, medidos en |λ| = γ̂ = λ′ − μ′."
+        "Tu identidad se transmite al entorno con ganancia λ<sub>cult</sub> y se satura en una curva-S frente a la norma (μ<sub>cult</sub>): socialización, equilibrio o liderazgo, según que R₀ = g·λ<sub>cult</sub>/μ<sub>cult</sub> quede por debajo, en o por encima de 1."
     ),
     "shannon-lab": (
         "Entropía de Shannon y redundancia: medí cuánta información pasa realmente por un canal y cuánta se pierde."
@@ -86,6 +89,11 @@ ELI5_MAP = {
 def extract_eli5(slug: str) -> str:
     """Return the ELI5 text for a given slug (used by tests)."""
     return ELI5_MAP.get(slug, "")
+
+
+
+
+FM = paper_refs.front_matter()
 
 
 def render() -> str:
@@ -106,21 +114,25 @@ def render() -> str:
         num = num_map.get(slug, "•")
         if slug == "coq":
             num = "✓"
+        # The paper sections each card covers, cited by stable id (manuscript/result-ids.json)
+        # and rendered to the current number when the page is built. A hand-typed number
+        # here once sent the automata lab to the glossary and two labs to sections that
+        # do not exist.
         paper_section_map = {
-            "campo-lab": "§2.1–2.2",
-            "sc-lab": "§2.2–3",
-            "meta-lab": "§3",
-            "continuacion-lab": "§4.1–4.4",
-            "reglas-lab": "§4.5",
-            "ac-lab": "Ap. I, H, G",
-            "ac-blando-lab": "Ap. I",
-            "levenshtein-lab": "Ap. J",
-            "attention-lab": "§5.1–5.3",
-            "lewin-lab": "§4.6",
-            "shannon-lab": "§5.4",
-            "tabla-periodica": "Ap. H",
+            "campo-lab": "[[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]]–[[ref:71c3ff50-b662-4b20-a910-4687d21959e8]]",
+            "sc-lab": "[[ref:71c3ff50-b662-4b20-a910-4687d21959e8]], [[ref:3680067f-018e-4eb9-9463-2700e93dbe6d]]",
+            "meta-lab": "[[ref:3680067f-018e-4eb9-9463-2700e93dbe6d]]",
+            "continuacion-lab": "[[ref:05638003-1e15-4d0b-a1c2-74ceb340a599]]–[[ref:196f61aa-1cae-4a97-b660-5b160800d6ec]]",
+            "reglas-lab": "[[ref:3c0c1930-2ea5-4fd5-8483-fe65521c9445]]",
+            "ac-lab": "[[ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70]], [[ref:f70f4550-1d54-4342-88d8-60c0ed1937bd]]",
+            "ac-blando-lab": "[[ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70]], [[ref:a6c36731-9442-42b9-accb-18a347274c1b]]",
+            "levenshtein-lab": "[[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]], [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]",
+            "attention-lab": "[[ref:794b329a-77e5-4c7e-ad97-6d70d7634ea3]]",
+            "lewin-lab": "[[ref:492e28a6-c2ba-49ea-8110-9f4a94250178]], [[ref:c0ad7abb-8ca3-4674-92cc-32427243d0a3]]",
+            "shannon-lab": "[[ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa]]",
+            "tabla-periodica": "[[ref:e8c0507c-68e5-4c6c-91e6-506667d0cc5c]]",
             "mapa-conceptual": "todo",
-            "coq": "Ap. F",
+            "coq": "[[ref:b6bb104b-d67c-4610-8e8c-160c254100ff]], [[ref:e6c74be4-df72-4f92-848f-f2a48ded379f]]",
         }
         meta = "avanzado" if slug in ("tabla-periodica", "mapa-conceptual") else ""
         if slug == "coq":
@@ -158,17 +170,17 @@ def render() -> str:
     stops_str = ",\n".join(stops_items)
 
     # Primary CTA + two secondary links in secondary-links div
-    doors = """
+    pdf = '\n        <a href="paper.pdf">Descargar PDF</a>' if nav_map.paper_pdf_available() else ""
+    doors = f"""
       <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">
-        <a href="paper.html">Leer el paper</a>
-        <a href="paper.pdf">Descargar PDF</a>
+        <a href="paper.html">Leer el paper</a>{pdf}
         <a href="mapa-conceptual.html">Ir al mapa</a>
       </div>"""
 
     return template_base.render_portada_page(
-        title="Libertad cuantificada — portada",
-        description="Libertad cuantificada: una exploración interactiva de la libertad como acoplamiento dinámico, con laboratorios, el paper completo y una tabla periódica de sistemas.",
+        title=f"{FM['title']} — portada",
+        description=f"{FM['title']}: {FM['subtitle'][0].lower()}{FM['subtitle'][1:]}. Laboratorios interactivos, el paper completo y una tabla periódica de sistemas.",
         body_html=f"""
 <main id="contenido" tabindex="-1">
 <div class="wrap">
@@ -178,7 +190,7 @@ def render() -> str:
     <p>Esta es una exploración interactiva — podés seguir la ruta guiada de laboratorios o ir directo al mapa completo.</p>
     <a href="campo-lab.html" class="cta">Empezar la ruta &rarr;</a>
   </div>
-  <p class="kicker">la libertad como acoplamiento</p>
+  <p class="kicker">{FM["title"]}</p>
   <div class="masthead">
     <h1>Libertad <span class="tag">cuantificada</span></h1>
     <div class="plate">
@@ -189,7 +201,7 @@ def render() -> str:
   </div>
   {continue_banner}
   <hr class="rule">
-  <p class="index-title">Trece paradas · índice</p>
+  <p class="index-title">{len(template_base.nav_map.RAIL_STOPS)} paradas y las demostraciones · índice</p>
   <div class="index">
     {''.join(cards)}
   </div>

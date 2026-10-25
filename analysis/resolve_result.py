@@ -26,7 +26,7 @@ ALIASES = ROOT / "manuscript" / "result-aliases.json"
 
 def load():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    reg = data["results"] + data.get("sections", [])
+    reg = data["results"] + data.get("sections", []) + data.get("headings", [])
     al = {}
     if ALIASES.exists():
         al = json.loads(ALIASES.read_text(encoding="utf-8"))["aliases"]
