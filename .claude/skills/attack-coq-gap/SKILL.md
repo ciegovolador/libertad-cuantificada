@@ -124,6 +124,18 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    `PlanarLinearNoBoundedChaos.v` proved it. A new file can close a gap that another row names, so
    after each closure grep Apéndice O and the verification table for the claim it settles
    (`grep -n 'trayectorias\|por inspección\|sin mecanizar' …`), and update those rows too.
+2j. **A limit step «that needs compactness»: look first for a quantitative inequality on the set
+   the orbit cannot leave.** 2026-10-25, Proposición 24(i): «presupuesto finito ⇒ g→0 ⇒ p→p*» was
+   ∅ because it «needs compactness». But the orbit stays in the sublevel set {φ ≤ φ(p₀)}, which
+   admissibility makes bounded (a ball of radius ρ inside conv{C_i} gives ⟨u,C_i⟩ ≥ ρ‖u‖ for some
+   i). On a bounded set the qualitative inequality behind uniqueness, x(e^x−1) ≥ 0, has a
+   quantitative form, x(e^x−1) ≥ e^{−L}x². That gives strong monotonicity, φ−φ* ≤ ‖g‖²/ν, and a
+   geometric contraction of the gap: no completeness, no limit theorem, and a rate on top
+   (`FreeEnergyRecursionConverges.v`). Two traps hit on the way. A hypothesis copied under
+   `set` stays unfolded until you `change` it to the folded form, or `lra` sees two atoms.
+   And `Rsqr_le_abs_1`/`Rabs_def2b` don't fit this bundle, so prove |x| ≤ L from x² ≤ L² by a
+   sign split. And `_CoqProject` lines read `-theories/X.v` (leading dash): copy a neighbour's
+   line, never type the entry; `test_every_theory_is_registered_in_coqproject` caught it.
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown

@@ -5,7 +5,7 @@
 - **Cerrado**: la lectura de EDO de la ley reducida (`WeightDecayObservableDynamics.v`): $B(t)=B(0)e^{-2\mu t}$, las dos ramas invariantes, la ley de $q=-k$ y los autovalores en el borde de la cuenca y en el origen. La fila queda ◐ sólo por «todo fuera de la instancia escalar».
 - **Cerrado del todo, después, con `ClassicalChoice`** (decisión del usuario, 2026-10-25): existencia por sucesiones minimizantes de Cauchy y la caracterización $2\mu\Theta^*=\langle ee^\top\rangle_{w^*}$; la Proposición 23(vi) pasa a ⊢ (§6.4: 51/15/2). Guarda nueva: `test_library_axiom_imports_are_disclosed` exige que todo import de un axioma de elección o descripción de `Coq.Logic` figure en la fila de TEST_SUMMARY y en §6.4. Lo que sigue es el registro de la primera pasada.
 - **Cerrado a medias**: Proposición 23(vi) (`ReducedObjectiveUniqueBelowThreshold.v`): con el lema de Hoeffding la cota de suavidad tiene la constante exacta $R_e^4/2$, y con $2\mu>R_e^4$ hay a lo sumo un mínimo global (convexidad en el punto medio, sin Hessiano). **Falta la existencia**: el objetivo regularizado es coercivo ($\mu\Vert\Theta\Vert_F^2$ domina a $L$, que crece a lo sumo linealmente), así que un mínimo existe por compacidad de una bola en $\mathbb R^{(d+1)^2}$. Ruta: o un Bolzano–Weierstrass por coordenadas en `Coq.Reals`, o el bloque nativo con mathcomp-analysis, que ya da compacidad (`bounded_closed_compact`), pero la cota de Hoeffding vive del lado WASM.
-- **Proposición 24, el paso al límite**: «presupuesto finito ⇒ $g\to0$» es fácil (términos de una serie convergente); «$g\to0$ ⇒ $p\to p^*$» pide la coercividad y la unicidad del bloque nativo y compacidad de los subniveles. Mismo obstáculo que la existencia de arriba: compacidad, y repartido entre WASM y nativo.
+- **Proposición 24, el paso al límite de la recursión: CERRADO** (`FreeEnergyRecursionConverges.v`), y la ruta que esta línea daba era falsa: no hace falta compacidad. En el subnivel acotado (cota de soporte desde la admisibilidad) la desigualdad de la unicidad, $x(e^x-1)\ge e^{-L}x^2$, da $\langle g,q-q^*\rangle\ge\nu\Vert q-q^*\Vert^2$, de ahí $\varphi_t-\varphi^*\le\Vert g_t\Vert^2/\nu$ y una contracción geométrica de la brecha. **Queda**, con su ruta: el flujo continuo de (i) y el par de (iv), que piden soluciones de la EDO $\dot p=b(p)$ (no hay marco de EDO en el bloque WASM; la ruta es la misma desigualdad integrada, $\frac{d}{dt}(\varphi-\varphi^*)\le-(\kappa\nu/T)(\varphi-\varphi^*)$, sobre una solución dada como hipótesis con su derivada).
 - Siguen ∅ el Lema 2 (función implícita en $n$ dimensiones) y la Proposición 4 (radio espectral en $n$ dimensiones).
 - Una guarda atajó una sobrestimación: la fila nueva de la tabla de verificación abría con ⊢ para la Proposición 23(vi), que en §6.4 es ◐ (`test_coq_table_drift.py`). Una fila de tabla abre con la marca del resultado entero, no con la de la parte que se cerró.
 
@@ -796,10 +796,10 @@ estabilidad rápida, y **sobre $F$ mismo**, no sobre un objeto reducido.
   C21–C23). Con canal de valor lineal la energía libre es función de Lyapunov,
   $\dot\varphi=g^\top Kg/T$ con $K=W_qW_v$: global **syss** el lazo es disipativo, también
   con la copia EMA ($\varphi(p)+(\lambda'/\beta)\varphi(p')$). Proposición 24;
-  `coq/theories/FreeEnergyIsFastLyapunov.v` (20 `Qed`, ◐). **Pendiente**: (1) mecanizar el
-  paso al límite en el bloque nativo (presupuesto finito $\Rightarrow g\to0\Rightarrow
-  p\to p^*$, con la compacidad de `FastEquilibriumExistsInteriorHull.v`); (2) mecanizar la
-  recíproca (iii) —hoy numérica, `analysis/fast_lyapunov_check.py`—; (3) el umbral de paso
+  `coq/theories/FreeEnergyIsFastLyapunov.v` (20 `Qed`, ◐). **Pendiente**: (1) el paso al
+  límite —**cerrado el 2026-10-25 para la recursión**, sin compacidad y a tasa geométrica
+  (`FreeEnergyRecursionConverges.v`); queda el flujo continuo—; (2) la recíproca (iii)
+  —**cerrada el 2026-10-24** (`ExpansiveLoopConverse.v`)—; (3) el umbral de paso
   en tiempo discreto **con** la copia EMA; (4) medir la inercia de
   $\mathrm{sym}(W_K^\top W_QW_OW_V)$ en las 96 cabezas de LifeGPT; (5) investigación: si
   $V_P+V_E$ con un término cruzado es Lyapunov sobre el mapa acoplado bajo *small-gain* en
