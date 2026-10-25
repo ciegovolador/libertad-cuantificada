@@ -55,7 +55,7 @@ description: Spawn or run a high-effort structural/style review of the paper —
 9. **A "missing proof pointer" finding is usually a detector artefact — check what KIND of
    pointer the result carries before reporting it.** This project's numbered results point at
    proofs in two different shapes: prose ("*(Demostración: Apéndice G.n.)*") and mechanical
-   ("verificado mecánicamente en Coq... ver §6.4"). A grep built for the first reports the
+   ("verificado mecánicamente en Coq... ver Apéndice O", formerly §6.4). A grep built for the first reports the
    second as missing. Real example (2026-09-06): an audit flagged Observación 10 as "a
    biconditional with no proof", and it was in fact fully mechanized with 0 `Admitted` — its
    §6.4 row already said so. The genuine gap was one step *inside* it that the paper itself
@@ -108,3 +108,27 @@ description: Spawn or run a high-effort structural/style review of the paper —
    when / never": list X's hypotheses and check each (Coq or computation), check the quantifier
    order ("with the regions given, iff" is not "over all configurations, iff"), and rerun a census
    with another seed, preferably from a test so the claim stays checked.
+
+13. **A coherence pass reads in four directions, and every class it finds becomes a guard
+   entry.** The 2026-10-15 audit split the paper across four independent readers: (a) each
+   Definición against every sentence that invokes it, (b) every symbol against Apéndice A's
+   "un símbolo, un significado", (c) each central claim's status and scope on every surface it
+   appears on (abstract, §1.1, §5, §6.1, §7, Apéndice O), (d) NUCLEO and MAPA against the
+   paper. Every finding was in the prose, none in the math, and the dominant mechanism was a
+   hand-written restatement that dropped a hypothesis. So the output of such a pass is not
+   only edits: each verified class gets an entry in `RESTATEMENTS`
+   (`tests/test_paper_restated_facts.py`: claim → the scope that must travel with it) or in
+   `RETIRED` (`tests/test_paper_notation.py`: a spelling that must not come back), checked
+   against the pre-fix text before it is trusted (STYLE_GUIDE §XXII). When a reviewer's
+   number disagrees with the paper, read the artifact before editing: on 2026-10-15 a flagged
+   delay census ("escala 1/6") was right and the reviewer's comparison was the wrong one.
+
+14. **Restructuring for readability has two failure modes, and both were measured.** Moving
+   detail out of the body is right (STYLE_GUIDE §XXII), but on 2026-10-15 a condensation kept
+   the technical words and dropped their definitions, and two claims came out sharper than the
+   appendix supports; the re-check found the passages *harder* than before. So after any
+   condensation: (a) every dropped number or caveat is in its destination first (move it, then
+   cut); (b) every technical term left in the body is defined there or pointed to; (c) the
+   first body mention of each appendix result names its appendix (guard in
+   `tests/test_paper_readability.py`); (d) run an independent newcomer read of the condensed
+   passages before calling it done.

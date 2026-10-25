@@ -10,7 +10,80 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 
 ## HEAD (sin versionar)
 
+### Añadido (2026-10-25)
+- **Proposiciones 5 y 9 y Observación 15 (◐ → ⊢)** (§6.4: 50/16/2): la Proposición 9 derivada de su propia capa rápida y sus objetivos (`Proposicion9FromTheFastFixedPoint.v`, 28 `Qed`): punto fijo, convergencia del mapa por $M^2=\alpha\beta I$, $J$ derivada en vez de definida, Hessianos, trayectorias con convergencia exponencial (`p13_exponential`), Nash estricto del juego reducido; la Observación 15 desde los gradientes de esos objetivos; la parte (a) de la Proposición 5 en `RuleSensitivityProbe.v`.
+- **Ocho filas salen de ∅** (§6.4: 47/19/2): Proposición 10 y Observación 13 ⊢ (`RuleSensitivityProbe.v`, `EmpowermentDeterministicChannel.v`); Definiciones 5 y 8 ⊢, codificadas como definiciones de Coq y usadas (`ContinuationAndRedQueenDefinitions.v`, `MyopicNashFirstOrder.v`); Observación 6, Proposición 6 y Definiciones 6 y 9 ◐, cada una con lo que falta nombrado. Quedan ∅ sólo el Lema 2 (función implícita en $n$ dimensiones) y la Proposición 4 (radio espectral en $n$ dimensiones).
+- **Proposición 13 (∅ → ◐)**, en `PlanarLinearNoBoundedChaos.v` (36 `Qed`): para el caso escalar de la Proposición 9 que el enunciado nombra, y que usa la tabla de destinos, el caos acotado es imposible sin Poincaré–Bendixson. El campo lento es lineal con $\det J>0$, y $W=\det A|\theta|^2+|A\theta|^2$ cumple $\dot W=2\,\mathrm{tr}A|A\theta|^2$: converge, escapa, o (con $c_0-a_0=2$) es la única solución periódica por cada punto. El enunciado $C^1$ general sigue ∅. §6.4: 43/15/10.
+- **Proposición 1 entera (◐ → ⊢)**, en `AutomatonBridgeSampledChain.v` (48 `Qed`, en el bundle web): `proposicion1_bridge` para todo autómata con la numeración de vecindarios del enunciado, uniforme en configuraciones y celdas, e instancias cerradas `proposicion1_elementary` (256 reglas sobre $\mathbb Z$) y `proposicion1_conway` (Juego de la Vida sobre $\mathbb Z^2$).
+- **Proposición 18 (◐ → ⊢)** sobre la cadena muestreada misma (`proposicion18_sampled_chain`): la ley exacta de $Y_k$ como suma finita sobre tableros, de la que salen las dos desigualdades que `proposicion18_converges` tomaba como hipótesis. §6.4: 43/14/11.
+- **El conteo de regiones de la Observación 8, mecanizado** (`positive_margin_needs_d_plus_1_regions`, `ExplicitRepellerRadius.v`, ahora 96 `Qed`): con $\sum_iV_i=0$ un margen positivo exige $R\ge d+1$. Si $R\le d$, `underdetermined_has_nonzero_solution` (menos ecuaciones que incógnitas, por eliminación, sin teoría de rango) da un $x\ne0$ ortogonal a toda virtud, y la forma $\langle x,D_pb(0)x\rangle$ se anula contra el margen. El simplex muestra que la cota se alcanza.
+- **La Observación 12 entera (◐ → ⊢)**, sobre los pesos *softmax* reales de su construcción (`observacion12_entropy_collapse`, `AggregateWedgeNormObservacion12.v`, 43 `Qed`), vía la identidad de energía libre $H(w)=\ln Z-\langle\alpha\rangle_w/T$ (`softmax_entropy_free_energy`). No usa la Proposición 16: con claves one-hot, $g=1$ y los pesos se calculan.
+- **Proposiciones 16 y 17 (∅ → ⊢) y la capa analítica de la 18 (∅ → ◐)**, en `Proposicion16GramSelfDominance.v` (42 `Qed`), desde la Definición 2 con claves arbitrarias. 16(i) en las dos direcciones (`proposicion16_i`): el «sólo si» lo da un testigo binario que falla por $\ge\tfrac12$ a toda temperatura. 16(ii) es la tasa más la cota por el bivector; 16(iii) es el redondeo exacto bajo $T^\star$. La 17 está entera: costo único de los acoplamientos, tasa, dominancia y sándwich. De la 18 están la serie y la convergencia; el modelo de probabilidad de la cadena queda abierto. Tabla de §6.4: 68 filas, 41/16/11.
+
+### Corregido (2026-10-25)
+- **La guarda de tablas paraba en la primera línea sin `|`**, y GFM no termina una tabla ahí: la sigue como fila. Así una fila de `coq-verification-table.md` partida en 83 líneas escondía unas 200 filas de toda revisión, y siete de ellas tenían una cuarta celda que GFM descarta en silencio (sus notas «Ver `sources/…`» nunca se veían). La guarda ahora marca la línea y sigue; las ocho filas quedaron unidas y una línea de demostración del paper (Corolario, G.8) que se mostraba como celda quedó separada.
+- **Apéndice K.3 decía que la derivada de la *softmax* no estaba mecanizada**: lo estaba (`fluctuation_dissipation_general_direction`); lo que falta es componerla con `nonexpansive_from_jacobian_bound`. Corregido en la fila, en el cuerpo y en la tabla de verificación.
+- **Dos filas de tabla rotas** por un $|\theta|^2$ sin escapar (la corrida 10 falló sólo en `test_markdown_tables_are_wellformed.py`); ahora `\vert`, y esa guarda está en la lista barata de la skill.
+- **Dos motivos de ∅ eran falsos.** «`Coq.Reals` no tiene alfabetos finitos ni autómatas» (Proposición 1) y «pide una medida sobre trayectorias» (Proposición 18). La prueba de la 18 en el paper pasó del tiempo de primer desvío a la ley de cada $Y_k$, que es lo que el archivo verifica; G.11 dice ahora que la convergencia es uniforme.
+- **`Bisimulation.v` decía en el navegador que el puente no estaba formalizado**, con la numeración vieja («Proposicion 5»); su cabecera apunta ahora a los archivos que lo prueban.
+- **La tasa de la entropía en la Observación 12.** Decía que $H(w)$ colapsa «a la tasa $e^{-g/T}$ de la Proposición 16». Exactamente, $H(w)=\ln(1+(m-1)e^{-1/T})+\varepsilon/T$, así que $H/\varepsilon\sim1/T\to\infty$: mismo exponente, un factor $1/T$ de más. El grado 2 sí va a la tasa de $\varepsilon$, $(m-1)\Vert\cdot\Vert^2=\varepsilon^2$. Lo encontró la mecanización y lo confirmó la numérica antes de editar ($H/\varepsilon=11{,}00$ a $T=0{,}1$).
+- **Una guarda leía la redacción vieja de §6.4** (`test_paper_coq_preamble_side_counts_match_the_tree` buscaba «importan hechos externos»; la frase corregida dice «declaran premisas como `Hypothesis`»). La corrida autoritativa de 1 h falló por eso; la guarda sigue ahora a la frase, con inyección verificada.
+- **El enunciado de la Proposición 16, al mecanizarlo.** (i) pedía «toda regla con virtudes $V_i$ distintas», condición vacía para un autómata binario, y su «sólo si» se apoyaba en que un peso «no se anula en el límite». Ahora cuantifica sobre la regla y prueba el «sólo si» con la regla binaria. (iii) necesitaba $\ln(4V_{\max}(m-1)/\delta_A)>0$ sin decirlo; ahora lo deduce de que alguna virtud difiera de $V_{i^\star}$.
+- **Un paso de la skill attack-coq-gap repetía el número 6b**; ahora es 6k.
+- **Dos afirmaciones del paper sin teorema, encontradas por una revisión independiente.** La fila de la Proposición 1 decía que su contenido por celda «es ⊢ como caso one-hot de la Proposición 16(i)», pero ningún archivo hacía esa instanciación; ahora la hace `proposicion1_per_cell` ($g=1$). Y la cautela «para una regla fija el «sólo si» no vale» vivía sólo en un comentario; ahora es `proposicion16_fixed_rule_only_if_fails` (claves iguales, regla constante), así que podarla rompe la compilación. Además (i) pide $|A|\ge2$, el «sólo si» usa dos letras cualesquiera de $A$ (`proposicion16_i_alphabet`), y «tasa exacta» pasó a «tasa explícita» en §1.1, `MAPA_CONCEPTUAL.md` y NUCLEO: la (ii) es una cota, lo exacto es el redondeo de la (iii).
+- **README decía «curaduría de 27»** teorías en el sitio y `ALL_THEORIES` tiene 29; nada ataba el número a la lista. Guarda nueva: `test_web_showcase_count_in_readme_matches_build_list`, verificada no vacía reponiendo el 27.
+- **El grep de colisiones de la skill (paso 6k) sólo miraba el primer nombre** tras `rewrite`/`apply`; ahora mira todo identificador. Los pasos 6k y 6l van después del 6j.
+- **Corolarios**: el orden de lectura 1, 2, 7, 3, 4, 6, 5 queda, medido por la regla de STYLE_GUIDE (101 citas externas a 3–5 quedarían ambiguas); el caso quedó registrado ahí junto a los del Apéndice H y K.
+
+### Añadido (2026-10-24)
+- **La recíproca de la Proposición 24, (iii), mecanizada en toda dimensión** (`ExpansiveLoopConverse.v`, 24 `Qed`): con $a=W_{qv}u$ y $\mu=u^\top W_{qv}u>0$, las regiones $\pm u$, $\pm g_j$ (los ejes proyectados fuera de $a$) son admisibles (`cv_no_supporting_halfspace`) y $W_vu$ es autovector **exacto** de $D_pF(0)$ con autovalor $1+\eta\mu/((d+1)T)>1$. Reemplaza el argumento con $\varepsilon\to0$ de la prosa, y la letra vieja $K$ del enunciado pasa a $W_{qv}$.
+- **La Observación 9 con existencia incluida en una familia**: el origen es punto fijo **syss** $\sum_iV_i=0$ (`origin_is_equilibrium_iff_values_centered`), leído desde la Definición 2.
+- **La cota de la Observación 12**, $\le1-w_{i^\star}$ (`observacion12_off_target_bound`); la fila sigue ◐ porque la mitad de la entropía usa la tasa de la Proposición 16.
+- **Lectura**: tabla de resultados principales al cierre de §1.1, guardada contra el Apéndice O (`test_section_11_results_table_matches_apendice_o`); el Resumen sin números de resultado; la Definición 1 partida en una lista de lecturas; qué significa ∅ (no «sin demostrar»); `manuscript/GUIA_DE_LECTURA.md`, citada por id y sincronizada por `analysis/doc_refs.py`.
+- **Numeración y guardas**: «Corolario 2bis» es el Corolario 7; la guarda de sufijos bis/ter cubre ahora todos los tipos de resultado, y la de la letra vieja $K$ también la forma cuadrática $u^\top Ku$, que se le había escapado.
+- **La Observación 8, desde la Definición 2** (`ExplicitRepellerRadius.v`, 85 `Qed`): el único centrado que hace falta es el de las virtudes, $\sum_iV_i=0$ —en $p=0$ la partición $Z(C)$ no ve a las claves—, así que la hipótesis de claves centradas cae; en la Definición 1 es $W_v\sum_ie_i=0$. Radios explícitos en $(W_q,W_k)$ y en las $W_v$ que mantienen $\sum_iV_i=0$ (`repeller_joint_radius`), el simplex regular de la prosa construido (`regular_simplex_repels`, $r^*=1/d$, $\pm1$ en $d=1$), y el archivo registrado en el bundle del navegador (`analysis/build_coq_web.py`), que el port anterior había omitido. El §6.4 deja de listar la bola de la Observación 8 entre los límites sin maquinaria espectral.
+
+### Añadido (2026-10-16)
+- **La mitad dinámica de la Proposición 22(iii), mecanizada**: por debajo de $T_c$ y con paso
+  acotado, el equilibrio simétrico no expande transversalmente
+  (`TransverseNonExpansionBelowCriticalTemperature.v`, 14 `Qed`): un mapa autoadjunto lineal con
+  forma acotada por $\pm\lVert x\rVert^2$ no expande, por polarización, sin teorema espectral; y
+  basta $\eta\sum_k\lVert c_k\rVert^2\le2NT^2$.
+
+### Cambiado (2026-10-13 → 2026-10-16)
+- **Numeración y glifos**: las Observaciones 5bis/5ter/11bis son 17/18/19; el lazo
+  consulta–valor es $W_{qv}$ (antes $K$, la letra de las claves); en el Apéndice E, la tabla
+  periódica del sitio y el mapa, «demostrado» es ✓, y ⊢/◐/∅ queda sólo para la mecanización. La
+  fila F6 de la tabla del sitio vuelve a coincidir con el Apéndice E.3.
+- **Título único** «Libertad cuantificada y reglas de autómatas»; siglas desplegadas en el
+  paper; la partición resultado por resultado (⊢/◐/∅) pasa del §6.4 al **Apéndice O**.
+- **Citas por id estable fuera del paper**: los laboratorios usan `[[ref:<uuid>]]`
+  (`analysis/paper_refs.py`) y NUCLEO.md/MAPA_CONCEPTUAL.md `[etiqueta][8-hex]`
+  (`analysis/doc_refs.py`, `tests/test_doc_refs.py`).
+- **Un símbolo, un significado**: el invariante de gauge pasa a `\overline W`, el autovalor
+  de `M` a `λ_M`, el instrumento del Apéndice J a `λ_cult/μ_cult`, el Jacobiano de estados a
+  `D_xF`, el codificador de la Proposición 1 a `enc` y la acción lineal de la Definición 5 a
+  `L_E` (notación retirada vigilada en `tests/test_paper_notation.py`).
+- **`S/C` como bits y átomos, una lectura de la Definición 2**: `S` suma lo que cada región
+  produce (bits) y `Z(C)` sólo cuánto encaja cada región con la necesidad (átomos; en un
+  autómata, la forma; en un modelo de lenguaje, lo que el harness pone en contexto). Las dos
+  mitades leen las mismas regiones, así que es una lectura, no una consecuencia.
+- **Reformulaciones con sus hipótesis** (`tests/test_paper_restated_facts.py`), primera
+  mención de cada resultado de apéndice con su apéndice (`tests/test_paper_readability.py`),
+  y la relación `Λ = ln ρ` corregida: vale en todo punto fijo; la hiperbolicidad es lo que
+  deja decidir a su signo.
+- **Build**: se quitó el paso de Chromium (nada lo usaba; el PDF lo hace Typst);
+  `build_orchestrator.py --skip` hace que `build_all.sh --skip-coq-web` saltee de verdad el
+  Coq interactivo; el devcontainer usa Rocq 9.1.1 y MathComp como `coq/README.md`
+  (`tests/test_toolchain_versions_agree.py`). Un solo `.venv` en la raíz, desde
+  `analysis/pyproject.toml` con `[dev]`, para construir y para correr la suite;
+  `run_tests.sh` ya no se corta tras la primera suite que pasa; el link al PDF aparece sólo
+  si el build lo generó, y la comprobación posterior a publicar lo sigue.
+
 ### Añadido
+
+Los conteos de `Qed` de cada entrada son los de su fecha; los archivos pudieron crecer después.
+
 - **El Teorema 1 tiene instancia sobre `F` mismo, y el delta con Mazumdar–Ratliff–Sastry es un enunciado**
   (2026-10-01). Tres obstrucciones estructurales, cada una con reparación exacta:
   (1) con `W_v` singular, `ℓ·(βp+λ'p')` se conserva para todo `ℓ ∈ ker W_vᵀ`, así que

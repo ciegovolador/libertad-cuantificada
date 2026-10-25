@@ -21,7 +21,7 @@ cambios. Todo: issues, PRs, correcciones, lo que sea.
    `Reals` para sombrear, o renombrarse.
 4. **`_CoqProject` y `TEST_SUMMARY.md` dicen qué existe.** Todo `.v` que agregues
    entra en el orden de dependencias de `_CoqProject` y gana su fila en
-   `TEST_SUMMARY.md`. Los cuatro chequeos de `tests/test_guards_are_healthy.py`
+   `TEST_SUMMARY.md`. Los chequeos de `tests/test_guards_are_healthy.py`
    son baratos a propósito y **no son vacíos**; no los saltes.
 5. **`AGENTS.md` == `CLAUDE.md`.** Si tocaste uno, tocá el otro (mismo
    contenido).
@@ -29,14 +29,29 @@ cambios. Todo: issues, PRs, correcciones, lo que sea.
 ## Cómo correr la suite
 
 ```bash
-pytest tests/                          # guardas baratas (sin Coq nativo)
-LIBERTAD_REQUIRE_COQ=1 pytest tests/   # corrida autoritativa: faltas coqc/opam
-                                       # o jsCoq = FALLO, no salteo
+uv venv --system-site-packages .venv        # si no existe; build_all.sh lo crea igual
+uv pip install -p .venv -e "analysis[dev]"  # dependencias de analysis/pyproject.toml, pytest incluido
+.venv/bin/pytest tests/                # guardas baratas (sin Coq nativo)
+LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/
+                                       # corrida autoritativa: falta de coqc/opam,
+                                       # jsCoq o el checkpoint de LifeGPT = FALLO, no salteo
 ```
 
+**Qué pide la corrida autoritativa**, además de lo de arriba —si falta algo, falla, que es lo
+que debe pasar—:
+
+- `uv pip install -p .venv -e "analysis[dev,models]"`: torch y x-transformers, para las
+  pruebas de LifeGPT y de los modelos;
+- el checkpoint de LifeGPT: clonar <https://github.com/lamm-mit/LifeGPT> y exportar
+  `LIFEGPT_DIR` (por defecto `../scratch/LifeGPT`);
+- Coq nativo en el `PATH`: `eval $(opam env --switch=libertad-coq --set-switch)`, con el
+  switch descrito en [`coq/README.md`](coq/README.md);
+- jsCoq instalado una vez: `python3 analysis/build_coq_web.py` (o `cd wasm && npm install`).
+
 La corrida autoritativa es la única que podés *confiar* para release/pre-merge:
-sin la variable, las dos guardas caras de Coq se saltean y `pytest` igual dice
-que todo pasó.
+sin las variables, las dos guardas caras de Coq y las diez pruebas que re-derivan
+los números de LifeGPT (Apéndice F.6.1) se saltean, y `pytest` igual dice que todo
+pasó.
 
 ## Para un aporte nuevo
 

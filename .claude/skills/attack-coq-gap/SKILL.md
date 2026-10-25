@@ -5,6 +5,13 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
 
 # Attack a Coq gap
 
+0. **This skill is the default response when a review finds the paper saying more than the
+   proof** — not rewording the sentence down. 2026-10-16: Proposición 22(iii) said «no expande»
+   with only a nonnegative form in Coq; the reword was rejected («mechanize instead of change
+   references»), and the missing step was one file. Reusable pattern from it: *a self-adjoint
+   linear map whose form is bounded by ±|x|² does not expand* — by polarization with u = Mv
+   (4|u|² = 4⟨v,Mu⟩ ≤ |v+u|²+|v−u|²), no spectral theorem; and *a step bound read off the data*
+   via the existing `cauchy_schwarz` of `BendixsonGeneralDim.v`.
 1. **Read the target's own source doc and paper section before writing any Coq.** The
    `sources/*.md` file for the gap (or the nearest `coq-verification-table.md` row) usually
    already states the honest scope and the specific remaining piece — don't re-derive from
@@ -31,6 +38,92 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    connection, verifying Observación 15's wedge formula algebraically) checked the algebra
    by hand, confirmed it matched the paper's own claim, *then* mechanized. If the hand
    derivation doesn't check out, stop — don't mechanize a wrong claim.
+2a. **Trace every hypothesis back to Definitions 1–2 before copying it into a `Section`.**
+   The paper's hypotheses are on derived objects (C_i = W_k e_i, V_i = W_v e_i, Z(C), N =
+   W_q p). Rewrite each one in those primitives and ask what the hypothesis actually does in
+   the proof. Case (2026-10-24, Observación 8): the paper asked for centered keys AND a
+   centered perturbation. But at p = 0 the need N is 0, every valence is 0, and the partition
+   Z(C) = R does not see the keys. So b(0) is the mean of the virtues, and the one condition
+   needed is ΣV_i = 0, which is W_v Σe_i = 0 in Definition 1. The key-centering hypothesis was
+   superfluous. The first closure copied both hypotheses and missed it; the user caught it
+   («check the definition of C in VN/C, everything is derived from there»). **Mechanical
+   check after the proof closes**: for each `Hypothesis H`, grep its use sites. If H is only
+   used together with another hypothesis (here `centered_C` appeared only in
+   `rewrite …, centered_C, centered_D` to kill Σ(C+D)), the real hypothesis is that
+   combination. Replace both with it, and derive the old pair as a corollary lemma.
+2b. **A closure that ships with "not built" or "decide whether" items is a caveat, not a
+   fix (STYLE_GUIDE §X).** The same first closure reported the paper's own witness (the
+   regular simplex) as "not built" and the stale «sin segundo radio» prose as "your call".
+   Both took one more hour. Before reporting, re-read every scope sentence you wrote. Each
+   "not done" is either done now, or comes with the specific reason it can't be (§3 below).
+2c. **"There EXISTS a configuration with an unstable equilibrium" — choose it so the
+   eigenvector is exact.** Proposición 24(iii)'s prose took keys ±a·u, ±ε·e_j and let ε→0 to make
+   an eigenvalue tend to uᵀW_qv·u: unmechanizable in Coq.Reals (needs spectral continuity). You pick
+   the configuration, so pick it to make the linear algebra exact. With a = W_qv·u, keys ±u and
+   ±(e_j − (a_j/|a|²)a) give Σ_C·a ∝ u, so W_qv·Σ_C·a = (μ/(d+1))·a. The eigenvector is explicit,
+   and there's no limit and no spectral theorem (`ExpansiveLoopConverse.v`, 2026-10-24). Before
+   accepting "needs a spectral library", ask whether the free choice in the statement can make an
+   eigenvector explicit.
+2d. **A rate claim ("collapses at the rate X") gets an EXACT formula first, when the
+   construction allows it.** Observación 12 said H(w) collapses «a la tasa e^{-g/T}». Read from
+   Definition 2, −ln w_i = ln Z − α_i/T gives H = ln Z − ⟨α⟩_w/T for any valences, and with one-hot
+   keys everything is explicit: H = ln(1+(m−1)e^{−1/T}) + ε/T. So H/ε ~ 1/T, and the claim was
+   off by a factor 1/T (numerics: H/ε = 11.00 at T = 0.1). An upper bound alone would have
+   "confirmed" the wrong rate. The exact identity also removed the dependency on a ∅ result
+   (Proposición 16) that had kept the row at ◐ (2026-10-25).
+2e. **Test every qualifier against the instance the paper uses, and treat a ∅ row's reason as a
+   hypothesis.** 2026-10-25, Proposición 16(i): «para toda regla con virtudes $V_i$ distintas».
+   The virtues are φ's outputs in the alphabet, so a binary CA with 8 neighbourhoods has none
+   that are pairwise distinct, and the qualifier made the statement vacuous where it was meant to
+   apply. Its «sólo si» was true over ALL rules, via a binary witness that misses by ≥ 1/2 at every
+   T with no limit needed, and false for a fixed rule. So for an iff, write down what each side
+   quantifies over before stating it in Coq. The same statement's T* = g/ln L silently needed
+   ln L > 0, which can be derived (δ_A ≤ 2V_max once two virtues differ), so derive it rather than
+   assume it. The row's reason for ∅, «laguna de análisis real con exponenciales y series», was
+   false: the limit fell to e^x > 1+x, which gives an explicit T₀, and the series to a closed form
+   plus the stdlib's `growing_cv`. Before accepting "needs a library", write the single inequality
+   the proof uses.
+2f. **«X is ⊢ as a case of Y» is a theorem to write, not a sentence; a load-bearing caveat is a
+   lemma, not a comment.** 2026-10-25: after closing Proposición 16, I wrote that Proposición 1's
+   per-cell content «es ⊢ como caso one-hot de la Proposición 16(i)», and no file instantiated
+   it. The fixed-rule caveat («para una regla fija el sólo si no vale») lived only in the .v header.
+   An independent check caught both, and each took about ten lines (`proposicion1_per_cell`,
+   `proposicion16_fixed_rule_only_if_fails`). Before reporting, grep every Coq name and every
+   «caso de»/«se sigue de» you wrote in the paper or the tables. Each must resolve to a `Theorem`
+   in a file, and each scope caveat that carries weight must be a lemma (CLAUDE.md: put the
+   counterexample IN the file).
+2g. **A ∅ that blames a missing object or measure: build the object out of finite pieces, and
+   ask which law the quantity actually depends on.** 2026-10-25: Proposición 1 was ∅ because
+   «`Coq.Reals` no tiene alfabetos finitos ni autómatas». An automaton is a configuration type, a
+   cell type, a local rule and the numbering of neighbourhoods the statement already uses
+   (`proposicion1_bridge`; Life on ℤ² decodes 512 neighbourhoods by `destruct` + `reflexivity`).
+   Proposición 18 was ◐ because «pide una medida sobre trayectorias». But the hard orbit X_k is
+   deterministic, so E[ρ(X_k,Y_k)] sees only the law of Y_k. On a finite board that law is a
+   finite sum over boards, and Fubini over boards is an induction on the number of cells
+   (`cab_bsum_swap`). Before accepting «needs measure theory», write the expectation out and
+   check whether a marginal suffices.
+   Same day, Proposición 13: «necesita Poincaré–Bendixson» was true for the general $C^1$ statement
+   but not for the instance the statement names and the paper uses (Proposición 9's slow field is
+   linear). For a planar linear field one quadratic form, $W=\det A|\theta|^2+|A\theta|^2$ with
+   $\dot W=2\,\mathrm{tr}A|A\theta|^2$ by Cayley–Hamilton, settles all three regimes. When a row
+   cites a big classical theorem, read which instance the paper actually uses before keeping the ∅.
+2h. **A ∅ whose reason is a status is not an obstacle.** 2026-10-25: «no intentado», «nunca
+   construido», «ningún archivo construye el estimador», «clasificación usada como hipótesis, no
+   proposición separada». None of these names a missing theorem or library. Eight rows went from ∅
+   in one pass: Observación 13 is finite information theory on the image of the softmax weights,
+   Proposición 10 is a mean-value quotient under the Lema 2 the statement already assumes, and
+   Observación 6 is linear algebra once the linearized equation is given. **A Definition row is ⊢
+   when a Coq `Definition` states it and a proof uses it** (Definición 10 is the precedent), so
+   «it is a definition» is never itself the reason for ∅. And read the neighbours before writing
+   (step 1a): `ScaleRayNoMyopicNash.v` already proved that the model's own −ln Z game has
+   stationary points that are not myopic Nash, the strongest witness for Proposición 6(ii).
+2i. **Before calling a step «not mechanized», grep the theory names, not the row text.** 2026-10-25:
+   Apéndice K.3 said «diferenciar la *softmax* sigue sin mecanizar» while
+   `fluctuation_dissipation_general_direction` had proved that derivative for two months, and
+   Proposición 9's row said «Sigue ∅ la clasificación de trayectorias» an hour after
+   `PlanarLinearNoBoundedChaos.v` proved it. A new file can close a gap that another row names, so
+   after each closure grep Apéndice O and the verification table for the claim it settles
+   (`grep -n 'trayectorias\|por inspección\|sin mecanizar' …`), and update those rows too.
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown
@@ -209,12 +302,67 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
       `repeat split; nra` exige tener el signo del denominador COMPLETO como hipótesis
       previa (`0 < den1 + den2`), separado en sus dos mitades — `nra` solo no deriva
       `0 < x^3 + 3x + 3/x + 1/x^3` desde positividades parciales. (2026-09-23.)
-6. **Register everything once it compiles, at ALL FIVE points — this project has
-   independently rediscovered a missed registration as a gap twice**: `coq/_CoqProject`,
-   `coq/README.md`, `coq/TEST_SUMMARY.md`, `sources/coq-verification-table.md` (new row or
-   updated existing row — check whether the gap already has a row before adding a
-   duplicate), and — only if the file is meant to ship in the browser bundle, not every
-   new file needs this — `analysis/build_coq_web.py`'s `ALL_THEORIES` list. Update the
+    - **`check.sh` aplana: sólo inlinea `Require Import Libertad.X`, y todo cae en UN espacio
+      de nombres.** Dos consecuencias que `coqc` nativo no ve (2026-10-24,
+      `ExplicitRepellerRadius.v`): (i) `Require Libertad.X.` sin `Import` más un alias
+      `Module FD := Libertad.X.` y nombres calificados `FD.foo` compila nativo y se rompe en
+      WASM (la línea no se inlinea, y la calificación de un módulo con `Section` no se quita);
+      (ii) dos dependencias que definen el mismo auxiliar de nivel superior no pueden
+      importarse juntas — `FluctuationDissipationGeneralDirection.v` y `BendixsonGeneralDim.v`
+      repiten `sum_f_R0_ext`/`_scal`/`_plus`/`_minus` y `mv`. Salida: importar una sola y
+      re-derivar lo poco que falte con un prefijo propio (`rdot`, `rcauchy_schwarz`, …).
+      **Chequeo barato sin jsCoq**: `python3 coq/resolve_deps.py F.v > flat.v && coqc flat.v`
+      reproduce el aplanado; correrlo antes de `check.sh`, sobre todo si el suite está
+      corriendo y no se puede lanzar el checker WASM en paralelo.
+    - `transitivity X` sobre una meta `a <= b` compila con `coqc` nativo y en el jsCoq del
+      bundle falla con «The relation Rle is not a declared transitive relation»: el stdlib
+      viejo no registra `Rle` como `Transitive`. Usar `apply Rle_trans with X` (o
+      `Rle_trans _ X _`). `transitivity` sobre igualdades sí funciona en los dos.
+      (2026-10-24, `Ccross_unit`; el aplanado nativo no lo atrapa, sólo `check.sh`.)
+    - **Un enunciado con orden de metas incierto**: si `apply L; try lra` deja varias metas y
+      cada viñeta supone un orden, una viñeta recibe la meta de otra y `lra` falla con
+      «Cannot find witness» aunque el hecho esté a mano. Probar las cotas ANTES con `assert`
+      y cerrar con `apply L; assumption` — no depende del orden.
+    - Generando Coq desde Python, `/\` al final de una línea dentro de un string NO crudo
+      (`'''...'''`) es una continuación de línea: la conjunción y el salto desaparecen y Coq
+      ve `A / (B)` («has type Prop while it is expected to have type R»). Usar `r'''...'''`.
+    - `unfold x` sobre un nombre introducido con `set (x := …)` y después `ring` dio «not a valid
+      ring equation» con una meta que impresa era una ecuación correcta. Al revés funciona:
+      `change (sum_f_R0 (fun i => …) n) with x` para doblar cada suma en su nombre, y recién ahí
+      `ring`/`field`. Imprimir la meta (`Show.` en un recorte del archivo) antes de adivinar.
+      (2026-10-24, `cv_moment_positive`.)
+    - `field` deja a veces UNA condición lateral en conjunción (`sS <> 0 /\ dS <> 0`), y
+      `apply Rgt_not_eq` falla con «Unable to unify "?M = ?M -> False" with "_ /\ _"». Tener
+      lemas `X_neq : X <> 0` y cerrar siempre con `field; repeat split; auto using X_neq, …`,
+      que sirve tenga la meta una condición, varias o ninguna. (2026-10-24, simplex.)
+    - Después de `rewrite (rdot_lemma k x)`, una suma aparece **eta-reducida**,
+      `sum_f_R0 (Csimp k) n`, no `sum_f_R0 (fun j => Csimp k j) n`. Un lema enunciado con el
+      lambda no encuentra el subtérmino («Found no subterm matching»). Enunciar los lemas de
+      suma en la forma eta-reducida cuando el sumando es una aplicación parcial.
+    - `exp_ineq1` cambió de firma entre stdlibs: `0 < x -> 1 + x < exp x` en el jsCoq del
+      bundle, `x <> 0 -> …` en el de opam. Un `exact Hp` compila en uno y no en el otro.
+      Portable: `apply exp_ineq1; (lra || (apply Rgt_not_eq; lra))`. (2026-10-25.)
+    - `field` normaliza el denominador a una forma propia (`E + n` aunque el objetivo diga
+      `n + E`), y una condición lateral sin la forma exacta falla con «Cannot find witness».
+      Tener a mano todas las formas como hipótesis y cerrar con `field; repeat split;
+      assumption`. (2026-10-25, `eps_times`.)
+6. **Register everything once it compiles — this project has independently rediscovered a
+   missed registration as a gap three times**: `coq/_CoqProject`, `coq/TEST_SUMMARY.md`,
+   `sources/coq-verification-table.md` (new row or updated existing row — check whether the
+   gap already has a row before adding a duplicate), and — if the file ships in the browser
+   bundle — `analysis/build_coq_web.py`'s `ALL_THEORIES` list, plus `HAS_DEPS` when it has a
+   `Require Import Libertad.*`. **A file that takes over a paper row from a predecessor that
+   is in `ALL_THEORIES` ships too.** Miss of 2026-10-24: `ExplicitRepellerRadius.v` replaced
+   `PsdRepeller.v` as the carrier of Observación 8. The port script registered it in three
+   places and left it out of the bundle, so readers could interact only with the weaker,
+   superseded proof. (`coq/README.md` does not list theory files, so it is not a
+   registration point.) **Check coverage after the port, don't assume it**:
+   `for f in coq/_CoqProject coq/TEST_SUMMARY.md sources/coq-verification-table.md analysis/build_coq_web.py; do printf '%s ' $f; grep -c NEW.v $f; done`
+   — every count must be ≥ 1, or say why not. **When a paper edit is caught by a guard late,
+   or slips past one, widen the guard and inject the neighbouring form** (STYLE_GUIDE §XXI).
+   2026-10-24: the bis/ter guard only matched «Observación», so «Corolario 2bis» lived for two
+   months; the guard for the old letter `K` matched `K:=W_qW_v` but not `uᵀKu`, which survived in
+   Proposición 24(iii). Update the
    paper's own honest-scope sentence to match precisely: not overclaiming (the whole
    theorem isn't closed just because a piece of it is) and not underclaiming (stale "not
    mechanized" language left after the gap actually closed). Update `TODOS.md` with what
@@ -307,8 +455,51 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    lambda) + `lra`, tratando cada `sum_f_R0` como un ATOMO. `lra` cierra cualquier reordenamiento
    lineal de sumas sin tocar su interior, que es justo lo que hace falta al descomponer formas
    cuadraticas en bloques.
+6k. **Calling a stdlib lemma whose name the project also defines fails the suite, even when it
+   is the lemma you meant.** 2026-10-25: `AggregateWedgeNormObservacion12.v` rewrote with the
+   stdlib's `sum_plus` (Cauchy_prod). `DelayLyapunovGeneralKPlumbing.v` defines a `sum_plus`, and
+   the name is in `coq/known-stdlib-collisions.txt`. So
+   `test_colliding_names_resolve_to_the_project_not_the_stdlib` failed, and only in the one-hour
+   authoritative run. Fix: call the stdlib lemma by a name that doesn't collide (`plus_sum` in
+   PartSum states the same thing). Before porting, list the bare lemma names the proof uses and
+   check them against the registry; that takes seconds:
+   `grep -oE "[A-Za-z_][A-Za-z_0-9']*" NEW.v | sort -u | grep -xFf <(grep -v '^#' coq/known-stdlib-collisions.txt | sed 's/[[:space:]].*//' | grep .)`
+   (every identifier, not only the first name after `rewrite`/`apply`: the first version of
+   this grep missed `rewrite sum_cte, sum_plus`, `rewrite <- sum_plus`, `rewrite (sum_plus f g)`
+   and `pose proof (sum_plus …)`, found by an independent check on 2026-10-25)
+   — every name in the output must be a comment word, a local binder (`V`, `C1`), or a project
+   definition the file imports on purpose; a name used as a lemma is the defect.
+   Cheaper still: `pytest tests/test_stdlib_name_collisions.py` (about 30 s) before starting the
+   full run.
+6l. **Sweep a theory count with the guard's own regex, not with the phrase you remember.**
+   2026-10-25, run 8: I bumped «216 teorías» → 217 everywhere, but README.md line 197 said
+   «216 + 39 teorías». My grep for «216 teorías» missed that form, and the one-hour run failed
+   on `test_theory_counts_in_docs_match_coq`, whose regex is `\b(\d{3})(?: \+ \d+)? teor[ií]as\b`.
+   Before the full run, sweep with `grep -rnE "\b<old>\b" --include=*.md .` (skipping `reviews/`),
+   then run the cheap count and drift guards: `pytest tests/test_paper_restated_facts.py
+   tests/test_coq_table_drift.py tests/test_guards_are_healthy.py tests/test_doc_refs.py
+   tests/test_stdlib_name_collisions.py tests/test_markdown_tables_are_wellformed.py`. They take
+   under a minute, and they are the same guards that failed runs 7, 8 and 10. Run 10 failed on a
+   table row that wrote $|\theta|^2$: inside a Markdown table every bar is a cell separator, so
+   write absolute values and norms as `\vert`/`\Vert` in any row of `TEST_SUMMARY.md`,
+   `coq-verification-table.md` or Apéndice O.
+   **Two flattening traps seen the same day.** `check.sh` puts every inlined module in one
+   namespace, so two dependencies that both define a top-level name cannot be imported together:
+   `BivectorLagrange.v` and `SlowRuleGameLQ.v` both define `Dlq_pos`, `detJ`, `trJ`. Natively it
+   compiles; flattened it fails with «already exists». Worse, natively the LAST import silently
+   wins (`detJ a0 c0` resolved to BivectorLagrange's 4-argument `detJ`, caught only because the
+   types differed). Before combining imports, intersect their names with
+   `coq/known-duplicate-names.txt`; drop an import you only need one helper from and define the
+   helper locally (MyopicNashFirstOrder.v's `p6_delta`).
+   A new file moves more than the theory count: the total line count in §6.4, the count of
+   files that declare `Hypothesis` (§6.4, guarded by `test_guards_are_healthy.py`), and, if it
+   ships, the README's showcase count (`curaduría de N`). All four are guarded; run the list above.
+   Edit those counts by PATTERN (`sed -E 's/\b218( \+ 39)? teorías/219\1 teorías/g'`), never by line
+   number: an earlier edit in the same pass shifts the lines, and `sed '186s/…/'` silently misses
+   (2026-10-25, README). After editing NUCLEO or MAPA, run `tests/test_doc_refs.py`: a result named
+   by hand («Proposición 9») instead of `[Proposición 9][fd9648e7]` fails it.
 7. **Run `tests/test_coq_table_drift.py`** after any table/registration edit — it catches
-   `paper.md` §6.4 and `sources/coq-verification-table.md` disagreeing.
+   `paper.md` Apéndice O and `sources/coq-verification-table.md` disagreeing.
 8. **Before a large or risky Coq push** (a generalization touching many files, a
    renumbering-adjacent change), consider a checkpoint commit *first*, not only after —
    this project has explicitly asked for that ordering ("commit first since this may be a

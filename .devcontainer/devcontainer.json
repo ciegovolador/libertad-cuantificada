@@ -1,21 +1,17 @@
 {
   "name": "Libertad Coq",
-  "image": "coqorg/coq:8.17",
+  "image": "rocq/rocq-prover:9.1.1",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {}
   },
-  "postCreateCommand": "cd /workspaces/libertad/coq && opam install -y coq-mathcomp-algebra coq-mathcomp-field coq-coquelicot dune && dune build",
+  "postCreateCommand": "opam repo add coq-released https://coq.inria.fr/opam/released || true; opam install -y coq-mathcomp-algebra.2.6.0 coq-mathcomp-analysis.1.16.0 coq-mathcomp-reals-stdlib.1.16.0 rocq-mathcomp-real-closed.2.0.6; opam install -y vsrocq-language-server || echo 'vsrocq-language-server not installed: editor support only, proofs still build'",
   "customizations": {
     "vscode": {
       "extensions": [
-        "ejgallego.coq"
-      ],
-      "settings": {
-        "coqtop.binPath": "/usr/bin/coqtop"
-      }
+        "rocq-prover.vsrocq"
+      ]
     }
   },
-  "remoteUser": "root",
   "mounts": [
     "source=${localWorkspaceFolder},target=/workspaces/libertad,type=bind"
   ]

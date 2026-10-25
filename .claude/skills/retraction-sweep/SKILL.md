@@ -17,7 +17,7 @@ mark goes to the detailed table, which is exactly where the overclaim survived. 
 retraction landed in the document the skeptic doesn't consult.
 
 1. **Enumerate the surface BEFORE editing, and write the list down.** A claim in this project
-   typically lives in five places: `manuscript/paper.md` (body prose **and** the §6.4 row —
+   typically lives in five places: `manuscript/paper.md` (body prose **and** the Apéndice O row —
    these are two separate edits and the front matter is a third), `sources/coq-verification-table.md`,
    the `sources/*.md` note that introduced the result, the `.v` file header, and `NUCLEO.md`
    if it names the result. Editing the one you had open is the default failure, and it feels
@@ -56,7 +56,7 @@ retraction landed in the document the skeptic doesn't consult.
    mechanism is a missing guard, and the guard is usually cheap and asymmetric. The one added
    here — `tests/test_coq_table_drift.py::test_detailed_table_never_claims_more_than_the_paper`
    — parses the glyphs of both tables and fails only when the detailed table claims **more**
-   than §6.4 (the table being more conservative is legitimate: it is per-file and may cover
+   than the paper's Apéndice O, formerly §6.4 (the table being more conservative is legitimate: it is per-file and may cover
    part of a result). **Verify it non-vacuous by injecting the defect** before trusting it,
    per this project's standing practice. It found, on its first run, a case neither
    independent reviewer had reported.

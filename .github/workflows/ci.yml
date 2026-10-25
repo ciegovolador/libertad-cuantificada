@@ -125,10 +125,10 @@ jobs:
         # tests/ was created (see tests/test_nav.py, tests/test_coq_table_drift.py)
         # — found and fixed 2026-08-19. Two exclusions remain, both structural
         # (not test-logic bugs, so not removable by fixing code):
-        #  - test_lab_bdd.py: needs the Python `playwright` package, not in
-        #    analysis/pyproject.toml's [dev] deps (only Node/npm playwright is
-        #    installed, and only in the separate `build` job) — collection
-        #    error, not a test failure. Needs its own dependency decision.
+        #  - test_lab_bdd.py: needs the Python `playwright` package and a browser,
+        #    neither in analysis/pyproject.toml's [dev] deps nor installed by any
+        #    job — collection error, not a test failure. Needs its own
+        #    dependency decision.
         #  - test_anchor_drift_paper_html_ids_match_route: reads
         #    artifacts/web/paper.html, which this job never builds (the `build`
         #    job does, later, separately) — structurally can't pass here, not a
@@ -211,13 +211,11 @@ jobs:
       # pipeline was red and unnoticed, which is why "wire the guards into CI"
       # was worth nothing until this line was fixed.
       - name: Install dependencies
-        run: uv venv .venv && uv pip install -p .venv -e ".[dev]"
+        # The repo-root .venv, the one build_all.sh uses (it cds to the root): one install, not two.
+        run: uv venv ../.venv && uv pip install -p ../.venv -e ".[dev]"
 
       - name: Install Node deps
         run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install chromium --with-deps
 
       # build_all.sh needs pandoc (and typst for the PDF path). Neither is on the
       # runner, so the job failed at "required dependency 'pandoc' not found" --
@@ -251,7 +249,7 @@ jobs:
       # sw.js, so a stale or missing file after a real build fails here.
       - name: Service-worker drift guards (after a real build)
         run: >
-          .venv/bin/pytest -q
+          ../.venv/bin/pytest -q
           ../tests/test_guards_are_healthy.py::test_service_worker_is_current_with_the_assets_it_caches
           ../tests/test_build_web.py::test_sw_version_matches_current_assets
           ../tests/test_build_web.py::test_sw_js_is_valid_javascript
@@ -344,11 +342,21 @@ jobs:
           [ "$CODE" = "404" ] || { echo "404 check failed (got $CODE)"; exit 1; }
           BODY=$(curl -s --max-time 20 "$BASE/pagina-no-existe")
           echo "$BODY" | grep -q "Esa página no existe" || { echo "404 answered but not themed"; exit 1; }
-          for a in paper.html paper.pdf coq/index.html site.webmanifest build.json; do
+          ASSETS="paper.html coq/index.html site.webmanifest build.json"
+          # The PDF is on demand (gitignored; this workflow builds --html-only), so pages link
+          # it only when the build had one. Require it exactly when paper.html links it:
+          # never a dead link, and no demand for a file the deploy never ships.
+          # Capture first: `curl | grep -q` under pipefail fails exactly when grep matches early
+          # (grep exits, curl gets SIGPIPE), which would skip the PDF check when the link exists.
+          PAPER=$(curl -s --max-time 20 "$BASE/paper.html")
+          if grep -q 'href="paper.pdf"' <<<"$PAPER"; then
+            ASSETS="$ASSETS paper.pdf"
+          fi
+          for a in $ASSETS; do
             c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE/$a")
             [ "$c" = "200" ] || { echo "$a -> $c (expected 200)"; exit 1; }
           done
-          echo "canary OK: themed 404 + 5 core assets alive under $BASE"
+          echo "canary OK: themed 404 + core assets alive under $BASE ($ASSETS)"
       - name: Note not-yet-published
         if: steps.probe.outputs.code != '200'
         run: |
