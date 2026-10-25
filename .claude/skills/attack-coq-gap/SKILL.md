@@ -498,7 +498,10 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    under a minute, and they are the same guards that failed runs 7, 8 and 10. Run 10 failed on a
    table row that wrote $|\theta|^2$: inside a Markdown table every bar is a cell separator, so
    write absolute values and norms as `\vert`/`\Vert` in any row of `TEST_SUMMARY.md`,
-   `coq-verification-table.md` or Apéndice O.
+   `coq-verification-table.md` or Apéndice O. Run 16 failed in its first minute on
+   `tests/test_acronyms_spelled_out.py`, because a new Apéndice O row said «una EDO»: add
+   that guard and `tests/test_paper_readability.py` to the cheap list whenever paper prose
+   changed, and write «ecuación diferencial», never the acronym.
    **Two flattening traps seen the same day.** `check.sh` puts every inlined module in one
    namespace, so two dependencies that both define a top-level name cannot be imported together:
    `BivectorLagrange.v` and `SlowRuleGameLQ.v` both define `Dlq_pos`, `detJ`, `trJ`. Natively it
