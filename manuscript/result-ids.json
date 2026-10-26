@@ -416,7 +416,10 @@
         "ExpansiveLoopConverse.v",
         "FastEquilibriumExistsInteriorHull.v",
         "FastEquilibriumNeedsOriginInHull.v",
+        "FreeEnergyExpansiveNoApproach.v",
+        "FreeEnergyFlowConverges.v",
         "FreeEnergyIsFastLyapunov.v",
+        "FreeEnergyPairFlowConverges.v",
         "FreeEnergyRecursionConverges.v"
       ]
     },
@@ -431,7 +434,10 @@
         "ExpansiveLoopConverse.v",
         "FastEquilibriumExistsInteriorHull.v",
         "FastEquilibriumNeedsOriginInHull.v",
+        "FreeEnergyExpansiveNoApproach.v",
+        "FreeEnergyFlowConverges.v",
         "FreeEnergyIsFastLyapunov.v",
+        "FreeEnergyPairFlowConverges.v",
         "FreeEnergyRecursionConverges.v",
         "SharedRepertoireSwapSymmetry.v"
       ]

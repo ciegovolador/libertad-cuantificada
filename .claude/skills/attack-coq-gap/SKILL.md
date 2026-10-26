@@ -136,6 +136,16 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    And `Rsqr_le_abs_1`/`Rabs_def2b` don't fit this bundle, so prove |x| ≤ L from x² ≤ L² by a
    sign split. And `_CoqProject` lines read `-theories/X.v` (leading dash): copy a neighbour's
    line, never type the entry; `test_every_theory_is_registered_in_coqproject` caught it.
+   **Same day, the continuous-time halves («need LaSalle»): neither needed it.** Take the solution
+   as a hypothesis (derivable, with dq/dt = field), get d/dt φ(q(t)) from the chain rule over
+   ln, exp and a finite sum (`rf_dphi`), and turn «derivative ≤ −c·value» into decay with
+   h = value·e^{ct} and `MVT_cor1` (`rf_nonincr`). For a coupled pair, prove the region FIRST
+   from a fact that holds everywhere (here the global monotonicity of the attention field gives
+   V̇ ≤ −κ‖g‖² with no region), then add a distance term for the component V doesn't control
+   (W = V + k‖p'−p*‖², with Ḋ ≤ −βD + β‖p−p*‖²) instead of a first-exit-time argument.
+   **And check each clause of the statement against a theorem, not against a nearby one.**
+   (ii) said «ninguna órbita que arranque fuera de p* se le acerca» while the file proved only
+   «φ no baja». The missing step was a smoothness bound near p* (`proposicion24_ii_no_approach`).
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown
