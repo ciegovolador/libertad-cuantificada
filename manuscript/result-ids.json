@@ -190,6 +190,7 @@
       "number": "6",
       "title": "destinos cualitativos",
       "coq": [
+        "Definicion6DestiniesPartition.v",
         "PlanarLinearNoBoundedChaos.v"
       ]
     },

@@ -11,6 +11,7 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## HEAD (sin versionar)
 
 ### Añadido (2026-10-26)
+- **Definición 6 (◐ → ⊢; §6.4: 58/10/0)** (`Definicion6DestiniesPartition.v`, 13 `Qed`): los seis destinos codificados con su precedencia, y la partición que la definición afirma —exhaustivos y excluyentes—, más sus dos destinos imposibles por construcción (sin escape en un espacio acotado; en un tablero finito, toda órbita eventualmente periódica).
 - **Tres filas más a ⊢ (§6.4: 57/11/0)**, en el bloque nativo:
   - **Observación 6** (`ContractionBranchDifferentiable.v`, 20 `Qed`): bajo su propia hipótesis, la contracción uniforme en $x$ (en cualquier norma equivalente a la del máximo), las ramas de $\tilde F$ existen —el mínimo de $\nu(gx-x)$ sobre una bola invariante compacta es cero, sin completitud—, son únicas y diferenciables sin función implícita, y $I-D_xF$ es invertible por la propia contracción. Apéndice K.21 sigue esa ruta.
   - **Proposición 6** (`Proposicion6SecondOrder.v`, 15 `Qed`): la condición de segundo orden en dimensión $n$, por Taylor de una variable a lo largo del segmento y la compacidad de la esfera. «Pide Taylor multivariado» no era el obstáculo. Apéndice K.16 sigue esa ruta.

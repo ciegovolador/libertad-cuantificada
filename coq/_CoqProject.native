@@ -88,3 +88,6 @@
 # 2026-10-26: Definicion9RedQueenGeneralDim, la Definición 9 en dimensión general (◐ → ⊢) sobre el
 # espectro complejo, con sus dos condiciones necesarias y el régimen no vacío (13 Qed).
 -theories_native/Definicion9RedQueenGeneralDim.v
+# 2026-10-26: Definicion6DestiniesPartition, la Definición 6 entera (◐ → ⊢): los seis destinos con
+# su precedencia y la partición que la definición afirma, más sus dos imposibilidades (13 Qed).
+-theories_native/Definicion6DestiniesPartition.v

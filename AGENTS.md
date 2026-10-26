@@ -131,7 +131,7 @@ toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
 **Guarda mecanica**: `tests/test_coq_native_build.py` compila las 231 teorias de
-`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 44 de
+`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 45 de
 `coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
 siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
@@ -145,7 +145,7 @@ espurios bajo contencion, y 47 archivos no eran autocontenidos. La causa comun e
 **bookkeeping entre el trabajo y lo que revisa el trabajo**, asi que esa capa tambien se
 verifica: todo `.v` esta en `_CoqProject` (fallo que este proyecto redescubrio tres
 veces), `_CoqProject` no tiene entradas fantasma, todo `.v` **de `coq/theories/`** tiene fila en
-`TEST_SUMMARY.md` —**el bloque nativo NO esta cubierto**: 30 de sus 44 archivos no tienen
+`TEST_SUMMARY.md` —**el bloque nativo NO esta cubierto**: 30 de sus 45 archivos no tienen
 fila, y la guarda mira solo `coq/theories/`, asi que la frase «todo `.v`» era falsa como
 estaba escrita (encontrado en la revision independiente del 2026-09-25), y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
 verificaron **no vacuas** inyectando el defecto correspondiente. Son baratas a proposito:

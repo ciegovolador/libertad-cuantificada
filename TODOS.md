@@ -1,5 +1,11 @@
 # TODOs
 
+## 2026-10-26, cuarta vuelta: Definición 6 a ⊢ (§6.4: 58/10/0)
+
+- **Cerrado**: Definición 6 (`Definicion6DestiniesPartition.v`): los seis destinos y la partición que la definición afirma.
+- **En curso**: la ley reducida en dimensión general. Por mano: $\dot B=-2\mu B$ es algebraico en matrices, y sobre la rebanada $\dot u=\Gamma\,W_k^\top W_k+W_q^\top W_q\,\Gamma-2\mu u$ es autónoma porque $(W_q^\top W_q)^2=uu^\top$, $(W_k^\top W_k)^2=u^\top u$ y la raíz semidefinida es única (autovector de $P-Q$). Falta además la Lipschitz sobre la banda no convexa (análisis por casos en vez de segmento).
+- **Observación 19**: su (ii) pone la cota del resto como hipótesis del enunciado («si además…»), así que tomarla como hipótesis no es importar; la fila de las Observaciones 11, 19 lo cuenta de más.
+
 ## 2026-10-26, tercera vuelta: Observación 6, Proposición 6 y Definición 9 a ⊢ (§6.4: 57/11/0)
 
 - **Cerrados**: Observación 6 (`ContractionBranchDifferentiable.v`), Proposición 6 (`Proposicion6SecondOrder.v`), Definición 9 (`Definicion9RedQueenGeneralDim.v`).
