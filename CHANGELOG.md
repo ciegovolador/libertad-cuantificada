@@ -11,6 +11,9 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## HEAD (sin versionar)
 
 ### Añadido (2026-10-26)
+- **Lema 2 entero (∅ → ⊢; §6.4: 54/14/0)** (`coq/theories_native/Lema2EquilibriumSensitivity.v`, 63 `Qed` con la Observación 6, mathcomp-analysis). El ∅ decía «necesita el teorema de la función implícita»; leído desde su hipótesis no lo necesita: la estabilidad rápida local ya es una rama $C^1$ de puntos fijos con $\rho<1$. (i) es la regla de la cadena sobre $x^*=F(x^*;\theta)$ y la inversión de $I-D_xF$ (también sobre la tangente de una hoja); (ii) los cuatro bloques, la continuidad de $J$ y un testigo de que no es simétrica. Apéndice K.15 sigue esa ruta.
+- **Observación 6 desde el Lema 2(i), en un solo núcleo** (`observacion6_full`): misma observación en $\theta_0$, $D_\theta\tilde x^*$ cualquiera, $A$ no identificable. Sigue ◐ por un paso: que la contracción uniforme del enunciado dé la rama $C^1$ de $\tilde F$ (función implícita).
+- **Ítem 9 de §6.1 estaba desfasado**: daba las Proposiciones 9 y 23(vi) por ◐ y la 6 por ∅; son ⊢, ⊢ y ◐ en el Apéndice O.
 - **Proposición 4 entera (∅ → ⊢; §6.4: 53/14/1)** (`coq/theories_native/Proposicion4SpectralRadiusCriterion.v`, 73 `Qed`, mathcomp nativo): el criterio $\rho(D_xF)$ en dimensión $n$ sobre un Jacobiano real. (i) decaimiento exponencial con $\rho<1$; (ii) una perturbación **real** que explota con un autovalor de módulo $>1$; (iii) las órbitas acotadas forman un subespacio propio, con el ejemplo $\mathrm{diag}(2,1)$; el filo, a lo sumo polinómico; el caso escalar. Por la triangulación de Schur de mathcomp y una norma reescalada, sin Gelfand ni Jordan: el motivo del ∅, «necesita normas de operador», no era el obstáculo. Apéndice G.9 sigue ahora esa ruta. De paso: la cabecera de `Continuation.v` y una fila de `coq/TEST_SUMMARY.md` atribuían a la Proposición 4 lo que es de la 3.
 
 ### Añadido (2026-10-25)

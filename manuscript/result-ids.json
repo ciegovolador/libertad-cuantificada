@@ -253,7 +253,9 @@
       "display": "Lema 2",
       "number": "2",
       "title": "regularidad y sensibilidad del equilibrio",
-      "coq": []
+      "coq": [
+        "Lema2EquilibriumSensitivity.v"
+      ]
     },
     {
       "id": "69fbb3fb-cc81-4333-929c-30c5101cbbc6",
@@ -394,6 +396,7 @@
       "number": "6",
       "title": "no-identificabilidad de $A$ a reglas quietas",
       "coq": [
+        "Lema2EquilibriumSensitivity.v",
         "RuleSensitivityProbe.v"
       ]
     },

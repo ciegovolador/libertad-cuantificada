@@ -73,3 +73,8 @@
 # Gelfand ni Jordan; (i) decaimiento, (ii) explosión real, (iii) genericidad, el filo
 # polinómico y el caso escalar (73 Qed).
 -theories_native/Proposicion4SpectralRadiusCriterion.v
+# 2026-10-26: Lema2EquilibriumSensitivity cierra el Lema 2 (∅ → ⊢) desde su hipótesis: la
+# estabilidad rápida local ya es una rama C^1, así que basta la regla de la cadena
+# (mathcomp-analysis, derive.v) y la inversión de I - D_xF; sin función implícita. Con la
+# Observación 6 desde el Lema 2(i), en el mismo núcleo (63 Qed).
+-theories_native/Lema2EquilibriumSensitivity.v

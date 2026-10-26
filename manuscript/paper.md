@@ -1313,8 +1313,8 @@ aparato de soporte y el material de referencia.
    inconclusa para el mapa no lineal, y el objeto del régimen a largo plazo es el exponente de
    Lyapunov $\Lambda$ (Oseledets, 1968).
 
-9. **El juego lento de reglas** (Apéndice K; Teorema 1 y Proposición 9, ◐; Proposiciones 7 y
-   23, ⊢, salvo 23(vi), ◐; Proposición 6 del Apéndice K.6 y Lema 2 del Apéndice K.4, ∅). El juego lento, reducido a una ecuación diferencial de pseudo-gradiente
+9. **El juego lento de reglas** (Apéndice K; Teorema 1, ◐; Proposiciones 7, 9 y
+   23, ⊢; Proposición 6 del Apéndice K.6, ◐; Lema 2 del Apéndice K.4, ⊢). El juego lento, reducido a una ecuación diferencial de pseudo-gradiente
    por aproximación estocástica a dos escalas (Borkar, 1997, 2008); la estacionariedad como
    condición necesaria —no suficiente— de Nash local miope; el criterio exacto de estabilidad
    local —positivo-estabilidad del Jacobiano del juego, con el filo inconcluso declarado—,
@@ -1602,7 +1602,7 @@ aquí (la prueba en Coq está incompleta) — los dos ejes miden cosas distintas
 no coinciden celda a celda.
 
 Verificación formal en Coq (WASM): 231 teorías, 56798 líneas, 0
-`Admitted`. Aparte, un segundo bloque en mathcomp nativo (40 teorías, 8491 líneas, que
+`Admitted`. Aparte, un segundo bloque en mathcomp nativo (41 teorías, 9279 líneas, que
 necesitan Coq instalado y no corren en el navegador) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de
 confianza**, y conviene decir qué queda fuera de ese conteo: el bundle contiene **dos**
@@ -1613,9 +1613,9 @@ adjunto es corolario inmediato —no sostiene ningún resultado numerado de este
 las filas de las Observaciones 11/19 ya declaran como hipótesis externa —una
 `Hypothesis` a nivel superior es un axioma local con otro nombre, así que se lo cuenta como
 `Axiom`—. Más **107 archivos** que declaran premisas como `Hypothesis` explícita: casi siempre las hipótesis del propio enunciado, escritas como premisas de sección ($T>0$, $\eta>0$, una cota), y en unos pocos un hecho externo importado, declarado en su fila cuando el resultado
-depende de él (Opial, la existencia del punto fijo de la Observación 11, Apéndice K.13, $P\succ0$ del Teorema 1). Y un archivo usa, además de los axiomas que ya trae `Coq.Reals`, el axioma de elección de la biblioteca estándar (`ClassicalChoice`), para la existencia del mínimo de la Proposición 23(vi).
+depende de él (Opial, la existencia del punto fijo de la Observación 11, Apéndice K.13, $P\succ0$ del Teorema 1). Y un archivo usa, además de los axiomas que ya trae `Coq.Reals`, el axioma de elección de la biblioteca estándar (`ClassicalChoice`), para la existencia del mínimo de la Proposición 23(vi). En el bloque nativo, los archivos de la Proposición 4 y del Lema 2 usan, además de los de `Coq.Reals`, los axiomas clásicos de mathcomp: extensionalidad funcional y `epsilon_statement` el primero; extensionalidad funcional y proposicional y descripción indefinida el segundo.
 
-**En resumen**: de las 68 filas, 53 están mecanizadas por completo (⊢), 14 en parte (◐) y 1 no (∅). La tabla —una fila por resultado numerado, con el
+**En resumen**: de las 68 filas, 54 están mecanizadas por completo (⊢), 14 en parte (◐) y 0 no (∅). La tabla —una fila por resultado numerado, con el
 archivo que lo prueba y, donde falta algo, el eslabón concreto— es el Apéndice O.
 
 <!-- id: 0034c80c-84e9-44a9-8e5a-d632061388fb -->
@@ -5099,9 +5099,9 @@ flujo contrae área y no hay órbitas periódicas para ningún acoplamiento (Pro
 Lo que queda fuera es el canal de valor no lineal y las copias lentas vivas sobre el mapa
 acoplado.
 
-- **Demostrado, autocontenido**: Proposición 6, Teorema 1(i)(iii), Proposición 7,
+- **Demostrado, autocontenido**: Lema 2, Proposición 6, Teorema 1(i)(iii), Proposición 7,
   Proposición 9, Corolario 2, Observación 6, Proposición 10. **Demostrado con un paso
-  importado**: Lema 2 (teorema de la función implícita) y Teorema 1(ii) (inestabilidad por
+  importado**: Teorema 1(ii) (inestabilidad por
   linealización: Khalil, 2002).
 - **Importado, no probado aquí**: Hecho 5 (Borkar, 1997, 2008). Todo lo demostrado es
   condicional a su aplicabilidad. **Excepción autocontenida**: el puente
@@ -6046,7 +6046,7 @@ real, y ninguno de los teoremas de esta sección lo toca.
 > permanencia en cuenca declarada abajo—), y $\theta_k$ converge a
 > su conjunto internamente encadenado-transitivo (Benaïm, 1999, §5–§6),
 > condicional a permanencia en cuenca. El campo reducido hereda Lipschitz
-> local vía Lema 2 (K.15, en prosa importando función implícita); por debajo
+> local vía Lema 2 (K.15); por debajo
 > del umbral, la permanencia de los iterados en la cuenca queda declarada
 > abierta, no escondida —fuera de ella escapan (K.4)—.
 
@@ -6101,12 +6101,23 @@ de la tricotomía de la Proposición 13 pero no de su conclusión: tampoco ahí 
 <!-- id: a20a2fa1-70df-43b7-aec8-572ce725d760 -->
 ### K.15 Lema 2 (regularidad y sensibilidad del equilibrio)
 
-*Demostración.* (i) Sea $G(x,\theta) := x - F(x;\theta)$, de clase $C^1$, con
-$G(x^*(\theta),\theta) = 0$. Como $\rho(D_xF) < 1$ en el equilibrio, $1$ no es autovalor
-de $D_xF$ y $D_xG = I - D_xF$ es invertible; el teorema de la función implícita da una
-rama $C^1$ de puntos fijos, que es la rama $x^*$ de la estabilidad rápida local (bajo la estabilidad rápida global, la única). Derivando la
-identidad $x^*(\theta) = F(x^*(\theta);\theta)$: $D_\theta x^* = D_xF\,D_\theta x^* + D_\theta F$, y se despeja. (ii) Regla de la cadena sobre $\bar g_X(\theta) = \nabla_{\theta_X}\mathcal{F}_X(x^*(\theta);\theta_X)$, que es $C^1$ por composición de
-$C^1$. $\blacksquare$
+*Demostración.* (i) La estabilidad rápida local da la rama: $x^*\in C^1(U)$ y
+$x^*(\theta)=F(x^*(\theta);\theta)$ en $U$. Derivando esa identidad (regla de la cadena):
+$D_\theta x^* = D_xF\,D_\theta x^* + D_\theta F$. Como $\rho(D_xF)<1$, $1$ no es autovalor de $D_xF$,
+$I-D_xF$ es invertible y se despeja. Si $x^*$ se toma dentro de una hoja fija de funcionales
+conservados (K.1), $1$ sí es autovalor de $D_xF$ en todo el espacio; pero $D_\theta x^*$ cae en la
+tangente de la hoja y, con $\rho$ medido sobre esa tangente, es allí la única solución de la misma
+ecuación. La función implícita no interviene: es la ruta de la estabilidad rápida global a la
+local, no un paso de este lema. (ii) Regla de la cadena sobre
+$\bar g_X(\theta)=g_X(x^*(\theta);\theta_X)$, con $g_X=\nabla_{\theta_X}\mathcal{F}_X$:
+$J=\partial_\theta g+\partial_xg\,D_\theta x^*$, y como $g_X$ depende de $\theta$ sólo por $\theta_X$
+sus bloques son los del enunciado. $\theta\mapsto J(\theta)$ es continua por ser suma de productos
+de funciones continuas ($x^*\in C^1$, $\mathcal{F}_X\in C^2$), así que $\bar g\in C^1$. Que $J$ no es
+simétrica en general lo muestra un caso: con $x\in\mathbb R$, $\theta_P\in\mathbb R^2$,
+$\theta_E\in\mathbb R$, $F(x;\theta)=\theta_{P,1}$ (así $D_xF=0$), $\mathcal{F}_P=\theta_{P,2}\,x$ y
+$\mathcal{F}_E=\theta_E\,x$, el bloque $J_{PP}$ tiene $\partial\bar g_{P,2}/\partial\theta_{P,1}=1$ y
+$\partial\bar g_{P,1}/\partial\theta_{P,2}=0$, y en los cruzados
+$\partial\bar g_{P,1}/\partial\theta_E=0$ mientras $\partial\bar g_E/\partial\theta_{P,1}=1$. $\blacksquare$
 
 <!-- id: 3af5025d-cb34-470a-8c02-7865c5e7707d -->
 ### K.16 Proposición 6 (primer orden: necesario, no suficiente)
@@ -7623,8 +7634,8 @@ la tabla, o queda fuera de alcance de Coq.Reals por diseño (declarado como tal,
 | Proposición 13 | ◐ | ⊢ el caso escalar de la Proposición 9 que el enunciado nombra, y que es el que usa la tabla de destinos: su campo lento es lineal con $\det J>0$, y para todo $\dot\theta=A\theta$ plano con $\det A>0$ cada punto $\omega$-límite de una órbita acotada es el punto fijo o está en un ciclo, que es la única solución por él (`proposicion13_linear`, `proposicion13_prop9`); ∅ el enunciado $C^1$ general, que necesita Poincaré–Bendixson, teorema de topología planar no disponible en `Coq.Reals` |
 | Proposiciones 16, 17 | ⊢ | sobre los pesos *softmax* de la Definición 2 con claves arbitrarias: (i) en las dos direcciones, con el «sólo si» por un testigo de dos letras que falla por la mitad de su distancia a toda temperatura (`proposicion16_i`, `proposicion16_i_alphabet`) y el caso de una regla fija, donde el «sólo si» no vale (`proposicion16_fixed_rule_only_if_fails`), las claves unitarias distintas y el contraejemplo no unitario; (ii) la tasa y la cota por el bivector (`proposicion16_ii`, `proposicion16_ii_wedge`); (iii) el redondeo exacto bajo $T^\star$ (`proposicion16_iii`); la 17 entera: costo único de los acoplamientos, tasa, dominancia y sándwich (`proposicion17_i`, `proposicion17_ii`, `proposicion17_sandwich`) |
 | Proposición 18 | ⊢ | sobre la cadena muestreada misma, con claves arbitrarias de brecha $g$: la ley de $Y_k$ es una suma finita sobre tableros, y de ella salen $P(Y_{k+1}\neq X_{k+1})\le P(Y_k\neq X_k)+N\varepsilon$ y $\mathbb E[\rho_{\text{tab}}(X_k,Y_k)]\le N\,P(Y_k\neq X_k)$ (`proposicion18_sampled_chain`); de esas dos, la convergencia de $D_T$ y la cota $\frac{c}{(1-c)^2}N^2\varepsilon$ (`proposicion18_converges`), con $\varepsilon(T)=(m-1)e^{-g/T}$ la masa fuera de blanco por celda (`proposicion16_offtarget_mass`) y $\varepsilon(T)\le(m-1)T/g$ (`cab_eps_linear`) |
-| Lema 2 | ∅ | regularidad del equilibrio vía teorema de la función implícita: necesita ese teorema, no mecanizado en este proyecto |
-| Observación 6 | ◐ | ⊢ desde la ecuación linealizada del Lema 2: toda observación en $\theta_0$ es la misma para todo $K$ (`observacion6_same_at_theta0`), la sensibilidad puede ser cualquier matriz (`observacion6_sensitivity_is_free`) y, con $G\neq0$ y dos o más coordenadas de regla, una misma observación es compatible con $A=0$ y con $A\neq0$ (`observacion6_A_not_identifiable`, `RuleSensitivityProbe.v`); ∅ el Lema 2 mismo |
+| Lema 2 | ⊢ | desde su hipótesis: la estabilidad rápida local ya es una rama $C^1$ de puntos fijos con $\rho(D_xF)<1$, así que (i) es la regla de la cadena sobre $x^*=F(x^*;\theta)$ en un entorno y la inversión de $I-D_xF$ (`lema2_i`), también sobre la tangente de una hoja fija (`lema2_i_leaf_fixed`); (ii) los cuatro bloques (`lema2_ii_PP`, `lema2_ii_PE`, `lema2_ii_EE`, `lema2_ii_EP`), la continuidad de $J$ (`lema2_ii_C1`) y un caso que cumple las hipótesis donde $J$ no es simétrica, ni en el bloque diagonal ni en los cruzados (`lema2_J_not_symmetric`), en dimensión $n$ (`Lema2EquilibriumSensitivity.v`, bloque nativo). La función implícita no hace falta: es la ruta de la estabilidad rápida global a la local, que el lema no toma |
+| Observación 6 | ◐ | desde el Lema 2(i) y en un solo núcleo: con $\tilde F=F+K(\theta-\theta_0)$ la capa rápida en $\theta_0$ es la misma (`ftil_at_th0`), $D_\theta\tilde x^*=(D_\theta F+K)(I-D_xF)^{-1}$ (`observacion6`), que recorre todas las matrices (`observacion6_surjective`), y con $G\neq0$ y dos coordenadas de regla una misma observación es compatible con $A=0$ y con $A\neq0$ (`observacion6_full`, `Lema2EquilibriumSensitivity.v`, bloque nativo; en WASM, desde la ecuación linealizada, `RuleSensitivityProbe.v`). Falta que la contracción uniforme del enunciado dé la rama $C^1$ de $\tilde F$ que el Lema 2 consume: es el paso de la estabilidad rápida global a la local, por función implícita |
 | Observación 13 | ⊢ | bajo la lectura de muestreo que el enunciado propone: $I=H(q)$ con $q$ la ley de las letras (`observacion13_I_is_H_of_letters`), $I\le H(w)$ con igualdad si las virtudes son distintas, techo $\ln N$ con $N$ el número de virtudes distintas, alcanzado por pesos estrictamente positivos, y $0\le\ln N\le\ln\vert\mathcal A\vert$ (`EmpowermentDeterministicChannel.v`) |
 
 Detalle archivo por archivo, con las técnicas y los nombres de lema exactos: ver el

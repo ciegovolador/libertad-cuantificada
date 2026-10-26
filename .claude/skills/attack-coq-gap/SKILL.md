@@ -165,6 +165,26 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    - `Re` resolves to `Num.Re`, so write `@complex.Re R`. `1%:C` is not syntactically `1`; close it
      with `exact` by conversion. `exprn_egt1` takes `1 < x`, not `1 <= x`. Use
      `field`/`lra`/`ring` with `From mathcomp Require Import lra ring` after `Reals`.
+2l. **A ∅ that blames «the implicit function theorem»: read the hypothesis first.** 2026-10-26,
+   Lema 2 (`Lema2EquilibriumSensitivity.v`, native, mathcomp-analysis). Its hypothesis, local
+   fast stability (K.4), is DEFINED as a C¹ branch of fixed points with ρ < 1. The implicit
+   function theorem is the road from the global version to the local one, which the Lema never
+   takes. What was left was the chain rule (`diff_comp`, `diff_pair`, `near_eq_derive` for «only
+   on U») and one inversion (ρ < 1 ⇒ 1 is not an eigenvalue). Same pattern as 2e/2h: the
+   reason given for the ∅ was about a different statement. mathcomp-analysis traps, each of
+   which cost a 300 s hang with no error:
+   - **`rewrite` near `'d`/`jacobian` terms hangs.** When the pattern fails against another
+     `'d`, the unifier unfolds `diff` (defined by choice) and never returns. Build the equality
+     as a term instead (`etrans`, `congr1 (fun f => f h)`, `esym`), so every junction compares
+     identical terms. A `pose`d local definition is transparent too: `clearbody` it before any
+     rewrite (the same trap as `set t := Num.bound` in 2k).
+   - **Two structure paths for one ring hang unification.** `u *m jacobian f x` elaborates its
+     ring through `Num.NumField`, while a matrix declared `'M[R]_(a,b)` goes through `Real`. Print
+     the term with `Set Printing All` and ascribe `(… : 'M[R]_(a, b))` in the helper lemma.
+   - Missing pieces, each a few lines: `mx_continuous_entries` (from `filter_forall`), u ↦ uA
+     continuous, jacobian(u ↦ uA) = A, differentiable `fst`/`snd` (`HB.pack` a fresh `pose d`;
+     write `(U * V)%type` inside `{linear …}` or `*` parses as ring multiplication).
+     `Arguments … {R n m}` after every section whose definitions you reuse.
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown

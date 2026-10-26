@@ -1,10 +1,17 @@
 # TODOs
 
+## 2026-10-26, segunda vuelta: el Lema 2, cerrado; no queda ningún ∅
+
+- **Cerrado**: el Lema 2 (`Lema2EquilibriumSensitivity.v`, nativo). No pedía la función implícita: su hipótesis ya es la rama $C^1$. §6.4: 54/14/0.
+- **Observación 6**: ⊢ desde el Lema 2(i) (`observacion6_full`); queda ◐ sólo por «contracción uniforme ⇒ rama $C^1$ de $\tilde F$». Ruta: `banach_fixed_point` de mathcomp-analysis da la rama; la diferenciabilidad sale de $\Vert\Delta\Vert\le\Vert F(x_0;\theta_0+h)-F(x_0;\theta_0)\Vert/(1-c)$ y la expansión de primer orden de $F$.
+- **Siguen ◐** (14): Definiciones 6, 7, 9, 11; Observaciones 6, 11/19; Proposiciones 6 (segundo orden en dimensión $n$: Taylor de una variable a lo largo de segmentos), 13, 25; Teorema 1; Apéndice K.1, K.3, K.13; ley reducida del observable.
+- **Trampas de mathcomp-analysis**: paso 2l del skill `attack-coq-gap` (rewrite junto a `'d` cuelga; dos rutas de estructuras cuelgan; adscribir tipos, encadenar con `etrans`).
+
 ## 2026-10-26 (rama `coq/k3-softmax-nonexpansive`): la Proposición 4, cerrada; queda un ∅
 
 - **Cerrado**: la Proposición 4 (`Proposicion4SpectralRadiusCriterion.v`, nativo, 73 `Qed`). §6.4: 53/14/1.
 - **Lo que costó la compilación**: el sistema mató dos veces el `coqc` «por poca memoria», y no era la máquina. Era una sola oración: `lra` después de `set t := Num.bound …` reducía el cuerpo del `set` y pasaba de 11 GB. Con `clearbody` el archivo compila en 24 s con 1.6 GB. Detrás del OOM había cuatro pruebas rotas que una compilación vieja daba por buenas. Registrado en el paso 2k del skill `attack-coq-gap`.
-- **Queda ∅ el Lema 2** (función implícita en $n$ dimensiones). Ruta posible: contracción en la norma reescalada de la Proposición 4, en el bloque nativo.
+- **Queda ∅ el Lema 2** (función implícita en $n$ dimensiones). *(Cerrado el mismo día, sin función implícita: ver arriba.)*
 - Siguen ◐: el régimen no estricto de K.3 (Bolzano–Weierstrass en $\mathbb R^n$, que sólo el bloque nativo tiene) y las demás filas ◐ del Apéndice O.
 
 ## 2026-10-25 (rama `coq/k3-softmax-nonexpansive`, después de K.3): dos filas más, y lo que queda con su ruta
