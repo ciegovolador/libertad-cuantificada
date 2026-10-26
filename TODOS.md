@@ -1,5 +1,13 @@
 # TODOs
 
+## 2026-10-26, tercera vuelta: Observación 6, Proposición 6 y Definición 9 a ⊢ (§6.4: 57/11/0)
+
+- **Cerrados**: Observación 6 (`ContractionBranchDifferentiable.v`), Proposición 6 (`Proposicion6SecondOrder.v`), Definición 9 (`Definicion9RedQueenGeneralDim.v`).
+- **Siguen ◐ (11)**, con su obstáculo real:
+  - Definición 11 (Clifford, $m$ general): un modelo para todo $m$ existe con matrices reales $2^m\times2^m$ (productos de Kronecker de $X=\begin{smallmatrix}0&1\\1&0\end{smallmatrix}$ y $Z=\mathrm{diag}(1,-1)$), pero el álgebra axiomatizada vive en WASM, que no ve el bloque nativo; construirlo en `Coq.Reals` es el trabajo.
+  - Observaciones 11, 19: Opial (convergencia de Krasnoselskii–Mann; en dimensión finita sale con compacidad), el minimizador (el bloque nativo ya lo da), y el resto $o(\Vert x\Vert)$ (es la diferenciabilidad del campo *softmax*, mecanizable con mathcomp-analysis).
+  - Teorema 1, Apéndices K.1 (coeficiente cúbico de Hopf: sin instancia concreta, investigación abierta), K.3 (régimen no estricto: Brouwer y Opial), K.13 (definitud para todo $k$), Definiciones 6 y 7, Proposiciones 13 y 25, ley reducida fuera de la instancia escalar.
+
 ## 2026-10-26, segunda vuelta: el Lema 2, cerrado; no queda ningún ∅
 
 - **Cerrado**: el Lema 2 (`Lema2EquilibriumSensitivity.v`, nativo). No pedía la función implícita: su hipótesis ya es la rama $C^1$. §6.4: 54/14/0.

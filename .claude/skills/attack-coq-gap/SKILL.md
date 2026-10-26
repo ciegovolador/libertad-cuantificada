@@ -185,6 +185,20 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      continuous, jacobian(u ↦ uA) = A, differentiable `fst`/`snd` (`HB.pack` a fresh `pose d`;
      write `(U * V)%type` inside `{linear …}` or `*` parses as ring multiplication).
      `Arguments … {R n m}` after every section whose definitions you reuse.
+   - **The same day, three more rows fell to the same reading.** Observación 6 «needs the
+     implicit function theorem»: a uniform contraction gives the branch directly. Existence
+     needs no completeness (the minimum of ν(gx−x) over a compact invariant ν-ball is 0).
+     Differentiability needs ‖Δ‖ ≤ M‖h‖ plus the first-order expansion of F. Invertibility of
+     I − D_xF comes from ν(D_xF y) ≤ c ν(y). Proposición 6 «needs multivariate Taylor»: one-
+     variable MVT twice along the segment, plus the compactness of the sphere for a uniform λ.
+     Definición 9 «needs the spectrum of an m×m matrix»: the native block has it. More traps:
+     a pair's norm needs `From mathcomp Require Import prodnormedzmodule`; `nearW` and
+     `cvgrPdist_le` cannot infer the Filter on matrix neighbourhoods (use `nbhs_ballP` with a
+     radius); interval sets need `interval set_interval` imported and are written
+     `[set` `[a, b]%R]`; `x*(theta*)` in a header closes the comment (rename to `xstar`).
+     And a contraction stated in «the» norm is weaker than the paper's «uniform contraction».
+     State it in an arbitrary ν with equivalence constants, and prove the max norm is an
+     instance (`maxnorm_is_nu`).
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown

@@ -78,3 +78,13 @@
 # (mathcomp-analysis, derive.v) y la inversión de I - D_xF; sin función implícita. Con la
 # Observación 6 desde el Lema 2(i), en el mismo núcleo (63 Qed).
 -theories_native/Lema2EquilibriumSensitivity.v
+# 2026-10-26: ContractionBranchDifferentiable cierra la Observación 6 (◐ → ⊢) bajo su propia
+# hipótesis: la contracción uniforme en x (en una norma nu equivalente a la del máximo) da la
+# rama de puntos fijos de Ftil, única y diferenciable, sin función implícita (20 Qed).
+-theories_native/ContractionBranchDifferentiable.v
+# 2026-10-26: Proposicion6SecondOrder, la condición de segundo orden de la Proposición 6(ii) en
+# dimensión n (◐ → ⊢): Taylor de una variable sobre el segmento y la compacidad de la esfera (15 Qed).
+-theories_native/Proposicion6SecondOrder.v
+# 2026-10-26: Definicion9RedQueenGeneralDim, la Definición 9 en dimensión general (◐ → ⊢) sobre el
+# espectro complejo, con sus dos condiciones necesarias y el régimen no vacío (13 Qed).
+-theories_native/Definicion9RedQueenGeneralDim.v

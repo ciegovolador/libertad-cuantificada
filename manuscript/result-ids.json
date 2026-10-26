@@ -213,6 +213,7 @@
         "ConstantStepTrackingLemma.v",
         "CoupledSmallGainGlobalDecay.v",
         "EulerTruncationFromLipschitz.v",
+        "FastEquilibriumNeedsOriginInHull.v",
         "SlowRuleGameFrozenAtFastEquilibrium.v",
         "TwoTimescaleTracking.v"
       ]
@@ -275,6 +276,7 @@
       "title": "primer orden: necesario, no suficiente",
       "coq": [
         "MyopicNashFirstOrder.v",
+        "Proposicion6SecondOrder.v",
         "ScaleRayNoMyopicNash.v"
       ]
     },
@@ -340,7 +342,8 @@
       "number": "9",
       "title": "Reina Roja rotacional",
       "coq": [
-        "ContinuationAndRedQueenDefinitions.v"
+        "ContinuationAndRedQueenDefinitions.v",
+        "Definicion9RedQueenGeneralDim.v"
       ]
     },
     {
@@ -396,6 +399,7 @@
       "number": "6",
       "title": "no-identificabilidad de $A$ a reglas quietas",
       "coq": [
+        "ContractionBranchDifferentiable.v",
         "Lema2EquilibriumSensitivity.v",
         "RuleSensitivityProbe.v"
       ]

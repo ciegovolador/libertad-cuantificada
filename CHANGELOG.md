@@ -11,6 +11,11 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 ## HEAD (sin versionar)
 
 ### Añadido (2026-10-26)
+- **Tres filas más a ⊢ (§6.4: 57/11/0)**, en el bloque nativo:
+  - **Observación 6** (`ContractionBranchDifferentiable.v`, 20 `Qed`): bajo su propia hipótesis, la contracción uniforme en $x$ (en cualquier norma equivalente a la del máximo), las ramas de $\tilde F$ existen —el mínimo de $\nu(gx-x)$ sobre una bola invariante compacta es cero, sin completitud—, son únicas y diferenciables sin función implícita, y $I-D_xF$ es invertible por la propia contracción. Apéndice K.21 sigue esa ruta.
+  - **Proposición 6** (`Proposicion6SecondOrder.v`, 15 `Qed`): la condición de segundo orden en dimensión $n$, por Taylor de una variable a lo largo del segmento y la compacidad de la esfera. «Pide Taylor multivariado» no era el obstáculo. Apéndice K.16 sigue esa ruta.
+  - **Definición 9** (`Definicion9RedQueenGeneralDim.v`, 13 `Qed`): en dimensión general sobre el espectro complejo, con las dos condiciones necesarias del texto ($A\neq0$, $S_J\not\succ0$) y el régimen no vacío.
+- **Fila desfasada en la tabla de verificación**: la de las Definiciones 5–9 decía ∅ para 5, 6, 8 y 9, que tienen fila propia con ⊢ o ◐; queda como la fila de la Definición 7.
 - **Lema 2 entero (∅ → ⊢; §6.4: 54/14/0)** (`coq/theories_native/Lema2EquilibriumSensitivity.v`, 63 `Qed` con la Observación 6, mathcomp-analysis). El ∅ decía «necesita el teorema de la función implícita»; leído desde su hipótesis no lo necesita: la estabilidad rápida local ya es una rama $C^1$ de puntos fijos con $\rho<1$. (i) es la regla de la cadena sobre $x^*=F(x^*;\theta)$ y la inversión de $I-D_xF$ (también sobre la tangente de una hoja); (ii) los cuatro bloques, la continuidad de $J$ y un testigo de que no es simétrica. Apéndice K.15 sigue esa ruta.
 - **Observación 6 desde el Lema 2(i), en un solo núcleo** (`observacion6_full`): misma observación en $\theta_0$, $D_\theta\tilde x^*$ cualquiera, $A$ no identificable. Sigue ◐ por un paso: que la contracción uniforme del enunciado dé la rama $C^1$ de $\tilde F$ (función implícita).
 - **Ítem 9 de §6.1 estaba desfasado**: daba las Proposiciones 9 y 23(vi) por ◐ y la 6 por ∅; son ⊢, ⊢ y ◐ en el Apéndice O.
