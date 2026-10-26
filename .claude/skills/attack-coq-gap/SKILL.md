@@ -146,6 +146,25 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    **And check each clause of the statement against a theorem, not against a nearby one.**
    (ii) said «ninguna órbita que arranque fuera de p* se le acerca» while the file proved only
    «φ no baja». The missing step was a smoothness bound near p* (`proposicion24_ii_no_approach`).
+2k. **A ∅ that blames «normas de operador»: mathcomp has Schur, and a rescaled norm does the
+   rest.** 2026-10-26, Proposición 4 (`Proposicion4SpectralRadiusCriterion.v`, native): `Schur`
+   (algebra/spectral.v) gives a unitary P with P D P⁻¹ triangular and the eigenvalues on its
+   diagonal. Conjugating by diag(ε^i) shrinks the off-diagonal part to ≤ ε, so a row-sum l1 norm
+   bounds the powers. There is no Gelfand formula and no Jordan form. Because ℂ is not totally
+   ordered, take the uniform margin as a product ∏(1−|T_ii|), not a max. Traps:
+   - **`set t := Num.bound …` followed by `lra`/`nra` used >11 GB and was killed.** The
+     reification sees through the let-body. Run `clearbody t` (and every other `set` name)
+     before an arithmetic tactic. The system's «low memory» kill looked like an environment
+     problem; it was this one sentence. Measure with `/usr/bin/time -f %M` under `ulimit -v`.
+     The fixed file peaks at 1.8 GB.
+   - **A scratch file that «compiled with 0 admits» earlier is unverified after any edit.** The
+     scratch file's Columns section had never compiled: the 261 s run was an older version, and
+     four broken proofs sat behind the OOM. Recompile the exact file you port.
+   - `coqc -time` prints a `Chars` line for the FAILING sentence too, so its last line is the
+     failure, not the last success.
+   - `Re` resolves to `Num.Re`, so write `@complex.Re R`. `1%:C` is not syntactically `1`; close it
+     with `exact` by conversion. `exprn_egt1` takes `1 < x`, not `1 <= x`. Use
+     `field`/`lra`/`ring` with `From mathcomp Require Import lra ring` after `Reals`.
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown

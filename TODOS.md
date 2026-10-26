@@ -1,12 +1,19 @@
 # TODOs
 
+## 2026-10-26 (rama `coq/k3-softmax-nonexpansive`): la Proposición 4, cerrada; queda un ∅
+
+- **Cerrado**: la Proposición 4 (`Proposicion4SpectralRadiusCriterion.v`, nativo, 73 `Qed`). §6.4: 53/14/1.
+- **Lo que costó la compilación**: el sistema mató dos veces el `coqc` «por poca memoria», y no era la máquina. Era una sola oración: `lra` después de `set t := Num.bound …` reducía el cuerpo del `set` y pasaba de 11 GB. Con `clearbody` el archivo compila en 24 s con 1.6 GB. Detrás del OOM había cuatro pruebas rotas que una compilación vieja daba por buenas. Registrado en el paso 2k del skill `attack-coq-gap`.
+- **Queda ∅ el Lema 2** (función implícita en $n$ dimensiones). Ruta posible: contracción en la norma reescalada de la Proposición 4, en el bloque nativo.
+- Siguen ◐: el régimen no estricto de K.3 (Bolzano–Weierstrass en $\mathbb R^n$, que sólo el bloque nativo tiene) y las demás filas ◐ del Apéndice O.
+
 ## 2026-10-25 (rama `coq/k3-softmax-nonexpansive`, después de K.3): dos filas más, y lo que queda con su ruta
 
 - **Cerrado**: la lectura de EDO de la ley reducida (`WeightDecayObservableDynamics.v`): $B(t)=B(0)e^{-2\mu t}$, las dos ramas invariantes, la ley de $q=-k$ y los autovalores en el borde de la cuenca y en el origen. La fila queda ◐ sólo por «todo fuera de la instancia escalar».
 - **Cerrado del todo, después, con `ClassicalChoice`** (decisión del usuario, 2026-10-25): existencia por sucesiones minimizantes de Cauchy y la caracterización $2\mu\Theta^*=\langle ee^\top\rangle_{w^*}$; la Proposición 23(vi) pasa a ⊢ (§6.4: 51/15/2). Guarda nueva: `test_library_axiom_imports_are_disclosed` exige que todo import de un axioma de elección o descripción de `Coq.Logic` figure en la fila de TEST_SUMMARY y en §6.4. Lo que sigue es el registro de la primera pasada.
 - **Cerrado a medias**: Proposición 23(vi) (`ReducedObjectiveUniqueBelowThreshold.v`): con el lema de Hoeffding la cota de suavidad tiene la constante exacta $R_e^4/2$, y con $2\mu>R_e^4$ hay a lo sumo un mínimo global (convexidad en el punto medio, sin Hessiano). **Falta la existencia**: el objetivo regularizado es coercivo ($\mu\Vert\Theta\Vert_F^2$ domina a $L$, que crece a lo sumo linealmente), así que un mínimo existe por compacidad de una bola en $\mathbb R^{(d+1)^2}$. Ruta: o un Bolzano–Weierstrass por coordenadas en `Coq.Reals`, o el bloque nativo con mathcomp-analysis, que ya da compacidad (`bounded_closed_compact`), pero la cota de Hoeffding vive del lado WASM.
 - **Proposición 24, el paso al límite de la recursión: CERRADO** (`FreeEnergyRecursionConverges.v`), y la ruta que esta línea daba era falsa: no hace falta compacidad. En el subnivel acotado (cota de soporte desde la admisibilidad) la desigualdad de la unicidad, $x(e^x-1)\ge e^{-L}x^2$, da $\langle g,q-q^*\rangle\ge\nu\Vert q-q^*\Vert^2$, de ahí $\varphi_t-\varphi^*\le\Vert g_t\Vert^2/\nu$ y una contracción geométrica de la brecha. **Después, también CERRADOS** el flujo de (i), el par de (iv) y (ii) entera: la Proposición 24 pasa a ⊢. Para (iv) la ruta no fue LaSalle sino $W=V+k\Vert p'-p^*\Vert^2$: la monotonía global del campo deja a $p$ en un subnivel, la distancia de la copia obedece $\dot D\le-\beta D+\beta\Vert p-p^*\Vert^2$, y la suavidad $\varphi-\varphi^*\le e^LR_C^2\Vert q-q^*\Vert^2$ (desde $e^x-1-x\le x(e^x-1)$) cierra $\dot W\le-cW$. La existencia de soluciones (Picard) no se mecanizó: los teoremas son sobre toda solución dada.
-- Siguen ∅ el Lema 2 (función implícita en $n$ dimensiones) y la Proposición 4 (radio espectral en $n$ dimensiones).
+- Siguen ∅ el Lema 2 (función implícita en $n$ dimensiones) y la Proposición 4 (radio espectral en $n$ dimensiones). *(La Proposición 4 se cerró el 2026-10-26.)*
 - Una guarda atajó una sobrestimación: la fila nueva de la tabla de verificación abría con ⊢ para la Proposición 23(vi), que en §6.4 es ◐ (`test_coq_table_drift.py`). Una fila de tabla abre con la marca del resultado entero, no con la de la parte que se cerró.
 
 ## CERRADO (2026-10-25, rama `coq/k3-softmax-nonexpansive`): Apéndice K.3 — no-expansividad de $b$ desde la *softmax*

@@ -10,6 +10,9 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 
 ## HEAD (sin versionar)
 
+### Añadido (2026-10-26)
+- **Proposición 4 entera (∅ → ⊢; §6.4: 53/14/1)** (`coq/theories_native/Proposicion4SpectralRadiusCriterion.v`, 73 `Qed`, mathcomp nativo): el criterio $\rho(D_xF)$ en dimensión $n$ sobre un Jacobiano real. (i) decaimiento exponencial con $\rho<1$; (ii) una perturbación **real** que explota con un autovalor de módulo $>1$; (iii) las órbitas acotadas forman un subespacio propio, con el ejemplo $\mathrm{diag}(2,1)$; el filo, a lo sumo polinómico; el caso escalar. Por la triangulación de Schur de mathcomp y una norma reescalada, sin Gelfand ni Jordan: el motivo del ∅, «necesita normas de operador», no era el obstáculo. Apéndice G.9 sigue ahora esa ruta. De paso: la cabecera de `Continuation.v` y una fila de `coq/TEST_SUMMARY.md` atribuían a la Proposición 4 lo que es de la 3.
+
 ### Añadido (2026-10-25)
 - **Proposición 24 entera (◐ → ⊢; §6.4: 52/14/2)**: el flujo de (i) (`FreeEnergyFlowConverges.v`, 29 `Qed`), el par con la copia lenta de (iv) (`FreeEnergyPairFlowConverges.v`, 17 `Qed`) y la fórmula de $\dot\varphi$ con (ii) entera (`FreeEnergyExpansiveNoApproach.v`, 3 `Qed`), sin LaSalle ni compacidad y con tasas exponenciales. La demostración de K.13 sigue ahora la ruta mecanizada.
 - **Proposición 24(i), el paso al límite de la recursión, sin compacidad** (`FreeEnergyRecursionConverges.v`, 31 `Qed`): bajo el umbral del paper y con regiones admisibles, $\Vert p_t-p^*\Vert^2\le Ar^t$ con $r<1$. La «compacidad» que la fila daba como razón del ∅ no hacía falta: la desigualdad de la unicidad, $x(e^x-1)\ge0$, hecha cuantitativa en el subnivel acotado, da monotonía fuerte y una tasa geométrica. La fila sigue ◐ por el flujo continuo y el par de (iv).

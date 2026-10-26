@@ -146,6 +146,7 @@
       "number": "4",
       "title": "continuación, nivel lineal",
       "coq": [
+        "Proposicion4SpectralRadiusCriterion.v",
         "SelfDistillationNeutralMode.v"
       ]
     },

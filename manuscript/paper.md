@@ -172,7 +172,7 @@ Apéndice O.
 | Observación 2 (§3.2) | la libertad-de-meta no es identificable a esfuerzo constante | ⊢ |
 | Proposición 2 (§3.2) | el test de dos niveles la identifica perturbando | ⊢ |
 | Proposición 3 (§4.2) | caso lineal bilateral, pendientes reales, resuelto por completo | ⊢ |
-| Proposición 4 (§4.3) | continuación, nivel lineal: el criterio $\rho(D_xF)$ | ∅ |
+| Proposición 4 (§4.3) | continuación, nivel lineal: el criterio $\rho(D_xF)$ | ⊢ |
 | Proposición 1 (§2.3) | el autómata clásico es atención a temperatura cero | ⊢ |
 | Proposición 21 (Apéndice L.4) | sobre claves de cubo, el kernel es el operador de ruido de Boole | ⊢ |
 | Corolario 6 (Apéndice L.4) | las reglas separables por coordenada fallan necesariamente | ⊢ |
@@ -1303,7 +1303,7 @@ aparato de soporte y el material de referencia.
 **Aparato de soporte**
 
 8. **El caso bilateral y el filo lineal** (Proposición 3, ⊢; Corolario 1, ⊢; Proposición 4,
-   ∅). El juego bilateral afín se resuelve para pendientes reales arbitrarias: autovalores
+   ⊢). El juego bilateral afín se resuelve para pendientes reales arbitrarias: autovalores
    $\pm\sqrt{ac}$, módulo $\sqrt{|ac|}$, estabilidad global si y sólo si $|ac|<1$ —la
    condición de Theocharis (1960) para la dinámica de mejor respuesta de Cournot—. Lo propio es
    la lectura con signo: un entorno que "ayuda" ($\gamma<0$) oscila, y con $\gamma<-1$ escapa.
@@ -1601,8 +1601,8 @@ mecanizado. Un resultado puede ser `⊢` en el eje E (demostrado en prosa) y só
 aquí (la prueba en Coq está incompleta) — los dos ejes miden cosas distintas y
 no coinciden celda a celda.
 
-Verificación formal en Coq (WASM): 231 teorías, 56800 líneas, 0
-`Admitted`. Aparte, un segundo bloque en mathcomp nativo (39 teorías, 7661 líneas, que
+Verificación formal en Coq (WASM): 231 teorías, 56798 líneas, 0
+`Admitted`. Aparte, un segundo bloque en mathcomp nativo (40 teorías, 8491 líneas, que
 necesitan Coq instalado y no corren en el navegador) cubre resultados que necesitan álgebra lineal que
 este proyecto no carga en WASM. **"Cero `Admitted`" no es, por sí solo, la medida de
 confianza**, y conviene decir qué queda fuera de ese conteo: el bundle contiene **dos**
@@ -1615,7 +1615,7 @@ las filas de las Observaciones 11/19 ya declaran como hipótesis externa —una
 `Axiom`—. Más **107 archivos** que declaran premisas como `Hypothesis` explícita: casi siempre las hipótesis del propio enunciado, escritas como premisas de sección ($T>0$, $\eta>0$, una cota), y en unos pocos un hecho externo importado, declarado en su fila cuando el resultado
 depende de él (Opial, la existencia del punto fijo de la Observación 11, Apéndice K.13, $P\succ0$ del Teorema 1). Y un archivo usa, además de los axiomas que ya trae `Coq.Reals`, el axioma de elección de la biblioteca estándar (`ClassicalChoice`), para la existencia del mínimo de la Proposición 23(vi).
 
-**En resumen**: de las 68 filas, 52 están mecanizadas por completo (⊢), 14 en parte (◐) y 2 no (∅). La tabla —una fila por resultado numerado, con el
+**En resumen**: de las 68 filas, 53 están mecanizadas por completo (⊢), 14 en parte (◐) y 1 no (∅). La tabla —una fila por resultado numerado, con el
 archivo que lo prueba y, donde falta algo, el eslabón concreto— es el Apéndice O.
 
 <!-- id: 0034c80c-84e9-44a9-8e5a-d632061388fb -->
@@ -2725,16 +2725,29 @@ lectura con términos independientes es, por lo tanto, convexo y creciente en $L
 <!-- id: cf01681e-1711-4bf0-af3a-76a2dfa4dae1 -->
 ### G.9 Proposición 4 (continuación, nivel lineal)
 
-*Demostración.* $\delta_t = (D_xF)^t \delta_0$ y, por la fórmula de Gelfand,
-$\lim_t \|(D_xF)^t\|^{1/t} = \rho(D_xF)$; esto da (i). Para (ii), sea $\lambda$ un autovalor con
-$|\lambda| = \rho(D_xF) > 1$ y $z$ un autovector; si $\lambda$ es real se toma
-$\delta_0 = z$, y si es complejo se toma $\delta_0$ la parte real de $z$, con
-$\|\delta_t\| \ge c\,|\lambda|^t$ para algún $c > 0$ —y para $\delta_0$ genérico (componente
-no nula en ese autoespacio) la misma cota vale, por continuidad del término dominante—.
-(iii) es la disyunción genérica de (i) y (ii): fuera del conjunto de medida nula de
-direcciones contenidas en autoespacios de módulo estrictamente menor que $\rho(D_xF)$, toda
-perturbación no nula sigue el modo de módulo máximo, con el crecimiento polinómico dado por
-la forma normal de Jordan de los bloques con $|\lambda| = 1$ cuando $\rho(D_xF)=1$. $\blacksquare$
+*Demostración.* $\delta_t = (D_xF)^t \delta_0$. Por la triangulación de Schur hay una $P$
+unitaria con $T=P\,D_xF\,P^{-1}$ triangular, cuya diagonal son los autovalores. Con
+$D_\varepsilon=\mathrm{diag}(\varepsilon^i)$, $B=D_\varepsilon TD_\varepsilon^{-1}$ tiene la misma
+diagonal y sus entradas de fuera de ella multiplicadas por $\varepsilon^{|i-j|}\le\varepsilon$
+($0<\varepsilon\le1$), así que cada fila de $B$ suma en módulo a lo sumo $|T_{ii}|+\varepsilon\tau$,
+con $\tau$ la suma de los módulos de $T$; en la norma $\ell_1$ por filas esa cota se multiplica
+en las potencias de $B$, y $(D_xF)^t=P^{-1}D_\varepsilon^{-1}B^tD_\varepsilon P$ la devuelve a $D_xF$ por
+una constante. Si $\rho(D_xF)<1$, el margen uniforme $\delta=\prod_i(1-|T_{ii}|)>0$ cumple
+$|T_{ii}|\le1-\delta$ para todo $i$ —en $\mathbb C$ no hay un máximo que tomar, el producto lo
+reemplaza—, y con $\varepsilon\tau\le\delta/2$ queda $\|\delta_t\|\le K(1-\delta/2)^t\|\delta_0\|$:
+esto da (i). Para (ii), sea $\lambda$ un autovalor con $|\lambda|>1$ y $z=u+\mathrm i\,w$ un
+autovector, con $u,w$ reales. De $(D_xF)^tz=\lambda^tz$, $(D_xF)^tu$ es
+$|\lambda|^t(\cos\vartheta_t\,u-\sin\vartheta_t\,w)$; si la matriz de Gram de $(u,w)$ es
+definida, su menor autovalor —al menos $\det/\mathrm{tr}$— acota por abajo esa combinación, y
+$\|(D_xF)^tu\|^2\ge(\det/\mathrm{tr})\,|\lambda|^{2t}$; si es singular, $\lambda$ es real y $u$ o
+$w$ es un autovector real. Con $\delta_0$ ese vector real, $\|\delta_t\|\ge c\,|\lambda|^t$ con
+$c>0$. (iii): las perturbaciones de órbita acotada son cerradas por suma y por escalar, así que
+forman un subespacio, y por (ii) es **propio** cuando $\rho(D_xF)>1$; fuera de él —un conjunto de
+medida nula— la perturbación no queda acotada. Con $\rho(D_xF)\le1$ la misma norma con
+$\varepsilon=1/((\tau+1)(t+1))$ da filas de suma $\le1+1/(t+1)$ y, por Bernoulli, $\|\delta_t\|\le
+K(t+2)^n\|\delta_0\|$ en dimensión $n$: crecimiento a lo sumo polinómico, cuyo grado exacto
+fijan los bloques de Jordan de módulo $1$. En el caso escalar $D_xF=\lambda I$ todo autovalor es
+$\lambda$ y $\rho(D_xF)=|\lambda|$. $\blacksquare$
 
 <!-- id: d5e61459-4793-44e5-8463-80082d958abb -->
 ### G.10 Lema 1 (acotado implica eventualmente periódico)
@@ -7603,7 +7616,7 @@ la tabla, o queda fuera de alcance de Coq.Reals por diseño (declarado como tal,
 | Definición 9 (Reina Roja rotacional) | ◐ | codificada a $m=2$, donde la usan la Proposición 9 y el Corolario 4: vale si y sólo si $\mathrm{disc}<0$ y $\mathrm{tr}\,J\le0$ (`definicion9_m2`), y la Proposición 9 con $c_0-a_0=2$ está en el régimen (`definicion9_prop9_cycle`, `ContinuationAndRedQueenDefinitions.v`); a $m$ general pide el espectro de una matriz $m\times m$ |
 | Proposición 1 | ⊢ | el puente mismo, para todo autómata con la numeración de vecindarios del enunciado y uniforme en configuraciones y celdas (`proposicion1_bridge`), con las 256 reglas elementales sobre $\mathbb Z$ y el Juego de la Vida sobre $\mathbb Z^2$ como instancias cerradas (`proposicion1_elementary`, `proposicion1_conway`); su contenido por celda, $b(T)\to V_{i^\star}$ en cada clave cuando $T\to0^+$, es el caso one-hot de la Proposición 16(i), con $g=1$ (`proposicion1_per_cell`). ⊢ por qué un *decoder* no realiza la construcción de una cabeza: una recolección ciega al contenido es afín y la regla del Juego de la Vida no lo es en el conteo (`ContentBlindHeadCannotComputeLife.v`), y una cabeza dependiente del contenido da una función de Möbius monótona del conteo (`SingleSoftmaxHeadCannotComputeLife.v`); ⊢ el margen a temperatura finita de una cabeza de recolección, que es lo que LifeGPT realiza (§2.3): con brecha de logits $\Delta$ sobre $m$ rivales, $w_t\ge1/(1+me^{-\Delta/T})$, enfriar nunca reduce $w_t$, $w_t\ge\tfrac12$ hasta la temperatura de fusión $\Delta/\ln m$, y la salida es una copia salvo $(1-w_t)D$ (`SoftmaxGatherMargin.v`) |
 | Proposición 3(ii) | ⊢ | existencia/unicidad del punto fijo del caso lineal bilateral (`fp_unique`, prueba libre de división), convergencia según $\vert ac\vert$ (`prop3_ii_converges_iff`: $\vert ac\vert<1$ ⟹ convergencia al punto fijo; $\vert ac\vert>1$ ⟹ divergencia; contraejemplos explícitos $(1+\mathrm{fp1},\mathrm{fp2})$ en $\vert ac\vert=1$) y la frontera excluida $ac=1$ (existe punto fijo syss $aku+kv=0$, puntos fijos en la línea $p_v=ap_u+kv$; sin punto fijo ninguna trayectoria converge, y con la línea las que arrancan fuera de ella no convergen — `Prop3iiBilateralFixedPoint.v`, 36 `Qed`, 0 `Admitted`, ambos toolchains; `pow_lt_1_zero`/`Pow_x_infinity` importados como oráculos) — 3(i, iii–iv) arriba |
-| Proposición 4 | ∅ | criterio lineal en dimensión $n$ general: necesita normas de operador que este proyecto no mecanizó para ese enunciado |
+| Proposición 4 | ⊢ | sobre un Jacobiano real $D$ de dimensión $n$ cualquiera, con $\rho(D)$ el mayor módulo de sus autovalores complejos: (i) $\rho<1\Rightarrow\Vert D^t\delta\Vert_1\le Kq^t\Vert\delta\Vert_1$ con $q<1$ (`proposicion4_i`); (ii) un autovalor de módulo $>1$ da una perturbación **real** con $\Vert D^t\delta_0\Vert^2\ge m\vert\lambda\vert^{2t}$, $m>0$ (`proposicion4_ii`); (iii) las perturbaciones de órbita acotada forman un subespacio, **propio** si $\rho>1$ (`proposicion4_iii`), con el ejemplo $\mathrm{diag}(2,1)$, $\delta_0=(0,1)$ (`ex_d0_fixed`, `ex_D_eig2`); con $\rho\le1$, $\Vert D^t\delta\Vert_1\le K(t+2)^n\Vert\delta\Vert_1$ —una cota polinómica, no el grado exacto que fijan los bloques de Jordan— (`proposicion4_poly`); y el caso escalar $D=\lambda I$, donde todo autovalor es $\lambda$ (`proposicion4_scalar_case`). Por la forma triangular de Schur y una norma reescalada, sin la fórmula de Gelfand ni la forma de Jordan (`Proposicion4SpectralRadiusCriterion.v`, bloque nativo) |
 | Proposición 6 | ◐ | (i) en toda dimensión (`proposicion6_i`, `MyopicNashFirstOrder.v`); (ii) el recíproco falla en el propio juego de $-\ln Z$, cuyos estacionarios no son mínimos locales (`stationary_point_is_not_a_local_min_on_the_ray`, Proposición 23), y en una silla mínima (`proposicion6_ii_saddle`); la condición de segundo orden, para reglas escalares (`proposicion6_ii_second_order`); (iii) con un contraejemplo explícito (`proposicion6_iii`). Falta la condición de segundo orden en dimensión general, que pide Taylor multivariado |
 | Proposición 10 | ⊢ | bajo el Lema 2 que el enunciado supone: el cociente incremental de cada eje es una derivada en un punto intermedio (`p10_mean_value`), la matriz medida converge con un solo tamaño de sondeo (`p10_matrix`), y $\hat A$ y $\hat S_J$ convergen a $A$ y $S_J$ (`proposicion10_two_level_test`, `RuleSensitivityProbe.v`) |
 | Observación 16 (covarianza en forma cerrada sobre claves de cubo) | ⊢ | **mecanizada, general en $n$, en el número de términos y sin hipótesis de simetría sobre la regla.** El **mecanismo** (`CharacterCovarianceUnderAttention.v`) vale para dos caracteres cualesquiera —$\mathrm{Cov}(\chi_U,\chi_W)=(\rho^{\lvert U\triangle W\rvert}-\rho^{\lvert U\rvert+\lvert W\rvert})\chi_{U\triangle W}(i^\star)$, de la que esta observación es la instancia $W=\{l\}$—, y de él sale que los caracteres de soporte **disjunto** son exactamente no correlacionados. La **instancia del *singleton*** (`DiscreteDerivativeFromCovariance.v`) da las dos mitades: $\rho^{\lvert U\setminus l\rvert}(1-\rho^2)\chi_{U\setminus l}$ si $l\in U$, y **cero** si no. El **ensamblaje** (`Observacion16ClosedForm.v`) suma por linealidad sobre la expansión de la regla, y la mitad que se anula borra exactamente los términos que $D_l$ descarta: **la derivada discreta no se postula en ningún punto de la cadena, es lo que queda**. Validación numérica previa e independiente a precisión de máquina ($n=3,4,5$, varias $T$, varios $i^\star$). **Alcance**: la **bilinealidad** —que la covarianza de la combinación lineal es la combinación de las covarianzas— no se toma por construcción: **está demostrada** (`rule_cov_is_the_bilinear_covariance`), así que la identidad vale contra las esperanzas de cubo. Y el otro eslabón —que la esperanza de cubo de la regla **entera**, evaluada punto a punto, sea esa combinación lineal— **también se cerró** (`CubeExpectationIsLinear.v`): hizo falta construir primero la esperanza de cubo de una función **arbitraria**, porque $\mathbb E$ estaba definida sólo por carácter, y el paso clave es que en la parametrización el peso y el carácter se separan **punto a punto**. Con los dos eslabones la identidad vale contra el objeto real y no contra una expresión postulada. **∅** el límite de Chow a $T\to\infty$ |

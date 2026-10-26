@@ -68,3 +68,8 @@
 # mathcomp-analysis sólo para el minimizador (EVT_min_rV sobre una caja, rV_compact);
 # la condición de primer orden sin derivadas. Generalizado a logits con prior s (24 Qed).
 -theories_native/FastEquilibriumExistsInteriorHull.v
+# 2026-10-26: Proposicion4SpectralRadiusCriterion cierra la Proposición 4 (∅ → ⊢): el
+# criterio rho(D_xF) en dimensión n por Schur (spectral.v) y una norma reescalada, sin
+# Gelfand ni Jordan; (i) decaimiento, (ii) explosión real, (iii) genericidad, el filo
+# polinómico y el caso escalar (73 Qed).
+-theories_native/Proposicion4SpectralRadiusCriterion.v
