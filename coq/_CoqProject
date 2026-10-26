@@ -220,6 +220,9 @@
 -theories/EquilibriumIsIProjection.v
 -theories/FreeEnergyIsFastLyapunov.v
 -theories/FreeEnergyRecursionConverges.v
+-theories/FreeEnergyFlowConverges.v
+-theories/FreeEnergyPairFlowConverges.v
+-theories/FreeEnergyExpansiveNoApproach.v
 -theories/ReducedSlowObjectiveIsConvex.v
 -theories/CoupledFreeEnergyIsLyapunov.v
 -theories/ExplicitRepellerRadius.v
