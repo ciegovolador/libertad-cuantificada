@@ -106,7 +106,7 @@ jobs:
       # the single-binary release of actionlint.
       - name: Lint workflows with actionlint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           cd ..
           "$HOME/go/bin/actionlint" -color
 
@@ -431,11 +431,13 @@ jobs:
           exec "$RCBIN/rocq" compile "\$@"
           EOF
           chmod +x /opt/coqwrap/coqc
-          echo "OPAMROOT=$OPAMROOT" >> "$GITHUB_ENV"
-          echo "SWITCH=$SWITCH" >> "$GITHUB_ENV"
-          echo "ROCBIN=$RCBIN" >> "$GITHUB_ENV"
-          echo "COQBIN=/opt/coqwrap" >> "$GITHUB_ENV"
-          echo "PATH=/opt/coqwrap:$RCBIN:$PATH" >> "$GITHUB_ENV"
+          {
+            echo "OPAMROOT=$OPAMROOT"
+            echo "SWITCH=$SWITCH"
+            echo "ROCBIN=$RCBIN"
+            echo "COQBIN=/opt/coqwrap"
+            echo "PATH=/opt/coqwrap:$RCBIN:$PATH"
+          } >> "$GITHUB_ENV"
           export PATH="/opt/coqwrap:$RCBIN:$PATH"
           which coqc
           coqc --version || rocq --version
