@@ -35,7 +35,7 @@ resultado formal ausente del paper — son exposición de lo ya enunciado. El fi
 | **Obs. 1** (conducta = atención, `b=S/Z`) | `FieldTheory.v : slogan_identity` | **full** (instancia escalar; vectorial se reduce componente a componente) | imported/covered |
 | **Obs. 2** (no-identificabilidad a esfuerzo cte.) | `Pursuit.v : non_identifiability` | **full** (versión determinista) | covered |
 | **Prop. 2** (test de dos niveles, γ) | `Pursuit.v : two_level_estimator` | **partial** (MVT real de `Coq.Reals`; sin el modelo de ruido/esperanza del enunciado) | partial |
-| **Prop. 3** (juego lineal bilateral, pendientes reales) | `Continuation.v : eigenvalue_squared, two_step_slope` | **partial** — sólo (i) caso real `a·c≥0`, (iii), (iv); **(ii)** (convergencia ⟺ `|ac|<1`, filo `ac=1`) NO | partial |
+| **Prop. 3** (juego lineal bilateral, pendientes reales) | `Continuation.v : eigenvalue_squared, two_step_slope` | **partial** — sólo (i) caso real `a·c≥0`, (iii), (iv); **(ii)** (convergencia ⟺ `\|ac\|<1`, filo `ac=1`) NO | partial |
 | **Prop. 4** (continuación, nivel lineal, dim. general) | — | none | declared-out-of-scope (`Continuation.v:5-12`) |
 | **Prop. 5** (AC clásico = atención a T→0) | — | none | declared-out-of-scope |
 | **Prop. 6** (primer orden necesario no suficiente) | — | none | high |
@@ -46,13 +46,13 @@ resultado formal ausente del paper — son exposición de lo ya enunciado. El fi
 | **Prop. 9** (conflicto en el puente AC↔atención) | — | none | high |
 | **Prop. 10** (simetría de κ) | `BivectorLagrange.v : ip_sym, wcoef_antisym, wsq_sym, prop10_iii, wsq_self_zero, wsq_left_zero` | **full** (dimensión general d; (iii) en ambas direcciones) | covered |
 | **Prop. 11** (identidad de Lagrange para κ) | `BivectorLagrange.v : lagrange_identity` (+ `cross_sum`) | **full** (dimensión general d, inducción sobre `sum_f_R0`; sin estructura de Clifford, cuña vía fórmula de componentes) | covered |
-| **Prop. 12** (bivector Reina Roja = retroalimentación pura; cota `|Im λ|`) | — | none | high |
+| **Prop. 12** (bivector Reina Roja = retroalimentación pura; cota `\|Im λ\|`) | — | none | high |
 | **Prop. 13** (criterio exacto `m=2` en vocabulario de bivector) | `Stage4.v` (vía el motor RH 2×2, `root_real_part_pos`) | **partial** (el criterio de signos sí; el envoltorio `det J=det S_J+‖B_A‖²` no está como teorema propio) | partial |
 | **Prop. 14** (ortonormalidad innecesaria; cota `e^{−g/T}`) | — | none | partial |
 | **Prop. 15** (`m=2`: caos acotado imposible; Poincaré–Bendixson) | — | none | declared-out-of-scope (necesita análisis) |
 | **Prop. 16** (bivector a dimensión general; RH grado 3) | — | none | high |
 | **Prop. 17** (test de dos niveles para sensibilidad de reglas) | — | none | partial |
-| **Cor. 1** (eje γ, con signo) | `Continuation.v : gamma_axis_modulus, gamma_axis_table` | **partial** — sólo la **columna de módulos** (`|λ|=√|γ|` vs 1); la columna de destinos depende de Prop. 3(ii), NO | partial |
+| **Cor. 1** (eje γ, con signo) | `Continuation.v : gamma_axis_modulus, gamma_axis_table` | **partial** — sólo la **columna de módulos** (`\|λ\|=√\|γ\|` vs 1); la columna de destinos depende de Prop. 3(ii), NO | partial |
 | **Cor. 2** (bivector de la Reina Roja) | `BivectorLagrange.v : corolario2_LQ_value, corolario2_LQ_bivector, corolario2_A_nonzero_iff, corolario2_A_zero_iff` | **partial** — caso LQ (m=2) completo, conectado a `Stage4.v : A12/A21`; la parte general-m y la restricción a modos `Re λ≤0` NO | partial |
 | **Cor. 3** (bivector se anula bajo regla+lectura compartidas) | — | none | partial |
 | **Cor. 4** (árbol de decisión completo `m=2`) | — (ensambla Prop. 13+Teorema 1+Def. 9, ninguno completo en Coq) | none | high |

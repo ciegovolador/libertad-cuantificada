@@ -14,13 +14,13 @@ publicabilidad** que la revisión traza. Lo que bloquea la sumisión es corto y 
 
 | Bloqueante | Naturaleza | Costo |
 |---|---|---|
-| P0-1 Teorema 1 condicional a una (H1) falsa para el objeto titular | prosa (A) **o** matemática nueva (B) | 2 h / 1–2 semanas |
+| P0-1 Teorema 1 condicional a una estabilidad rápida falsa para el objeto titular | prosa (A) **o** matemática nueva (B) | 2 h / 1–2 semanas |
 | P0-2 Clifford: ⊢ sobre un álgebra axiomatizada sin modelo | Coq, acotado | 1 día (modelo) / 30 min (◐) |
 | P0-4 títulos cortos de γ↔espectro sin «si alineado» | prosa | 20 min |
 | P0-3 conteos | **ya resuelto por guarda** (ver §1) | 0 |
 
 **Lo que mueve la aguja de verdad** es P0-1-B: *una instancia softmax completa del mapa
-acoplado $F$ que satisfaga (H1)*. Y aquí el trabajo de hoy sí sirve, aunque no lo buscó:
+acoplado $F$ que satisfaga la estabilidad rápida*. Y aquí el trabajo de hoy sí sirve, aunque no lo buscó:
 `analysis/delay_general_softmax.py` construye exactamente una instancia softmax de dos
 jugadores (rama saciada, el otro como región) con punto fijo conjunto calculado, Jacobiano
 Schur-estable y **sensibilidades cruzadas medidas** ($\kappa\le0.01$, el objeto del cuarto
@@ -37,12 +37,12 @@ bueno). Lo demás de hoy queda donde está: verificado, registrado, no bloqueant
 
 | ID | Afirmación de la revisión | Verificado | Veredicto |
 |---|---|---|---|
-| P0-1 | Teorema 1 condicional a (H1); ninguna instancia softmax completa de $F$ cerrada; K.4 4.º aviso; `CoupledSmallGain*.v` con $b^P,b^E$ `Variable` | `paper.md:1398` fila Teorema 1 ◐ con las tres carencias nombradas; `CoupledSmallGain.v:98-190` `Variables PP EE`, `bP bE : R -> R -> R` + Lipschitz por hipótesis, **escalar** ($p,e\in\mathbb R$); testigo `bsep_lipschitz` es tanh, no softmax | **Confirmado.** Añado: la instancia numérica de hoy (`delay_general_softmax.py`) es softmax de dos jugadores con $\kappa$ medida — andamiaje para B |
+| P0-1 | Teorema 1 condicional a la estabilidad rápida; ninguna instancia softmax completa de $F$ cerrada; K.4 4.º aviso; `CoupledSmallGain*.v` con $b^P,b^E$ `Variable` | `paper.md:1398` fila Teorema 1 ◐ con las tres carencias nombradas; `CoupledSmallGain.v:98-190` `Variables PP EE`, `bP bE : R -> R -> R` + Lipschitz por hipótesis, **escalar** ($p,e\in\mathbb R$); testigo `bsep_lipschitz` es tanh, no softmax | **Confirmado.** Añado: la instancia numérica de hoy (`delay_general_softmax.py`) es softmax de dos jugadores con $\kappa$ medida — andamiaje para B |
 | P0-2 | `CliffordActionGeneralM.v` axiomatiza `Cl` (`Variable Cl`, 12 `Hypothesis`) y la fila de Def. 11 dice ⊢ | `:80-103` confirmado; `paper.md:1376` ⊢ «con una salvedad de alcance» en el detalle | **Confirmado.** Un modelo $Cl(2,0)$ ($m=1$, 4-dim, tabla) discharga las hipótesis para ese $m$; el archivo es general en $m$, así que el ⊢ genuino queda para $m=1$ y el general sigue condicional — decirlo |
 | P0-3 | `paper.md` 34065 vs árbol 34061 | Al momento de la revisión era cierto **porque yo añadía archivos a mitad de la corrida**; la guarda `test_paper_coq_counts_match_the_tree` (en `tests/test_guards_are_healthy.py`) **ya existe** y falla exactamente en ese caso (falló tres veces hoy); hoy dice 160/34140-ish == árbol | **No-op** salvo una corrección a la revisión: el `build_coq_stats.py` que propone ya está implementado como guarda; lo que faltaba es disciplina (no añadir archivos con la suite corriendo), no código |
 | P0-4 | Títulos cortos «la tasa de la brecha es un punto del espectro» sin «si alineado» (`:865` tabla de apuestas; §4.6) | `paper.md:865` confirmado; §4.4 párrafo sí lleva la hipótesis | **Confirmado**, 20 min, toca `paper.md` |
 | P1-1 | Derivación en cuerpo §4.4 (`:728-745`) | confirmado (las líneas se movieron; hoy `:715-731`) | Confirmado; mover a B.4 es D-level |
-| P1-2 | (H1) narrada 6× con deriva pieza/cláusula | `grep -c "(H1)"` ≈ 22 | Confirmado; canonicalizar a K.4 |
+| P1-2 | la estabilidad rápida narrada 6× con deriva pieza/cláusula | `grep -c "la estabilidad rápida"` ≈ 22 | Confirmado; canonicalizar a K.4 |
 | P1-3 | 3 vs 4 umbrales | `:762` «tres escalas» vs `:968`, `:1524` cuatro | Confirmado, 15 min |
 | P1-8 | §5 «Pasos constantes — cerrado» vs K.14 ◐ | `:889` / `:1396` | Confirmado, 5 min |
 | P1-4 | falta β en §2.2 | cierto; **pero el valor que propone (β=0.5) es falso**: el instrumento usa `tau = 0.05` (EMA), `eta = 0.05`, `T = 2.0`, `d = 16`, `R = 8` | Confirmado con corrección |
@@ -83,7 +83,7 @@ teoremas concuerdan con lo que vi.
   chequeo ($\kappa\le0.01$).
 - **D2.** P1-1/P1-5: mover la derivación de §4.4 y la ablación de LifeGPT a apéndices
   (B.4, F.6). Recomiendo sí a ambas — hoy engordé §2.3 y §4.4 yo mismo.
-- **D3.** P1-2: canonicalizar (H1) a «ver K.4, cuarto aviso» en 6 sitios. Recomiendo sí.
+- **D3.** P1-2: canonicalizar la estabilidad rápida a «ver K.4, cuarto aviso» en 6 sitios. Recomiendo sí.
 
 ### Lo que NO entra en el plan de publicación (queda en sources/NUCLEO, verificado)
 Eje de signo en bloques, margen de Bendixson, detector de rotación, LifeGPT (causa raíz,
@@ -111,7 +111,7 @@ D1/D2 sin visto bueno registrado aquí. Se pidió a un revisor Opus independient
 cada cambio contra el archivo vivo. Resultado: **cinco ítems bien cerrados, dos hechos falsos
 introducidos, un P0 sólo nominalmente cerrado, una duplicación, y varias infracciones de estilo**.
 
-**Verificado correcto**: P0-1-A (retítulo «Teorema 1 (… condicional a (H1)–(H4))»), P1-8 (§5
+**Verificado correcto**: P0-1-A (retítulo «Teorema 1 (… condicional a las cuatro hipótesis del puente)»), P1-8 (§5
 «cerrado condicional»), P1-7 («mapP/mapE concretos» reescrito), P1-6 (puntero §6.3→J), P1-3
 (tres/cuatro umbrales con frase puente).
 
@@ -138,7 +138,7 @@ introducidos, un P0 sólo nominalmente cerrado, una duplicación, y varias infra
 6. **La fila de apuestas de §5 contradice su preámbulo**: presenta como apuesta lo que es un
    teorema, y «donde sí hay alineación» es incompatible con un residuo $\propto\mu'$ medido.
    Reescribir o quitar.
-7. **§4.5 «vacío para el campo libre»** sobrepasa: (H1) falla en un entorno abierto del campo
+7. **§4.5 «vacío para el campo libre»** sobrepasa: la estabilidad rápida falla en un entorno abierto del campo
    libre (Observación 7), no está «vacío». Quitar la coletilla.
 8. **«necesaria… no existe ninguna función de transición»** (B.4 y §4.4) sobrepasa el
    teorema: `no_gap_transition_function_without_alignment` es **un testigo**
@@ -173,14 +173,14 @@ que los introdujo (última escritura 14:22).
 | 8: «necesaria… ninguna función de transición» sobrepasa un testigo | El teorema era **un testigo** (`Mnil`) y la prosa quería el «para todo». La regla del proyecto: no debilitar la prosa, demostrar la afirmación. | **Demostrado** `gap_closes_on_itself_iff_aligned` en `GapObservableClosesTheTwoFreedoms.v`: para todo $M$ y $h\ne0$, existe $u$ —lineal o no— syss $h$ es autovector izquierdo. La prosa de §4.4/B.4 ahora afirma el «para todo» **verdadero**. `check.sh` exit 0, 21 Qed, 0 Admitted. |
 | 1: tres títulos «si alineado, $\gamma\in\mathrm{spec}(J)$» | Nada dentro del archivo decía que la cantidad es la **tasa propia** y no $\gamma$; una lectura rápida los confunde. Regla del proyecto: el contraejemplo va **dentro** del archivo. | **Añadido** `gamma_is_not_in_the_spectrum_bilateral` ($J$ bilateral, $\gamma=4$, espectro $\{2,-2\}$) y `gamma_in_own_spectrum_only_at_zero_or_one` ($\gamma^2-\gamma=0$). Los tres títulos y la fila de §6.4 reescritos con la cantidad correcta y el contraejemplo citado. |
 | 2, 3: $\beta=0.5$ y «5 semillas $\pm0.02$» | Ningún test comparaba los números del paper con los artefactos; la sesión copió los valores **propuestos por la revisión** sin abrir el JSON. | **Guarda nueva** `tests/test_paper_numbers_match_artifacts.py`: parámetros del barrido de §2.2 contra `SweepConfig`; F.6.1/§2.3 contra `lifegpt_probe.json` (n.º de sorteos, rango, media, DE, 0.54/0.68/0.98, cota «$\ge0.998$» debe ser la más ajustada a 3 decimales, meseta, y prohíbe «N semillas»). Verificada **no vacua** reinyectando cada falsedad. 4 passed. |
-| 7: «vacío para el campo libre» | Prosa sin referente. | Reemplazado por el hecho: (H1) falla en un entorno abierto del campo libre, Observación 7. |
+| 7: «vacío para el campo libre» | Prosa sin referente. | Reemplazado por el hecho: la estabilidad rápida falla en un entorno abierto del campo libre, Observación 7. |
 | 6: fila de apuestas §5 presenta un teorema como apuesta | Confusión teorema/hipótesis-de-instancia. | Reescrita: la apuesta es que **la instancia cumple la condición** (alineación aproximada, residuo $\propto\mu'$), no el teorema. |
 
-**Queda de la otra sesión** (no toco): `CoupledSmallGainVector.v` sin registrar y con `dotp/nsq/nrm/nrm_nonneg` duplicados; `Proposicion14ivClosed.v` / `ZZZCliffordGeneralM.v` nativos sin registrar; B.4 sin ancla y única subsección numerada; P1-1 duplicado; §VIII en F.6.1; pieza/cláusula; §4.6 «0.4–6 %» vs Ap. J. Conteos de §6.4 sincronizados con el disco (163/34607, 36/6799) — incluyen sus archivos sin registrar.
+**Queda de la otra sesión** (no toco): `CoupledSmallGainVector.v` sin registrar y con `dotp/nsq/nrm/nrm_nonneg` duplicados; `Proposicion14ivClosed.v` / `ZZZCliffordGeneralM.v` (renombrado `CliffordGeneralMDerivation.v` el 2026-09-25) nativos sin registrar; B.4 sin ancla y única subsección numerada; P1-1 duplicado; §VIII en F.6.1; pieza/cláusula; §4.6 «0.4–6 %» vs Ap. J. Conteos de §6.4 sincronizados con el disco (163/34607, 36/6799) — incluyen sus archivos sin registrar.
 
 ## 6. D1, recalibrada por medición (19:00)
 
-La ruta B-(ii) como estaba —*small-gain* vectorial por bloques— **no puede cerrar (H1) para
+La ruta B-(ii) como estaba —*small-gain* vectorial por bloques— **no puede cerrar la estabilidad rápida para
 la instancia titular**: medido en las 24 instancias softmax, a $\eta_0/2$ el mapa conjunto
 contrae en norma euclídea en 24/24 y cumple $\max(a+b,c+d)<1$ en 4/24. La norma correcta es
 la euclídea del mapa conjunto (= monotonía fuerte local del pseudo-gradiente = $\rho+\kappa<1$
@@ -197,7 +197,7 @@ en pie para la sumisión; B corregida es el ítem de investigación, ahora acota
 La ruta B corregida está **mecanizada salvo un eslabón de vector-cálculo**:
 `EuclideanContractionWithoutBlockSmallGain.v` (la norma), `BanachOnInvariantBall.v`
 (existencia), `MonotoneGameClosesH1OnBall.v` (una hipótesis: μ-monotonía + β-cocoercividad ⇒
-contracción, unicidad, (H2) rápida, tasa EDO), `PerturbedBaillonHaddad.v` (β acotada desde el
+contracción, unicidad, la Lipschitz global de los campos rápida, tasa EDO), `PerturbedBaillonHaddad.v` (β acotada desde el
 Jacobiano: β ≥ 1/(√L+κ/√μ)², ajuste 94–100 %), `EmaObservationNeverDestabilizes.v` (copias EMA,
 canal escalar, medido 144/144). Todos `check.sh` 0. Lo que sigue ∅: la desigualdad del valor
 medio que lleva las cotas puntuales del Jacobiano a la bola (y con ella μ sobre la bola).
@@ -211,13 +211,13 @@ convergen a $2/L$, el $\eta_0$ medido.
 ## 8. Pasada de prosa aplicada (visto bueno del usuario, 2026-09-11 noche)
 
 Siete sitios, una pasada, auditoría de pérdida por oraciones (29 candidatos: 27 reformulados o
-superados, 2 restaurados — la mitad rápida de (H4) y el margen 0.88 del testigo cubo):
-1. §1.1: «una vía small-gain global» → «lo que hay es local … (H1) es local por necesidad, y la
+superados, 2 restaurados — la mitad rápida de la acotación casi segura y el margen 0.88 del testigo cubo):
+1. §1.1: «una vía small-gain global» → «lo que hay es local … la estabilidad rápida es local por necesidad, y la
    versión local es teorema», con las dos refutaciones de la global.
 2. K.4 cuarto aviso: las tres carencias con su causa común (la norma) y el cierre euclídeo con
    una hipótesis (monotonía + cocoercividad), β acotada, EMA; párrafo final reescrito.
 3. K.4 pasaje EMA: «obstrucción de la norma, no del sistema».
-4. K.4 fila (H1): «Falsa en general, por dos mecanismos; local, teorema» + T_c=σ_min(C).
+4. K.4 fila la estabilidad rápida: «Falsa en general, por dos mecanismos; local, teorema» + T_c=σ_min(C).
 5. K.13: η₀=2β, asimetría = atención, EMA 144/144, ruptura de simetría y multiestabilidad.
 6. §5: fila «Repertorio compartido no implica identidad compartida» con tres refutadores.
 7. §6.4 fila Teorema 1: recortada de 4980 a ~2600 caracteres, misma información.

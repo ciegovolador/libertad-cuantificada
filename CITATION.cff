@@ -1,16 +1,23 @@
 cff-version: 1.2.0
 message: "Si usás este trabajo, citá el paper — la cita canónica del repositorio."
-title: "Libertad cuantificada y reglas de autómatas — definición, formalización y medida de un acoplamiento dinámico de dos jugadores"
+title: "Libertad cuantificada y reglas de autómatas — Un marco con resultados locales y condicionales, y su instancia exacta en reglas de autómatas celulares"
 abstract: >-
-  Un marco que define, formaliza y cuantifica una noción de libertad para
-  sistemas dinámicos acoplados de dos jugadores. Libertad-de-meta (1-γ:
-  ¿puedo cambiar el mundo?) y libertad-de-continuación (el filo espectral
-  |λ|=1: ¿puedo seguir siendo yo mientras lo intento?), con un resultado
-  central de estabilidad exacto y demostrado para el "juego lento", y una
-  instanciación autocontenida en reglas de autómatas celulares.
+  Un marco que define y mide la libertad de un jugador acoplado a su entorno,
+  que puede ser inerte u otro jugador. Tiene dos componentes con su propio
+  umbral: la libertad-de-meta (¿puedo cambiar el mundo a mi favor?, el margen
+  1-γ, donde γ es cuánto se aleja la meta por cada empujón extra) y la
+  libertad-de-continuación (¿puedo seguir siendo yo mientras lo intento?, si
+  mi estado se preserva, se disuelve o explota). Ninguna de las dos se lee
+  desde adentro: la primera se mide empujando y mirando la respuesta, la
+  segunda perturbando una vez y esperando a ver si el estado vuelve. Cuando además
+  cambian las reglas de los jugadores, el criterio de estabilidad es local y
+  condicional a que la dinámica rápida se estabilice. Como instancia exacta,
+  un autómata celular clásico es la atención a temperatura cero; con claves en
+  los vértices de un cubo, al suavizar esa elección, las reglas lineales sobreviven a toda temperatura y una familia
+  identificada falla, mientras que la clasificación general sigue abierta.
 authors:
   - name: "Proyecto libertad"
-date-released: "2026-09-02"
+date-released: "2026-09-26"
 version: "HEAD"
 license: "CC-BY-4.0"
 keywords:

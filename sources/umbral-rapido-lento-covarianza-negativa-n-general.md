@@ -1,12 +1,12 @@
 src: derivación propia + verificación Coq
-title: (H1) local, general N — Cov_w(V,C)<0 en el punto fijo generaliza Observación 9
+title: la estabilidad rápida local, general N — Cov_w(V,C)<0 en el punto fijo generaliza Observación 9
 o/: Claude Code (sesión 2026-07-30)
 
-# Criterio de estabilidad local para (H1), N general (caso escalar): Cov_w(V,C)<0
+# Criterio de estabilidad local para la estabilidad rápida, N general (caso escalar): Cov_w(V,C)<0
 
 **Disparador.** Sesión de brainstorm sobre cómo cerrar el hueco central de la auditoría
 de completitud matemática (`reviews/mathematical-completeness-audit-2026-07-30.md`):
-(H1) abierta/falsa para atención *softmax* real. Observación 9 ya da el criterio
+la estabilidad rápida abierta/falsa para atención *softmax* real. Observación 9 ya da el criterio
 **exacto** para $R=2$; la pregunta es si algo análogo existe para $R$ general.
 
 ## 1. El hallazgo
@@ -65,16 +65,16 @@ prematura — corregido reformulando, no hay contenido perdido).
 - **Esto es estabilidad LOCAL de un punto fijo YA EXISTENTE**, no existencia, no
   unicidad, no estabilidad GLOBAL — la misma limitación que Observación 9 ya tiene para
   $R=2$ ("existencia y estabilidad local... se resuelve por completo", no estabilidad
-  global). (H1) tal como está definida en el paper (L599) pide **globalidad**; este
+  global). La estabilidad rápida tal como está definida en el paper (L599) pide **globalidad**; este
   resultado, como Observación 9, es un criterio necesario/suficiente para la parte
-  local, no una prueba de (H1) completa.
+  local, no una prueba de la estabilidad rápida completa.
 - **Caso escalar únicamente** ($d=1$, $N,C_i,V_i\in\mathbb R$) — mismo alcance que
   Observación 9, `AttentionFixedPointMultiplicityN3.v`, y la fila de la tabla de verificación que ya
   marca "versión matricial $d>1$ ∅". No se intentó extender a $d>1$ aquí.
 - **No resuelve existencia** del punto fijo para $R$ general — sigue siendo una pregunta
   aparte (Observación 9 la resuelve para $R=2$ vía $|V_++V_-|<|V_+-V_-|$; no hay,
   todavía, un análogo para $R$ general en este archivo).
-- **No cierra (H1) para *softmax* real** — sigue habiendo instancias (como
+- **No cierra la estabilidad rápida para *softmax* real** — sigue habiendo instancias (como
   Apéndice C, $V_+=1,V_->-1$... es decir $V_+>V_-$) donde el criterio da inestabilidad,
   exactamente como ya se sabía. Lo que este resultado agrega es el **vocabulario y la
   herramienta** para decidir, en cualquier instancia con $R$ regiones, de qué lado cae

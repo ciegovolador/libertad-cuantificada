@@ -7,8 +7,10 @@ Regenerable (convención del repo): produce artifacts/fig2_ca_regimes.{png,svg}.
 Cuatro autómatas celulares elementales, uno por clase de Wolfram, evolucionados desde
 la MISMA condición inicial aleatoria (semilla fija → reproducible). Cada panel es un
 diagrama espacio-tiempo: el tiempo baja, el espacio va de izquierda a derecha; celda
-viva = tinta. Las clases se ordenan por el signo del exponente de Lyapunov máximo Λ, el
-objeto del Apéndice B: orden (Λ ≤ 0) → borde (Λ ≈ 0) → caos (Λ > 0). Reglas exactas y
+viva = tinta. Las clases se ordenan por clase de Wolfram; la literatura de clasificación las
+alinea con el signo del exponente de Lyapunov máximo Λ (objeto del Apéndice B): orden (Λ ≤ 0)
+→ borde (Λ ≈ 0) → caos (Λ > 0). Esa alineación es heurística y NO se mide acá: las
+etiquetas de Λ son de la literatura, no de esta simulación. Reglas exactas y
 deterministas: la figura es una simulación, no un esquema. La identidad de cada régimen
 la porta la etiqueta (texto + acento), nunca el color a solas. Acentos: el par divergente
 validado de la Figura 1 (azul = orden, gris = filo, rojo = caos).
@@ -64,7 +66,7 @@ panels = [
     (128, "Clase 1", "se apaga → homogéneo", "Λ < 0", BLUE),
     (108, "Clase 2", "fija / periódica", "Λ ≤ 0", BLUE),
     (110, "Clase 4", "estructuras complejas · borde", "Λ ≈ 0", GRAY),
-    (30, "Clase 3", "caótica → fuga", "Λ > 0", RED),
+    (30, "Clase 3", "caótica, acotada", "Λ > 0", RED),
 ]
 
 cmap = ListedColormap([SURFACE, INK])

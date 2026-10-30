@@ -45,7 +45,7 @@
 (*      [3]'s lower bound at `(x,w)` with [3]'s upper bound at `(y,w)`, for      *)
 (*      the auxiliary point `w := y - (1/L)*(grad y - grad x)` (a genuine        *)
 (*      gradient step, built via `SatiatedMonotoneGradientDischarge.v`'s          *)
-(*      `Vec`/`vsub`/`vscal`-style convention), sharpens `descent_lower`'s         *)
+(*      `Vec`/`svsub`/`vscal`-style convention), sharpens `descent_lower`'s         *)
 (*      plain `>=0` to `Dphi(x,y) >= <dg,dg>/(2L)`.                                *)
 (*  [5] `satiated_cocoercive`: add [4]'s bound at `(x,y)` to its mirror at         *)
 (*      `(y,x)` -- the standard symmetrization -- to get `cocoercive_gradient`'s    *)
@@ -76,7 +76,7 @@ Variable Wq : nat -> nat -> R.
 Variable T : R.
 Hypothesis HT : T > 0.
 Variable bq RE2 : R.
-Hypothesis hq : forall v : nat -> R, dotv d (mv d Wq v) (mv d Wq v) <= bq * dotv d v v.
+Hypothesis hq : forall v : nat -> R, dotv d (fdg_mv d Wq v) (fdg_mv d Wq v) <= bq * dotv d v v.
 Hypothesis hRE : forall j : nat, dotv d (Ccal j) (Ccal j) <= RE2.
 Hypothesis bq0 : 0 <= bq.
 Hypothesis RE2_0 : 0 <= RE2.
@@ -114,11 +114,11 @@ Proof.
               = Susc nR d Ccal Wq T p0 u t0).
   { assert (He := Susc_eq_weighted_avg nR d Ccal Wq T p0 u t0).
     rewrite He.
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j * (Ctilde d Ccal Wq p0 u j / T))
                (fun j => / Zpartvec nR d Ccal Wq T (alongu p0 u t0)
                           * (Ctilde d Ccal Wq p0 u j / T * expwvec d Ccal Wq T (alongu p0 u t0) j)) nR).
-    - rewrite sum_f_R0_scal. reflexivity.
+    - rewrite fdg_sum_f_R0_scal. reflexivity.
     - intros j _. unfold weightvec, Rdiv. ring. }
   rewrite Heq in Hcomp.
   exact Hcomp.
@@ -290,161 +290,161 @@ Proof.
   lra.
 Qed.
 
-(* --- [4]/[5]: the classical "g minimized at x" trick, in `grad`/`dotp`     --- *)
+(* --- [4]/[5]: the classical "g minimized at x" trick, in `grad`/`sdotp`     --- *)
 (* --- terms, matching `cocoercive_gradient`'s exact statement shape.        --- *)
 
 Definition vscal (c : R) (v : Vec) : Vec := fun i => c * v i.
 
-Lemma dotp_minus_l (u v w : Vec) : dotp d (vsub u v) w = dotp d u w - dotp d v w.
-Proof. unfold dotp, vsub. rewrite <- sum_f_R0_minus. apply sum_f_R0_ext. intros i _. ring. Qed.
+Lemma dotp_minus_l (u v w : Vec) : sdotp d (svsub u v) w = sdotp d u w - sdotp d v w.
+Proof. unfold sdotp, svsub. rewrite <- fdg_sum_f_R0_minus. apply fdg_sum_f_R0_ext. intros i _. ring. Qed.
 
-Lemma dotp_scal_l (c : R) (v w : Vec) : dotp d (vscal c v) w = c * dotp d v w.
+Lemma dotp_scal_l (c : R) (v w : Vec) : sdotp d (vscal c v) w = c * sdotp d v w.
 Proof.
-  unfold dotp, vscal.
-  rewrite (sum_f_R0_ext (fun i => c * v i * w i) (fun i => c * (v i * w i)) d)
+  unfold sdotp, vscal.
+  rewrite (fdg_sum_f_R0_ext (fun i => c * v i * w i) (fun i => c * (v i * w i)) d)
     by (intros i _; ring).
-  apply sum_f_R0_scal.
+  apply fdg_sum_f_R0_scal.
 Qed.
 
 Lemma susc0_eq_gradpair (p0 u : nat -> R) :
-  Susc nR d Ccal Wq T p0 u 0 = dotp d (grad nR d Ccal Wq T p0) u.
+  Susc nR d Ccal Wq T p0 u 0 = sdotp d (grad nR d Ccal Wq T p0) u.
 Proof.
   assert (H1 := Susc_along0 nR d Ccal Wq T p0 u).
   rewrite H1.
   assert (H2 : sum_f_R0 (fun j => weightvec nR d Ccal Wq T p0 j * Ctilde d Ccal Wq p0 u j) nR
-             = dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T p0)).
+             = dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T p0)).
   { unfold Ctilde, behaviorvec, dotv.
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun j => weightvec nR d Ccal Wq T p0 j
-                         * sum_f_R0 (fun k => (mv d Wq u) k * Ccal j k) d)
+                         * sum_f_R0 (fun k => (fdg_mv d Wq u) k * Ccal j k) d)
                (fun j => sum_f_R0 (fun k => weightvec nR d Ccal Wq T p0 j
-                                             * ((mv d Wq u) k * Ccal j k)) d) nR)
-      by (intros j _; rewrite sum_f_R0_scal; reflexivity).
-    rewrite (sum_f_R0_swap
-               (fun j k => weightvec nR d Ccal Wq T p0 j * ((mv d Wq u) k * Ccal j k)) nR d).
-    apply sum_f_R0_ext. intros k0 _.
-    rewrite (sum_f_R0_ext
-               (fun j => weightvec nR d Ccal Wq T p0 j * ((mv d Wq u) k0 * Ccal j k0))
-               (fun j => (mv d Wq u) k0 * (weightvec nR d Ccal Wq T p0 j * Ccal j k0)) nR)
+                                             * ((fdg_mv d Wq u) k * Ccal j k)) d) nR)
+      by (intros j _; rewrite fdg_sum_f_R0_scal; reflexivity).
+    rewrite (sgm_sum_swap
+               (fun j k => weightvec nR d Ccal Wq T p0 j * ((fdg_mv d Wq u) k * Ccal j k)) nR d).
+    apply fdg_sum_f_R0_ext. intros k0 _.
+    rewrite (fdg_sum_f_R0_ext
+               (fun j => weightvec nR d Ccal Wq T p0 j * ((fdg_mv d Wq u) k0 * Ccal j k0))
+               (fun j => (fdg_mv d Wq u) k0 * (weightvec nR d Ccal Wq T p0 j * Ccal j k0)) nR)
       by (intros j _; ring).
-    rewrite sum_f_R0_scal. reflexivity. }
+    rewrite fdg_sum_f_R0_scal. reflexivity. }
   rewrite H2.
   assert (Hadj := dotv_adjoint d Wq (WqT Wq) (fun k l => eq_refl (Wq l k)) u
                     (behaviorvec nR d Ccal Ccal Wq T p0)).
   rewrite Hadj.
-  unfold dotp, grad, dotv, Rdiv.
-  replace (sum_f_R0 (fun i => u i * mv d (WqT Wq) (behaviorvec nR d Ccal Ccal Wq T p0) i) d * / T)
-    with (/ T * sum_f_R0 (fun i => u i * mv d (WqT Wq) (behaviorvec nR d Ccal Ccal Wq T p0) i) d)
+  unfold sdotp, grad, dotv, Rdiv.
+  replace (sum_f_R0 (fun i => u i * fdg_mv d (WqT Wq) (behaviorvec nR d Ccal Ccal Wq T p0) i) d * / T)
+    with (/ T * sum_f_R0 (fun i => u i * fdg_mv d (WqT Wq) (behaviorvec nR d Ccal Ccal Wq T p0) i) d)
     by ring.
-  rewrite <- (sum_f_R0_scal
-                (fun i => u i * mv d (WqT Wq) (behaviorvec nR d Ccal Ccal Wq T p0) i) (/ T) d).
-  apply sum_f_R0_ext. intros i _. ring.
+  rewrite <- (fdg_sum_f_R0_scal
+                (fun i => u i * fdg_mv d (WqT Wq) (behaviorvec nR d Ccal Ccal Wq T p0) i) (/ T) d).
+  apply fdg_sum_f_R0_ext. intros i _. ring.
 Qed.
 
 (* Bregman divergence of `phi` from `a` to `b`, matching the descent lemma's LHS. *)
-Definition Dphi (a b : nat -> R) : R := phi (alongu a (vsub b a) 1) - phi a - Susc nR d Ccal Wq T a (vsub b a) 0.
+Definition Dphi (a b : nat -> R) : R := phi (alongu a (svsub b a) 1) - phi a - Susc nR d Ccal Wq T a (svsub b a) 0.
 
-Lemma Dphi_eq (a b : Vec) : Dphi a b = phi b - phi a - dotp d (grad nR d Ccal Wq T a) (vsub b a).
+Lemma Dphi_eq (a b : Vec) : Dphi a b = phi b - phi a - sdotp d (grad nR d Ccal Wq T a) (svsub b a).
 Proof.
   unfold Dphi.
-  rewrite (susc0_eq_gradpair a (vsub b a)).
-  assert (Hend : phi (alongu a (vsub b a) 1) = phi b).
+  rewrite (susc0_eq_gradpair a (svsub b a)).
+  assert (Hend : phi (alongu a (svsub b a) 1) = phi b).
   { unfold phi. rewrite (Zpartvec_pointwise_eq nR d Ccal Wq T
-                            (alongu a (vsub b a) 1) b (alongu_endpoint a b)).
+                            (alongu a (svsub b a) 1) b (alongu_endpoint a b)).
     reflexivity. }
   rewrite Hend. reflexivity.
 Qed.
 
 Theorem descent_lower_pair (a b : Vec) :
-  0 <= phi b - phi a - dotp d (grad nR d Ccal Wq T a) (vsub b a).
-Proof. rewrite <- Dphi_eq. unfold Dphi. exact (descent_lower a (vsub b a)). Qed.
+  0 <= phi b - phi a - sdotp d (grad nR d Ccal Wq T a) (svsub b a).
+Proof. rewrite <- Dphi_eq. unfold Dphi. exact (descent_lower a (svsub b a)). Qed.
 
 Theorem descent_upper_pair (a b : Vec) :
-  phi b - phi a - dotp d (grad nR d Ccal Wq T a) (vsub b a) <= Lc * dotv d (vsub b a) (vsub b a) / 2.
-Proof. rewrite <- Dphi_eq. unfold Dphi. exact (descent_upper a (vsub b a)). Qed.
+  phi b - phi a - sdotp d (grad nR d Ccal Wq T a) (svsub b a) <= Lc * dotv d (svsub b a) (svsub b a) / 2.
+Proof. rewrite <- Dphi_eq. unfold Dphi. exact (descent_upper a (svsub b a)). Qed.
 
-Lemma dotv_eq_dotp (u v : nat -> R) : dotv d u v = dotp d u v.
+Lemma dotv_eq_dotp (u v : nat -> R) : dotv d u v = sdotp d u v.
 Proof. reflexivity. Qed.
 
-(* --- `dotp` bilinearity against a `vsub (v1) (vscal c v2)`-shaped second   --- *)
+(* --- `sdotp` bilinearity against a `svsub (v1) (vscal c v2)`-shaped second   --- *)
 (* --- argument -- every fact `bregman_sharp` needs is one instance of this. --- *)
 
-Lemma sum_f_R0_opp (f : nat -> R) (m : nat) : sum_f_R0 (fun i => - f i) m = - sum_f_R0 f m.
+Lemma sdl_sum_opp (f : nat -> R) (m : nat) : sum_f_R0 (fun i => - f i) m = - sum_f_R0 f m.
 Proof. induction m as [|m IH]; simpl; [reflexivity | rewrite IH; ring]. Qed.
 
 Lemma dotp_lincomb (u v1 v2 : Vec) (c : R) :
-  dotp d u (fun i => v1 i - c * v2 i) = dotp d u v1 - c * dotp d u v2.
+  sdotp d u (fun i => v1 i - c * v2 i) = sdotp d u v1 - c * sdotp d u v2.
 Proof.
-  unfold dotp.
+  unfold sdotp.
   transitivity (sum_f_R0 (fun i => u i * v1 i - c * (u i * v2 i)) d).
-  - apply sum_f_R0_ext. intros i _. ring.
-  - rewrite sum_f_R0_minus. rewrite (sum_f_R0_scal (fun i => u i * v2 i) c d). reflexivity.
+  - apply fdg_sum_f_R0_ext. intros i _. ring.
+  - rewrite fdg_sum_f_R0_minus. rewrite (fdg_sum_f_R0_scal (fun i => u i * v2 i) c d). reflexivity.
 Qed.
 
 Lemma dotp_lincomb_sq (v dg : Vec) (c : R) :
-  dotp d (fun i => c * dg i) (fun i => c * dg i) = c * c * dotp d dg dg.
+  sdotp d (fun i => c * dg i) (fun i => c * dg i) = c * c * sdotp d dg dg.
 Proof.
-  unfold dotp.
+  unfold sdotp.
   transitivity (sum_f_R0 (fun i => (c * c) * (dg i * dg i)) d).
-  - apply sum_f_R0_ext. intros i _. ring.
-  - rewrite (sum_f_R0_scal (fun i => dg i * dg i) (c * c) d). reflexivity.
+  - apply fdg_sum_f_R0_ext. intros i _. ring.
+  - rewrite (fdg_sum_f_R0_scal (fun i => dg i * dg i) (c * c) d). reflexivity.
 Qed.
 
 Lemma dotp_diff_eq_sq (ga gb dg : Vec) (Hdg : forall i, dg i = gb i - ga i) :
-  dotp d gb dg - dotp d ga dg = dotp d dg dg.
+  sdotp d gb dg - sdotp d ga dg = sdotp d dg dg.
 Proof.
-  unfold dotp.
-  rewrite <- sum_f_R0_minus.
+  unfold sdotp.
+  rewrite <- fdg_sum_f_R0_minus.
   transitivity (sum_f_R0 (fun i => dg i * dg i) d).
-  - apply sum_f_R0_ext. intros i _. rewrite (Hdg i). ring.
+  - apply fdg_sum_f_R0_ext. intros i _. rewrite (Hdg i). ring.
   - reflexivity.
 Qed.
 
 (* the classical "g minimized at x" trick: sharpens `descent_lower_pair`'s   *)
 (* plain `>= 0` to the quantitative cocoercivity-strength bound.             *)
 Theorem bregman_sharp (a b : Vec) (HLc : 0 < Lc) :
-  let dg := vsub (grad nR d Ccal Wq T b) (grad nR d Ccal Wq T a) in
-  dotp d dg dg / (2 * Lc) <= phi b - phi a - dotp d (grad nR d Ccal Wq T a) (vsub b a).
+  let dg := svsub (grad nR d Ccal Wq T b) (grad nR d Ccal Wq T a) in
+  sdotp d dg dg / (2 * Lc) <= phi b - phi a - sdotp d (grad nR d Ccal Wq T a) (svsub b a).
 Proof.
   intro dg.
   pose (w := fun i => b i - / Lc * dg i).
   assert (HA := descent_lower_pair a w).
   assert (HB := descent_upper_pair b w).
-  assert (HwaEq : dotp d (grad nR d Ccal Wq T a) (vsub w a)
-                = dotp d (grad nR d Ccal Wq T a) (vsub b a)
-                  - / Lc * dotp d (grad nR d Ccal Wq T a) dg).
-  { unfold dotp, vsub, w.
+  assert (HwaEq : sdotp d (grad nR d Ccal Wq T a) (svsub w a)
+                = sdotp d (grad nR d Ccal Wq T a) (svsub b a)
+                  - / Lc * sdotp d (grad nR d Ccal Wq T a) dg).
+  { unfold sdotp, svsub, w.
     transitivity (sum_f_R0 (fun i => grad nR d Ccal Wq T a i * (b i - a i)
                                       - / Lc * (grad nR d Ccal Wq T a i * dg i)) d).
-    - apply sum_f_R0_ext. intros i _. ring.
-    - rewrite sum_f_R0_minus.
-      rewrite (sum_f_R0_scal (fun i => grad nR d Ccal Wq T a i * dg i) (/ Lc) d).
+    - apply fdg_sum_f_R0_ext. intros i _. ring.
+    - rewrite fdg_sum_f_R0_minus.
+      rewrite (fdg_sum_f_R0_scal (fun i => grad nR d Ccal Wq T a i * dg i) (/ Lc) d).
       reflexivity. }
-  assert (HwbEq : dotp d (grad nR d Ccal Wq T b) (vsub w b)
-                = - / Lc * dotp d (grad nR d Ccal Wq T b) dg).
-  { unfold dotp, vsub, w.
+  assert (HwbEq : sdotp d (grad nR d Ccal Wq T b) (svsub w b)
+                = - / Lc * sdotp d (grad nR d Ccal Wq T b) dg).
+  { unfold sdotp, svsub, w.
     transitivity (sum_f_R0 (fun i => (- / Lc) * (grad nR d Ccal Wq T b i * dg i)) d).
-    - apply sum_f_R0_ext. intros i _. ring.
-    - rewrite (sum_f_R0_scal (fun i => grad nR d Ccal Wq T b i * dg i) (- / Lc) d).
+    - apply fdg_sum_f_R0_ext. intros i _. ring.
+    - rewrite (fdg_sum_f_R0_scal (fun i => grad nR d Ccal Wq T b i * dg i) (- / Lc) d).
       reflexivity. }
-  assert (HwbSq : dotv d (vsub w b) (vsub w b) = / Lc * / Lc * dotp d dg dg).
-  { unfold dotv, vsub, w.
+  assert (HwbSq : dotv d (svsub w b) (svsub w b) = / Lc * / Lc * sdotp d dg dg).
+  { unfold dotv, svsub, w.
     transitivity (sum_f_R0 (fun i => (/ Lc * / Lc) * (dg i * dg i)) d).
-    - apply sum_f_R0_ext. intros i _. ring.
-    - rewrite (sum_f_R0_scal (fun i => dg i * dg i) (/ Lc * / Lc) d). unfold dotp. reflexivity. }
-  assert (Hdiff : dotp d (grad nR d Ccal Wq T b) dg - dotp d (grad nR d Ccal Wq T a) dg
-                = dotp d dg dg).
-  { apply dotp_diff_eq_sq. intro i. unfold dg, vsub. reflexivity. }
+    - apply fdg_sum_f_R0_ext. intros i _. ring.
+    - rewrite (fdg_sum_f_R0_scal (fun i => dg i * dg i) (/ Lc * / Lc) d). unfold sdotp. reflexivity. }
+  assert (Hdiff : sdotp d (grad nR d Ccal Wq T b) dg - sdotp d (grad nR d Ccal Wq T a) dg
+                = sdotp d dg dg).
+  { apply dotp_diff_eq_sq. intro i. unfold dg, svsub. reflexivity. }
   rewrite HwaEq in HA.
   rewrite HwbEq, HwbSq in HB.
   assert (HLc2 : Lc <> 0) by lra.
-  assert (Hexpand : Lc * (/ Lc * / Lc * dotp d dg dg) / 2 = / (2 * Lc) * dotp d dg dg).
+  assert (Hexpand : Lc * (/ Lc * / Lc * sdotp d dg dg) / 2 = / (2 * Lc) * sdotp d dg dg).
   { field. exact HLc2. }
   rewrite Hexpand in HB.
-  assert (Hgoal_eq : dotp d dg dg / (2 * Lc) = / (2 * Lc) * dotp d dg dg) by (unfold Rdiv; ring).
+  assert (Hgoal_eq : sdotp d dg dg / (2 * Lc) = / (2 * Lc) * sdotp d dg dg) by (unfold Rdiv; ring).
   rewrite Hgoal_eq.
-  assert (HfinalRel : / Lc * dotp d (grad nR d Ccal Wq T b) dg - / Lc * dotp d (grad nR d Ccal Wq T a) dg
-                     = / (2 * Lc) * dotp d dg dg + / (2 * Lc) * dotp d dg dg).
+  assert (HfinalRel : / Lc * sdotp d (grad nR d Ccal Wq T b) dg - / Lc * sdotp d (grad nR d Ccal Wq T a) dg
+                     = / (2 * Lc) * sdotp d dg dg + / (2 * Lc) * sdotp d dg dg).
   { rewrite <- Hdiff. field. exact HLc2. }
   lra.
 Qed.
@@ -453,38 +453,38 @@ Qed.
 (* --- project's own field, general dimension and region count.            --- *)
 
 Theorem satiated_cocoercive (x y : Vec) (HLc : 0 < Lc) :
-  dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) (vsub x y)
-  >= (1 / Lc) * dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
-                       (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)).
+  sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) (svsub x y)
+  >= (1 / Lc) * sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
+                       (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)).
 Proof.
   assert (H1 := bregman_sharp y x HLc).
   assert (H2 := bregman_sharp x y HLc).
   simpl in H1, H2.
-  assert (Hneg : dotp d (grad nR d Ccal Wq T x) (vsub y x)
-               = - dotp d (grad nR d Ccal Wq T x) (vsub x y)).
-  { unfold dotp, vsub.
+  assert (Hneg : sdotp d (grad nR d Ccal Wq T x) (svsub y x)
+               = - sdotp d (grad nR d Ccal Wq T x) (svsub x y)).
+  { unfold sdotp, svsub.
     transitivity (sum_f_R0 (fun i => - (grad nR d Ccal Wq T x i * (x i - y i))) d).
-    - apply sum_f_R0_ext. intros i _. ring.
-    - apply sum_f_R0_opp. }
-  assert (Hsame : dotp d (vsub (grad nR d Ccal Wq T y) (grad nR d Ccal Wq T x))
-                        (vsub (grad nR d Ccal Wq T y) (grad nR d Ccal Wq T x))
-                = dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
-                        (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))).
-  { unfold dotp, vsub. apply sum_f_R0_ext. intros i _. ring. }
-  assert (Hcombine : dotp d (grad nR d Ccal Wq T x) (vsub x y)
-                      - dotp d (grad nR d Ccal Wq T y) (vsub x y)
-                    = dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) (vsub x y)).
-  { unfold dotp, vsub. rewrite <- sum_f_R0_minus. apply sum_f_R0_ext. intros i _. ring. }
+    - apply fdg_sum_f_R0_ext. intros i _. ring.
+    - apply sdl_sum_opp. }
+  assert (Hsame : sdotp d (svsub (grad nR d Ccal Wq T y) (grad nR d Ccal Wq T x))
+                        (svsub (grad nR d Ccal Wq T y) (grad nR d Ccal Wq T x))
+                = sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
+                        (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))).
+  { unfold sdotp, svsub. apply fdg_sum_f_R0_ext. intros i _. ring. }
+  assert (Hcombine : sdotp d (grad nR d Ccal Wq T x) (svsub x y)
+                      - sdotp d (grad nR d Ccal Wq T y) (svsub x y)
+                    = sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) (svsub x y)).
+  { unfold sdotp, svsub. rewrite <- fdg_sum_f_R0_minus. apply fdg_sum_f_R0_ext. intros i _. ring. }
   assert (HLc0 : Lc <> 0) by lra.
   assert (Hhalf : / (2 * Lc) + / (2 * Lc) = / Lc) by (field; exact HLc0).
   rewrite Hneg in H2.
   rewrite Hsame in H2.
-  assert (Hbridge : (1 / Lc) * dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
-                                (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
-                   = dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
-                            (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) / (2 * Lc)
-                     + dotp d (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
-                              (vsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) / (2 * Lc)).
+  assert (Hbridge : (1 / Lc) * sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
+                                (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
+                   = sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
+                            (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) / (2 * Lc)
+                     + sdotp d (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y))
+                              (svsub (grad nR d Ccal Wq T x) (grad nR d Ccal Wq T y)) / (2 * Lc)).
   { field. exact HLc0. }
   rewrite Hbridge.
   rewrite <- Hcombine.

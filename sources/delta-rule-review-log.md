@@ -73,7 +73,7 @@ already cross-referenced there via `linear-attention-quadratic-free-energy.md`. 
 source and this one describe **the same object in two forms** (parallel vs. recurrent),
 bridged by the TTT equivalence (synthesis §5).
 
-The rigorous match: §4.5.7's table states hypothesis (H1) ("Estabilidad capa rápida") is a
+The rigorous match: §4.5.7's table states hypothesis la estabilidad rápida ("Estabilidad capa rápida") is a
 **theorem** for linear attention, with criterion $\rho(A)<1$. The delta rule's own
 convergence criterion (synthesis §6.3) is $|\alpha-\beta k^2|<1$ — structurally the *same*
 spectral-radius-below-1 condition, but stated for the **sequential/recurrent** form of the
@@ -130,12 +130,12 @@ narrowed.
 ### 11.5 Second integration candidate, checked more carefully (session continued): Apéndice H.12, gap (i) (renamed §6.2 in a later poda, note added 2026-08-19)
 
 H.12 (`manuscript/paper.md`, RSI identification) lists as its first open gap: "(i) el
-Teorema 1 exige capa rápida globalmente estable en $x^*(\theta)$ (H1) y pasos
+Teorema 1 exige capa rápida globalmente estable en $x^*(\theta)$ la estabilidad rápida y pasos
 decrecientes — ninguna de las dos condiciones está verificada para un sistema de
 auto-mejora real, sólo para la instancia *softmax* de este paper." Checked against
-§4.5.10 directly (not recalled): (H1) is explicitly listed there as **Abierta** even for
+§4.5.10 directly (not recalled): la estabilidad rápida is explicitly listed there as **Abierta** even for
 softmax — the paper's own instance doesn't verify it either. Only §4.5.7's linear-attention
-regime turns (H1) into a proven theorem ($\rho(A)<1$, checkable).
+regime turns la estabilidad rápida into a proven theorem ($\rho(A)<1$, checkable).
 
 This gives a real, narrow, non-overselling addition to H.12's gap (i): the TTT-equivalence
 (synthesis §5) shows that any real self-improving system whose fast layer is built on the
@@ -151,7 +151,7 @@ not established to be DeltaNet-family).
 **Proposed sentence for H.12's gap (i), appended after the existing text**, kept narrow
 and explicitly scoped: "Para sistemas cuya capa rápida es de la familia DeltaNet/TTT en
 vez de *softmax* — no hipotético: Gated DeltaNet-2 se despliega como Kimi Delta Attention
-en un modelo de producción (Moonshot AI) — (H1) y (H4) no son abiertas sino teoremas del
+en un modelo de producción (Moonshot AI) — la estabilidad rápida y la acotación casi segura no son abiertas sino teoremas del
 régimen §4.5.7, vía la equivalencia TTT-atención-lineal; esto no cierra la brecha para
 sistemas de auto-mejora basados en *softmax* estándar, que siguen abiertos exactamente
 como se indica arriba." Unapplied to `paper.md`. **Withdrawn** — see §11.6.
@@ -176,9 +176,9 @@ condition that §4.5.7 already proves for the fast-equilibrium map, one level do
 **Candidate 2 (H.12 gap (i)) — do not add, on four independent grounds:**
 1. "Teoremas" oversells: §4.5.7 itself says $\rho(A)<1$ is *comprobable* (checkable), not
    automatically satisfied — a deployed DeltaNet with a learned $\alpha\approx1$ can sit in
-   the divergent regime the synthesis file's own §6.3 maps out. At best (H1) drops from
+   the divergent regime the synthesis file's own §6.3 maps out. At best la estabilidad rápida drops from
    *open conjecture* to *checkable condition*, not to *theorem*.
-2. Category slippage: the paper's (H1) is global stability of the whole composed
+2. Category slippage: the paper's la estabilidad rápida is global stability of the whole composed
    fast-equilibrium map $x^*(\theta)$; a contracting per-token memory recurrence inside one
    sublayer doesn't establish that for the composed map.
 3. Gap (i) is a **conjunction** — H1 *and* decreasing steps. The DeltaNet architecture says
@@ -195,7 +195,7 @@ Claude Code nor the independent Opus reviewer could confirm 2602.21204, 2605.134
 cited in the paper until checked against a real registry, e.g. arXiv's own listing).
 Candidate 2 (H.12) is **withdrawn** — stays in `sources/` only, and should be rewritten
 (not just narrowed) before it's proposed again: at most, "for DeltaNet-family fast
-layers, (H1) becomes a checkable spectral condition rather than an open conjecture;
+layers, la estabilidad rápida becomes a checkable spectral condition rather than an open conjecture;
 global stability of the composed map and the decreasing-steps half of the gap remain open
 regardless."
 
@@ -248,7 +248,7 @@ specific, neither file previously cited the other. Applied to synthesis §3.
 (endogenous); $\gamma=u'(v)$ is the environment's reaction-curve slope (exogenous, per
 Definición 3, confirmed independently against `gaps-demostrados.md` §1.2). The
 $\alpha\leftrightarrow\lambda'$ leg is fine (both endogenous). The correct home for
-$|\alpha-\beta k^2|<1$ is hypothesis (H1)/$\rho(A)<1$ — the endogenous fast-layer
+$|\alpha-\beta k^2|<1$ is hypothesis la estabilidad rápida/$\rho(A)<1$ — the endogenous fast-layer
 stability `linear-attention-quadratic-free-energy.md` already formalizes — not the
 exogenous $\gamma$-tricotomy. Applied to synthesis §6.3.
 
@@ -393,9 +393,9 @@ material for the existing Reina Roja failure-mode discussion — not as a narrow
 
 **Checked against all four §11.6 rejection reasons, none apply:** (1) no "teorema"
 overclaim — the only theorem cited is the TTT identity itself, already arXiv-verified
-(§11.7); no new claim is made about (H1)/(H4). (2) No category slippage — this stays
-entirely at the slow-layer $\bar g$, never touches the fast-layer $x^*(\theta)$ that (H1)
-governs. (3) No dropped conjunct — gap (i)'s $(H1)\wedge$decreasing-steps pair is untouched;
+(§11.7); no new claim is made about la estabilidad rápida/la acotación casi segura. (2) No category slippage — this stays
+entirely at the slow-layer $\bar g$, never touches the fast-layer $x^*(\theta)$ that la estabilidad rápida
+governs. (3) No dropped conjunct — gap (i)'s $la estabilidad rápida\wedge$decreasing-steps pair is untouched;
 this sentence doesn't address gap (i) at all, it supports the *already-stated* Reina Roja
 failure mode with a new, independently-checkable condition. (4) No unverified identity —
 cites only arXiv:2602.21204, not the discredited "KDA = Gated DeltaNet-2" claim.
@@ -444,19 +444,19 @@ closer check:
 
 - **§4.5.7 timescale bridge vs. gap 1b (H1 for softmax, paper.md:1018 / gaps §1.2):** not
   related despite surface resemblance. The delta-rule bridge lives entirely in the
-  **linear-attention** family, where (H1) is already a proven theorem (§4.5.7). Gap 1b is
-  specifically about **softmax**, where (H1) is still open (§4.5.10). The bridge adds a
+  **linear-attention** family, where la estabilidad rápida is already a proven theorem (§4.5.7). Gap 1b is
+  specifically about **softmax**, where la estabilidad rápida is still open (§4.5.10). The bridge adds a
   cross-reference within the already-closed linear-attention case; it closes nothing in
   the open softmax column. This is exactly why the original H.12 narrowing (§11.5) was
   withdrawn — same gap, same distinction.
-- **Levenshtein hyper-assimilative corner vs. gap 1.5 ((H4), IIR drift):** analogy, not a
+- **Levenshtein hyper-assimilative corner vs. gap 1.5 (la acotación casi segura, IIR drift):** analogy, not a
   proof. Naming the unmatched-insert corner an "unbounded-growth filter" resembles the
   §1.5 concern but does not supply the missing boundedness proof for $p_t$.
 - **$A=0$ conditional (§13) vs. §5 item 1c (global slow dynamics):** new framing of an
   existing distinction (Reina Roja regime), not a closure — the Hopf coefficient at
   $\operatorname{Re}\lambda=0$ and the $m\geq3$ chaos classification remain exactly as
   open as before.
-- **OSDN=FDR (A1):** connects two project sources to each other; not itself a listed gap.
+- **OSDN=FDR la estabilidad rápida uniforme en $K$:** connects two project sources to each other; not itself a listed gap.
 
 **What's still missing before any of this supports a paper edit beyond the one
 already-cleared §4.5.7 sentence:**
@@ -465,7 +465,7 @@ already-cleared §4.5.7 sentence:**
    specific reconstruction-loss form) checked against $S_J$'s form, and the
    neighborhood-vs-point distinction (Poincaré lemma) made explicit, not asserted. No Coq
    exists for it — `DeltaRuleSequence.v` covers only the 1D scalar case.
-2. OSDN=FDR (A1) is explicitly flagged in the synthesis file as "not yet checked against
+2. OSDN=FDR la estabilidad rápida uniforme en $K$ is explicitly flagged in the synthesis file as "not yet checked against
    the paper itself" — needs the diagonal-Fisher identity verified line-for-line against
    `fluctuation-dissipation-linear-response.md`.
 3. The Levenshtein rescue needs the soft-edit-alphabet ↔ combinatorial-complexity link
@@ -583,7 +583,7 @@ potential $\Psi$ with $\nabla\Psi=\bar g$ near $\theta^*$ when $A\equiv0$ in a
 neighborhood — it does not give that $\Psi$ has the quadratic form the TTT identity's
 hypotheses require ($L(S)=\frac12\|Sk-v\|^2$-type). That extra step (showing $S_J$ is
 locally constant, i.e. $\Psi$ quadratic) is the specific missing proposition, not a vague
-"needs more rigor." Separately, OSDN=FDR (A1) — previously flagged "not yet checked
+"needs more rigor." Separately, OSDN=FDR la estabilidad rápida uniforme en $K$ — previously flagged "not yet checked
 against the paper itself" — is now **checked and confirmed**: `fluctuation-dissipation-linear-response.md:30`
 matches the claimed formula exactly; upgraded from open item to closed with one added
 precision (OSDN's $D_t$ approximates $\operatorname{diag}(w)\odot(1-w)$, the diagonal

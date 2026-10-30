@@ -291,6 +291,20 @@ Proof.
   repeat split; lra.
 Qed.
 
+(* Example 3 -- the one that actually refutes "rotation never
+   destabilizes". Example 1 starts from a saddle (det = -1 already at
+   w3 = 0): rotation deepens an instability, it does not create one.
+   Here J is positive-stable at w = (0,2,0) (Example 2) and adding
+   rotation about a second axis, w = (0,2,2), makes det J = -2 < 0, so J
+   is no longer positive-stable (a positive-stable real matrix has
+   positive determinant). The rotation norm grows from 4 to 8 in
+   squared length: MORE rotation, a stable game turned unstable. *)
+Theorem rotation_destabilizes_a_stable_game :
+  detJ3 2 0 0 1 0 (-1) 0 2 0 > 0 /\
+  detJ3 2 0 0 1 0 (-1) 0 2 2 < 0 /\
+  0*0 + 2*2 + 0*0 < 0*0 + 2*2 + 2*2.
+Proof. unfold detJ3. repeat split; lra. Qed.
+
 End RefutationM3.
 
 (* ============================================================ *)

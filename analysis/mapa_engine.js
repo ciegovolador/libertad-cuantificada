@@ -5,7 +5,7 @@
   // ---------- data ----------
   var STATUS = {
     core:       { label: "núcleo (P/E)",          mark: "",  color: "var(--accent-core)" },
-    proven:     { label: "demostrado",             mark: "⊢", color: "var(--proven)" },
+    proven:     { label: "demostrado",             mark: "✓", color: "var(--proven)" },
     conjecture: { label: "conjetura",              mark: "~", color: "var(--conjecture)" },
     heuristic:  { label: "heurística / analogía",  mark: "≈", color: "var(--heuristic)" },
     open:       { label: "abierto",                mark: "∅", color: "var(--open)" },

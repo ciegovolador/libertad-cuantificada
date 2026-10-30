@@ -1,44 +1,43 @@
 (*
- * Stage 4: Slow Rule Game
- * Corresponds to Section 4.5 of the paper.
+ * Etapa 4: el juego lento de reglas
+ * Corresponde a §4.5 del paper y al Apéndice K.9.
  *
- * What is formalized here, honestly:
- *   - A from-scratch 2x2 Routh-Hurwitz criterion (root_real_part_pos):
- *     both roots of a monic real quadratic x^2 - tr*x + det (real or a
- *     complex-conjugate pair, represented as an R*R pair with no external
- *     library) have positive real part iff tr > 0 /\ det > 0. This is
- *     the concrete engine behind "J positivo-estable" for every 2x2
- *     instance in the paper (Proposicion 7(iv), Teorema 1, Proposicion 8).
- *   - Proposicion 8 (persecucion-evasion de reglas): the LQ game's J, S, A
- *     in closed form, and the three-regime classification, as a direct
- *     application of root_real_part_pos.
+ * Qué se formaliza acá:
+ *   - Un criterio de Routh-Hurwitz 2x2 desde cero (root_real_part_pos):
+ *     las dos raíces de una cuadrática real mónica x^2 - tr*x + det (reales
+ *     o un par complejo conjugado, representado como par en R*R sin
+ *     biblioteca externa) tienen parte real positiva syss tr > 0 /\ det > 0.
+ *     Es el motor concreto de "J positivo-estable" en cada instancia 2x2 del
+ *     paper (Proposicion 7(iv), Teorema 1, Proposicion 9).
+ *   - Proposicion 9 (persecucion-evasion de reglas): J, S y A del juego
+ *     lineal-cuadratico en forma cerrada, y la clasificacion en tres
+ *     regimenes, como aplicacion directa de root_real_part_pos.
  *
- * What is NOT formalized here, and why:
- *   - Proposicion 7 in general dimension m (Rayleigh-quotient bounds on
- *     spec(J) via S, A for an arbitrary m x m matrix) and Teorema 1's
- *     Lyapunov-equation construction in general dimension both need a
- *     real linear-algebra library (operator norms, Hermitian eigenvalue
- *     theory) beyond Coq.Reals; not available in the jsCoq/WASM toolchain
- *     this project checks against (coq/README.md). The 2x2 case that the
- *     paper's own worked example (Proposicion 8) needs is fully covered
- *     by root_real_part_pos below.
- *   - Lema 2 (regularity of x*(theta) via the implicit function theorem)
- *     needs multivariable differential calculus beyond Coq.Reals.
- *   - Hecho 5 (Borkar's two-time-scale theorem) is *imported* in the paper
- *     itself (not proved there either); recorded here as a named Axiom
- *     with that provenance, not as a proved or vacuous statement.
- *   - Proposicion 8(i) (global stability of the fast layer) and 8(vi)
- *     (reduced-Nash characterization) are not mechanized in this pass.
+ * Qué no se formaliza acá, y por qué:
+ *   - La Proposicion 7 en dimension general m (cotas de Bendixson sobre
+ *     spec(J) via S, A para una matriz m x m cualquiera) no se prueba aca:
+ *     esta en BendixsonGeneralDim.v, con aritmetica real sin biblioteca
+ *     externa. La construccion de Lyapunov del Teorema 1 en dimension
+ *     general esta en los archivos Teorema1*.v. Este archivo cubre el
+ *     caso 2x2 que necesita el ejemplo trabajado del paper (Proposicion 9)
+ *     con root_real_part_pos, y es el que usan sus instancias 2x2
+ *     (Apendice O del paper).
+ *   - El Lema 2 (regularidad de x*(theta) por el teorema de la funcion
+ *     implicita) pide calculo diferencial multivariable fuera de Coq.Reals.
+ *   - El Hecho 5 (el teorema de dos escalas de Borkar) se importa en el
+ *     paper mismo, sin prueba ahi tampoco; este archivo no lo enuncia.
+ *   - La Proposicion 9(i) (estabilidad global de la capa rapida) y 9(vi)
+ *     (caracterizacion del Nash reducido) no estan mecanizadas en esta pasada.
  *)
 
 Require Import Reals Lra.
 Require Import Libertad.RouthHurwitzLQ.
 
 (* ============================================================ *)
-(* Proposicion 8: persecucion-evasion de reglas, forma cerrada.   *)
+(* Proposicion 9: persecucion-evasion de reglas, forma cerrada.   *)
 (* ============================================================ *)
 
-Section Proposicion8.
+Section PersecucionEvasionReglas.
 
 Variables a0 c0 : R.
 Hypothesis Hac : Rabs (a0 * c0) < 1.
@@ -55,7 +54,7 @@ Qed.
 Lemma Dlq_neq0 : Dlq <> 0.
 Proof. assert (H := Dlq_pos). lra. Qed.
 
-(* J = (1/D) * [[1-c0, a0-1],[1+c0,1+a0]] (Proposicion 8(ii)) *)
+(* J = (1/D) * [[1-c0, a0-1],[1+c0,1+a0]] (Proposicion 9(ii)) *)
 Definition J11 : R := (1 - c0) / Dlq.
 Definition J12 : R := (a0 - 1) / Dlq.
 Definition J21 : R := (1 + c0) / Dlq.
@@ -88,7 +87,7 @@ Proof.
   apply Rlt_gt, Rdiv_lt_0_compat; lra.
 Qed.
 
-(* the three regimes of Proposicion 8(iv), via Routh-Hurwitz *)
+(* the three regimes of Proposicion 9(iv), via Routh-Hurwitz *)
 
 Theorem regime_convergente (H : c0 - a0 < 2) :
   Cre (root1 trJ detJ) > 0 /\ Cre (root2 trJ detJ) > 0.
@@ -113,7 +112,7 @@ Proof.
   unfold Rdiv. nra.
 Qed.
 
-(* la frecuencia del ciclo exacto, omega = sqrt(2/D) (Proposicion 8(iv)) *)
+(* la frecuencia del ciclo exacto, omega = sqrt(2/D) (Proposicion 9(iv)) *)
 Theorem ciclo_omega (H : c0 - a0 = 2) :
   snd (root1 trJ detJ) = sqrt detJ.
 Proof.
@@ -156,7 +155,7 @@ Proof.
 Qed.
 
 (* En el umbral donde se anula la traza (regime_ciclo, c0-a0=2), A es no nula:
-   "tr(S)=0 ocurre en c0-a0=2, donde A != 0" (Proposicion 8(v) del paper). *)
+   "tr(S)=0 ocurre en c0-a0=2, donde A != 0" (Proposicion 9(v) del paper). *)
 Theorem A_nonzero_at_regime_ciclo (H : c0 - a0 = 2) : A21 <> 0.
 Proof.
   unfold A21.
@@ -179,7 +178,7 @@ Qed.
 Theorem strict_convexity_constant_positive : (1 : R) > 0.
 Proof. lra. Qed.
 
-End Proposicion8.
+End PersecucionEvasionReglas.
 
 Section LinearAttentionTest.
 

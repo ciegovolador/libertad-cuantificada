@@ -1,9 +1,9 @@
 (**********************************************************************)
 (* CoupledSmallGainGlobalDecay.v                                       *)
 (*                                                                     *)
-(* La pieza que le faltaba a (H1) sobre el MAPA ACOPLADO.               *)
+(* La pieza que le faltaba a la estabilidad rapida sobre el MAPA ACOPLADO.               *)
 (*                                                                     *)
-(* POR QUE EXISTE. El paper declara, al frente, que (H1) tal como se    *)
+(* POR QUE EXISTE. El paper declara, al frente, que la estabilidad rapida tal como se    *)
 (* enuncia sobre F no tiene ninguna instancia verificada: los tres      *)
 (* regimenes cierran el subsistema de UN jugador con el entorno         *)
 (* congelado. Lo unico que habia sobre el mapa acoplado real era        *)
@@ -12,7 +12,7 @@
 (*   - `coupled_strict_contraction`: contraccion ESTRICTA en max-norm   *)
 (*   - `coupled_fixed_point_unique`: a lo sumo un punto fijo conjunto   *)
 (*                                                                     *)
-(* y el paper decia, correctamente, que eran dos piezas de (H1) y   *)
+(* y el paper decia, correctamente, que eran dos piezas de la estabilidad rapida y   *)
 (* no la hipotesis entera. La pieza que faltaba es la que convierte una      *)
 (* contraccion en ESTABILIDAD ASINTOTICA GLOBAL: que toda orbita, desde *)
 (* cualquier condicion inicial, converja al punto fijo. Eso no es un    *)
@@ -28,7 +28,7 @@
 (*                                                                     *)
 (* Lo que esto cierra y lo que no. CIERRA: bajo la condicion small-gain *)
 (* GLOBAL, el mapa acoplado de dos jugadores es globalmente y           *)
-(* geometricamente estable -- que es el contenido de (H1) -- sobre el   *)
+(* geometricamente estable -- que es el contenido de la estabilidad rapida -- sobre el   *)
 (* mapa real, no sobre un subsistema reducido. NO CIERRA: que la        *)
 (* condicion small-gain valga para la instancia softmax con parametros  *)
 (* dados; eso es una desigualdad sobre ||D_E b^P||, ||D_p b^E|| que hay *)
@@ -86,7 +86,7 @@ Proof.
 Qed.
 
 (* Estabilidad asintotica GLOBAL: desde CUALQUIER x0, no solo cerca.
-   Es la conclusion de (H1), y es lo que la contraccion sola no daba. *)
+   Es la conclusion de la estabilidad rapida, y es lo que la contraccion sola no daba. *)
 Theorem globally_asymptotically_stable (x0 : St) :
   Un_cv (fun k => d (sg_orbit x0 k) xstar) 0.
 Proof.
@@ -112,9 +112,9 @@ Proof.
 Qed.
 
 (* ================================================================== *)
-(* La consecuencia que no es (H1) sino (H4).                           *)
+(* La consecuencia que no es la estabilidad rapida sino la acotacion casi segura.                           *)
 (*                                                                     *)
-(* El Hecho 5 pide, ademas de (H1), la ACOTACION casi segura           *)
+(* El Hecho 5 pide, ademas de la estabilidad rapida, la ACOTACION casi segura           *)
 (* sup_k (||x_k|| + ||theta_k||) < infinito.  Para la mitad rapida eso  *)
 (* sale de la misma contraccion, sin hipotesis nueva: como q^k <= 1, la *)
 (* distancia al punto fijo nunca supera la inicial.  No hace falta      *)
@@ -139,7 +139,7 @@ Proof.
   nra.
 Qed.
 
-(* Dicho como lo pide (H4): existe una cota uniforme en k. *)
+(* Dicho como lo pide la acotacion casi segura: existe una cota uniforme en k. *)
 Theorem orbit_uniformly_bounded (x0 : St) :
   exists B : R, 0 <= B /\ forall k, d (sg_orbit x0 k) xstar <= B.
 Proof.
@@ -157,7 +157,7 @@ End GlobalDecay.
 (* y no una clausura de nada. `CoupledSmallGain.v` da la contraccion    *)
 (* estricta en max-norm sobre el estado (p,e) del par de DOS jugadores; *)
 (* aca se la enchufa, con el estado como par de reales y `dinf` como    *)
-(* distancia, y sale la conclusion que (H1) pide.                       *)
+(* distancia, y sale la conclusion que la estabilidad rapida pide.                       *)
 (* ================================================================== *)
 
 Require Import Libertad.CoupledSmallGain.
@@ -182,7 +182,7 @@ Proof. unfold cdist. apply dinf_nonneg. Qed.
 Lemma cstep_contracts (x y : R * R) : cdist (cstep x) (cstep y) <= qc * cdist x y.
 Proof. unfold cdist, cstep. simpl. apply coupled_contracts. Qed.
 
-(* (H1) SOBRE EL MAPA ACOPLADO: dado el punto fijo conjunto -- unico por
+(* la estabilidad rapida SOBRE EL MAPA ACOPLADO: dado el punto fijo conjunto -- unico por
    `coupled_fixed_point_unique` -- toda orbita, desde cualquier estado
    inicial, converge a el, y lo hace geometricamente. Es la pieza que
    faltaba: contraccion + unicidad no daban convergencia global sin
@@ -203,7 +203,7 @@ Proof.
            qc_nonneg cstep_contracts xstar Hfix).
 Qed.
 
-(* (H4), mitad rapida, sobre el par acoplado real. *)
+(* la acotacion casi segura, mitad rapida, sobre el par acoplado real. *)
 Theorem coupled_orbit_bounded
   (xstar : R * R) (Hfix : cstep xstar = xstar) (x0 : R * R) :
   exists B : R, 0 <= B /\ forall k, cdist (sg_orbit (R * R) cstep x0 k) xstar <= B.
@@ -280,7 +280,7 @@ Proof.
   unfold qreal. apply Rmax_lub_lt; nra.
 Qed.
 
-(* (H1), pieza de convergencia, sobre el par CONCRETO -- ya sin
+(* la estabilidad rapida, pieza de convergencia, sobre el par CONCRETO -- ya sin
    `Hypothesis` sobre el mapa. El punto fijo sigue entrando como dato:
    su EXISTENCIA no se prueba aca (Banach sobre (R*R, dinf) la daria, y
    es trabajo aparte), asi que el enunciado dice "dado un punto fijo",

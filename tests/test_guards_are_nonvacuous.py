@@ -278,6 +278,16 @@ def test_duplicate_guard_catches_a_new_owner_of_a_known_name(dup_tree):
         mod.test_no_unacknowledged_duplicate_definitions()
 
 
+def test_duplicate_guard_catches_a_lost_owner_of_a_known_name(dup_tree):
+    """The mirror case (2026-10-25): a module stops defining the name, three owners
+    remain listed, and the registry names a module that no longer defines it."""
+    mod, theories, registry = dup_tree
+    (theories / "C.v").write_text("Definition shared : nat := 2.\n")
+    registry.write_text("# acknowledged\nshared: A, B, C, D\n")
+    with pytest.raises(AssertionError):
+        mod.test_no_unacknowledged_duplicate_definitions()
+
+
 def test_duplicate_guard_catches_a_stale_registry_entry(dup_tree):
     mod, _, registry = dup_tree
     registry.write_text(registry.read_text() + "gone_away: A, B\n")

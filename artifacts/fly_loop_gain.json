@@ -1,0 +1,65 @@
+{
+ "gains": [
+  {
+   "gain": 0.5,
+   "transfer_final": 2.199496224692265e-07,
+   "d_bulk_final": 0.011490575706522272,
+   "d_motor_final": 2.527347788603639e-09,
+   "motor_live_frac": 1.0,
+   "density_final": 0.18752189813495587,
+   "transfer_ratio_to_unit_gain": 0.057995033770217704,
+   "cubic_prediction": 0.125
+  },
+  {
+   "gain": 0.9,
+   "transfer_final": 2.2294616795606266e-06,
+   "d_bulk_final": 0.012204062697934668,
+   "d_motor_final": 2.7208490120000615e-08,
+   "motor_live_frac": 1.0,
+   "density_final": 0.21162986424402985,
+   "transfer_ratio_to_unit_gain": 0.5878514540920163,
+   "cubic_prediction": 0.7290000000000001
+  },
+  {
+   "gain": 1.0,
+   "transfer_final": 3.792559606753391e-06,
+   "d_bulk_final": 0.012416177149710701,
+   "d_motor_final": 4.7089091928287254e-08,
+   "motor_live_frac": 1.0,
+   "density_final": 0.21985925613609497,
+   "transfer_ratio_to_unit_gain": 1.0,
+   "cubic_prediction": 1.0
+  },
+  {
+   "gain": 1.1,
+   "transfer_final": 6.596843317475382e-06,
+   "d_bulk_final": 0.012647557619275633,
+   "d_motor_final": 8.343395596310331e-08,
+   "motor_live_frac": 1.0,
+   "density_final": 0.22974594821025104,
+   "transfer_ratio_to_unit_gain": 1.7394171750731138,
+   "cubic_prediction": 1.3310000000000004
+  },
+  {
+   "gain": 1.5,
+   "transfer_final": 8.074339408575846e-05,
+   "d_bulk_final": 0.013892735536982575,
+   "d_motor_final": 1.1217466203918052e-06,
+   "motor_live_frac": 1.0,
+   "density_final": 0.2994382447523609,
+   "transfer_ratio_to_unit_gain": 21.289947280453845,
+   "cubic_prediction": 3.375
+  },
+  {
+   "gain": 2.0,
+   "transfer_final": 0.0005238178864938928,
+   "d_bulk_final": 0.01657699595880999,
+   "d_motor_final": 8.68332698756165e-06,
+   "motor_live_frac": 1.0,
+   "density_final": 0.44328774832749973,
+   "transfer_ratio_to_unit_gain": 138.11724555657162,
+   "cubic_prediction": 8.0
+  }
+ ],
+ "note": "E0: transfer vs global gain; cubic_prediction is g^3, the geometric-decay-over-three-hops null hypothesis."
+}

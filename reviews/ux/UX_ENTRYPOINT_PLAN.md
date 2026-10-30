@@ -90,7 +90,7 @@ propio siguiente-paso obvio y no vuelve a preguntar.
 |---|---|---|
 | Conducta `b=(V·N)/C`, campo de Lewin, atención | §2.1–2.2, Def. 1–2 | campo-lab.html |
 | Libertad-de-meta, tricotomía Zenón/cinta/Reina Roja, `γ̂` | §3, Def. 3–4, Prop. 2 | meta-lab.html |
-| Libertad-de-continuación, `|λ|`, 6 destinos del Cor. 1 | §4.1–4.4 | continuacion-lab.html |
+| Libertad-de-continuación, `\|λ\|`, 6 destinos del Cor. 1 | §4.1–4.4 | continuacion-lab.html |
 | Juego lento LQ, Reina Roja de reglas, `J=S_J+A`, umbral `c₀−a₀=2` | §4.5, Teo. 1, Prop. 7–8 | reglas-lab.html |
 | AC duro, clases de Wolfram, Life | Ap. I, H, G | ac-lab.html |
 | Puente AC↔atención a `T→0`, bisimulación | Ap. I, Prop. 5/14 | ac-blando-lab.html |

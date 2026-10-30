@@ -111,7 +111,7 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    connection does not override a recorded decision. Default to proposing the edit and
    asking, rather than applying it, unless the user has already said to proceed.
    If a connection exposes a real gap (an unclosed hypothesis, a missing proof, an
-   (H1)-style condition), default to proposing a fix for the root cause, not a caveat
+   unclosed-scope condition), default to proposing a fix for the root cause, not a caveat
    that states the gap more clearly — a scope disclaimer is the fallback when the real
    fix is out of scope for this pass, not the first move.
    **Check for forward dependency before choosing where new content lives.** If the new

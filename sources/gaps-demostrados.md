@@ -36,8 +36,8 @@ referencia de numeración vigente.
 **Actualización (2026-08-08): §1.4 (Afirmación 3) cerrada.** La "BRECHA FORMAL" de esta
 sección —"no hay un teorema que garantice que el iterado constante rastree la EDO
 lenta"— ya no es cierta: `sources/umbral-rapido-lento-tracking-pasos-constantes.md`
-prueba ese teorema (condicional a (H1) local y uniforme, no a (H1) global — la Afirmación
-3 original queda correcta como estaba **para el caso en que (H1) mismo sigue abierto**,
+prueba ese teorema (condicional a la estabilidad rápida local y uniforme, no a la estabilidad rápida global — la Afirmación
+3 original queda correcta como estaba **para el caso en que la estabilidad rápida misma sigue abierta**,
 que es la instancia softmax libre), integrado en `paper.md` Apéndice K.14. Mecanizado en
 `coq/theories_native/TwoTimescaleTracking.v` (núcleo cuantitativo, 0 `Admitted`). §1.4 se
 deja sin reescribir, como registro de lo que decía la revisión original de 2026-07-14;
@@ -45,7 +45,7 @@ ver Apéndice K.14 para el estado actual.
 
 ---
 
-## 1. (H1)–(H4) no verificadas para la instancia softmax
+## 1. las cuatro hipótesis del puente no verificadas para la instancia softmax
 
 ### 1.1 Planteamiento
 
@@ -63,9 +63,9 @@ $$E_{t+1} = (1-\mu') E_t + \mu' E'_t + \eta\,b^E_t(p_t, E_t),$$
 donde $b^P_t = \operatorname{softmax}\big(Q_t K_t^\top / T\big)\,V_t$ con
 $Q_t = W_q^P p_t$ y filas $K_t, V_t$ desde $W_k^P E_t, W_v^P E_t$.
 
-### 1.2 (H1): unicidad + estabilidad global del punto fijo → NO VERIFICADA
+### 1.2 la estabilidad rápida: unicidad + estabilidad global del punto fijo → NO VERIFICADA
 
-**Definición.** (H1) exige: existe $\Theta_0\subseteq\Theta$ abierto tal que $\forall\theta\in\Theta_0$,
+**Definición.** la estabilidad rápida exige: existe $\Theta_0\subseteq\Theta$ abierto tal que $\forall\theta\in\Theta_0$,
 la EDO $\dot x = h(x;\theta) = F(x;\theta)-x$ tiene un único equilibrio $x^*(\theta)$,
 **globalmente asintóticamente estable**.
 
@@ -114,7 +114,7 @@ con $E$ fijo, Yun et al. (2020, *NeurIPS*, Theorem 2) muestran que el mapa puede
 múltiples puntos fijos cuando $T$ es finita. Por extensión, el juego acoplado de §2.2
 hereda al menos la misma multiplicidad cuando uno de los jugadores tiene $E$ fijo. ∎
 
-### 1.3 (H2): Lipschitz global de $h$ y $g$ → FALSA salvo que $\Theta$ sea acotado
+### 1.3 Lipschitz global de $h$ y $g$ → FALSA salvo que $\Theta$ sea acotado
 
 **Afirmación 2.** $h(x;\theta)$ es $C^\infty$ pero **no** Lipschitz global en
 $\mathbb{R}^n \times \mathbb{R}^m$ porque los términos lineales $\lambda' p$, $\mu' E$
@@ -133,9 +133,9 @@ respecto a $W_q, W_k, W_v$, que escalan con $\|p\|$ y $\|E\|$ sin cota uniforme.
 *Precisión.* El paper dice "El softmax es $C^\infty$ y Lipschitz en compactos, pero ni la
 unicidad global del equilibrio rápido ni la acotación de los iterados están probadas para
 el mapa de atención" (línea 860). Esto es correcto. La consecuencia es que **el Teorema 1
-no aplica a la instancia softmax hasta que se verifiquen (H1)–(H4)**.
+no aplica a la instancia softmax hasta que se verifiquen las cuatro hipótesis del puente**.
 
-### 1.4 (H3): pasos decrecientes vs. constantes → BRECHA FORMAL
+### 1.4 los pasos decrecientes: pasos decrecientes vs. constantes → BRECHA FORMAL
 
 **Hecho.** La Definición 7 usa pasos **constantes** $(\eta, \eta_s)$ con $\eta_s \ll \eta$.
 El Hecho 5 (Borkar) exige pasos **decrecientes** con $\sum a_k = \sum b_k = \infty$,
@@ -151,7 +151,7 @@ softmax.
 "Con pasos constantes se espera *tracking* con error $O(\eta + \eta_s/\eta)$
 —perturbación singular / convergencia débil—, que **no probamos aquí**". ∎
 
-### 1.5 (H4): acotación de los iterados → NO VERIFICADA
+### 1.5 la acotación casi segura: acotación de los iterados → NO VERIFICADA
 
 **Afirmación 4.** No se ha demostrado que $\sup_k(\|x_k\| + \|\theta_k\|) < \infty$ para
 la instancia softmax con pesos arbitrarios.
@@ -321,7 +321,7 @@ Los gaps demostrados arriba son:
 
 | Gap | Tipo | Severidad | Reparable en el paper |
 |-----|------|-----------|----------------------|
-| (H1)–(H4) no verificadas para softmax | Condicionalidad no satisfecha | Alta (afecta el "resultado central") | No sin demostrar las hipótesis; sí mejorando la señalización al lector |
+| las cuatro hipótesis del puente no verificadas para softmax | Condicionalidad no satisfecha | Alta (afecta el "resultado central") | No sin demostrar las hipótesis; sí mejorando la señalización al lector |
 | Dos Reina Rojas formalmente independientes | Falta de comparación explícita | Baja | Agregar una demostración breve (la Proposición A de este workbench) |
 | Marcas ≈ en Apéndice H | Sobreestimación leve de la evidencia | Media | Ajustar la leyenda de la tabla o agregar una nota al pie |
 | PLACEHOLDER en L2922 | Pre-publicación | Baja (bloqueante para preprint) | Reemplazar con enlace real |

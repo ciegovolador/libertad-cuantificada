@@ -35,8 +35,13 @@ PIDFILE="/tmp/libertad-web-$PORT.pid"
 LOGFILE="/tmp/libertad-web-$PORT.log"
 
 # The real listener PID for the port, from ss (same-user access). Empty if none.
+# ss is Linux-only; on macOS (no ss) the same question goes to lsof.
 listener_pid() {
-  ss -tlnp 2>/dev/null | grep -E ":$PORT\b" | grep -oE 'pid=[0-9]+' | head -1 | grep -oE '[0-9]+' || true
+  if command -v ss >/dev/null 2>&1; then
+    ss -tlnp 2>/dev/null | grep -E ":$PORT\b" | grep -oE 'pid=[0-9]+' | head -1 | grep -oE '[0-9]+' || true
+  else
+    lsof -tiTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | head -1 || true
+  fi
 }
 
 port_in_use() {
@@ -87,7 +92,11 @@ stop() {
 # use", nor linger silently when its pidfile was lost.
 start() {
   kill_listener
-  (setsid python3 "$ROOT/analysis/server_handler.py" "$PORT" </dev/null >>"$LOGFILE" 2>&1 &)
+  # setsid detaches on Linux; stock macOS has no setsid, so fall back to nohup. Either way the
+  # pidfile comes from the real listener below, never from $! of the wrapper.
+  local detach=setsid
+  command -v setsid >/dev/null 2>&1 || detach=nohup
+  ($detach python3 "$ROOT/analysis/server_handler.py" "$PORT" </dev/null >>"$LOGFILE" 2>&1 &)
   rm -f "$PIDFILE"
   local pid=""
   for _ in $(seq 1 20); do

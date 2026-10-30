@@ -52,8 +52,45 @@
 -theories_native/DelayBendixsonMargin.v
 -theories_native/EmaSymmetricBlocksSafe.v
 # 2026-09-14: Proposicion14ivClosed cierra la Proposición 14(iv) en forma cerrada
-# (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba; ZZZ es un
-# scaffold de hand-derivation para la construcción Cl(m) de m general (compila
+# (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba;
+# CliffordGeneralMDerivation es una derivacion a mano para la construcción Cl(m) de m general (compila
 # vacío; papel: 1 de las teorías del bloque nativo).
 -theories_native/Proposicion14ivClosed.v
--theories_native/ZZZCliffordGeneralM.v
+-theories_native/CliffordGeneralMDerivation.v
+# 2026-09-24: CubeNoiseOperatorGeneralN cierra la Proposición 21(i) en GENERAL n bajo la
+# convención NATIVA (primitivos re-derivados, sin imports WASM): 10 lemmas de soporte
+# (atomo_par/atomo_impar/atomo_factor, denom_nz, marginal, fubini_cubo, big_mkcond_S,
+# big_mul_cond, eq_bigr_cube, denom_factor) más `proposicion21i_general` Qed. Contraparte
+# mathcomp de `FourierWalshGeneralN.v` (track WASM); papel: 1 de las teorías del bloque nativo.
+-theories_native/CubeNoiseOperatorGeneralN.v
+# 2026-10-09: FastEquilibriumExistsInteriorHull cierra la recíproca del criterio del casco
+# (origen interior ⇒ existe equilibrio rápido) y la unicidad, con las regiones dadas.
+# mathcomp-analysis sólo para el minimizador (EVT_min_rV sobre una caja, rV_compact);
+# la condición de primer orden sin derivadas. Generalizado a logits con prior s (24 Qed).
+-theories_native/FastEquilibriumExistsInteriorHull.v
+# 2026-10-26: Proposicion4SpectralRadiusCriterion cierra la Proposición 4 (∅ → ⊢): el
+# criterio rho(D_xF) en dimensión n por Schur (spectral.v) y una norma reescalada, sin
+# Gelfand ni Jordan; (i) decaimiento, (ii) explosión real, (iii) genericidad, el filo
+# polinómico y el caso escalar (73 Qed).
+-theories_native/Proposicion4SpectralRadiusCriterion.v
+# 2026-10-26: Lema2EquilibriumSensitivity cierra el Lema 2 (∅ → ⊢) desde su hipótesis: la
+# estabilidad rápida local ya es una rama C^1, así que basta la regla de la cadena
+# (mathcomp-analysis, derive.v) y la inversión de I - D_xF; sin función implícita. Con la
+# Observación 6 desde el Lema 2(i), en el mismo núcleo (63 Qed).
+-theories_native/Lema2EquilibriumSensitivity.v
+# 2026-10-26: ContractionBranchDifferentiable cierra la Observación 6 (◐ → ⊢) bajo su propia
+# hipótesis: la contracción uniforme en x (en una norma nu equivalente a la del máximo) da la
+# rama de puntos fijos de Ftil, única y diferenciable, sin función implícita (20 Qed).
+-theories_native/ContractionBranchDifferentiable.v
+# 2026-10-26: Proposicion6SecondOrder, la condición de segundo orden de la Proposición 6(ii) en
+# dimensión n (◐ → ⊢): Taylor de una variable sobre el segmento y la compacidad de la esfera (15 Qed).
+-theories_native/Proposicion6SecondOrder.v
+# 2026-10-26: Definicion9RedQueenGeneralDim, la Definición 9 en dimensión general (◐ → ⊢) sobre el
+# espectro complejo, con sus dos condiciones necesarias y el régimen no vacío (13 Qed).
+-theories_native/Definicion9RedQueenGeneralDim.v
+# 2026-10-26: Definicion6DestiniesPartition, la Definición 6 entera (◐ → ⊢): los seis destinos con
+# su precedencia y la partición que la definición afirma, más sus dos imposibilidades (13 Qed).
+-theories_native/Definicion6DestiniesPartition.v
+# 2026-10-26: ReducedObservableLawGeneralDim, la ley reducida del observable en dimensión general
+# (◐ → ⊢): el desbalance W_qW_q^T - W_k^TW_k decae como e^{-2μt} (24 Qed).
+-theories_native/ReducedObservableLawGeneralDim.v

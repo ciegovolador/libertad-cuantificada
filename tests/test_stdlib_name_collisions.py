@@ -366,6 +366,14 @@ def test_no_unacknowledged_duplicate_definitions():
                     f"{name} gained definer(s) {', '.join(gained)} "
                     f"(acknowledged: {', '.join(acknowledged[name])})"
                 )
+            # Losing a definer is drift too: the registry would keep naming a module that
+            # no longer defines the name (found 2026-10-25, when renaming
+            # FluctuationDissipationGeneralDirection's helpers left five stale owners).
+            lost = sorted(set(acknowledged[name]) - set(owners))
+            if lost:
+                problems.append(
+                    f"{name} lost definer(s) {', '.join(lost)}: remove them from the registry"
+                )
     assert not problems, (
         f"{len(problems)} duplicate-definition change(s) not acknowledged in "
         f"{DUPLICATES_REGISTRY.name}:\n  "

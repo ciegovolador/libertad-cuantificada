@@ -22,12 +22,11 @@ import ...` — every build_*_lab.py is invoked as `python analysis/build_x.py`
 sys.path[0], so the bare import resolves without any path configuration.
 """
 
+from hashlib import sha256
+from pathlib import Path
 from typing import Final
 
 import nav_map
-from typing import Final
-from hashlib import sha256
-from pathlib import Path
 
 
 def site_css_href() -> str:

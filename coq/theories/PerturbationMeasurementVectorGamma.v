@@ -44,7 +44,7 @@ Require Import Reals Lra.
 Require Import Libertad.BendixsonGeneralDim.
 Open Scope R_scope.
 
-Section Proposicion20PartD.
+Section MedicionPorPerturbacionParteD.
 
 Variable n : nat.
 Variable S A : nat -> nat -> R.
@@ -125,4 +125,4 @@ Proof. eapply bendixson_real_part; eassumption. Qed.
 Theorem gamma_bendixson_imag_part : - opA <= b <= opA.
 Proof. eapply bendixson_imag_part; eassumption. Qed.
 
-End Proposicion20PartD.
+End MedicionPorPerturbacionParteD.

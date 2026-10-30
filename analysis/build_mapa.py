@@ -27,6 +27,7 @@ import re
 import sys
 from pathlib import Path
 
+import paper_refs
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,6 +35,7 @@ SRC = ROOT / "MAPA_CONCEPTUAL.md"
 OUT = ROOT / "artifacts" / "web" / "mapa-conceptual.html"
 ENGINE = ROOT / "analysis" / "mapa_engine.js"
 ENGINE_CSS = ROOT / "analysis" / "mapa_engine.css"
+TITLE = paper_refs.front_matter()["title"]
 
 # Cluster display name (as it appears in "### Name") -> short id used by the
 # graph's CLUSTERS array (see the <script> in mapa-conceptual.html).
@@ -48,7 +50,7 @@ CLUSTER_MAP = [
 ]
 
 MARK_TO_STATUS = {
-    "⊢": "proven",
+    "✓": "proven",
     "~": "conjecture",
     "≈": "heuristic",
     "∅": "open",
@@ -164,10 +166,10 @@ def substitute_array(html: str, var_name: str, data) -> str:
 def _body_html(nnodes: int, nedges: int) -> str:
     return f"""<div class="wrap">
   <header class="masthead">
-    <span class="eyebrow">la libertad como acoplamiento · mapa conceptual</span>
-    <h1>Mapa conceptual — la libertad como acoplamiento</h1>
-    <p class="eli5" style="font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch;">Imagina un mapa donde cada punto es una idea clave del paper y cada línea dice cómo se relacionan. Arrastra, haz click, explora: así se ve la libertad matemática hecha visible.</p>
-    <p class="dek">{nnodes} objetos del proyecto y {nedges} relaciones entre ellos, en el mismo vocabulario epistémico que usa el paper: <code>⊢</code> demostrado, <code>~</code> conjetura, <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y refutado. Arrastrá los nodos, pasá el mouse por una arista para ver el enunciado exacto, hacé click en un nodo para aislar su vecindario.</p>
+    <span class="eyebrow">mapa conceptual</span>
+    <h1>Mapa conceptual — {TITLE}</h1>
+    <p class="eli5" style="font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch;">Imaginá un mapa donde cada punto es una idea clave del paper y cada línea dice cómo se relacionan. Arrastrá, hacé click, explorá: así se ve la libertad matemática hecha visible.</p>
+    <p class="dek">{nnodes} objetos del proyecto y {nedges} relaciones entre ellos, en el vocabulario epistémico de las tablas del [[ref:e8c0507c-68e5-4c6c-91e6-506667d0cc5c]] del paper: <code>✓</code> demostrado, <code>~</code> conjetura, <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y refutado. Arrastrá los nodos, pasá el mouse por una arista para ver el enunciado exacto, hacé click en un nodo para aislar su vecindario.</p>
   </header>
 
   <div class="stage">
@@ -234,30 +236,30 @@ def main() -> int:
         "J": "reglas-lab",
         "Teo1": "reglas-lab",
         "RR": "reglas-lab",
-        "Prop.8": "reglas-lab",
+        "lq": "reglas-lab",
         "Hecho5": "reglas-lab",
-        "Prop.12": "reglas-lab",
-        "Prop.13": "reglas-lab",
-        "Cor.4": "reglas-lab",
-        "Prop.15": "reglas-lab",
-        "Obs.7": "reglas-lab",
-        "Prop.17": "reglas-lab",
-        "Cor.5": "reglas-lab",
+        "retro": "reglas-lab",
+        "det-m2": "reglas-lab",
+        "arbol": "reglas-lab",
+        "pb": "reglas-lab",
+        "noid-A": "reglas-lab",
+        "sondeo-reglas": "reglas-lab",
+        "escalas": "reglas-lab",
         "val-mv": "ac-blando-lab",
         "B_A": "ac-blando-lab",
         "κ": "ac-blando-lab",
-        "Prop.9": "ac-blando-lab",
-        "Prop.11": "ac-blando-lab",
-        "Prop.14": "ac-blando-lab",
-        "Obs.5": "ac-blando-lab",
-        "Obs.6": "ac-blando-lab",
-        "Obs.8": "ac-blando-lab",
-        "Prop.16": "reglas-lab",
+        "conflicto": "ac-blando-lab",
+        "lagrange": "ac-blando-lab",
+        "ortonorm": "ac-blando-lab",
+        "lecturas-lq": "ac-blando-lab",
+        "grado2-Hw": "ac-blando-lab",
+        "muestreo": "ac-blando-lab",
+        "dim-gral": "reglas-lab",
         "Wolfram": "ac-lab",
-        "Prop.5": "ac-blando-lab",
+        "ac-atencion": "ac-blando-lab",
         "tab-per": "tabla-periodica",
         "bisim": "ac-blando-lab",
-        "Obs.2": "meta-lab",
+        "noid": "meta-lab",
         "Leven": "ac-lab",
         "still": "ac-lab",
         "H(w)": "campo-lab",
@@ -272,10 +274,9 @@ def main() -> int:
     node_ids = {n["id"] for n in nodes}
     dangling = [(s, d) for s, d, _, _ in edges if s not in node_ids or d not in node_ids]
     if dangling:
-        print(
-            f"warning: {len(dangling)} edge(s) reference an id not in nodes: {dangling[:5]}",
-            file=sys.stderr,
-        )
+        # An edge to a missing node draws nothing and says nothing: renaming a node id
+        # (e.g. `λ'` -> `cont`) without its edges used to ship a silently thinner map.
+        raise SystemExit(f"{len(dangling)} edge(s) reference an id not in nodes: {dangling[:5]}")
 
     # Build body_content idempotently from the engine + data (not from the
     # existing file) to avoid double-wrapping on repeated builds. Previous
@@ -318,8 +319,8 @@ def main() -> int:
     # layout (canvas-shell, panel, toolbar, tooltip, legend) lives in
     # analysis/mapa_engine.css so it too is a tracked source.
     html = template_base.render_reference_page(
-        title="Mapa conceptual — la libertad como acoplamiento",
-        description="Mapa conceptual interactivo de libertad cuantificada: cómo se conectan los conceptos del paper.",
+        title=f"Mapa conceptual — {TITLE}",
+        description="Mapa conceptual interactivo de Libertad cuantificada: cómo se conectan los conceptos del paper.",
         body_html=body_content,
         slug="mapa-conceptual",
         head_css=ENGINE_CSS.read_text(encoding="utf-8"),
@@ -338,7 +339,7 @@ MINIMAL_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapa conceptual — la libertad como acoplamiento</title>
+<title>Mapa conceptual</title>
 <!--FONT_LINKS-->
 <!--NAV_HEAD_JS-->
 <style>
@@ -347,7 +348,7 @@ MINIMAL_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <!--NAV-->
-<p class="eli5">Un grafo que muestra cómo se relacionan 52 conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (⊢ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
+<p class="eli5">Un grafo que muestra cómo se relacionan los conceptos del marco: nodos = ideas (libertad, γ, λ, atención, autómata celular...), aristas = proposiciones del paper que las conectan (✓ = demostrado, ~ = conjetura). Arrastra para explorar; clic en un nodo muestra su nota y referencias.</p>
 <canvas id="canvas" role="img" aria-label="Mapa conceptual interactivo: 52 conceptos y sus proposiciones conectadas por flechas"></canvas>
 <script>
   var nodes = [

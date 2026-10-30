@@ -15,10 +15,11 @@ Usage:
     )
 """
 
-from typing import Final, Optional
+from typing import Final
 
 import lab_theme
 import nav_map
+import paper_refs
 
 # Shared CSS for icon-plus-text buttons. The icon SVGs are injected by
 # CANVAS_GUARD_JS (a JS enhancer re-applies them when a run/pause button
@@ -232,7 +233,9 @@ def render_page(
 </body>
 </html>
 """
-    return html
+    # Stable paper references ([[ref:<uuid>]]) become the current result number here,
+    # so a renumbering of the paper cannot leave a page citing the wrong object.
+    return paper_refs.resolve(html)
 
 
 def render_lab_page(
@@ -373,7 +376,7 @@ def register_kicker(slug: str) -> str:
     except ValueError:
         return ""
     return (
-        f'<p class="lab-kicker">la libertad como acoplamiento · '
+        f'<p class="lab-kicker">{paper_refs.front_matter()["title"]} · '
         f'parada <span class="stop-n">{n:02d}</span> de {len(stops)}</p>'
     )
 

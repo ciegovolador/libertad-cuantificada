@@ -1,0 +1,56 @@
+{
+  "dataset": "malecns",
+  "density": 0.000943678604026703,
+  "graph_ca_attention_agreement": 0.8310376882742866,
+  "in_degree": {
+    "max": 11526,
+    "median": 100.0,
+    "min": 0
+  },
+  "n_neurons": 164587,
+  "n_signed_sum": 71479702.0,
+  "n_synapses_total": 124025046.0,
+  "nnz_edges": 25563197,
+  "orbits": {
+    "att": {
+      "final": 0.9971504432306318,
+      "first8": [
+        0.9259,
+        0.995,
+        0.9971,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972,
+        0.9972
+      ],
+      "max": 0.9971504432306318,
+      "min": 0.9258507658563556
+    },
+    "thr": {
+      "final": 0.903115069841482,
+      "first8": [
+        0.7659,
+        0.898,
+        0.9064,
+        0.9028,
+        0.8986,
+        0.9041,
+        0.9057,
+        0.9031
+      ],
+      "max": 0.9063899335913529,
+      "min": 0.7659231895593213
+    }
+  },
+  "out_degree": {
+    "max": 11203,
+    "median": 113.0,
+    "min": 0
+  },
+  "signed": true,
+  "spectral_radius_abs": 6031.834506818781,
+  "spectral_radius_colnorm_abs": 0.9999999999999999,
+  "spectral_radius_colnorm_sgn": 0.9999999999996997,
+  "spectral_radius_sgn": 4104.637978913768
+}

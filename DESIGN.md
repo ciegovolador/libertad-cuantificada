@@ -1,9 +1,9 @@
 # Design System — libertad cuantificada
 
 ## Product Context
-- **What this is:** a formally-proved math/physics theory (quantified freedom for
-  coupled two-player dynamical systems), published as a rigorous LaTeX-style paper,
-  a partial Coq formalization, five interactive web labs, and a forthcoming narrative
+- **What this is:** a mathematical framework with local, conditional results (quantified
+  freedom for coupled two-player dynamical systems), published as a rigorous paper,
+  a partial Coq formalization, a set of interactive web labs, and a forthcoming narrative
   popular-science book series ("Libertad cuantificada y zapatos de goma").
 - **Who it's for:** researchers reading the paper, curious non-specialists using the
   labs and eventually the book — explicitly including readers with zero math

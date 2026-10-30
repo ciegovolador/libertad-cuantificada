@@ -1,0 +1,309 @@
+{
+ "args": {
+  "tau": [
+   0.0
+  ],
+  "cycles": 10,
+  "episodes": 12,
+  "cap": 60,
+  "no_null": false,
+  "colnorm": true,
+  "plasticity": true,
+  "graded": 0.3,
+  "lr": 0.05,
+  "seed": 3,
+  "cache": "/home/m/Documents/lab/libertad/artifacts/malecns_signed_csr.npz",
+  "out": "fly_loop_plastic.json"
+ },
+ "results": [
+  {
+   "control": "real",
+   "tau": 0.0,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436827828104785,
+     "density_mean": 0.6722015360421527,
+     "readout_mean": 0.03196949978725245,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6631602198640479,
+     "readout_mean": 0.03197295984069706,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6721182246029083,
+     "readout_mean": 0.031965229458695,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 10,
+     "actions": [
+      10,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6792658233891157,
+     "readout_mean": 0.03196192546273632,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6721672959496087,
+     "readout_mean": 0.031969274103523286,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 10,
+     "actions": [
+      10,
+      0
+     ],
+     "density_final": 0.7436852576269377,
+     "density_mean": 0.6793432368212253,
+     "readout_mean": 0.03196077650004357,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6721877591748304,
+     "readout_mean": 0.031969220798781936,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6721477110121324,
+     "readout_mean": 0.03196920448826354,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6720929183355666,
+     "readout_mean": 0.031966659138884065,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 10,
+     "actions": [
+      10,
+      0
+     ],
+     "density_final": 0.7436852576267703,
+     "density_mean": 0.6791655001016508,
+     "readout_mean": 0.031959139650898125,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.6722321055063389,
+     "readout_mean": 0.03196927017915637,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.7436852576269382,
+     "density_mean": 0.67214296682712,
+     "readout_mean": 0.03196930110477084,
+     "switch_frac": 0.0
+    }
+   ],
+   "median_steps": 9.0,
+   "mean_action0": 9.166666666666666,
+   "mean_density": 0.6731854414688915,
+   "mean_readout": 0.031966871709475216,
+   "mean_switch": 0.0
+  },
+  {
+   "control": "shuffled",
+   "tau": 0.0,
+   "episodes": [
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.813581854050589,
+     "density_mean": 0.7343410846252529,
+     "readout_mean": 0.0007323540544491704,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 8,
+     "actions": [
+      8,
+      0
+     ],
+     "density_final": 0.8135818477054749,
+     "density_mean": 0.7243359077163429,
+     "readout_mean": 0.0010134120086988385,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135818416729736,
+     "density_mean": 0.7343252987564072,
+     "readout_mean": 0.0007729360667031449,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 10,
+     "actions": [
+      10,
+      0
+     ],
+     "density_final": 0.8135818359379061,
+     "density_mean": 0.7422156718636502,
+     "readout_mean": 0.0005328296323611648,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135818304858097,
+     "density_mean": 0.7343046077811382,
+     "readout_mean": 0.0007323514193771333,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 10,
+     "actions": [
+      10,
+      0
+     ],
+     "density_final": 0.813581825302904,
+     "density_mean": 0.7422913837628906,
+     "readout_mean": 0.0005357476066157774,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135818203760625,
+     "density_mean": 0.7343575135199433,
+     "readout_mean": 0.0007160612467727034,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135818156927822,
+     "density_mean": 0.7342850169422594,
+     "readout_mean": 0.0007323497870606907,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135818112411557,
+     "density_mean": 0.7342264498862566,
+     "readout_mean": 0.0007388361832919329,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 10,
+     "actions": [
+      10,
+      0
+     ],
+     "density_final": 0.8135818070098453,
+     "density_mean": 0.7421167688429451,
+     "readout_mean": 0.0005965652235321417,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135818029880556,
+     "density_mean": 0.7343693921389348,
+     "readout_mean": 0.0007323484012727989,
+     "switch_frac": 0.0
+    },
+    {
+     "steps": 9,
+     "actions": [
+      9,
+      0
+     ],
+     "density_final": 0.8135817991655103,
+     "density_mean": 0.7342802764125113,
+     "readout_mean": 0.0007323479424420971,
+     "switch_frac": 0.0
+    }
+   ],
+   "median_steps": 9.0,
+   "mean_action0": 9.166666666666666,
+   "mean_density": 0.7354541143540444,
+   "mean_readout": 0.000714011631048133,
+   "mean_switch": 0.0
+  }
+ ],
+ "n_neurons": 164587,
+ "nnz": 25563197,
+ "note": "structure matters iff real != shuffled under identical loop"
+}

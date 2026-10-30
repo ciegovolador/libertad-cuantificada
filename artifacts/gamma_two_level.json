@@ -1,0 +1,119 @@
+{
+ "config": {
+  "lambda_identity": 3.0,
+  "mu_norm": 0.5,
+  "seed": 0,
+  "d": 16,
+  "nregions": 8,
+  "temp": 2.0,
+  "nsteps": 400
+ },
+ "operating_point": {
+  "v": 0.5506526827812195,
+  "u": 0.6973286867141724,
+  "sdot": 0.14667600393295288,
+  "note": "one level gives one number; u(v0) and v0 fix the LEVEL of the reaction, not its slope. Every gamma is consistent with this observation, which is Observacion 2 as an arithmetic fact rather than a citation."
+ },
+ "two_level": [
+  {
+   "relative_step": 0.4,
+   "v1": 0.5506526827812195,
+   "v2": 0.7571576237678528,
+   "delta_v": 0.2065049409866333,
+   "u1": 0.6973286867141724,
+   "u2": 0.7798786163330078,
+   "sdot1": 0.14667600393295288,
+   "sdot2": 0.02272099256515503,
+   "gamma_hat": 0.39974796353264386,
+   "gamma_closed_form_at_v1": 0.5496588573749284,
+   "bias": -0.1499108938422845,
+   "predicted_bias_first_order": -0.20613223807735007,
+   "freedom_hat": 0.6002520364673561
+  },
+  {
+   "relative_step": 0.2,
+   "v1": 0.5506526827812195,
+   "v2": 0.6544575095176697,
+   "delta_v": 0.1038048267364502,
+   "u1": 0.6973286867141724,
+   "u2": 0.7453364133834839,
+   "sdot1": 0.14667600393295288,
+   "sdot2": 0.09087890386581421,
+   "gamma_hat": 0.4624806781981171,
+   "gamma_closed_form_at_v1": 0.5496588573749284,
+   "bias": -0.08717817917681125,
+   "predicted_bias_first_order": -0.10361747838179354,
+   "freedom_hat": 0.5375193218018829
+  },
+  {
+   "relative_step": 0.1,
+   "v1": 0.5506526827812195,
+   "v2": 0.6027030348777771,
+   "delta_v": 0.05205035209655762,
+   "u1": 0.6973286867141724,
+   "u2": 0.7234681844711304,
+   "sdot1": 0.14667600393295288,
+   "sdot2": 0.12076514959335327,
+   "gamma_hat": 0.5021963676339234,
+   "gamma_closed_form_at_v1": 0.5496588573749284,
+   "bias": -0.047462489741004976,
+   "predicted_bias_first_order": -0.05195641091741238,
+   "freedom_hat": 0.4978036323660766
+  },
+  {
+   "relative_step": 0.05,
+   "v1": 0.5506526827812195,
+   "v2": 0.5767161250114441,
+   "delta_v": 0.02606344223022461,
+   "u1": 0.6973286867141724,
+   "u2": 0.7110076546669006,
+   "sdot1": 0.14667600393295288,
+   "sdot2": 0.13429152965545654,
+   "gamma_hat": 0.5248335132366124,
+   "gamma_closed_form_at_v1": 0.5496588573749284,
+   "bias": -0.02482534413831594,
+   "predicted_bias_first_order": -0.026016402577329484,
+   "freedom_hat": 0.4751664867633876
+  },
+  {
+   "relative_step": 0.025,
+   "v1": 0.5506526827812195,
+   "v2": 0.5636940598487854,
+   "delta_v": 0.013041377067565918,
+   "u1": 0.6973286867141724,
+   "u2": 0.7043316960334778,
+   "sdot1": 0.14667600393295288,
+   "sdot2": 0.14063763618469238,
+   "gamma_hat": 0.536983884679019,
+   "gamma_closed_form_at_v1": 0.5496588573749284,
+   "bias": -0.012674972695909337,
+   "predicted_bias_first_order": -0.013017839813924825,
+   "freedom_hat": 0.46301611532098097
+  }
+ ],
+ "richardson": {
+  "gamma_hat_extrapolated": 0.5491342561214256,
+  "from_steps": [
+   0.05,
+   0.025
+  ],
+  "closed_form_at_v1": 0.5496588573749284,
+  "relative_error": 0.0009544124441260408,
+  "freedom_hat": 0.45086574387857437
+ },
+ "summary": {
+  "gamma_hat_at_smallest_step": 0.536983884679019,
+  "closed_form_at_operating_point": 0.5496588573749284,
+  "freedom_hat_at_smallest_step": 0.46301611532098097,
+  "bias_shrinks_with_step": true,
+  "bias_over_predicted_ratio": [
+   0.7272559364830222,
+   0.8413462722533228,
+   0.9135059351279914,
+   0.9542189418589554,
+   0.9736617501124316
+  ],
+  "gamma_hat_extrapolated": 0.5491342561214256,
+  "extrapolated_relative_error": 0.0009544124441260408
+ }
+}

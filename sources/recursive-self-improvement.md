@@ -64,7 +64,7 @@ Para el caso escalar lineal-cuadrático con persecución y anti-coordinación:
 | Régimen | Condición | Análogo RSI |
 |---|---|---|
 | Convergente | `a₀ + c₀ < 2` | Auto-mejora alcanza el equilibrio |
-| Ciclo (RR2) | `|a₀ − c₀| < 2 < a₀ + c₀` | RSI oscilatorio, metas cíclicas |
+| Ciclo (RR2) | `\|a₀ − c₀\| < 2 < a₀ + c₀` | RSI oscilatorio, metas cíclicas |
 | Escape | `c₀ − a₀ > 2` | Auto-mejora divergente / explosiva |
 
 El Nash existe y es estricto en *todos* los regímenes, pero solo es
@@ -206,7 +206,7 @@ vez de escapar hacia la persecución (Definición 4) o ciclar en la Reina Roja r
 (Definición 8) — una ilustración anecdótica, no un caso controlado.
 
 **Falta para ser resultado:** (i) el Teorema 1 exige capa rápida globalmente estable en
-$x^*(\theta)$ (H1) y pasos decrecientes — ninguna de las dos condiciones está verificada
+$x^*(\theta)$ la estabilidad rápida y pasos decrecientes — ninguna de las dos condiciones está verificada
 para un sistema de auto-mejora real, sólo para la instancia softmax del paper; (ii) la
 Proposición 7 resuelve el caso lineal-cuadrático escalar — extender el umbral exacto de
 régimen a un espacio de reglas de dimensión alta (el caso real de RSI) es abierto, y la

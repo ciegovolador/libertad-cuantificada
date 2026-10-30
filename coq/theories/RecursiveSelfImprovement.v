@@ -364,7 +364,7 @@ Section MetaRecursion.
 (* Predicado de "puerta meta": cuando el juego lento mismo podría
    convertirse en la capa rápida de un meta-juego. La condición es
    que J sea positivo-estable (Teorema 1(i)), lo cual es el análogo
-   de (H1) para el meta-juego. *)
+   de la estabilidad rapida para el meta-juego. *)
 
 Definition meta_rsi_gate (Spos Aneq : Prop) : Prop :=
   Spos -> ~ Aneq -> True.

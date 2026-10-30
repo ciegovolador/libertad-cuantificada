@@ -33,7 +33,7 @@ Minimizar el error de predicción tiene **exactamente dos rutas** (inferencia ac
 
 | Ruta | Revisa | Término | Acoplamiento | Libertad | Escala LLM |
 |---|---|---|---|---|---|
-| **Percepción** — cambiarse para ajustarse al mundo | la subjetividad | numerador `S=V·N` (revalorar `V`, re-necesitar `N`) | `μ'/λ'` (la cultura moldea `S`; memes como priors, Dawkins 1976) | **continuación `|λ|`** (¿cambiarme sin disolverme en la cultura?) | lenta — **parámetros/pesos** |
+| **Percepción** — cambiarse para ajustarse al mundo | la subjetividad | numerador `S=V·N` (revalorar `V`, re-necesitar `N`) | `μ'/λ'` (la cultura moldea `S`; memes como priors, Dawkins 1976) | **continuación `\|λ\|`** (¿cambiarme sin disolverme en la cultura?) | lenta — **parámetros/pesos** |
 | **Acción** — cambiar el mundo para ajustarlo a uno | las condiciones | denominador `C` (actuar sobre `E`) | `γ` (el entorno reacciona al esfuerzo) | **de-meta `1−γ`** (¿puedo cambiar el mundo?) | rápida — **tokens/contexto** |
 
 Ninguna es un escape libre: ambas están acopladas. **"Cambiar la Subjetividad o cambiar

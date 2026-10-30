@@ -1,10 +1,10 @@
 src: derivación propia + verificación Coq (parcial)
-title: Lectura anti-atada $W_v=-\mu W_q^\top W_k$ — qué cierra de (H1), qué le hace a $\Sigma/A/S_J$, y por qué la Proposición 7 no se toca
+title: Lectura anti-atada $W_v=-\mu W_q^\top W_k$ — qué cierra de la estabilidad rápida, qué le hace a $\Sigma/A/S_J$, y por qué la Proposición 7 no se toca
 o/: Claude Code (sesión 2026-08-01)
 
-# Lectura anti-atada: (H1), $\Sigma/A/S_J$, y Reina Roja rotacional
+# Lectura anti-atada: la estabilidad rápida, $\Sigma/A/S_J$, y Reina Roja rotacional
 
-**Disparador.** Candidato de sesión para cerrar (H1) sin cambiar núcleo (Apéndice K.2)
+**Disparador.** Candidato de sesión para cerrar la estabilidad rápida sin cambiar núcleo (Apéndice K.2)
 ni cableado (Apéndice K.3): atar el valor a la estructura consulta/clave con signo
 **negativo**, $W_v := -\mu\,W_q^{\top}W_k$ con $\mu>0$, en vez de dejarlo libre. El
 obstáculo declarado era la Observación 3 ($\nabla_{W_v}\mathcal{F}\equiv0$), que obliga a
@@ -31,27 +31,27 @@ $$p_{t+1} = p_t - \eta\mu\,\nabla_p\Psi(p_t).$$
 $\Psi$ es *log-sum-exp* de funciones lineales de $p$: convexa, con
 $\nabla^2_p\Psi = \tfrac1T\mathrm{Cov}_w(c,c)\succeq 0$.
 
-## 2. Qué cierra de (H1), y qué NO — corrección importante al enunciado optimista
+## 2. Qué cierra de la estabilidad rápida, y qué NO — corrección importante al enunciado optimista
 
-Convexidad **no basta**. Los tres pedazos de (H1) necesitan exactamente esto: — [DER]
+Convexidad **no basta**. Los tres pedazos de la estabilidad rápida necesitan exactamente esto: — [DER]
 
-| Pieza de (H1) | Bajo la atadura negativa | Condición extra necesaria |
+| Pieza de la estabilidad rápida | Bajo la atadura negativa | Condición extra necesaria |
 |---|---|---|
 | Existencia de $x^*$ | $\nabla\Psi(p)=\sum_jw_jc_j \in \mathrm{conv}\{c_j\}$; hay cero **sólo si** $0$ está en el interior | $0\in\mathrm{int}\,\mathrm{conv}\{c_j\}_{j=1}^{R}$ (⇒ $\Psi$ coerciva) |
 | Unicidad | $\Psi$ estrictamente convexa $\iff$ $\{c_j\}$ genera afínmente $\mathbb{R}^d$ | ya implicada por la anterior (exige $R\ge d+1$) |
 | $\rho(D_pF)<1$ | autovalores $1-\eta\mu\sigma_i$, $\sigma_i=\mathrm{spec}(\tfrac1T\mathrm{Cov}_w(c))$ | $\eta\mu\,\lambda_{\max}<2$; $\lambda_{\max}$ acotado uniformemente por Popoviciu, $\le\tfrac{1}{4T}\max_{ij}\|c_i-c_j\|^2$ |
 
-**Con esas dos condiciones (una geométrica, una de paso), (H1) se cierra globalmente para
+**Con esas dos condiciones (una geométrica, una de paso), la estabilidad rápida se cierra globalmente para
 la capa rápida de UN agente, con *softmax* real y recursión aditiva real** — que es
 precisamente el escenario donde Observación 5 la probó **falsa**. Ninguna de las dos
 rutas existentes (K.2 linealiza el núcleo; K.3 amortigua el cableado) logra eso.
 
-**Pero (H1) del Teorema 1 es sobre el estado conjunto $x=(p,p',E,E')$** (Definición 6).
+**Pero la estabilidad rápida del Teorema 1 es sobre el estado conjunto $x=(p,p',E,E')$** (Definición 6).
 Bajo la atadura cada bloque desciende su **propia** $\Psi_X$, pero el campo conjunto es un
 **pseudo-gradiente** (dos funciones distintas), no el gradiente de una sola función:
 convexidad de cada $\Psi_X$ **no** da estabilidad global del sistema acoplado. — [ABIERTO]
 
-> **Alcance honesto.** La atadura negativa cierra (H1) para la capa rápida **de un
+> **Alcance honesto.** La atadura negativa cierra la estabilidad rápida para la capa rápida **de un
 > agente**; para el juego rápido a dos agentes queda abierta, por el mismo motivo
 > estructural (pseudo-gradiente) que hace no simétrico a $J$ en la capa lenta.
 
@@ -105,7 +105,7 @@ explícitos; el chequeador sí detecta fallos, no es un sello vacío.)
 
 **Alcance de lo verificado:** el **signo** de la respuesta lineal y la estabilidad
 **local** de un punto fijo **dado**, para $R$ general, caso escalar. **No** verifica
-existencia, unicidad ni estabilidad global — los dos tercios restantes de (H1), que en
+existencia, unicidad ni estabilidad global — los dos tercios restantes de la estabilidad rápida, que en
 §2 quedan reducidos a la condición geométrica $0\in\mathrm{int}\,\mathrm{conv}\{c_j\}$
 pero **sin mecanizar**.
 
@@ -131,19 +131,39 @@ escalares. Cinco evidencias, todas del texto actual:
    desde otro ángulo: en LQ las conductas $b^P,b^E$ del §2 son **escalares**
    ($\Lambda^2(\mathbb{R}^1)=0$), es decir la lectura de campo del §2 en LQ es degenerada.
 5. **El paper las declara independientes.** §4.5.5: *"Tres rutas **independientes**
-   cierran (H1) ... el caso LQ ... lo cierra dando las reglas como término independiente
+   cierran la estabilidad rápida ... el caso LQ ... lo cierra dando las reglas como término independiente
    de un juego afín ya resuelto"*, junto a K.2 y K.3, que son instancias distintas.
 
 **Conclusión.** Atar $W_v$ en el caso general de atención **no afecta en absoluto** a la
 Proposición 7: no comparten espacio de reglas, ni capa rápida, ni objetivos. La
 Proposición 7 sobrevive **sin una línea de álgebra nueva**. Lo que sí cambia es el
-*estatus relativo*: la atadura sería una **cuarta ruta** de cierre de (H1), y a diferencia
+*estatus relativo*: la atadura sería una **cuarta ruta** de cierre de la estabilidad rápida, y a diferencia
 del LQ (que cambia la capa rápida) y de K.2/K.3 (que cambian núcleo o cableado), es la
 única que conserva *softmax* real **y** recursión aditiva real.
 
 ---
 
 ## 7. $\Sigma$, $A$, $S_J$ bajo $\theta=(W_q,W_k)$ — [DER]
+
+> **CORRECCIÓN 2026-09-24 — las conclusiones de §7.3 y §7.4 no se siguen de $\Sigma\neq0$.**
+> $\bar g(\theta)=g(x^\star(\theta),\theta)$ es una **composición**, así que
+> $$J=D_\theta\bar g=\nabla^2_{\theta\theta}\mathcal F+\underbrace{\nabla^2_{\theta x}\mathcal F\cdot D_\theta x^\star}_{\Sigma\ \text{de §7.2}}.$$
+> Esta sección calcula **sólo** $\Sigma$. El término directo falta, y resulta ser exactamente
+> $-\Sigma$: medido por diferencias finitas, los dos valen entre $3$ y $129$ por separado y
+> suman $\le10^{-8}$. El total es **cero**, no meramente singular.
+>
+> Por lo tanto: §7.3 («sin atadura, $J$ es SIEMPRE singular») es cierto pero muy débil —$J=0$—;
+> y §7.4 («bajo la atadura $A$ sobrevive y se vuelve más interpretable») **no se sigue**: si
+> $J=0$ su parte antisimétrica también es cero. La razón de fondo está en
+> `juego-lento-congelado-en-el-equilibrio-2026-09-24.md` y mecanizada en
+> `coq/theories/SlowRuleGameFrozenAtFastEquilibrium.v`: en todo punto fijo de $F$ con $W_v$
+> inyectiva, $\bar g\equiv0$.
+>
+> Lo que **sí** sobrevive de esta sección es §7.1, y reforzado: que $\mathcal F=-\ln Z$ no
+> dependa de $W_v$ no es una curiosidad de la atadura — es la causa raíz de que todo el juego
+> lento se congele. La salvedad que §7.1 pone entre paréntesis (un objetivo de error de
+> predicción completo sí generaría términos cruzados) es el arreglo real.
+
 
 ### 7.1 El chain rule por la atadura **no** produce términos cruzados nuevos en $\nabla_\theta\mathcal{F}_X$
 
@@ -244,7 +264,7 @@ forzado a ser singular. Lo que sí desaparece es una contribución **espuria** a
 
 ## 8. Qué queda abierto
 
-- **[ABIERTO]** (H1) global para el sistema rápido **acoplado a dos agentes** bajo la
+- **[ABIERTO]** la estabilidad rápida global para el sistema rápido **acoplado a dos agentes** bajo la
   atadura (pseudo-gradiente, no gradiente). §2.
 - **[ABIERTO]** $A\neq0$ genéricamente bajo la atadura: no hay razón estructural para que
   se anule (§7.4), pero falta una **instancia explícita** con $A\neq0$ y $J$ no degenerado

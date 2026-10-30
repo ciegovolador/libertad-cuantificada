@@ -32,7 +32,7 @@
 (* puede quedarse fuera de la bola" a "orbit n p -> 0" es un argumento *)
 (* aritmetico de conteo de pasos que NO se formaliza aqui: se deja el  *)
 (* lema cuantitativo, que es la pieza matematica. Y nada de esto es    *)
-(* (H1) del paper, enunciada sobre el mapa acoplado de DOS jugadores   *)
+(* la estabilidad rapida del paper, enunciada sobre el mapa acoplado de DOS jugadores   *)
 (* (K.4, aviso del mapa acoplado).                                     *)
 (*                                                                    *)
 (* Verificacion: 0 Admitted, ./coq/check.sh codigo 0.                  *)

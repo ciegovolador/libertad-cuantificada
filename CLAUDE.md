@@ -4,7 +4,7 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
 (web). Both operate on these files; git is the source of truth.
 
 ## Layout
-- manuscript/   paper source (LaTeX/Markdown)
+- manuscript/   paper source (Markdown)
 - analysis/     analysis scripts (Python/R)
 - data/         inputs (raw/ is gitignored; keep provenance notes)
 - artifacts/    figures/tables/reports exported from Claude Science
@@ -16,13 +16,19 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
 - Every figure/table is regenerable from analysis/ + data/.
 - Cite real identifiers (DOIs, accessions); never recalled values.
 - Keep AGENTS.md == CLAUDE.md (same content, two filenames).
+- Outside the paper, cite the paper **by stable id**, never by a hand-typed number:
+  `[Proposición 6][187a887c]` (8-hex id prefix, definitions generated) in NUCLEO.md and
+  MAPA_CONCEPTUAL.md (labels re-synced by
+  `analysis/build_result_registry.py` / `analysis/doc_refs.py`), `[[ref:<uuid>]]` in generated
+  pages. Ids are in `manuscript/result-ids.json` (results, subsections, sections, Apéndice N
+  items). See STYLE_GUIDE §XVI.
 - **When a review/audit finds a gap — a missing proof, an unverified hypothesis, an
-  unclosed (H1)-style condition — default to fixing the root cause, not to stating the
+  unclosed condition like fast stability (la estabilidad rápida) — default to fixing the root cause, not to stating the
   gap more clearly.** A scope caveat ("this doesn't cover case X yet") is a fallback for
   when the real fix is out of scope for the current pass, not the first move. Example
-  that set this rule: the 2026-07-28 coherence review flagged (H1) as unclosed for real
+  that set this rule: the 2026-07-28 coherence review flagged la estabilidad rápida as unclosed for real
   softmax attention; the fast fix was a disclaimer sentence at the top of §4.5, and the
-  user held that edit specifically to work on closing (H1) itself instead. Ask before
+  user held that edit specifically to work on closing la estabilidad rápida itself instead. Ask before
   falling back to a disclaimer if closing the root cause looks reachable.
 
 ## Token efficiency
@@ -90,7 +96,7 @@ Or use the project's build script (which handles the jsCoq npm dependencies):
 ```
 
 The `build_coq_web.py` script:
-1. Runs `npm install` in `analysis/` (installs jsCoq ~140MB)
+1. Runs `npm install` in `wasm/` (installs jsCoq ~140MB) if it is not there yet
 2. Compiles `.v` files from `coq/theories/` to jsCoq format
 3. Outputs to `artifacts/web/coq/`
 
@@ -124,8 +130,8 @@ stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico se
 toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
-**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 177 teorias de
-`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 37 de
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 237 teorias de
+`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 46 de
 `coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
 siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
@@ -138,25 +144,46 @@ estaban en la maquinaria que deberia detectar defectos: la suite entera no corri
 espurios bajo contencion, y 47 archivos no eran autocontenidos. La causa comun es
 **bookkeeping entre el trabajo y lo que revisa el trabajo**, asi que esa capa tambien se
 verifica: todo `.v` esta en `_CoqProject` (fallo que este proyecto redescubrio tres
-veces), `_CoqProject` no tiene entradas fantasma, todo `.v` tiene fila en
-`TEST_SUMMARY.md`, y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
+veces), `_CoqProject` no tiene entradas fantasma, todo `.v` **de `coq/theories/`** tiene fila en
+`TEST_SUMMARY.md` —**el bloque nativo NO esta cubierto**: 30 de sus 46 archivos no tienen
+fila, y la guarda mira solo `coq/theories/`, asi que la frase «todo `.v`» era falsa como
+estaba escrita (encontrado en la revision independiente del 2026-09-25), y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
 verificaron **no vacuas** inyectando el defecto correspondiente. Son baratas a proposito:
 las guardas caras (`test_coq_check.py`, `test_coq_native_build.py`) no valen nada si un
 descuido de registro hace que no se ejecuten o que no vean un archivo.
 
-**Corrida autoritativa**: `LIBERTAD_REQUIRE_COQ=1 pytest tests/`. Las dos guardas caras de
+**Corrida autoritativa**: `LIBERTAD_REQUIRE_COQ=1 .venv/bin/pytest tests/`, con `.venv` preparado como dice `CONTRIBUTING.md` («Cómo correr la suite»; extras `dev,models,web`). Las dos guardas caras de
 Coq (`test_coq_check.py`, `test_coq_native_build.py`) se **saltean** si falta su toolchain
 —`npx`/`wasm/node_modules` una, `coqc` de opam la otra—, y eso es **todo entorno salvo una
-laptop de autor**: CI instala pip y npm, no opam. Sin la variable, las dos se evaluan como
+laptop de autor**: el job general de CI instala pip y npm, no opam (sólo el job
+`coq-guards` instala opam y corre con la variable). Sin la variable, las dos se evaluan como
 una pantalla de `s` y `pytest` igual dice que paso todo — que es exactamente el fallo
 «una guarda vacia se lee como seguridad», a escala de suite. Con `LIBERTAD_REQUIRE_COQ=1`
 la ausencia del toolchain pasa a ser **fallo**, no salteo. Usarla siempre que se vaya a
 **confiar** en el resultado (release, pre-merge, cierre de sesion). Sin la variable el
 comportamiento es el de antes.
 
+**Y una segunda variable, por el mismo motivo**: `LIBERTAD_REQUIRE_LIFEGPT=1`.
+`tests/test_lifegpt_probe.py` se saltea a **nivel de modulo** cuando falta el checkpoint de
+LifeGPT (~51 MB, artefacto externo), y ese unico `s` esconde **diez** funciones de prueba —
+las que re-derivan los numeros del Apendice F.6.1, que sin ellas se comparan solo contra el
+JSON commiteado, que nada regenera. O sea: «4 salteados» en la corrida autoritativa son en
+realidad **13 pruebas** que no corrieron. El modulo ya trae la variable; lo que faltaba era
+decir cuando usarla. **Usarla siempre que se vaya a confiar en F.6.1**, igual que
+`LIBERTAD_REQUIRE_COQ=1` para Coq. Sin el checkpoint en disco la corrida con la variable
+**falla**, y eso es lo correcto: un numero del paper sin su re-derivacion es una afirmacion,
+no una medicion.
+
+Corrida autoritativa completa, entonces:
+
+```bash
+LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/
+```
+
+
 **Colisiones con la stdlib**: `coq/known-stdlib-collisions.txt` +
-`tests/test_stdlib_name_collisions.py`. Diez identificadores del proyecto tambien existen en
-la stdlib de Coq (`C1 E1 F V ceiling disc sqr_pos sum sum_plus transp`). `disc` ya causo el
+`tests/test_stdlib_name_collisions.py`. Varios identificadores del proyecto tambien existen en
+la stdlib de Coq (`C1`, `disc`, `sum`, …; la lista al dia es el registro, no esta linea). `disc` ya causo el
 dano: bajo `check.sh` resolvia al del proyecto y bajo `coqc` al de la stdlib — **otro objeto
 matematico segun el toolchain**. Ese se atrapo solo porque los tipos no coincidian; **una
 colision con firma compatible compilaria limpio en las dos rutas y demostraria otra cosa, sin
@@ -174,8 +201,8 @@ encuentra, asi que un archivo puede pasar contra una dependencia compilada **vie
 desde un clon limpio — que es el estado en el que un lector empieza. Por defecto queda
 incremental (rapido); en autoritativa se verifica el build desde cero.
 
-**Colisiones dentro del proyecto**: `coq/known-duplicate-names.txt` — **82** identificadores
-de nivel superior estan definidos en mas de un modulo. `C1` vale **0** en un modulo, **1** en
+**Colisiones dentro del proyecto**: `coq/known-duplicate-names.txt` — cientos de identificadores
+de nivel superior estan definidos en mas de un modulo (la lista, con sus duenos, es el registro). `C1` vale **0** en un modulo, **1** en
 otro y **-1** en un tercero; un archivo que importe dos se queda con el ultimo, en silencio.
 Misma forma que el incidente `disc`, pero la definicion equivocada viene de **adentro**, asi
 que el registro de la stdlib no la ve y `coqc` no protesta cuando los tipos coinciden. Buena
@@ -217,10 +244,13 @@ siempre que una condición de alcance cargue peso y no sea obvia.
 
 ### Coq verification table
 
-The detailed Coq verification table (formerly §6.4 of paper.md) now lives in
-`sources/coq-verification-table.md`. Per STYLE_GUIDE.md §VIII (no internal file
-paths in finished prose), §6.4 carries only the compact symbol summary (⊢/◐/∅)
-itself — no path to the source file in the paper's own text.
+Two tables, two jobs. The paper's **per-result partition** (one row per numbered result,
+with its ⊢/◐/∅ mark and the missing link where there is one) is **Apéndice O** of
+`manuscript/paper.md`; §6.4 carries only the Coq counts and the per-glyph row counts, which
+`tests/test_coq_table_drift.py::test_64_summary_counts_match_the_table` derives from Apéndice
+O (moved out of the body on 2026-10-13, when it had grown to 29% of it). The **file-by-file**
+detail lives in `sources/coq-verification-table.md`. Per STYLE_GUIDE.md §VIII (no internal file
+paths in finished prose), the paper never names that file in its own text.
 
 ## Web preview server
 
@@ -273,7 +303,7 @@ with bare `setsid`/`nohup` + `$!`; use the script.
   chrome actually consumes (`--accent`, not the portada-only `--primary`); the
   recurring "labs look old" reports of 09-07→09-10 trace to both failure modes.
 - **Regenerate the SW last**, after any change to a cached asset:
-  `python3 analysis/build_sw.py`. `SW_VERSION` is a content hash of the 24
+  `python3 analysis/build_sw.py`. `SW_VERSION` is a content hash of the
   `STATIC_ASSETS`; the guard `test_sw_version_matches_current_assets` fails the
   suite if the SW falls out of date. **Themed assets are network-first with
   offline cache fallback** (never cache-first): a stale SW cannot pin an old

@@ -331,10 +331,10 @@ conocido del proyecto, no uno nuevo que este documento haya descubierto.
 Al chequear H.10 contra el resto del paper se encontró que **la Observación 9 (Apéndice
 K.13) usa la hipótesis "generación afín" — $\{C_i\}$ genera afínmente $\mathbb R^d$ con
 $W_q$ invertible, $R\ge d+1$ — como una de las dos condiciones geométricas que cierran
-(H1)**. Es la misma pregunta de H.10 ("¿mi conjunto finito de vectores genera suficiente
+la estabilidad rápida**. Es la misma pregunta de H.10 ("¿mi conjunto finito de vectores genera suficiente
 dimensión?"), aplicada a $\{C_i\}$ en vez de a $\{V_a\}$, en un apéndice distinto, sin
 ninguna referencia cruzada entre ambas —verificado con `grep`, cero ocurrencias mutuas—.
-No se propone unificarlas aquí (son hipótesis sobre objetos distintos, $C_i$ para (H1),
+No se propone unificarlas aquí (son hipótesis sobre objetos distintos, $C_i$ para la estabilidad rápida,
 $V_a$ para continuación, con roles distintos en el marco), pero **sí** vale una nota cruzada
 mínima en ambos lugares señalando que son la misma pregunta de rango/generación aplicada
 dos veces, si esto se integra al paper.

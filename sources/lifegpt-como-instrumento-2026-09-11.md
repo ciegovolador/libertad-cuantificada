@@ -41,8 +41,10 @@ Geometría del *prompt*: la celda de entrada $i$ está en la posición $18+i$; l
 emite la celda de salida $j$ está en $1044+j$. Con RPE, cada desplazamiento del vecindario
 es un *offset* relativo fijo, aprendible.
 
-**(a) Enrutamiento.** 20 de las 96 cabezas ponen $>0.4$ de su masa en **un solo**
-desplazamiento de entrada; las mejores, $0.85$–$0.99$ (L8H3 y L3H2 al centro $(0,0)$ con
+**(a) Enrutamiento.** Veinte lecturas —**17** de las 96 cabezas, tres de ellas con dos
+desplazamientos cada una— ponen $>0.4$ de su masa en **un solo** desplazamiento de entrada
+(diecinueve en los nueve de Moore; una en $(2,-1)$, fuera del vecindario y sin costo al
+anularla); las mejores, $0.85$–$0.99$ (L8H3 y L3H2 al centro $(0,0)$ con
 $0.99$ y $0.95$; L2H7 a $(1,1)$ con $0.95$; L6H5 a $(0,1)$ con $0.85$; L8H7 a $(1,1)$ con
 $0.87$; L8H6 a $(-1,1)$ con $0.80$). Los **nueve** desplazamientos de Moore tienen cabeza
 dedicada. Ninguna cabeza es contadora: el coeficiente de variación entre los 8 vecinos es
@@ -124,7 +126,7 @@ Cauchy–Schwarz de `BendixsonGeneralDim.v`), o sea la norma de operador de la c
 Lectura
 para Obs. 10/11: el campo posicional no es saciado ni reforzado — un tercer régimen, sin
 signo y con magnitud acotada por la dureza. Es el **primer dato de un sistema real** sobre
-la cláusula difícil de (H1) (campo libre): en LifeGPT el campo libre no es «libre», es
+la cláusula difícil de la estabilidad rápida (campo libre): en LifeGPT el campo libre no es «libre», es
 posicional, y su Jacobiano de consulta está acotado por $(1-w_t)$.
 
 **(j) El signo del MLP (P1.4, medido, no en el paper).** Jacobiano del sub-mapa por

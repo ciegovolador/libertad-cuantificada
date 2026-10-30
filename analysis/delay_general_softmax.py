@@ -52,6 +52,14 @@ and B block-off-diagonal, so S=diag(I,-I) conjugates A+B into A-B and the
 flip mode lambda=-1 does not see the delay (even k: A+B; odd k: A-B).  The
 "nothing crosses earlier" half (no Neimark-Sacker before the flip) is measured,
 not proved.
+
+UPDATE (2026-10-10, Proposicion 25): both halves now follow at every equilibrium.
+The game is a preconditioned gradient flow of the joint log-partition function
+Phi (union of both banks plus the encounter, counted once), so the Jacobian is
+D H with H symmetric and D the positive block-scalar ratios Z/Z_P, Z/Z_E.  In the
+units D^(1/2) the own and cross blocks are EXACTLY symmetric (kappa = 0, see
+analysis/coupled_free_energy_check.py), so DelaySymmetricBlocksSafe.v applies to
+the instance and the measured margin rho + kappa < 1 is not needed.
 """
 
 from __future__ import annotations
@@ -239,7 +247,7 @@ def bendixson_margin(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
 
 def contraction_norms(d: int, r: int, seed: int, eta: float | None = None) -> dict[str, float]:
     """Four local certificates at the joint fixed point, at eta = eta_0/2 unless given:
-    rho(J) (what (H1) asks locally), ||J||_2 (Euclidean contraction of the joint
+    rho(J) (what the fast-stability hypothesis asks locally), ||J||_2 (Euclidean contraction of the joint
     map), ||sym J|| + ||antisym J|| (the Bendixson margin, DelayBendixsonMargin.v),
     and the block small-gain gain max(a+b, c+d) with a = ||I - eta H_P||_2,
     b = eta ||D_e b^P||_2 (CoupledSmallGain*.v).  Measured 2026-09-11 after the
@@ -580,7 +588,7 @@ def multistability(d: int, r: int, seed: int, starts: int = 12, eta: float = 0.0
     random initial states (scale 3) and collect distinct converged points
     (gradient < 1e-8, mutual distance > 1e-4).  Measured 2026-09-11 night: 7 of 24
     instances have at least two stable fixed points -- global uniqueness, which
-    (H1) asks for, is false in the family; every theorem of the day is local (on
+    the fast-stability hypothesis asks for, is false in the family; every theorem of the day is local (on
     a ball) and stays valid."""
     cp, ce = make_banks(d, r, seed)
     x0 = fixed_point(cp, ce, d)

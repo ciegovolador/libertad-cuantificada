@@ -1,6 +1,6 @@
 src: investigación original (Claude Code, sesión 2026-08-08, "keep exploring" tras el cierre
 del pase de source-integration sobre la auditoría de literatura)
-title: ¿Se puede relajar (H1) permitiendo que la capa rápida cicle en vez de converger a un
+title: ¿Se puede relajar la estabilidad rápida permitiendo que la capa rápida cicle en vez de converger a un
 punto fijo? — cerrado en sentido negativo para el caso canónico, abierto para N≥3
 o/: continuación directa de `sources/umbral-rapido-lento-alternativa-pasos-decrecientes.md`,
 `-obstruccion-bola-abierta.md`, `-cierre-regimen-saciado.md` (la trilogía "h1-attack" de
@@ -11,7 +11,7 @@ o/: continuación directa de `sources/umbral-rapido-lento-alternativa-pasos-decr
 
 **Veredicto por adelantado.** Cerrado en sentido negativo para el caso canónico del
 paper (Observación 5, $R=2$), con evidencia numérica, no sólo argumental. **No** es una
-tercera vía que rescate (H1) — el propio texto del paper ya lo descarta estructuralmente
+tercera vía que rescate la estabilidad rápida — el propio texto del paper ya lo descarta estructuralmente
 antes de llegar siquiera al caso numérico. Queda una pregunta abierta genuina para
 $R\ge3$, sin resolver aquí.
 
@@ -20,7 +20,7 @@ $R\ge3$, sin resolver aquí.
 ## 0. La idea, y por qué parecía prometedora
 
 La sesión anterior identificó dos vías externas para relajar el requisito de pasos
-decrecientes de (H3)/Hecho 5 (Kwon et al. 2024, Shen & Chen 2022 — ver
+decrecientes (Hecho 5) (Kwon et al. 2024, Shen & Chen 2022 — ver
 `sources/bibliografia.md` §19), ambas todavía sin verificar contra la Definición 6 real.
 Una tercera vía, **nativa** al aparato que este paper ya tiene en vez de importada de la
 literatura de aproximación estocástica, parecía plausible: el propio Hecho 5, tal como
@@ -28,7 +28,7 @@ está citado en `manuscript/paper.md` (L2536-2549), dice que la conclusión sobr
 "converge a un conjunto invariante internamente encadenado-transitivo" de la EDO lenta —
 una forma que **cubre por diseño** ciclos límite y órbitas cerradas neutras, no sólo
 puntos fijos (cita a Benaïm 1999 y Borkar y Meyn 2000). Si esa misma flexibilidad
-aplicara también a la **capa rápida**, (H1) podría relajarse de "punto fijo único,
+aplicara también a la **capa rápida**, la estabilidad rápida podría relajarse de "punto fijo único,
 globalmente estable" a algo como "el estado rápido cicla de forma acotada y reconocible" —
 y el paper ya tiene la maquinaria para clasificar exactamente ese tipo de comportamiento
 (Definición 9, los seis destinos cualitativos; la escalera de memoria de Apéndice F: un
@@ -41,7 +41,7 @@ autómata en tablero acotado es, por *pigeonhole*, eventualmente periódico).
 encadenado-transitivo, no necesariamente un punto" es **exclusiva de la EDO lenta**, no
 transferible a la capa rápida:
 
-> "Lo único que el Hecho 5 exige de la EDO lenta es lo que ya está en (H1)–(H4): unicidad
+> "Lo único que el Hecho 5 exige de la EDO lenta es lo que ya está en las cuatro hipótesis del puente: unicidad
 > y estabilidad global de la capa **rápida** (para que $\bar g$ esté bien definida)."
 
 La razón estructural, no sólo la cita: $\bar g(\theta) := g(x^*(\theta),\theta)$ necesita
@@ -59,7 +59,7 @@ Averaging" §10.4/§10.6, y Cap. 11 "Singular Perturbations" para el caso de dos
 de tiempo específicamente). Importar esa alternativa sería agregar un **Hecho 5b**
 paralelo, del
 mismo tipo que K.2/K.3 son regímenes paralelos a la instancia *softmax* real — no una
-relajación de las hipótesis de (H1)–(H4) tal como están enunciadas.
+relajación de las hipótesis de las cuatro hipótesis del puente tal como están enunciadas.
 
 **Conclusión de esta sección: la versión "barata" de la idea (reinterpretar el Hecho 5 ya
 citado) no funciona — hay que importar un teorema distinto si se quiere seguir esta vía.**
@@ -73,7 +73,7 @@ el propio caso resuelto en forma cerrada del paper: $R=2$, $C_\pm=\pm1$, $V_+=1,
 (Apéndice C, el denoiser exacto), donde Observación 5 ya prueba que $p^*=0$ repele para
 todo $\eta,T>0$ cuando $V_+>V_-$. La pregunta concreta: cuando el punto fijo repele, ¿la
 trayectoria $p_{t+1}=p_t+\eta\tanh(p_t/T)$ cicla de forma acotada (candidata a
-*averaging*), o escapa sin límite (nada que promediar, mismo destino que ya predice (H4)
+*averaging*), o escapa sin límite (nada que promediar, mismo destino que ya predice la acotación casi segura
 abierta)?
 
 Cálculo cerrado, antes de simular: para $|p|$ grande, $\tanh(p/T)\to\operatorname{sign}(p)$
@@ -114,7 +114,7 @@ cálculo cerrado, no una coincidencia numérica.
 
 **Esto cierra la vía para el caso canónico, en sentido negativo y con evidencia, no sólo
 por argumento de plausibilidad.** No hay conjunto encadenado-transitivo acotado que
-promediar aquí: el destino es escape (Definición 9), el mismo que (H4) ya declara
+promediar aquí: el destino es escape (Definición 9), el mismo que la acotación casi segura ya declara
 abierto/en riesgo para este caso. Un teorema de *averaging* sobre ciclos no tiene nada
 que ofrecer cuando la capa rápida ni siquiera es acotada.
 
@@ -191,7 +191,7 @@ a la espera de esa decisión.
 
 ## 5. Resumen para continuar
 
-- **Cerrado (negativo, con cálculo cerrado + verificación numérica):** relajar (H1) vía
+- **Cerrado (negativo, con cálculo cerrado + verificación numérica):** relajar la estabilidad rápida vía
   "la capa rápida cicla en vez de converger" no funciona para el caso canónico $R=2$
   porque (a) el propio Hecho 5 no lo permite estructuralmente sin importar un teorema
   distinto, y (b) aun si se importara ese teorema, no habría nada que promediar — el
@@ -201,4 +201,4 @@ a la espera de esa decisión.
   de *averaging* (Hecho 5b) no tiene ninguna instancia real donde aplicarse.
 - **Recomendación:** dado el resultado negativo de la Sección 2, esta vía tiene prioridad
   más baja que Kwon et al./Shen & Chen (§19 de bibliografia.md) para continuar el ataque
-  a (H1) — a menos que alguien construya primero el ejemplo $R\ge3$ de la Sección 3.
+  a la estabilidad rápida — a menos que alguien construya primero el ejemplo $R\ge3$ de la Sección 3.

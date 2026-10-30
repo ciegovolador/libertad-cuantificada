@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
@@ -83,12 +85,11 @@ def test_next_prev_slug_chain():
 
 
 def test_entry_for_unknown_slug_raises():
-    import pytest
-
     with pytest.raises(KeyError):
         nav_map.entry_for("does-not-exist")
 
 
+@pytest.mark.after_build
 def test_anchor_drift_paper_html_ids_match_route():
     """Validates that nav_map.py's paper_anchor values match
     actual id attributes in artifacts/web/paper.html (the file links point to).
@@ -207,25 +208,31 @@ def test_no_unsubstituted_placeholders_in_any_lab():
 # --------------------------------------------------------- build_portada --
 
 
-def test_portada_hero_has_one_primary_cta_and_two_secondary_links():
+def test_portada_hero_has_one_primary_cta_and_two_secondary_links(monkeypatch):
     """Design-review fix (2026-07-12): the old three-door emoji-icon grid was
     the AI-slop feature-grid pattern. Replaced with one primary CTA (start
     from zero) + plain secondary links (paper, jump to grid) — asymmetric
     hierarchy instead of three identical boxes. 2026-09-15: README promised a
     PDF download link in the hero that the page never had; added
     "Descargar PDF" as a third secondary link, and asserted it here so the
-    promise cannot drift again."""
-    import build_portada
-
-    html = build_portada.render()
-    assert html.count('class="cta"') == 3  # welcome banner + hero CTA + continue banner
-    assert html.count('class="secondary-links"') == 1
+    promise cannot drift again. Since 2026-10-16 the PDF link appears only when the build
+    has a PDF (it is on demand and gitignored; CI builds --html-only), so both states are
+    checked: never a dead link, never a missing one."""
     import re
 
-    m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
-    assert m and m.group(1).count("<a ") == 3
-    for href in ("paper.html", "paper.pdf", "mapa-conceptual.html"):
-        assert f'href="{href}"' in m.group(1)
+    import build_portada
+    import nav_map
+
+    for available in (True, False):
+        monkeypatch.setattr(nav_map, "paper_pdf_available", lambda a=available: a)
+        html = build_portada.render()
+        assert html.count('class="cta"') == 3  # welcome banner + hero CTA + continue banner
+        assert html.count('class="secondary-links"') == 1
+        m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
+        assert m and m.group(1).count("<a ") == (3 if available else 2)
+        for href in ("paper.html", "mapa-conceptual.html"):
+            assert f'href="{href}"' in m.group(1)
+        assert ('href="paper.pdf"' in html) == available
 
 
 def test_portada_reuses_all_lab_eli5_texts_verbatim():

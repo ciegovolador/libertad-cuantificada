@@ -4,9 +4,14 @@ src: hallazgo de 3er orden de la auditoría full-project del 2026-09-03 — cruz
 title: La covarianza de fluctuación-disipación tiene forma cerrada exacta sobre las claves
   de cubo: es el gradiente discreto de la regla, suavizado por el operador de ruido.
 o/: Claude Code (sesión 2026-09-03)
-coq: no mecanizado todavía. Alcanzable reusando `Proposicion21iInstanciaRegla30.v` para
-  una instancia concreta; la identidad general necesitaría la misma librería de
-  Fourier-Walsh finito que bloquea el caso general n de la Proposición 21.
+coq: **mecanizado el 2026-09-25, en general n**, y sin instanciar nada:
+  `CharacterCovarianceUnderAttention.v` (el mecanismo — la covarianza de dos caracteres
+  cualesquiera, de la que esta identidad es la instancia W={l}), `DiscreteDerivativeFromCovariance.v`
+  (la instancia del singleton, con sus dos mitades) y `Observacion16ClosedForm.v` (el
+  ensamblaje por linealidad sobre la expansión de la regla). La librería de Fourier-Walsh
+  finito que esta nota daba por faltante se construyó el 2026-09-24
+  (`FourierWalshGeneralN.v`); el resto resultó ser una cancelación exacta, no
+  infraestructura. Sigue sin mecanizar el límite de Chow a T→∞.
 
 # La covarianza, en forma cerrada, sobre las claves de cubo
 
@@ -16,7 +21,7 @@ Dos resultados del paper que nunca se citan mutuamente:
 
 - **Apéndice C** (identidad de fluctuación-disipación): $\partial b/\partial N =
   (1/T)\,\mathrm{Cov}_w(V,C)$, y por la Observación 9 el **signo** de
-  $\mathrm{Cov}_w(V,C)$ es exactamente el criterio de estabilidad local de (H1).
+  $\mathrm{Cov}_w(V,C)$ es exactamente el criterio de estabilidad local de la estabilidad rápida.
 - **Proposición 21(i)** (Apéndice L.4): sobre las claves de cubo $C_j=s(j)/\sqrt n$, el
   kernel factoriza por coordenada y $\sum_j w_j\chi_U(j)=\rho^{|U|}\chi_U(i^\star)$, con
   $\rho=\tanh(1/(nT))$.
@@ -47,7 +52,7 @@ $V$ es la parte simétrica de $\mathrm{Cov}_w(V,C)W_q$ definida negativa en un p
 
 Las claves de cubo **son** una de esas familias: $V=\varphi$ es una regla arbitraria, sin
 atadura alguna. Y ahí la covarianza deja de ser un desconocido analítico y pasa a ser
-explícita. El criterio de (H1) local se vuelve una **condición de Fourier booleano** sobre
+explícita. El criterio de la estabilidad rápida local se vuelve una **condición de Fourier booleano** sobre
 la regla, no una pregunta de análisis.
 
 ## 3bis. La forma que importa: el criterio es el gradiente de la conducta
@@ -71,7 +76,7 @@ La conducta actúa como **potencial** sobre el cubo, y la estabilidad local es l
 de su gradiente discreto. Es la forma más corta del criterio y la única escrita en el
 vocabulario que el paper ya usa en todas partes.
 
-**Conexión que esto abre (no perseguida acá)**: la Observación 11 cierra (H1) en la rama
+**Conexión que esto abre (no perseguida acá)**: la Observación 11 cierra la estabilidad rápida en la rama
 saciada porque ahí la recursión *es* descenso de gradiente convexo sobre $T\ln Z$. Acá
 aparece un segundo sentido de "gradiente", discreto y sobre el cubo. Si son el mismo
 objeto en algún límite, sería un puente entre la rama saciada y el puente AC; si no, son
@@ -103,10 +108,10 @@ susceptibilidad que medir).
 21(i) más bilinealidad de $\mathrm{Cov}_w(\cdot,C)$—, que hace explícito un objeto que el
 paper trata como desconocido, sobre la familia de claves de su propio puente AC↔atención.
 
-**No es**: una solución del problema abierto de (H1) para el campo libre. Da la forma
+**No es**: una solución del problema abierto de la estabilidad rápida para el campo libre. Da la forma
 cerrada de la covarianza sobre **una** familia de claves, no un criterio general sobre
 $V$; y no dice nada sobre existencia ni estabilidad **global**, las otras dos piezas de
-(H1). Tampoco está mecanizada.
+la estabilidad rápida. Tampoco está mecanizada.
 
 ## 6. Integración propuesta — HECHA (actualizado 2026-09-05)
 

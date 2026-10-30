@@ -31,7 +31,7 @@ Los puentes se marcan **[ID]** (identidad matemática), **[AN]** (analogía evoc
 | **Coevolución / Reina Roja** (Van Valen 1973; Dawkins–Krebs 1979) | la especie | co-evolucionantes | "correr para quedarse en el lugar" | adaptación continua | `γ≥1` | régimen `γ>1` |
 | **Autómatas celulares** (Conway 1970; Wolfram 1984; Langton 1990) · **H4** | el patrón (glider/oscilador) | el tablero + reglas | sobrevivir / persistir | regla local (vecindario de Moore) | **exponente de Lyapunov `Λ`**; 4 clases; borde del caos | `Λ` (no `ρ`); Clase 4 ≈ filo |
 | **Sistemas dinámicos** (SVD/Jacobiano/Lyapunov) | la trayectoria | el flujo no lineal | estabilidad vs caos | **Jacobiano** (linealizar) → **SVD** (estiramiento) → **Lyapunov** (destino) | valores singulares/paso; `Λ` a largo plazo; **no-normalidad = crecimiento transitorio** | el puente entre escalas (§5) |
-| **Álgebra lineal / autovalores** | el autovector `v` | la matriz `A=E` | ¿se preserva la dirección? | `E p = λ p` | `|λ|<1` absorbe / `=1` preserva / `>1` amplifica | caso ideal `E p=λ p`; `ρ`=radio espectral |
+| **Álgebra lineal / autovalores** | el autovector `v` | la matriz `A=E` | ¿se preserva la dirección? | `E p = λ p` | `\|λ\|<1` absorbe / `=1` preserva / `>1` amplifica | caso ideal `E p=λ p`; `ρ`=radio espectral |
 | **Autopoiesis** (Maturana–Varela 1980; Luhmann) · [ref] | el sistema que **se produce a sí mismo** | el medio (perturbaciones) | no desintegrarse; mantener la organización | cierre operacional, autoproducción | viabilidad = seguir siendo | eco conceptual de la identidad `λ'` (no formalizado); también de la **no-introspección** (§5 de `automatas-celulares.md`, `NUCLEO.md` §6/§8) — el organismo de Maturana no "lee" su propio estado, sólo sufre perturbaciones y reacciona para no desintegrarse, igual que el régimen del juego no se lee del estado, sólo se infiere perturbando (`sources/apoteiosis.md`, revisión 2026-07-09; eco, no resultado) |
 | **Memética** (Dawkins 1976) · [ref] | el meme (replicador cultural) | la cultura / otras mentes | replicarse / difundirse | copia e imitación (se instala como priors) | fidelidad de copia; `μ'` (norma) vs `λ'` (identidad) | el **acoplamiento en `S`**: cuánto la cultura moldea la subjetividad |
 | **Complejidad combinatoria** (Hidalgo–Hausmann 2009; Wolfram/Conway) | las capacidades / elementos | la red de combinaciones posibles | ¿qué se genera **combinando**? | combinación de building blocks / reglas simples | diversidad × ubicuidad | término del proyecto para `S` y `C` ("económica" = instancia sobre `C`) |
@@ -107,7 +107,7 @@ Tres lecturas la acompañan, en orden de rigor:
    |---|---|---|
    | término de `S/C` | numerador **`S=V·N`** (revalorar `V`, re-necesitar `N`) | denominador **`C`** (actuar sobre `E`) |
    | el acoplamiento | **`μ'/λ'`**: la cultura (`μ'`) moldea la subjetividad —**memes** como priors (Dawkins 1976)— ⇄ la subjetividad moldea la percepción (aprendizaje clásico) | **`γ`**: el entorno reacciona al esfuerzo |
-   | la libertad (**H1**) | **continuación `|λ|`** (¿cambiarse sin disolverse en la cultura?) | **de-meta `1−γ`** (¿puedo cambiar el mundo?) |
+   | la libertad (la estabilidad rápida) | **continuación `\|λ\|`** (¿cambiarse sin disolverse en la cultura?) | **de-meta `1−γ`** (¿puedo cambiar el mundo?) |
    | timescale / LLM | **parámetros/pesos** (lento; el aprendizaje que la cultura imprime) | **tokens/contexto** (rápido) |
    | complejidad | **combinatoria de `S`** (modos de valorar/necesitar) | **combinatoria de `C`** (capacidades; Hidalgo–Hausmann 2009) |
    | criticidad | **insight** (percolación en `S`) | **tipping point** (percolación en `C`; Granovetter 1978) |
@@ -135,7 +135,7 @@ de la anterior:
 | Escala | Objeto | Umbral crítico | Dónde |
 |---|---|---|---|
 | **Escalar** | `γ = du/dv` (una derivada: pendiente de reacción) | `γ = 1` (⇔ `dr/dv = 0`) | persecución 1-D (paper §3) |
-| **Vectorial / operador** | `|λ|` (autovalor de `E`), `ρ` (radio espectral) | `|λ| = 1` | entorno como matriz lineal (paper §4) |
+| **Vectorial / operador** | `\|λ\|` (autovalor de `E`), `ρ` (radio espectral) | `\|λ\| = 1` | entorno como matriz lineal (paper §4) |
 | **No lineal** | `Λ` (exponente de Lyapunov del flujo) | `Λ = 0` | atención (softmax), autómatas (paper Apéndice I) |
 
 **El puente entre escalas es el propio `SVD/Jacobiano/Lyapunov`:** se **linealiza** el flujo no

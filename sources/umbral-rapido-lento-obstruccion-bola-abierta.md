@@ -1,17 +1,17 @@
 src: derivación propia (fase rigurosa)
-title: Ataque a (H1) — obstrucción de Bendixson para la capa rápida (R≥2, d≥1 general) y no-ajuste del umbral T de Apéndice K.3
+title: Ataque a la estabilidad rápida — obstrucción de Bendixson para la capa rápida (R≥2, d≥1 general) y no-ajuste del umbral T de Apéndice K.3
 o/: Claude Code (sesión 2026-08-06)
 
-# Ataque a (H1): una obstrucción general, no un ejemplo más
+# Ataque a la estabilidad rápida: una obstrucción general, no un ejemplo más
 
 ## 0. El problema exacto y qué se prueba aquí
 
 `manuscript/paper.md` Definición 1 (~línea 132) define el campo y la capa rápida
-$p_{t+1}=p_t+\eta\,b(p_t)$, $b(p)=\sum_iw_i(p)V_i$. (H1) (~línea 631, tabla ~línea 1056)
+$p_{t+1}=p_t+\eta\,b(p_t)$, $b(p)=\sum_iw_i(p)V_i$. La estabilidad rápida (~línea 631, tabla ~línea 1056)
 exige que $x^*(\theta)$ exista, sea único y globalmente asintóticamente estable, con
 $\rho(D_xF)<1$. Observación 5 (~línea 1061, prueba en Apéndice K.23, corregido
 2026-08-19 — decía "G.20", número obsoleto tras la renumeración de 2026-08-07) resuelve
-el caso $R=2$, $d=1$ por completo: (H1) es **falsa** cuando $V_+>V_-$, para todo $\eta,T>0$.
+el caso $R=2$, $d=1$ por completo: la estabilidad rápida es **falsa** cuando $V_+>V_-$, para todo $\eta,T>0$.
 Observación 6 (~línea 1070, prueba en Apéndice K.13, corregido 2026-08-19 — decía "G.22",
 mismo motivo) da el criterio local exacto para
 $R$ general pero en la práctica sólo se evalúa en el caso escalar. El párrafo
@@ -30,7 +30,7 @@ cerrada, no simulación):
   **repulsor estricto** ($\rho(D_xF(0))>1$) **para todo $\eta,T>0$**. Esto extiende
   Observación 5 de $(R,d)=(2,1)$ a *cualquier* $R\ge d+1$, $d\ge1$, y convierte la
   observación de codimensión-cero "$V=C$ da varianza no negativa" en un resultado de
-  **codimensión llena, abierto en el espacio de parámetros** — exactamente lo que (H1)
+  **codimensión llena, abierto en el espacio de parámetros** — exactamente lo que la estabilidad rápida
   necesitaría para ser cierta y que aquí se muestra que no puede serlo en ese entorno.
 - **Teorema 2** (secundario, sobre Apéndice K.3, ~línea 2901): el umbral
   $T\ge\|W_q\|\|W_k\|\|W_v\|R_E^2$ que hace a $b$ no-expansiva (vía Popoviciu +
@@ -158,7 +158,7 @@ configuración de Observación 5.
 
 ### 2.5 Teorema 1 (enunciado completo)
 
-> **Teorema 1 (obstrucción abierta a (H1), $R\ge d+1$ general).** Sea $d\ge1$, $R\ge d+1$,
+> **Teorema 1 (obstrucción abierta a la estabilidad rápida, $R\ge d+1$ general).** Sea $d\ge1$, $R\ge d+1$,
 > $\{C_i\}_{i=1}^R\subset\mathbb R^d$ con $\sum_iC_i=0$ y $\Sigma_C:=(1/R)\sum_iC_iC_i^\top
 > \succ0$ (abierto y denso en configuraciones centradas; realizado p.ej. por el simplex
 > regular centrado). Sea
@@ -170,7 +170,7 @@ configuración de Observación 5.
 > **(i)** $p^*=0$ es punto fijo exacto de $b$; **(ii)** $p^*=0$ es un repulsor estricto,
 > $$\rho\big(D_pF(0)\big)\;\ge\;1+\frac\eta T\Big[\lambda_{\min}(\Sigma_C)-
 > \max_i\|\Delta_i\|\max_i\|C_i\|\Big]\;>\;1.$$
-> En particular (H1) es falsa para todo campo en este entorno abierto —no sólo en un
+> En particular la estabilidad rápida es falsa para todo campo en este entorno abierto —no sólo en un
 > punto aislado del espacio de parámetros—.
 >
 > *(Demostración: Lema 2 da (i); Lemas 3–4 dan $\lambda_{\min}(\mathrm{sym}(M))>0$
@@ -219,7 +219,9 @@ aplicado aquí), y la desigualdad $\rho>1$ del Teorema 1 es **estricta**, existe
 entorno abierto genuino en $(W_q,W_k,W_v,T)$ —no sólo en la rebanada $W_q=I_d$— donde
 la conclusión persiste. Esta última extensión es un argumento de continuidad estándar;
 no se calcula aquí un segundo radio explícito para $W_q$ —eso queda abierto, ítem (a)
-del §4—.
+del §4—. **Cerrado el 2026-10-24, ver §6**: hay radio explícito en $(W_q,W_k,W_v)$, y el
+argumento de función implícita de arriba no hace falta para $W_q$, porque el origen es
+punto fijo para **todo** $W_q$ (con $p=0$ la necesidad $W_qp$ es nula).
 
 ## 3. Teorema 2 (secundario): el umbral $T$ de Apéndice K.3 no es ajustado
 
@@ -300,7 +302,9 @@ queda **abierto** (ítem (b) del §4).
 (a) El Teorema 1 dimensiona $r^*$ sólo en la dirección $\Delta$ (perturbación de $V$
 alrededor de $C$), con $W_q=I_d$ fijo; extenderlo a un radio explícito también en
 $(W_q,W_k,W_v,T)$ conjuntamente (no sólo el argumento de continuidad cualitativo del
-§2.6) queda abierto.
+§2.6) queda abierto. **Cerrado el 2026-10-24 (§6)**, con la salvedad de que la bola en
+$W_v$ es la de las lecturas que mantienen $W_v\sum_ie_i=0$; fuera de esa rebanada el punto
+fijo se mueve y vale el argumento de continuidad del §2.6.
 
 (b) El Teorema 1 sólo habla de la **estabilidad local** de $p^*=0$ — no dice nada sobre
 existencia/unicidad de *otros* puntos fijos en la misma bola de parámetros (podría haber
@@ -337,3 +341,51 @@ encargo.
   *Matrix Analysis*, 2ª ed., Cambridge University Press, 2012, Corolario 4.3.15 — no es
   el resultado original de Weyl 1912 sobre EDPs, pero la desigualdad de perturbación de
   autovalores lleva su nombre por convención estándar en álgebra lineal numérica.)
+
+## 6. Cierre 2026-10-24: la Observación 8 entera, desde la Definición 2
+
+`coq/theories/ExplicitRepellerRadius.v` mecaniza el Teorema 1 de esta nota (la Observación 8
+del paper) sobre el mapa real, más cuatro cosas que esta nota dejaba en prosa o abiertas.
+
+**Un solo centrado, y por qué.** Leído desde la Definición 2, $b=S/Z(C)$: en $p=0$ la
+necesidad $N=W_qp$ es nula, toda valencia vale 0, y la partición $Z(C)=R$ **no ve a las
+condiciones**. Entonces $b(0)=\frac1R\sum_iV_i$, y el punto fijo es una condición sólo sobre
+las virtudes. Las claves entran únicamente por la derivada,
+$D_pb(0)=\frac1T\mathrm{Cov}(V,C)W_q$, y con $\bar V=0$ el término de $\bar C$ se cancela.
+Las dos hipótesis de la §2.5 ($\sum C_i=0$, $\sum\Delta_i=0$) son por lo tanto **una
+instancia** de la única necesaria, $\sum_iV_i=0$. Mecanizado: la sección `Bridge` lleva sólo
+`centered_V`, y `centered_values` deduce el caso viejo. En las primitivas de la Definición 1,
+`values_centered_iff`: el centrado es $W_v\sum_ie_i=0$, sin nada de $W_k$; regiones
+centradas lo dan para todo $W_v$ (`centered_environment_centers_values`). La realización
+canónica de la §2.6 ($e_j$ la base canónica) **no** tiene regiones centradas: ahí el
+centrado lo pone $W_v$.
+
+**El radio explícito de la §4(a).** `repeller_near_identity`: con
+$\lVert W_q-I\rVert\le\omega$ el margen es $\lambda_{\min}-\delta c-(c+\delta)c\,\omega$.
+`repeller_joint_radius`: si además las claves se mueven a lo sumo $\varepsilon$ (cambio de
+$W_k$), con $\delta$ medido contra las claves de partida, el margen es
+$\lambda_{\min}-2c\varepsilon-(\delta+\varepsilon)(c+\varepsilon)-(c+\delta+2\varepsilon)(c+\varepsilon)\,\omega$
+(`coercive_shift`: $\lambda_{\min}$ baja a lo sumo $2c\varepsilon$). $T$ es libre. Verificado
+numéricamente antes de mecanizar, con claves **no** centradas, contra el Jacobiano numérico
+del campo softmax (106 casos, 0 violaciones).
+
+**El simplex regular de la §2.4, construido.** En vez del argumento de Schur:
+$C_k=\kappa(e_k-\beta\mathbf 1)$ para $k\le d-1$ y $C_d=-(\kappa/s)\mathbf 1$, con
+$s=\sqrt{d+1}$, $\beta=(1-1/s)/d$ y $\kappa=\sqrt{(d+1)/d}$. Es centrado
+(`Csimp_centered`), de vértices unitarios (`Csimp_unit`), regular —producto interno $-1/d$
+entre vértices distintos, `Csimp_regular`— y un marco ajustado,
+$\sum_k\langle C_k,x\rangle^2=\frac{d+1}d\lVert x\rVert^2$ (`Csimp_tight`), así que
+$\Sigma_C=I_d/d$ y $r^*=1/d$ (`regular_simplex_repels`). En $d=1$ los vértices son
+exactamente $\pm1$ (`simplex_d1_is_obs7`). La identidad que cierra todo es
+$-2\beta+d\beta^2+1/s^2=0$.
+
+**El conteo de regiones, cerrado (2026-10-25).** `positive_margin_needs_d_plus_1_regions`:
+con $\sum_iV_i=0$ un margen positivo exige $R\ge d+1$. En $p=0$ la Definición 2 da
+$\langle x,D_pb(0)\,x\rangle=\frac1{TR}\sum_i\langle x,V_i\rangle\langle C_i,W_qx\rangle$; si
+$R\le d$, las $R-1$ ecuaciones $\langle x,V_i\rangle=0$ ($i<R$) en $d$ incógnitas tienen una
+solución $x\ne0$ (`underdetermined_has_nonzero_solution`, eliminación por inducción sobre las
+incógnitas, sin teoría de rango), el centrado la hace ortogonal a $V_R$, y la forma se anula
+contra el margen. El simplex regular ($R=d+1$) muestra que la cota se alcanza.
+
+**Lo que sigue en prosa.** Los ítems (b)–(d) del §4.
+

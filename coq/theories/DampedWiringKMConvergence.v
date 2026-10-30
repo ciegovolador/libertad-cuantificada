@@ -1,6 +1,6 @@
 (**********************************************************************)
 (* Apendice K.3, N general, damped-wiring regime: the FINAL assembled  *)
-(* closure of (H1) for this regime, composing the two general-         *)
+(* closure of la estabilidad rapida for this regime, composing the two general-         *)
 (* dimension pieces that previously sat in incompatible frameworks:    *)
 (*                                                                      *)
 (*   - AttentionNonExpansiveGeneralDim.v's [attention_nonexpansive]:   *)

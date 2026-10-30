@@ -55,22 +55,39 @@ description: Spawn or run a high-effort structural/style review of the paper —
 9. **A "missing proof pointer" finding is usually a detector artefact — check what KIND of
    pointer the result carries before reporting it.** This project's numbered results point at
    proofs in two different shapes: prose ("*(Demostración: Apéndice G.n.)*") and mechanical
-   ("verificado mecánicamente en Coq... ver §6.4"). A grep built for the first reports the
+   ("verificado mecánicamente en Coq... ver Apéndice O", formerly §6.4). A grep built for the first reports the
    second as missing. Real example (2026-09-06): an audit flagged Observación 10 as "a
    biconditional with no proof", and it was in fact fully mechanized with 0 `Admitted` — its
    §6.4 row already said so. The genuine gap was one step *inside* it that the paper itself
    declared ∅, which was smaller, real, and closeable. Verify the finding before ranking it,
    or the punch list attacks the wrong thing.
-10. **After any restructure, run a loss audit — and NOT with a line-level diff.** Moving text
-   reflows it, so `git diff` deletions are mostly noise (one such check produced 95 false
-   positives against 1 real loss). Split the OLD text into sentences, normalize the NEW
-   document into one word stream, and for each old sentence ask whether any ~8-word window
-   of it survives anywhere. Sort the survivors-less candidates into: reformulated / duplicate
-   removed once / redundant with a destination that already says it / **real loss** / **false
-   claim that left with the pruning**. Only the fourth needs action; the fifth is a gain. The
-   real loss is typically a **dependency** claim ("X before Y because if X falls it breaks
-   Y") hidden among ordering rationale — it goes to the dependent site, never back into the
-   index (STYLE_GUIDE §XVIII).
+10. **After any restructure, run `analysis/loss_audit.py` — on EVERY changed file, not the
+   one you think matters.** The tool exists precisely because this step kept being re-improvised
+   as a throwaway script aimed at `manuscript/paper.md`, while the other hundred changed files
+   got a pattern-scan for the bugs already anticipated. A detector built from your own
+   hypotheses can only confirm them. Run:
+
+   ```
+   python3 analysis/loss_audit.py --ref HEAD --map "(old)=new"   # repeatable
+   ```
+
+   It chunks the OLD text, normalises both sides to one word stream, and asks whether any
+   8-word window of each old chunk survives ANYWHERE in the new file — so reflow and
+   reordering are not loss (a line diff once produced 95 false positives against 1 real
+   loss), and a *declared* rename is not loss while an undeclared one that destroys a short
+   chunk is. Exit code 1 if anything is lost, so it can gate a commit.
+
+   Sort the survivors-less chunks into: reformulated / duplicate removed once / redundant with
+   a destination that already says it / **real loss** / **false claim that left with the
+   pruning**. Only the fourth needs action; the fifth is a gain. The real loss is typically a
+   **dependency** claim ("X before Y because if X falls it breaks Y") hidden among ordering
+   rationale — it goes to the dependent site, never back into the index (STYLE_GUIDE §XVIII).
+
+   **Its limit is pinned in `tests/test_loss_audit.py` and matters**: a change *inside* a long
+   sentence leaves other windows intact, so this answers "did a claim disappear", never "did
+   text change". Anything that must detect change needs a diff. Do not read a clean audit as
+   "nothing was altered".
+
 11. **Validate every detector against a hand-read sample BEFORE its output enters a finding.**
    A count is evidence about text, not about defects, and the step between the two is where
    audits go wrong silently. Three findings in one 2026-09-06 pass were artifacts, each with
@@ -80,3 +97,38 @@ description: Spawn or run a high-effort structural/style review of the paper —
    paragraph splitter that merged consecutive markdown list items and reported 1.000-word
    "walls" where the per-item median was 113. Two of the three had already been built into
    structural recommendations before anyone read the underlying text.
+
+12. **When a fix names something an instance of a conditional theorem, check every hypothesis at
+   that point before editing — and treat a census "0 of N" as one sample.** The fourteenth pass
+   (2026-10-13) mechanized J = μI at the null rule and wrote "Theorem 1(i) applies" in eight places,
+   without checking Theorem 1's own hypothesis, local fast stability, which fails there unless the
+   cross value loop opposes (`NullRuleFastStability.v`). The next pass caught it, and its own first
+   general-d statement ("only when the spectrum is real negative", from 0 of 15 545 draws) was then
+   refuted by a second seed inside the guard test. Before any "X applies / is an instance / only
+   when / never": list X's hypotheses and check each (Coq or computation), check the quantifier
+   order ("with the regions given, iff" is not "over all configurations, iff"), and rerun a census
+   with another seed, preferably from a test so the claim stays checked.
+
+13. **A coherence pass reads in four directions, and every class it finds becomes a guard
+   entry.** The 2026-10-15 audit split the paper across four independent readers: (a) each
+   Definición against every sentence that invokes it, (b) every symbol against Apéndice A's
+   "un símbolo, un significado", (c) each central claim's status and scope on every surface it
+   appears on (abstract, §1.1, §5, §6.1, §7, Apéndice O), (d) NUCLEO and MAPA against the
+   paper. Every finding was in the prose, none in the math, and the dominant mechanism was a
+   hand-written restatement that dropped a hypothesis. So the output of such a pass is not
+   only edits: each verified class gets an entry in `RESTATEMENTS`
+   (`tests/test_paper_restated_facts.py`: claim → the scope that must travel with it) or in
+   `RETIRED` (`tests/test_paper_notation.py`: a spelling that must not come back), checked
+   against the pre-fix text before it is trusted (STYLE_GUIDE §XXII). When a reviewer's
+   number disagrees with the paper, read the artifact before editing: on 2026-10-15 a flagged
+   delay census ("escala 1/6") was right and the reviewer's comparison was the wrong one.
+
+14. **Restructuring for readability has two failure modes, and both were measured.** Moving
+   detail out of the body is right (STYLE_GUIDE §XXII), but on 2026-10-15 a condensation kept
+   the technical words and dropped their definitions, and two claims came out sharper than the
+   appendix supports; the re-check found the passages *harder* than before. So after any
+   condensation: (a) every dropped number or caveat is in its destination first (move it, then
+   cut); (b) every technical term left in the body is defined there or pointed to; (c) the
+   first body mention of each appendix result names its appendix (guard in
+   `tests/test_paper_readability.py`); (d) run an independent newcomer read of the condensed
+   passages before calling it done.

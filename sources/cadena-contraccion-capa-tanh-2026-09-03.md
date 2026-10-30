@@ -71,10 +71,10 @@ Conviene ser explícito, porque la cadena suena más general de lo que es:
 
 - **Una coordenada**, transporte diagonal, capa rápida. El caso $M$ no diagonal (sin
   desacople) no está tocado.
-- **Un jugador con el entorno congelado.** (H1) del paper está enunciada sobre el mapa
+- **Un jugador con el entorno congelado.** la estabilidad rápida del paper está enunciada sobre el mapa
   acoplado de **dos** jugadores (Apéndice K.4, aviso del mapa acoplado). Esta cadena no la
   prueba, ni parcialmente: prueba el análogo de una de sus condiciones sobre un sistema más
-  simple. Decir «cierra dos de las tres piezas de (H1)» sin la coletilla del entorno
+  simple. Decir «cierra dos de las tres piezas de la estabilidad rápida» sin la coletilla del entorno
   congelado sería sobreafirmar.
 - El paso de «el iterado no puede quedarse fuera de la bola» a $\mathrm{orbit}_n(p)\to0$ es
   conteo aritmético de pasos y **no** está formalizado. Categoría (a), menor.
@@ -82,11 +82,11 @@ Conviene ser explícito, porque la cadena suena más general de lo que es:
 ## Qué habilita
 
 Lo genuinamente nuevo no es ninguno de los cuatro archivos por separado, sino que existe
-por primera vez en el proyecto un caso donde el lado del **campo libre** de (H1) tiene un
+por primera vez en el proyecto un caso donde el lado del **campo libre** de la estabilidad rápida tiene un
 objetivo acotado y efectivamente cerrado, en vez de sólo el resultado negativo de Hopfield.
 Los objetivos siguientes, en orden de dificultad:
 
 1. $M$ no diagonal — el desacople se pierde, pero la factorización del eslabón 1 podría
    sobrevivir parcialmente. Categoría (a) probable.
-2. El mapa acoplado de dos jugadores. Categoría (b): es donde (H1) de verdad vive, y no
+2. El mapa acoplado de dos jugadores. Categoría (b): es donde la estabilidad rápida de verdad vive, y no
    hay técnica evidente.

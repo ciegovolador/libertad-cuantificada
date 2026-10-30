@@ -42,6 +42,9 @@ artifacts/*.pdf
 artifacts/*.html
 artifacts/web/*.html
 artifacts/web/*.pdf
+# regenerable connectome cache (308 MB signed CSR, rebuilt from the 1 GB
+# feather by analysis/fly_loop_env.py load(); never a source of truth)
+artifacts/*.npz
 artifacts/web/*.js
 artifacts/web/coq/
 artifacts/web/coq-pkgs/

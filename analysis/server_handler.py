@@ -12,6 +12,7 @@ Usage:
     python analysis/server_handler.py [PORT]
 """
 
+import gzip
 import http.server
 import socketserver
 import sys
@@ -21,6 +22,19 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "artifacts" / "web"
 PORT = 3000
 ERROR_PAGE = WEB_DIR / "404.html"
+
+# paper.html is ~8MB of deliberate server-rendered KaTeX markup (self-contained,
+# no CDN). Transfer that raw and the dev preview ships 8MB; served gzip it's
+# ~1MB — the same compression a real host (GitHub Pages) applies. Compress the
+# text-ish assets at the socket so local preview matches deployed transfer cost.
+GZIP_MIN_BYTES = 512
+_COMPRESSIBLE = (
+    "text/html",
+    "text/css",
+    "text/javascript",
+    "application/javascript",
+    "application/json",
+)
 
 
 class LibertadHandler(http.server.SimpleHTTPRequestHandler):
@@ -36,11 +50,57 @@ class LibertadHandler(http.server.SimpleHTTPRequestHandler):
         # page loads Google Fonts cross-origin, and require-corp would block them.
         return self.path == "/coq" or self.path.startswith("/coq/")
 
+    def _wants_gzip(self) -> bool:
+        return "gzip" in self.headers.get("Accept-Encoding", "")
+
     def end_headers(self):
         if self._is_coq_path():
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
         super().end_headers()
+
+    def send_head(self):
+        # Serve text-ish assets gzip-compressed when the client asks for it.
+        # gzip.compress of the in-memory copy is cheap enough for a dev server,
+        # and paper.html (8MB raw -> ~1MB gz) is exactly the transfer the
+        # browser waits on. We still call end_headers ourselves AFTER the
+        # Content-Encoding/Length are set, so the Coq isolation headers ride
+        # along whenever they apply (they don't for non-Coq paths, but the 404
+        # path below does not go through here, so the scoping is unchanged).
+        if (
+            self.command == "GET"
+            and self._wants_gzip()
+            and self.path != "/"
+            and not self._is_coq_path()
+        ):
+            try:
+                direct = Path(WEB_DIR, self.path.lstrip("/"))
+                if direct.is_file() and direct.stat().st_size >= GZIP_MIN_BYTES:
+                    ctype = self.guess_type(str(direct))
+                    if ctype.startswith(_COMPRESSIBLE):
+                        body = gzip.compress(direct.read_bytes(), 9)
+                        if len(body) < direct.stat().st_size:
+                            self.send_response(200)
+                            self.send_header("Content-Type", ctype)
+                            self.send_header("Content-Encoding", "gzip")
+                            self.send_header("Content-Length", str(len(body)))
+                            self.send_header("Vary", "Accept-Encoding")
+                            self.end_headers()
+                            return body
+            except OSError:
+                pass  # fall through to the stock handler
+        return super().send_head()
+
+    def do_GET(self):
+        # send_head returns either a body (gzip path), a file object (stock
+        # path), or None (error/redirect). Replicate the stock copyfile dance
+        # but never call send_head twice.
+        head = self.send_head()
+        if isinstance(head, bytes):
+            self.wfile.write(head)
+        elif head:
+            self.copyfile(head, self.wfile)
+            head.close()
 
     def send_error(self, code, message=None, explain=None):
         if code == 404 and ERROR_PAGE.is_file():
@@ -65,8 +125,7 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 if __name__ == "__main__":
     if not (WEB_DIR / "index.html").is_file():
         print(
-            f"ERROR: no {WEB_DIR}/index.html — build the site first "
-            "(analysis/build_all.sh)",
+            f"ERROR: no {WEB_DIR}/index.html — build the site first (analysis/build_all.sh)",
             file=sys.stderr,
         )
         sys.exit(1)

@@ -2,10 +2,10 @@
 (* Bendixson's inequality and a Weyl-style positive-definiteness       *)
 (* certificate, in general dimension, for real square matrices.        *)
 (*                                                                      *)
-(* Closes two gaps at once: (a) Proposicion 5's own general-dimension   *)
+(* Closes two gaps at once: (a) Proposicion 7's own general-dimension   *)
 (* Bendixson bound -- sources/coq-verification-table.md marked it       *)
 (* PARTIAL [SlowRuleGameLQ.v: solo 2x2; cotas Rayleigh cociente         *)
-(* ausentes]; (b) Proposicion 10(ii)/(iii) (BivectorLagrange.v),        *)
+(* ausentes]; (b) Proposicion 11(ii)/(iii) (BivectorLagrange.v),        *)
 (* which cite exactly this bound for general m and were previously      *)
 (* flat EMPTY -- BivectorLagrange.v's own header explicitly excludes    *)
 (* general-dimension linear algebra as out of scope.                    *)
@@ -25,12 +25,12 @@
 (* equations (no complex arithmetic, no spectral decomposition, no       *)
 (* square roots) yields both bounds.                                    *)
 (*                                                                      *)
-(* Proposicion 10(iii)'s Weyl-style certificate needs even less: it      *)
+(* Proposicion 11(iii)'s Weyl-style certificate needs even less: it      *)
 (* only claims positive-definiteness, not an eigenvalue location, so     *)
 (* it is proved directly via quadratic forms, reusing the same           *)
 (* Cauchy-Schwarz core as the Bendixson bound.                          *)
 (*                                                                      *)
-(* Proposicion 10 itself (H symmetric, Sigma general, J:=H+Sigma) is     *)
+(* Proposicion 11 itself (H symmetric, Sigma general, J:=H+Sigma) is     *)
 (* instantiated directly at the end (section Proposicion10): S:=H+       *)
 (* sym(Sigma), A:=(1/2)(Sigma-Sigma^T) -- exactly (i)'s claim, the        *)
 (* definitional choice of A, not a separate theorem. Part (ii) needs     *)
@@ -289,7 +289,7 @@ Qed.
 
 (* the operator-norm bound "survives" taking the antisymmetric half:
    ||(1/2)(M - M^T)||_2 <= ||M||_2. Needed to instantiate Bendixson's
-   imaginary-part bound at Proposicion 10's A := (1/2)(Sigma-Sigma^T)
+   imaginary-part bound at Proposicion 11's A := (1/2)(Sigma-Sigma^T)
    without a separate general "||M^T||=||M||" lemma -- proved directly
    via a self-referential Cauchy-Schwarz squeeze (sqrt-free, same style
    as qform_bound_from_opnorm above). *)
@@ -486,7 +486,7 @@ Qed.
 End Bendixson.
 
 (* ==================================================================== *)
-(* Weyl-style positive-definiteness certificate (Proposicion 10(iii)):   *)
+(* Weyl-style positive-definiteness certificate (Proposicion 11(iii)):   *)
 (* lambda_min(H) > ||Sigma||_2 ==> H + (Sigma+Sigma^T)/2 is positive     *)
 (* definite. Needs only quadratic forms, no eigenvalues.                *)
 (* ==================================================================== *)
@@ -521,7 +521,7 @@ Qed.
 End Weyl.
 
 (* ==================================================================== *)
-(* Direct instantiation for Proposicion 10 (H symmetric, Sigma general,  *)
+(* Direct instantiation for Proposicion 11 (H symmetric, Sigma general,  *)
 (* J := H + Sigma): the connecting tissue that lets bendixson_imag_part  *)
 (* and weyl_positive_definite above be invoked AS (ii)/(iii), without    *)
 (* redundantly re-deriving Bendixson/Weyl's own general statements.      *)
@@ -531,7 +531,7 @@ End Weyl.
 (* for this choice, closing the loop back to Bendixson's own J = S + A.  *)
 (* ==================================================================== *)
 
-Section Proposicion10.
+Section RetroalimentacionPura.
 
 Variable n : nat.
 Variable H Sig : nat -> nat -> R.
@@ -555,7 +555,7 @@ Hypothesis HopSig_nonneg : 0 <= opSig.
 Hypothesis HSig_opnorm : opnorm2_le n Sig (opSig * opSig).
 
 (* the last remaining gap this project's own coq-verification-table.md
-   flagged for Proposicion 10(ii): ||A||_2 <= ||Sigma||_2 for
+   flagged for Proposicion 11(ii): ||A||_2 <= ||Sigma||_2 for
    A := (1/2)(Sigma - Sigma^T), now closed via opnorm2_le_antisym_half. *)
 Lemma prop10_A_opnorm : opnorm2_le n prop10_A (opSig * opSig).
 Proof.
@@ -563,7 +563,7 @@ Proof.
            (Rmult_le_pos _ _ HopSig_nonneg HopSig_nonneg) HSig_opnorm).
 Qed.
 
-(* Proposicion 10(iii)'s stability certificate, with H's own quadratic-form
+(* Proposicion 11(iii)'s stability certificate, with H's own quadratic-form
    lower bound c and Sigma's operator-norm bound opSig playing exactly the
    roles the paper's statement gives them ("lambda_min(H) > ||Sigma||_2"). *)
 Variable c : R.
@@ -574,4 +574,4 @@ Theorem prop10_iii_stable (x : nat -> R) (Hx : nsq n x <> 0) :
   0 < qform n prop10_S x.
 Proof. exact (weyl_positive_definite n H Sig c opSig Hc_lb HopSig_nonneg HSig_opnorm Hcb x Hx). Qed.
 
-End Proposicion10.
+End RetroalimentacionPura.

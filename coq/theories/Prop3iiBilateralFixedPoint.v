@@ -569,4 +569,34 @@ Qed.
 
 End Prop3ii.
 
+(* ---------- 8. Corolario 1: la tabla de destinos, como instancia a = 1 ---------- *)
+(* El paper marcaba el Corolario 1 como parcial sin nombrar el eslabon abierto: su
+   tabla de destinos "es la Proposicion 3(ii) con a = 1", pero ningun archivo hacia
+   esa instancia. Se hace aca, y con ella la fila sube a completa.
+   - converge desde todo arranque  <->  |gamma| < 1   (gamma <> 1, la frontera aparte);
+   - gamma = 0: M^2 = 0, la desviacion se anula en dos pasos exactamente. *)
+
+Section Corolario1Destinos.
+
+Variables gamma kv ku : R.
+
+Theorem cor1_converges_iff (Hg : gamma <> 1) :
+  (forall v0 u0 : R, converges_fp 1 gamma kv ku v0 u0) <-> Rabs gamma < 1.
+Proof.
+  assert (Hac : 1 <> 1 * gamma) by lra.
+  pose proof (prop3_ii_converges_iff 1 gamma kv ku Hac) as H.
+  replace (1 * gamma) with gamma in H by ring.
+  exact H.
+Qed.
+
+Theorem cor1_gamma_zero_two_steps (Hg : gamma = 0) (t : nat) (v0 u0 : R) :
+  devnorm 1 gamma kv ku (S (S t)) v0 u0 = 0.
+Proof.
+  assert (Hac : 1 <> 1 * gamma) by lra.
+  rewrite (devnorm_two_step 1 gamma kv ku Hac t v0 u0).
+  rewrite Hg. replace (1 * 0) with 0 by ring. rewrite Rabs_R0. ring.
+Qed.
+
+End Corolario1Destinos.
+
 (* jug: trace – scratch auxiliar *)

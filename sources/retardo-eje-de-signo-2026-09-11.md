@@ -43,7 +43,7 @@ el radio espectral de la matriz compañera de dimensión $2d(k+1)$.
 | $\rho_k(1.001\,\eta_0)$ | $\ge1.0004$ (mismo umbral, no uno mayor) |
 | $\rho_k-\rho_0$ en $\eta_0/2$ | $\ge3\times10^{-6}$ (el retardo nunca acelera) |
 | modo que cruza | $\lambda=-1$ (volteo, período 2) para todo $k$ — **no** un par complejo |
-| brecha de invariancia del volteo $|D_k(-1)|-|D_0(-1)|$ | $0$ exacto |
+| brecha de invariancia del volteo $\|D_k(-1)\|-\|D_0(-1)\|$ | $0$ exacto |
 
 Diagnóstico intermedio que importa: el bloque cruzado **sí** fija el umbral (con $B=0$ el
 umbral sube de $3.797$ a $4.467$ en la semilla 0, y el autovector que cruza tiene componentes

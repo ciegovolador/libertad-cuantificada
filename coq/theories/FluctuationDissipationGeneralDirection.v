@@ -6,7 +6,7 @@
 (* further: that file restricts the field to a COORDINATE line          *)
 (* p0+t*e_l; nothing in its proof chain actually uses e_l's coordinate   *)
 (* structure (it is only ever used as "some fixed vector" via            *)
-(* mv Wq (e_ l)), so the exact same chain-rule argument, entry by entry, *)
+(* fdg_mv Wq (e_ l)), so the exact same chain-rule argument, entry by entry, *)
 (* carries over VERBATIM with e_l replaced by an arbitrary fixed          *)
 (* direction u : nat -> R -- mechanical adaptation, not new mathematics. *)
 (*                                                                      *)
@@ -51,7 +51,7 @@ Proof. apply Rgt_not_eq. exact HT. Qed.
 
 (* --- generic sum_f_R0 helpers (same idiom as every other file) --- *)
 
-Lemma sum_f_R0_ext (f g : nat -> R) (m : nat) :
+Lemma fdg_sum_f_R0_ext (f g : nat -> R) (m : nat) :
   (forall i, (i <= m)%nat -> f i = g i) -> sum_f_R0 f m = sum_f_R0 g m.
 Proof.
   induction m as [| m IH]; intro Hfg.
@@ -61,15 +61,15 @@ Proof.
     + intros i Hi. apply Hfg, le_S, Hi.
 Qed.
 
-Lemma sum_f_R0_scal (f : nat -> R) (c : R) (m : nat) :
+Lemma fdg_sum_f_R0_scal (f : nat -> R) (c : R) (m : nat) :
   sum_f_R0 (fun i => c * f i) m = c * sum_f_R0 f m.
 Proof. induction m as [| m IH]; simpl; [reflexivity | rewrite IH; ring]. Qed.
 
-Lemma sum_f_R0_plus (f g : nat -> R) (m : nat) :
+Lemma fdg_sum_f_R0_plus (f g : nat -> R) (m : nat) :
   sum_f_R0 (fun i => f i + g i) m = sum_f_R0 f m + sum_f_R0 g m.
 Proof. induction m as [| m IH]; simpl; [reflexivity | rewrite IH; ring]. Qed.
 
-Lemma sum_f_R0_minus (f g : nat -> R) (m : nat) :
+Lemma fdg_sum_f_R0_minus (f g : nat -> R) (m : nat) :
   sum_f_R0 (fun i => f i - g i) m = sum_f_R0 f m - sum_f_R0 g m.
 Proof. induction m as [| m IH]; simpl; [reflexivity | rewrite IH; ring]. Qed.
 
@@ -112,10 +112,10 @@ Qed.
 (* --- vectors, matrices, the field itself (Definicion 1, general dim) --- *)
 
 Definition dotv (u v : nat -> R) : R := sum_f_R0 (fun i => u i * v i) d.
-Definition mv (M : nat -> nat -> R) (u : nat -> R) : nat -> R :=
+Definition fdg_mv (M : nat -> nat -> R) (u : nat -> R) : nat -> R :=
   fun k => sum_f_R0 (fun l => M k l * u l) d.
 
-Definition alphavec (p : nat -> R) (i : nat) : R := dotv (mv Wq p) (Ccal i).
+Definition alphavec (p : nat -> R) (i : nat) : R := dotv (fdg_mv Wq p) (Ccal i).
 Definition expwvec (p : nat -> R) (i : nat) : R := exp (alphavec p i / T).
 
 Lemma expwvec_pos : forall p i, expwvec p i > 0.
@@ -142,30 +142,30 @@ Definition alongu (p0 : nat -> R) (u : nat -> R) (t : R) : nat -> R :=
    purely linear alpha(N,i):=N*C(i). Generalizes FluctuationDissipationGeneralDim.v's
    `along`/`e_` (a coordinate axis direction) to an ARBITRARY fixed direction
    `u : nat -> R` -- nothing below exploits `e_ l`'s coordinate structure, so
-   the exact same proof shape carries over verbatim with `mv Wq (e_ l)`
-   replaced by `mv Wq u`. *)
+   the exact same proof shape carries over verbatim with `fdg_mv Wq (e_ l)`
+   replaced by `fdg_mv Wq u`. *)
 Definition Kconst (p0 : nat -> R) (i : nat) : R := alphavec p0 i.
-Definition Ctilde (p0 : nat -> R) (u : nat -> R) (i : nat) : R := dotv (mv Wq u) (Ccal i).
+Definition Ctilde (p0 : nat -> R) (u : nat -> R) (i : nat) : R := dotv (fdg_mv Wq u) (Ccal i).
 
 Lemma mv_along (p0 : nat -> R) (u : nat -> R) (t : R) (m : nat) :
-  mv Wq (alongu p0 u t) m = mv Wq p0 m + t * mv Wq u m.
+  fdg_mv Wq (alongu p0 u t) m = fdg_mv Wq p0 m + t * fdg_mv Wq u m.
 Proof.
-  unfold mv, alongu.
+  unfold fdg_mv, alongu.
   transitivity (sum_f_R0 (fun j => Wq m j * p0 j + t * (Wq m j * u j)) d).
-  - apply sum_f_R0_ext. intros j _. ring.
-  - rewrite sum_f_R0_plus, sum_f_R0_scal. reflexivity.
+  - apply fdg_sum_f_R0_ext. intros j _. ring.
+  - rewrite fdg_sum_f_R0_plus, fdg_sum_f_R0_scal. reflexivity.
 Qed.
 
 Lemma alphavec_along (p0 : nat -> R) (u : nat -> R) (i : nat) (t : R) :
   alphavec (alongu p0 u t) i = Kconst p0 i + t * Ctilde p0 u i.
 Proof.
   unfold alphavec, dotv, Kconst, Ctilde.
-  transitivity (sum_f_R0 (fun m => (mv Wq p0 m + t * mv Wq u m) * Ccal i m) d).
-  - apply sum_f_R0_ext. intros m _. rewrite mv_along. reflexivity.
-  - transitivity (sum_f_R0 (fun m => mv Wq p0 m * Ccal i m) d
-                  + t * sum_f_R0 (fun m => mv Wq u m * Ccal i m) d).
-    + rewrite <- sum_f_R0_scal, <- sum_f_R0_plus.
-      apply sum_f_R0_ext. intros m _. ring.
+  transitivity (sum_f_R0 (fun m => (fdg_mv Wq p0 m + t * fdg_mv Wq u m) * Ccal i m) d).
+  - apply fdg_sum_f_R0_ext. intros m _. rewrite mv_along. reflexivity.
+  - transitivity (sum_f_R0 (fun m => fdg_mv Wq p0 m * Ccal i m) d
+                  + t * sum_f_R0 (fun m => fdg_mv Wq u m * Ccal i m) d).
+    + rewrite <- fdg_sum_f_R0_scal, <- fdg_sum_f_R0_plus.
+      apply fdg_sum_f_R0_ext. intros m _. ring.
     + reflexivity.
 Qed.
 
@@ -278,17 +278,17 @@ Lemma Susc_eq_weighted_avg (p0 : nat -> R) (u : nat -> R) (t0 : R) :
   Susc p0 u t0 = sum_f_R0 (fun j => weightvec (alongu p0 u t0) j * (Ctilde p0 u j / T)) nR.
 Proof.
   unfold Susc.
-  rewrite (sum_f_R0_ext (fun j => weightvec (alongu p0 u t0) j * (Ctilde p0 u j / T))
+  rewrite (fdg_sum_f_R0_ext (fun j => weightvec (alongu p0 u t0) j * (Ctilde p0 u j / T))
                          (fun j => / Zpartvec (alongu p0 u t0)
                                     * (Ctilde p0 u j / T * expwvec (alongu p0 u t0) j)) nR).
-  - rewrite sum_f_R0_scal. unfold Rdiv. ring.
+  - rewrite fdg_sum_f_R0_scal. unfold Rdiv. ring.
   - intros j _. unfold weightvec, Rdiv. ring.
 Qed.
 
 (* --- values at t=0 collapse back to the un-restricted field: pointwise --- *)
 (* --- facts, not function equalities, so no extensionality is needed.   --- *)
 
-Lemma mv_along0 (p0 : nat -> R) (u : nat -> R) (m : nat) : mv Wq (alongu p0 u 0) m = mv Wq p0 m.
+Lemma mv_along0 (p0 : nat -> R) (u : nat -> R) (m : nat) : fdg_mv Wq (alongu p0 u 0) m = fdg_mv Wq p0 m.
 Proof. rewrite (mv_along p0 u 0 m). ring. Qed.
 
 Lemma alphavec_along0 (p0 : nat -> R) (u : nat -> R) (i : nat) :
@@ -302,7 +302,7 @@ Proof. unfold expwvec. rewrite alphavec_along0. reflexivity. Qed.
 Lemma Zpartvec_along0 (p0 : nat -> R) (u : nat -> R) :
   Zpartvec (alongu p0 u 0) = Zpartvec p0.
 Proof.
-  unfold Zpartvec. apply sum_f_R0_ext. intros i _. apply expwvec_along0.
+  unfold Zpartvec. apply fdg_sum_f_R0_ext. intros i _. apply expwvec_along0.
 Qed.
 
 Lemma weightvec_along0 (p0 : nat -> R) (u : nat -> R) (i : nat) :
@@ -315,11 +315,11 @@ Lemma Susc_along0 (p0 : nat -> R) (u : nat -> R) :
   Susc p0 u 0 = sum_f_R0 (fun j => weightvec p0 j * Ctilde p0 u j) nR / T.
 Proof.
   rewrite Susc_eq_weighted_avg.
-  rewrite (sum_f_R0_ext (fun j => weightvec (alongu p0 u 0) j * (Ctilde p0 u j / T))
+  rewrite (fdg_sum_f_R0_ext (fun j => weightvec (alongu p0 u 0) j * (Ctilde p0 u j / T))
                          (fun j => weightvec p0 j * (Ctilde p0 u j / T)) nR).
-  - rewrite (sum_f_R0_ext (fun j => weightvec p0 j * (Ctilde p0 u j / T))
+  - rewrite (fdg_sum_f_R0_ext (fun j => weightvec p0 j * (Ctilde p0 u j / T))
                            (fun j => / T * (weightvec p0 j * Ctilde p0 u j)) nR).
-    + rewrite sum_f_R0_scal. unfold Rdiv. ring.
+    + rewrite fdg_sum_f_R0_scal. unfold Rdiv. ring.
     + intros j _. unfold Rdiv. ring.
   - intros j _. rewrite weightvec_along0. reflexivity.
 Qed.
@@ -358,22 +358,22 @@ Proof.
                                        * (Ctilde p0 u i / T - Susc p0 u 0) * Vcal i k) nR
                   = sum_f_R0 (fun i => weightvec p0 i
                                        * (Ctilde p0 u i / T - Susc p0 u 0) * Vcal i k) nR).
-    { apply sum_f_R0_ext. intros i _. rewrite weightvec_along0. reflexivity. }
+    { apply fdg_sum_f_R0_ext. intros i _. rewrite weightvec_along0. reflexivity. }
     rewrite Hval in Hraw. exact Hraw. }
   clear Hraw.
   assert (Hpt : sum_f_R0 (fun i => weightvec p0 i * (Ctilde p0 u i / T - Susc p0 u 0) * Vcal i k) nR
               = sum_f_R0 (fun i => weightvec p0 i * Vcal i k * Ctilde p0 u i / T) nR
                 - sum_f_R0 (fun i => Susc p0 u 0 * (weightvec p0 i * Vcal i k)) nR).
-  { rewrite <- sum_f_R0_minus. apply sum_f_R0_ext. intros i _. unfold Rdiv. ring. }
+  { rewrite <- fdg_sum_f_R0_minus. apply fdg_sum_f_R0_ext. intros i _. unfold Rdiv. ring. }
   assert (H1 : sum_f_R0 (fun i => weightvec p0 i * Vcal i k * Ctilde p0 u i / T) nR
              = sum_f_R0 (fun i => weightvec p0 i * Vcal i k * Ctilde p0 u i) nR / T).
-  { rewrite (sum_f_R0_ext (fun i => weightvec p0 i * Vcal i k * Ctilde p0 u i / T)
+  { rewrite (fdg_sum_f_R0_ext (fun i => weightvec p0 i * Vcal i k * Ctilde p0 u i / T)
                            (fun i => / T * (weightvec p0 i * Vcal i k * Ctilde p0 u i)) nR).
-    - rewrite sum_f_R0_scal. unfold Rdiv. ring.
+    - rewrite fdg_sum_f_R0_scal. unfold Rdiv. ring.
     - intros i _. unfold Rdiv. ring. }
   assert (H2 : sum_f_R0 (fun i => Susc p0 u 0 * (weightvec p0 i * Vcal i k)) nR
              = Susc p0 u 0 * behaviorvec p0 k).
-  { unfold behaviorvec. rewrite sum_f_R0_scal. reflexivity. }
+  { unfold behaviorvec. rewrite fdg_sum_f_R0_scal. reflexivity. }
   assert (H3 : Susc p0 u 0 = sum_f_R0 (fun j => weightvec p0 j * Ctilde p0 u j) nR / T)
     by (apply Susc_along0).
   assert (Heq :

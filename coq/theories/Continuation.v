@@ -2,14 +2,12 @@
  * Continuation Freedom & Linear Theory
  * Corresponds to Section 4 of the paper: Proposicion 3, Corolario 1.
  *
- * Proposicion 4 (continuation at the level of a general n x n Jacobian,
- * spectral radius via Gelfand's formula) is NOT formalized here: it needs
- * a linear-algebra/operator-norm library (e.g. mathcomp-algebra +
- * Coquelicot) that is not available in the jsCoq/WASM toolchain this
- * project checks against (see coq/README.md). Stating it faithfully
- * without that library would mean re-deriving operator norms and
- * Gelfand's formula from scratch, which is out of scope for this pass.
- * What IS formalized below is the 2-dimensional case the paper resolves
+ * Proposicion 4 (continuation at the level of a general n x n Jacobian) is
+ * formalized in the native mathcomp block, not here:
+ * theories_native/Proposicion4SpectralRadiusCriterion.v (2026-10-26), by
+ * Schur triangularization (mathcomp spectral.v) and a rescaled norm, with no
+ * Gelfand formula. mathcomp does not load in jsCoq/WASM (see coq/README.md).
+ * What is formalized below is the 2-dimensional case the paper resolves
  * completely (Proposicion 3), which is also the base case Proposicion 4
  * specializes to (Definicion 5).
  *)

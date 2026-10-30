@@ -34,7 +34,7 @@ Extensión: 20–30 páginas. Idioma: inglés.
 **Contenido (de `paper.md`, con líneas del 2026-09-12):**
 - Preliminares: Definición 1 (campo de atención, l. 160–263) + identidad
   fluctuación-disipación $D_pb=(1/T)\,\mathrm{Cov}_w(V,C)W_q$; Definición 7 (juego lento,
-  K.4 l. 3029+); las hipótesis (H1) en θ, (H1-loc), (H2)–(H4) tal como quedaron el
+  K.4 l. 3029+); las hipótesis de la estabilidad rápida en θ, la estabilidad rápida local, las otras tres hipótesis del puente tal como quedaron el
   2026-09-12.
 - Un jugador: Obs. 10 (gradiente syss atado, K.13 + G.12), Obs. 7/8/9 (signo de
   $\mathrm{Cov}_w(V,C)$: repulsor en $V=C$ y en una bola, K.23/K.25), Obs. 11 (rama saciada,
@@ -45,7 +45,7 @@ Extensión: 20–30 páginas. Idioma: inglés.
   (`DelaySignAxis.v` + nativos), **T_c = σ_min(C)** y la ley de amplitud
   (`SharedIdentityCriticalTemperature.v`, `SymmetricExpansionIsInstability.v`),
   multiestabilidad (`SharedRepertoireSwapSymmetry.v`).
-- Juego lento: Lema 2 (K.15), **Teorema 1 bajo (H1-loc)** (K.7/K.17), Prop. 7 (Bendixson,
+- Juego lento: Lema 2 (K.15), **Teorema 1 bajo la estabilidad rápida local** (K.7/K.17), Prop. 7 (Bendixson,
   K.18), Prop. 9 + Cor. 2 (LQ, K.19–K.20), Obs. 6 / Prop. 10 (sondeo, K.21–K.22).
 - Puente iterado→EDO: Hecho 5 + K.14 (*tracking*) como corolario aparte con sus hipótesis.
 - Un párrafo de «qué es clásico» (MVT, Gelfand, Lyapunov, Banach, Jury, Bendixson,

@@ -38,7 +38,7 @@ whatever just changed (a Coq closure, a paper edit, a session's worth of work).
    not "more work." Distinguish three cases explicitly, because they call for different
    responses: (a) a bounded, well-scoped gap with a known technique (name it, offer to do
    it); (b) genuinely open research with no finite target (say so plainly — don't dress it
-   up as a to-do item; the free-field `(H1)` problem and the Hopf cubic coefficient are this
+   up as a to-do item; the free-field fast-stability problem and the Hopf cubic coefficient are this
    project's own standing examples); (c) already closed, and the question is stale (see
    step 1). Never answer this with a vague "needs more investigation" — that's a non-answer
    dressed as one.

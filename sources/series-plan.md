@@ -67,12 +67,12 @@ modesta búsqueda en diccionario.
 - Journal: SIAM J. Applied Dynamical Systems / Dynamic Games and Applications.
 
 ### P3 — «Un objetivo sin piso» (escala del entrenamiento)
-- Contenido: tabla K.13 como esqueleto: (H1) **falsa en general (7/24),
-  teorema local**; (H2) parcial; (H3) no se cumple; (H4) **rápida ⊢, lenta sin
+- Contenido: tabla K.13 como esqueleto: la estabilidad rápida **falsa en general (7/24),
+  teorema local**; la Lipschitz global de los campos parcial; los pasos decrecientes no se cumple; la acotación casi segura **rápida ⊢, lenta sin
   piso (refutada como coercividad)**; teorema local (K.3: umbral estricto
-  T>‖W_q‖‖W_k‖‖W_v‖R_E² ⇒ (H1), Banach, R general); paso constante→EDO (K.14
-  ⊢); el denoiser de difusión = la atención vive en el punto donde (H1) falla
-  (V₊=1,V₋=−1, F′(0)=1+η/T>1); el peso-decay pagado en dos monedas (repara (H4)
+  T>‖W_q‖‖W_k‖‖W_v‖R_E² ⇒ la estabilidad rápida, Banach, R general); paso constante→EDO (K.14
+  ⊢); el denoiser de difusión = la atención vive en el punto donde la estabilidad rápida falla
+  (V₊=1,V₋=−1, F′(0)=1+η/T>1); el peso-decay pagado en dos monedas (repara la acotación casi segura
   vía K.4 y compra margen vía J↦J+μI, L1565–70).
 - Registro: negativos + un teorema condicional; formato JMLR.
 - Journal: JMLR / Neural Computation / TMLR.
@@ -88,8 +88,9 @@ modesta búsqueda en diccionario.
   de 3 bits explicado por mecanismo y no por enumeración); conjetura
   nivel-1.5; F.2 escalera de memoria; F.4 existencia≠alcanzabilidad; F.5 los
   cuatro anclas; Obs 12; empiria F.6 (8 vecindarios + 512 de la Vida;
-  T*≈0.2526/0.0321; conservadurismo 1.96–4.33×) + LifeGPT (20/96 cabezas, 17
-  sobre 9 desplazamientos, masa>0.4, T_m∈[1.25,2.3]).
+  T*≈0.2526/0.0321; conservadurismo 1.96–4.33×) + LifeGPT (20 lecturas sobre 17
+  de 96 cabezas; 19 en los 9 desplazamientos de Moore y 1 en (2,-1) fuera del
+  vecindario; masa>0.4, T_m∈[1.25,2.3]).
 - Teorema-meta (el hilo del título): cierre general-n de Prop 21(i)/(iii) y
   Obs 16 vía la librería de Fourier–Walsh finita — computación combinatoria
   explícita que convierte «contar por enumeración» en «contar por mecanismo».
@@ -127,7 +128,16 @@ modesta búsqueda en diccionario.
    dependencia que lo mantenía en ◐ está ⊢, `paper.md` §6.4 actualizado a
    176 teorías/37872 líneas). No desbloquea Prop 4 (n general).
 2. Teorema-meta 1 de P1 (frontera cuantitativa) — piezas: Λ=ln ρ(J) en
-   hiperbólicos, cota de Euler, alineación ⊢.
+   hiperbólicos ⊢, **cota de Euler ⊢ (2026-09-18,
+   `coq/theories/EulerTruncationFromLipschitz.v`: la constante $M_2$ de la Lipschitz uniforme en $K$ deja
+   de ser hipótesis — se deriva de la Lipschitz que la Lipschitz uniforme en $K$ ya declara, y la cadena
+   completa de K.14 queda sin ese parámetro)**, alineación ⊢ (2026-09-17,
+   `AlignedGapInTheInterior.v`). **Corrección 2026-09-19**: que las tres piezas estén ⊢
+   NO dejaba sólo redacción — faltaba el **ensamblaje**, que nadie había probado: que
+   $\gamma$, $|\lambda|$ y $\Lambda$ coincidan en **signo** y no sólo en ubicación. Hecho
+   en `coq/theories/QuantitativeFrontier.v` (seis bicondicionales). Sigue **afuera** la
+   cuarta pata $\mathrm{sign}(\kappa_0)$, que §5 ítem 7 da sólo en el límite
+   $\eta_s\to0^+$, y el ensamblaje de los términos de error en una cota única.
 3. Teorema-meta 2 de P1 (región factible (L,|λ|)).
 4. Hopf κ₀=0 en K.1 (P2).
 5. General-n Walsh (Prop 21(i)/(iii), Obs 16) (P4).
@@ -140,7 +150,7 @@ modesta búsqueda en diccionario.
 | 1 | P1 hub | frontera cuantitativa + región (L,‖λ‖) | Ap J (13, 10⁻⁵) | Prop 3(ii) + A1–A3 | J.MathPsych / PRE-JSTAT |
 | 2 | P4 CA | general-n Walsh + alcanzabilidad | F.6 (8+512) + LifeGPT | — | ALife / Physica D |
 | 3 | P2 reglas | Hopf en κ₀=0 | 7/24, Schur | — | SIAM-ADS |
-| 4 | P3 entrenamiento | teorema local (H1) | (H1)–(H4) negativos | A4 | JMLR / Neural Comp |
+| 4 | P3 entrenamiento | teorema local la estabilidad rápida | las cuatro hipótesis del puente negativos | A4 | JMLR / Neural Comp |
 
 Orden editorial: P1 primero (vocabulario, gate Prop 3(ii), hub); P4 en
 paralelo (independiente por el propio texto); P2 luego (reusa el lema de

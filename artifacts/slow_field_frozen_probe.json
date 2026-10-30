@@ -1,0 +1,133 @@
+{
+  "what": "satiated branch: does the myopic slow field vanish at the fast equilibrium?",
+  "coq": "coq/theories/SlowRuleGameFrozenAtFastEquilibrium.v",
+  "source": "sources/juego-lento-congelado-en-el-equilibrio-2026-09-24.md",
+  "temperature": 1.0,
+  "c_satiated": -1.0,
+  "cases": [
+    {
+      "d": 2,
+      "regions": 4,
+      "seed": 0,
+      "singular": false,
+      "rank_Wq_P": 2,
+      "residual_fast_equilibrium": 6.768366630334346e-14,
+      "centroid_norm": 2.0043099875272983e-13,
+      "slow_field_norm": 6.11888313255257e-13
+    },
+    {
+      "d": 3,
+      "regions": 5,
+      "seed": 2,
+      "singular": false,
+      "rank_Wq_P": 3,
+      "residual_fast_equilibrium": 6.293512097389584e-14,
+      "centroid_norm": 1.4275050019898615e-13,
+      "slow_field_norm": 1.295165627895498e-13
+    },
+    {
+      "d": 3,
+      "regions": 6,
+      "seed": 3,
+      "singular": false,
+      "rank_Wq_P": 3,
+      "residual_fast_equilibrium": 5.320432376746301e-14,
+      "centroid_norm": 6.874083223125063e-14,
+      "slow_field_norm": 1.075596950800166e-13
+    },
+    {
+      "d": 2,
+      "regions": 4,
+      "seed": 0,
+      "singular": true,
+      "rank_Wq_P": 1,
+      "residual_fast_equilibrium": 4.56953433941905e-14,
+      "centroid_norm": 0.08894247323979387,
+      "slow_field_norm": 0.006766350012121356
+    },
+    {
+      "d": 3,
+      "regions": 5,
+      "seed": 2,
+      "singular": true,
+      "rank_Wq_P": 2,
+      "residual_fast_equilibrium": 5.2084072222526304e-14,
+      "centroid_norm": 0.08619145047624223,
+      "slow_field_norm": 0.01252562467500115
+    },
+    {
+      "d": 3,
+      "regions": 6,
+      "seed": 3,
+      "singular": true,
+      "rank_Wq_P": 2,
+      "residual_fast_equilibrium": 6.477122220333785e-14,
+      "centroid_norm": 0.08191497318708887,
+      "slow_field_norm": 0.014080863609776784
+    }
+  ],
+  "free_field_cases": [
+    {
+      "d": 2,
+      "regions": 4,
+      "seed": 0,
+      "p_star_norm": 3.0306127218690957,
+      "behaviour_norm": 1.1146187390700725e-10,
+      "centroid_norm": 2.1583226256039118e-10,
+      "slow_field_norm": 1.1442057422983147e-09,
+      "slow_jacobian_norm": 1.7524455911158409e-09,
+      "chain_rule_term_norm": 11.09803013457639,
+      "direct_term_norm": 11.098030131944661,
+      "cancellation_residual": 3.867617858631255e-09,
+      "cond_Wv": 2.724630805363006
+    },
+    {
+      "d": 3,
+      "regions": 5,
+      "seed": 1,
+      "p_star_norm": 1.046185021712222,
+      "behaviour_norm": 7.023067237419231e-11,
+      "centroid_norm": 4.709411713764926e-11,
+      "slow_field_norm": 6.852458819722851e-11,
+      "slow_jacobian_norm": 3.967610371638751e-11,
+      "chain_rule_term_norm": 3.023638176329662,
+      "direct_term_norm": 3.023638176376628,
+      "cancellation_residual": 2.644743775410124e-10,
+      "cond_Wv": 3.8671399001007725
+    },
+    {
+      "d": 3,
+      "regions": 6,
+      "seed": 4,
+      "p_star_norm": 3.7725439211104064,
+      "behaviour_norm": 3.1719228419784333e-11,
+      "centroid_norm": 1.9362089204125604e-11,
+      "slow_field_norm": 1.6803528101818156e-10,
+      "slow_jacobian_norm": 6.275189371278623e-08,
+      "chain_rule_term_norm": 128.8237978273631,
+      "direct_term_norm": 128.82379778885127,
+      "cancellation_residual": 6.507124671401e-08,
+      "cond_Wv": 2.6206749229393917
+    },
+    {
+      "d": 4,
+      "regions": 6,
+      "seed": 2,
+      "p_star_norm": 1.3713701267428455,
+      "behaviour_norm": 1.462455279722694e-12,
+      "centroid_norm": 1.1002830916596857e-12,
+      "slow_field_norm": 2.8254225170491595e-12,
+      "slow_jacobian_norm": 4.982250131326975e-10,
+      "chain_rule_term_norm": 8.26136826626369,
+      "direct_term_norm": 8.261368266354905,
+      "cancellation_residual": 6.701270649834225e-10,
+      "cond_Wv": 2.141358827110497
+    }
+  ],
+  "max_free_slow_field_norm": 1.1442057422983147e-09,
+  "max_free_slow_jacobian_norm": 6.275189371278623e-08,
+  "min_free_chain_rule_term_norm": 3.023638176329662,
+  "max_slow_field_norm_invertible": 6.11888313255257e-13,
+  "min_slow_field_norm_singular": 0.006766350012121356,
+  "max_fast_residual": 6.768366630334346e-14
+}

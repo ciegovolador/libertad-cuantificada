@@ -33,6 +33,7 @@ bookkeeping slip means they never execute or never see a file.
 """
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -340,6 +341,51 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
     )
 
 
+_LIBRARY_AXIOM_IMPORT = re.compile(
+    r"^\s*(?:From\s+\S+\s+)?Require\s+(?:Import\s+|Export\s+)?[^\n]*?\b"
+    r"(ClassicalChoice|ChoiceFacts|ClassicalEpsilon|IndefiniteDescription|ClassicalDescription|"
+    r"ClassicalUniqueChoice|RelationalChoice)\b",
+    re.M,
+)
+
+
+def _library_axiom_imports() -> list[tuple[str, str]]:
+    out = []
+    for f in sorted((ROOT / "coq" / "theories").glob("*.v")) + sorted(
+        (ROOT / "coq" / "theories_native").glob("*.v")
+    ):
+        for m in _LIBRARY_AXIOM_IMPORT.finditer(f.read_text(encoding="utf-8")):
+            out.append((f.name, m.group(1)))
+    return out
+
+
+def test_library_axiom_imports_are_disclosed():
+    """A stdlib axiom beyond those Coq.Reals already uses (choice, description) must be
+    named in the file's TEST_SUMMARY row and in §6.4. Added 2026-10-25 with the first
+    such import (ClassicalChoice, for the existence half of Proposición 23(vi)): until
+    then «axiomas sólo del stdlib» was a sentence no test checked."""
+    summary = TEST_SUMMARY.read_text(encoding="utf-8")
+    paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    problems = []
+    for fname, module in _library_axiom_imports():
+        row = next(
+            (ln for ln in summary.splitlines() if ln.strip().startswith(f"| `{fname}`")), None
+        )
+        content = [c.strip() for c in row.strip().strip("|").split("|")][-1] if row else ""
+        if module not in content:
+            problems.append(f"{fname}: imports {module}, its TEST_SUMMARY row does not say so")
+        if module not in paper:
+            problems.append(f"{fname}: imports {module}, §6.4 never names it")
+    assert not problems, "\n".join(problems)
+
+
+def test_library_axiom_detector_is_not_vacuous():
+    sample = "Require Import Reals Lra.\nRequire Import Coq.Logic.ClassicalChoice Classical.\n"
+    assert [m.group(1) for m in _LIBRARY_AXIOM_IMPORT.finditer(sample)] == ["ClassicalChoice"]
+    assert not list(_LIBRARY_AXIOM_IMPORT.finditer("(* ClassicalChoice is not imported here *)\n"))
+
+
+@pytest.mark.after_build
 def test_service_worker_is_current_with_the_assets_it_caches():
     """`artifacts/web/sw.js` must match what `analysis/build_sw.py` would emit.
 
@@ -374,3 +420,41 @@ def test_service_worker_is_current_with_the_assets_it_caches():
         "assets. A stale SW serves the previous TourEngine.js / site.css to "
         "returning visitors while the server holds the fixed files."
     )
+
+
+def test_paper_coq_preamble_side_counts_match_the_tree():
+    """§6.4's preamble carries more counts than theories/lines, and they rot too.
+
+    2026-09-19: an independent review found "82 archivos que importan hechos externos
+    como Hypothesis explícita" against 92 in the tree, and no guard produced either
+    number. The Axiom count was right but equally unguarded. Both are cheap to pin, and
+    the failure mode -- a number nobody recomputes -- is the one this file exists for.
+    """
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    theories = sorted((root / "coq" / "theories").glob("*.v"))
+    text = (root / "manuscript" / "paper.md").read_text(encoding="utf-8")
+
+    with_hypothesis = sum(
+        1 for f in theories if re.search(r"^Hypothesis ", f.read_text(encoding="utf-8"), re.M)
+    )
+    m = re.search(r"Más \*\*(\d+) archivos\*\* que declaran premisas como `Hypothesis`", text)
+    assert m, "§6.4 no longer states the Hypothesis-declaring file count in the guarded form"
+    assert int(m.group(1)) == with_hypothesis, (
+        f"§6.4 says {m.group(1)} files declare premises as Hypothesis; "
+        f"the tree has {with_hypothesis}"
+    )
+
+    axioms = [
+        (f.name, line)
+        for f in theories
+        for line in f.read_text(encoding="utf-8").splitlines()
+        # `#[local] Axiom` too: Opial was written that way in BaillonHaddadSatiatedConvergence.v
+        # until 2026-10-29, and a bare `^Axiom ` regex would miss the next scoped one
+        if re.match(r"^(#\[local\]\s*)?Axiom ", line)
+    ]
+    # 2 -> 1 on 2026-10-29: Opial left the bundle when Observación 11's convergence was
+    # proved without it (Observacion11FixedPointExists.v). Only non_identifiability remains.
+    assert len(axioms) == 1, f"expected exactly one content Axiom, found {len(axioms)}: {axioms}"

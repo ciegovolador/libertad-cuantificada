@@ -125,19 +125,19 @@ multiplicidad está **forzada** por la simetría de intercambio: `SharedRepertoi
 escribe el mapa softmax explícito y prueba $G(e,p)=\sigma G(p,e)$, el espejo de un punto fijo es
 punto fijo, y un punto fijo asimétrico da dos distintos (5 Qed).
 
-**Impacto sobre (H1)**: (H1) pide $x^*(\theta)$ **único** y globalmente estable. En la rama
+**Impacto sobre la estabilidad rápida**: la estabilidad rápida pide $x^*(\theta)$ **único** y globalmente estable. En la rama
 saciada de dos jugadores eso es **falso** en general — segunda refutación, distinta de la
 Observación 7 (inestabilidad local, campo libre): aquí hay estabilidad local en cada uno de
 varios equilibrios. Nada de lo cerrado hoy se ve afectado: todos los teoremas son sobre una
-bola. **(H1) es local por necesidad en esta familia, y la versión local es teorema.** Es la
+bola. **la estabilidad rápida es local por necesidad en esta familia, y la versión local es teorema.** Es la
 lectura que reconcilia la ruta A (Teorema 1 condicional) con la ruta B: la condición correcta
 no es global, es «en la cuenca del equilibrio observado», y la cuenca tiene certificado.
 
-**Texto propuesto (a visto bueno)** para la fila (H1) de K.4: «… refutada para $R=2$ por
+**Texto propuesto (a visto bueno)** para la fila la estabilidad rápida de K.4: «… refutada para $R=2$ por
 inestabilidad local (Observación 7) **y, en la rama saciada de dos jugadores, por
 multiestabilidad**: 7 de 24 instancias genéricas tienen dos equilibrios estables, y con
 repertorio compartido la simetría de intercambio fuerza pares espejo en cuanto el equilibrio
-simétrico es silla. La versión **local** de (H1) —existencia, unicidad y estabilidad en una bola
+simétrico es silla. La versión **local** de la estabilidad rápida —existencia, unicidad y estabilidad en una bola
 alrededor de un equilibrio calculado— sí es teorema (§6.4, Teorema 1).»
 
 ## 8. Forma cerrada (misma noche): $T_c=\sigma_{\min}(C)$

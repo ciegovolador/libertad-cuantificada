@@ -90,7 +90,7 @@ Secuencia propuesta:
 ## 6. ¿Vale la pena?
 
 El pasaje ya integrado captura el beneficio conceptual principal: el criterio se enuncia
-una vez y el problema abierto de (H1) para el campo libre queda formulado en una línea.
+una vez y el problema abierto de la estabilidad rápida para el campo libre queda formulado en una línea.
 Lo que la fusión completa agregaría es *estructural* —cinco resultados dejan de parecer
 independientes— a cambio de tocar ~204 citas.
 

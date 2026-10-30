@@ -79,7 +79,7 @@ Dos razones honestas para no tratarlo como un hueco fácil de cerrar:
 1. **Tratabilidad.** Calcular o siquiera acotar de forma ajustada el gap espectral de
    una cadena de Markov realista tipo algoritmo genético es notoriamente difícil salvo
    en casos de juguete — el mismo tipo de obstrucción que los propios ítems abiertos del
-   paper (el coeficiente cúbico de Hopf, el campo libre de (H1)): saber que el objeto
+   paper (el coeficiente cúbico de Hopf, el campo libre de la estabilidad rápida): saber que el objeto
    matemático correcto existe no es lo mismo que poder calcularlo.
 2. **La conclusión que da es cualitativamente distinta.** El Teorema 1 afirma
    convergencia determinista a un par de reglas específico. La ruta de cadena de Markov

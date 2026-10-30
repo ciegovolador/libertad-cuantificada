@@ -18,10 +18,13 @@ WEB = ROOT / "artifacts" / "web"
 # whose input does not exist must SKIP, exactly like an optional dependency;
 # failing teaches readers to ignore red. When the artifacts are present -- any
 # local run after a build, and the `build` job -- these run normally.
-pytestmark = pytest.mark.skipif(
-    not (WEB / "ac-lab.html").is_file(),
-    reason="artifacts/web/ not built here; run ./analysis/build_all.sh (the `build` job does)",
-)
+pytestmark = [
+    pytest.mark.after_build,
+    pytest.mark.skipif(
+        not (WEB / "ac-lab.html").is_file(),
+        reason="artifacts/web/ not built here; run ./analysis/build_all.sh (the `build` job does)",
+    ),
+]
 
 # Every page that should exist
 REQUIRED_PAGES = [
@@ -214,9 +217,9 @@ def test_index_has_welcome_banner():
         ("continuacion-lab.html", "Laboratorio de continuación"),
         ("reglas-lab.html", "Laboratorio del juego lento"),
         ("ac-lab.html", "Laboratorio de autómatas celulares"),
-        ("ac-blando-lab.html", "Laboratorio del AC blando"),
+        ("ac-blando-lab.html", "Laboratorio del autómata blando"),
         ("levenshtein-lab.html", "Laboratorio de Levenshtein"),
-        ("attention-lab.html", "Laboratorio de Atención Encoder-Decoder"),
+        ("attention-lab.html", "Laboratorio de atención codificador-decodificador"),
         ("shannon-lab.html", "Laboratorio de Shannon"),
     ],
 )
@@ -353,3 +356,30 @@ def test_no_console_log(name):
         return
     count = html.count("console.log")
     assert count <= 1, f"{name} has {count} console.log calls"
+
+
+def test_every_mapa_edge_joins_two_existing_nodes():
+    """Renaming a node (2026-10-15: `λ'` -> `cont`) without its edges used to print a
+    warning and ship a thinner map; the builder now refuses, and this checks the source."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
+    import build_mapa
+
+    md = (Path(__file__).resolve().parent.parent / "MAPA_CONCEPTUAL.md").read_text(encoding="utf-8")
+    ids = {n["id"] for n in build_mapa.parse_nodes(md)}
+    dangling = [(s, d) for s, d, *_ in build_mapa.parse_edges(md) if s not in ids or d not in ids]
+    assert not dangling, dangling
+
+
+def test_site_never_shows_the_retired_instrument_notation():
+    """The Apéndice J instrument's parameters are λ_cult, μ_cult (2026-10-15). A rename that
+    replaced only "(λ′)" and "(μ′)" left the portada card saying "|λ| = γ̂ = λ′ − μ′", a formula
+    the lab itself contradicts. Any instrument formula with the self-distillation primes is
+    retired from every built page (embed/ belongs to another session and is not checked)."""
+    retired = re.compile(r"g\s*·?\s*λ′|λ′\s*[−-]\s*μ′|λ′\s*/\s*μ′|γ̂\s*=\s*λ′")
+    bad = []
+    for page in sorted(WEB.glob("*.html")):
+        for m in retired.finditer(page.read_text(encoding="utf-8")):
+            bad.append(f"{page.name}: {m.group(0)}")
+    assert not bad, bad

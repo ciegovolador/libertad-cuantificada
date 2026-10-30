@@ -10,6 +10,7 @@ These tests cover the core HTML transformation pipeline:
 - build_sidebar()
 """
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -112,21 +113,29 @@ class TestTagTheoremBlocks:
 class TestLinkDemostracionPointers:
     """Test link_demostracion_pointers: (Demostración: Apéndice F.9.) -> jump link."""
 
+    # The target is the id retag_headers() gave the subsection's header, whatever scheme
+    # produced it: F's headers are f-f-N, G's and K's are ordinary slugs.
+    HEADERS = (
+        '<h3 id="f-f-9">F.9 x</h3><h3 id="f-f-1">F.1 x</h3><h3 id="f-f-2">F.2 x</h3>'
+        '<h3 id="g6-proposición-3">G.6 Proposición 3</h3>'
+    )
+
     def test_basic(self):
-        html = "(Demostración: Apéndice F.9.)"
-        out = build_web.link_demostracion_pointers(html)
+        out = build_web.link_demostracion_pointers(self.HEADERS + "(Demostración: Apéndice F.9.)")
         assert '<a class="proof-jump" href="#f-f-9">Demostración: Apéndice F.9</a>' in out
 
     def test_verificacion(self):
-        html = "(Verificación: Apéndice F.1.)"
-        out = build_web.link_demostracion_pointers(html)
+        out = build_web.link_demostracion_pointers(self.HEADERS + "(Verificación: Apéndice F.1.)")
         assert 'href="#f-f-1"' in out
         assert "Verificación: Apéndice F.1</a>" in out
 
     def test_formalizacion(self):
-        html = "(Formalización: Apéndice F.2.)"
-        out = build_web.link_demostracion_pointers(html)
+        out = build_web.link_demostracion_pointers(self.HEADERS + "(Formalización: Apéndice F.2.)")
         assert 'href="#f-f-2"' in out
+
+    def test_a_proof_outside_appendix_f_links_to_its_real_header(self):
+        out = build_web.link_demostracion_pointers(self.HEADERS + "(Demostración: Apéndice G.6.)")
+        assert 'href="#g6-proposición-3"' in out
 
 
 class TestAutolinkXrefs:
@@ -207,6 +216,12 @@ class TestNavMapIntegration:
             # Verify the target lab exists and has a valid paper_anchor
             assert entry["paper_anchor"], f"{slug}: empty paper_anchor"
 
+    @pytest.mark.after_build
+    def test_every_chip_key_is_a_heading_of_the_built_paper(self):
+        """A key with a dropped accent matched nothing and §4.3/§4.4 lost their chip silently."""
+        html = (ROOT / "artifacts" / "web" / "paper.html").read_text(encoding="utf-8")
+        assert build_web.stale_chip_keys(html) == []
+
     def test_anchor_drift_detection(self):
         """Reuse shared_utils validation logic."""
         from shared_utils import validate_paper_anchors
@@ -244,6 +259,9 @@ See §2.1 for details. See Apéndice A for more.
 
 ## Apéndice A
 Appendix content.
+
+### F.1 Observación 1
+Proof content.
 """
         # Run the full pipeline
         meta, body_html = build_web.build_body_html(md)
@@ -288,6 +306,7 @@ Content.
         assert sec_map  # Should have section mappings
 
 
+@pytest.mark.after_build
 def test_sw_version_matches_current_assets():
     """artifacts/web/sw.js is a generated artifact whose SW_VERSION is a
     content hash over STATIC_ASSETS (analysis/build_sw.py). The SW serves
@@ -314,6 +333,7 @@ def test_sw_version_matches_current_assets():
     )
 
 
+@pytest.mark.after_build
 def test_sw_js_is_valid_javascript():
     """A content hash of malformed shape slips past test_sw_version_matches
     _current_assets (which only compares the hex string), yet a ServiceWorker
@@ -344,3 +364,24 @@ def test_sw_js_is_valid_javascript():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+@pytest.mark.after_build
+def test_every_in_page_link_of_the_built_paper_has_a_target():
+    """22 "Demostración: Apéndice G.n" jump links pointed at `f-g-n`, an id scheme that only
+    Apéndice F's headers ever had (found 2026-10-15). The builder now resolves the target from
+    the real header ids and refuses an unknown one; this checks the shipped page as a whole."""
+    html = (ROOT / "artifacts" / "web" / "paper.html").read_text(encoding="utf-8")
+    ids = set(re.findall(r'\bid="([^"]+)"', html))
+    dead = sorted({h for h in re.findall(r'href="#([^"]+)"', html) if h not in ids})
+    assert not dead, dead
+
+
+def test_proof_pointer_to_a_missing_subsection_fails_the_build():
+    import pytest
+
+    html = '<h3 id="g1-x">G.1 Observación 1</h3><p>(Demostración: Apéndice G.2.)</p>'
+    with pytest.raises(SystemExit):
+        build_web.link_demostracion_pointers(html)
+    ok = build_web.link_demostracion_pointers(html.replace("G.2", "G.1"))
+    assert 'href="#g1-x"' in ok

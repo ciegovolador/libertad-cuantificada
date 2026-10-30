@@ -63,7 +63,20 @@ TRANSIENT_MARKERS = (
     "Anomaly",
 )
 ATTEMPTS = 4
-BACKOFF_SECONDS = 2  # contention is transient; give the engine room between tries
+# Backoff for the TRANSIENT path only -- a healthy run never sleeps here, so the
+# cost is paid exclusively by runs that were already failing.
+#
+# 2026-09-19: it used to be 2 with a LINEAR ramp (2+4+6 = 12s of total patience),
+# and that was not enough. The authoritative run came back 15 failed / 164 passed
+# in 49:40, and all fifteen passed when re-checked one at a time -- the loader
+# signature ("Cannot find library Coq.Numbers.Natural.Abstract.NProperties", 7 of
+# them) was already in TRANSIENT_MARKERS, so the retries fired and still lost:
+# ~9 xdist workers each loading the ~140MB jsCoq bundle contend for far longer
+# than 12s. An expensive guard that needs a human to re-run its reds serially is
+# not a guard, so the ramp is now EXPONENTIAL: 5+15+45 = 65s of patience.
+BACKOFF_SECONDS = 5
+BACKOFF_FACTOR = 3
+
 
 # A guard that skips is a guard that does not exist. These two skip when their
 # toolchain is absent -- which is EVERY environment except an author laptop:
@@ -72,7 +85,42 @@ BACKOFF_SECONDS = 2  # contention is transient; give the engine room between tri
 # suite scale. Set LIBERTAD_REQUIRE_COQ=1 for an authoritative run (release,
 # pre-merge, any moment you intend to TRUST the result) and a missing toolchain
 # becomes a FAILURE instead of a silent pass.
-_MISSING = shutil.which("npx") is None or not (ROOT / "wasm" / "node_modules").is_dir()
+def _jscoq_is_resolvable():
+    """La MISMA pregunta que hace coq/check.sh, hecha del mismo modo.
+
+    Antes esto era `(ROOT / "wasm" / "node_modules").is_dir()`, un directorio que en este
+    repo **no existe ni existió**: jsCoq se instala en `analysis/node_modules` (lo pone
+    `analysis/build_coq_web.py`) y `check.sh` lo localiza con `require.resolve` **desde
+    `wasm/`**, que es su cwd. La ruta fija daba `_MISSING = True` siempre, con dos caras y ninguna visible: sin
+    `LIBERTAD_REQUIRE_COQ` se salteaban las 197 teorías —una pantalla de `s` que se lee
+    como verde, que es exactamente el fallo que este archivo dice combatir— y con la
+    variable la corrida autoritativa fallaba por «toolchain ausente» mientras las mismas
+    197 teorías compilaban a su lado. Y preguntar hay que preguntarlo **desde el mismo cwd**: la
+    resolucion de Node depende del directorio, y en la maquina de autor `wasm/` y
+    `analysis/` resuelven a **instalaciones distintas** (una global fuera del repo, una
+    dentro). Una primera version de este arreglo sondeaba desde `analysis/` y por eso
+    seguia sin preguntar lo que pregunta `check.sh`: sobre la instalacion DOCUMENTADA
+    —jsCoq solo en `analysis/node_modules`— daba presente, `check.sh` salia 2 en cada
+    archivo, y con el bug de abajo las 197 pasaban. Una pantalla de `s` se cambio por una
+    pantalla de `.`, que es peor. Se sondea desde `wasm/`.
+    """
+    if shutil.which("npx") is None or shutil.which("node") is None:
+        return False
+    try:
+        return (
+            subprocess.run(
+                ["node", "-e", "require.resolve('jscoq/package.json')"],
+                cwd=COQ_DIR.parent / "wasm",
+                capture_output=True,
+                timeout=30,
+            ).returncode
+            == 0
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+_MISSING = not _jscoq_is_resolvable()
 _REQUIRED = os.environ.get("LIBERTAD_REQUIRE_COQ", "") not in ("", "0", "false")
 
 if _MISSING and _REQUIRED:
@@ -101,6 +149,17 @@ def _compile_errors(theory_file):
     )
     raw = result.stdout.splitlines() + result.stderr.splitlines()
     errors = [line for line in raw if "[Error]" in line or "error resolving dependencies" in line]
+    # Un codigo de salida no cero SIN linea `[Error]` es el caso peligroso: `check.sh`
+    # sale 2 con «jsCoq no esta instalado (no se resuelve desde wasm/).», que no contiene
+    # `[Error]`, asi que filtrar por texto daba `errors == []` y las 197 teorias PASABAN
+    # vacuamente — la guarda no podia distinguir «compilo» de «no arranco». El gemelo
+    # `test_coq_native_build.py` si exigia `returncode == 0`; se habia reparado uno solo.
+    # Se sintetiza una linea de error para que el reporte diga que fue del proceso.
+    if result.returncode != 0 and not errors:
+        errors = [
+            f"[Error] check.sh salio con codigo {result.returncode} sin emitir "
+            f"ninguna linea `[Error]`: no compilo, no arranco."
+        ]
     return errors, raw
 
 
@@ -114,7 +173,7 @@ def test_theory_compiles(theory_file):
         except subprocess.TimeoutExpired:
             if attempt == ATTEMPTS - 1:
                 raise
-            time.sleep(BACKOFF_SECONDS * (attempt + 1))
+            time.sleep(BACKOFF_SECONDS * (BACKOFF_FACTOR**attempt))
             continue
         if not errors:
             return
@@ -128,10 +187,17 @@ def test_theory_compiles(theory_file):
         if not transient:
             break
         if attempt < ATTEMPTS - 1:
-            time.sleep(BACKOFF_SECONDS * (attempt + 1))
+            time.sleep(BACKOFF_SECONDS * (BACKOFF_FACTOR**attempt))
     assert not errors, (
         f"{theory_file.name} failed to compile after {ATTEMPTS} attempt(s)"
-        f"{' (loader signature seen at least once)' if saw_transient else ''}:\n"
+        + (
+            " (loader signature seen at least once -- this is the contention mode, not a"
+            " proof regression; re-check it alone with"
+            f" `./coq/check.sh theories/{theory_file.name}` before believing it)"
+            if saw_transient
+            else ""
+        )
+        + ":\n"
         + "\n".join(errors)
         + "\n--- last raw output (tail) ---\n"
         + "\n".join(raw[-40:])

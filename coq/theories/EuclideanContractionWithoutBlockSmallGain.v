@@ -24,7 +24,7 @@
 (*     while a + b = 1.03 > 1 -- the measured failure's shape: the     *)
 (*     cross gain exceeds the own margin 1 - a (own gains 0.58-0.99).   *)
 (*                                                                    *)
-(* Consequence for (H1): the route to Teorema 1 for the softmax game   *)
+(* Consequence for la estabilidad rapida: the route to Teorema 1 for the softmax game   *)
 (* goes through Euclidean contraction of the joint map -- i.e. local   *)
 (* strong monotonicity of the pseudo-gradient, the same quantity       *)
 (* rho + kappa < 1 as DelayBendixsonMargin.v -- not through separating *)

@@ -16,15 +16,15 @@
 (*   average of C at p (`behaviorvec` with Vcal := Ccal, the self-        *)
 (*   covariance case of `FluctuationDissipationGeneralDirection.v`'s own  *)
 (*   field). monotone_gradient wants                                     *)
-(*   <grad phi(y) - grad phi(x), y-x> >= 0. Set u := y-x, w := mv Wq u.   *)
+(*   <grad phi(y) - grad phi(x), y-x> >= 0. Set u := y-x, w := fdg_mv Wq u.   *)
 (*   By the adjoint identity <Wq^T v, u> = <v, Wq u> = <v,w>, this is     *)
 (*     <Cbar(y) - Cbar(x), w> / T >= 0.                                  *)
 (*   THE KEY OBSERVATION: `Susc p0 u t`, a quantity                      *)
 (*   `FluctuationDissipationGeneralDirection.v` ALREADY defines and       *)
 (*   already proves `Susc p0 u t0 = sum_j weightvec(alongu p0 u t0) j *   *)
 (*   (Ctilde p0 u j / T)` (`Susc_eq_weighted_avg`) -- with `Ctilde p0 u j  *)
-(*   = dotv (mv Wq u) (Ccal j) = dotv w (Ccal j)` when the test vector w  *)
-(*   IS `mv Wq u` (the same u the line runs along) -- IS, up to this      *)
+(*   = dotv (fdg_mv Wq u) (Ccal j) = dotv w (Ccal j)` when the test vector w  *)
+(*   IS `fdg_mv Wq u` (the same u the line runs along) -- IS, up to this      *)
 (*   identification, EXACTLY `<w, Cbar(alongu p0 u t)> / T`, i.e. exactly *)
 (*   the scalar function whose t=0-vs-t=1 comparison is the target.       *)
 (*   `Susc`'s own derivative (a NEW computation here, differentiating its  *)
@@ -44,7 +44,7 @@
 (* real object, not an abstract stand-in, and not requiring vector_TFC/   *)
 (* RiemannInt at all (pure 1D Ranalysis). Does NOT literally instantiate   *)
 (* `BaillonHaddadSatiatedConvergence.v`'s abstract `monotone_gradient`     *)
-(* Hypothesis (that file's `Vec`/`dotp` convention and this one's          *)
+(* Hypothesis (that file's `Vec`/`sdotp` convention and this one's          *)
 (* `nat -> R`/`dotv` are the same underlying objects, but wiring the two    *)
 (* Sections together -- matching dimension parameters, translating         *)
 (* `grad` into that file's exact shape -- is a small remaining connection, *)
@@ -74,14 +74,14 @@ Hypothesis HT : T > 0.
    (which doesn't need it), re-derived locally rather than importing a second file
    for one lemma (same collision-avoidance convention as PsdRepeller.v/
    BaillonHaddadSatiatedConvergence.v elsewhere in this project). Identical to
-   BendixsonGeneralDim.v's own `sum_f_R0_swap`. *)
-Lemma sum_f_R0_swap (f : nat -> nat -> R) (k m : nat) :
+   BendixsonGeneralDim.v's own `sgm_sum_swap`. *)
+Lemma sgm_sum_swap (f : nat -> nat -> R) (k m : nat) :
   sum_f_R0 (fun i => sum_f_R0 (fun j => f i j) m) k
   = sum_f_R0 (fun j => sum_f_R0 (fun i => f i j) k) m.
 Proof.
   induction k as [|k IH]; simpl.
-  - apply sum_f_R0_ext. intros j _. reflexivity.
-  - rewrite IH. rewrite <- sum_f_R0_plus. apply sum_f_R0_ext. intros j _. reflexivity.
+  - apply fdg_sum_f_R0_ext. intros j _. reflexivity.
+  - rewrite IH. rewrite <- fdg_sum_f_R0_plus. apply fdg_sum_f_R0_ext. intros j _. reflexivity.
 Qed.
 
 (* --- Susc's own derivative, at any t0, along any direction u --- *)
@@ -132,7 +132,7 @@ Qed.
 (* --- weightvec is always strictly positive: needed for the sum-of- --- *)
 (* --- squares argument below (weights, not just any reals). ---      --- *)
 
-Lemma sum_f_R0_nonneg (f : nat -> R) (k : nat) :
+Lemma sgm_sum_nonneg (f : nat -> R) (k : nat) :
   (forall i, (i <= k)%nat -> 0 <= f i) -> 0 <= sum_f_R0 f k.
 Proof.
   induction k as [|k IH]; intro Hnn; simpl.
@@ -159,10 +159,10 @@ Proof.
   assert (H : sum_f_R0 (fun j => weightvec nR d Ccal Wq T p0 j) nR
             = sum_f_R0 (expwvec d Ccal Wq T p0) nR / Zpartvec nR d Ccal Wq T p0).
   { unfold Rdiv.
-    rewrite (sum_f_R0_ext (fun j => weightvec nR d Ccal Wq T p0 j)
+    rewrite (fdg_sum_f_R0_ext (fun j => weightvec nR d Ccal Wq T p0 j)
                            (fun j => / Zpartvec nR d Ccal Wq T p0 * expwvec d Ccal Wq T p0 j) nR)
       by (intros j _; unfold weightvec, Rdiv; ring).
-    rewrite (sum_f_R0_scal (expwvec d Ccal Wq T p0) (/ Zpartvec nR d Ccal Wq T p0) nR).
+    rewrite (fdg_sum_f_R0_scal (expwvec d Ccal Wq T p0) (/ Zpartvec nR d Ccal Wq T p0) nR).
     ring. }
   rewrite H.
   apply Rinv_r. apply Rgt_not_eq. apply (Zpartvec_pos nR d Ccal Wq T p0).
@@ -188,17 +188,17 @@ Proof.
                                        * (Ctilde d Ccal Wq p0 u j / T)) nR
                     - sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
                                          * Susc nR d Ccal Wq T p0 u t0) nR).
-    { rewrite <- sum_f_R0_minus. apply sum_f_R0_ext. intros j _. ring. }
+    { rewrite <- fdg_sum_f_R0_minus. apply fdg_sum_f_R0_ext. intros j _. ring. }
     rewrite Hexp, <- Hs.
     assert (Hws : sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
                                       * Susc nR d Ccal Wq T p0 u t0) nR
                 = Susc nR d Ccal Wq T p0 u t0
                   * sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j) nR).
-    { rewrite (sum_f_R0_ext
+    { rewrite (fdg_sum_f_R0_ext
                  (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j * Susc nR d Ccal Wq T p0 u t0)
                  (fun j => Susc nR d Ccal Wq T p0 u t0 * weightvec nR d Ccal Wq T (alongu p0 u t0) j)
                  nR) by (intros j _; ring).
-      exact (sum_f_R0_scal (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j)
+      exact (fdg_sum_f_R0_scal (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j)
                             (Susc nR d Ccal Wq T p0 u t0) nR). }
     rewrite Hws, Hw1. ring. }
   assert (Hsq : sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu p0 u t0) j
@@ -220,11 +220,11 @@ Proof.
                      - Susc nR d Ccal Wq T p0 u t0
                        * (weightvec nR d Ccal Wq T (alongu p0 u t0) j
                           * (Ctilde d Ccal Wq p0 u j / T - Susc nR d Ccal Wq T p0 u t0))) nR).
-    { apply sum_f_R0_ext. intros j _. ring. }
-    rewrite He, sum_f_R0_minus, sum_f_R0_scal. reflexivity. }
+    { apply fdg_sum_f_R0_ext. intros j _. ring. }
+    rewrite He, fdg_sum_f_R0_minus, fdg_sum_f_R0_scal. reflexivity. }
   rewrite Hz, Rmult_0_r, Rminus_0_r in Hsq.
   rewrite <- Hsq.
-  apply sum_f_R0_nonneg.
+  apply sgm_sum_nonneg.
   intros j _.
   rewrite Rmult_assoc.
   assert (Hw0 := weightvec_pos (alongu p0 u t0) j).
@@ -261,15 +261,15 @@ Qed.
 (* --- needed to collapse `alongu x u 0` back down to the plain `x`.    --- *)
 
 Lemma mv_pointwise_eq (M : nat -> nat -> R) (p q : nat -> R) :
-  (forall m, p m = q m) -> forall k, mv d M p k = mv d M q k.
+  (forall m, p m = q m) -> forall k, fdg_mv d M p k = fdg_mv d M q k.
 Proof.
-  intros Hpq k. unfold mv. apply sum_f_R0_ext. intros l _. rewrite Hpq. reflexivity.
+  intros Hpq k. unfold fdg_mv. apply fdg_sum_f_R0_ext. intros l _. rewrite Hpq. reflexivity.
 Qed.
 
 Lemma alphavec_pointwise_eq (p q : nat -> R) :
   (forall m, p m = q m) -> forall i, alphavec d Ccal Wq p i = alphavec d Ccal Wq q i.
 Proof.
-  intros Hpq i. unfold alphavec, dotv. apply sum_f_R0_ext. intros l _.
+  intros Hpq i. unfold alphavec, dotv. apply fdg_sum_f_R0_ext. intros l _.
   rewrite (mv_pointwise_eq Wq p q Hpq l). reflexivity.
 Qed.
 
@@ -282,7 +282,7 @@ Qed.
 Lemma Zpartvec_pointwise_eq (p q : nat -> R) :
   (forall m, p m = q m) -> Zpartvec nR d Ccal Wq T p = Zpartvec nR d Ccal Wq T q.
 Proof.
-  intro Hpq. unfold Zpartvec. apply sum_f_R0_ext. intros i _.
+  intro Hpq. unfold Zpartvec. apply fdg_sum_f_R0_ext. intros i _.
   exact (expwvec_pointwise_eq p q Hpq i).
 Qed.
 
@@ -297,7 +297,7 @@ Qed.
 Lemma behaviorvec_pointwise_eq (Vcal : nat -> nat -> R) (p q : nat -> R) :
   (forall m, p m = q m) -> forall k, behaviorvec nR d Ccal Vcal Wq T p k = behaviorvec nR d Ccal Vcal Wq T q k.
 Proof.
-  intros Hpq k. unfold behaviorvec. apply sum_f_R0_ext. intros i _.
+  intros Hpq k. unfold behaviorvec. apply fdg_sum_f_R0_ext. intros i _.
   rewrite (weightvec_pointwise_eq p q Hpq i). reflexivity.
 Qed.
 
@@ -305,11 +305,11 @@ Lemma alongu0 (p0 u : nat -> R) (m : nat) : alongu p0 u 0 m = p0 m.
 Proof. unfold alongu. ring. Qed.
 
 (* --- the payoff: <grad phi(y) - grad phi(x), y-x> >= 0, `grad phi`     --- *)
-(* --- exactly `mv Wq (behaviorvec ... at p) / T` (Lemma 1 / Lemma 4 of  --- *)
+(* --- exactly `fdg_mv Wq (behaviorvec ... at p) / T` (Lemma 1 / Lemma 4 of  --- *)
 (* --- sources/umbral-rapido-lento-cierre-regimen-saciado.md), `y := x+u`.--- *)
 
 Theorem satiated_gradient_monotone (x u : nat -> R) :
-  dotv d (mv d Wq u)
+  dotv d (fdg_mv d Wq u)
     (fun k => (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k
                - behaviorvec nR d Ccal Ccal Wq T x k) / T)
   >= 0.
@@ -319,84 +319,84 @@ Proof.
   assert (E1 := Susc_eq_weighted_avg nR d Ccal Wq T x u 1).
   assert (Key : forall (t : R),
             sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * (Ctilde d Ccal Wq x u j / T)) nR
-            = dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u t)) / T).
+            = dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u t)) / T).
   { intro t. unfold Ctilde, behaviorvec. unfold dotv.
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun j => weightvec nR d Ccal Wq T (alongu x u t) j
-                         * (sum_f_R0 (fun k => (mv d Wq u) k * Ccal j k) d / T))
+                         * (sum_f_R0 (fun k => (fdg_mv d Wq u) k * Ccal j k) d / T))
                (fun j => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
-                         * sum_f_R0 (fun k => (mv d Wq u) k * Ccal j k) d) nR)
+                         * sum_f_R0 (fun k => (fdg_mv d Wq u) k * Ccal j k) d) nR)
       by (intros j _; unfold Rdiv; ring).
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun j => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
-                         * sum_f_R0 (fun k => (mv d Wq u) k * Ccal j k) d)
+                         * sum_f_R0 (fun k => (fdg_mv d Wq u) k * Ccal j k) d)
                (fun j => sum_f_R0 (fun k => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
-                                             * ((mv d Wq u) k * Ccal j k)) d) nR)
-      by (intros j _; rewrite sum_f_R0_scal; reflexivity).
-    rewrite (sum_f_R0_swap
-               (fun j k => (weightvec nR d Ccal Wq T (alongu x u t) j / T) * ((mv d Wq u) k * Ccal j k))
+                                             * ((fdg_mv d Wq u) k * Ccal j k)) d) nR)
+      by (intros j _; rewrite fdg_sum_f_R0_scal; reflexivity).
+    rewrite (sgm_sum_swap
+               (fun j k => (weightvec nR d Ccal Wq T (alongu x u t) j / T) * ((fdg_mv d Wq u) k * Ccal j k))
                nR d).
-    rewrite (sum_f_R0_ext
+    rewrite (fdg_sum_f_R0_ext
                (fun k => sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j / T
-                                             * ((mv d Wq u) k * Ccal j k)) nR)
-               (fun k => (mv d Wq u) k
+                                             * ((fdg_mv d Wq u) k * Ccal j k)) nR)
+               (fun k => (fdg_mv d Wq u) k
                          * (sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k) nR)
                          / T) d).
-    - rewrite (sum_f_R0_ext
-                 (fun k => (mv d Wq u) k
+    - rewrite (fdg_sum_f_R0_ext
+                 (fun k => (fdg_mv d Wq u) k
                            * sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k) nR
                            / T)
-                 (fun k => / T * ((mv d Wq u) k
+                 (fun k => / T * ((fdg_mv d Wq u) k
                            * sum_f_R0 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k) nR))
                  d)
         by (intros k0 _; unfold Rdiv; ring).
-      rewrite sum_f_R0_scal. unfold Rdiv. ring.
+      rewrite fdg_sum_f_R0_scal. unfold Rdiv. ring.
     - intros k0 _.
-      rewrite (sum_f_R0_ext
-                 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j / T * ((mv d Wq u) k0 * Ccal j k0))
-                 (fun j => ((mv d Wq u) k0 * / T)
+      rewrite (fdg_sum_f_R0_ext
+                 (fun j => weightvec nR d Ccal Wq T (alongu x u t) j / T * ((fdg_mv d Wq u) k0 * Ccal j k0))
+                 (fun j => ((fdg_mv d Wq u) k0 * / T)
                            * (weightvec nR d Ccal Wq T (alongu x u t) j * Ccal j k0)) nR)
         by (intros j _; unfold Rdiv; ring).
-      rewrite sum_f_R0_scal.
+      rewrite fdg_sum_f_R0_scal.
       unfold Rdiv. ring.
   }
   assert (K0 := Key 0). assert (K1 := Key 1).
   assert (P0 : Susc nR d Ccal Wq T x u 0
-             = dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 0)) / T)
+             = dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 0)) / T)
     by (rewrite E0; exact K0).
   assert (P1 : Susc nR d Ccal Wq T x u 1
-             = dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1)) / T)
+             = dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1)) / T)
     by (rewrite E1; exact K1).
   rewrite P0, P1 in H01.
-  assert (Hcollapse : dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 0))
-                     = dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T x)).
-  { unfold dotv. apply sum_f_R0_ext. intros k0 _.
+  assert (Hcollapse : dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 0))
+                     = dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T x)).
+  { unfold dotv. apply fdg_sum_f_R0_ext. intros k0 _.
     rewrite (behaviorvec_pointwise_eq Ccal (alongu x u 0) x (alongu0 x u) k0).
     reflexivity. }
   rewrite Hcollapse in H01.
-  assert (Hgoal : dotv d (mv d Wq u)
+  assert (Hgoal : dotv d (fdg_mv d Wq u)
                    (fun k => (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k
                               - behaviorvec nR d Ccal Ccal Wq T x k) / T)
-                = dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1)) / T
-                  - dotv d (mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T x) / T).
+                = dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T (alongu x u 1)) / T
+                  - dotv d (fdg_mv d Wq u) (behaviorvec nR d Ccal Ccal Wq T x) / T).
   { unfold dotv.
-    rewrite (sum_f_R0_ext
-               (fun k => (mv d Wq u) k
+    rewrite (fdg_sum_f_R0_ext
+               (fun k => (fdg_mv d Wq u) k
                          * ((behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k
                              - behaviorvec nR d Ccal Ccal Wq T x k) / T))
-               (fun k => (mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k / T
-                         - (mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T x k / T) d)
+               (fun k => (fdg_mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k / T
+                         - (fdg_mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T x k / T) d)
       by (intros k0 _; unfold Rdiv; ring).
-    rewrite sum_f_R0_minus.
-    rewrite (sum_f_R0_ext
-               (fun k => (mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k / T)
-               (fun k => / T * ((mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k))
+    rewrite fdg_sum_f_R0_minus.
+    rewrite (fdg_sum_f_R0_ext
+               (fun k => (fdg_mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k / T)
+               (fun k => / T * ((fdg_mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T (alongu x u 1) k))
                d) by (intros k0 _; unfold Rdiv; ring).
-    rewrite (sum_f_R0_ext
-               (fun k => (mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T x k / T)
-               (fun k => / T * ((mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T x k))
+    rewrite (fdg_sum_f_R0_ext
+               (fun k => (fdg_mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T x k / T)
+               (fun k => / T * ((fdg_mv d Wq u) k * behaviorvec nR d Ccal Ccal Wq T x k))
                d) by (intros k0 _; unfold Rdiv; ring).
-    rewrite !sum_f_R0_scal. unfold Rdiv. ring.
+    rewrite !fdg_sum_f_R0_scal. unfold Rdiv. ring.
   }
   rewrite Hgoal. lra.
 Qed.

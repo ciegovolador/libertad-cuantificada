@@ -63,7 +63,7 @@ Perron–Frobenius. Ahí es donde queda la línea.
 - `weighted_small_gain` es el teorema general; **no** se instancia todavía el mapa de cuatro
   componentes ni se exhibe un $d$ que funcione. Lo probado sobre las filas son las cotas que
   deciden si tal $d$ puede existir, no su existencia.
-- Escalar por componente, y sin tocar la pieza 2 de (H1).
+- Escalar por componente, y sin tocar la pieza 2 de la estabilidad rápida.
 
 ## Qué queda, y qué cambió de forma
 
@@ -73,7 +73,7 @@ Perron–Frobenius. Ahí es donde queda la línea.
    recta). Ninguna norma sirve. Ver
    [`recta-de-consenso-ema-2026-09-04.md`](recta-de-consenso-ema-2026-09-04.md).
 2. $D_Eb$ fuera del régimen de pesos uniformes — ahora sí pide diferenciar la *softmax*.
-3. La pieza 2 de (H1), estabilidad asintótica global de la EDO. Técnica estándar (Lyapunov),
+3. La pieza 2 de la estabilidad rápida, estabilidad asintótica global de la EDO. Técnica estándar (Lyapunov),
    no intentada.
 4. El caso vectorial por norma inducida. Mecánico.
 

@@ -36,7 +36,7 @@ $|\text{mult}-1|\ge4\cdot10^{-4}\gg10^{-7}$ y el residuo es menor que esa distan
 fue siempre el modo de transmisión. Los barridos regenerados con la exclusión de unos exactos
 (`nontrivial_eigs`) son **idénticos** dígito a dígito. Guarda nueva:
 `test_spectral_reading_is_not_a_near_unit_mode`. Caveat que faltaba en J: el punto fijo del
-instrumento es una casi-variedad y (H1-loc) no vale para él; un instrumento futuro debe
+instrumento es una casi-variedad y la estabilidad rápida local no vale para él; un instrumento futuro debe
 hacer decaer $e_\perp$ (que $\mu'$ actúe sobre toda la cultura, no sólo sobre $u$).
 
 ## 4. La prueba cruzada, honesta
@@ -69,7 +69,7 @@ tasa): la exclusión no cambia ninguna lectura. Ap. J queda como está, más el 
 
 `SweepConfig.transverse_decay=True` (`run_sweep.py --v3`): la norma μ′ disuelve también la
 cultura ortogonal a la identidad ($e_\perp'=(1-\eta\mu')e_\perp$). Resultado:
-- **Cero autovalores cerca de 1** (antes 15 a $10^{-7}$); punto fijo aislado; **(H1-loc) vale**
+- **Cero autovalores cerca de 1** (antes 15 a $10^{-7}$); punto fijo aislado; **la estabilidad rápida local vale**
   para el instrumento v3; y ahora el mapa es **monótono** ($\mu=0.03$–$0.15>0$).
 - **Todas las lecturas de Ap. J sobreviven** (13/13): $R_0$, tasa y multiplicador a $<2\cdot10^{-3}$
   de los registrados; los residuos espectrales son iguales o menores (régimen colapsado: de

@@ -17,7 +17,11 @@ jobs:
         working-directory: analysis
 
     steps:
+      # Full history: test_build_hygiene checks that build.json's commit exists and is
+      # reachable from HEAD, which a depth-1 checkout cannot answer (2026-10-30).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -85,6 +89,19 @@ jobs:
       - name: Ruff (blocking, on tests/)
         run: .venv/bin/ruff check ../tests && .venv/bin/ruff format --check ../tests
 
+      # The blanket "reported, not blocking" above is right for STYLE in analysis/
+      # -- N806/N803 are 316 of the 450 findings and they flag `W`, `J`, `T`, `C`
+      # in a mathematics codebase, where lowercasing hurts readability. But it
+      # also silenced CORRECTNESS rules, and that cost real defects: F811
+      # (redefinition) was sitting on 49 unreachable lines in build_living_paper.py
+      # -- two functions each defined twice, Python keeping only the last -- and
+      # the same paste-over-instead-of-replace shape had already produced 58 dead
+      # lines in connectome_tc_probe.py. Both found by hand on 2026-09-26, both
+      # flagged by a rule that was already in `select` and never enforced.
+      # So: style stays advisory, the correctness subset is blocking everywhere.
+      - name: Ruff correctness subset (blocking, repo-wide)
+        run: .venv/bin/ruff check . ../tests --select F401,F811,F841
+
       # Hand-written workflow edits must not wait for a deploy run to fail
       # before being caught: actionlint validates workflow YAML structure
       # (indentation, unknown keys, expression typos) on every push. The canary
@@ -93,7 +110,7 @@ jobs:
       # the single-binary release of actionlint.
       - name: Lint workflows with actionlint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           cd ..
           "$HOME/go/bin/actionlint" -color
 
@@ -112,10 +129,10 @@ jobs:
         # tests/ was created (see tests/test_nav.py, tests/test_coq_table_drift.py)
         # — found and fixed 2026-08-19. Two exclusions remain, both structural
         # (not test-logic bugs, so not removable by fixing code):
-        #  - test_lab_bdd.py: needs the Python `playwright` package, not in
-        #    analysis/pyproject.toml's [dev] deps (only Node/npm playwright is
-        #    installed, and only in the separate `build` job) — collection
-        #    error, not a test failure. Needs its own dependency decision.
+        #  - test_lab_bdd.py: needs the Python `playwright` package and a browser,
+        #    neither in analysis/pyproject.toml's [dev] deps nor installed by any
+        #    job — collection error, not a test failure. Needs its own
+        #    dependency decision.
         #  - test_anchor_drift_paper_html_ids_match_route: reads
         #    artifacts/web/paper.html, which this job never builds (the `build`
         #    job does, later, separately) — structurally can't pass here, not a
@@ -142,13 +159,14 @@ jobs:
         # pip/npm, not opam, so the two Coq guards legitimately skip. What must
         # never happen is a skip being READ as a pass -- so the step below makes
         # that explicit in the log rather than leaving 144 silent "s" characters.
+        #
+        # 2026-10-30: the four `-k` exclusions above became a marker, `after_build`
+        # (registered in analysis/pyproject.toml), once eleven more tests that read the
+        # built site had landed and failed here: the 404 page, index.html, the labs,
+        # paper.html, KaTeX. They run in the `build` job, right after build_all.sh.
         run: >
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
-          --junitxml=/tmp/pytest.xml
-          -k "not test_anchor_drift_paper_html_ids_match_route
-          and not test_service_worker_is_current_with_the_assets_it_caches
-          and not test_sw_version_matches_current_assets
-          and not test_sw_js_is_valid_javascript"
+          --junitxml=/tmp/pytest.xml -m "not after_build"
 
       # Green reached partly by turning failures into skips, and by making the
       # lint/type gates non-blocking, buys a tick that verifies less than the red
@@ -198,13 +216,11 @@ jobs:
       # pipeline was red and unnoticed, which is why "wire the guards into CI"
       # was worth nothing until this line was fixed.
       - name: Install dependencies
-        run: uv venv .venv && uv pip install -p .venv -e ".[dev]"
+        # The repo-root .venv, the one build_all.sh uses (it cds to the root): one install, not two.
+        run: uv venv ../.venv && uv pip install -p ../.venv -e ".[dev]"
 
       - name: Install Node deps
         run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install chromium --with-deps
 
       # build_all.sh needs pandoc (and typst for the PDF path). Neither is on the
       # runner, so the job failed at "required dependency 'pandoc' not found" --
@@ -233,15 +249,11 @@ jobs:
       - name: Build all artifacts (web; PDF is on-demand per CLAUDE.md)
         run: ./build_all.sh --html-only
 
-      # The SW drift guards are excluded from lint-and-test (no sw.js there);
-      # this is where they become meaningful: build_all.sh just regenerated
-      # sw.js, so a stale or missing file after a real build fails here.
-      - name: Service-worker drift guards (after a real build)
-        run: >
-          .venv/bin/pytest -q
-          ../tests/test_guards_are_healthy.py::test_service_worker_is_current_with_the_assets_it_caches
-          ../tests/test_build_web.py::test_sw_version_matches_current_assets
-          ../tests/test_build_web.py::test_sw_js_is_valid_javascript
+      # Every test marked `after_build` (the service-worker drift guards, the labs, the
+      # 404 page, paper.html) is excluded from lint-and-test, where the site is not
+      # built; this is where they become meaningful: build_all.sh just regenerated it.
+      - name: Tests that read the built site (after a real build)
+        run: ../.venv/bin/pytest -q ../tests --ignore=../tests/test_lab_bdd.py -m after_build
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -331,11 +343,21 @@ jobs:
           [ "$CODE" = "404" ] || { echo "404 check failed (got $CODE)"; exit 1; }
           BODY=$(curl -s --max-time 20 "$BASE/pagina-no-existe")
           echo "$BODY" | grep -q "Esa página no existe" || { echo "404 answered but not themed"; exit 1; }
-          for a in paper.html paper.pdf coq/index.html site.webmanifest build.json; do
+          ASSETS="paper.html coq/index.html site.webmanifest build.json"
+          # The PDF is on demand (gitignored; this workflow builds --html-only), so pages link
+          # it only when the build had one. Require it exactly when paper.html links it:
+          # never a dead link, and no demand for a file the deploy never ships.
+          # Capture first: `curl | grep -q` under pipefail fails exactly when grep matches early
+          # (grep exits, curl gets SIGPIPE), which would skip the PDF check when the link exists.
+          PAPER=$(curl -s --max-time 20 "$BASE/paper.html")
+          if grep -q 'href="paper.pdf"' <<<"$PAPER"; then
+            ASSETS="$ASSETS paper.pdf"
+          fi
+          for a in $ASSETS; do
             c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE/$a")
             [ "$c" = "200" ] || { echo "$a -> $c (expected 200)"; exit 1; }
           done
-          echo "canary OK: themed 404 + 5 core assets alive under $BASE"
+          echo "canary OK: themed 404 + core assets alive under $BASE ($ASSETS)"
       - name: Note not-yet-published
         if: steps.probe.outputs.code != '200'
         run: |
@@ -410,11 +432,13 @@ jobs:
           exec "$RCBIN/rocq" compile "\$@"
           EOF
           chmod +x /opt/coqwrap/coqc
-          echo "OPAMROOT=$OPAMROOT" >> "$GITHUB_ENV"
-          echo "SWITCH=$SWITCH" >> "$GITHUB_ENV"
-          echo "ROCBIN=$RCBIN" >> "$GITHUB_ENV"
-          echo "COQBIN=/opt/coqwrap" >> "$GITHUB_ENV"
-          echo "PATH=/opt/coqwrap:$RCBIN:$PATH" >> "$GITHUB_ENV"
+          {
+            echo "OPAMROOT=$OPAMROOT"
+            echo "SWITCH=$SWITCH"
+            echo "ROCBIN=$RCBIN"
+            echo "COQBIN=/opt/coqwrap"
+            echo "PATH=/opt/coqwrap:$RCBIN:$PATH"
+          } >> "$GITHUB_ENV"
           export PATH="/opt/coqwrap:$RCBIN:$PATH"
           which coqc
           coqc --version || rocq --version
@@ -452,8 +476,14 @@ jobs:
           # libertad-coq: coq-released + default).
           RUN_OPAM repository add coq-released https://coq.inria.fr/opam/released || true
           RUN_OPAM update
+          # Same packages and versions as coq/README.md's opam line (guarded by
+          # tests/test_toolchain_versions_agree.py). mathcomp-analysis was missing until
+          # 2026-10-30: four native files import derive/normedtype and failed with
+          # "Unable to locate library".
           RUN_OPAM install -y \
+            rocq-mathcomp-algebra.2.6.0 \
             rocq-mathcomp-field.2.6.0 \
+            rocq-mathcomp-analysis.1.16.0 \
             rocq-mathcomp-real-closed.2.0.6 \
             rocq-mathcomp-reals-stdlib.1.16.0
 

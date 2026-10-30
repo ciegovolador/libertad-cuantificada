@@ -39,7 +39,7 @@ El tono y la estructura narrativa deben alinearse con metodologías probadas:
 
 Antes de dar por cerrada una sección narrativa (resumen, introducción, motivación), verificar que responde, en este orden, a las preguntas clásicas del periodismo — el orden importa porque cada respuesta depende de la anterior (no hay "por qué" sin saber antes "qué"):
 
-*   **Qué (What):** Este proyecto define, formaliza y **cuantifica** una noción de libertad para sistemas dinámicos acoplados de dos jugadores, `libertad = (V·N)/C`, con dos niveles: conducta instantánea (atención, `softmax(QKᵀ/T)·V`) y libertad dinámica dentro del juego (`1 − γ`, generalizada a un espectro). El resultado central es un criterio exacto y demostrado de estabilidad para el "juego lento" en que cada jugador reescribe su propia regla (Teorema 1, `manuscript/paper.md` §4.5).
+*   **Qué (What):** Este proyecto define, formaliza y **cuantifica** una noción de libertad para sistemas dinámicos acoplados de dos jugadores, `libertad = (V·N)/C`, con dos niveles: conducta instantánea (atención, `softmax(QKᵀ/T)·V`) y libertad dinámica dentro del juego (`1 − γ`, generalizada a un espectro). Cuando además cada jugador reescribe su propia regla aparece un "juego lento" con un criterio local de estabilidad (Teorema 1, `manuscript/paper.md` §4.5), condicional a la estabilidad rápida local; su instancia exacta en reglas de autómatas celulares es el otro hilo del título.
 *   **Quién (Who):** Autoría del "Proyecto libertad" (repositorio `libertad`), desarrollado en colaboración entre el usuario (`ciegovolador`) y dos agentes de IA que comparten el mismo sustrato de archivos vía git — Claude Code (terminal/IDE) y Claude Science (web) — según establece `CLAUDE.md`.
 *   **Cuándo (When):** Trabajo activo desde julio de 2026 (primeros commits: 2026-07-02); la versión del manuscrito referenciada en `manuscript/paper.md` está fechada el 9 de julio de 2026; el mapa conceptual (`MAPA_CONCEPTUAL.md`) se actualizó el 2026-07-09.
 *   **Dónde (Where):** No hay una ubicación física relevante — es un proyecto de investigación teórica/matemática que vive enteramente en este repositorio git (`manuscript/` para el paper, `sources/` para los materiales intermedios, `analysis/` y `data/` para lo empírico, `artifacts/` para las salidas exportadas).
@@ -137,6 +137,48 @@ corresponde.
 
 ---
 
+## IX-bis. El Alcance Se Declara, el Mérito No Se Juzga (Contra la Auto-Demolición)
+
+<!-- Nota para el usuario: esta sección se agrega el 2026-09-24, después de una revisión
+     independiente que encontró trece sitios donde el paper argumenta contra su propia
+     importancia. §IX ya prohibía que el documento "suene más inseguro de sí mismo de lo que
+     su matemática lo es", pero acotaba la regla a SÍMBOLOS y CAUTELAS. El registro que
+     faltaba es el del MÉRITO, y es donde más daño hace: cinco de los seis sitios peores
+     estaban en §6.1, la sección de contribuciones. -->
+
+§IX cubre la cautela que se repite. Esta cubre la cautela que se **generaliza**: el
+documento enuncia un límite de alcance correcto sobre **un** resultado y después agrega una
+segunda oración que convierte ese límite en un **veredicto sobre el valor de todo el
+trabajo**. Lo primero es un hecho; lo segundo es una opinión que el ledger refuta.
+
+*   **La regla, en una línea.** **Conservar toda oración que nombre lo que NO está probado;
+    borrar toda oración que CALIFIQUE lo que sí lo está.** "Mecanizado sólo para $n=2$" se
+    queda. "Elemental", "no es un teorema profundo", "análisis de primer curso", "modesta",
+    "maquinaria técnica", "a su peso real" se van: ninguna es una afirmación sobre el
+    contenido, todas son una nota de calificación que el autor no tiene por qué poner.
+*   **La sección de contribuciones enuncia, no gradúa.** Un ítem de §6.1 dice qué se hizo y
+    con qué estatus (⊢/◐/∅). El lector gradúa. Un paréntesis que funde las dos cosas
+    —"(elementales, demostradas)"— hay que partirlo: el estatus se queda, el juicio de
+    dificultad se va.
+*   **Antes de escribir una concesión, mirar el ledger.** Tres de las concesiones
+    encontradas eran **falsas** contra §6.4: el resumen llamaba "aproximación estocástica
+    importada" a un puente que el propio Apéndice K.12 declara *autocontenido* y que elimina
+    una constante que la ruta clásica ni siquiera puede enunciar. Una concesión no
+    verificada es un error, no humildad.
+*   **No regalar autoría.** Si un resultado coincide con uno de la literatura *como está
+    enunciado* pero la versión propia es más fuerte (cuantitativa donde la otra es
+    existencial, general donde la otra es una instancia), la atribución va **con el delta en
+    la misma oración**. Detector: `grep -n "no como resultados propios\|no como resultados
+    nuevos\|no es de este trabajo"` y contrastar cada golpe con la fila de §6.4.
+*   **Detector de registro.** `grep -cniE "elemental|trivial|modesta|no es un teorema|primer
+    curso|maquinaria (técnica|de soporte)|a su peso real|sin inflar"` — y **leer cada golpe
+    a mano antes de contarlo**: en la pasada que originó esta sección, 24 de 30 apariciones
+    de "elemental" eran el término técnico legítimo (autómata celular elemental, función
+    simétrica elemental, álgebra elemental). Un número correcto con una lectura falsa es el
+    modo de fallo de §XII.
+
+---
+
 ## X. Cerrar la Causa, No Sólo Nombrarla (Contra el Aviso como Sustituto del Arreglo)
 
 <!-- Nota para el usuario: esta sección se agrega después de la revisión de coherencia
@@ -162,7 +204,7 @@ movimiento por defecto — es la salida de emergencia, no la primera opción.
     solución. Si cerrar la causa excede la sesión actual, decirlo y preguntar, no
     aplicar el aviso en silencio.
 *   **Un aviso que reemplaza un arreglo posible es deuda, no rigor.** La honestidad
-    epistémica de este proyecto (`⊢/~/≈/∅`) es una virtud cuando documenta un límite
+    epistémica de este proyecto (`✓/~/≈/∅`, y `⊢/◐/∅` para la mecanización) es una virtud cuando documenta un límite
     genuino — no cuando documenta pereza. Antes de escribir "queda abierto" o "no se
     prueba aquí", verificar que de verdad no hay un camino razonable para cerrarlo en
     esta pasada; si lo hay, tomarlo.
@@ -200,7 +242,9 @@ breve en español llano que un lector pueda memorizar".
 *   **Toda hipótesis, régimen o sigla que se repita más de una vez recibe, en su primera
     aparición, un nombre corto en español llano** —no una definición matemática completa
     (eso ya lo exige la Capa 0/§VII), sino algo memorable que sobreviva sin que el lector
-    vuelva atrás—. Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
+    vuelva atrás—. **Nota de mantenimiento (2026-09-19).** Los rótulos `(H1)`–`(H4)` se retiraron del proyecto y se reemplazaron por sus nombres en prosa. Las apariciones **en esta sección** sobreviven a propósito: la regla es *sobre* rótulos pelados, así que reescribirlas destruye el ejemplo y deja la regla circular («…ya decía Pasos decrecientes para los pasos decrecientes»). No renombrar acá. Misma exención que `reviews/`.
+
+Ejemplo del bug ya corregido: `(H2)` pasó de aparecer sin nombre a
     `**(H2) Lipschitz global de $h,g$**` en su primera aparición (Hecho 5); igual para
     (H3)/(H4); `RR1`/`RR2` pasaron a decir explícitamente "abreviatura de la Reina Roja
     escalar / de reglas"; `TTT` pasó a desplegar "*test-time training* (TTT: reentrenar
@@ -214,6 +258,28 @@ breve en español llano que un lector pueda memorizar".
     primera aparición en el cuerpo**, aun si también vive en el glosario de términos
     externos (Apéndice I) — el glosario es de consulta, no lectura lineal (nota del propio
     Apéndice A), así que no sustituye al despliegue local.
+*   **Mecanizada (2026-10-13).** `tests/test_acronyms_spelled_out.py` exige que toda sigla del
+    cuerpo del paper esté registrada con su forma desplegada y que ésta aparezca junto a su
+    primer uso; una sigla nueva sin registrar llega como test rojo. Hacía falta: con la regla
+    sólo escrita se habían vuelto a juntar quince siglas huérfanas (EMA usada en §1.1 y
+    desplegada recién en §2.2; MLP, KL, LTF, KKL, QK/OV, nunca).
+*   **Desplegar una vez no alcanza: las siglas propias se escriben siempre (2026-10-13).** La
+    regla de arriba dejaba pasar "EDO" desplegada una sola vez y usada 73 veces sueltas, hasta
+    6.800 líneas después; EMA 46, LQ 21, AC 34. Un lector que encuentra "LQ" tres mil líneas
+    más abajo no la recupera. Ahora: una sigla se queda sólo si es **el nombre que el lector
+    buscaría en la literatura citada** (GAN, BERT, SGA, LOLA, DPO, MLP, KL, SPRT, la USP de
+    Weinberger y Shayevitz…), desplegada en su primer uso; las abreviaturas que acuñó el
+    proyecto o que abrevian matemática general (ecuación diferencial, copia lenta / media
+    móvil, lineal-cuadrático, autómata, Reina Roja escalar/rotacional, teorema del valor
+    medio…) se escriben con palabras **cada vez**. Mecanizada en el mismo test
+    (`WRITTEN_OUT`): una abreviatura propia que vuelve llega roja, con la palabra que la
+    reemplaza. Vale también para el texto que ven los lectores del sitio (laboratorios,
+    mapa conceptual).
+*   **Los rótulos internos que se usan como sustantivos, igual.** "K.4" o "Hecho 5" en el
+    cuerpo obligan a ir a buscar qué son: en el cuerpo, un código de apéndice lleva
+    "Apéndice" delante, y un resultado importado se glosa en su primer uso ("Hecho 5: el
+    teorema de aproximación a dos escalas de Borkar"). Los términos propios del marco
+    (estabilidad rápida, rama saciada, hoja conservada…) tienen su fila en el Apéndice A.
 *   **No hace falta nombrar símbolos matemáticos puros** ($\gamma$, $J$, $S_J$,
     $\Lambda$...) que ya tienen su entrada en el Apéndice A — esta regla es sobre códigos
     **conceptuales** (hipótesis, regímenes, abreviaturas), no sobre notación.
@@ -335,6 +401,13 @@ matemática/import formal sin nombre.
       sola tiene 101— a cambio de borrar una nota de tres líneas. No se hace: es
       exactamente el caso donde el número es un identificador con dependientes y la nota
       declara una clave.
+    - *Corolarios, NO renumerados (2026-10-25).* Tampoco tienen huecos (1–7, únicos);
+      el orden de lectura es 1, 2, 7, 3, 4, 6, 5, porque cada uno vive junto al resultado
+      del que sale (el 7, ex «2bis», tomó el siguiente número libre). Ordenarlos cambiaría
+      el significado de Corolario 3, 4, 5 y 7, con **101** citas externas a 3–5, a cambio
+      de una secuencia monótona que ninguna nota excusa. No se hace, por la misma razón
+      que K. Un corolario nuevo toma el siguiente número libre y se coloca junto a su
+      resultado.
     Si el balance vuelve a discutirse, está medido acá; no hace falta re-derivarlo.
 
 *   **Excepción, y la única: números que funcionan como identificadores estables.** Todo
@@ -516,6 +589,32 @@ matemática/import formal sin nombre.
     ("referencia N", "\[N\]", etc.) para inventariar cada mención externa al número —no
     sólo dentro de `manuscript/paper.md`.** Los archivos `sources/*.md` que documentan
     "esto se citó como referencia N" quedan huérfanos si sólo se actualiza el paper.
+*   **Fuera del paper, una cita al paper va por ID estable, no por número escrito a mano.**
+    `NUCLEO.md` §0–11 citaba por número y el 2026-10-15 tenía «D.9» (Apéndice D había
+    pasado a L), «§5 ítem 9» (la lista había pasado al Apéndice N), «Definición 1/8» (8 ya
+    era otro resultado) y «Apéndice L, Observación 6» (vive en K.11). El último caso no lo
+    ve ningún test de números: el número existía, con otro contenido. La solución es la
+    del registro (`manuscript/result-ids.json`): cada resultado, subsección, sección e ítem
+    del Apéndice N tiene un UUID anclado invisible en el paper, y la cita es un link
+    de referencia `[Proposición 6][187a887c]` —las 8 cifras son el comienzo del UUID, y el
+    bloque de definiciones del final del archivo, generado, lo completa— cuyo texto es una copia
+    en caché de la etiqueta actual. Las partes van fuera del link (`[Proposición 6][…](ii)`); con
+    el tipo ya dicho en plural, el link lleva sólo el número (`Proposiciones [3][…] y [4][…]`); un
+    rango se escribe con cada número. La regla vale para `NUCLEO.md` §0–11 y para
+    `MAPA_CONCEPTUAL.md` entero.
+    `analysis/build_result_registry.py` reescribe esas etiquetas al reconstruir el registro;
+    `analysis/doc_refs.py --check` (y `tests/test_doc_refs.py`) falla con una etiqueta
+    desactualizada, un ID que ya no existe o una cita al paper escrita a mano en §0–11. Las
+    páginas generadas hacen lo mismo con `[[ref:<uuid>]]` (`analysis/paper_refs.py`). Las
+    entradas fechadas (§12 en adelante) conservan la numeración de su fecha; si un puntero
+    suyo ya no resuelve, se le agrega al lado dónde vive hoy, sin reescribirlo
+    (`tests/test_coq_table_drift.py::test_nucleo_citations_resolve`). La misma deriva apareció
+    en dos sitios más el mismo día: cuatro `Section` de Coq con el número viejo del resultado
+    (`Proposicion8` por la 9) —renombradas a nombres de contenido, que no envejecen; guarda
+    `tests/test_result_registry.py::test_numbered_coq_sections_match_their_result`— y 22 enlaces
+    «Demostración: Apéndice G.n» del sitio armados con un esquema de nombres que sólo tenía el
+    Apéndice F —ahora salen de los ids reales y un destino inexistente rompe el build; guarda
+    `tests/test_build_web.py::test_every_in_page_link_of_the_built_paper_has_a_target`—.
 
 ---
 
@@ -645,6 +744,24 @@ parece un corte de línea. Regla doble: leer el párrafo hasta su **límite real
 blanco), y pasar la auditoría de pérdida después de **cada** reescritura, no sólo después de
 cada borrado.
 
+**Un estatus se cuenta una vez en el cuerpo (2026-10-13).** El estatus de la estabilidad
+rápida estaba contado seis veces —§1.1, §4.5, §5, §6.1, §6.2 y §6.4—, y la de §1.1 eran 630
+palabras antes de que §2 definiera nada. Cada copia era correcta el día que se escribió; seis
+copias de un estatus que cambia cada semana son seis lugares donde envejece. Regla: cada
+estatus tiene **un** hogar en el cuerpo (para la estabilidad rápida, §5) y los demás lugares
+lo nombran en una frase llana y apuntan ahí. La apertura (Resumen, §1) dice qué está en juego
+sin el vocabulario técnico; la tabla de verificación vive en un apéndice (Apéndice O) y §6.4
+lleva sólo sus conteos, derivados por un test.
+
+**Las páginas generadas citan el paper por identificador, también las secciones.** La
+portada, el sitio y el mapa conceptual citaban «§5.4», «Ap. I» o «Proposición 8 (LQ)» a mano,
+y cada renumeración los dejaba apuntando a otra cosa —el laboratorio de autómatas llevaba al
+glosario—. Toda sección y todo apéndice tienen ahora un UUID en `manuscript/result-ids.json`
+(`headings`), y la guarda `tests/test_lab_paper_refs.py` prohíbe cualquier ubicación del
+paper escrita a mano en los generadores de páginas y en `MAPA_CONCEPTUAL.md`. El README y
+`CITATION.cff`, que no se generan, describen con palabras en vez de citar números
+(`tests/test_front_door_docs.py`).
+
 ---
 ***Instrucción para la IA:*** *Al redactar contenido basado en estos principios, prioriza siempre la claridad (KISS), la modularidad (SRP/Unix) y el rigor estructural (SOLID). Nunca asumas conocimiento previo del lector.*
 ---
@@ -681,3 +798,267 @@ per-archivo y puede cubrir parte de un resultado); lo contrario es el sobre-anun
 guarda se verificó no vacua inyectando el defecto, y en su primera corrida encontró un caso
 que **ninguno de los dos revisores independientes había reportado** (la Proposición 5, ⊢ en
 la tabla y ◐ en el paper porque su parte (a) no está mecanizada).
+
+## XX. Una Fila Que Se Contradice a Sí Misma, y un Conteo Que Mezcla Protocolos
+
+El 2026-09-22 una pasada de refutación encontró, entre nueve hallazgos reales, dos
+mecanismos nuevos —ninguno era matemática falsa, los dos eran prosa que no se había
+leído a sí misma—:
+
+**Una fila de §6.4 puede contradecir su propia cláusula ∅.** El caso: la fila del
+Teorema 1 afirmaba el eslabón Jacobiano→bola «sin muestrear nada» mientras su propio
+∅ enumeraba la constante de Lipschitz de $DG$ en forma cerrada como abierta —la
+premisa de la vía sin muestreo—. La guarda de glifos (§XIX) no lo ve: compara
+veredictos entre documentos, no coherencia dentro de una celda. **Regla**: al tocar
+una fila, leer su ⊢ contra su propio ∅ antes de confiar en cualquiera de los dos; si
+el ∅ nombra la premisa del ⊢, el ⊢ es condicional y se escribe como tal.
+
+**Una mitad analítica no es una instancia, y un conteo no mezcla protocolos.** El
+caso: «36 instancias» sumaba 12 de umbral —bisección que invierte el operador del
+propio teorema, circular por construcción— con 24 de amplitud sobre 9
+configuraciones compartidas (27 distintas); y «7 bancos» mezclaba presupuesto fijo
+(0/6, superseded por enlentecimiento crítico) con asentamiento por gradiente (3/3).
+**Regla**: lo analítico se declara circular y no cuenta como confirmación empírica;
+todo conteo nombra su protocolo y su denominador por protocolo («10 corridos, 3
+asentados»), nunca un total mezclado.
+
+## XXI. Una Lección Que Vive Sólo en Prosa No Se Vuelve a Correr (Y una Guarda Nueva Barre Toda su Clase)
+
+El 2026-09-24 siete revisores independientes leyeron `manuscript/paper.md` entero buscando
+contradicciones y **ninguno** vio que dieciocho filas de nueve tablas estaban rotas al
+renderizar: un `|` sin escapar dentro de matemática —`$|\lambda|=1$`— parte la celda en
+tres, y una de las tablas afectadas era el ledger §6.4, la que un árbitro mira primero. Lo
+encontró `awk -F'|' '{print NF}'` en un segundo. La conclusión se escribió en el review
+—«para integridad de formato, un chequeo determinista gana a cualquier número de lectores
+cuidadosos»— y ahí habría muerto.
+
+**Regla, dos mitades.**
+
+**(a) Si la lección es un chequeo, se escribe como guarda, no como oración.** Una frase en
+`reviews/` no se ejecuta nunca más; un `tests/test_*.py` se ejecuta en cada corrida. Es el
+mismo movimiento que §X (cerrar la causa, no nombrarla) aplicado al proceso en vez de al
+texto. Y la guarda se verifica **no vacua** inyectando el defecto real que la motivó —no un
+defecto de juguete— y viéndola fallar.
+
+**(b) La guarda barre toda la clase del archivo, no el archivo que la motivó.** Al
+automatizar la de arriba apareció lo que la pasada a mano nunca había mirado: el mismo
+defecto estaba en `coq/TEST_SUMMARY.md` (60 filas) y en `sources/coq-verification-table.md`
+(45), **las dos tablas que registran qué está demostrado**. Arreglar sólo el paper habría
+dejado el defecto exactamente donde más caro sale — §XIX otra vez, con otro disfraz. Un
+detector escrito contra un archivo es una hipótesis sobre un archivo; corrido sobre su
+clase entera es evidencia.
+
+**Corolario para lo viejo e intocable.** Cuando quedan casos legítimamente congelados
+(archivo histórico, superficie de otra sesión), no se baja el alcance de la guarda: se
+registran con su número en un archivo de reconocimiento —`tests/known-broken-tables.txt`,
+igual que `coq/known-stdlib-collisions.txt` y `known-duplicate-names.txt`— de modo que el
+conjunto **no pueda crecer** en silencio, y que una entrada obsoleta también falle. Un
+alcance recortado esconde; un registro declara.
+
+
+**Corolario, aprendido el mismo día que se escribió §XXI.** La revisión independiente del
+2026-09-25 encontró que la guarda recién escrita (a) no veía el defecto en las **dos** tablas
+que registran qué está demostrado —contaba **pipes** cuando lo que GFM cuenta son **celdas**, y
+una fila con un `|` interno de más *y* sin `|` de cierre tiene los mismos pipes que la cabecera
+y una celda de sobra, que GFM descarta en silencio—, (b) no veía las tablas indentadas ni las
+que viven dentro de un blockquote, porque exigía `|` en la columna cero, y (c) al mismo tiempo
+el arreglo hermano, a la guarda de Coq, cambió una pantalla de `s` por una pantalla de `.`:
+seguía sin leer el código de salida de `check.sh`, y sondeaba la instalación de jsCoq **desde
+otro directorio** que el que usa `check.sh`.
+
+El patrón no es «faltó una guarda». Es **una guarda que mide una cosa parecida a la que dice
+medir**: un conteo de pipes no es un conteo de celdas; resolver un paquete desde `analysis/` no
+es resolverlo desde `wasm/`; filtrar `[Error]` no es leer un código de salida.
+
+**Regla**: una guarda nueva se valida inyectando **dos** defectos — el que la motivó y el
+**vecino que ella no cubre**. Si el vecino pasa, eso se declara en el registro o en el
+docstring, en vez de descubrirse en la revisión siguiente. Y la pregunta que hay que hacerse en
+voz alta antes de confiar en el verde es **«¿qué mide exactamente esto, y en qué se diferencia
+de lo que quiero saber?»** — no «¿pasa?».
+
+## XXII. Una Reformulación Lleva Sus Hipótesis, y Un Símbolo Tiene Un Solo Dueño
+
+<!-- Se agrega el 2026-10-15, tras una auditoría de coherencia con cuatro revisores
+     independientes (definiciones en contexto, notación, estatus de cada afirmación en todas
+     sus superficies, NUCLEO/MAPA contra el paper). Ningún hallazgo estaba en la matemática. -->
+
+**Lo que se encontró, por mecanismo.** (1) *Reformulaciones que perdieron una hipótesis*:
+§1.1, §5, §6.1 y el resumen reescriben a mano resultados formales, y siete veces la versión
+corta perdió una condición que el enunciado lleva —el puente del Teorema 1 descrito sólo por su
+vía importada cuando el Apéndice K.14 demuestra otra que pide menos; «se quita
+reparametrizando» sin la penalización cuadrática que K.6 dice necesaria; el Corolario 6 sin
+«no constante»; la Proposición 24 «con cualesquiera regiones» sin las condiciones sobre las
+regiones y su «syss» sin el borde semidefinido; «con $A$ no removible se pierde girando», que
+es falso (girar exige $A\neq0$ pero no basta: Definición 9); «los seis destinos parten las
+órbitas», falso para la rotación neutra—. (2) *Un rango donde había una razón*: «no
+consecuencia de las Definiciones 1–4» cuando la razón era sólo la Definición 1 y el rango
+dejaba fuera la 5. (3) *Un símbolo con dos dueños*: $A$ era la parte antisimétrica de $J$ y, en
+la misma sección, el invariante $W_q^\top W_k$; $\mu$ era *weight decay* y un autovalor;
+$\varphi=\ln Z$ se llamaba «energía libre» con el signo opuesto al del Apéndice A; $V$ era
+virtud y función de Lyapunov en la misma proposición. (4) *Un concepto atribuido a la
+definición equivocada*: «la Definición 8 pide $0\notin\mathrm{spec}\,J$» (es la 9), «$\gamma$
+(Definición 4)» (es la 3), «estado absorbente (Definición 6)» (lo introduce §4.4).
+
+*   **Una reformulación copia las hipótesis o nombra la que suelta.** Antes de resumir un
+    resultado en el cuerpo, leer su enunciado y listar sus hipótesis; la versión corta las
+    nombra («con regiones admisibles», «salvo el borde semidefinido») o dice cuál deja fuera.
+    Cuando una hipótesis se repite en muchas reformulaciones, se le da **un nombre una vez**
+    en el enunciado (así nació «regiones admisibles» en la Proposición 24) y el nombre viaja.
+*   **Una razón, no un rango.** Si una afirmación vale «por la Definición 1», se cita la
+    Definición 1, no «las Definiciones 1–4»: el rango dice algo distinto, es más débil o más
+    fuerte que la razón, y una renumeración lo cambia en silencio.
+*   **Un símbolo, un significado, como ya dice el Apéndice A.** Un objeto nuevo recibe una
+    letra libre (se busca con `grep` antes de elegirla); si una sobrecarga es inevitable, se
+    declara en el Apéndice A y en el sitio. Nunca dos significados en la misma sección.
+*   **Una clasificación que dice «parte» se construye exhaustiva**: la última clase es el
+    resto, por definición, y su forma típica es un ejemplo, no la condición.
+*   **Una notación que necesita un aviso necesita otro símbolo.** $\lambda'$ era la rigidez
+    de la copia lenta (§2.2) y la ganancia de transmisión del instrumento del Apéndice J, con
+    tres notas que lo explicaban; $J$ era el Jacobiano del mapa acoplado (Proposición 4) y el
+    del juego lento. Las notas eran el síntoma: el instrumento pasó a
+    $\lambda_{\mathrm{cult}},\mu_{\mathrm{cult}}$ y el Jacobiano de estados a $D_xF$, y
+    `tests/test_paper_notation.py` retira las grafías viejas y el texto «Aviso de notación».
+*   **Una afirmación sin artefacto se saca, no se disculpa.** Una celda de §5 decía de su
+    propio número «sin artefacto ni guion que lo regenere, y por eso sin cifras acá»: dos
+    defectos a la vez —autorreferencia al repositorio (§VIII) y un dato que nada regenera—.
+    El arreglo es decir lo que se sabe («sin medir»), no confesar el estado del repositorio.
+    Guarda: `tests/test_paper_readability.py::test_finished_text_never_refers_to_its_own_process`,
+    que además hace ejecutables los detectores de §VIII.
+*   **El cuerpo dice la conclusión una vez; el detalle vive una vez, en su apéndice.** El
+    estado de la estabilidad rápida se contaba cuatro veces (Resumen, §1.1, §4.5, §5), y §4.5
+    y §4.6 llevaban cifras y derivaciones que el Apéndice K y el J ya tenían. Antes de acortar
+    un pasaje del cuerpo se verifica que cada dato que sale esté en el apéndice —y si no está,
+    se lo lleva primero (así pasaron al Apéndice J la validación de $\hat\gamma$ y la
+    advertencia sobre «regímenes»)—.
+*   **Condensar no es borrar las definiciones.** La revisión siguiente encontró §1.1, §4.5 y
+    §4.6 *más difíciles* que antes de acortarlos: el texto conservó el vocabulario de
+    obstrucción y arreglo («silla», «gauge», «Nash miope», «hoja», «lectura ciega») y perdió
+    las frases que lo definían. Al acortar, o se baja el término a palabras llanas o se
+    conserva su definición en una cláusula; un término técnico sin definición en el cuerpo es
+    una referencia hacia adelante, aunque el párrafo sea más corto. Y acortar tampoco puede
+    afinar una afirmación: «el cruce medido cae donde $R_0=1$» perdió el desplazamiento
+    sistemático que el Apéndice J mide, y «las tres tienen arreglo» perdió que la primera
+    obstrucción sólo se esquiva.
+*   **Un renombre va por significado en todo el archivo, no por subcadena.** El renombre de
+    $\lambda'$ en la portada cambió sólo «(λ′)» y «(μ′)» y dejó en la misma frase
+    «|λ| = γ̂ = λ′ − μ′», que además el laboratorio contradice. Después de renombrar, buscar
+    cada forma vieja en el archivo entero y en el sitio construido (guarda:
+    `tests/test_lab_html.py::test_site_never_shows_the_retired_instrument_notation`).
+*   **La primera mención en el cuerpo de un resultado del apéndice dice dónde vive.** Un
+    lector nuevo encontraba «Observación 5ter», «Hecho 5» o «Teorema 1(i)» sin saber que
+    viven en un apéndice; treinta y una primeras menciones no lo decían. No hace falta en
+    cada mención —eso inflaría el texto—, sí en la primera, y el apéndice nombrado tiene que
+    ser el del resultado, no el de otro citado en la misma oración (guarda:
+    `tests/test_paper_readability.py::test_first_body_mention_of_an_appendix_result_names_the_appendix`).
+*   **Un nombre por idea.** La copia lenta $p'$ se llamaba también *teacher*, media móvil y
+    ancla; el Juego de la Vida tenía cuatro nombres. Se elige uno y el término de otra
+    literatura queda sólo como glosa junto a su definición (guarda:
+    `tests/test_paper_notation.py::test_one_name_per_idea`).
+*   **No se mueve un archivo que un registro histórico cita.** Ordenar la raíz moviendo
+    `TODOS.md` o `PLAN*.md` rompería unas cincuenta referencias desde revisiones fechadas que
+    no se reescriben; el arreglo es decir qué es cada archivo (README, «Estructura del
+    repositorio», con su guarda), no moverlo.
+*   **Una tabla que el párrafo siguiente desmiente se corrige en la celda, no en el párrafo.**
+    La tabla de rutas de §4 decía «numerador $S=V\cdot N$» para la percepción y el párrafo de
+    abajo explicaba por qué eso no es exacto; el lector escaneando lee sólo la celda. La celda
+    dice ahora lo exacto ($S$ y $Z(C)$ a través de $\alpha$, no $W_v$) y el párrafo la explica.
+*   **Dos variantes de una letra son un solo símbolo para el lector.** $\varphi$ (la regla) y
+    $\phi$ (el codificador) convivían en la Proposición 1, y en el texto plano de NUCLEO las dos
+    eran «φ». El codificador es $\mathrm{enc}$ (retirado en `RETIRED`). Antes de tomar una
+    variante tipográfica de una letra ya usada, tomar otra letra o un nombre.
+*   **Un símbolo con significado fijo no se reusa como variable suelta.** «unidades $\alpha$ y
+    $\beta$» chocaba con la atención $\alpha$ y la inversa de la temperatura $\beta$, y
+    «$N\to\infty$» con la consulta $N$; el ejemplo dice ahora «razón de escala $c$» y «cada vez
+    más muestras».
+*   **Un documento operativo no escribe un conteo que el código decide.** «24 `STATIC_ASSETS`»
+    (eran 26), «Labs (10)» (son 11), y un paso de Chromium que descargaba 180 MB para un PDF que
+    hace Typst sobrevivieron porque nadie relee la documentación cuando el código cambia. Se
+    nombra el objeto sin el número, o se lo deriva; y una bandera del script de arriba tiene que
+    llegar al orquestador de abajo (`--skip-coq-web` no salteaba nada del orquestador hasta
+    `build_orchestrator.py --skip`).
+*   **Una lectura del eslogan se deriva de la definición, no se le agrega al lado.** §2.1 decía
+    «$S$ es el modelo (los pesos) y $C$ el *harness*» y, veinte líneas más abajo, derivado de
+    la Definición 1, que $S$ y $C$ son «de los dos»; y «$C$ es la forma» no decía por qué, en la
+    Proposición 1, la forma presente entra por la consulta. La lectura que queda —**bits y
+    átomos**, decisión del autor— se apoya en la definición: $C$ es el lado físico porque cada
+    $C_i=W_ke_i$ es una región del entorno tal como el agente la reconoce; $S$ el informacional
+    porque suma virtudes. Antes de escribir una glosa de $S$, $C$, $V$ o $N$, escribir de qué
+    término de la Definición 1 sale; si no sale de ninguno, es una analogía y se dice así.
+*   **Toda celda de una tabla resumen define sus símbolos o apunta a dónde se definen.** La
+    tabla de §5 usaba $f$, $bc$, $\rho+\kappa$ y $r^*$ sin decir qué eran; $f$ no estaba
+    definida en ningún lugar del paper (era $T_c/T$, leída del código de la medición).
+*   **Un link a un artefacto bajo demanda depende de que el artefacto exista.** El PDF no se
+    versiona y la integración continua construye sólo el HTML, pero la portada y el paper
+    interactivo lo linkeaban siempre, y la comprobación posterior a publicar lo exigía: la
+    primera publicación iba a fallar. Ahora el link aparece sólo si el build tiene el PDF
+    (`nav_map.paper_pdf_available`), y la comprobación sigue al link.
+*   **Una glosa agregada a un enunciado formal se verifica contra la dinámica mecanizada.** Al
+    unificar «$C$», la Proposición 22 recibió «cada $c_k$ es a la vez condición y virtud»: falso.
+    El paso del `.v` es $x-\eta\,\mathrm{softmean}$, así que las virtudes son las claves con signo
+    **negativo** (la rama saciada); con virtudes iguales a las claves el origen repele (la
+    Observación 8) y la parte (iii) sería falsa. Antes de escribir qué *es* un objeto dentro de
+    un enunciado, leer la definición del paso en el archivo que lo demuestra.
+*   **Un renombre barre el objeto, no una grafía.** «$E\to L_E$» cambió «$E\,p=\lambda p$» y
+    dejó el mismo operador en el vocabulario matricial del Apéndice B.4 («$E$ defectuosa»,
+    «$\|E\|_2$», «$\rho(E)$»); la guarda tenía el patrón de la grafía, no del objeto. Antes de
+    renombrar, listar todas las formas en que el objeto aparece (producto, potencia, norma,
+    radio espectral, adjetivos) y poner cada una en la guarda.
+*   **Una lectura no se presenta como derivación.** «Bits y átomos, y la Definición 1 la
+    sostiene» decía más de lo que la Definición 1 da: $V_i=W_ve_i$ también lee una región. Lo
+    honesto es «una lectura de la Definición 2» y decir qué separa las mitades (el papel: lo que
+    se suma frente a lo que normaliza). La glosa se escribe una vez, después de las definiciones
+    que usa, no antes.
+*   **Tres trampas de los scripts de guarda, todas vistas acá.** `curl … | grep -q` bajo
+    `pipefail` falla justo cuando `grep` encuentra temprano (SIGPIPE): capturar primero.
+    `((n++))` con `n=0` devuelve 1 y mata un script con `set -e`: usar `n=$((n+1))`. Un array
+    vacío bajo `set -u` aborta en bash 3.2 (macOS): `${a[@]+"${a[@]}"}`. Y un `pyproject.toml`
+    de scripts sin `[tool.setuptools] packages = []` deja de instalarse el día que aparece
+    `node_modules/` al lado.
+*   **Una retirada vale en todo documento que reformula el paper, no sólo en el paper.**
+    «Empuja de vuelta» y `E p = λ p` se retiraron del paper y sobrevivieron en el README y en
+    NUCLEO, porque la guarda leía un solo archivo. `test_paper_notation.py` corre ahora las
+    formas de texto plano sobre README, CITATION, CONTRIBUTING, MAPA y la parte viva de NUCLEO.
+*   **Dos copias que coinciden no prueban que ninguna esté bien.** La línea de instalación de
+    `coq/README.md` y el devcontainer coincidían entre sí y les faltaban los dos paquetes que
+    importan 35 de los 39 archivos nativos; la guarda de versiones comparaba copia contra copia.
+    Una guarda de dependencias compara contra lo que el código **usa** (los `From mathcomp.X`),
+    y una suite se colecciona en un entorno limpio: `--system-site-packages` escondía que
+    `scipy` no estaba declarado.
+*   **Lo que dos renderizadores aceptan distinto se escribe para el más estricto.** Un párrafo
+    de continuación de lista con 3 espacios queda en la lista para Pandoc (PDF) y fuera para
+    Python-Markdown (sitio). Usar 4; lo vigila `test_paper_readability.py`.
+*   **La correspondencia $S/C$ ↔ dos libertades es una lectura, y las dos rutas tocan las dos
+    mitades.** La percepción reescribe $W_q,W_k$ (en $\alpha$, en las dos mitades) y la acción
+    cambia regiones (que leen condiciones **y** virtudes); sólo $W_v$ queda de un lado, y la
+    percepción no lo mueve. Decir «la acción cambia $C$» a secas, o «revisar qué valoro» como
+    acto de percepción, contradice la Observación 5.
+*   **Si la oración dice más que la prueba, primero se mecaniza el paso que falta.** La
+    Proposición 22(iii) decía «no expande transversalmente» y el `.v` sólo tenía la forma
+    transversal no negativa. Reescribir la oración para que dijera menos era el arreglo fácil
+    y equivocado; el paso faltante era un archivo (`TransverseNonExpansionBelowCriticalTemperature.v`):
+    un mapa autoadjunto lineal con $-\lVert x\rVert^2\le\langle x,Mx\rangle\le\lVert x\rVert^2$ no
+    expande, por polarización, sin teorema espectral. Debilitar sólo si el paso está fuera de
+    alcance, y preguntando.
+*   **Un resultado nuevo toma el número libre siguiente, nunca un sufijo.** «Observación 5bis/
+    5ter/11bis» se leían como erratas; ahora son 17/18/19, y `RETIRED` rechaza `\d+bis/ter`.
+*   **Un glifo, un eje.** ⊢ era «demostrado» en el Apéndice E y en el mapa del sitio, y
+    «mecanizado en Coq» en el Apéndice O, §5, §6.1 y NUCLEO. El eje epistémico usa ✓; ⊢/◐/∅ es
+    sólo mecanización (guardas en `test_paper_notation.py`).
+*   **Una letra con varios dueños se parte por el dueño que el lector ve primero.** $K$ era
+    la matriz de claves de la Observación 1 y también el lazo consulta–valor $W_qW_v$; el lazo es
+    ahora $W_{qv}$, en el estilo de $\overline W=W_q^\top W_k$. Los otros $K$ locales (un
+    compacto, una perturbación de una demostración) quedan, porque viven dentro de su prueba.
+*   **Lo que el sitio muestra de una tabla del paper tiene que ser esa tabla.** La fila F6 de
+    la tabla periódica del sitio seguía en «~ ✓ ~» después de que el paper probara el vacío y el
+    ciclo; ahora una guarda compara las filas una por una.
+
+**Guardas** (validadas inyectando el defecto original, que vuelven a encontrar):
+`tests/test_paper_restated_facts.py::test_restatements_carry_their_hypotheses` (cada
+afirmación con la hipótesis que debe viajar con ella en la misma oración),
+`::test_no_hand_typed_range_of_definitions_outside_table_labels`,
+`tests/test_paper_notation.py` (notación retirada que no puede volver, y fila en el Apéndice A
+para cada sobrecarga declarada), y `tests/test_lab_html.py::test_every_mapa_edge_joins_two_existing_nodes`.
+**Lo que no cubren, dicho por §XXI**: la guarda de reformulaciones conoce siete afirmaciones,
+no todas; una reformulación nueva de otro resultado sigue siendo trabajo de lectura, y la
+atribución a la definición equivocada (mecanismo 4) no tiene guarda —la cubre la cita por
+número **y** nombre—.

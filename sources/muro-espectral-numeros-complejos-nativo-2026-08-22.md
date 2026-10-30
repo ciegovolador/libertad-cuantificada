@@ -20,9 +20,9 @@ comprobar si el switch nativo, que sí carga mathcomp-algebra/analysis/field, re
 carecía de números complejos o si sólo faltaba instalar un paquete.
 
 Disparador inmediato, mismo día: `sources/campo-libre-ataque-plan-2026-08-22.md` (el plan
-de ataque a (H1) para el campo libre) cita este mismo muro en su sección "Ceiling" como
+de ataque a la estabilidad rápida para el campo libre) cita este mismo muro en su sección "Ceiling" como
 razón por la que un diagrama de fases completo queda fuera de alcance — trabajo genuinamente
-distinto del de ese plan (no es parte del ataque a (H1)), pero el mismo objeto citado ahí
+distinto del de ese plan (no es parte del ataque a la estabilidad rápida), pero el mismo objeto citado ahí
 como "diferido correctamente". Este documento es el que investiga si esa deferencia seguía
 siendo necesaria.
 

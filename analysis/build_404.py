@@ -43,8 +43,8 @@ BODY = """
 
 def main() -> int:
     html = template_base.render_page(
-        title="Página no encontrada — libertad cuantificada",
-        description="La página buscada no existe en libertad cuantificada.",
+        title="Página no encontrada — Libertad cuantificada",
+        description="La página buscada no existe en Libertad cuantificada.",
         body_html=BODY,
         current_slug="portada",
     )

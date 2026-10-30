@@ -245,7 +245,7 @@ Qed.
 (* covariance at the fixed point is exactly what local stability needs,   *)
 (* for eta small enough (quantified explicitly below, not just asserted). *)
 (* Scope, stated honestly: this is LOCAL stability of a GIVEN fixed point,*)
-(* not existence, uniqueness, or global stability (H1's full demand) --   *)
+(* not existence, uniqueness, or global stability (the full fast-stability demand) --   *)
 (* the same scope Observacion 9 itself uses for N=2 ("existencia y        *)
 (* estabilidad local ... se resuelve por completo").                      *)
 Definition CovVC (N0 : R) : R :=
@@ -420,7 +420,7 @@ Qed.
 (* Scope, stated honestly: this gives the SIGN of the linear response and *)
 (* LOCAL stability of a GIVEN fixed point.  It does NOT prove existence   *)
 (* or uniqueness of the fixed point, and does NOT prove global asymptotic *)
-(* stability -- the remaining two thirds of (H1).                         *)
+(* stability -- the remaining two thirds of la estabilidad rapida.                         *)
 
 Lemma weight_pos (N0 : R) (i : nat) : weight N0 i > 0.
 Proof.

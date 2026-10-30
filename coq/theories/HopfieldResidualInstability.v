@@ -5,7 +5,7 @@
 (* Corresponds to:                                                     *)
 (*   sources/puente-energia-hopfield-inestabilidad-punto-fijo.md.       *)
 (*                                                                     *)
-(* Context: an adversarial check of that source file found that (H1)   *)
+(* Context: an adversarial check of that source file found that la estabilidad rapida   *)
 (* -- global stability of the fast layer, paper.md line 563 -- is not  *)
 (* merely unproven but demonstrably FALSE for the paper's own N=2      *)
 (* worked example. There, b(p) = tanh(p/T) (Apéndice C, line 1484:     *)
@@ -100,7 +100,7 @@ Qed.
 (* The headline result: for every p <> 0, F(p) is strictly farther     *)
 (* from the fixed point 0 than p itself -- global repulsion, not just  *)
 (* a local linearization instability. This is what makes p*=0 fail     *)
-(* (H1)'s "globally asymptotically stable" requirement outright, for   *)
+(* la the fast-stability hypothesis's "globally asymptotically stable" requirement outright, for   *)
 (* this exact, closed-form, already-solved instance of the paper.      *)
 Theorem repels_from_zero (p : R) (Hp : p <> 0) : Rabs (Fresidual p) > Rabs p.
 Proof.
@@ -126,7 +126,7 @@ Proof.
 Qed.
 
 (* Corollary stated in the source file's language: p*=0 is a repelling *)
-(* fixed point, so (H1) ("globally asymptotically stable equilibrium") *)
+(* fixed point, so la estabilidad rapida ("globally asymptotically stable equilibrium") *)
 (* fails for this instance -- not merely unproven, but false. *)
 Corollary h1_fails_at_this_instance :
   Fresidual 0 = 0 /\ (forall p, p <> 0 -> Rabs (Fresidual p) > Rabs p).

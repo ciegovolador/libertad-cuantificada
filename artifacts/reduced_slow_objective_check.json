@@ -1,0 +1,9 @@
+{
+ "n_lines": 400,
+ "negative_second_differences_of_L": 0,
+ "envelope_max_error": 2.5688038363114174e-09,
+ "n_games": 30,
+ "runaway_without_penalty": 30,
+ "min_equilibrium_entropy_ratio_after_runaway": 0.43196866532477973,
+ "unique_limit_with_mu_0p6_R4": 30
+}

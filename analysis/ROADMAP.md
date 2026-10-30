@@ -19,13 +19,13 @@ Dos `nn.Module`, loop adversarial alternado, dos teachers EMA.
   multi-agente (varias personas, un entorno compartido).
 - **Ruta algorítmica concreta (2026-08-28, respondiendo "qué DSA sirve," ver
   `sources/dsa-implementation-exploration-2026-08-28.md`)**: el certificado de
-  estabilidad `ρ(D_xF) < 1` (H1) sólo necesita el autovalor DOMINANTE, no el espectro
+  estabilidad `ρ(D_xF) < 1` la estabilidad rápida sólo necesita el autovalor DOMINANTE, no el espectro
   completo — con `d` en el rango de una dimensión oculta real (768–4096+), una
   eigendescomposición completa es `O(d^3)`, cara para monitoreo continuo dentro del
   loop de entrenamiento. **Iteración de potencia** vía productos Jacobiano-vector
   (`torch.func.jvp`/`vmap`, sin materializar el Jacobiano completo) da la magnitud del
   autovalor dominante en `O(d)` por iteración — la pieza más directamente accionable
-  para convertir (H1) de "certificado abstracto" a "diagnóstico barato, ejecutable en
+  para convertir la estabilidad rápida de "certificado abstracto" a "diagnóstico barato, ejecutable en
   vivo." Separadamente: la propia actualización Krasnoselskii-Mann,
   `x_{t+1}=(1-α)x_t+α·b(x_t)` (mecanizada en `KrasnoselskiiMannConvergence.v`/
   `BaillonHaddadSatiatedConvergence.v`), es YA un algoritmo en streaming (sólo el

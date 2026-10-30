@@ -53,7 +53,7 @@ de los casos, 0 discrepancias.
 $\kappa_0>0$ (Teorema 1) es **necesario pero no suficiente** para que el iterado discreto
 contraiga en todo modo: hace falta además $\eta_s$ por debajo del umbral
 $2\mathrm{Re}(\lambda)/|\lambda|^2$ para cada autovalor — la misma estructura de "cota de
-paso finito, nunca gratis" que ya exige cada régimen que cierra (H1) a nivel de estados: $T$
+paso finito, nunca gratis" que ya exige cada régimen que cierra la estabilidad rápida a nivel de estados: $T$
 en Apéndice K.3, $\eta^*$ en Observación 9. En el límite $\eta_s\to0^+$ se recupera
 exactamente $\kappa_0>0$, sin condición adicional. En el filo mismo, $\kappa_0=0$
 (algún $\mathrm{Re}\,\lambda=0$), ningún $\eta_s>0$ hace contraer a ese modo linealizado —la

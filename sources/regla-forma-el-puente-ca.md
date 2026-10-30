@@ -199,7 +199,7 @@ paper §4.5):
 ⚠ **Frontera, actualizada (2026-07-05).** La **teoría local** de estos equilibrios está en el
 paper §4.5: separación de escalas por Borkar 1997/2008 (**importada**, pasos decrecientes),
 criterio exacto de estabilidad local, y el caso LQ resuelto. Queda **por desarrollar**: pasos
-constantes, la verificación de (H1)/(H4) para la instancia softmax, y la dinámica lenta
+constantes, la verificación de la estabilidad rápida/la acotación casi segura para la instancia softmax, y la dinámica lenta
 global (`bibliografia.md` §19; paper §4.5.7 y §7).
 
 ## 6. Alcance y corpus
@@ -208,7 +208,7 @@ global (`bibliografia.md` §19; paper §4.5.7 y §7).
   La etapa 3 **reencuadra** a Wolfram/Langton (transición de fase sincronizada); las etapas
   1–2 son el sustrato de regla fija (Definición 5 y §4; §6; Proposiciones 3–4).
 - **Frontera declarada:** la teoría **local** de la etapa 4 está en el paper §4.5 (Teorema 1,
-  Proposiciones 6–8); lo que falta ((H1) para la instancia softmax libre, dinámica global) →
+  Proposiciones 6–8); lo que falta (la estabilidad rápida para la instancia softmax libre, dinámica global) →
   paper §5. Pasos constantes ya no está en esta lista (paper Apéndice K.14, 2026-08-08).
 - **Estado:** **llevado al paper** (2026-07-05, §4.5): el mapa de actualización de `S` por
   atención mutua, formalizado como juego de gradientes a dos escalas, con resultado local.

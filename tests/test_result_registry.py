@@ -161,6 +161,45 @@ def test_numbered_coq_filenames_match_their_result():
         )
 
 
+def test_numbered_coq_sections_match_their_result():
+    """A `Section Proposicion9` must live in a file the registry maps to Proposición 9.
+
+    Same drift as the file names, one level in: on 2026-10-15 four sections still carried
+    numbers from before a renumbering (`Proposicion8` for today's 9, `Proposicion10` for 11,
+    `Proposicion20PartD` for 5), one of them in the first proof the website shows. They were
+    renamed to content names, which cannot drift. Unlike the file-name check this one does not
+    skip a number it cannot find: a numbered section must point at a result that backs its file.
+    """
+    import re as _re
+
+    kind_of = {
+        "Proposicion": "Proposición",
+        "Corolario": "Corolario",
+        "Teorema": "Teorema",
+        "Observacion": "Observación",
+        "Lema": "Lema",
+        "Definicion": "Definición",
+    }
+    backs: dict[str, set[str]] = {}
+    for e in _registry()["results"]:
+        for f in e["coq"]:
+            backs.setdefault(f, set()).add(e["display"])
+    bad = []
+    for path in sorted((ROOT / "coq").glob("theories*/*.v")):
+        text = path.read_text(encoding="utf-8")
+        for m in _re.finditer(
+            r"^\s*Section\s+(Proposicion|Corolario|Teorema|Observacion|Lema|Definicion)_?(\d+(?:bis|ter)?)",
+            text,
+            _re.M,
+        ):
+            display = f"{kind_of[m.group(1)]} {m.group(2)}"
+            if display not in backs.get(path.name, set()):
+                bad.append(
+                    f"{path.name}: Section {m.group(1)}{m.group(2)}…, registry: {sorted(backs.get(path.name, set()))}"
+                )
+    assert not bad, "\n".join(bad)
+
+
 def test_known_stale_filenames_are_still_stale():
     """La lista de nombres obsoletos no puede pudrirse en silencio.
 
@@ -248,7 +287,43 @@ def test_no_orphan_or_missing_anchors_anywhere():
     data = _registry()
     registered = {e["id"] for e in data["results"]}
     registered |= {s["id"] for s in data.get("sections", [])}
+    registered |= {h["id"] for h in data.get("headings", [])}
+    registered |= {i["id"] for i in data.get("items", [])}
     assert anchored == registered, (
         f"huérfanas: {sorted(anchored - registered)[:5]}; "
         f"sin ancla: {sorted(registered - anchored)[:5]}"
     )
+
+
+# --- secciones del cuerpo y apéndices enteros ------------------------------------
+
+HEAD_BODY = re.compile(r"^###? ([0-9]+(?:\.[0-9]+)?)\.? ", re.M)
+HEAD_APP = re.compile(r"^## Apéndice ([A-Z])\. ", re.M)
+
+
+def test_every_heading_has_a_stable_id():
+    """Las páginas generadas citan «§4.6» o «Apéndice F» por ID; sin él, a mano se pudrían.
+
+    Caso real (2026-10-13): la portada mandaba el laboratorio de autómatas a «Ap. I» (el
+    glosario) y dos laboratorios a «§5.1–5.3» y «§5.4», que no existen.
+    """
+    text = PAPER.read_text(encoding="utf-8")
+    declared = [f"§{n}" for n in HEAD_BODY.findall(text)]
+    declared += [f"Apéndice {a}" for a in HEAD_APP.findall(text)]
+    dupes = sorted({d for d in declared if declared.count(d) > 1})
+    assert not dupes, f"número de sección repetido (dos ids mostrarían lo mismo): {dupes}"
+    registered = {h["display"] for h in _registry().get("headings", [])}
+    assert declared and set(declared) == registered, (
+        f"sin ID: {sorted(set(declared) - registered)}; sobrantes: {sorted(registered - set(declared))}"
+    )
+
+
+def test_every_open_problem_item_has_a_stable_id():
+    """Apéndice N se ordena por importancia, así que sus números se mueven; NUCLEO.md lo cita
+    por ID («§5 ítem 9» ya se rompió una vez, cuando la lista salió de §5)."""
+    text = PAPER.read_text(encoding="utf-8")
+    start = re.search(r"^## Apéndice N\. ", text, re.M).end()
+    end = re.search(r"^## ", text[start:], re.M).start() + start
+    declared = re.findall(r"^(\d+)\. (?:<!-- id: [0-9a-f-]{36} -->)?\*\*", text[start:end], re.M)
+    registered = [i["number"] for i in _registry().get("items", [])]
+    assert declared and declared == registered, (declared, registered)

@@ -1,0 +1,186 @@
+# Índice de `sources/`
+
+Generado por `analysis/build_doc_indexes.py`; no editar a mano. Las convenciones de la
+carpeta están en `README.md`. El paper (`manuscript/paper.md`) es la fuente de verdad:
+estas son las notas de trabajo que lo sostienen.
+
+Para orientarse antes de abrir una nota: `NUCLEO.md` (en la raíz) tiene una entrada por
+concepto y dice en qué nota vive cada uno, y `MAPA_CONCEPTUAL.md` muestra cómo se
+relacionan. La tabla `coq-verification-table.md`, más abajo, dice qué está verificado.
+
+## Notas (153)
+
+- [`aletrnatias-attencion.md`](aletrnatias-attencion.md) — 1. Atención Lineal (Métodos basados en Kernels)
+- [`algebra-clifford.md`](algebra-clifford.md) — Álgebra de Clifford — una valencia multivector con término de conflicto (parcialmente construido; ver §4)
+- [`apendice-h-detalles-2026-08-31.md`](apendice-h-detalles-2026-08-31.md) — Apéndice H — detalles recortados (2026-08-31)
+- [`apoteiosis.md`](apoteiosis.md) — Apoteiosis — holografía (abandonada) y autopoiesis (absorbida)
+- [`aprendisaje-reglas-conway.md`](aprendisaje-reglas-conway.md) — Aprender la regla de Conway observando la propia figura
+- [`areas-de-aplicabilidad.md`](areas-de-aplicabilidad.md) — Áreas de aplicabilidad — dónde este marco puede ser trabajo fundacional
+- [`aristoteles-habito-caracter-destino.md`](aristoteles-habito-caracter-destino.md) — Pensamiento → acción → comportamiento → hábito → carácter → destino
+- [`arte-previo-y-encuadre-libertad-2026-10-08.md`](arte-previo-y-encuadre-libertad-2026-10-08.md) — Arte previo de la Proposición 23 y del par γ/identificabilidad — identificadores verificados, delta por resultado, y qué queda del encuadre «libertad»
+- [`auditoria-completa-2026-09-12.md`](auditoria-completa-2026-09-12.md) — Auditoría completa — contradicciones, falsabilidad y publicabilidad, con veredicto y plan.
+- [`automatas-celulares.md`](automatas-celulares.md) — Cómo la teoría se traduce a autómatas celulares (Life, Wolfram, Langton)
+- [`autovaloreAlternativa.md`](autovaloreAlternativa.md) — Vetting (Claude Code, 2026-08-06)
+- [`balanced-nonaffine-robustness-level-distribution-2026-09-02.md`](balanced-nonaffine-robustness-level-distribution-2026-09-02.md) — Un invariante numérico exacto, verificado pero NO demostrado, separa las 56 reglas balanceadas-no-lineales de 3 bits en supervivientes y fallas — sin excepci…
+- [`banda-lipschitz-composicion-blueprint-2026-09-23.md`](banda-lipschitz-composicion-blueprint-2026-09-23.md) — Lipschitz sobre la banda, ruta de composición — blueprint tras `band_slope_sup`
+- [`bibliografia.md`](bibliografia.md) — Bibliografía del proyecto libertad — identificadores reales
+- [`bisimulacion.md`](bisimulacion.md) — Bisimulación — el estatus formal del puente CA↔atención y la escalera de memoria
+- [`bivector-fast-layer-discrete-stability.md`](bivector-fast-layer-discrete-stability.md) — El bivector, aplicado a la capa rápida (no a las reglas): el acoplamiento
+- [`biyecciones-vnc-qkv-2026-09-04.md`](biyecciones-vnc-qkv-2026-09-04.md) — Las seis biyecciones $(V,N,C)\to(\text{Query},\text{Key},\text{Value})$
+- [`ca-bridge-general-neighborhood-and-game-of-life-2026-09-01.md`](ca-bridge-general-neighborhood-and-game-of-life-2026-09-01.md) — El puente AC↔atención generaliza a vecindarios de Moore — Conway's Game of Life satisface las Proposiciones 16/17 con margen, y las reglas "lineales" del pro…
+- [`ca-bridge-noise-operator-fourier-analysis-2026-09-01.md`](ca-bridge-noise-operator-fourier-analysis-2026-09-01.md) — El kernel del puente AC↔atención ES el operador de ruido de Bonami-Beckner — una identidad exacta, no una analogía, que explica por qué las reglas afines nun…
+- [`ca-bridge-worked-example-2026-09-01.md`](ca-bridge-worked-example-2026-09-01.md) — Un ejemplo numérico trabajado del puente AC↔atención — Proposiciones 16/17/18 verificadas contra una instancia real, no sólo enunciadas
+- [`cadena-contraccion-capa-tanh-2026-09-03.md`](cadena-contraccion-capa-tanh-2026-09-03.md) — La cadena de contracción de la capa tanh (claves-cubo, un jugador)
+- [`calculo-lambda.md`](calculo-lambda.md) — Cálculo lambda y la correspondencia de Curry-Howard (formal → computacional)
+- [`campo-libre-ataque-plan-2026-08-22.md`](campo-libre-ataque-plan-2026-08-22.md) — Attacking the free-field la estabilidad rápida problem — robustness of monotonicity near the tied line
+- [`canal-valor-coherente-vs-local-2026-09-03.md`](canal-valor-coherente-vs-local-2026-09-03.md) — El canal de valor, calculado: coherente vs localizado
+- [`caso-autovector-y-general.md`](caso-autovector-y-general.md) — El caso autovector (ideal) y el general — doble atención y destilación
+- [`central-claim-reconciliation.md`](central-claim-reconciliation.md) — Reconciliación de qué es "el resultado central" del paper
+- [`ciencias-sociales-computacionales.md`](ciencias-sociales-computacionales.md) — El marco como ciencias sociales computacionales — p (vector) ↔ E (matriz/red)
+- [`clifford.md`](clifford.md) — Clifford ↔ atención: transcripción cruda
+- [`coherence-fixes-staged.md`](coherence-fixes-staged.md) — Bloques de coherencia staged — Prioridades 1, 3, 4 del plan (Prioridad 2 en desarrollo aparte)
+- [`complejidad-combinatoria.md`](complejidad-combinatoria.md) — Complejidad combinatoria — los tokens que forman cada vector y matriz
+- [`congruencia-bloques-propios-pregunta-abierta-2026-09-02.md`](congruencia-bloques-propios-pregunta-abierta-2026-09-02.md) — ¿Cuándo tiene $\Sigma_{XX}$ forma de congruencia? — la condición exacta bajo la cual la Reina Roja rotacional NO puede venir de un jugador sobre sí mismo.
+- [`cono-simetrico-negativo-claves-cubo-2026-09-03.md`](cono-simetrico-negativo-claves-cubo-2026-09-03.md) — Sobre claves de cubo con transporte lineal, Cov = σ·M exactamente — la rotación es la antisimetría de M y la estabilidad local su definitud negativa. La rama…
+- [`contencion-asimetria-2026-09-04.md`](contencion-asimetria-2026-09-04.md) — La contención es una asimetría, no una etiqueta
+- [`contencion-redes-entropia-juegos-2026-09-04.md`](contencion-redes-entropia-juegos-2026-09-04.md) — Contención, redes, entropía y juegos: qué conecta con qué
+- [`coordinate-separable-rules-necessary-failure-2026-09-02.md`](coordinate-separable-rules-necessary-failure-2026-09-02.md) — Media demostración, no sólo conjetura — las reglas balanceadas-no-lineales que fallan son exactamente las que factorizan como (coordenada)×(subfunción de 2 v…
+- [`coq-verification-table.md`](coq-verification-table.md) — Tabla de verificación Coq — extraída del paper
+- [`corolario6-general-n-2026-09-02.md`](corolario6-general-n-2026-09-02.md) — Corolario 6 nunca usó n=3 — el mismo enunciado, la misma demostración de una línea, vale para cualquier vecindario de n bits, verificado hasta n=15
+- [`coupling-modification-exploration-2026-08-28.md`](coupling-modification-exploration-2026-08-28.md) — Modificar el acoplamiento P/E — cinco variaciones rankeadas, y el ataque completo a la más prometedora (comparación de estabilidad Jacobiano miope vs. no-mio…
+- [`covarianza-fourier-claves-cubo-2026-09-03.md`](covarianza-fourier-claves-cubo-2026-09-03.md) — La covarianza de fluctuación-disipación tiene forma cerrada exacta sobre las claves de cubo: es el gradiente discreto de la regla, suavizado por el operador…
+- [`criterio-canal-de-valor-2026-09-03.md`](criterio-canal-de-valor-2026-09-03.md) — El criterio del canal de valor
+- [`cruce-medido-contra-el-presupuesto-2026-09-18.md`](cruce-medido-contra-el-presupuesto-2026-09-18.md) — El cruce, medido contra su presupuesto — segunda mitad de A3 (2026-09-18)
+- [`cuadro-comparativo-teorias.md`](cuadro-comparativo-teorias.md) — Cuadro comparativo — todas las teorías y disciplinas del proyecto
+- [`cuarta-escala-frontera-critica-kappa0.md`](cuarta-escala-frontera-critica-kappa0.md) — κ₀=0 como cuarta escala de la frontera crítica γ=1/\|λ\|=1/Λ=0 — discretización de Euler del juego lento y su umbral de paso finito
+- [`cuatro-casos-libertad-0-1.md`](cuatro-casos-libertad-0-1.md) — Las dos libertades en 0 y 1 — los cuatro casos límite
+- [`damped-regime-banach-strict-threshold-2026-08-31.md`](damped-regime-banach-strict-threshold-2026-08-31.md) — El cableado amortiguado cierra la estabilidad rápida completa para R general — el mismo umbral, hecho estricto, da Banach en vez de sólo Krasnoselskii-Mann
+- [`delta-rule-review-log.md`](delta-rule-review-log.md) — Review/verification/connection-hunting log for sources/delta-rule-sequence-layers.md
+- [`delta-rule-sequence-layers.md`](delta-rule-sequence-layers.md) — Sequence layers as optimizers — delta rule, gating, preconditioning, and connections to the libertad project
+- [`demo-genero-dinamico-vs-estatico.md`](demo-genero-dinamico-vs-estatico.md) — Género dinámico vs. estático — por qué L(v) y ρ(J) no son funcionales de conjuntos de oportunidad
+- [`didactic-dsa-exploration-2026-08-28.md`](didactic-dsa-exploration-2026-08-28.md) — La capa didáctica de la exploración DSA — cómo las mismas técnicas algorítmicas que sirven para MEDIR la teoría en un modelo real también sirven para ENSEÑAR…
+- [`diffusion-noising-perturbation.md`](diffusion-noising-perturbation.md) — Ruido/desruido en modelos de difusión — verificación de la conexión con el marco de libertad
+- [`discrete-rules-two-stability-questions-2026-09-01.md`](discrete-rules-two-stability-questions-2026-09-01.md) — Reglas discretas no tienen un gradiente — pero esconden dos preguntas de estabilidad distintas, y sólo una de las dos lo necesita
+- [`disonancia-rango-ape-demostrado.md`](disonancia-rango-ape-demostrado.md) — rango(A_PE) ≤ 1 bajo S_J=0 — demostrado, no sólo observado (§8.5 cerrado)
+- [`disonancia-reglas.md`](disonancia-reglas.md) — Disonancia entre reglas — trabajo futuro, no desarrollado
+- [`dpo-identificacion-beta.md`](dpo-identificacion-beta.md) — DPO (Rafailov et al. 2023) como instancia estructural del objeto de atención; reward hacking como régimen de escape
+- [`dpo.md`](dpo.md) — Vetting (Claude Code, 2026-08-06)
+- [`dsa-implementation-exploration-2026-08-28.md`](dsa-implementation-exploration-2026-08-28.md) — Exploración: qué estructuras de datos/algoritmos sirven para implementar y explicar el marco
+- [`error-prediccion-mueve-wv-2026-09-04.md`](error-prediccion-mueve-wv-2026-09-04.md) — Qué objetivo mueve $W_v$, y hacia dónde
+- [`espectro-autodestilacion-2026-09-04.md`](espectro-autodestilacion-2026-09-04.md) — El espectro de la auto-destilación: $\lambda'$ sí es un hecho espectral
+- [`etapa-4-teorema.md`](etapa-4-teorema.md) — Etapa 4 — el juego lento de las reglas: teorema de estabilidad local
+- [`finette-cost-of-failure-learning-rate.md`](finette-cost-of-failure-learning-rate.md) — Cost of failure vs. rate of learning — Finette's heuristic, RL exploration collapse, DPO gradient vanishing, GRPO
+- [`fluctuation-dissipation-linear-response.md`](fluctuation-dissipation-linear-response.md) — Respuesta lineal / fluctuación-disipación — la sensibilidad de la conducta a la necesidad ES la covarianza de la atención
+- [`flujo-lento-no-aprende-estabilidad-2026-09-04.md`](flujo-lento-no-aprende-estabilidad-2026-09-04.md) — El juego lento no puede aprender a ser estable
+- [`fly-arc-diseno-de-experimentos-2026-09-18.md`](fly-arc-diseno-de-experimentos-2026-09-18.md) — Qué puede y qué no puede probar el arco de la mosca — dos diagnósticos estructurales y seis experimentos con su falsador
+- [`fly-brain-as-p-exploration-2026-09-16.md`](fly-brain-as-p-exploration-2026-09-16.md) — El cerebro de mosca como persona p — mapa del problema y elección del entorno E
+- [`formula-sc-transformers.md`](formula-sc-transformers.md) — La fórmula S/C formalizada con transformers (atención + juego adversarial)
+- [`freedom-choice-measurement-transcript.md`](freedom-choice-measurement-transcript.md) — (sin título)
+- [`fusion-criterio-covarianza-plan-diferido-2026-09-02.md`](fusion-criterio-covarianza-plan-diferido-2026-09-02.md) — Fusión completa del criterio de covarianza — plan diferido, con el costo real medido (y la corrección de un bloqueador que resultó falso)
+- [`gamma-cae-sobre-el-espectro-2026-09-11.md`](gamma-cae-sobre-el-espectro-2026-09-11.md) — La lectura del instrumento cae sobre el espectro del mapa acoplado — primera medición del proyecto en la que un número leído coincide con un número derivado…
+- [`gamma-lambda-zero-diagonal-criterion.md`](gamma-lambda-zero-diagonal-criterion.md) — El puente $\gamma\leftrightarrow\|\lambda\|$ más allá de $a=1$: una condición estructural
+- [`gamma-medido-por-perturbacion-2026-09-18.md`](gamma-medido-por-perturbacion-2026-09-18.md) — γ medido por primera vez — la Proposición 2 corrida sobre un instrumento entrenado, con su término de sesgo confirmado
+- [`gaps-demostrados.md`](gaps-demostrados.md) — Workbench — gaps en paper.md demostrables con rigor
+- [`gauge-rebanada-y-radio-de-cuenca-2026-09-19.md`](gauge-rebanada-y-radio-de-cuenca-2026-09-19.md) — El espacio de reglas es redundante — la rebanada balanceada, la ley del observable, y por qué el weight decay fija el radio de la cuenca
+- [`godel-lagrange-wittgenstein.md`](godel-lagrange-wittgenstein.md) — Lagrange–Kripke, Wittgenstein, Gödel — existencia de regla, significado como uso, límites
+- [`h1-discrete-cycle-averaging-route.md`](h1-discrete-cycle-averaging-route.md) — ¿La capa rápida necesita un punto fijo, o basta con que cicle?
+- [`h1-sobre-el-mapa-acoplado-2026-09-10.md`](h1-sobre-el-mapa-acoplado-2026-09-10.md) — la estabilidad rápida sobre el mapa acoplado: la cadena completa
+- [`h2-lenta-es-falsa-2026-09-19.md`](h2-lenta-es-falsa-2026-09-19.md) — La mitad lenta de la Lipschitz global de los campos no está abierta: es falsa
+- [`hecho-5-local-importacion-2026-09-23.md`](hecho-5-local-importacion-2026-09-23.md) — Hecho 5 local aplicado al iterado — enunciado de importación con premisas mecanizadas
+- [`identidad-de-familia-exponencial-2026-09-26.md`](identidad-de-familia-exponencial-2026-09-26.md) — El marco entero son la primera y la segunda derivada de UNA sola función de partición — y por eso el juego lento se congela exactamente cuando la conducta se…
+- [`interpretabilidad-mecanicista.md`](interpretabilidad-mecanicista.md) — candidatos de interpretabilidad mecanicista para leer p, E, S, C en un modelo real
+- [`inventario-de-pesos-2026-09-04.md`](inventario-de-pesos-2026-09-04.md) — Inventario de «pesos»: qué compone con qué
+- [`juego-lento-congelado-en-el-equilibrio-2026-09-24.md`](juego-lento-congelado-en-el-equilibrio-2026-09-24.md) — El juego lento de reglas está congelado en el equilibrio rápido (2026-09-24)
+- [`juego-lento-literatura-externa.md`](juego-lento-literatura-externa.md) — El juego lento de reglas y su literatura externa — puentes no desarrollados
+- [`kl-filter-sc.md`](kl-filter-sc.md) — KL filter as S/C — the variational reading of the behavior
+- [`lectura-anti-atada-umbral-rapido-lento-reina-roja.md`](lectura-anti-atada-umbral-rapido-lento-reina-roja.md) — Lectura anti-atada $W_v=-\mu W_q^\top W_k$ — qué cierra de la estabilidad rápida, qué le hace a $\Sigma/A/S_J$, y por qué la Proposición 7 no se toca
+- [`lewin-former-session.md`](lewin-former-session.md) — Lewin-former: Teoría de Campo (Lewin) → Arquitectura de Redes Neuronales
+- [`libertad-de-meta-encuentra-a-la-continuacion-2026-09-12.md`](libertad-de-meta-encuentra-a-la-continuacion-2026-09-12.md) — γ_max·(1−\|λ\|_lenta) = η — en el juego saciado de dos jugadores, la susceptibilidad máxima del equilibrio a un empujón constante es exactamente 1/μ, el inve…
+- [`lifegpt-como-instrumento-2026-09-11.md`](lifegpt-como-instrumento-2026-09-11.md) — LifeGPT como instrumento — un transformer entrenado en el Juego de la Vida realiza la Definición 1 nueve veces (una región por cabeza, atención casi dura, in…
+- [`linear-attention-quadratic-free-energy.md`](linear-attention-quadratic-free-energy.md) — Linear Attention + Quadratic Free Energy
+- [`lyapunov-pieza-2-h1-2026-09-04.md`](lyapunov-pieza-2-h1-2026-09-04.md) — la estabilidad rápida pieza 2: el certificado de Lyapunov
+- [`lyapunov-retardo-forma-cerrada-general-k-2026-09-04.md`](lyapunov-retardo-forma-cerrada-general-k-2026-09-04.md) — El certificado de Lyapunov del canal retardado: forma cerrada general-$k$
+- [`medicion-formal-libertad.md`](medicion-formal-libertad.md) — Medición formal de la libertad — posicionar libertad-de-meta contra Pattanaik–Xu/Carter/Sen
+- [`medida-producto-claves-cubo-2026-09-03.md`](medida-producto-claves-cubo-2026-09-03.md) — Sobre claves de cubo el softmax es un producto de monedas independientes — la conducta tiene forma cerrada tanh, y con transporte diagonal el sistema se desa…
+- [`meme-levistein-complexity.md`](meme-levistein-complexity.md) — Memética — SIR/R0, ecuación de Price, Levenshtein, complejidad combinatoria
+- [`metrica-adaptacion-agente-entorno-gemini.md`](metrica-adaptacion-agente-entorno-gemini.md) — Vector p en matriz-entorno E: disonancia y métrica de adaptación
+- [`multiplier-feedback-gamma.md`](multiplier-feedback-gamma.md) — 𝓛=1−γ y el multiplicador de Kahn/Keynes; γ=1 como ganancia-de-lazo unitaria — exacto pero incremental
+- [`muro-espectral-numeros-complejos-nativo-2026-08-22.md`](muro-espectral-numeros-complejos-nativo-2026-08-22.md) — El "muro espectral" (Proposición 14(iv), Teorema 1 P≻0) — qué bloquea de verdad, qué se cerró instalando números complejos nativos
+- [`mvt-segmento-hueco-convergente-2026-08-24.md`](mvt-segmento-hueco-convergente-2026-08-24.md) — El mismo hueco MVT/integral-de-segmento bloquea tres cierres distintos de la estabilidad rápida — y este proyecto ya tiene precedente de trabajo para exactam…
+- [`negative-freedom-choice-literature.md`](negative-freedom-choice-literature.md) — Libertad negativa y medición de la libertad de elección — qué conecta de verdad con $S=(V\cdot N)/C$
+- [`network-science-combinatorial-bridge.md`](network-science-combinatorial-bridge.md) — Red neuronal → red sin adjetivo: PageRank, colapso de rango, y la tensión de tres
+- [`nivel-fourier-es-influencia-damage-spreading-2026-09-03.md`](nivel-fourier-es-influencia-damage-spreading-2026-09-03.md) — El invariante "nivel 1.5 vs 2.0" es la influencia total de la regla — que es exactamente la tasa de damage spreading. Candidato a mecanismo, NO demostración.
+- [`no-free-lunch.md`](no-free-lunch.md) — No Free Lunch — sin subjetividad universalmente mejor; en el juego acoplado sí hay ganadores
+- [`noise-operator-bsc-channel-2026-09-02.md`](noise-operator-bsc-channel-2026-09-02.md) — El kernel de Proposición 21 ES un canal binario simétrico de Shannon — identidad exacta, no metáfora, con una lectura natural de capacidad de canal para T*
+- [`observacion11-cocoercividad-desde-hessiano-2026-08-27.md`](observacion11-cocoercividad-desde-hessiano-2026-08-27.md) — Cerrar `cocoercive_gradient`/`monotone_gradient` (Observación 11, ambas ramas) desde el Hessiano concreto de φ, reusando el teorema espectral real general qu…
+- [`odrzywolek-eml-footnote-removed.md`](odrzywolek-eml-footnote-removed.md) — Nota al pie de Odrzywołek — eliminada del paper
+- [`player-agency-coupling-modification-2026-08-28.md`](player-agency-coupling-modification-2026-08-28.md) — Agencia del jugador dentro del marco existente — qué perillas de acoplamiento tiene cada jugador SIN rediseñar Definición 1/7, y si mover esas perillas cambi…
+- [`posicionamiento-ruta-a-2026-09-19.md`](posicionamiento-ruta-a-2026-09-19.md) — Posicionamiento de la Ruta A contra el arte previo de 2026 — qué sobrevive, qué comparte, y qué ataca un árbitro primero
+- [`price-atencion-cultura-doble.md`](price-atencion-cultura-doble.md) — La ecuación de Price como atención, γ vs. γ_SIR, y cultura como objeto de dos lados
+- [`problema-persecucion-destino-movil.md`](problema-persecucion-destino-movil.md) — El problema del viaje con destino desconocido y móvil
+- [`procesamiento-predictivo.md`](procesamiento-predictivo.md) — Procesamiento predictivo — semilla de la tabla de unificación
+- [`project-roadmap-2026-08-28.md`](project-roadmap-2026-08-28.md) — Roadmap del proyecto (2026-08-28)
+- [`proposicion-12-refinamiento-bloques-propios.md`](proposicion-12-refinamiento-bloques-propios.md) — Proposición 12(i), afinada — los bloques propios de Σ tampoco aportan a A (aplicada a paper.md 2026-08-18, como Proposición 10(i-bis) tras la renumeración de…
+- [`proposicion21i-factorization-concrete-instance-2026-09-02.md`](proposicion21i-factorization-concrete-instance-2026-09-02.md) — Proposición 21(i) — la identidad de factorización, probada (no asumida) para Regla 30, T=2; retroescrita a `Corolario6InstanciaRegla30.v` para dejarlo libre…
+- [`proyeccion-sentido-subespacio-gemini.md`](proyeccion-sentido-subespacio-gemini.md) — Proyección de vectores con sentido opuesto: qué sobrevive en un subespacio
+- [`puente-energia-hopfield-inestabilidad-punto-fijo.md`](puente-energia-hopfield-inestabilidad-punto-fijo.md) — Ditching la ingeniería de Transformers para la estabilidad rápida/la acotación casi segura: la energía de Hopfield ya
+- [`que-cuenta-la-coordenada-del-entorno-2026-09-04.md`](que-cuenta-la-coordenada-del-entorno-2026-09-04.md) — Qué cuenta la coordenada del entorno — una decisión pendiente del paper
+- [`rango-generacion-bisimulacion-entre-reglas-y-gamma.md`](rango-generacion-bisimulacion-entre-reglas-y-gamma.md) — Codimensión de generación entre dos reglas distintas (H.10 extendido, integrado), Proposición 2/7 generalizadas a matrices (verificado, integrado en K.9), y…
+- [`rayo-de-escala-sin-nash-miope-2026-10-01.md`](rayo-de-escala-sin-nash-miope-2026-10-01.md) — El rayo de escala: el juego de $-\ln Z$ no tiene Nash miope no trivial, y el Teorema 1 sí tiene instancia sobre $F$ (2026-10-01)
+- [`recta-de-consenso-ema-2026-09-04.md`](recta-de-consenso-ema-2026-09-04.md) — La recta de consenso: por qué ningún ponderado cierra el caso EMA
+- [`recursive-self-improvement.md`](recursive-self-improvement.md) — Recursive Self-Improvement (RSI) — conexión con el marco de libertad
+- [`red-de-s-dinamica-subjetividad.md`](red-de-s-dinamica-subjetividad.md) — Cómo cambia la subjetividad S — la red de S, la ecuación de Price y las tres escalas de tiempo
+- [`refs-42-82-removed.md`](refs-42-82-removed.md) — Referencias 42 y 82 eliminadas
+- [`regla-forma-el-puente-ca.md`](regla-forma-el-puente-ca.md) — El puente CA↔(V·N)/C — la regla es S, la forma es C
+- [`repertorio-compartido-rompe-la-simetria-2026-09-11.md`](repertorio-compartido-rompe-la-simetria-2026-09-11.md) — Dos jugadores con el MISMO repertorio no convergen a la misma identidad — el equilibrio simétrico es un punto de silla cuando la atención al otro supera la v…
+- [`retardo-eje-de-signo-2026-09-11.md`](retardo-eje-de-signo-2026-09-11.md) — El retardo sólo enlentece porque el acoplamiento tiene signo — la transferencia de K.13 al juego softmax saciado se mide (vale), y la razón resulta ser el ej…
+- [`revision-de-literatura-rutas-matematicas-2026-09-18.md`](revision-de-literatura-rutas-matematicas-2026-09-18.md) — Riesgo de redescubrimiento de las rutas A (umbral espectral) y B (funciones booleanas)
+- [`rule-coadaptation-spectral-gap-tractability-2026-09-01.md`](rule-coadaptation-spectral-gap-tractability-2026-09-01.md) — El gap espectral de la co-adaptación de reglas SÍ es computable a la escala real del paper — la afirmación de intratabilidad de la nota anterior era prematura
+- [`ruthless-review-2026-09-02-rigor-readability-synthesis.md`](ruthless-review-2026-09-02-rigor-readability-synthesis.md) — Revisión ruthless 2026-09-02 — un error matemático real (Proposición 11(i-bis)), una definición colgante, y cinco resultados que son uno solo.
+- [`separabilidad-derivada-2026-09-04.md`](separabilidad-derivada-2026-09-04.md) — La separabilidad no es una elección de modelo
+- [`series-plan.md`](series-plan.md) — Series plan: de un paper a un programa editorial
+- [`shannon-entropia-informacion.md`](shannon-entropia-informacion.md) — Cómo encaja Shannon / la entropía — puntero
+- [`small-gain-es-la-norma-equivocada-2026-09-11.md`](small-gain-es-la-norma-equivocada-2026-09-11.md) — El *small-gain* por bloques es la norma equivocada para el juego softmax saciado — la contracción euclídea (= monotonía local del pseudo-gradiente) es la cor…
+- [`small-gain-mapa-acoplado-2026-09-03.md`](small-gain-mapa-acoplado-2026-09-03.md) — Small-gain sobre el mapa acoplado de dos jugadores
+- [`small-gain-ponderado-obstruccion-ema-2026-09-04.md`](small-gain-ponderado-obstruccion-ema-2026-09-04.md) — Small-gain ponderado, y por qué los teachers EMA no entran sin pesos
+- [`svd-jacobiano-lyapunov.md`](svd-jacobiano-lyapunov.md) — SVD / Jacobiano / Lyapunov — qué tienen en común
+- [`tabla-dos-libertades-formas-ac.md`](tabla-dos-libertades-formas-ac.md) — Las dos libertades cruzadas — γ × \|λ\|, con forma-AC donde el paper ya la valida
+- [`tabla-periodica-de-casos.md`](tabla-periodica-de-casos.md) — Tabla periódica de sistemas acoplados por reglas — un mapa epistémico
+- [`tabla-periodica-extensiva.md`](tabla-periodica-extensiva.md) — Tabla periódica extensiva — bloques discreto / continuo
+- [`tasa-no-es-multiplicador-2026-09-11.md`](tasa-no-es-multiplicador-2026-09-11.md) — Una tasa no es un multiplicador — la frontera \|λ\|=1 del instrumento de Apéndice J estaba en el lugar equivocado por una confusión de unidades; la frontera…
+- [`techo-del-acuerdo-2026-09-04.md`](techo-del-acuerdo-2026-09-04.md) — El techo del acuerdo
+- [`umbral-rapido-lento-alternativa-pasos-decrecientes.md`](umbral-rapido-lento-alternativa-pasos-decrecientes.md) — Un ataque alternativo a la estabilidad rápida/los pasos decrecientes/la acotación casi segura — teorema local con pasos decrecientes, en vez del teorema global
+- [`umbral-rapido-lento-barrido-numerico.md`](umbral-rapido-lento-barrido-numerico.md) — Mapa empírico de la estabilidad rápida para la capa rápida — barrido numérico del mapa no amortiguado
+- [`umbral-rapido-lento-cierre-regimen-saciado.md`](umbral-rapido-lento-cierre-regimen-saciado.md) — Cierre de la estabilidad rápida para la recursión aditiva real — el régimen "saciado" (tied-gradient, Observación 6bis, c<0), más la razón exacta por la que…
+- [`umbral-rapido-lento-covarianza-negativa-n-general.md`](umbral-rapido-lento-covarianza-negativa-n-general.md) — la estabilidad rápida local, general N — Cov_w(V,C)<0 en el punto fijo generaliza Observación 9
+- [`umbral-rapido-lento-criterio-exacto-n2.md`](umbral-rapido-lento-criterio-exacto-n2.md) — Hacia un criterio exacto, no sólo un ejemplo: la estabilidad rápida para atención aditiva, $N=2$,
+- [`umbral-rapido-lento-obstruccion-bola-abierta.md`](umbral-rapido-lento-obstruccion-bola-abierta.md) — Ataque a la estabilidad rápida — obstrucción de Bendixson para la capa rápida (R≥2, d≥1 general) y no-ajuste del umbral T de Apéndice K.3
+- [`umbral-rapido-lento-tracking-pasos-constantes.md`](umbral-rapido-lento-tracking-pasos-constantes.md) — El puente discreto→EDO para el juego lento de la Definición 6 — teorema de *tracking* con pasos constantes $(\eta,\eta_s)$, error $O(\eta_s/\eta + \eta_s)$,…
+- [`variedad-neutra-del-instrumento-2026-09-12.md`](variedad-neutra-del-instrumento-2026-09-12.md) — El Lewin-former tiene d−1 autovalores a ~1e-7 de 1 (las componentes de la cultura ortogonales a la identidad son casi conservadas); las lecturas espectrales…
+- [`verificabilidad-zkp-noidentificabilidad.md`](verificabilidad-zkp-noidentificabilidad.md) — Verificabilidad con zero-knowledge proofs en relación a la no-identificabilidad
+- [`virtud-condiciones-como-capacidad.md`](virtud-condiciones-como-capacidad.md) — $V_i$ como $C_i$ ejercida — "virtud" en lugar de "valor", saciedad, y qué cuesta atar $W_v$
+- [`wasm-mathcomp-puente-attention-nonexpansive-km-2026-08-24.md`](wasm-mathcomp-puente-attention-nonexpansive-km-2026-08-24.md) — El puente WASM/mathcomm para Apéndice K.3 (N general) — attention_nonexpansive portado a Coq.Reals y ensamblado con el combinador Krasnoselskii-Mann
+- [`wolfram-bugs-ruliology-2026.md`](wolfram-bugs-ruliology-2026.md) — Theory of Bugs" + ruliología — bug = brecha/valencia = sorpresa-KL; ruliología ⊃ dinámica de S
+- [`wolfram-games-between-programs.md`](wolfram-games-between-programs.md) — Games between Programs" de Stephen Wolfram — paralelo real para Lema 1, eco cualitativo (no formal) para el juego lento
+- [`word2vec-wittgenstein-firth-bert-econcomplex-conway.md`](word2vec-wittgenstein-firth-bert-econcomplex-conway.md) — Word2Vec → Wittgenstein/Firth → BERT/Agentes → Complejidad Económica/Levenshtein → Conway/Wolfram
+
+## Planes de acción, estados y registros de sesión (8)
+
+- [`SNAPSHOT-2026-07-26-hopfield-h1-thread.md`](SNAPSHOT-2026-07-26-hopfield-h1-thread.md) — Snapshot — H1/Hopfield residual-instability thread (2026-07-26)
+- [`SNAPSHOT-2026-07-27-full-session-tiers.md`](SNAPSHOT-2026-07-27-full-session-tiers.md) — Snapshot — full session state, all tiers (2026-07-27)
+- [`SNAPSHOT-2026-08-09-session-handoff.md`](SNAPSHOT-2026-08-09-session-handoff.md) — Session handoff, 2026-08-08/09 — tracking theorem integration, two review responses, structural fixes, and the H.10/K.9/Apéndice B/vectorized-γ exploration t…
+- [`accion-sobre-deep-review-publishability-2026-09-11.md`](accion-sobre-deep-review-publishability-2026-09-11.md) — Acción sobre la revisión de publicabilidad — cada hallazgo verificado, plan recalibrado, y una respuesta honesta a «¿estamos derivando?».
+- [`accion-sobre-ruthless-referee-review-2026-09-13.md`](accion-sobre-ruthless-referee-review-2026-09-13.md) — Acción sobre la revisión de árbitro — Fase 2 (P0 prosa) ejecutada 2026-09-14; checklist F (K.1, C15, K.12) y C4 cerrados 2026-09-17 (§5); A3 CERRADA entera —…
+- [`action-plan-deep-review-2026-08-24.md`](action-plan-deep-review-2026-08-24.md) — Plan de acción para el deep review integrado — con dos correcciones de estado encontradas al verificar, no al confiar
+- [`estado-nucleo-libertad-dinamica-y-trabajo-pendiente-2026-08-31.md`](estado-nucleo-libertad-dinamica-y-trabajo-pendiente-2026-08-31.md) — Estado del núcleo — "libertad dinámica" ≠ tercera libertad, y el trabajo pendiente (handoff para revisión de otro agente)
+- [`plan-division-en-dos-papers-2026-09-12.md`](plan-division-en-dos-papers-2026-09-12.md) — División en dos papers en inglés — decisión DIFERIDA. Qué va a cada uno, qué se corta, qué falta para cada sumisión, y por qué no se hace todavía.
+
+## Hallazgos retractados (7)
+
+- [`retracted-findings/README.md`](retracted-findings/README.md) — Hallazgos retractados / negativos
+- [`retracted-findings/acotacion-casi-segura-lambda-prime.md`](retracted-findings/acotacion-casi-segura-lambda-prime.md) — (H4) deja de ser conjetura cuando λ'>0 — la auto-destilación como mecanismo de acotación
+- [`retracted-findings/coupled-attention-proposicion8-correspondence.md`](retracted-findings/coupled-attention-proposicion8-correspondence.md) — Atención acoplada (2 agentes): no una instancia literal de Proposición 8 —cae
+- [`retracted-findings/euler-discretization-root-cause.md`](retracted-findings/euler-discretization-root-cause.md) — Corregido tras chequeo adversarial: NO es "Euler desestabiliza un centro" — los dos
+- [`retracted-findings/gyroscopic-stabilization-named-theorem.md`](retracted-findings/gyroscopic-stabilization-named-theorem.md) — Estabilización giroscópica" — el nombre es correcto, la correspondencia con la paridad par/impar del teorema clásico NO lo es
+- [`retracted-findings/n-entity-zero-diagonal-gcn-instance.md`](retracted-findings/n-entity-zero-diagonal-gcn-instance.md) — $\rho(P)=1$ exacto para propagación fila-estocástica: real, pero NO es "el filo" de
+- [`retracted-findings/second-moment-unification-downgraded.md`](retracted-findings/second-moment-unification-downgraded.md) — El segundo momento de w leído tres veces" — investigado, no se sostiene como una identidad

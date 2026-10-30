@@ -1,0 +1,33 @@
+{
+ "retina": 4020,
+ "motor": 708,
+ "direct_retina_to_motor_edges": 0,
+ "retina_out_edges": 65947,
+ "expected_direct_edges_topology_null": 283.6826480827769,
+ "reach": [
+  {
+   "hop": 1,
+   "nodes_reached": 25427,
+   "motor_new": 0,
+   "motor_cumulative": 0
+  },
+  {
+   "hop": 2,
+   "nodes_reached": 109050,
+   "motor_new": 23,
+   "motor_cumulative": 23
+  },
+  {
+   "hop": 3,
+   "nodes_reached": 158652,
+   "motor_new": 677,
+   "motor_cumulative": 700
+  },
+  {
+   "hop": 4,
+   "nodes_reached": 102967,
+   "motor_new": 8,
+   "motor_cumulative": 708
+  }
+ ]
+}

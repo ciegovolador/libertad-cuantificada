@@ -10,7 +10,7 @@ finding J.
 |---|---|---|
 | `campo-lab.html` | Definición 1 (campo y conducta), Observación 1 (conducta=atención) | Cambios en la fórmula de valencia $\alpha_i=\langle N,C_i\rangle$ o en $w_i=\exp(\alpha_i/T)/Z$ |
 | `meta-lab.html` | Definición 4 (γ), Observación 2 (no identificabilidad), Proposición 2 (sondeo dos niveles), §3 | Cambios en la definición de $\gamma=u'(v)$ o en el protocolo de dos niveles |
-| `continuacion-lab.html` | Definición 5 (|λ|, caso ideal), Proposición 3 (caso lineal bilateral), Proposición 4, §4.4 (relación γ/|λ|) | Cambios en $\lvert\lambda_\pm\rvert=\sqrt{\lvert\gamma\rvert}$ o en los tres regímenes absorbe/preserva/amplifica |
+| `continuacion-lab.html` | Definición 5 ($\vert\lambda\vert$, caso ideal), Proposición 3 (caso lineal bilateral), Proposición 4, §4.4 (relación γ/$\vert\lambda\vert$) | Cambios en $\lvert\lambda_\pm\rvert=\sqrt{\lvert\gamma\rvert}$ o en los tres regímenes absorbe/preserva/amplifica |
 | `reglas-lab.html` | Definición 8/9 (estacionario, Reina Roja de reglas), Proposición 6/7/8, Teorema 1, §4.5 | Cambios en $J=S_J+A$, en el umbral $c_0-a_0=2$, o en (H1)–(H4) |
 | `ac-lab.html` | Proposición 5 (puente CA↔atención, $T\to0$), Definición 6 (destinos), Apéndice E/F | Cambios en la clasificación de Wolfram o en la alineación heurística con los seis destinos |
 | `ac-blando-lab.html` | Proposición 5 (mismo puente, régimen $T>0$), Apéndice F | Cambios en cómo se interpola entre AC duro y atención blanda |

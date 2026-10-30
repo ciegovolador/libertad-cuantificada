@@ -1,0 +1,524 @@
+{
+ "protocol": "synthetic multistability + delay-measure protocols of delay_general_softmax.py on connectome-derived banks, each bank normalized to unit top singular value",
+ "args": {
+  "d": 4,
+  "kmax": 6,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "starts": 12,
+  "iters": 40000,
+  "normalization": "unit mean-square row norm"
+ },
+ "pairs": [
+  {
+   "pair": "wormxlarval",
+   "seed": 0,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41646,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98211,
+   "bendixson_kappa": 0.0021,
+   "eta_max_k1_to_kmax": [
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 3.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxlarval",
+   "seed": 1,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41646,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98211,
+   "bendixson_kappa": 0.0021,
+   "eta_max_k1_to_kmax": [
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 3.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxlarval",
+   "seed": 2,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41646,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98211,
+   "bendixson_kappa": 0.0021,
+   "eta_max_k1_to_kmax": [
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 3.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxlarval",
+   "seed": 3,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41646,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98211,
+   "bendixson_kappa": 0.0021,
+   "eta_max_k1_to_kmax": [
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 3.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxlarval",
+   "seed": 4,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41646,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98211,
+   "bendixson_kappa": 0.0021,
+   "eta_max_k1_to_kmax": [
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 3.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxlarval",
+   "seed": 5,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41646,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98211,
+   "bendixson_kappa": 0.0021,
+   "eta_max_k1_to_kmax": [
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646,
+    1.41646
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 3.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxmalecns-b600",
+   "seed": 0,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41642,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98118,
+   "bendixson_kappa": 0.00117,
+   "eta_max_k1_to_kmax": [
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 0.000317,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxmalecns-b600",
+   "seed": 1,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41642,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98118,
+   "bendixson_kappa": 0.00117,
+   "eta_max_k1_to_kmax": [
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 0.000317,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxmalecns-b600",
+   "seed": 2,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41642,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98118,
+   "bendixson_kappa": 0.00117,
+   "eta_max_k1_to_kmax": [
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 0.000317,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxmalecns-b600",
+   "seed": 3,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41642,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98118,
+   "bendixson_kappa": 0.00117,
+   "eta_max_k1_to_kmax": [
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 0.000317,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxmalecns-b600",
+   "seed": 4,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41642,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98118,
+   "bendixson_kappa": 0.00117,
+   "eta_max_k1_to_kmax": [
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 0.000317,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "wormxmalecns-b600",
+   "seed": 5,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.41642,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98118,
+   "bendixson_kappa": 0.00117,
+   "eta_max_k1_to_kmax": [
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642,
+    1.41642
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 0.000317,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxmalecns-b600",
+   "seed": 0,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.54048,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98102,
+   "bendixson_kappa": 0.00101,
+   "eta_max_k1_to_kmax": [
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 1.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxmalecns-b600",
+   "seed": 1,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.54048,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98102,
+   "bendixson_kappa": 0.00101,
+   "eta_max_k1_to_kmax": [
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 1.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxmalecns-b600",
+   "seed": 2,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.54048,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98102,
+   "bendixson_kappa": 0.00101,
+   "eta_max_k1_to_kmax": [
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 1.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxmalecns-b600",
+   "seed": 3,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.54048,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98102,
+   "bendixson_kappa": 0.00101,
+   "eta_max_k1_to_kmax": [
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 1.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxmalecns-b600",
+   "seed": 4,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.54048,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98102,
+   "bendixson_kappa": 0.00101,
+   "eta_max_k1_to_kmax": [
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 1.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxmalecns-b600",
+   "seed": 5,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.54048,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98102,
+   "bendixson_kappa": 0.00101,
+   "eta_max_k1_to_kmax": [
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048,
+    1.54048
+   ],
+   "sup_radius_below_threshold": 0.998,
+   "min_radius_above_threshold": 1.002,
+   "min_slowing": 1.4e-05,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxlarval",
+   "seed": 0,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.71289,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98,
+   "bendixson_kappa": 0.0,
+   "eta_max_k1_to_kmax": [
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289
+   ],
+   "sup_radius_below_threshold": 0.99801,
+   "min_radius_above_threshold": 1.00199,
+   "min_slowing": 0.000802,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxlarval",
+   "seed": 1,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.71289,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98,
+   "bendixson_kappa": 0.0,
+   "eta_max_k1_to_kmax": [
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289
+   ],
+   "sup_radius_below_threshold": 0.99801,
+   "min_radius_above_threshold": 1.00199,
+   "min_slowing": 0.000802,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxlarval",
+   "seed": 2,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.71289,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98,
+   "bendixson_kappa": 0.0,
+   "eta_max_k1_to_kmax": [
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289
+   ],
+   "sup_radius_below_threshold": 0.99801,
+   "min_radius_above_threshold": 1.00199,
+   "min_slowing": 0.000802,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxlarval",
+   "seed": 3,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.71289,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98,
+   "bendixson_kappa": 0.0,
+   "eta_max_k1_to_kmax": [
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289
+   ],
+   "sup_radius_below_threshold": 0.99801,
+   "min_radius_above_threshold": 1.00199,
+   "min_slowing": 0.000802,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxlarval",
+   "seed": 4,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.71289,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98,
+   "bendixson_kappa": 0.0,
+   "eta_max_k1_to_kmax": [
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289
+   ],
+   "sup_radius_below_threshold": 0.99801,
+   "min_radius_above_threshold": 1.00199,
+   "min_slowing": 0.000802,
+   "max_flip_invariance_gap": 0.0
+  },
+  {
+   "pair": "larvalxlarval",
+   "seed": 5,
+   "n_fixed_points_found": 1,
+   "distances_from_origin_fixed_point": [],
+   "eta_max_k0": 1.71289,
+   "bendixson_rho_plus_kappa_at_0.99eta0": 0.98,
+   "bendixson_kappa": 0.0,
+   "eta_max_k1_to_kmax": [
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289,
+    1.71289
+   ],
+   "sup_radius_below_threshold": 0.99801,
+   "min_radius_above_threshold": 1.00199,
+   "min_slowing": 0.000802,
+   "max_flip_invariance_gap": 0.0
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 (* MonotoneForcesGradientTied.v                                        *)
 (*                                                                      *)
 (* 'Full resolution' pass, 2026-08-22, on the well-motivated SUB-problem *)
-(* of sources/campo-libre-ataque-plan-2026-08-22.md (the free-field (H1) *)
+(* of sources/campo-libre-ataque-plan-2026-08-22.md (the free-field la estabilidad rapida *)
 (* attack): within the linear-tied family V_i:=A*C_i (the exact object   *)
 (* Observacion 10 / GradientTiedReadUniqueness.v studies), is 'b        *)
 (* monotone (everywhere reachable)' a STRICTLY BIGGER class than         *)

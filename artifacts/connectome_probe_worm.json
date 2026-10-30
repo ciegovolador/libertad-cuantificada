@@ -1,0 +1,56 @@
+{
+  "dataset": "worm",
+  "density": 0.02549188487824521,
+  "graph_ca_attention_agreement": 0.802675585284281,
+  "in_degree": {
+    "max": 53,
+    "median": 6.0,
+    "min": 0
+  },
+  "n_neurons": 299,
+  "n_signed_sum": 5407.0,
+  "n_synapses_total": 6465.0,
+  "nnz_edges": 2279,
+  "orbits": {
+    "att": {
+      "final": 0.802675585284281,
+      "first8": [
+        0.1472,
+        0.3913,
+        0.6388,
+        0.7559,
+        0.7926,
+        0.8027,
+        0.8027,
+        0.8027
+      ],
+      "max": 0.802675585284281,
+      "min": 0.14715719063545152
+    },
+    "thr": {
+      "final": 0.8127090301003345,
+      "first8": [
+        0.301,
+        0.5753,
+        0.7057,
+        0.7525,
+        0.7793,
+        0.796,
+        0.8094,
+        0.8127
+      ],
+      "max": 0.8127090301003345,
+      "min": 0.3010033444816054
+    }
+  },
+  "out_degree": {
+    "max": 49,
+    "median": 6.0,
+    "min": 0
+  },
+  "signed": true,
+  "spectral_radius_abs": 29.716600862046473,
+  "spectral_radius_colnorm_abs": 0.9866988666512541,
+  "spectral_radius_colnorm_sgn": 0.9750772017273861,
+  "spectral_radius_sgn": 26.020352335875806
+}

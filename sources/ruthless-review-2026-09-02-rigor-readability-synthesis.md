@@ -75,7 +75,7 @@ Verificar **antes** de tocar nada (mismo paso 6 que atrapó el falso positivo de
 1. §2.2 declara $\lambda',\mu'\in[0,1]$ pero Apéndice J barre hasta 2.0 y 1.8 — con
    $\lambda'>1$ la actualización es extrapolación, no la mezcla convexa que §2.2 describe.
 2. Observación 11 marcada **⊢** mientras su archivo Coq importa como `Hypothesis`
-   Baillon–Haddad, Opial **y** la mitad de existencia de (H1) — el patrón de **◐** según
+   Baillon–Haddad, Opial **y** la mitad de existencia de la estabilidad rápida — el patrón de **◐** según
    el criterio que el propio paper aplica al Teorema 1.
 3. La fila del Teorema 1 en §6.4 podría subdeclarar el hueco: el paso
    linealización→no lineal de K.17 no estaría mecanizado.
@@ -124,7 +124,7 @@ $0<\eta<2T/\|\cdot\|$.* Las cinco observaciones pasan a ser filas de una tabla (
 familia de $V$, qué definitud, qué conclusión).
 
 **Por qué vale la pena y no es cosmético**: reformula el problema abierto central del
-paper en una línea —*(H1) para el campo libre = ¿para qué familias de $V$ es la parte
+paper en una línea —*la estabilidad rápida para el campo libre = ¿para qué familias de $V$ es la parte
 simétrica de $\mathrm{Cov}_w(V,C)W_q$ definida negativa en un punto fijo, y globalmente?*—
 que es exactamente lo que §5 ítem 1(b) hoy gasta un párrafo en rodear. **No necesita
 matemática nueva** para la parte local.

@@ -35,7 +35,7 @@
 (*                                                                    *)
 (* CONSECUENCIA QUE HAY QUE DECIR EN VOZ ALTA: la familia de           *)
 (* claves-cubo con transporte DIAGONAL —que es donde viven las         *)
-(* clausuras de piezas de (H1): TanhBoundGlobalContraction,            *)
+(* clausuras de piezas de la estabilidad rapida: TanhBoundGlobalContraction,            *)
 (* FixedPointUniquenessOrbit, UniformDecreaseRate,                     *)
 (* TransportSignDichotomy— es exactamente el caso donde el problema    *)
 (* acoplado DEGENERA en dos problemas de un jugador. Esos archivos ya  *)

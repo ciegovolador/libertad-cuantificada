@@ -1,0 +1,125 @@
+"""The repository's front door says the same thing as the paper, and shows every page.
+
+Found 2026-10-13 (approachability audit): the project carried three subtitles at once
+(paper front matter; CITATION.cff and README's BibTeX; the living paper's description), the
+README listed seven labs when the site had eleven, and CITATION.cff -- the first text GitHub
+shows -- called the slow-game result "exacto y demostrado" while the paper states it as
+local and conditional. The title now lives once, in manuscript/paper.md's front matter
+(`paper_refs.front_matter()`); these checks keep the copies that cannot read it in step.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "analysis"))
+import nav_map  # noqa: E402
+import paper_refs  # noqa: E402
+
+FM = paper_refs.front_matter()
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+CITATION = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def test_readme_title_is_the_paper_title():
+    assert README.splitlines()[0] == f"# {FM['title']}"
+    assert FM["subtitle"] in _flat(README)
+
+
+def test_citation_title_is_the_paper_title_and_subtitle():
+    m = re.search(r'^title: "(.*)"$', CITATION, re.M)
+    assert m and m.group(1) == f"{FM['title']} — {FM['subtitle']}", m and m.group(1)
+
+
+def test_readme_bibtex_title_matches():
+    m = re.search(r"title\s*=\s*\{(.*?)\},", README, re.S)
+    assert m and _flat(m.group(1)) == f"{FM['title']} --- {FM['subtitle']}", m and m.group(1)
+
+
+def test_readme_lists_every_page_of_the_site():
+    missing = [
+        e["slug"]
+        for e in nav_map.ROUTE
+        if e["slug"] != "portada"
+        and f"artifacts/web/{'coq/' if e['slug'] == 'coq' else e['slug'] + '.html'}" not in README
+    ]
+    assert not missing, f"README.md no lista: {missing}"
+
+
+# Result and section numbers move when the paper is renumbered; the README is not built,
+# so it cannot resolve [[ref:...]] tokens -- it describes in words instead.
+NUMBERED = re.compile(
+    r"\b(?:Definici[oó]n|Proposici[oó]n|Proposiciones|Observaci[oó]n|Corolario|Teorema|Lema)\s+\d+"
+    r"|§\s*\d|\bAp[eé]ndices?\s+[A-Z]\b"
+)
+
+
+def test_front_door_carries_no_paper_numbers():
+    bad = [
+        f"{name}: {m.group(0)}"
+        for name, text in (("README.md", README), ("CITATION.cff", CITATION))
+        for m in NUMBERED.finditer(text)
+    ]
+    assert not bad, "\n".join(bad)
+    assert NUMBERED.search("ver Apéndices E, F y L.3") and NUMBERED.search("(Teorema 1)")
+
+
+def test_doc_indexes_are_current():
+    """sources/INDEX.md and reviews/INDEX.md are generated; a new note must show up in them."""
+    import subprocess
+
+    res = subprocess.run(
+        [sys.executable, str(ROOT / "analysis" / "build_doc_indexes.py"), "--check"],
+        capture_output=True,
+        text=True,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def first_step_paths(readme: str) -> list[str]:
+    section = readme.split("## Por dónde empezar", 1)[1].split("\n## ", 1)[0]
+    first = re.split(r"\n(?=\d+\. )", section.strip())[0]
+    return re.findall(r"\]\(([^)#]+)\)", first)
+
+
+def test_readme_first_step_exists_in_a_fresh_clone():
+    """The first step used to send readers to artifacts/web/index.html and artifacts/paper.pdf,
+    both gitignored: a fresh clone had neither (found 2026-10-15). Whatever step 1 links to
+    must be a file git tracks."""
+    import subprocess
+
+    tracked = set(
+        subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    )
+    paths = first_step_paths((ROOT / "README.md").read_text(encoding="utf-8"))
+    assert paths, "step 1 of «Por dónde empezar» links no file"
+    assert all(p in tracked for p in paths), [p for p in paths if p not in tracked]
+
+
+def test_first_step_detector_sees_an_untracked_target():
+    old = "## Por dónde empezar\n\n1. **El sitio** ([index](artifacts/web/index.html)): x\n2. y\n"
+    assert first_step_paths(old) == ["artifacts/web/index.html"]
+
+
+def test_every_tracked_root_file_is_explained_in_the_readme():
+    """A newcomer could not tell the plan files, one-off scripts and agent instructions at the
+    root from the project's real entry points (found 2026-10-15). Every tracked root file must
+    be named in README's «Estructura del repositorio» section, so a new one gets explained."""
+    import subprocess
+
+    root_files = [
+        p
+        for p in subprocess.run(
+            ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True
+        ).stdout.split()
+        if "/" not in p
+    ]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Estructura del repositorio", 1)[1].split("\n## ", 1)[0]
+    missing = [p for p in root_files if p not in section]
+    assert not missing, missing

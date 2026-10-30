@@ -21,12 +21,19 @@ from __future__ import annotations
 
 import argparse
 import itertools
-import json
 import sys
-from dataclasses import dataclass, field
+import zlib
+from collections import Counter
+from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
+
+def stable_seed(*key) -> int:
+    """Semilla reproducible entre procesos. `hash()` de una tupla con cadenas está salado por
+    PYTHONHASHSEED, así que dos corridas del mismo barrido muestreaban campos distintos."""
+    return zlib.crc32(repr(key).encode())
+
 
 # --------------------------------------------------------------------------------------
 # El campo de Definición 1 (paper.md ~línea 132) y la conducta b(p).
@@ -173,6 +180,13 @@ def decreasing_eta(eta0: float, p: float) -> Callable[[int], float]:
 
 TOL_FP = 1e-4
 TOL_CYCLE = 1e-3
+# Un punto fijo del MAPA es b(p) = 0, no un incremento chico: con paso decreciente el
+# incremento eta_t*||b|| se achica solo, y sin este chequeo una trayectoria que escapa a
+# velocidad eta_t*||V_i|| (divergencia logarítmica con p = 1) se clasificaba «punto fijo».
+# 1e-2 es el criterio de incremento a eta = 0.01, el paso constante más chico del barrido,
+# así que con paso constante ningún «fixed_point» cambia; sí puede caer un «slow_converging»
+# cuyo último punto no anula b.
+TOL_RESIDUAL = 1e-2
 MAX_PERIOD = 30
 
 
@@ -250,12 +264,25 @@ def classify_combo(
     eta_schedule: Callable[[int], float],
 ) -> dict:
     history, diverged = iterate(fld, P0, n_steps, eta_schedule)
+    decaying = eta_schedule(n_steps) < 0.1 * eta_schedule(0)
     n_starts = P0.shape[0]
     labels = []
     fixed_points = []
     slow_points = []
     for i in range(n_starts):
         res = classify_single(history[:, i, :], bool(diverged[i]))
+        p_end = history[-1, i, :]
+        if res["label"] in ("fixed_point", "slow_converging"):
+            resid = float(np.linalg.norm(fld.b_batch(p_end[np.newaxis])[0]))
+            if resid >= TOL_RESIDUAL:
+                res = {"label": "stalled"}
+        elif res["label"] == "limit_cycle" and decaying:
+            # con el paso apagándose, ||p_t - p_{t-k}|| <= k*eta_t*||b|| es chico para CUALQUIER
+            # trayectoria: el test de periodicidad sólo dice algo si la órbita todavía se mueve
+            incs_tail = np.linalg.norm(np.diff(history[-31:, i, :], axis=0), axis=1)
+            resid = float(np.linalg.norm(fld.b_batch(p_end[np.newaxis])[0]))
+            if incs_tail.max() < TOL_CYCLE and resid >= TOL_RESIDUAL:
+                res = {"label": "stalled"}
         labels.append(res["label"])
         if res["label"] == "fixed_point":
             fixed_points.append(res["point"])
@@ -273,6 +300,7 @@ def classify_combo(
     n_cycle = labels.count("limit_cycle")
     n_chaos = labels.count("chaotic")
     n_unclass = labels.count("bounded_unclassified")
+    n_stalled = labels.count("stalled")
 
     if n_fp > 0:
         pts = np.array(fixed_points)
@@ -284,6 +312,9 @@ def classify_combo(
 
     if n_starts == n_diverge:
         summary = "diverge"
+    elif n_stalled > 0:
+        # el paso se apagó lejos de todo punto fijo: no es asentarse
+        summary = "stalled"
     elif n_fp == n_starts and unique:
         summary = "unique_fixed_point"
     elif n_fp == n_starts and not unique:
@@ -313,6 +344,7 @@ def classify_combo(
         "n_cycle": n_cycle,
         "n_chaos": n_chaos,
         "n_unclass": n_unclass,
+        "n_stalled": n_stalled,
     }
 
 
@@ -416,7 +448,7 @@ def run_sweep(
     combo_id = 0
     for R, d, structure, t_ratio, eta in itertools.product(Rs, ds, structures, t_ratios, etas):
         combo_id += 1
-        seed = hash((R, d, structure, t_ratio, eta, "sweep-v1")) % (2**32)
+        seed = stable_seed(R, d, structure, t_ratio, eta, "sweep-v1")
         rng = np.random.default_rng(seed)
         # construir campo con T=1 provisional para medir el umbral, luego fijar T real
         probe = make_field(R, d, structure, rng, T=1.0)
@@ -506,34 +538,37 @@ def summarize_sweep(results: list[dict]) -> None:
 # --------------------------------------------------------------------------------------
 
 
-def run_schedule_rescue(failed: list[dict], n_steps=3000, n_starts=6, ps=(0.5, 1.0)) -> None:
-    print("=== ¿RESCATA eta_t = eta0/(1+t)^p LOS CASOS QUE FALLARON CON eta CONSTANTE? ===")
-    print(f"({len(failed)} combinaciones fallidas de la fase de barrido, re-ejecutadas con schedule)")
-    rescued = {p: 0 for p in ps}
-    still_failed = {p: 0 for p in ps}
-    changed_but_still_bad = {p: 0 for p in ps}
-    for row in failed:
-        R, d, structure, T, eta0 = row["R"], row["d"], row["structure"], row["T"], row["eta"]
-        seed = row["seed"]
-        rng = np.random.default_rng(seed)
-        probe = make_field(R, d, structure, rng, T=1.0)
-        fld = Field(Wq=probe.Wq, Wk=probe.Wk, Wv=probe.Wv, E=probe.E, T=T)
-        v_scale = float(np.max(np.linalg.norm(fld.V, axis=1))) if fld.V.size else 1.0
-        rng2 = np.random.default_rng(seed + 1)
-        P0 = starting_points(rng2, d, scale=max(3.0 * v_scale, 3.0), n=n_starts)
-        for p in ps:
-            res = classify_combo(fld, P0, n_steps, decreasing_eta(eta0, p))
-            if res["summary"] == "unique_fixed_point":
-                rescued[p] += 1
-            elif res["summary"] == row["summary"]:
-                still_failed[p] += 1
-            else:
-                changed_but_still_bad[p] += 1
+def run_schedule_rescue(rows: list[dict], label: str, n_steps=3000, n_starts=6, ps=(0.5, 1.0)) -> None:
+    """Re-corre con eta_t = eta0/(1+t)^p el MISMO campo y los MISMOS arranques de la fase de
+    barrido (se reconstruyen desde la semilla de la fila, en el mismo orden de consumo del rng).
+
+    Informa, por p, la clasificación resultante y los arranques que divergen antes y después:
+    «asentarse» (cada arranque converge) y «acotarse» (ningún arranque diverge) son cosas
+    distintas, y la segunda es la que importa para la acotación casi segura.
+    """
+    print(f"=== ¿Qué hace eta_t = eta0/(1+t)^p con los casos «{label}» bajo eta constante? ===")
+    print(f"({len(rows)} combinaciones; mismo campo, mismos arranques, {n_steps} pasos)")
+    before = Counter(r["summary"] for r in rows)
+    starts_div_before = sum(r["n_diverge"] for r in rows)
+    print(f"  antes (eta constante): {dict(before)}; arranques que divergen = {starts_div_before}/{len(rows) * n_starts}")
     for p in ps:
-        n = len(failed)
+        after = Counter()
+        starts_div_after = 0
+        starts_stalled = 0
+        for row in rows:
+            R, d, structure, T, eta0 = row["R"], row["d"], row["structure"], row["T"], row["eta"]
+            rng = np.random.default_rng(row["seed"])
+            probe = make_field(R, d, structure, rng, T=1.0)
+            fld = Field(Wq=probe.Wq, Wk=probe.Wk, Wv=probe.Wv, E=probe.E, T=T)
+            v_scale = float(np.max(np.linalg.norm(fld.V, axis=1))) if fld.V.size else 1.0
+            P0 = starting_points(rng, d, scale=max(3.0 * v_scale, 3.0), n=n_starts)
+            res = classify_combo(fld, P0, n_steps, decreasing_eta(eta0, p))
+            after[res["summary"]] += 1
+            starts_div_after += res["n_diverge"]
+            starts_stalled += res["n_stalled"]
         print(
-            f"  p={p}: rescatados a punto-fijo-único = {rescued[p]}/{n} ({100*rescued[p]/n:.1f}%); "
-            f"mismo fallo = {still_failed[p]}/{n}; cambió mas no llegó a único = {changed_but_still_bad[p]}/{n}"
+            f"  p={p}: {dict(after)}; arranques que divergen = {starts_div_after}/{len(rows) * n_starts}; "
+            f"estancados lejos de un punto fijo = {starts_stalled}/{len(rows) * n_starts}"
         )
     print()
 
@@ -553,7 +588,7 @@ def run_boundary_scan(n_steps=800, n_starts=8) -> None:
     ]
     for cfg in configs:
         R, d, structure = cfg["R"], cfg["d"], cfg["structure"]
-        seed = hash((R, d, structure, "boundary-v1")) % (2**32)
+        seed = stable_seed(R, d, structure, "boundary-v1")
         rng = np.random.default_rng(seed)
         probe = make_field(R, d, structure, rng, T=1.0)
         thr = max(probe.threshold_k3(), 1e-6)
@@ -605,12 +640,10 @@ def main() -> None:
     if args.phase in ("schedule", "all"):
         if results is None:
             results = run_sweep(verbose=False)
-        failed = [r for r in results if r["summary"] != "unique_fixed_point" and r["summary"] != "diverge"]
-        # (excluimos 'diverge' puro del rescate: un schedule que decae a 0 no puede,
-        # por construcción, sacar del pozo a una trayectoria que ya escapó al infinito
-        # bajo eta constante ANTES de que el schedule alcance a decaer -- lo interesante
-        # es si rescata multiplicidad / ciclos / caos, no escapes tempranos)
-        run_schedule_rescue(failed[: min(120, len(failed))])
+        unsettled = [r for r in results if r["summary"] not in ("unique_fixed_point", "diverge")]
+        diverged = [r for r in results if r["summary"] == "diverge"]
+        run_schedule_rescue(unsettled, "no se asientan")
+        run_schedule_rescue(diverged, "divergen todos los arranques")
 
     if args.phase in ("boundary", "all"):
         run_boundary_scan()

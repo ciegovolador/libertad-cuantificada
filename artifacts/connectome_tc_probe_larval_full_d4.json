@@ -1,0 +1,49 @@
+{
+ "protocol": "delay_general_softmax.critical_temperature + universal_amplitude; banks = top-d right-singular projection of column-centered connectome",
+ "bands": {
+  "relative_threshold_tolerance": 0.0001,
+  "amplitude_band": [
+   1.95,
+   2.15
+  ]
+ },
+ "rows": [
+  {
+   "case": "larval-full/d=4",
+   "n_regions": 2952,
+   "d": 4,
+   "sigma_min": 332.45712719617063,
+   "top_singular_values": [
+    387.62223383351267,
+    374.0952085521504,
+    337.60100662181173,
+    332.45712719617063
+   ],
+   "substrate": "drosophila-larva",
+   "n_neurons": 2952,
+   "d_regions_dim": 4,
+   "predicted_critical_strength": 0.00300790663877071,
+   "bisected_critical_strength": 0.0030079066387707107,
+   "relative_threshold_error": 2.883605916515023e-16,
+   "origin_gradient_norm": 1.5733010044424307e-18,
+   "asymmetry_at_0_95_critical": 0.6407190286390662,
+   "asymmetry_at_0.95": 0.6407190286390678,
+   "amplitude_at_0.95": 2.0519431032752533,
+   "iters_at_0.95": 11980000,
+   "grad_at_0.95": 1.1241510942774178e-08,
+   "asymmetry_at_0.9": 0.9182801345513871,
+   "amplitude_at_0.9": 2.1066791096686472,
+   "iters_at_0.9": 11980000,
+   "grad_at_0.9": 2.634904712613535e-08,
+   "verdict": {
+    "threshold_matches": true,
+    "amplitudes_in_band": true,
+    "differentiates_below_threshold": true,
+    "settled": false
+   },
+   "PASS": false
+  }
+ ],
+ "n_pass": 0,
+ "n_total": 1
+}

@@ -55,7 +55,13 @@ _CANON = {
     "Hecho": "Hecho",
     "Hechos": "Hecho",
 }
-GROUP_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)")
+# A trailing "." + digit means an EXTERNAL numbered result (e.g. Weinberger y
+# Shayevitz's "Teorema 3.5", "Proposición 3.9"), not one of this paper's. Without the
+# negative lookahead the guard read "Teorema 3.5" as a reference to a "Teorema 3" that
+# this paper does not have, and demanded a verification-table row for it.
+GROUP_RE = re.compile(
+    r"\b(" + "|".join(re.escape(w) for w in _CANON) + r")\s+([\d,\s–-]*\d)(?!\.\d)"
+)
 
 
 def _labels_in_text(text: str) -> set[str]:
@@ -234,6 +240,106 @@ def test_every_cited_apendice_subsection_exists():
     )
 
 
+# --- NUCLEO.md citations, added 2026-10-15 --------------------------------------
+# The test above only sees the long form "Apéndice X.N". A reading pass of NUCLEO found
+# three more forms of the same drift that it let through: a bare "D.9" (the old Apéndice D
+# became L, and D.9 no longer exists), "§5 ítem 9" (the open-problems list left §5 for
+# Apéndice N, so the pointer resolved to nothing), and slash citations like "Definición
+# 1/8" and "Proposición 6/10", which hedge between two numbers and had gone stale on one
+# side (Definición 8 is "estacionario; Nash miope", not the coupled game).
+# The whole file is checked, dated entries (§12 onward) included: they keep the
+# numbering of their date, but a pointer that no longer resolves must say where the
+# content lives today ("§5 ítem 9 —hoy Apéndice N, ítem 9—"), the same audit-trail
+# convention the test above accepts. What stays unmechanizable is an existing number
+# with the wrong content; naming the result next to its number is what makes that
+# visible to a reader (STYLE_GUIDE §XVI).
+_BARE_SUBSECTION_RE = re.compile(r"(?<![\w.§/\\-])([A-O])\.(\d+)(?![\d.]*\d)\b")
+_ITEM_RE = re.compile(r"(§\s*(\d+)|Apéndice\s+([A-Z]))\s*,?\s*ítem\s+(\d+)")
+_SLASH_LABEL_RE = re.compile(
+    r"\b(?:Definición|Proposición|Teorema|Lema|Corolario|Observación|Prop\.|Def\.|Obs\.)"
+    r"\s+\d+\w*\s*/\s*\d+"
+)
+
+
+def _annotated(lower: str, start: int, end: int) -> bool:
+    window = lower[max(0, start - _ANNOTATION_WINDOW) : end + _ANNOTATION_WINDOW]
+    return any(marker in window for marker in _ANNOTATION_MARKERS)
+
+
+def _numbered_items(paper_text: str, heading_re: str) -> set[int]:
+    """Top-level numbered list items ("7. **...") between a `## ` heading and the next."""
+    m = re.search(heading_re, paper_text, re.MULTILINE)
+    if not m:
+        return set()
+    rest = paper_text[m.end() :]
+    nxt = re.search(r"^## ", rest, re.MULTILINE)
+    body = rest[: nxt.start()] if nxt else rest
+    return {int(n) for n in re.findall(r"^(\d+)\. ", body, re.MULTILINE)}
+
+
+def _nucleo_citation_errors(text: str, paper_text: str) -> list[str]:
+    # Citations by stable id ("[Apéndice N, ítem 9](ref:<uuid>)") are checked by
+    # tests/test_doc_refs.py; here only their label is read, as prose, so that an
+    # audit-trail note like "hoy [Apéndice N, ítem 10](ref:…)" still counts as annotated.
+    text = re.sub(r"\[([^\]\n]+)\]\(ref:[0-9a-f-]{36}\)", r"\1", text)
+    text = re.sub(r"\[([^\]\n]+)\]\[[0-9a-f]{8}\]", r"\1", text)
+    text = re.sub(r"(?m)^\[[0-9a-f]{8}\]: ref:\S+$", "", text)
+    valid = _valid_apx_subsections(paper_text) | _aliased_apx_subsections()
+    lower = text.lower()
+    line = lambda pos: text.count("\n", 0, pos) + 1  # noqa: E731
+    errors = []
+    for m in _BARE_SUBSECTION_RE.finditer(text):
+        label = f"{m.group(1)}.{m.group(2)}"
+        if label not in valid and not _annotated(lower, m.start(), m.end()):
+            errors.append(
+                f"NUCLEO.md:{line(m.start())}: '{label}' is not a subsection of the paper"
+            )
+    for m in _ITEM_RE.finditer(text):
+        if _annotated(lower, m.start(), m.end()):
+            continue
+        if m.group(2):
+            heading = rf"^## {m.group(2)}\. "
+        else:
+            heading = rf"^## Apéndice {m.group(3)}\. "
+        if int(m.group(4)) not in _numbered_items(paper_text, heading):
+            errors.append(
+                f"NUCLEO.md:{line(m.start())}: '{m.group(0)}' has no such numbered item in the paper"
+            )
+    for m in _SLASH_LABEL_RE.finditer(text):
+        # "decía «Obs. 11/5»" next to a correction is the record of the old text, not a citation
+        if _annotated(lower, m.start(), m.end()):
+            continue
+        errors.append(
+            f"NUCLEO.md:{line(m.start())}: '{m.group(0)}' hedges between two numbers; cite the "
+            "one meant, by number and name, or write 'y' if both are meant"
+        )
+    return errors
+
+
+def test_nucleo_citations_resolve():
+    errors = _nucleo_citation_errors(
+        NUCLEO_MD.read_text(encoding="utf-8"), PAPER_MD.read_text(encoding="utf-8")
+    )
+    assert not errors, (
+        f"{len(errors)} citation(s) in NUCLEO.md that don't resolve in the current "
+        "paper:\n" + "\n".join(errors)
+    )
+
+
+def test_nucleo_citation_detector_catches_each_form():
+    paper = PAPER_MD.read_text(encoding="utf-8")
+    for defect in ("ver D.9 y la prueba", "(paper §5 ítem 9)", "la atención (Definición 1/8)"):
+        assert _nucleo_citation_errors(f"- **x** — {defect}.\n", paper), defect
+    for fine in (
+        "Apéndice N, ítem 9",
+        "Apéndice L.2",
+        "decía H.12, hoy Apéndice N ítem 9",
+        "§5 ítem 9 —hoy Apéndice N, ítem 9—",
+        'corregido, decía "Obs. 11/5"',
+    ):
+        assert not _nucleo_citation_errors(f"- **x** — {fine}.\n", paper), fine
+
+
 # --- 3. §6.4's own table, added 2026-09-05 after the contrarian audit -----------
 # §6.4 declares itself a *partition*: "cada Definición, Proposición, Lema,
 # Corolario y Observación aparece en exactamente una fila de la tabla, o queda
@@ -370,7 +476,7 @@ def test_every_theory_cited_in_the_paper_has_a_detailed_row():
 _VERDICT_RANK = {"∅": 0, "◐": 1, "⊢": 2}
 
 # El sujeto de una fila es lo que su primera columna nombra **al principio**,
-# no cualquier resultado que la prosa mencione de paso: la fila de (H1) sobre el
+# no cualquier resultado que la prosa mencione de paso: la fila de la estabilidad rápida sobre el
 # mapa acoplado cita la Definición 7 sin ser una fila sobre la Definición 7.
 _SUBJECT_RUN_RE = re.compile(r"^\W*(?:" + "|".join(re.escape(k) for k in _KINDS) + r")\b[^:—|]*")
 
@@ -466,4 +572,173 @@ def test_detailed_table_never_claims_more_than_the_paper():
         f"llegó al paper y no a la tabla. Si el paper es el conservador correcto, "
         f"bajá el glifo de la tabla; si la tabla tiene razón, subí el del paper y "
         f"decí por qué:\n  " + "\n  ".join(overclaims)
+    )
+
+
+# --- 4. the verification table lives in an appendix; §6.4 carries its counts ----------
+# Found 2026-10-13 (approachability audit): the table had grown to ~7300 words inside §6.4
+# -- 29% of the body, single cells of 680 words -- although the body is meant to carry
+# conclusions and §6.4 only the compact summary. It moved to Apéndice O; §6.4 states the
+# per-glyph counts, and this keeps them derived from the table instead of typed by hand.
+
+_SUMMARY_RE = re.compile(
+    r"de las (\d+) filas, (\d+) están mecanizadas por completo \(⊢\),\s+(\d+) en parte \(◐\) "
+    r"y (\d+) no \(∅\)"
+)
+
+
+def test_64_summary_counts_match_the_table():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    rows = _paper_64_rows(text)
+    glyphs = [row.split("|")[2].strip()[:1] for row in rows]
+    m = _SUMMARY_RE.search(text)
+    assert m, "§6.4 no longer states the per-glyph row counts in the guarded form"
+    said = tuple(int(g) for g in m.groups())
+    real = (len(rows), glyphs.count("⊢"), glyphs.count("◐"), glyphs.count("∅"))
+    assert said == real, f"§6.4 says {said} (filas, ⊢, ◐, ∅); the table has {real}"
+
+
+def _ledger_glyph(text: str, label: str) -> str | None:
+    """The Apéndice O mark of one result: from its own row, or from a grouped row
+    ("Observaciones 1, 2, …") that names it, or —for a result split into parts,
+    "Proposición 3(i, iii–iv)" / "Proposición 3(ii)"— the weakest of its parts."""
+    found: list[str] = []
+    for row in _paper_64_rows(text):
+        cols = row.split("|")
+        if len(cols) < 3:
+            continue
+        verdict = _leading_verdict(cols[2])
+        if not verdict:
+            continue
+        for lab in _subject_labels(cols[1]):
+            if lab == label or lab.startswith(label + "("):
+                found.append(verdict)
+    if not found:
+        return None
+    return min(found, key=_VERDICT_RANK.__getitem__)
+
+
+def _section_11_results_rows(text: str) -> list[list[str]]:
+    sec = text[text.index("### 1.1 ") : text.index("\n## 2. ")]
+    start = sec.index("| Resultado | Qué dice | Coq |")
+    rows = []
+    for line in sec[start:].splitlines()[2:]:
+        if not line.startswith("|"):
+            break
+        rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows
+
+
+def test_section_11_results_table_matches_apendice_o():
+    """§1.1's short table of main results is a second copy of Apéndice O's marks
+    (STYLE_GUIDE §XVIII), so it is checked against it, row by row (2026-10-24)."""
+    text = PAPER_MD.read_text(encoding="utf-8")
+    rows = _section_11_results_rows(text)
+    assert len(rows) >= 8, rows
+    bad = []
+    for cell, _what, mark in rows:
+        # the cell also says where the result lives, «Proposición 24 (Apéndice K.13)»
+        label = re.match(r"\S+ \d+", cell).group(0)
+        real = _ledger_glyph(text, label)
+        if real != mark:
+            bad.append(f"{label}: §1.1 says {mark}, Apéndice O says {real}")
+    assert not bad, "\n".join(bad)
+
+
+def _inline_mark_mismatches(text: str) -> list[str]:
+    """Body parentheticals that give a result's mark, «(Proposición 5, Apéndice B.4, ⊢)»,
+    against Apéndice O. Only whole results: a part spec, «Proposición 3(ii)», is skipped."""
+    body = text[: text.index("## Apéndice O")]
+    kind = r"(Proposición|Observación|Definición|Lema|Corolario|Teorema)"
+    bad = []
+    for par in re.finditer(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", body):
+        for seg in par.group(1).split(";"):
+            gm = re.search(r",\s*(⊢|◐|∅)\s*$", seg)
+            if not gm:
+                continue
+            for lm in re.finditer(kind + r" (\d+)(\(|[a-z])?", seg):
+                if lm.group(3):
+                    continue
+                label = f"{lm.group(1)} {lm.group(2)}"
+                try:
+                    real = _ledger_glyph(text, label)
+                except AssertionError:
+                    continue
+                if real is not None and real != gm.group(1):
+                    line = body[: par.start()].count("\n") + 1
+                    bad.append(
+                        f"paper.md:{line}: {label} says {gm.group(1)}, Apéndice O says {real}"
+                    )
+    return bad
+
+
+def test_inline_body_marks_match_apendice_o():
+    """The body restates marks inline, «(Observación 15, Apéndice M.3, ◐)». On 2026-10-30 an
+    independent audit found two that had stayed ◐ after their Apéndice O rows went ⊢: no guard
+    compared the inline copies (STYLE_GUIDE §XVIII, a second copy rots)."""
+    bad = _inline_mark_mismatches(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_inline_mark_detector_is_not_vacuous():
+    """Inject the exact defect the audit found and require the detector to see it."""
+    text = PAPER_MD.read_text(encoding="utf-8")
+    good = "(Observación 15, Apéndice M.3, ⊢)"
+    assert good in text, "the probe sentence moved; pick another inline mark"
+    injected = text.replace(good, "(Observación 15, Apéndice M.3, ◐)", 1)
+    assert any("Observación 15" in b for b in _inline_mark_mismatches(injected))
+
+
+def _coq_definers() -> dict[str, set[str]]:
+    defs: dict[str, set[str]] = {}
+    for d in ("theories", "theories_native"):
+        for f in (ROOT / "coq" / d).glob("*.v"):
+            src = f.read_text(encoding="utf-8")
+            for m in re.finditer(
+                r"^\s*(?:Theorem|Lemma|Corollary|Definition|Fixpoint|Proposition|Fact|Remark)\s+(\w+)",
+                src,
+                re.M,
+            ):
+                defs.setdefault(m.group(1), set()).add(f.name)
+    return defs
+
+
+def _rows_citing_a_lemma_without_its_file(text: str) -> list[str]:
+    """Apéndice O rows that name a Coq theorem but not the file that holds it. A name defined
+    in several files is skipped: the row's own file list has to disambiguate it."""
+    defs, bad = _coq_definers(), []
+    for row in _paper_64_rows(text):
+        files = set(re.findall(r"(\w+\.v)\b", row))
+        for name in re.findall(r"`(\w+)`", row):
+            owners = defs.get(name, set())
+            if len(owners) == 1 and not owners & files:
+                bad.append(f"{row.split('|')[1].strip()[:40]}: `{name}` without `{min(owners)}`")
+    return bad
+
+
+def test_apendice_o_rows_name_the_file_of_each_theorem():
+    """The reading guide promises that each Apéndice O row names the file and the theorem. On
+    2026-10-30 a second independent audit found the Observaciones 11/19 row citing four lemmas
+    with no file; a sweep then found 48 such citations in 16 rows. A reader with a theorem name
+    and no file has to grep two directories to check a mark."""
+    bad = _rows_citing_a_lemma_without_its_file(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_row_file_detector_is_not_vacuous():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    probe = "`proposicion1_bridge` de `AutomatonBridgeSampledChain.v`"
+    assert probe in text, "the probe citation moved; pick another"
+    injected = text.replace(probe, "`proposicion1_bridge`").replace(
+        "AutomatonBridgeSampledChain.v", "OtherFile.v"
+    )
+    assert any("proposicion1_bridge" in b for b in _rows_citing_a_lemma_without_its_file(injected))
+
+
+def test_verification_table_is_not_in_the_body():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    table_at = text.index("partición sobre los resultados numerados")
+    body_end = text.index("\n## Apéndice A.")
+    assert table_at > body_end, (
+        "the verification table is back in the body; it belongs in Apéndice O"
     )

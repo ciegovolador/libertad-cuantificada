@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render artifacts/tabla-periodica.html from sources/tabla-periodica-extensiva.md.
+"""Render artifacts/web/tabla-periodica.html from sources/tabla-periodica-extensiva.md.
 
 Honest scope, read before touching this file: the previous artifacts/tabla-periodica.html
 was hand-authored with a short annotation *per cell* (e.g. "regla 128 → vacío") plus a
@@ -15,7 +15,7 @@ sources/tabla-periodica-extensiva.md's notes into a per-cell format first, then 
 this parser — not hand-edit the HTML again (it would just drift from the source again).
 
 Usage:
-    python analysis/build_tabla.py            # writes artifacts/tabla-periodica.html
+    python analysis/build_tabla.py            # writes artifacts/web/tabla-periodica.html
 """
 
 import re
@@ -28,16 +28,16 @@ SRC = ROOT / "sources" / "tabla-periodica-extensiva.md"
 OUT = ROOT / "artifacts" / "web" / "tabla-periodica.html"
 
 COLS = ["vacío", "atractor-fijo", "ciclo", "c-marginal", "caos-acotado", "escape"]
-MARK_CLASS = {"⊢": "proven", "~": "conj", "≈": "heur", "∅": "void", "—": "imp"}
+MARK_CLASS = {"✓": "proven", "~": "conj", "≈": "heur", "∅": "void", "—": "imp"}
 MARK_LABEL = {
-    "⊢": "demostrable",
+    "✓": "demostrable",
     "~": "conjetura",
     "≈": "heurística / empírico",
     "∅": "vacío",
     "—": "imposible por construcción",
 }
 
-# Row ID -> lab slug for cross-linking proven (⊢) cells
+# Row ID -> lab slug for cross-linking proven (✓) cells
 ROW_LAB_LINK = {
     "F1": "ac-lab",
     "F2": "ac-lab",
@@ -88,7 +88,7 @@ def marks_html(cell: str, row_id: str = "") -> str:
     for m in marks:
         cls = MARK_CLASS.get(m, "void")
         title = esc(MARK_LABEL.get(m, m))
-        if m == "⊢" and lab:
+        if m == "✓" and lab:
             out.append(
                 f'<a href="{lab}.html" class="b b-{cls}" title="{title} → probalo en el lab">{m}</a>'
             )
@@ -197,7 +197,7 @@ def main() -> int:
         'marca por afirmación, varias marcas = varias afirmaciones. El detalle completo de cada '
         'fila está en la nota expandible bajo su nombre.</p>'
         '<div class="legend">'
-        '<span><i class="chip c-proven"></i> ⊢ demostrable</span>'
+        '<span><i class="chip c-proven"></i> ✓ demostrable</span>'
         '<span><i class="chip c-conj"></i> ~ conjetura</span>'
         '<span><i class="chip c-heur"></i> ≈ heurística / empírico</span>'
         '<span><i class="chip c-void"></i> ∅ vacío</span>'

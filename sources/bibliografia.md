@@ -91,6 +91,27 @@ qué aporta.
 
 ## 5. Mapeo a redes neuronales (procedencia de la forma)
 
+### `[P]` Weinberger y Shayevitz 2018/19 — Self-Predicting Boolean Functions
+- Weinberger, N. y Shayevitz, O. (2018/2019). Self-predicting Boolean functions. arXiv:1801.04103
+  (v1 12 ene 2018; v3 26 mar 2019). Presentado en ITA 2018 e ISIT 2018.
+- id: arXiv:1801.04103
+- aporta: **es el arte previo de la Ruta B, y la cierra en tres de sus cuatro piezas.** Una
+  función booleana es *self-predicting* en $\rho$ syss $\mathrm{sgn}(T_\rho f)=f$, y
+  *uniformly self-predicting* (USP) syss lo es para todo $\rho\in[0,1]$. Como la Proposición
+  21(i) da $\rho=\tanh(1/(nT))\in(0,1)$ para todo $T>0$, **«sobrevive el redondeo a toda
+  temperatura» ES «USP»**, no un análogo. De ahí: la Proposición 21(ii) es su **Proposición
+  3.4** («All the characters are USP»); la 21(iii) es su resultado LCSP sobre funciones
+  balanceadas o constantes; y el **Corolario 6** se sigue de su **Proposición 3.9** (producto
+  $\rho$-SP syss ambos factores lo son). Su **Problema 8.1** —«Characterize the family of USP
+  functions»— es exactamente la conjetura de §5 ítem 11(b), en letra impresa.
+  **Y refuta dos afirmaciones del proyecto**: su **Ejemplo 3.3** exhibe una LTF balanceada en
+  $n=11$, coeficientes $(13,43,67,67,67,117,153,165,165,179,179)$, que es $\rho$-SP sólo en
+  $[0,0{,}312]\cup(0{,}544,1]$ —monótona por tener todos los pesos positivos, luego **no**
+  separable por coordenada, luego contraejemplo a «irreducible $\Rightarrow$ sobrevive»—; y su
+  **Teorema 3.5** («Majority is USP», $n$ impar) refuta la lectura «sobrevive syss influencia
+  total $<2$», porque $I[\mathrm{Maj}_7]=2{,}1875$ e $I[\mathrm{Maj}_9]=2{,}4609$.
+  Lo que **no** tiene: el puente atención↔operador de ruido de la Proposición 21(i).
+
 ### `[P]` Vaswani et al. 2017 — Attention is all you need
 - Vaswani, A. et al. (2017). Attention is all you need. *Advances in Neural Information Processing Systems* 30.
 - id: arXiv:1706.03762
@@ -499,7 +520,7 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 ### `[P]` Borkar 1997 — Stochastic approximation with two time scales
 - Borkar, V. S. (1997). Stochastic approximation with two time scales. *Systems & Control Letters*, 29(5), 291–294.
 - id: doi:10.1016/S0167-6911(97)90015-3
-- aporta: el teorema original de **dos escalas de tiempo**: la iteración lenta sigue la EDO promediada sobre el equilibrio rápido. Es el Hecho 5 del paper (importado); exige pasos decrecientes y capa rápida globalmente estable (H1).
+- aporta: el teorema original de **dos escalas de tiempo**: la iteración lenta sigue la EDO promediada sobre el equilibrio rápido. Es el Hecho 5 del paper (importado); exige pasos decrecientes y capa rápida globalmente estable la estabilidad rápida.
 
 ### `[P]` Borkar 2008 — Stochastic Approximation (monografía)
 - Borkar, V. S. (2008). *Stochastic Approximation: A Dynamical Systems Viewpoint*. Cambridge: Cambridge University Press.
@@ -526,18 +547,18 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 ### `[bg]` Borkar 2025 — Stochastic approximation with two time scales: the general case
 - Borkar, V. S. (2025). Stochastic approximation with two time scales: the general case. *Stochastic Processes and their Applications*, 190, 104759.
 - id: doi:10.1016/j.spa.2025.104759 · arXiv:2412.19872
-- aporta: generaliza el caso clásico **relevando la unicidad/estabilidad del equilibrio rápido** $\lambda(y)$ (permite múltiples equilibrios rápidos, vía inclusiones diferenciales). **No** es la referencia que el paper necesita: (H1) del paper ya exige unicidad y estabilidad global de la capa rápida, así que el caso clásico (Borkar 1997/2008) basta y es el que se cita; verificado 2026-07-07 para no atribuir por error el Hecho 5 a este paper.
+- aporta: generaliza el caso clásico **relevando la unicidad/estabilidad del equilibrio rápido** $\lambda(y)$ (permite múltiples equilibrios rápidos, vía inclusiones diferenciales). **No** es la referencia que el paper necesita: la estabilidad rápida del paper ya exige unicidad y estabilidad global de la capa rápida, así que el caso clásico (Borkar 1997/2008) basta y es el que se cita; verificado 2026-07-07 para no atribuir por error el Hecho 5 a este paper.
 
 ### `[P]` Kwon, Dotson, Chen & Xie 2024 — Two-timescale linear SA: constant stepsizes go a long way
 - Kwon, J., Dotson, C., Chen, Y. y Xie, Z. (2024). Two-timescale linear stochastic approximation: constant stepsizes go a long way. (U. Wisconsin–Madison).
 - id: arXiv:2410.13067
-- aporta: prueba convergencia a una distribución estacionaria conjunta con pasos **constantes** y ruido markoviano — candidata directa para relajar exactamente el supuesto de pasos decrecientes que (H3)/Hecho 5 exige y que el propio §5/Apéndice K.4 marca como el hueco "umbral rápido-lento". **No verificado todavía si sus hipótesis (no requiere el acoplamiento $\beta^2\ll\alpha$ de los análisis clásicos) encajan con la recursión real de la Definición 1** — mismo tipo de chequeo que ya se le hizo a Borkar 2025 arriba, pendiente de hacer con el mismo rigor antes de citarlo como si cerrara algo. Hallazgo de la auditoría de literatura de 2026-08-07.
+- aporta: prueba convergencia a una distribución estacionaria conjunta con pasos **constantes** y ruido markoviano — candidata directa para relajar exactamente el supuesto de pasos decrecientes que los pasos decrecientes/Hecho 5 exige y que el propio §5/Apéndice K.4 marca como el hueco "umbral rápido-lento". **No verificado todavía si sus hipótesis (no requiere el acoplamiento $\beta^2\ll\alpha$ de los análisis clásicos) encajan con la recursión real de la Definición 1** — mismo tipo de chequeo que ya se le hizo a Borkar 2025 arriba, pendiente de hacer con el mismo rigor antes de citarlo como si cerrara algo. Hallazgo de la auditoría de literatura de 2026-08-07.
 - estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice K.10, referencia 67), aplicado vía source-integration.
 
 ### `[P]` Shen & Chen 2022 — A single-timescale analysis for SA with multiple coupled sequences
 - Shen, H. y Chen, T. (2022). A single-timescale analysis for stochastic approximation with multiple coupled sequences. *NeurIPS 2022* (oral).
 - id: arXiv:2206.10414
-- aporta: reemplaza el requisito de estabilidad global de la EDO por una condición de "suavidad de los puntos fijos" / monotonía fuerte, y obtiene tasas de tiempo finito de una sola escala — otra vía candidata, distinta de Kwon et al., para relajar la hipótesis (H1). Mismo estatus: no verificado contra la Definición 1 real. Hallazgo de la auditoría de literatura de 2026-08-07.
+- aporta: reemplaza el requisito de estabilidad global de la EDO por una condición de "suavidad de los puntos fijos" / monotonía fuerte, y obtiene tasas de tiempo finito de una sola escala — otra vía candidata, distinta de Kwon et al., para relajar la hipótesis de la estabilidad rápida. Mismo estatus: no verificado contra la Definición 1 real. Hallazgo de la auditoría de literatura de 2026-08-07.
 - estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice K.10, referencia 118), aplicado vía source-integration.
 
 ### `[P]` Ratliff, Burden & Sastry 2016 — Local Nash en juegos continuos
@@ -564,6 +585,11 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 - Khalil, H. K. (2002). *Nonlinear Systems* (3ª ed.). Upper Saddle River: Prentice Hall.
 - id: ISBN 978-0-13-067389-3
 - aporta: el método indirecto de Lyapunov (cap. 4): **inestabilidad** por linealización — el único paso importado de la demostración del Teorema 1 (la parte estable se prueba autocontenida vía ecuación de Lyapunov).
+
+### `[P]` Horn–Johnson 1991 — Topics in Matrix Analysis, §2.2
+- Horn, R. A. y Johnson, C. R. (1991). *Topics in Matrix Analysis*. Cambridge: Cambridge University Press.
+- id: doi:10.1017/CBO9780511840371 (1ª ed. 1991; rústica 1994; cap. 2 «Stable matrices and inertia», §2.2 «Lyapunov's theorem», p. 95 — verificado contra el índice editorial 2026-09-23)
+- aporta: el teorema clásico de Lyapunov — $J$ positivo-estable + $Q\succ0$ simétrica $\Rightarrow$ existe única $P\succ0$ simétrica con $J^\top P+PJ=Q$ — la existencia que el Teorema 1 empaqueta como hipótesis dentro de `lyap_certificate` (`Teorema1LocalStabilityAssembled.v`). Importación deliberada: las dos rutas de prueba (integral impropia, operador de Sylvester) topan con infraestructura que este build no tiene (sin Coquelicot, sin autovalores complejos) — ver fila Teorema 1 de `sources/coq-verification-table.md`.
 
 ## 20. Ideas del usuario, 2026-07-09 (disonancia, opcionalidad, observabilidad)
 
@@ -1006,7 +1032,7 @@ cierran nada todavía — ver el texto insertado en Apéndice K.10.
 |---|---|---|---|
 | Parr/Pezzulo/Friston 2025 | Apéndice C L1200-1217 (tabla de tres lecturas), cita Friston 2010 sola | **add** | Co-citar junto a Friston 2010; no cambia ninguna celda de la tabla, sólo refuerza la lectura de codificación predictiva con la fuente que la conecta directamente a *transformers*. |
 | Teuscher 2022 + Zhang et al. 2024/2025 | Apéndice F.3 L1655-1664, tras "Mitchell, Hraber y Crutchfield... no se concentraron en el valor crítico predicho" | **add** | **Cobertura asimétrica real**: el texto sólo tiene la objeción de 1993 (la cautela), nunca evidencia posterior en ningún sentido. Zhang et al. da evidencia reciente (débil, específica a LLMs) a favor de la propia intuición Clase-4↔cómputo del paper — el lado constructivo que la cautela de 1993 nunca tuvo enfrente. Agregar ambas mantiene la heurística como heurística, pero con el debate actualizado a 30 años después en vez de congelado en 1993. |
-| Kwon et al. 2024 + Shen & Chen 2022 | Apéndice K.13 L2895-2904 (tabla, fila (H3)) y K.10 L2818 ("eso sigue abierto") | **add, con salvedad** | Chequeo de dirección de implicación (paso 4): Kwon et al. da convergencia a una **distribución estacionaria** con ruido markoviano bajo pasos constantes — más débil de un modo específico que lo que (H1)/Hecho 5 necesita (convergencia c.s. exacta rastreando la EDO, no sólo un entorno). Mismo tipo de chequeo que ya recibió Borkar 2025 (§19) y que **falló** ahí. No asumir que esto cierra nada sin repetir ese mismo escrutinio hipótesis por hipótesis contra el $F$ real de la Definición 6/1. |
+| Kwon et al. 2024 + Shen & Chen 2022 | Apéndice K.13 L2895-2904 (tabla, fila los pasos decrecientes) y K.10 L2818 ("eso sigue abierto") | **add, con salvedad** | Chequeo de dirección de implicación (paso 4): Kwon et al. da convergencia a una **distribución estacionaria** con ruido markoviano bajo pasos constantes — más débil de un modo específico que lo que la estabilidad rápida/Hecho 5 necesita (convergencia c.s. exacta rastreando la EDO, no sólo un entorno). Mismo tipo de chequeo que ya recibió Borkar 2025 (§19) y que **falló** ahí. No asumir que esto cierra nada sin repetir ese mismo escrutinio hipótesis por hipótesis contra el $F$ real de la Definición 6/1. |
 | Pustejovsky 2026 + Ji 2026 (CliffordNet) | Resumen preview §7 ítem 6, L789-812 ("Apéndice L... no es un mecanismo nuevo... cambio de vocabulario") | **integrate** | El párrafo ya se auto-describe como "no mecanismo nuevo", así que citar estas dos no contradice nada — pero si se agregan, hay que ajustar el marco de novedad: la lectura base "atención = proyección de grado 0" ya no es sólo interna al proyecto (GATr/Ruhe), sino que dos papers de 2026 hacen el mismo movimiento algebraico. Lo que sigue siendo distintivo (grado 2 = "conflicto", se anula en $T\to0$, Proposición 14) no está en ninguno de los dos — eso sí se puede seguir reclamando como propio. |
 | Dahlquist/Lozinskii 1958-59 + Asllani & Carletti 2018 | Apéndice B L1183-1191 (reactividad, Neubert-Caswell) | **add** | Parentético enriqueciendo la genealogía del mismo objeto ($\lambda_{\max}$ de la parte simétrica) bajo tres nombres de tres campos — no cambia la Proposición 5 ni ninguna cota, sólo la nota histórica. |
 | Yudkowsky 2013 | RSI, L934-965, específicamente L936-938 "discute cualitativamente (Schmidhuber... Chalmers)" | **integrate** (el único que corrige una afirmación existente, no sólo agrega) | **Este es el hallazgo real del pase.** El párrafo actual implica —por contraste retórico con "cualitativamente"— que ningún trabajo previo formaliza la dinámica de auto-mejora, y que el Teorema 1 es el primero en hacerlo. Yudkowsky 2013 **sí** formaliza (aunque más simple: una sola variable, $\dot y=my$ explosivo vs. $y=mt$ lineal, sin régimen de "ciclo"). La corrección no debilita el resultado del paper —el trilema con ciclo en un juego de dos jugadores sigue siendo estrictamente más fino— pero la oración debe dejar de implicar "nadie lo intentó formalmente antes". |

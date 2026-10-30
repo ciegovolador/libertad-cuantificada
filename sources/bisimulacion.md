@@ -201,3 +201,50 @@ secuencia/duplicados/diff), sin sufijos remanentes. Mapa final relevante a este 
 (lectura de política de muestreo), "9"→**Observación 12** (grado 2 agregado/entropía).
 Todas las referencias de este archivo (§5-§7 arriba) actualizadas a los números nuevos;
 las fechas y la narrativa de "qué se hizo cuándo" se conservan tal como ocurrieron.
+
+## Mecanizado (2026-10-25), en la numeración vigente
+
+Las Proposiciones 16 (autodominancia de Gram) y 17 (Kantorovich al blanco duro) están ⊢, y
+la 18 (trayectorias) está ◐, en `coq/theories/Proposicion16GramSelfDominance.v` (37 `Qed`,
+nativo y `check.sh`). La «laguna de análisis real con exponenciales» que este log daba como
+motivo no existía: alcanzó $e^x>1+x$ para el $T_0$ explícito del límite, y la forma cerrada
+de $\sum_k k c^k$ para la serie de la 18. Se construyó desde la Definición 2, con la
+consulta $N=C_{i^\star}$, las valencias $\alpha_k=\langle C_{i^\star},C_k\rangle$ y los pesos
+del mismo $Z(C)$ que la Observación 12. Tres correcciones al enunciado salieron de la
+mecanización:
+
+- **16(i) cuantifica sobre la regla.** «Para toda regla φ con virtudes $V_i$ distintas» era
+  vacío para un autómata binario: un autómata elemental tiene $m=8$ vecindarios y sólo dos
+  letras, así que no admite virtudes distintas dos a dos. El «si» vale para toda regla. El «sólo si» lo da una regla binaria
+  ($V_{i^\star}=0$, las demás 1), que falla por $\ge\tfrac12$ a **toda** temperatura, sin
+  límite. Para una regla fija el «sólo si» es falso: una tercera clave puede absorber la
+  masa de las dos que colisionan. La prueba en prosa («su peso no se anula en el límite»)
+  no lo veía.
+- **16(iii) necesitaba $\ln(4V_{\max}(m-1)/\delta_A)>0$** para que $T^\star$ tuviera
+  sentido. No hay que suponerlo: si alguna virtud difiere de $V_{i^\star}$, entonces
+  $\delta_A\le2V_{\max}$ y $m\ge2$. Si ninguna difiere, $b(T)=V_{i^\star}$ a toda $T$.
+- **17 usa de la métrica sólo** $\rho(x,x)=0$ y $\rho\ge0$.
+
+Más tarde el mismo día se cerraron la 18 y la 1, en `coq/theories/AutomatonBridgeSampledChain.v`
+(48 `Qed`, nativo, aplanado y `check.sh`, en el bundle web):
+
+- **18 ⊢ sin medida sobre trayectorias.** Como $X_k$ es determinista, $\mathbb E[\rho_{\text{tab}}(X_k,Y_k)]$
+  depende sólo de la ley $\mu_k$ de $Y_k$, y en un tablero finito esa ley es una suma finita
+  sobre tableros: $\mu_{k+1}(c')=\sum_c\mu_k(c)K_T(c,c')$, con $K_T$ el producto por celdas de
+  $q^{(\ell)}_c(a)=\sum_{i:V_i=a}w^{(\ell)}_i$. Caer justo en $X_{k+1}$ cuesta a lo sumo
+  $N\varepsilon$ porque $\prod(1-a_\ell)\ge1-\sum a_\ell$, así que
+  $P(Y_{k+1}\ne X_{k+1})\le P(Y_k\ne X_k)+N\varepsilon$, y
+  $\mathbb E[\rho_{\text{tab}}]\le N\,P(Y_k\ne X_k)$ sale de $\rho(c,c)=0$, $\rho\le N$ y
+  $\sum\mu_k=1$ (Fubini sobre tableros, por inducción en el número de celdas). La prueba del
+  paper con el tiempo de primer desvío $\tau$ era correcta pero pedía la ley de la trayectoria;
+  ahora usa sólo la de cada $Y_k$. Verificado antes en números: tablero de 4 celdas, Regla 30,
+  ley exacta, tres temperaturas.
+- **1 ⊢.** El motivo del ∅, «`Coq.Reals` no tiene alfabetos finitos ni autómatas», era falso:
+  el autómata son configuraciones, celdas, una regla local y la numeración «cada vecindario
+  $i$» que el propio enunciado usa. `proposicion1_bridge` da la convergencia **uniforme** en
+  configuraciones y celdas, con instancias cerradas para las 256 reglas elementales y para el
+  Juego de la Vida sobre $\mathbb Z^2$.
+- **16(i) pide $|A|\ge2$.** Con una sola letra toda regla es constante y el «sólo si» cae.
+  El «sólo si» vale con dos letras cualesquiera de $A$ (`proposicion16_i_alphabet`), y la
+  cautela de la regla fija tiene su testigo en el archivo
+  (`proposicion16_fixed_rule_only_if_fails`: claves iguales y regla constante).

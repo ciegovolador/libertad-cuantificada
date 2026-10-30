@@ -10,27 +10,12 @@
 (* gradient-descent step actually satisfies its 'nonexpansive'         *)
 (* hypothesis.                                                          *)
 (*                                                                      *)
-(* Scope, stated plainly. Baillon-Haddad's own content -- a convex      *)
-(* differentiable function with an L-Lipschitz gradient has a           *)
-(* (1/L)-cocoercive gradient -- is a genuine real-analysis theorem      *)
-(* (Baillon and Haddad, 1977, doi:10.1007/BF03007664; its classical     *)
-(* proof integrates the Hessian bound along a line segment, machinery   *)
-(* this project's WASM Coq.Reals-only build does not have for           *)
-(* vector-valued functions). It is imported here as an explicit         *)
-(* hypothesis, [cocoercive_gradient], matching this project's own       *)
-(* standing convention for out-of-scope classical facts: Brouwer 1911   *)
-(* and Opial 1967 are imported the exact same way, as Hypotheses, in    *)
-(* KrasnoselskiiMannConvergence.v. Likewise the existence of phi's       *)
-(* global minimizer (from strict convexity plus coercivity, a standard  *)
-(* convex-optimization fact, sources/umbral-rapido-lento-cierre-regimen- *)
-(* saciado.md Lemmas 2-3) is imported as                                *)
-(* [unique_minimizer_is_fixed_point], not re-derived. Opial's theorem    *)
-(* itself is restated locally as [opial_convergence] -- same content as *)
-(* KrasnoselskiiMannConvergence.v's [opial_km_convergence] -- rather     *)
-(* than imported, to avoid the cross-file [Vec] name collision already   *)
-(* documented in PsdRepeller.v's own header (two files independently    *)
-(* defining the same finite-dimensional vector convention cannot be     *)
-(* [Require Import]-ed together).                                       *)
+(* Scope, stated plainly. Section 2 is GENERIC: it takes a gradient's   *)
+(* (1/L)-cocoercivity as the section hypothesis [cocoercive_gradient]   *)
+(* (Baillon and Haddad, 1977, doi:10.1007/BF03007664) and proves the    *)
+(* reduction to nonexpansiveness. For the concrete satiated field that  *)
+(* cocoercivity is not imported anywhere: SatiatedDescentLemma.v proves *)
+(* it as [satiated_cocoercive]. Nothing in this file is an Axiom.        *)
 (*                                                                      *)
 (* What IS newly proved here, from those imported facts plus pure       *)
 (* algebra (general dimension n, general L>0): the reduction itself,     *)
@@ -41,9 +26,7 @@
 (* state in prose without mechanizing (the source's own words: 'la      *)
 (* invocacion de Baillon-Haddad/Opial del Teorema principal... no esta   *)
 (* mecanizado; es analisis nuevo de esta sesion, no verificado en        *)
-(* Coq'). [satiated_branch_converges] wires that fact together with the  *)
-(* two imported classical hypotheses to produce the full assembled       *)
-(* global-convergence conclusion Observacion 11 states.                  *)
+(* Coq').                                                               *)
 (*                                                                      *)
 (* Extended 2026-08-22 (section 3) with the complementary c>0 branch:   *)
 (* sources/umbral-rapido-lento-cierre-regimen-saciado.md section 6's    *)
@@ -52,48 +35,47 @@
 (* cocoercivity, no L needed) imported as a hypothesis, pure algebra    *)
 (* for the reduction.                                                    *)
 (*                                                                      *)
+(* Convergence is no longer assembled here. Observacion 11's convergence *)
+(* used to be [satiated_branch_converges], built on Opial (an Axiom) and *)
+(* on the minimizer's existence (a Hypothesis). Both are gone:          *)
+(* Observacion11GeometricConvergence.v proves convergence, at a          *)
+(* geometric rate, from the PROVED cocoercivity (satiated_cocoercive)    *)
+(* by Fejer plus strong monotonicity on the ball the orbit never leaves. *)
+(*                                                                      *)
 (* Verification: run                                                    *)
 (* `./coq/check.sh theories/BaillonHaddadSatiatedConvergence.v`.        *)
 (**********************************************************************)
 
 Require Import Reals Lra.
+Require Import Libertad.FluctuationDissipationGeneralDirection.
+Require Import Libertad.SatiatedGradientMonotone.
+Require Import Libertad.SatiatedHessianPointwiseBound.
+Require Import Libertad.SatiatedMonotoneGradientDischarge.
+Require Import Libertad.SatiatedDescentLemma.
 Open Scope R_scope.
 
 (* ================================================================== *)
-(* 0. Vector algebra: same nat -> R / sum_f_R0 convention as the rest  *)
-(*    of this project's WASM files (RankOnePrimitives.v,                *)
-(*    KrasnoselskiiMannConvergence.v). Redefined locally rather than    *)
-(*    imported -- see header comment on the collision this avoids.      *)
+(* 0. Vector algebra. `Vec`, `sdotp`, `svsub`, `vscal` and `fdg_sum_f_R0_ext` *)
+(*    come from the satiated-field chain imported above (the same       *)
+(*    definitions, character for character), so that section 2b can    *)
+(*    instantiate the convergence theorem with the concrete field. The  *)
+(*    rest is local because the chain does not define it.              *)
 (* ================================================================== *)
 
-Definition Vec := nat -> R.
-
-Definition dotp (n : nat) (u v : Vec) : R := sum_f_R0 (fun i => u i * v i) n.
-Definition nsq (n : nat) (u : Vec) : R := dotp n u u.
-Definition vsub (u v : Vec) : Vec := fun i => u i - v i.
+Definition nsq (n : nat) (u : Vec) : R := sdotp n u u.
 Definition vadd (u v : Vec) : Vec := fun i => u i + v i.
-Definition vscal (c : R) (u : Vec) : Vec := fun i => c * u i.
-Definition dist2 (n : nat) (u v : Vec) : R := nsq n (vsub u v).
+Definition dist2 (n : nat) (u v : Vec) : R := nsq n (svsub u v).
 Definition vneq (n : nat) (u v : Vec) : Prop := exists k, (k <= n)%nat /\ u k <> v k.
 
-Lemma sum_f_R0_ext (f g : nat -> R) (k : nat) :
-  (forall i, (i <= k)%nat -> f i = g i) -> sum_f_R0 f k = sum_f_R0 g k.
-Proof.
-  induction k as [|k IH]; intro Hfg.
-  - simpl. apply Hfg, le_n.
-  - simpl. rewrite IH, (Hfg (S k) (le_n _)).
-    + reflexivity.
-    + intros i Hi. apply Hfg, le_S, Hi.
-Qed.
 
-Lemma dotp_sym (n : nat) (u v : Vec) : dotp n u v = dotp n v u.
+Lemma dotp_sym (n : nat) (u v : Vec) : sdotp n u v = sdotp n v u.
 Proof.
-  unfold dotp. induction n as [|n IH]; simpl; [ring | rewrite IH; ring].
+  unfold sdotp. induction n as [|n IH]; simpl; [ring | rewrite IH; ring].
 Qed.
 
 Lemma nsq_nonneg (n : nat) (u : Vec) : nsq n u >= 0.
 Proof.
-  unfold nsq, dotp.
+  unfold nsq, sdotp.
   induction n as [|n IH]; simpl.
   - pose proof (Rle_0_sqr (u 0%nat)) as H. unfold Rsqr in H. lra.
   - pose proof (Rle_0_sqr (u (S n))) as H. unfold Rsqr in H. lra.
@@ -103,18 +85,18 @@ Qed.
    ||d - c*g||^2 -- division-free, general c, safe to prove by direct
    induction (same technique as PsdRepeller.v's nsq_step_expand). *)
 Lemma dist2_gradient_step_expand (n : nat) (d g : Vec) (c : R) :
-  nsq n (vsub d (vscal c g)) = nsq n d - 2 * c * dotp n d g + c * c * nsq n g.
+  nsq n (svsub d (vscal c g)) = nsq n d - 2 * c * sdotp n d g + c * c * nsq n g.
 Proof.
-  unfold nsq, dotp, vsub, vscal.
+  unfold nsq, sdotp, svsub, vscal.
   induction n as [|n IH]; simpl; [ring | rewrite IH; ring].
 Qed.
 
 (* Same identity, additive form -- needed for the c>0 branch below, where
    F(x)-F(y) = (x-y) + eta_eff*(grad x - grad y) (a PLUS, not a minus). *)
 Lemma dist2_gradient_step_expand_add (n : nat) (d g : Vec) (c : R) :
-  nsq n (vadd d (vscal c g)) = nsq n d + 2 * c * dotp n d g + c * c * nsq n g.
+  nsq n (vadd d (vscal c g)) = nsq n d + 2 * c * sdotp n d g + c * c * nsq n g.
 Proof.
-  unfold nsq, dotp, vadd, vscal.
+  unfold nsq, sdotp, vadd, vscal.
   induction n as [|n IH]; simpl; [ring | rewrite IH; ring].
 Qed.
 
@@ -140,15 +122,6 @@ Fixpoint km_iter (b : Vec -> Vec) (alpha : R) (p0 : Vec) (t : nat) : Vec :=
 Definition km_converges_to (n : nat) (b : Vec -> Vec) (alpha : R) (p0 xstar : Vec) : Prop :=
   Un_cv (fun t => dist2 n (km_iter b alpha p0 t) xstar) 0.
 
-(* Rocq 9 rechaza `Hypothesis` fuera de seccion; su propio mensaje dice que ahi se
-   comporta como `#[local] Axiom`. Se escribe asi, explicito: es el teorema de Opial
-   IMPORTADO, que el paper ya declara como hipotesis externa. El cambio es semantica
-   identica y hace visible lo que era un axioma disfrazado de hipotesis. *)
-#[local] Axiom opial_convergence :
-  forall (n : nat) (K : Vec -> Prop) (b : Vec -> Vec) (alpha : R) (p0 : Vec),
-    0 < alpha < 1 -> K p0 -> maps_into K b -> nonexpansive n K b ->
-    (exists xstar, K xstar /\ b xstar = xstar) ->
-    exists xstar, K xstar /\ b xstar = xstar /\ km_converges_to n b alpha p0 xstar.
 
 (* ================================================================== *)
 (* 2. The satiated branch: S(x) := x - (2/L) grad(x), Baillon-Haddad's  *)
@@ -159,25 +132,25 @@ Section SatiatedBranch.
 
 Variable n : nat.
 Variable L : R.
-Variable grad : Vec -> Vec.
+Variable gf : Vec -> Vec.
 Hypothesis HL : L > 0.
 
 (* Baillon-Haddad (1977): imported, not re-derived -- see header. *)
 Hypothesis cocoercive_gradient :
-  forall x y, dotp n (vsub (grad x) (grad y)) (vsub x y)
-              >= (1 / L) * nsq n (vsub (grad x) (grad y)).
+  forall x y, sdotp n (svsub (gf x) (gf y)) (svsub x y)
+              >= (1 / L) * nsq n (svsub (gf x) (gf y)).
 
-Definition S (x : Vec) : Vec := vsub x (vscal (2 / L) (grad x)).
+Definition S (x : Vec) : Vec := svsub x (vscal (2 / L) (gf x)).
 
 Lemma S_diff_pointwise (x y : Vec) (i : nat) :
-  vsub (S x) (S y) i = vsub (vsub x y) (vscal (2 / L) (vsub (grad x) (grad y))) i.
-Proof. unfold S, vsub, vscal. ring. Qed.
+  svsub (S x) (S y) i = svsub (svsub x y) (vscal (2 / L) (svsub (gf x) (gf y))) i.
+Proof. unfold S, svsub, vscal. ring. Qed.
 
 Lemma S_diff_nsq (x y : Vec) :
-  nsq n (vsub (S x) (S y))
-  = nsq n (vsub (vsub x y) (vscal (2 / L) (vsub (grad x) (grad y)))).
+  nsq n (svsub (S x) (S y))
+  = nsq n (svsub (svsub x y) (vscal (2 / L) (svsub (gf x) (gf y)))).
 Proof.
-  unfold nsq, dotp. apply sum_f_R0_ext. intros i _.
+  unfold nsq, sdotp. apply fdg_sum_f_R0_ext. intros i _.
   rewrite (S_diff_pointwise x y i). reflexivity.
 Qed.
 
@@ -190,45 +163,30 @@ Theorem cocoercive_gradient_gives_nonexpansive :
 Proof.
   intros x y.
   unfold dist2 at 1. rewrite S_diff_nsq.
-  rewrite (dist2_gradient_step_expand n (vsub x y) (vsub (grad x) (grad y)) (2 / L)).
+  rewrite (dist2_gradient_step_expand n (svsub x y) (svsub (gf x) (gf y)) (2 / L)).
   set (r := 1 / L).
   assert (Hr : 2 / L = 2 * r) by (unfold r; field; lra).
   rewrite Hr.
   assert (Hcc := cocoercive_gradient x y).
   fold r in Hcc.
-  rewrite (dotp_sym n (vsub x y) (vsub (grad x) (grad y))).
+  rewrite (dotp_sym n (svsub x y) (svsub (gf x) (gf y))).
   assert (Hrpos : r > 0) by (unfold r; apply Rlt_gt, Rdiv_lt_0_compat; lra).
   assert (Hmul :
-    4 * r * dotp n (vsub (grad x) (grad y)) (vsub x y)
-    >= 4 * r * (r * nsq n (vsub (grad x) (grad y)))).
+    4 * r * sdotp n (svsub (gf x) (gf y)) (svsub x y)
+    >= 4 * r * (r * nsq n (svsub (gf x) (gf y)))).
   { apply Rmult_ge_compat_l; [lra | exact Hcc]. }
   unfold dist2. nra.
 Qed.
 
-(* Existence of the unique fixed point: from strict convexity + coercivity
-   of phi (sources/umbral-rapido-lento-cierre-regimen-saciado.md Lemmas
-   2-3, standard convex-optimization fact) -- imported, not re-derived. *)
-Hypothesis unique_minimizer_is_fixed_point : exists xstar, S xstar = xstar.
-
-(* The assembled theorem, exactly as Observacion 11 states it: from
-   Baillon-Haddad's cocoercivity plus the existence of phi's minimizer,
-   Krasnoselskii-Mann iteration of S converges to it from any start. *)
-Theorem satiated_branch_converges :
-  forall alpha p0, 0 < alpha < 1 ->
-    exists xstar, S xstar = xstar /\ km_converges_to n S alpha p0 xstar.
-Proof.
-  intros alpha p0 Halpha.
-  destruct unique_minimizer_is_fixed_point as [xstar Hxstar].
-  assert (Hmaps : maps_into (fun _ => True) S) by (intros x _; exact I).
-  assert (Hne : nonexpansive n (fun _ => True) S).
-  { intros x y _ _. apply cocoercive_gradient_gives_nonexpansive. }
-  assert (Hex : exists z, (fun _ => True) z /\ S z = z) by (exists xstar; split; [exact I | exact Hxstar]).
-  destruct (opial_convergence n (fun _ => True) S alpha p0 Halpha I Hmaps Hne Hex)
-    as [xstar' [_ [Heq Hconv]]].
-  exists xstar'. split; [exact Heq | exact Hconv].
-Qed.
+(* La convergencia de la Observacion 11 ya no se ensambla aca. Este archivo la armaba con
+   Opial (un Axiom) y con la existencia del minimizador (una Hypothesis);
+   Observacion11GeometricConvergence.v la demuestra sin ninguno de los dos: Fejer por la
+   cocoercividad demostrada, monotonia fuerte en la bola que la orbita no abandona, y una
+   contraccion geometrica del cuadrado de la distancia. Lo que queda aca es la reduccion
+   cocoercividad -> no-expansividad y la rama c > 0. *)
 
 End SatiatedBranch.
+
 
 (* ================================================================== *)
 (* 3. The complementary branch, c>0: total expansivity. Mechanizes     *)
@@ -250,22 +208,22 @@ End SatiatedBranch.
 Section ExpansiveBranch.
 
 Variable n : nat.
-Variable grad : Vec -> Vec.
+Variable gf : Vec -> Vec.
 
 (* Elementary monotonicity of the gradient of a convex differentiable
    function -- a first-order convex-analysis fact, imported (see header
    above this section). *)
 Hypothesis monotone_gradient :
-  forall x y, dotp n (vsub (grad x) (grad y)) (vsub x y) >= 0.
+  forall x y, sdotp n (svsub (gf x) (gf y)) (svsub x y) >= 0.
 
-Definition F (eta_eff : R) (x : Vec) : Vec := vadd x (vscal eta_eff (grad x)).
+Definition F (eta_eff : R) (x : Vec) : Vec := vadd x (vscal eta_eff (gf x)).
 
 Lemma F_diff_nsq (eta_eff : R) (x y : Vec) :
-  nsq n (vsub (F eta_eff x) (F eta_eff y))
-  = nsq n (vadd (vsub x y) (vscal eta_eff (vsub (grad x) (grad y)))).
+  nsq n (svsub (F eta_eff x) (F eta_eff y))
+  = nsq n (vadd (svsub x y) (vscal eta_eff (svsub (gf x) (gf y)))).
 Proof.
-  unfold nsq, dotp, F. apply sum_f_R0_ext. intros i _.
-  unfold vsub, vadd, vscal. ring.
+  unfold nsq, sdotp, F. apply fdg_sum_f_R0_ext. intros i _.
+  unfold svsub, vadd, vscal. ring.
 Qed.
 
 Theorem monotone_gradient_gives_expansive :
@@ -275,10 +233,10 @@ Proof.
   intros eta_eff x y Heta.
   unfold dist2. rewrite F_diff_nsq, dist2_gradient_step_expand_add.
   assert (Hm := monotone_gradient x y).
-  assert (Hg := nsq_nonneg n (vsub (grad x) (grad y))).
-  assert (Hcross : eta_eff * dotp n (vsub x y) (vsub (grad x) (grad y)) >= 0).
-  { rewrite (dotp_sym n (vsub x y) (vsub (grad x) (grad y))). nra. }
-  assert (Hquad : eta_eff * eta_eff * nsq n (vsub (grad x) (grad y)) >= 0) by nra.
+  assert (Hg := nsq_nonneg n (svsub (gf x) (gf y))).
+  assert (Hcross : eta_eff * sdotp n (svsub x y) (svsub (gf x) (gf y)) >= 0).
+  { rewrite (dotp_sym n (svsub x y) (svsub (gf x) (gf y))). nra. }
+  assert (Hquad : eta_eff * eta_eff * nsq n (svsub (gf x) (gf y)) >= 0) by nra.
   nra.
 Qed.
 
@@ -289,7 +247,7 @@ Qed.
    imported here directly). *)
 Hypothesis strict_monotone_gradient :
   forall x y, vneq n x y ->
-    dotp n (vsub (grad x) (grad y)) (vsub x y) > 0.
+    sdotp n (svsub (gf x) (gf y)) (svsub x y) > 0.
 
 Theorem strict_monotone_gradient_gives_strictly_expansive :
   forall eta_eff x y, eta_eff > 0 -> vneq n x y ->
@@ -298,10 +256,10 @@ Proof.
   intros eta_eff x y Heta Hneq.
   unfold dist2. rewrite F_diff_nsq, dist2_gradient_step_expand_add.
   assert (Hm := strict_monotone_gradient x y Hneq).
-  assert (Hg := nsq_nonneg n (vsub (grad x) (grad y))).
-  assert (Hcross : eta_eff * dotp n (vsub x y) (vsub (grad x) (grad y)) > 0).
-  { rewrite (dotp_sym n (vsub x y) (vsub (grad x) (grad y))). nra. }
-  assert (Hquad : eta_eff * eta_eff * nsq n (vsub (grad x) (grad y)) >= 0) by nra.
+  assert (Hg := nsq_nonneg n (svsub (gf x) (gf y))).
+  assert (Hcross : eta_eff * sdotp n (svsub x y) (svsub (gf x) (gf y)) > 0).
+  { rewrite (dotp_sym n (svsub x y) (svsub (gf x) (gf y))). nra. }
+  assert (Hquad : eta_eff * eta_eff * nsq n (svsub (gf x) (gf y)) >= 0) by nra.
   nra.
 Qed.
 

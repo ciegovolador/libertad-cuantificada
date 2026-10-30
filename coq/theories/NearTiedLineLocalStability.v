@@ -2,7 +2,7 @@
 (* NearTiedLineLocalStability.v                                        *)
 (*                                                                      *)
 (* Tier 1 of sources/campo-libre-ataque-plan-2026-08-22.md: the piece   *)
-(* that actually extends what's proven about (H1), not just confirms a  *)
+(* that actually extends what's proven about la estabilidad rapida, not just confirms a  *)
 (* boundary. Closes a real, previously-flagged gap: Observacion 9       *)
 (* (`FluctuationDissipation.v`, `local_stability_from_negative_          *)
 (* covariance`) gives an explicit step-size threshold for LOCAL          *)

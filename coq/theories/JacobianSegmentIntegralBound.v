@@ -291,7 +291,7 @@ Qed.
 (* [monotone_gradient] -- discharged as a theorem instead of cited.       *)
 (* ==================================================================== *)
 
-Definition vsub (x y : nat -> R) : nat -> R := fun i => x i - y i.
+Definition jsb_vsub (x y : nat -> R) : nat -> R := fun i => x i - y i.
 
 Theorem contractive_from_jacobian_bound
     (n : nat) (u_ : nat -> (nat -> R) -> R) (Gamma : (nat -> R) -> nat -> nat -> R)
@@ -299,15 +299,15 @@ Theorem contractive_from_jacobian_bound
     (Hchain : forall k t, 0 <= t <= 1 -> derivable_pt_lim (g u_ v1 v2 k) t (Dg n Gamma v1 v2 k t))
     (Hcont_entry : forall k l t, 0 <= t <= 1 -> continuity_pt (fun s => Gamma (seg v1 v2 s) k l) t)
     (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) B) :
-  nsq n (vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= B * nsq n (vsub v2 v1).
+  nsq n (jsb_vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= B * nsq n (jsb_vsub v2 v1).
 Proof.
-assert (Heq : vsub (fun k => u_ k v2) (fun k => u_ k v1)
-            = mv n (Gammabar Gamma v1 v2 Hcont_entry) (vsub v2 v1)).
+assert (Heq : jsb_vsub (fun k => u_ k v2) (fun k => u_ k v1)
+            = mv n (Gammabar Gamma v1 v2 Hcont_entry) (jsb_vsub v2 v1)).
 { apply functional_extensionality. intros k.
-  unfold vsub at 1, mv.
+  unfold jsb_vsub at 1, mv.
   transitivity (sum_f_R0 (fun l => (v2 l - v1 l) * Gammabar Gamma v1 v2 Hcont_entry k l) n).
   - exact (vector_TFC n u_ Gamma v1 v2 Hchain Hcont_entry k).
-  - apply sum_f_R0_ext. intros l _. unfold vsub. ring. }
+  - apply sum_f_R0_ext. intros l _. unfold jsb_vsub. ring. }
 rewrite Heq.
 apply (gammabar_opnorm2_le n Gamma v1 v2 B B0 Hcont_entry Hbound).
 Qed.
@@ -319,8 +319,8 @@ Theorem nonexpansive_from_jacobian_bound
     (Hchain : forall k t, 0 <= t <= 1 -> derivable_pt_lim (g u_ v1 v2 k) t (Dg n Gamma v1 v2 k t))
     (Hcont_entry : forall k l t, 0 <= t <= 1 -> continuity_pt (fun s => Gamma (seg v1 v2 s) k l) t)
     (Hbound : forall t, 0 <= t <= 1 -> opnorm2_le n (Gamma (seg v1 v2 t)) 1) :
-  nsq n (vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= nsq n (vsub v2 v1).
+  nsq n (jsb_vsub (fun k => u_ k v2) (fun k => u_ k v1)) <= nsq n (jsb_vsub v2 v1).
 Proof.
-replace (nsq n (vsub v2 v1)) with (1 * nsq n (vsub v2 v1)) by ring.
+replace (nsq n (jsb_vsub v2 v1)) with (1 * nsq n (jsb_vsub v2 v1)) by ring.
 apply (contractive_from_jacobian_bound n u_ Gamma v1 v2 1 Rle_0_1 Hchain Hcont_entry Hbound).
 Qed.

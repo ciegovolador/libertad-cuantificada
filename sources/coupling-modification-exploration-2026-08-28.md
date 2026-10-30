@@ -262,7 +262,7 @@ convention exists specifically to avoid this cost).
 ## 6. (c) attacked, $k=1$ — `coq/theories/DelayedCouplingLQ.v` (same day)
 
 User asked directly whether (a)/(b) — this document's own (c) delayed coupling and the
-free-field `(H1)` problem — are acknowledged in the paper. Checked live: `(H1)` is, 8+
+free-field `la estabilidad rápida` problem — are acknowledged in the paper. Checked live: `la estabilidad rápida` is, 8+
 times, as the paper's own named standing open problem (`paper.md:90` etc.). Delayed
 coupling is not — zero mentions of "retardo"/"rezago"/"delay" anywhere in `paper.md`.
 This document is the only place it exists. User then said "try it" — attacking (c)

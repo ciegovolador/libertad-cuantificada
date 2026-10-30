@@ -36,13 +36,20 @@
 (*    polynomial in x over its own degree-6 companion -- `field` closes  *)
 (*    it once every exp term is rewritten into x-power form.             *)
 (*                                                                     *)
-(* Scope, stated honestly: the LHS here is the ALGEBRAICALLY GROUPED     *)
-(* form of the true 8-term attention sum (verified equal to the raw      *)
-(* per-neighborhood sum in Python before this file was written -- the    *)
-(* "collect like exponential terms" grouping step itself is NOT          *)
-(* mechanized in Coq, only verified numerically), not the raw 8-term      *)
-(* sum literally. Consuming this result: Corolario6InstanciaRegla30.v    *)
-(* now proves its own former Hfactor hypothesis via this lemma instead   *)
+(* Known-stdlib name checks: none of the top-level statements below    *)
+(* collide with stdlib identifiers (test_stdlib_name_collisions.py).   *)
+(*                                                                     *)
+(* Scope, stated honestly: the LHS here is the ALGEBRAICALLY GROUPED    *)
+(* form of the true 8-term attention sum. The raw=grouped equality is  *)
+(* MECHANIZED below (2026-09-23): `raw8_ratio_eq_grouped_rule30_T2`    *)
+(* states the raw 8-term softmax ratio literally -- each term is the    *)
+(* true weight exp((3-2k)/6) for the actual cube-key dot product        *)
+(* <C_4,C_j>=(3-2k)/3 at T=2, times the Rule-30 pm-1 value V_j -- and   *)
+(* proves it equals the grouped closed form; `raw8_factorization_rule30_*)
+(* T2` composes it with `factorization_rule30_T2`, so the factorization *)
+(* now holds directly for the RAW sum, no external grouping step.       *)
+(* Consuming this result: Corolario6InstanciaRegla30.v                 *)
+(* now proves its own former Hfactor hypothesis via this lemma instead  *)
 (* of assuming it.                                                       *)
 (*                                                                     *)
 (* Debugging notes (new this file, added to attack-coq-gap/SKILL.md):    *)
@@ -122,4 +129,134 @@ Proof.
   assert (He13npos : 0 < exp (-(1/3))) by apply exp_pos.
   field.
   repeat split; nra.
+Qed.
+
+(**********************************************************************)
+(* The one-step gap closed (2026-09-23): the LHS of the above          *)
+(* factorization was the ALGEBRAICALLY GROUPED form of the true 8-term  *)
+(* attention ratio; the equality raw=grouped was previously verified    *)
+(* only in Python (flagged 2026-09-21 in sources/coq-verification-      *)
+(* table.md row 35 and paper.md 6.4). The lemmas below MECHANIZE the    *)
+(* raw sum literally: each of the 8 terms is the true softmax weight    *)
+(* exp((3-2k)/6) (from the actual cube-key dot product <C_4,C_j>=        *)
+(* (3-2k)/3 at T=2) times the Rule-30 pm-1 value V_j (Wolfram:           *)
+(* output=(30>>idx)&1, idx=4L+2C+R). Hand-verified against the worked   *)
+(* example before writing Coq (see ZZZ scratch and the companion doc).   *)
+(*                                                                     *)
+(* Raw weights by Hamming class k from istar=4 (x := exp(1/6)):        *)
+(*   k=0: exp(1/2)=x^3   k=1: exp(1/6)=x   k=2: exp(-(1/6))=/x          *)
+(*   k=3: exp(-(1/2))=/x^3                                              *)
+(* Rule-30 pm-1 values: V4=+1 (self); d=1 = {000,101,110} = -1;         *)
+(*   d=2 = {001,010}=+1, {111}=-1; d=3={011}=+1.                        *)
+(* Result: raw numerator = x^3 - 3x + /x + /x^3, raw denominator =      *)
+(*   x^3 + 3x + 3/x + /x^3 -- exactly the grouped LHS of the above,     *)
+(*   so `raw8_factorization_rule30_T2` states the factorization for the *)
+(*   RAW sum directly. No element pool involved: the grouping is a       *)
+(*   finite algebraic identity in x (0 Admitted).                       *)
+(**********************************************************************)
+
+Lemma exp_half_cube : exp (1/2) = exp (1/6) * exp (1/6) * exp (1/6).
+Proof.
+  rewrite <- exp_plus, <- exp_plus.
+  assert (Hs : 1/6 + 1/6 + 1/6 = 1/2) by lra.
+  rewrite Hs. reflexivity.
+Qed.
+
+Lemma exp_minus_half_inv : exp (-(1/2)) = / exp (1/2).
+Proof.
+  symmetry.
+  apply inv_from_product.
+  - apply Rgt_not_eq. apply exp_pos.
+  - rewrite <- exp_plus.
+    assert (Hs : 1/2 + (-(1/2)) = 0) by lra.
+    rewrite Hs. exact exp_0.
+Qed.
+
+Lemma raw8_num_eq_grouped :
+  (-1) * exp (1/6)
+  + exp (-(1/6))
+  + exp (-(1/6))
+  + exp (-(1/2))
+  + exp (1/2)
+  + (-1) * exp (1/6)
+  + (-1) * exp (1/6)
+  + (-1) * exp (-(1/6))
+  = exp (1/6) * exp (1/6) * exp (1/6) - 3 * exp (1/6)
+    + / exp (1/6) + / (exp (1/6) * exp (1/6) * exp (1/6)).
+Proof.
+  destruct exp_pow_identities as [_ [H16n _]].
+  assert (Hxpos : 0 < exp (1/6)) by apply exp_pos.
+  pose proof (inv_from_product _ _ (Rgt_not_eq _ _ Hxpos) H16n) as Hinv16.
+  rewrite exp_half_cube.
+  rewrite exp_minus_half_inv, <- exp_half_cube.
+  rewrite <- Hinv16.
+  ring.
+Qed.
+
+Lemma raw8_den_eq_grouped :
+  exp (1/6)
+  + exp (-(1/6))
+  + exp (-(1/6))
+  + exp (-(1/2))
+  + exp (1/2)
+  + exp (1/6)
+  + exp (1/6)
+  + exp (-(1/6))
+  = exp (1/6) * exp (1/6) * exp (1/6) + 3 * exp (1/6)
+    + 3 * / exp (1/6) + / (exp (1/6) * exp (1/6) * exp (1/6)).
+Proof.
+  destruct exp_pow_identities as [_ [H16n _]].
+  assert (Hxpos : 0 < exp (1/6)) by apply exp_pos.
+  pose proof (inv_from_product _ _ (Rgt_not_eq _ _ Hxpos) H16n) as Hinv16.
+  rewrite exp_half_cube.
+  rewrite exp_minus_half_inv, <- exp_half_cube.
+  rewrite <- Hinv16.
+  ring.
+Qed.
+
+Theorem raw8_ratio_eq_grouped_rule30_T2 :
+  (( (-1) * exp (1/6) + exp (-(1/6)) + exp (-(1/6)) + exp (-(1/2))
+       + exp (1/2) + (-1) * exp (1/6) + (-1) * exp (1/6) + (-1) * exp (-(1/6)))
+   / ( exp (1/6) + exp (-(1/6)) + exp (-(1/6)) + exp (-(1/2))
+       + exp (1/2) + exp (1/6) + exp (1/6) + exp (-(1/6))))
+  =
+  ( exp (1/6) * exp (1/6) * exp (1/6) - 3 * exp (1/6) + / exp (1/6)
+      + / (exp (1/6) * exp (1/6) * exp (1/6)))
+  / ( exp (1/6) * exp (1/6) * exp (1/6) + 3 * exp (1/6) + 3 * / exp (1/6)
+      + / (exp (1/6) * exp (1/6) * exp (1/6))).
+Proof.
+  rewrite raw8_num_eq_grouped, raw8_den_eq_grouped.
+  assert (Hxpos : 0 < exp (1/6)) by apply exp_pos.
+  assert (Hxxpos : 0 < exp (1/6) * exp (1/6))
+    by (apply Rmult_lt_0_compat; exact Hxpos).
+  assert (Hxxxpos : 0 < exp (1/6) * exp (1/6) * exp (1/6))
+    by (apply Rmult_lt_0_compat; [exact Hxxpos | exact Hxpos]).
+  assert (Hxne : exp (1/6) <> 0) by (apply Rgt_not_eq; exact Hxpos).
+  assert (Hxxne : exp (1/6) * exp (1/6) <> 0) by (apply Rgt_not_eq; exact Hxxpos).
+  assert (Hden1 : 0 < exp (1/6) * exp (1/6) * exp (1/6) + 3 * exp (1/6))
+    by (apply Rplus_lt_0_compat;
+        [ exact Hxxxpos
+        | apply Rmult_lt_0_compat; [lra | exact Hxpos] ]).
+  assert (Hden2 : 0 < 3 * / exp (1/6) + / (exp (1/6) * exp (1/6) * exp (1/6)))
+    by (apply Rplus_lt_0_compat;
+        [ apply Rmult_lt_0_compat; [lra | exact (Rinv_0_lt_compat _ Hxpos)]
+        | exact (Rinv_0_lt_compat _ (Rmult_lt_0_compat _ _ Hxxpos Hxpos)) ]).
+  assert (Hdenpos : 0 < exp (1/6) * exp (1/6) * exp (1/6) + 3 * exp (1/6)
+                     + 3 * / exp (1/6) + / (exp (1/6) * exp (1/6) * exp (1/6)))
+    by (nra).
+  destruct (Rle_lt_dec 0 (exp (1/6))) as [Hxge0 | Hxlt0].
+  - field. repeat split; nra.
+  - exfalso. lra.
+Qed.
+
+Theorem raw8_factorization_rule30_T2 :
+  (( (-1) * exp (1/6) + exp (-(1/6)) + exp (-(1/6)) + exp (-(1/2))
+       + exp (1/2) + (-1) * exp (1/6) + (-1) * exp (1/6) + (-1) * exp (-(1/6)))
+   / ( exp (1/6) + exp (-(1/6)) + exp (-(1/6)) + exp (-(1/2))
+       + exp (1/2) + exp (1/6) + exp (1/6) + exp (-(1/6))))
+  = rho 3 2 * ((exp (1/3) - exp (-(1/3)) - 2)
+               / (exp (1/3) + exp (-(1/3)) + 2)).
+Proof.
+  rewrite raw8_ratio_eq_grouped_rule30_T2.
+  exact factorization_rule30_T2.
 Qed.

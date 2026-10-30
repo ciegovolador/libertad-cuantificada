@@ -1,8 +1,8 @@
-src: intento de demostración (Claude Code, ataque directo a (H1))
-title: Cierre de (H1) para la recursión aditiva real — el régimen "saciado" (tied-gradient, Observación 6bis, c<0), más la razón exacta por la que "η chico" no alcanza en general
+src: intento de demostración (Claude Code, ataque directo a la estabilidad rápida)
+title: Cierre de la estabilidad rápida para la recursión aditiva real — el régimen "saciado" (tied-gradient, Observación 6bis, c<0), más la razón exacta por la que "η chico" no alcanza en general
 o/: Claude Code (sesión 2026-08-06)
 
-# Ataque a (H1): ¿contrae el mapa `F(x;θ)=x+η·b(x;θ)` mismo, sin dañar wiring ni núcleo?
+# Ataque a la estabilidad rápida: ¿contrae el mapa `F(x;θ)=x+η·b(x;θ)` mismo, sin dañar wiring ni núcleo?
 
 **Veredicto por adelantado.** Parcialmente cerrado. La respuesta a la pregunta central del
 encargo —¿existe un umbral honesto de `η` que haga a `F` mismo (sin el amortiguamiento de
@@ -59,7 +59,7 @@ Nada de lo anterior se reprueba; lo nuevo empieza en §1.
 ## 1. Por qué "`η` chico" no puede ser la respuesta *en general*
 
 Antes de construir el caso positivo, vale la pena precisar —porque decide qué subclase hay
-que buscar— exactamente **por qué** un umbral de `η` no puede cerrar (H1) para el campo
+que buscar— exactamente **por qué** un umbral de `η` no puede cerrar la estabilidad rápida para el campo
 libre. En un punto fijo `p^\*` (`b(p^\*)=0`), `D_xF(p^\*)=I+\eta\,D_pb(p^\*)`, y por
 fluctuación-disipación `D_pb(p^\*)=(1/T)\mathrm{Cov}_w(V,C)W_q`. Para `R=2` (Observación
 5/K.23, corregido 2026-08-19 — decía "G.20", número obsoleto tras la renumeración de
@@ -175,17 +175,17 @@ Nota: la condición del Lema 3 depende sólo de `\{C_i\}=\{W_ke_i\}` y de `W_q`,
 
 Con esto, el teorema:
 
-> **Teorema (cierre de (H1), (H2) y (H4) para la instancia saciada).** Sea un campo saciado
+> **Teorema (cierre de la estabilidad rápida, la Lipschitz global de los campos y la acotación casi segura para la instancia saciada).** Sea un campo saciado
 > (§2) que además satisface: (i) `0\in\mathrm{int}(\mathrm{conv}\{C_i\})` (Lema 2); (ii)
 > `\{C_i\}` genera afinmente `\mathbb R^d` (Lema 3). Sea `L` como en el Lema 4 y
 > `$$0<\eta<\eta^\*:=\frac{2}{|c|\,T\,L}=\frac{2T}{|c|\,\|W_q\|_{op}^2\|W_k\|_{op}^2R_E^2}.$$`
 > Entonces: **(a)** existe un único `p^\*\in\mathbb R^d` con `b(p^\*)=0`; **(b)** desde
 > cualquier `p_0`, la recursión `p_{t+1}=p_t+\eta b(p_t)` converge a `p^\*` (estabilidad
-> asintótica **global**); **(c)** `\rho(D_pF(p^\*))<1`. Es decir, (H1) se cumple sin
+> asintótica **global**); **(c)** `\rho(D_pF(p^\*))<1`. Es decir, la estabilidad rápida se cumple sin
 > restricción a `R=2` ni a un cableado amortiguado — para la recursión de la Definición 1
-> exactamente como está escrita. Además, en la misma instancia: **(H2)** `b` es
+> exactamente como está escrita. Además, en la misma instancia: **la Lipschitz global de los campos** `b` es
 > globalmente Lipschitz en `\mathbb R^d` (no sólo localmente en compactos), constante
-> `|c|TL`; **(H4)** los iterados son acotados: `\|p_t-p^\*\|` es no creciente en `t` para
+> `|c|TL`; **la acotación casi segura** los iterados son acotados: `\|p_t-p^\*\|` es no creciente en `t` para
 > todo `p_0` (monotonía de Fejér, subproducto de la prueba).
 
 *Demostración.* Por el Lema 1, la recursión es `p_{t+1}=T_{\eta_{\mathrm{eff}}}(p_t)` con
@@ -212,8 +212,8 @@ gradiente **ya es** una iteración KM en disfraz, con `\theta` fijado por `\eta`
 prueba (a)–(b). Para (c): `D_pF(p^\*)=I-\eta_{\mathrm{eff}}\nabla^2\varphi(p^\*)`, y por el
 Lema 3 `\nabla^2\varphi(p^\*)\succ0` con autovalores en `(0,L]`; para
 `\eta_{\mathrm{eff}}\in(0,2/L)` cada autovalor de `D_pF(p^\*)` es `1-\eta_{\mathrm{eff}}\lambda_i\in(1-2,1)=(-1,1)`,
-luego `\rho(D_pF(p^\*))<1`. Para (H2): `D_pb(p)=cT\nabla^2\varphi(p)`, `\|D_pb(p)\|_{op}\le|c|TL`
-para todo `p` por el Lema 4, cota global. Para (H4): la propiedad estándar de operadores
+luego `\rho(D_pF(p^\*))<1`. Para la Lipschitz global de los campos: `D_pb(p)=cT\nabla^2\varphi(p)`, `\|D_pb(p)\|_{op}\le|c|TL`
+para todo `p` por el Lema 4, cota global. Para la acotación casi segura: la propiedad estándar de operadores
 `\theta`-promediados (consecuencia directa de la no-expansividad de `S` y de que `p^\*` es
 punto fijo de ambos) da `\|T_{\eta_{\mathrm{eff}}}(p)-p^\*\|\le\|p-p^\*\|` para todo `p`,
 así que `\|p_t-p^\*\|` es no creciente en `t`, en particular acotada por `\|p_0-p^\*\|`.
@@ -279,13 +279,14 @@ alcance `Coq.Reals`-only de este proyecto) y la existencia del minimizador únic
 (Lema 2), la identidad de `\theta`-promediado en sí, y la Proposición de la rama `c>0` de
 §6. El núcleo algebraico de la convexidad estricta (Lema 3) sí,
 en `coq/theories/SatiatedConvexity.v`.)*
+> **Actualización 2026-10-29.** `opial_convergence`, `unique_minimizer_is_fixed_point` y `satiated_branch_converges` ya no existen. La Observación 11(a) entera —existencia, unicidad y convergencia geométrica— está demostrada sin Opial y sin suponer el minimizador en `coq/theories/Observacion11FixedPointExists.v` (`observacion11_a`): existencia por Banach sobre la retracción radial a una bola más coercividad en su borde, convergencia por cocoercividad más monotonía fuerte en bolas.
 
 ## 6. La rama complementaria, `c>0`: expansividad total, generalización limpia de Observación 5
 
 La Observación 6bis nombra también `c>0` ("refuerza la valencia atendida"), sin explorarla
 dinámicamente. Vale la pena cerrarla aquí porque es la generalización exacta, a `R,d`
 cualesquiera, del Caso A de Observación 5 (`V_+>V_-`, repulsor para todo `\eta,T>0`) —
-información negativa útil para quien ataque (H1) por el lado de refutarla en general.
+información negativa útil para quien ataque la estabilidad rápida por el lado de refutarla en general.
 
 > **Proposición (expansividad total de la rama `c>0`).** En una instancia saciada con
 > `c>0` (en vez de `c<0`), para todo `\eta>0`, todo `T>0`, y todo `x\neq y`:
@@ -329,7 +330,7 @@ dimensión ni de número de regiones, con una prueba de tres líneas apoyada só
    `\mathrm{Cov}_w(V,C)` tenga una parte simétrica de signo constante en todo `p`; puede
    cambiar de signo región a región (de hecho lo hace en el ejemplo de multiplicidad de
    `R\ge3` citado en §4.5.10, `C=(-1,0,1)`, `V=(-1,10,-1)`, que tiene raíces con
-   estabilidades alternantes). Cerrar (H1) ahí necesitaría una hipótesis de monotonía
+   estabilidades alternantes). Cerrar la estabilidad rápida ahí necesitaría una hipótesis de monotonía
    global de `b` que no se deduce de la Definición 1 sin más estructura —el ítem que el
    agente que explora "un enunciado distinto de teorema" probablemente tenga que asumir
    explícitamente, o acotar por regímenes. **Actualización 2026-08-22**: atacado en
@@ -352,7 +353,7 @@ dimensión ni de número de regiones, con una prueba de tres líneas apoyada só
    `C_i` afinmente independientes pero sin generar —`\mathrm{Cov}_w(C,C)` tiene un núcleo
    fijo, ortogonal a `\mathrm{span}\{C_i-\bar C\}`— entonces `\varphi` es constante a lo
    largo de esas direcciones y el minimizador, si existe, es una variedad afín, no un punto
-   —(H1) exige unicidad estricta, así que ese caso también queda fuera de este cierre, no
+   —la estabilidad rápida exige unicidad estricta, así que ese caso también queda fuera de este cierre, no
    por un error de la prueba sino porque la hipótesis geométrica genuinamente no se cumple—.
 3. **La tasa de convergencia lejos de `p^\*` no es geométrica en general** (§5): Opial da
    convergencia, no una tasa; la tasa geométrica sólo está garantizada *localmente*, vía
@@ -360,7 +361,7 @@ dimensión ni de número de regiones, con una prueba de tres líneas apoyada só
    por ejemplo, para el error de *tracking* del Hecho 5 en régimen de pasos constantes,
    ítem (a) de §5 del paper, fuera del alcance de este documento), haría falta convexidad
    fuerte, no sólo estricta — una hipótesis genuinamente más fuerte que no se persiguió aquí.
-4. **(H3) no se tocó**, según el encargo (otro agente lo cubre).
+4. **los pasos decrecientes no se tocó**, según el encargo (otro agente lo cubre).
 
 ## Referencias citadas en este documento (identificadores verificados)
 

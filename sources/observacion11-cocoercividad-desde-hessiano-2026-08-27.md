@@ -168,6 +168,7 @@ completo en vez de sólo citarlo).
   diferenciar la *softmax*, el hueco genuino y ya señalado en otras partes del proyecto,
   sin relación con este documento (`\nabla^2\varphi` SÍ tiene fórmula concreta porque `φ`
   no involucra la salida completa de la atención, sólo `\ln Z`).
+> **Actualización 2026-10-29.** `opial_convergence`, `unique_minimizer_is_fixed_point` y `satiated_branch_converges` ya no existen. La Observación 11(a) entera —existencia, unicidad y convergencia geométrica— está demostrada sin Opial y sin suponer el minimizador en `coq/theories/Observacion11FixedPointExists.v` (`observacion11_a`): existencia por Banach sobre la retracción radial a una bola más coercividad en su borde, convergencia por cocoercividad más monotonía fuerte en bolas.
 
 # 5. Estado 2026-08-27, tarde — dónde queda `cocoercive_gradient` exactamente, y un atajo
    encontrado (no ejecutado)

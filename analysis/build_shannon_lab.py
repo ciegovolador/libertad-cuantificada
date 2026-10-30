@@ -2,15 +2,13 @@
 """Write artifacts/web/shannon-lab.html — Shannon Information Theory Lab.
 
 Visualizes channel capacity, mutual information, Blahut-Arimoto algorithm,
-and the connection to attention entropy H(w) from §2.1.
+and the connection to attention entropy H(w) from [[ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa]].
 
 Uses shared components: Heatmap, TourEngine, ExportManager.
 """
 
 from pathlib import Path
 
-import lab_theme
-import nav_map
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,10 +51,9 @@ CSS = """
 
 BODY = r"""<div class="wrap" tabindex="-1">
   <h1>Laboratorio de Shannon — capacidad de canal y entropía</h1>
-  <p class="eli5">Imagina que quieres enviar un mensaje por un cable ruidoso. Shannon nos dice cuánta información puedes transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
-  <p class="sub">Basado en <strong>§2.1</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y la conexión con la entropía de atención H(w) = −Σ wᵢ log wᵢ de §2.1. · v4</p>
-  <p class="note"><strong>⚠ Propuesta ilustrativa</strong>: la identificación de la atención como canal de comunicación es una analogía propuesta, no un resultado probado del paper.
-  <div class="warning-banner">⚠ Este laboratorio explora analogías con la teoría de Shannon. La identificación H(w) = entropía de la atención (§2.1) está fundamentada; la capacidad de canal de la atención es una analogía propuesta.
+  <p class="eli5">Imaginá que querés mandar un mensaje por un cable ruidoso. Shannon dice cuánta información podés transmitir de forma fiable y cómo comprimir el mensaje al máximo.</p>
+  <p class="sub">Basado en <strong>[[ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa]]</strong> (entropía H(w) de la atención) y la teoría de Shannon: capacidad de canal C = max I(X;Y), algoritmo de Blahut-Arimoto, y su conexión con la entropía de la atención, H(w) = −Σ wᵢ log wᵢ.</p>
+  <div class="warning-banner">⚠ Este laboratorio explora analogías con la teoría de Shannon. La identificación H(w) = entropía de la atención ([[ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa]]) está fundamentada; la capacidad de canal de la atención es una analogía propuesta.
   <div class="tabs" style="display:flex; gap:.5rem; margin-bottom:1rem;">
     <button class="tab-btn active" data-tab="canal">Canal</button>
     <button class="tab-btn" data-tab="conexion">Conexión atención</button>
@@ -105,7 +102,7 @@ BODY = r"""<div class="wrap" tabindex="-1">
         <label>Iteraciones máx <input type="number" id="ba-iter" min="10" max="5000" value="200"></label>
         <label>Tolerancia <input type="number" id="ba-tol" min="1e-10" max="1e-3" step="1e-10" value="1e-6"></label>
         <button class="act" id="run-ba-btn">Ejecutar</button>
-        <button class="act secondary" id="reset-ba-btn">Reset</button>
+        <button class="act secondary" id="reset-ba-btn">Reiniciar</button>
       </div>
       <div class="channel-matrix" id="ba-log" style="max-height:200px; overflow:auto;"></div>
     </div>
@@ -523,7 +520,7 @@ document.addEventListener('DOMContentLoaded', init);
 def _render_page() -> str:
     """Render the full page using shared template."""
     return template_base.render_lab_page(
-        title="Laboratorio de Shannon — capacidad de canal y entropía — libertad cuantificada",
+        title="Laboratorio de Shannon — capacidad de canal y entropía — Libertad cuantificada",
 
         description="Laboratorio interactivo de Shannon: entropía, información mutua y capacidad de canal, con sliders y curvas en vivo.",        body_html=BODY,
         slug="shannon-lab",

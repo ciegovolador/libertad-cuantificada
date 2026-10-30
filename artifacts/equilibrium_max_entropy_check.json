@@ -1,0 +1,7 @@
+{
+ "n_configs": 300,
+ "max_weight_change_across_rules_and_temperature": 2.7755575615628914e-17,
+ "max_identity_error": 2.7868596319535754e-11,
+ "n_competitors_compared": 1495,
+ "n_I_projection_violations": 0
+}

@@ -32,14 +32,14 @@ use una variante de atención dispersa) — el tensor denso `[batch, heads, seq,
 que PyTorch ya produce ES la estructura correcta; no hay ganancia en reinventarla.
 
 ### 1.2 El certificado de estabilidad ρ(D_xF) — iteración de potencia, no eigendescomposición completa
-(H1) sólo necesita `ρ(D_xF) < 1` — el AUTOVALOR DOMINANTE, no el espectro completo.
+la estabilidad rápida sólo necesita `ρ(D_xF) < 1` — el AUTOVALOR DOMINANTE, no el espectro completo.
 A escala de transformer real, `d` (dimensión del estado rápido, normalmente la
 dimensión oculta del modelo) puede ser 768–4096+; una eigendescomposición completa es
 `O(d^3)`, cara para monitoreo continuo. La **iteración de potencia** es la elección
 natural: sólo necesita productos Jacobiano-vector (computables sin materializar el
 Jacobiano completo, vía `torch.func.jvp`/`vmap`), da la magnitud del autovalor
 dominante en `O(d)` por iteración × pocas iteraciones (típicamente <20 para converger
-con margen razonable) — coincide EXACTAMENTE con lo que (H1) necesita, ni más ni
+con margen razonable) — coincide EXACTAMENTE con lo que la estabilidad rápida necesita, ni más ni
 menos. Ésta es la pieza más directamente accionable de todo lo explorado: convierte
 un certificado abstracto de estabilidad en un diagnóstico barato, ejecutable dentro
 del propio loop de entrenamiento.

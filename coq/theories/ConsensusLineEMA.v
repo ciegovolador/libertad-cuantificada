@@ -30,7 +30,7 @@
 (* ema_diagonal_is_fixed muestra que TODO punto de esa recta es fijo, *)
 (* y ema_fixed_implies_diagonal que no hay otros. El conjunto de      *)
 (* equilibrios de la auto-destilacion libre es una RECTA, no un       *)
-(* punto, y por eso ema_free_uniqueness_fails: la pieza 1 de (H1)     *)
+(* punto, y por eso ema_free_uniqueness_fails: la pieza 1 de la estabilidad rapida     *)
 (* -unicidad del equilibrio- falla de entrada.                        *)
 (*                                                                    *)
 (* No es un defecto del metodo de small-gain: ninguna norma puede     *)
@@ -48,7 +48,7 @@
 (* Esto conecta con el otro extremo de este proyecto: la cadena de la *)
 (* capa tanh probo (FixedPointUniquenessOrbit.v) que sobre la familia *)
 (* de claves-cubo la conducta tiene un UNICO cero. Es decir, lo que   *)
-(* rescata la unicidad de (H1) bajo auto-destilacion es exactamente   *)
+(* rescata la unicidad de la estabilidad rapida bajo auto-destilacion es exactamente   *)
 (* el resultado que se habia probado por otra via y para otra cosa.   *)
 (*                                                                    *)
 (* ALCANCE HONESTO                                                    *)
@@ -159,7 +159,7 @@ Proof.
   lra.
 Qed.
 
-(* Consecuencia: la pieza 1 de (H1) -unicidad del equilibrio- FALLA
+(* Consecuencia: la pieza 1 de la estabilidad rapida -unicidad del equilibrio- FALLA
    para la auto-destilacion libre. Dos puntos fijos distintos. *)
 Theorem ema_free_uniqueness_fails :
   exists a b : R, a <> b

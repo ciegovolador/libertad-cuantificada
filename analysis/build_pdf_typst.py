@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render manuscript/paper.md to a publication-quality PDF via Typst.
 
-Replaces the previous Chromium/CSS-Paged-Media pipeline (still available as
-the HTML build in build_pdf.py) with a real typesetting engine. CSS Paged
+Replaces the previous Chromium/CSS-Paged-Media pipeline (removed; build_pdf.py now
+writes only the HTML and delegates the PDF here) with a real typesetting engine. CSS Paged
 Media is a best-effort browser approximation of pagination; it required five
 separate rounds of patching (orphan headings, oversized blocks forced onto
 fresh pages, lazy-loaded images never decoding under headless print, orphan/
@@ -42,6 +42,7 @@ import datetime
 import hashlib
 import re
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -189,40 +190,70 @@ PREAMBLE = r"""
 """
 
 
-# Pandoc's Typst math writer occasionally emits a superscript/subscript
-# immediately glued to the next token with no separating space (e.g.
-# `^t\,` -> `tthin`, `^{\top}\nabla_x` -> `topnabla_x`), which Typst then
-# parses as one unknown identifier. A general regex heuristic to catch this
-# was tried and discarded: it can't distinguish a genuine glue bug from
-# ordinary multi-letter subscript content that pandoc already renders
-# correctly (e.g. `\lambda_{\max}(S_J)` -> `lambda_max\(S_J\)`, which is
-# fine as-is — the escaped `\(` is not a further token to glue with), and a
-# lookahead-based version actively corrupted that case by backtracking to a
-# shorter alternative. Every real occurrence in the current document (found
-# by compiling and fixing each error in turn, not by guessing) is patched
-# below as a literal substring replacement on Pandoc's actual output — more
-# reliable than trying to prevent the glue upstream in the LaTeX source,
-# since the source side has no visibility into which Typst keyword the
-# writer will pick for a given macro, or whether that keyword will glue.
-# If a future edit introduces a new instance, `typst compile` will fail
-# loudly with the `unknown variable` error shown above — add the fix here.
+# Pandoc's Typst math writer emits a one-character superscript/subscript glued to
+# the next token with no space (`^t\,\|p\|` -> `^tparallel`, `(D_xF)^tx` -> `^tx`,
+# `^{\top}\cdot` -> `^topdot.op`), and Typst then reads one unknown identifier.
+# Braces in the LaTeX source do not help: pandoc drops them for one-character scripts.
+# This used to be handled by a hand-kept list of literal replacements, one per instance,
+# so every new formula with the pattern broke the PDF build until someone added its
+# entry. `split_glued_scripts` handles the pattern itself: for each identifier glued to
+# `^`/`_` inside math, it asks Typst whether the identifier exists, and if it does not,
+# it splits it at the point where both halves are names Typst knows (`t`+`parallel`,
+# `top`+`chevron.l`). A real multi-letter script such as `_max` exists and is left
+# alone, which is what the discarded regex heuristic could not tell apart.
+_SCRIPT_GLUE = re.compile(r"([\^_])([A-Za-z][A-Za-z0-9.]*[A-Za-z0-9])")
+_known_cache: dict[str, bool] = {}
+
+
+def typst_knows(name: str) -> bool:
+    """True if `name` is a defined identifier in Typst math (one-letter names always are)."""
+    if len(name) == 1:
+        return True
+    if name not in _known_cache:
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "probe.typ"
+            src.write_text(f"${name}$\n", encoding="utf-8")
+            r = subprocess.run(
+                ["typst", "compile", str(src), str(Path(d) / "probe.pdf")],
+                capture_output=True, text=True,
+            )
+        _known_cache[name] = r.returncode == 0
+    return _known_cache[name]
+
+
+def _split(tok: str) -> str | None:
+    """Split an unknown glued identifier into two known parts, longest known head first."""
+    for k in range(len(tok) - 1, 0, -1):
+        head, tail = tok[:k], tok[k:]
+        if typst_knows(head) and typst_knows(tail):
+            return f"{head} {tail}"
+    return None
+
+
+def split_glued_scripts(typ_src: str) -> str:
+    def fix_math(seg: str) -> str:
+        def sub(m: re.Match) -> str:
+            tok = m.group(2)
+            if typst_knows(tok):
+                return m.group(0)
+            fixed = _split(tok)
+            return m.group(1) + fixed if fixed else m.group(0)
+
+        return _SCRIPT_GLUE.sub(sub, seg)
+
+    # Math segments are delimited by unescaped `$` in pandoc's Typst output.
+    parts = re.split(r"(?<!\\)(\$)", typ_src)
+    out, in_math = [], False
+    for part in parts:
+        if part == "$":
+            in_math = not in_math
+            out.append(part)
+        else:
+            out.append(fix_math(part) if in_math else part)
+    return "".join(out)
+
+
 KNOWN_GLUE_FIXES = (
-    ("tdot.op", "t dot.op"),  # `|\lambda|^t\cdot\|p\|` (§4.1, autovector caso ideal)
-    ("topdot.op", "top dot.op"),  # `^{\top}\cdot\nabla_x` (Prop. 6, gradiente miope)
-    ("topV", "top V"),  # `^\top V` in linear attention formula (§4.5.10)
-    ("timesQ", "times Q"),  # `[\omega]_\times Q^\top` (Apéndice D, eje axial)
-    ("iarrow.r", "i arrow.r"),  # `_i\to 0` (softmax subscript immediately before \to)
-    ("ilt.eq", "i lt.eq"),  # `_i\le` (softmax weight bound)
-    ("ithin", "i thin"),  # `_i\,V_i` (softmax weighted sum) — "thin" is itself
-    # a valid Typst spacing keyword, so this both fixes the glue and keeps
-    # the intended thin space, unlike the other fixes above which drop it.
-    ("mdelta", "m delta"),  # `(ac)^m\delta_0` (Prop. 8-adjacent LQ scaling)
-    ("mthin", "m thin"),  # `(ac)^m\,M\delta_0` (same LQ scaling block, odd case)
-    # Apéndice K.14: norm glue bugs from ^k\| and _k\| patterns
-    ("kparallel", "k parallel"),  # `^k\|` or `_k\|` in tracking theorem
-    ("kparallel", "k parallel"),  # duplicate entry for second occurrence (line 3167)
-    ("kd_", "k d_"),  # `^k d_` in Gronwall induction (K.14)
-    ("ke_", "k e_"),  # `^k e_` in Gronwall discrete (K.14)
     # Pandoc's Typst writer emits `#horizontalrule` for Markdown `---`
     # horizontal rules, but Typst has no such function. Replace with
     # a full-width line rule.
@@ -384,7 +415,7 @@ def build() -> int:
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr)
         return r.returncode
-    body_typ = fix_known_glue_bugs(r.stdout)
+    body_typ = fix_known_glue_bugs(split_glued_scripts(r.stdout))
     body_typ = unwrap_table_figures(body_typ)
 
     OUT_TYP.parent.mkdir(exist_ok=True)

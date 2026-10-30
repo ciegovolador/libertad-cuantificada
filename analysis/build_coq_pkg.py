@@ -221,9 +221,14 @@ def main() -> int:
     else:
         # Check for coqc
         coqc = find_coqc()
-        if coqc:
+        if coqc and not check_coqc_version(coqc):
+            # A .vo from another Coq (e.g. the Rocq 9.1 switch of coq/README.md) does not load
+            # in jsCoq 8.17, and check.sh `--load`s any package with .vo files: packaging them
+            # would silently break the WASM checker. Source-only is slower but correct.
+            print("coqc is not 8.17 (jsCoq's version) — building source-only .coq-pkg")
+            build_source_pkg(pkg_path, THEORIES)
+        elif coqc:
             print(f"Using coqc: {coqc}")
-            check_coqc_version(coqc)
             vo_files = compile_v_files(coqc, THEORIES)
             if not vo_files:
                 print("No .vo files produced — falling back to source-only package")

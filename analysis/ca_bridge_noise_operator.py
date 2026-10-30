@@ -131,7 +131,6 @@ def main() -> int:
 
     # 1. General identity, non-affine rule 110 (already in paper.md, Apendice F.2)
     n3 = 3
-    ks3 = keys(n3)
     table110 = [(110 >> i) & 1 for i in range(8)]
     values110 = [1.0 if b else -1.0 for b in table110]
     result["rule_110_identity_check"] = verify_identity_general(
@@ -145,7 +144,6 @@ def main() -> int:
 
     # 3. Cross-scale check at n=9 (Game of Life scale)
     n9 = 9
-    ks9 = keys(n9)
 
     def chi_values(S_mask, n):
         return [chi_S(idx, S_mask, n) for idx in range(2 ** n)]

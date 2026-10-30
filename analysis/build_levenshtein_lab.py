@@ -4,8 +4,8 @@
 Interactive token sequence editor with live Levenshtein distance to a reference
 sequence and Economic Complexity Index (ECI) computation for multiple sequences.
 
-Grounded in Apéndice J.8/J.9: Levenshtein as candidate for bisimulation metric
-at T>0 and for I.4 reachability; ECI as empirical grounding for C (sustrato).
+Grounded in [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]] and [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]: Levenshtein as candidate for bisimulation metric
+at T>0 and for [[ref:3627369e-ebb1-4a9f-aae7-4f51e084ed03]] reachability; ECI as empirical grounding for the conditions C.
 
 Uses shared components: SequenceEditor, Heatmap, ExportManager, EmbedBuilder.
 """
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import lab_theme
 import nav_map
+import paper_refs
 import template_base
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,13 +88,13 @@ HTML = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fbfaf7">
-<meta name="description" content="Laboratorio de Levenshtein + ECI: distancia entre secuencias de conducta.">
-<meta property="og:title" content="Laboratorio de Levenshtein + Complejidad Económica — libertad cuantificada">
-<meta property="og:description" content="Laboratorio de Levenshtein + ECI: distancia entre secuencias de conducta.">
+<meta name="description" content="Laboratorio de Levenshtein y complejidad económica: distancia entre secuencias de conducta.">
+<meta property="og:title" content="Laboratorio de Levenshtein + Complejidad Económica — Libertad cuantificada">
+<meta property="og:description" content="Laboratorio de Levenshtein y complejidad económica: distancia entre secuencias de conducta.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <!--NAV_HEAD_JS-->
-<title>Laboratorio de Levenshtein + Complejidad Económica — libertad cuantificada</title>
+<title>Laboratorio de Levenshtein + Complejidad Económica — Libertad cuantificada</title>
 <!--FONT_LINKS-->
 <link rel="stylesheet" href="site.css">
 <style>
@@ -163,9 +164,9 @@ HTML = r"""<!doctype html>
 <!--NAV-->
 <div class="wrap" id="contenido" tabindex="-1">
   <!--KICKER-->
-  <h1>Laboratorio de Levenshtein + Complejidad Económica</h1>
+  <h1>Laboratorio de Levenshtein y complejidad económica</h1>
   <p class="eli5">Dos collares de cuentas: ¿cuántas cuentas tenés que cambiar, sacar o agregar para que uno quede igual al otro? Ese número es la distancia. Jugá con los collares y mirá el número cambiar.</p>
-  <p class="sub">Fundamentado en <strong>Apéndice J.8/J.9</strong>: Levenshtein como candidato para métrica de bisimulación a T>0 y para alcanzabilidad (I.4); ECI (Hidalgo-Hausmann) como grounding empírico del sustrato C. <span class="warning-banner">⚠ Esto es una <em>propuesta ilustrativa</em>, no un resultado probado: J.8/J.9 son conjeturas abiertas (ver paper).</span></p>
+  <p class="sub">Fundamentado en <strong>[[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]] y [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]</strong>: Levenshtein como candidato para métrica de bisimulación a T>0 y para alcanzabilidad ([[ref:3627369e-ebb1-4a9f-aae7-4f51e084ed03]]); el índice de complejidad económica (ECI, Hidalgo–Hausmann) como anclaje empírico de las condiciones C. <span class="warning-banner">⚠ Esto es una <em>propuesta ilustrativa</em>, no un resultado probado: las dos lecturas son conjeturas abiertas (ver [[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]] y [[ref:0421e09e-1b1b-4d91-b112-28880ab1477a]]).</span></p>
 
   <div class="layout">
     <div class="panel">
@@ -208,7 +209,7 @@ HTML = r"""<!doctype html>
         <h3 style="margin: 0 0 .6rem; font-size: 1rem;">Secuencias adicionales (para ECI multi-secuencia)</h3>
         <div id="extra-seqs"></div>
         <button class="act secondary" id="add-seq-btn">+ Añadir secuencia</button>
-        <p class="note">El ECI (Economic Complexity Index) calcula Diversidad × Ubicuidad estilo Hidalgo-Hausmann sobre todas las secuencias. Mínimo 2 secuencias.</p></div>
+        <p class="note">El índice de complejidad económica (ECI) calcula Diversidad × Ubicuidad estilo Hidalgo-Hausmann sobre todas las secuencias. Mínimo 2 secuencias.</p></div>
 
       <div class="card presets">
         <label>Presets: <select id="preset-select"><option value="">— Seleccionar —</option></select></label>
@@ -709,7 +710,7 @@ def render() -> str:
         + " · v4 e090223</p>"
     )
 
-    return (
+    return paper_refs.resolve(
         HTML.replace("<!--FONT_LINKS-->", lab_theme.FONT_LINKS)
         .replace("/*__REGISTER_CSS__*/", lab_theme.REGISTER_CSS + lab_theme.STATION_CSS)
         .replace('href="site.css"', 'href="' + lab_theme.site_css_href() + '"')

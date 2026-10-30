@@ -10,7 +10,7 @@ Verbatim de la discusión, para referencia futura y/o el paper. Las dos libertad
 
 ## Tabla de los cuatro casos
 
-| valor | `γ` — libertad-de-meta `1−γ` | `|λ|` — libertad-de-continuación |
+| valor | `γ` — libertad-de-meta `1−γ` | `\|λ\|` — libertad-de-continuación |
 |---|---|---|
 | **= 1** | **cinta** (filo de-meta): libertad-de-meta **nula** — el esfuerzo no cierra la brecha | **filo**: continuación **máxima** — la persona se preserva y sigue jugando |
 | **= 0** | **entorno inerte**: libertad-de-meta **máxima** (`1−γ=1`); punto neutro (con `γ<0` = el entorno ayuda) | **aniquilación** (`E p = 0`): continuación **nula** — `</s>` por absorción total en un paso |

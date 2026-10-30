@@ -6,8 +6,8 @@ o/: continuación directa de `sources/h1-discrete-cycle-averaging-route.md` (202
 
 **Veredicto por adelantado.** El hueco declarado en el paper —"con pasos constantes se
 espera *tracking* con error $O(\eta+\eta_s/\eta)$ … que **no probamos aquí**" (K.5, L2572-2579)—
-se cierra de raíz: bajo las hipótesis que el paper ya usa para el Hecho 5 ((H1) con la
-refinación exponencial uniforme, (H2) Lipschitz, (H4) acotación), el sistema acoplado de la
+se cierra de raíz: bajo las hipótesis que el paper ya usa para el Hecho 5 (la estabilidad rápida con la
+refinación exponencial uniforme, la Lipschitz global de los campos, la acotación casi segura), el sistema acoplado de la
 Definición 6 con **pasos constantes** $(\eta,\eta_s)$, $\eta_s\ll\eta$, satisface, para todo
 $k\le T/\eta_s$ y todo $T>0$ finito:
 
@@ -22,11 +22,11 @@ cadena de claims del paper: (i) el interpolado lento es una **pseudo-trayectoria
 yacen en el conjunto invariante encadenado-transitivo de la EDO — la Reina Roja rotacional, los
 ciclos de Hopf y el ciclo del caso LQ describen, en el límite, el objeto **real** que el marco
 implementa; (ii) en la variante de **pasos decrecientes** $(\eta_k,\eta_{s,k})$ que satisfacen
-las condiciones (H3) del Hecho 5, la conclusión del Hecho 5 vale **directamente sobre el
+las condiciones los pasos decrecientes del Hecho 5, la conclusión del Hecho 5 vale **directamente sobre el
 iterado**, sin interpolación de por medio. Lo que este teorema **no** hace —dicho sin
-suavizar—: no cierra (H4) (la acotación sigue siendo hipótesis, igual que para el Hecho 5), no
+suavizar—: no cierra la acotación casi segura (la acotación sigue siendo hipótesis, igual que para el Hecho 5), no
 da convergencia casi segura del iterado con pasos constantes (sólo *tracking* de la EDO en
-horizontes finitos y contención del límite), y no toca (H1) (la unicidad/estabilidad del punto
+horizontes finitos y contención del límite), y no toca la estabilidad rápida (la unicidad/estabilidad del punto
 fijo rápido sigue siendo la condición de partida).
 
 ---
@@ -49,7 +49,7 @@ decrecientes**. El gap que este documento cierra: (T) usa pasos constantes, y el
 "el iterado rastrea la EDO" con pasos constantes estaba **declarado, no probado**
 (`manuscript/paper.md`, K.5: "Dos honestidades sobre el Hecho 5 … Primera: … Con pasos
 constantes se espera *tracking* con error $O(\eta+\eta_s/\eta)$ … que **no probamos aquí**:
-la brecha queda declarada (§5)"). Esta es la "Primera honestidad"; la "Segunda" —(H4) es
+la brecha queda declarada (§5)"). Esta es la "Primera honestidad"; la "Segunda" —la acotación casi segura es
 hipótesis, no hecho— sigue siendo cierta y este documento **no** la cierra.
 
 Se reutilizan, citadas sin reprobar: el Lema 1 del paper ($x^*\in C^1$, $\bar g\in C^1$,
@@ -65,24 +65,24 @@ cerradas neutras — Benaïm, 1999; Borkar y Meyn, 2000).
 $\dot\theta=-\bar g(\theta)$ con $\theta(0)=\theta_0$, y sea $K\subset\Theta_0$ un compacto
 con interior tal que $\{\theta(t):t\in[0,T]\}\subset\mathrm{int}\,K$. Se asume:
 
-**(A1) Contracción exponencial uniforme de la capa rápida (refinación de (H1) en $K$).**
+**Contracción exponencial uniforme de la capa rápida (refinación de la estabilidad rápida en $K$).**
 Existen $c>0$, $R>0$, $\bar\eta>0$ tales que para todo $\theta\in K$ y todo
 $\eta\in(0,\bar\eta)$: $h(x^*(\theta),\theta)=0$; el mapa de Euler $T_{\theta,\eta}(x):=x+\eta
 h(x,\theta)$ es una contracción hacia $x^*(\theta)$ en la norma, con
 $\|T_{\theta,\eta}(x)-x^*(\theta)\|\le(1-c\eta)\|x-x^*(\theta)\|$ para todo $x$ con
 $\|x-x^*(\theta)\|\le R$; y los iterados $(x_k,\theta_k)$ de (T) con $k\le T/\eta_s$ quedan en
-la región $\|x_k-x^*(\theta_k)\|\le R$ (esto último es una forma local de (H4)).
+la región $\|x_k-x^*(\theta_k)\|\le R$ (esto último es una forma local de la acotación casi segura).
 
-**(A2) Regularidad uniforme en $K\times D$.** $x^*$ es Lipschitz con constante $L_{x^*}$; $g$
+**la Lipschitz uniforme en $K$ Regularidad uniforme en $K\times D$.** $x^*$ es Lipschitz con constante $L_{x^*}$; $g$
 es Lipschitz con constante $L_g$ (y acotada); $\bar g$ es Lipschitz con constante $L_{\bar g}$
 en $K$; y la derivada temporal de $\bar g$ a lo largo del flujo está acotada:
 $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|\le M_2$ para $t\in[0,T]$. (Todo sale de $F\in C^1$,
-$\mathcal F_X\in C^2$, Lema 1(i), y compacidad — es (H2) del Hecho 5.)
+$\mathcal F_X\in C^2$, Lema 1(i), y compacidad — es la Lipschitz global de los campos del Hecho 5.)
 
-**(A3) Separación de escalas.** $\eta_s/\eta\to0$ (en particular, basta $\eta_s=\eta^{1+\varepsilon}$),
+**la separación de escalas Separación de escalas.** $\eta_s/\eta\to0$ (en particular, basta $\eta_s=\eta^{1+\varepsilon}$),
 y $\eta\in(0,\bar\eta)$.
 
-> **Teorema T1 (*tracking*, pasos constantes, determinista).** Bajo (A1)–(A3), para todo
+> **Teorema T1 (*tracking*, pasos constantes, determinista).** Bajo las tres hipótesis uniformes, para todo
 > $k\le T/\eta_s$,
 > $$ \|\theta_k-\theta(k\eta_s)\| \le e^{L_{\bar g}T}\,\|\theta_0-\theta(0)\|
 >    + e^{L_{\bar g}T}\Big(\frac{2\,L_{x^*}L_g^2}{c\,L_{\bar g}}\,\frac{\eta_s}{\eta}
@@ -100,14 +100,14 @@ y $\eta\in(0,\bar\eta)$.
 teorema del valor medio sobre la segunda variable,
 $$ x^*(\theta_{k+1})-x^*(\theta_k) = D_\theta x^*(\theta_k)(\theta_{k+1}-\theta_k) + O(\|\theta_{k+1}-\theta_k\|^2), $$
 con $\theta_{k+1}-\theta_k=-\eta_s\,g(x_k,\theta_k)$ acotado por $\eta_s\|g\|_\infty$ (acotado
-en (A2)), así que el error de cuadrado es $O(\eta_s^2)$. Entonces, usando $h(x^*(\theta),\theta)=0$,
+en la Lipschitz uniforme en $K$), así que el error de cuadrado es $O(\eta_s^2)$. Entonces, usando $h(x^*(\theta),\theta)=0$,
 $$ \delta_{k+1} = T_{\theta_k,\eta}(x_k) - x^*(\theta_k) - \big(x^*(\theta_{k+1})-x^*(\theta_k)\big)
 = \big[T_{\theta_k,\eta}(x_k)-x^*(\theta_k)\big] + \eta_s\,D_\theta x^*(\theta_k)\,g(x_k,\theta_k) + O(\eta_s^2). $$
-Por (A1) y (A2):
+Por la estabilidad rápida uniforme en $K$ y la Lipschitz uniforme en $K$:
 $$ \|\delta_{k+1}\| \le (1-c\eta)\,\|\delta_k\| + \eta_s\,L_{x^*}\|g\|_\infty + O(\eta_s^2) \le (1-c\eta)\,\|\delta_k\| + \eta_s\,L_{x^*}L_g\,(\|\delta_k\|+\|g(x^*(\theta_k),\theta_k)\|). $$
 Para $\eta$ chico basta absorber el término lineal: sea $B=L_{x^*}\|g\|_\infty$ (acotado en $K$);
 reordenando (con $\eta_s L_{x^*}L_g \le c\eta/2$, que se cumple para $\eta_s/\eta$ suficientemente
-chico —escala (A3)), se tiene la desigualdad escalar de la recurrencia
+chico —escala la separación de escalas), se tiene la desigualdad escalar de la recurrencia
 $$ \|\delta_{k+1}\| \le (1-\tfrac{c}{2}\eta)\,\|\delta_k\| + \eta_s B. $$
 Iterando la recurrencia escalar (suma geométrica — el Lema 2.1 más abajo),
 $$ \|\delta_k\| \le \big(1-\tfrac{c}{2}\eta\big)^k\,\|\delta_0\| + \eta_s B
@@ -115,7 +115,7 @@ $$ \|\delta_k\| \le \big(1-\tfrac{c}{2}\eta\big)^k\,\|\delta_0\| + \eta_s B
    \le \big(1-\tfrac{c}{2}\eta\big)^k\,\|\delta_0\| + \frac{\eta_s B}{c\eta/2}
    = \big(1-\tfrac{c}{2}\eta\big)^k\,\|\delta_0\| + \frac{2L_{x^*}\|g\|_\infty}{c}\,\frac{\eta_s}{\eta}. $$
 Reemplazando $\|g\|_\infty$ por la cota uniforme $L_g(\|x^*\|_\infty+R+\ldots)$ y renombrando la
-constante — es (T1b) con $c/2$ en vez de $c$; basta relajar (A1) a $c/2$ en la definición.
+constante — es (T1b) con $c/2$ en vez de $c$; basta relajar la estabilidad rápida uniforme en $K$ a $c/2$ en la definición.
 
 **Paso 2 (esquema de Euler perturbado).** Descomponemos
 $$ g(x_k,\theta_k) = \bar g(\theta_k) + \rho_k, \qquad
@@ -129,8 +129,11 @@ Sea $e_k:=\theta_k-\theta(k\eta_s)$. Sumando y restando, con el error de truncac
 Euler $\tau_k:=\theta((k+1)\eta_s)-\theta(k\eta_s)+\eta_s\,\bar g(\theta(k\eta_s))$,
 $$ e_{k+1} = e_k - \eta_s\big[\bar g(\theta_k)-\bar g(\theta(k\eta_s))\big] + \eta_s\,\rho_k + \tau_k,
 \qquad \|\tau_k\| \le \tfrac12 M_2\,\eta_s^2, $$
-donde $M_2$ acota $\|\frac{d}{dt}\bar g(\theta(t))\|$ (hipótesis (A2); es la consistencia del
-esquema de Euler). Por Lipschitz de $\bar g$ y la desigualdad triangular,
+donde $M_2$ es la constante de consistencia del esquema de Euler. **No es una hipótesis
+propia**: $M_2:=L_{\bar g}\|\bar g\|_\infty$ sirve, derivado de las constantes que la Lipschitz uniforme en $K$ ya
+declara, comparando la trayectoria contra la parábola de la cota en vez de expandirla por Taylor
+—de modo que tampoco hace falta que $\bar g$ sea derivable— (`EulerTruncationFromLipschitz.v`,
+2026-09-18; 20 `Qed`, las dos toolchains). Por Lipschitz de $\bar g$ y la desigualdad triangular,
 $$ \|e_{k+1}\| \le (1+\eta_s L_{\bar g})\,\|e_k\| + \eta_s R + \tfrac12 M_2\eta_s^2. $$
 
 **Paso 3 (Gronwall discreto).** La desigualdad escalar $e_{k+1}\le(1+a)e_k+b$ con
@@ -173,8 +176,8 @@ lenta $\dot\theta=-\bar g(\theta)$. Aplicando el teorema de Benaïm (1999, Thm. 
 Meyn, 2000) en su versión determinista: el conjunto $\omega$-límite de $\{\theta_k\}$ está
 contenido en el conjunto **invariante internamente encadenado-transitivo** de la EDO lenta.
 
-> **Corolario C1 (contención del límite).** Bajo (A1)–(A3) con $\eta_s/\eta\to0$ (y la
-> acotación (H4) que (A1) localiza), todo punto de acumulación de los $\theta_k$ (pasos
+> **Corolario C1 (contención del límite).** Bajo las tres hipótesis uniformes con $\eta_s/\eta\to0$ (y la
+> acotación la acotación casi segura que la estabilidad rápida uniforme en $K$ localiza), todo punto de acumulación de los $\theta_k$ (pasos
 > constantes) es un punto del conjunto invariante internamente encadenado-transitivo de
 > $\dot\theta=-\bar g(\theta)$.
 
@@ -205,8 +208,8 @@ $(\eta_k,\eta_{s,k})$ en vez de constantes, esa idealización deja de ser una id
 
 > **Teorema T2 (Hecho 5 aplicado al iterado).** Sean $(\eta_k)_{k\ge0}$, $(\eta_{s,k})_{k\ge0}$
 > con $\eta_k,\eta_{s,k}\to0$, $\sum_k\eta_k=\sum_k\eta_{s,k}=\infty$, $\sum_k(\eta_k^2
-> +\eta_{s,k}^2)<\infty$, $\eta_{s,k}/\eta_k\to0$. Bajo (H1) (con la refinación uniforme (A1)),
-> (H2), y (H4) (acotación de los iterados), el sistema
+> +\eta_{s,k}^2)<\infty$, $\eta_{s,k}/\eta_k\to0$. Bajo la estabilidad rápida (con la refinación uniforme la estabilidad rápida uniforme en $K$),
+> la Lipschitz global de los campos, y la acotación casi segura (acotación de los iterados), el sistema
 > $$ x_{k+1}=x_k+\eta_k h(x_k,\theta_k), \qquad
 >    \theta_{k+1}=\theta_k-\eta_{s,k}\,g(x_k,\theta_k) $$
 > satisface $\|x_k-x^*(\theta_k)\|\to0$ y $\theta_k$ converge al conjunto invariante
@@ -223,22 +226,25 @@ La honestidad que queda en pie para T2:
 - **El aprendizaje se ralentiza** (ya declarado en §5 ítem 1(a) del paper): $\eta_k\to0$ es la
   definición de "cada vez aprende menos por paso"; el *tradeoff* es el de la literatura de
   pasos decrecientes. T2 no lo elimina; lo hace explícito y teoremático.
-- **(H4) sigue siendo hipótesis.** T2 no la prueba. La evidencia numérica del propio proyecto
-  (`analysis/h1_exploration.py`, 720 combinaciones) muestra que los pasos decrecientes
-  **rescatan la acotación** en la gran mayoría de los casos que divergían con paso constante,
-  pero **no** rescatan la unicidad del punto fijo rápido —(H1) sigue siendo el umbral real—.
-- **No toca (H1).** T1 y T2 presuponen la unicidad/estabilidad global de la capa rápida. El
+- **la acotación casi segura sigue siendo hipótesis.** T2 no la prueba. La evidencia numérica del propio proyecto
+  (`analysis/h1_exploration.py`, 720 combinaciones de la capa rápida) muestra que los pasos
+  decrecientes **no** la rescatan: detienen la trayectoria lejos de todo punto fijo
+  ($\Vert b\Vert\ge10^{-2}$ al final en 3410 de 3726 arranques que divergían con paso constante),
+  y no dan unicidad en ningún caso —la estabilidad rápida sigue siendo el umbral real; ver
+  `sources/umbral-rapido-lento-barrido-numerico.md` §3, que corrige una lectura anterior basada en
+  un clasificador por incremento—.
+- **No toca la estabilidad rápida.** T1 y T2 presuponen la unicidad/estabilidad global de la capa rápida. El
   hueco de la instancia *softmax* libre (Observación 5/6) no cambia: el *tracking* cierra el
-  puente discreto→EDO, no la puerta de entrada (H1).
+  puente discreto→EDO, no la puerta de entrada la estabilidad rápida.
 
 ---
 
 ## 4. Lo que esto NO cierra (límites honestos)
 
-1. **Acotación (H4).** T1 la localiza (A1) y T2 la asume. El escape lineal del caso canónico
+1. **Acotación la acotación casi segura.** T1 la localiza la estabilidad rápida uniforme en $K$ y T2 la asume. El escape lineal del caso canónico
    ($R=2$, Observación 5, y la familia $R=3$ de `h1-discrete-cycle-averaging-route.md`) es
    comportamiento del iterado real que ningún *tracking* rescata, porque ahí no hay EDO lenta
-   que rastrear —la capa rápida ni siquiera es acotada. El *tracking* empieza donde (H1) ya
+   que rastrear —la capa rápida ni siquiera es acotada. El *tracking* empieza donde la estabilidad rápida ya
    funciona.
 2. **Convergencia casi segura con pasos constantes.** T1 da *tracking* de la EDO en
    horizontes finitos y contención del límite (C1), no convergencia de $\theta_k$ a un punto.
@@ -249,12 +255,13 @@ La honestidad que queda en pie para T2:
 3. **La bola abierta de la Observación 6 y el Teorema 1 en dimensión general** no cambian:
    son la misma falta de maquinaria espectral (autovalores complejos / Routh-Hurwitz general)
    que la tabla de verificación ya declara, sin relación con el puente discreto→EDO.
-4. **Mecanización.** El núcleo cuantitativo de T1 —la recurrencia contractiva con fuente
-   (Lema 2.1) que produce el término $O(\eta_s/\eta)$— está mecanizado en Coq
-   (`coq/theorems_native/TwoTimescaleTracking.v`, mathcomp nativo, 0 `Admitted`). El teorema
-   T1 completo (tres pasos: contracción + Euler perturbado + Gronwall discreto, con la
-   maquinaria de compacidad/Lipschitz de campos $C^1$ no lineales) queda a nivel de análisis,
-   **no** mecanizado — mismo estatus honesto que el resto del Apéndice K.
+4. **Mecanización — cerrada al 2026-09-18, ver §8.** Los tres pasos de T1 están mecanizados:
+   el núcleo cuantitativo y el ensamblaje en `coq/theories/ConstantStepTrackingLemma.v` (WASM,
+   sobre el precedente nativo `coq/theories_native/TwoTimescaleTracking.v`), y la mitad de Euler
+   del Paso (ii) en `coq/theories/EulerTruncationFromLipschitz.v`, que además la **deriva** en
+   vez de importarla. Lo que sigue importado, al mismo nivel al que este proyecto importa
+   Brouwer/Opial/Baillon–Haddad, es la existencia/unicidad/regularidad de la solución
+   $\theta(t)$ de la EDO lenta —o sea las tres hipótesis uniformes mismas—, y toda la cadena WASM es escalar.
 
 ---
 
@@ -322,24 +329,24 @@ a línea si alguien va a citar `HessianSmoothness` como el cierre de B.3.
 §4 "Lo que esto NO cierra") y se re-derivó desde cero —no desde una lista cacheada— cada
 lugar de `paper.md` que declaraba el puente pasos-constantes→EDO como abierto
 (`grep -n "pasos constantes|tracking|rastre"`), más los lugares que listaban esa brecha
-como parte de (H1)–(H4) o de §5 ítem 1(a).
+como parte de las cuatro hipótesis del puente o de §5 ítem 1(a).
 
 **Qué se encontró.** Nueve ubicaciones vivas (fuera de `reviews/`, que quedan como
 registro histórico sin tocar) declaraban la brecha con distinto grado de detalle: el
 Resumen (dos veces), §4.5 no la mencionaba directamente, §5 ítem 1(a) y su prescripción,
 el resumen de §6.1 (ítem 11), la tabla y la frase de cierre de Apéndice K.2, el párrafo
-de Apéndice K.10 sobre Kwon et al./Shen y Chen, la bala de Apéndice K.12, la fila (H3) de
+de Apéndice K.10 sobre Kwon et al./Shen y Chen, la bala de Apéndice K.12, la fila los pasos decrecientes de
 la tabla de Apéndice K.13, y el propio Apéndice K.14 (que era sólo un puntero a §5, sin
 contenido).
 
 **Qué se corrigió.** Las nueve ubicaciones se actualizaron para reflejar el estado real:
-el puente **está cerrado como teorema, condicional a (H1) local y uniforme** (no
-incondicional — (H1) mismo para el campo libre *softmax* sigue abierto, y eso se
+el puente **está cerrado como teorema, condicional a la estabilidad rápida local y uniforme** (no
+incondicional — la estabilidad rápida misma para el campo libre *softmax* sigue abierto, y eso se
 preservó explícitamente en cada ubicación reescrita, para no repetir el error de
 sobreclamar). Apéndice K.14 pasó de puntero vacío a contener el Teorema de *tracking*
 (T1 de este archivo), su Corolario de pseudo-trayectoria asintótica (C1), el Teorema
 "Hecho 5 aplicado al iterado" (T2 de este archivo) con su propia demostración, y los
-cuatro límites honestos de la §4 de este archivo, traducidos a la numeración (H1)–(H4)
+cuatro límites honestos de la §4 de este archivo, traducidos a la numeración las cuatro hipótesis del puente
 del paper en vez de a las etiquetas locales T1/T2/Lema 2.1/2.2 de este archivo —evitando
 la colisión de numeración que motivó la disciplina de renumerar-contra-el-archivo
 (STYLE_GUIDE §XVI). No se citó `analysis/h1_exploration.py` en la prosa nueva
@@ -361,3 +368,72 @@ una oración nueva en `manuscript/paper.md` §6.4 con el mismo desglose.
 ubicación natural que el propio `paper.md` reservaba para "pasos constantes" (§5 ítem
 1(a)) y para "los ciclos de Hopf" (cruce ya citado desde §4.4, línea con "Hopf (Apéndice
 K.14)"). No se creó una ubicación nueva.
+
+---
+
+## 8. La constante de Euler no era una hipótesis (Claude Code, 2026-09-18)
+
+`coq/theories/EulerTruncationFromLipschitz.v` — 23 `Qed`, 0 `Admitted`, verificado en las **dos**
+toolchains (`./coq/check.sh` código 0 y `coqc` 9.1.1 nativo código 0).
+
+### 8.1 Qué estaba abierto
+
+`ConstantStepTrackingLemma.v` cerraba los Pasos (i) y (iii) y la mitad Lipschitz del Paso (ii), y
+declaraba lo que faltaba en su propia nota de alcance:
+
+> «What is STILL an imported hypothesis, not mechanized: the Euler truncation-error bound
+> $\tau_k=O(\eta_s^2)$ itself (Taylor's theorem for the $C^2$ slow flow — la Lipschitz uniforme en $K$'s own $M_2$ bound
+> stands in for its conclusion, not its derivation).»
+
+Era el único ∅ de la fila «Apéndice K.14» de §6.4.
+
+### 8.2 El resultado: la hipótesis sobraba
+
+La la Lipschitz uniforme en $K$ del paper pedía $\|D\bar g(\theta(t))\,\bar g(\theta(t))\|\le M_2$ a lo largo del
+flujo — la ruta de Taylor, que necesita $\bar g$ **derivable**. No hace falta:
+
+$$|\theta(t+\eta)-\theta(t)+\eta\,\bar g(\theta(t))|\ \le\ \tfrac12\,L\,G\,\eta^2,$$
+
+con $L$ la constante de Lipschitz de $\bar g$ y $G$ una cota de $|\bar g|$ sobre la trayectoria
+—las **dos** ya declaradas en la Lipschitz uniforme en $K$—. De ahí $M_2:=LG$ sirve
+(`M2_is_not_an_extra_hypothesis`): la cláusula extra no es una hipótesis independiente sino una
+**consecuencia** de las otras dos.
+
+### 8.3 Cómo, y por qué eso es lo que la hace más general
+
+No se expande por Taylor: se **compara la trayectoria contra la parábola de la cota**. Con
+$\phi(s):=\theta(s)-\theta(t)+(s-t)\bar g(\theta(t))$ —que vale $0$ en $s=t$ y $\tau$ en
+$s=t+\eta$—, la función $\tfrac{LG}{2}(s-t)^2\pm\phi(s)$ tiene derivada
+$LG(s-t)\mp(\bar g(\theta(s))-\bar g(\theta(t)))$, que es $\ge0$ porque
+$|\bar g(\theta(s))-\bar g(\theta(t))|\le L|\theta(s)-\theta(t)|\le LG(s-t)$. Las dos ramas
+son no decrecientes y dan las dos desigualdades.
+
+Como el argumento nunca deriva $\bar g$, **pide menos regularidad que el enunciado del paper**. Y
+eso no es retórica: `Rabs_is_one_lipschitz` y `Rabs_not_derivable_at_0` viven **dentro del
+archivo** y exhiben un campo 1-Lipschitz no derivable, para el cual la ruta clásica no puede
+siquiera *enunciar* $M_2$ — podar la distinción rompe la compilación.
+
+*Nota de táctica, porque costó identificarla*: no sirve `derive_increasing_interv`, que exige
+derivada **estrictamente** positiva; acá se anula justo en el extremo izquierdo $s=t$. Es
+`MVT_cor1`, exactamente el reparto que la nota de CLAUDE.md sobre ese lema describe.
+
+### 8.4 La composición, que es lo que evita el sobre-reclamo
+
+Cerrar la cota y dejarla en otro archivo **no** cierra K.14: $M_2$ seguiría siendo un parámetro
+del ensamblaje, con la instanciación afirmada en prosa y ejecutada en ningún lado. Por eso el
+archivo importa `Libertad.ConstantStepTrackingLemma` y hace las dos uniones:
+
+- `slow_step_recursion` — del iterado lento real
+  $\theta_{k+1}=\theta_k-\eta_s\bar g(\theta_k)+\eta_s\rho_k$ sale la recursión de error del
+  Paso (ii) con la constante **ya instanciada**,
+  $|e_{k+1}|\le(1+\eta_sL)|e_k|+\eta_sM_\rho+\tfrac{LG}{2}\eta_s^2$, que es exactamente la
+  forma que `slow_tracking_bound` consume.
+- `tracking_bound_with_derived_euler_constant` — la cota del Teorema,
+  $e^{LT}\big(M_\rho/L+G\eta_s/2\big)$, **sin ningún parámetro $M_2$ en toda la cadena**.
+
+### 8.5 Lo que sigue abierto
+
+Que $LG$ sea la constante **óptima**: domina a $\sup\|D\bar g\,\bar g\|$ y puede ser
+estrictamente mayor ($\bar g=\sin$ da $LG=1$ contra un supremo de $1/2$). Es un resultado de
+**redundancia** de la hipótesis, no de finura de la constante. Y todo es escalar, como el resto de
+la cadena WASM.
