@@ -531,7 +531,7 @@ Proof.
                (fun j => sum_f_R0 (fun k => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
                                              * (w k * Ccal j k)) d) nR)
       by (intros j _; rewrite fdg_sum_f_R0_scal; reflexivity).
-    rewrite (sum_f_R0_swap
+    rewrite (sgm_sum_swap
                (fun j k => (weightvec nR d Ccal Wq T (alongu x u t) j / T) * (w k * Ccal j k))
                nR d).
     rewrite (fdg_sum_f_R0_ext

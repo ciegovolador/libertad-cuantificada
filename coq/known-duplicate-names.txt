@@ -136,7 +136,7 @@ dist2: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, Krasnoselski
 dist2_gradient_step_expand: BaillonHaddadSatiatedConvergence, SatiatedCocoercivityDischarge
 dist2_gradient_step_expand_add: BaillonHaddadSatiatedConvergence, SatiatedBranchExpansive
 dot: PsdRepeller, SatiatedConvexity
-dotp: BendixsonGeneralDim, CoupledSmallGainVector, KrasnoselskiiMannConvergence, OperatorNormAttention, SatiatedMonotoneGradientDischarge
+dotp: BendixsonGeneralDim, CoupledSmallGainVector, KrasnoselskiiMannConvergence, OperatorNormAttention
 dotp_sym: BaillonHaddadSatiatedConvergence, BendixsonGeneralDim, SatiatedBranchExpansive, SatiatedCocoercivityDischarge
 dotv: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection, GramSchmidtStep, MonotoneForcesGradientTied, OrthogonalComplementInvariant
 dotv_sym: GramSchmidtStep, MonotoneForcesGradientTied
@@ -187,7 +187,7 @@ opnorm2_le_mul: AttentionNonExpansiveGeneralDim, OperatorNormAttention
 opnorm2_le_scale: AttentionNonExpansiveGeneralDim, OperatorNormAttention
 orbit: Bisimulation, FixedPointUniquenessOrbit
 phi: LinearAttention, SatiatedDescentLemma
-quad_in_t_nonneg: BendixsonGeneralDim, MonotoneForcesGradientTied, PsdRepeller, SatiatedHessianPointwiseBound
+quad_in_t_nonneg: BendixsonGeneralDim, MonotoneForcesGradientTied, PsdRepeller
 quad_lb: LyapunovRayleighSandwich, PerturbationMeasurementVectorGamma, SlowGameStability
 quad_ub: LyapunovRayleighSandwich, PerturbationMeasurementVectorGamma, SlowGameStability
 rank1_symmetry_extends_via_span: GradientTiedReadUniqueness, SymmetricRankOneSpan
@@ -204,14 +204,13 @@ sum_f_R0_ext: AntisymmetricFD_Bivector, BendixsonGeneralDim, FieldTheory, Fluctu
 sum_f_R0_ge0: PsdRepeller, SatiatedConvexity
 sum_f_R0_le: AttentionNonExpansiveGeneralDim, PopoviciuVarianceBound, SatiatedHessianPointwiseBound, TiedLineMultiRegionInstance
 sum_f_R0_minus: AntisymmetricFD_Bivector, BendixsonGeneralDim, FluctuationDissipation, FluctuationDissipationGeneralDim, GradientTiedReadUniqueness, PopoviciuVarianceBound, PriceAttention
-sum_f_R0_nonneg: AntisymmetricFD_Bivector, BendixsonGeneralDim, FluctuationDissipation, PopoviciuVarianceBound, SatiatedGradientMonotone
+sum_f_R0_nonneg: AntisymmetricFD_Bivector, BendixsonGeneralDim, FluctuationDissipation, PopoviciuVarianceBound
 sum_f_R0_nonneg_zero: BendixsonGeneralDim, PopoviciuVarianceBound
-sum_f_R0_opp: BendixsonGeneralDim, SatiatedDescentLemma
 sum_f_R0_plus: AntisymmetricFD_Bivector, BendixsonGeneralDim, FluctuationDissipation, FluctuationDissipationGeneralDim, PopoviciuVarianceBound, PriceAttention, RankOnePrimitives
 sum_f_R0_pos: AntisymmetricFD_Bivector, FieldTheory, FluctuationDissipation, FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
 sum_f_R0_scal: AntisymmetricFD_Bivector, BendixsonGeneralDim, FieldTheory, FluctuationDissipation, FluctuationDissipationGeneralDim, PopoviciuVarianceBound, PriceAttention
 sum_f_R0_scal_r: AntisymmetricFD_Bivector, RankOnePrimitives
-sum_f_R0_swap: BendixsonGeneralDim, RankOnePrimitives, SatiatedGradientMonotone
+sum_f_R0_swap: BendixsonGeneralDim, RankOnePrimitives
 sum_f_R0_zero_const: BendixsonGeneralDim, PsdRepeller
 trJ: BivectorLagrange, LQPotentialRotational, LinearAttention, RecursiveSelfImprovement, SlowRuleGameLQ
 trJ_eq: LinearAttention, SlowRuleGameLQ
@@ -227,7 +226,7 @@ varv: AttentionNonExpansiveGeneralDim, OperatorNormAttention
 varv_bound: AttentionNonExpansivePaperThreshold, OperatorNormAttention
 varv_ge0: AttentionNonExpansiveGeneralDim, OperatorNormAttention
 vscal: DampedWiringKMConvergence, KrasnoselskiiMannConvergence, SatiatedBranchExpansive, SatiatedDescentLemma
-vsub: BanachContractionDecay, DampedWiringKMConvergence, KrasnoselskiiMannConvergence, SatiatedMonotoneGradientDischarge
+vsub: BanachContractionDecay, DampedWiringKMConvergence, KrasnoselskiiMannConvergence
 wcov: PopoviciuVarianceBound, SatiatedConvexity
 weight: AntisymmetricFD_Bivector, FieldTheory, FluctuationDissipation
 weight_along_deriv: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection

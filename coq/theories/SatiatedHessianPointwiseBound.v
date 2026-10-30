@@ -16,7 +16,7 @@
 (* Schwarz bound to get the upper side too.                                *)
 (*                                                                        *)
 (* NEW machinery: `dotv_cauchy_schwarz` (this project's usual division-    *)
-(* free construction -- `nsq_zero_dotp_zero`/`quad_in_t_nonneg`, same       *)
+(* free construction -- `nsq_zero_dotp_zero`/`shp_quad_in_t_nonneg`, same       *)
 (* technique as `BendixsonGeneralDim.v`'s own `cauchy_schwarz`, re-derived  *)
 (* locally for `dotv`/`d` to avoid that file's `nat -> nat -> R` matrix     *)
 (* convention colliding with this project's `fdg_mv`/`dotv` one).               *)
@@ -124,7 +124,7 @@ Proof.
     lra.
 Qed.
 
-Lemma quad_in_t_nonneg (u v : nat -> R) (t : R) :
+Lemma shp_quad_in_t_nonneg (u v : nat -> R) (t : R) :
   0 <= dotv d u u - 2 * t * dotv d u v + t * t * dotv d v v.
 Proof. unfold dotv. apply quad_in_t_nonneg_gen. Qed.
 
@@ -133,7 +133,7 @@ Proof.
   destruct (Req_dec (dotv d v v) 0) as [Hv0 | Hv0].
   - rewrite (dotv_zero_forces u v Hv0), Hv0. nra.
   - assert (Hvpos : 0 < dotv d v v) by (pose proof (dotv_nonneg v); lra).
-    pose proof (quad_in_t_nonneg u v (dotv d u v / dotv d v v)) as H.
+    pose proof (shp_quad_in_t_nonneg u v (dotv d u v / dotv d v v)) as H.
     apply (Rmult_le_compat_r (dotv d v v)) in H; [ | lra].
     field_simplify in H; nra.
 Qed.

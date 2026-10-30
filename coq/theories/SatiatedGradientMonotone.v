@@ -44,7 +44,7 @@
 (* real object, not an abstract stand-in, and not requiring vector_TFC/   *)
 (* RiemannInt at all (pure 1D Ranalysis). Does NOT literally instantiate   *)
 (* `BaillonHaddadSatiatedConvergence.v`'s abstract `monotone_gradient`     *)
-(* Hypothesis (that file's `Vec`/`dotp` convention and this one's          *)
+(* Hypothesis (that file's `Vec`/`sdotp` convention and this one's          *)
 (* `nat -> R`/`dotv` are the same underlying objects, but wiring the two    *)
 (* Sections together -- matching dimension parameters, translating         *)
 (* `grad` into that file's exact shape -- is a small remaining connection, *)
@@ -74,8 +74,8 @@ Hypothesis HT : T > 0.
    (which doesn't need it), re-derived locally rather than importing a second file
    for one lemma (same collision-avoidance convention as PsdRepeller.v/
    BaillonHaddadSatiatedConvergence.v elsewhere in this project). Identical to
-   BendixsonGeneralDim.v's own `sum_f_R0_swap`. *)
-Lemma sum_f_R0_swap (f : nat -> nat -> R) (k m : nat) :
+   BendixsonGeneralDim.v's own `sgm_sum_swap`. *)
+Lemma sgm_sum_swap (f : nat -> nat -> R) (k m : nat) :
   sum_f_R0 (fun i => sum_f_R0 (fun j => f i j) m) k
   = sum_f_R0 (fun j => sum_f_R0 (fun i => f i j) k) m.
 Proof.
@@ -132,7 +132,7 @@ Qed.
 (* --- weightvec is always strictly positive: needed for the sum-of- --- *)
 (* --- squares argument below (weights, not just any reals). ---      --- *)
 
-Lemma sum_f_R0_nonneg (f : nat -> R) (k : nat) :
+Lemma sgm_sum_nonneg (f : nat -> R) (k : nat) :
   (forall i, (i <= k)%nat -> 0 <= f i) -> 0 <= sum_f_R0 f k.
 Proof.
   induction k as [|k IH]; intro Hnn; simpl.
@@ -224,7 +224,7 @@ Proof.
     rewrite He, fdg_sum_f_R0_minus, fdg_sum_f_R0_scal. reflexivity. }
   rewrite Hz, Rmult_0_r, Rminus_0_r in Hsq.
   rewrite <- Hsq.
-  apply sum_f_R0_nonneg.
+  apply sgm_sum_nonneg.
   intros j _.
   rewrite Rmult_assoc.
   assert (Hw0 := weightvec_pos (alongu p0 u t0) j).
@@ -333,7 +333,7 @@ Proof.
                (fun j => sum_f_R0 (fun k => (weightvec nR d Ccal Wq T (alongu x u t) j / T)
                                              * ((fdg_mv d Wq u) k * Ccal j k)) d) nR)
       by (intros j _; rewrite fdg_sum_f_R0_scal; reflexivity).
-    rewrite (sum_f_R0_swap
+    rewrite (sgm_sum_swap
                (fun j k => (weightvec nR d Ccal Wq T (alongu x u t) j / T) * ((fdg_mv d Wq u) k * Ccal j k))
                nR d).
     rewrite (fdg_sum_f_R0_ext

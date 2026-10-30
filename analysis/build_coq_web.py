@@ -75,6 +75,8 @@ ALL_THEORIES = [
     "ExplicitRepellerRadius.v",
     "ExpansiveLoopConverse.v",
     "AutomatonBridgeSampledChain.v",
+    "Observacion11FixedPointExists.v",
+    "Observacion19Margin.v",
 ]
 FEATURED = "SlowRuleGameLQ.v"  # richest self-contained proof (Prop. 8, LQ closed form)
 
@@ -86,6 +88,7 @@ HAS_DEPS = {
     "PsdRepeller.v", "SatiatedConvexity.v",
     "HopfKappa0Crossing.v", "ExplicitRepellerRadius.v", "ExpansiveLoopConverse.v",
     "AutomatonBridgeSampledChain.v",
+    "Observacion11FixedPointExists.v", "Observacion19Margin.v",
 }
 # "LinearAttention.v" removed 2026-08-21 (deep audit I.6): dead entry — the
 # file is never in ALL_THEORIES, so this dependency flag was never read.

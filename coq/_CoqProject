@@ -230,3 +230,9 @@
 -theories/SoftmaxAttentionNonExpansive.v
 -theories/WeightDecayObservableDynamics.v
 -theories/ReducedObjectiveUniqueBelowThreshold.v
+-theories/Observacion11GeometricConvergence.v
+-theories/Observacion19RealDynamics.v
+-theories/Observacion11SpectralRadius.v
+-theories/SoftmaxQueryBounds.v
+-theories/Observacion11FixedPointExists.v
+-theories/Observacion19Margin.v
