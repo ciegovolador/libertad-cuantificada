@@ -279,6 +279,7 @@ alcance `Coq.Reals`-only de este proyecto) y la existencia del minimizador únic
 (Lema 2), la identidad de `\theta`-promediado en sí, y la Proposición de la rama `c>0` de
 §6. El núcleo algebraico de la convexidad estricta (Lema 3) sí,
 en `coq/theories/SatiatedConvexity.v`.)*
+> **Actualización 2026-10-29.** `opial_convergence`, `unique_minimizer_is_fixed_point` y `satiated_branch_converges` ya no existen. La Observación 11(a) entera —existencia, unicidad y convergencia geométrica— está demostrada sin Opial y sin suponer el minimizador en `coq/theories/Observacion11FixedPointExists.v` (`observacion11_a`): existencia por Banach sobre la retracción radial a una bola más coercividad en su borde, convergencia por cocoercividad más monotonía fuerte en bolas.
 
 ## 6. La rama complementaria, `c>0`: expansividad total, generalización limpia de Observación 5
 

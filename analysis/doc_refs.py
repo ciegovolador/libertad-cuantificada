@@ -46,7 +46,54 @@ LINK = re.compile(rf"\[([^\]\n]+)\]\(ref:({UUID})\)")
 REFLINK = re.compile(r"\[([^\]\n]+)\]\[([0-9a-f]{8})\]")
 DEFS_HEAD = ("<!-- Referencias al paper: las genera analysis/doc_refs.py desde "
              "manuscript/result-ids.json; no editar a mano. -->")
-DEF_LINE = re.compile(rf"^\[([0-9a-f]{{8}})\]: ref:({UUID})[ \t]*$", re.M)
+# A definition line points at the paper section that holds the result, so the link opens in
+# any Markdown viewer (GitHub included); the stable id rides in the link title. Until
+# 2026-10-30 the target was the bare id, `ref:<uuid>`, which no viewer can follow: every link
+# in the reading guide went nowhere outside the generated site. Both forms are read back.
+DEF_LINE = re.compile(rf'^\[([0-9a-f]{{8}})\]: (?:ref:({UUID})|\S+ "ref:({UUID})")[ \t]*$', re.M)
+PAPER = ROOT / "manuscript" / "paper.md"
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+ID_COMMENT = re.compile(rf"<!-- id: ({UUID}) -->")
+
+
+def gh_slug(heading: str) -> str:
+    """GitHub's anchor for a heading: markup dropped, lowercase, letters/digits/spaces/hyphens
+    kept (accented letters included), spaces to hyphens."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+    text = re.sub(r"[*`$\\]", "", text).lower()
+    return "".join(c for c in text if c.isalnum() or c in " -_").replace(" ", "-")
+
+
+def paper_anchors() -> dict[str, str]:
+    """uuid -> anchor of the heading that holds it: the heading right after its id comment
+    (sections, appendices), else the nearest heading above (numbered results)."""
+    lines = PAPER.read_text(encoding="utf-8").splitlines()
+    seen: dict[str, int] = {}
+    slug_at: list[str | None] = []
+    current = None
+    for line in lines:
+        m = HEADING.match(line)
+        if m:
+            base = gh_slug(m.group(2))
+            n = seen.get(base, 0)
+            seen[base] = n + 1
+            current = base if n == 0 else f"{base}-{n}"
+        slug_at.append(current)
+    out = {}
+    for i, line in enumerate(lines):
+        for m in ID_COMMENT.finditer(line):
+            nxt = next((j for j in range(i + 1, min(i + 3, len(lines))) if lines[j].strip()), None)
+            out[m.group(1)] = slug_at[nxt] if nxt is not None and HEADING.match(lines[nxt]) else slug_at[i]
+    return out
+
+
+def def_target(uid: str, doc: Path | None, anchors: dict[str, str]) -> str:
+    if doc is None:
+        return f"ref:{uid}"
+    import os
+    rel = os.path.relpath(PAPER, doc.parent).replace(os.sep, "/")
+    slug = anchors.get(uid)
+    return f'{rel}#{slug} "ref:{uid}"' if slug else f'{rel} "ref:{uid}"'
 
 # Una cita al paper escrita a mano. Lo que no es cita al paper queda fuera a propósito:
 # "§N" sin punto es una sección del propio NUCLEO; un "§" pegado a un nombre de archivo
@@ -87,7 +134,7 @@ def prefixes(table: dict[str, tuple[str, str]]) -> dict[str, str]:
     return out
 
 
-def sync(text: str, table: dict[str, tuple[str, str]]) -> tuple[str, list[str]]:
+def sync(text: str, table: dict[str, tuple[str, str]], doc: Path | None = None) -> tuple[str, list[str]]:
     """Reescribe cada etiqueta desde el registro, pasa la forma larga a la corta y regenera el
     bloque de definiciones; devuelve (texto, errores)."""
     errors = []
@@ -115,7 +162,8 @@ def sync(text: str, table: dict[str, tuple[str, str]]) -> tuple[str, list[str]]:
     body = REFLINK.sub(short_form, LINK.sub(long_form, body))
     used = sorted({k for _, k in REFLINK.findall(body) if k in pre})
     if used:
-        body += "\n" + DEFS_HEAD + "\n" + "".join(f"[{k}]: ref:{pre[k]}\n" for k in used)
+        anchors = paper_anchors() if doc is not None else {}
+        body += "\n" + DEFS_HEAD + "\n" + "".join(f"[{k}]: {def_target(pre[k], doc, anchors)}\n" for k in used)
     return body, errors
 
 
@@ -160,7 +208,7 @@ DOCS = {NUCLEO: live_part, MAPA: lambda text: text, GUIA: lambda text: text}
 def sync_file(path: Path = NUCLEO) -> tuple[str, str, int, list[str]]:
     """(texto actual, texto sincronizado, etiquetas cambiadas, errores) de un documento."""
     text = path.read_text(encoding="utf-8")
-    new, errors = sync(text, entries())
+    new, errors = sync(text, entries(), path)
     stale = sum(a != b for a, b in zip(REFLINK.findall(text), REFLINK.findall(new))) + len(LINK.findall(text))
     stale += int(new != text and stale == 0)  # definition block out of date
     return text, new, stale, errors

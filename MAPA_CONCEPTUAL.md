@@ -240,7 +240,7 @@ Formato: `origen → destino` · estado · qué dice esa conexión.
 | relación | estado | qué dice |
 |---|---|---|
 | `Lagr → Gödel` | ~ | existencia de regla ≠ alcanzabilidad; ¿dónde cae el marco como sistema formal? |
-| `Coq → lq` | ◐ | `SlowRuleGameLQ.v` verifica partes de la [Proposición 9][fd9648e7] con 0 admits (otras partes ∅, [Apéndice O][e6c74be4]) |
+| `Coq → lq` | ✓ | `SlowRuleGameLQ.v` verifica el caso lineal-cuadrático con 0 admits, y la [Proposición 9][fd9648e7] entera está verificada, derivada de la capa rápida (archivo en su fila del [Apéndice O][e6c74be4]) |
 | `Coq → noid` | ✓ | `Pursuit.v` verifica la no-identificabilidad con el MVT real de `Coq.Reals` |
 | `Coq → conflicto` | ✓ | `BivectorLagrange.v` verifica los dos casos (acierto/error) vía la identidad de Lagrange, en dimensión general |
 | `NFL → γ` | ✓ | sin subjetividad universalmente mejor a priori; en coevolución el ganador lo fija `γ/\|λ\|` |
@@ -257,60 +257,60 @@ tabla es sólo el grafo (qué se conecta con qué y con qué estatus), no una se
 la nota conceptual.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
-[0421e09e]: ref:0421e09e-1b1b-4d91-b112-28880ab1477a
-[08e54d89]: ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f
-[10b692c4]: ref:10b692c4-9263-4ea6-a089-a0434c30ee46
-[12ecc9d2]: ref:12ecc9d2-c308-49f3-abfa-968ce7335aa2
-[1724e8f6]: ref:1724e8f6-c281-4eb1-96ac-5bb92b9e3eb4
-[1b6d96db]: ref:1b6d96db-1fce-4b8d-adfd-1c2f1c2734dd
-[23ca5e33]: ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69
-[27f4b266]: ref:27f4b266-dc72-42cd-ad04-a4c2bc1a56e1
-[2b226741]: ref:2b226741-5ce0-4cd1-a70a-e5dfb0b4e11b
-[2b5855b6]: ref:2b5855b6-ad0b-4353-8827-975f214947e8
-[3308e096]: ref:3308e096-9f86-4ca7-9863-5af13b59ed93
-[33acb515]: ref:33acb515-8c1b-457d-bf3c-630a9b110bb7
-[35364ed1]: ref:35364ed1-13ac-413e-abb4-b55e4dc26f5a
-[35871d6b]: ref:35871d6b-82cf-4460-9e81-e050cfc4eb51
-[35dbd699]: ref:35dbd699-649e-49cc-9e73-bf265112f2d8
-[3dcb503c]: ref:3dcb503c-93d8-4dbb-95cf-871040121ebf
-[4190e4b7]: ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c
-[4cc3f233]: ref:4cc3f233-fedc-4cde-8247-31c484c1f32f
-[603d8e61]: ref:603d8e61-c6a6-4e3f-ad64-59b56a1a0ca0
-[66f7e1ad]: ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8
-[6ce8a7df]: ref:6ce8a7df-d279-4db5-b3cf-83ab7ade122b
-[6eccdce2]: ref:6eccdce2-387c-42bc-9aec-b4b8877872db
-[71c3ff50]: ref:71c3ff50-b662-4b20-a910-4687d21959e8
-[73652025]: ref:73652025-8216-4bfd-9cf7-0251504aa2e9
-[78a3e7a6]: ref:78a3e7a6-a40a-4aa2-9fe9-3eea127c6366
-[7b816721]: ref:7b816721-32c2-4ac6-94dc-67faec17a4ed
-[80f1b2b6]: ref:80f1b2b6-f42a-4f00-8dc8-79067a4b10d2
-[813c0cf1]: ref:813c0cf1-fba7-4044-809b-65eec9502e7d
-[8a3810b0]: ref:8a3810b0-a262-4418-a4f8-c3c6837f042e
-[927c002a]: ref:927c002a-30bf-48f6-8ce2-79bf659ecf36
-[94515021]: ref:94515021-7317-489f-bbd1-74fcf3ff9438
-[a63e28d0]: ref:a63e28d0-0f17-4805-8dc2-1264b499e795
-[a6c36731]: ref:a6c36731-9442-42b9-accb-18a347274c1b
-[ab92906d]: ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa
-[ab937ad4]: ref:ab937ad4-2858-4607-bfee-fe57377d74ea
-[af2214e8]: ref:af2214e8-c4b4-404a-845c-4f97227bc3c0
-[b08088d1]: ref:b08088d1-4d2d-4a3b-ab91-8ff7811608bb
-[b425b9a3]: ref:b425b9a3-cea7-4785-894e-04899b7e6c6d
-[b4d563a4]: ref:b4d563a4-f4b6-4e96-a42d-92019cee816d
-[b6bb104b]: ref:b6bb104b-d67c-4610-8e8c-160c254100ff
-[be4dfbf1]: ref:be4dfbf1-86c1-4624-a84b-5ae31f88e44c
-[c619d486]: ref:c619d486-e34b-46c7-a0f2-6c39104510a3
-[c73609a9]: ref:c73609a9-0bef-46a3-bbb4-838a22f3b944
-[c875b005]: ref:c875b005-c80f-447e-af11-9aa3e63306be
-[c8ccb8bd]: ref:c8ccb8bd-bf4e-441d-8e03-260b16e452a7
-[cbb42061]: ref:cbb42061-1c65-48b7-8e04-17d59b94f5f3
-[cffa5935]: ref:cffa5935-21b0-432b-b69d-1b68d2b5ebc8
-[d3826d50]: ref:d3826d50-5363-4b67-8da6-008ff5eee5ce
-[d3eedbcc]: ref:d3eedbcc-131e-4d62-8af1-cc5caa667c09
-[e03985d1]: ref:e03985d1-b875-43fb-8e0e-60648cb9e5a2
-[e2a67850]: ref:e2a67850-fd9a-4acb-92ec-d92af988718f
-[e6c74be4]: ref:e6c74be4-df72-4f92-848f-f2a48ded379f
-[e7bedece]: ref:e7bedece-25c1-477d-af1c-c6d3f7a69a99
-[e8c0507c]: ref:e8c0507c-68e5-4c6c-91e6-506667d0cc5c
-[ec1be526]: ref:ec1be526-74d1-4ff9-80b1-dc6455bedf4d
-[ecba2324]: ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0
-[fd9648e7]: ref:fd9648e7-6f62-40a1-921b-3c7b501027ff
+[0421e09e]: manuscript/paper.md#apéndice-h-puentes-con-la-literatura-externa-propuesta-no-desarrollada "ref:0421e09e-1b1b-4d91-b112-28880ab1477a"
+[08e54d89]: manuscript/paper.md#42-el-caso-lineal-bilateral-completo "ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f"
+[10b692c4]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:10b692c4-9263-4ea6-a089-a0434c30ee46"
+[12ecc9d2]: manuscript/paper.md#e1-el-eje-de-destinos "ref:12ecc9d2-c308-49f3-abfa-968ce7335aa2"
+[1724e8f6]: manuscript/paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:1724e8f6-c281-4eb1-96ac-5bb92b9e3eb4"
+[1b6d96db]: manuscript/paper.md#l1-la-valencia-multivector "ref:1b6d96db-1fce-4b8d-adfd-1c2f1c2734dd"
+[23ca5e33]: manuscript/paper.md#f3-las-clases-de-wolfram-alineación-heurística "ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69"
+[27f4b266]: manuscript/paper.md#apéndice-d-vida-como-secuencia-precisiones-y-empoderamiento "ref:27f4b266-dc72-42cd-ad04-a4c2bc1a56e1"
+[2b226741]: manuscript/paper.md#m1-el-acoplamiento "ref:2b226741-5ce0-4cd1-a70a-e5dfb0b4e11b"
+[2b5855b6]: manuscript/paper.md#k9-el-caso-lineal-cuadrático-resuelto-por-completo "ref:2b5855b6-ad0b-4353-8827-975f214947e8"
+[3308e096]: manuscript/paper.md#apéndice-m-el-acoplamiento-de-clifford-entre-bp-y-be-propuesta "ref:3308e096-9f86-4ca7-9863-5af13b59ed93"
+[33acb515]: manuscript/paper.md#f1-el-puente-exacto "ref:33acb515-8c1b-457d-bf3c-630a9b110bb7"
+[35364ed1]: manuscript/paper.md#32-la-libertad-no-se-siente-se-mide "ref:35364ed1-13ac-413e-abb4-b55e4dc26f5a"
+[35871d6b]: manuscript/paper.md#42-el-caso-lineal-bilateral-completo "ref:35871d6b-82cf-4460-9e81-e050cfc4eb51"
+[35dbd699]: manuscript/paper.md#21-el-campo-y-la-conducta "ref:35dbd699-649e-49cc-9e73-bf265112f2d8"
+[3dcb503c]: manuscript/paper.md#43-el-criterio-general-linealizado-con-sus-límites "ref:3dcb503c-93d8-4dbb-95cf-871040121ebf"
+[4190e4b7]: manuscript/paper.md#21-el-campo-y-la-conducta "ref:4190e4b7-2f98-4bd1-ac26-b6b13b51217c"
+[4cc3f233]: manuscript/paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:4cc3f233-fedc-4cde-8247-31c484c1f32f"
+[603d8e61]: manuscript/paper.md#2-preliminares-el-campo-la-conducta-y-el-juego-acoplado "ref:603d8e61-c6a6-4e3f-ad64-59b56a1a0ca0"
+[66f7e1ad]: manuscript/paper.md#21-el-campo-y-la-conducta "ref:66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8"
+[6ce8a7df]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:6ce8a7df-d279-4db5-b3cf-83ab7ade122b"
+[6eccdce2]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:6eccdce2-387c-42bc-9aec-b4b8877872db"
+[71c3ff50]: manuscript/paper.md#22-dos-jugadores-el-juego-acoplado "ref:71c3ff50-b662-4b20-a910-4687d21959e8"
+[73652025]: manuscript/paper.md#k4-el-sistema-a-dos-escalas "ref:73652025-8216-4bfd-9cf7-0251504aa2e9"
+[78a3e7a6]: manuscript/paper.md#k8-cooperativo-y-adversarial-j--s_j--a-y-la-reina-roja-rotacional "ref:78a3e7a6-a40a-4aa2-9fe9-3eea127c6366"
+[7b816721]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:7b816721-32c2-4ac6-94dc-67faec17a4ed"
+[80f1b2b6]: manuscript/paper.md#m3-lecturas-candidatas--conjetura-no-resultado "ref:80f1b2b6-f42a-4f00-8dc8-79067a4b10d2"
+[813c0cf1]: manuscript/paper.md#k11-la-reina-roja-tampoco-se-siente-se-mide-por-protocolo "ref:813c0cf1-fba7-4044-809b-65eec9502e7d"
+[8a3810b0]: manuscript/paper.md#k8-cooperativo-y-adversarial-j--s_j--a-y-la-reina-roja-rotacional "ref:8a3810b0-a262-4418-a4f8-c3c6837f042e"
+[927c002a]: manuscript/paper.md#1-introducción "ref:927c002a-30bf-48f6-8ce2-79bf659ecf36"
+[94515021]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:94515021-7317-489f-bbd1-74fcf3ff9438"
+[a63e28d0]: manuscript/paper.md#41-el-caso-ideal "ref:a63e28d0-0f17-4805-8dc2-1264b499e795"
+[a6c36731]: manuscript/paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:a6c36731-9442-42b9-accb-18a347274c1b"
+[ab92906d]: manuscript/paper.md#apéndice-c-tres-lecturas-de-la-misma-computación "ref:ab92906d-5b40-408a-b2e0-c4d40190b7fa"
+[ab937ad4]: manuscript/paper.md#k11-la-reina-roja-tampoco-se-siente-se-mide-por-protocolo "ref:ab937ad4-2858-4607-bfee-fe57377d74ea"
+[af2214e8]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:af2214e8-c4b4-404a-845c-4f97227bc3c0"
+[b08088d1]: manuscript/paper.md#k9-el-caso-lineal-cuadrático-resuelto-por-completo "ref:b08088d1-4d2d-4a3b-ab91-8ff7811608bb"
+[b425b9a3]: manuscript/paper.md#m2-estructura-elemental "ref:b425b9a3-cea7-4785-894e-04899b7e6c6d"
+[b4d563a4]: manuscript/paper.md#23-un-caso-trabajado-conway-y-las-máquinas-celulares "ref:b4d563a4-f4b6-4e96-a42d-92019cee816d"
+[b6bb104b]: manuscript/paper.md#64-cobertura-de-verificación-mecánica-coq "ref:b6bb104b-d67c-4610-8e8c-160c254100ff"
+[be4dfbf1]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:be4dfbf1-86c1-4624-a84b-5ae31f88e44c"
+[c619d486]: manuscript/paper.md#apéndice-b-lambda-rho-y-los-límites-de-la-linealización "ref:c619d486-e34b-46c7-a0f2-6c39104510a3"
+[c73609a9]: manuscript/paper.md#k7-el-teorema-de-estabilidad-local "ref:c73609a9-0bef-46a3-bbb4-838a22f3b944"
+[c875b005]: manuscript/paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:c875b005-c80f-447e-af11-9aa3e63306be"
+[c8ccb8bd]: manuscript/paper.md#apéndice-n-problemas-abiertos-con-su-prescripción "ref:c8ccb8bd-bf4e-441d-8e03-260b16e452a7"
+[cbb42061]: manuscript/paper.md#k5-la-reducción-el-iterado-lento-sigue-una-ecuación-diferencial-importado "ref:cbb42061-1c65-48b7-8e04-17d59b94f5f3"
+[cffa5935]: manuscript/paper.md#apéndice-l-el-bivector-de-la-valencia-al-juego-de-reglas "ref:cffa5935-21b0-432b-b69d-1b68d2b5ebc8"
+[d3826d50]: manuscript/paper.md#31-persecución-y-acoplamiento "ref:d3826d50-5363-4b67-8da6-008ff5eee5ce"
+[d3eedbcc]: manuscript/paper.md#k7-el-teorema-de-estabilidad-local "ref:d3eedbcc-131e-4d62-8af1-cc5caa667c09"
+[e03985d1]: manuscript/paper.md#m3-lecturas-candidatas--conjetura-no-resultado "ref:e03985d1-b875-43fb-8e0e-60648cb9e5a2"
+[e2a67850]: manuscript/paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:e2a67850-fd9a-4acb-92ec-d92af988718f"
+[e6c74be4]: manuscript/paper.md#apéndice-o-verificación-mecánica-resultado-por-resultado "ref:e6c74be4-df72-4f92-848f-f2a48ded379f"
+[e7bedece]: manuscript/paper.md#k4-el-sistema-a-dos-escalas "ref:e7bedece-25c1-477d-af1c-c6d3f7a69a99"
+[e8c0507c]: manuscript/paper.md#apéndice-e-la-clasificación-teoría-independiente "ref:e8c0507c-68e5-4c6c-91e6-506667d0cc5c"
+[ec1be526]: manuscript/paper.md#m3-lecturas-candidatas--conjetura-no-resultado "ref:ec1be526-74d1-4ff9-80b1-dc6455bedf4d"
+[ecba2324]: manuscript/paper.md#31-persecución-y-acoplamiento "ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0"
+[fd9648e7]: manuscript/paper.md#k9-el-caso-lineal-cuadrático-resuelto-por-completo "ref:fd9648e7-6f62-40a1-921b-3c7b501027ff"

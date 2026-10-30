@@ -533,6 +533,9 @@
       "title": "la rama saciada cierra la estabilidad rápida de un jugador",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
+        "Observacion11FixedPointExists.v",
+        "Observacion11GeometricConvergence.v",
+        "Observacion11SpectralRadius.v",
         "SatiatedConvexity.v"
       ]
     },
@@ -559,6 +562,8 @@
         "FluctuationDissipationGeneralDim.v",
         "LinearizationImpliesLocalStability.v",
         "NearTiedLineLocalStability.v",
+        "Observacion19Margin.v",
+        "Observacion19RealDynamics.v",
         "TiedLineMultiRegionInstance.v"
       ]
     },

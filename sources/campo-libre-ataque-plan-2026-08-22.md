@@ -17,6 +17,7 @@ is when `b` is literally a gradient of a convex function (the tied/satiated bran
 free `V`, `Cov_w(V,C)` can change sign region-to-region with no structural reason not
 to — a concrete counterexample already exists (`C=(-1,0,1), V=(-1,10,-1)`, `R=3`,
 alternating stability roots, `sources/umbral-rapido-lento-cierre-regimen-saciado.md:330-331`).
+> **Update 2026-10-29.** `satiated_branch_converges` and the Opial axiom are gone; Observation 11(a) is proved without Opial in `coq/theories/Observacion11FixedPointExists.v` (`observacion11_a`).
 
 The source doc names the prescribed-but-unattempted path explicitly (§5 line 81, §7
 line 333-335): *"la vía de operadores monótonos que el propio paper prescribe en §5,
@@ -325,6 +326,7 @@ not attempted here), and (c) one genuinely new explicit condition tying the two 
 `step_nl x := step n M eta x + eta * Rem x` strictly contracts too, for every nonzero `x`
 with `nsq(x) < rho^2`. This is genuine local asymptotic stability of the fixed point for
 the real dynamics, not just its linearization — the corrected, right-sized Tier 2.
+> **Update 2026-10-29.** Observation 19 no longer rests on `HRem_bound`: `coq/theories/Observacion19RealDynamics.v` derives the nonlinear contraction from the softmax field itself, and `coq/theories/Observacion19Margin.v` derives the margin `r0` from admissibility and takes `p*` from Observation 11 (`observacion19`).
 
 Proof mechanics, worth recording: `nsq_step_nl_expand` expands `nsq(step_nl x)` via the
 exact same four-step `sum_f_R0_ext`/`sum_f_R0_plus`/`sum_f_R0_scal_l`/`ring` pattern
