@@ -130,8 +130,8 @@ stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico se
 toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
-**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 231 teorias de
-`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 45 de
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las 237 teorias de
+`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las 46 de
 `coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
 siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
@@ -145,14 +145,14 @@ espurios bajo contencion, y 47 archivos no eran autocontenidos. La causa comun e
 **bookkeeping entre el trabajo y lo que revisa el trabajo**, asi que esa capa tambien se
 verifica: todo `.v` esta en `_CoqProject` (fallo que este proyecto redescubrio tres
 veces), `_CoqProject` no tiene entradas fantasma, todo `.v` **de `coq/theories/`** tiene fila en
-`TEST_SUMMARY.md` —**el bloque nativo NO esta cubierto**: 30 de sus 45 archivos no tienen
+`TEST_SUMMARY.md` —**el bloque nativo NO esta cubierto**: 30 de sus 46 archivos no tienen
 fila, y la guarda mira solo `coq/theories/`, asi que la frase «todo `.v`» era falsa como
 estaba escrita (encontrado en la revision independiente del 2026-09-25), y todo modulo de `tests/` es importable. Las cuatro comprobaciones se
 verificaron **no vacuas** inyectando el defecto correspondiente. Son baratas a proposito:
 las guardas caras (`test_coq_check.py`, `test_coq_native_build.py`) no valen nada si un
 descuido de registro hace que no se ejecuten o que no vean un archivo.
 
-**Corrida autoritativa**: `LIBERTAD_REQUIRE_COQ=1 pytest tests/`. Las dos guardas caras de
+**Corrida autoritativa**: `LIBERTAD_REQUIRE_COQ=1 .venv/bin/pytest tests/`, con `.venv` preparado como dice `CONTRIBUTING.md` («Cómo correr la suite»; extras `dev,models,web`). Las dos guardas caras de
 Coq (`test_coq_check.py`, `test_coq_native_build.py`) se **saltean** si falta su toolchain
 —`npx`/`wasm/node_modules` una, `coqc` de opam la otra—, y eso es **todo entorno salvo una
 laptop de autor**: el job general de CI instala pip y npm, no opam (sólo el job
@@ -177,7 +177,7 @@ no una medicion.
 Corrida autoritativa completa, entonces:
 
 ```bash
-LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 pytest tests/
+LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/
 ```
 
 

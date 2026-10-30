@@ -40,12 +40,14 @@ LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/
 **Qué pide la corrida autoritativa**, además de lo de arriba —si falta algo, falla, que es lo
 que debe pasar—:
 
-- `uv pip install -p .venv -e "analysis[dev,models]"`: torch y x-transformers, para las
-  pruebas de LifeGPT y de los modelos;
+- `uv pip install -p .venv -e "analysis[dev,models,web]"` y una vez `.venv/bin/playwright install chromium`:
+  torch y x-transformers para las pruebas de LifeGPT y de los modelos, y Playwright para las
+  pruebas de navegador de los laboratorios;
 - el checkpoint de LifeGPT: clonar <https://github.com/lamm-mit/LifeGPT> y exportar
   `LIFEGPT_DIR` (por defecto `../scratch/LifeGPT`);
 - Coq nativo en el `PATH`: `eval $(opam env --switch=libertad-coq --set-switch)`, con el
-  switch descrito en [`coq/README.md`](coq/README.md);
+  switch descrito en [`coq/README.md`](coq/README.md) (en el devcontainer `coqc` ya está en el
+  `PATH`);
 - jsCoq instalado una vez: `python3 analysis/build_coq_web.py` (o `cd wasm && npm install`).
 
 La corrida autoritativa es la única que podés *confiar* para release/pre-merge:

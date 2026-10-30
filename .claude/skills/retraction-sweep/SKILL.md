@@ -69,6 +69,25 @@ retraction landed in the document the skeptic doesn't consult.
    the **leading run** of the first column, and keep the part spec so different parts never
    compare. A guard that cries wolf gets muted, which is worse than not having it.
 
+7a. **A guard conditioned on a phrase disappears when the phrase is reworded, and so do inline
+   copies of a mark.** 2026-10-30: `test_cocoercivity_claim_has_its_composition` asserted only
+   `if "ya no se importa" in paper`; a correct rewording removed the phrase and the test passed
+   while checking nothing. Locate the object the claim is about (the Apéndice O row) and fail
+   loudly if it is missing. The same audit found body parentheticals «(Proposición 5, Apéndice
+   B.4, ◐)» left behind after their rows went ⊢. `test_inline_body_marks_match_apendice_o` now
+   compares every inline mark with Apéndice O. And a living document's link must be followable:
+   `ref:<uuid>` opens nothing in a Markdown viewer, so `analysis/doc_refs.py` now writes
+   `paper.md#<heading> "ref:<uuid>"` and `test_generated_links_open_the_paper_at_a_real_heading`
+   checks every anchor.
+   **A substring test on a `.v` file is not a composition check.** The same day, the rewritten
+   guard still asserted `"o19_margin_derived" in source`. The name also sits in the header
+   comment and in the lemma's own definition, so a second independent check injected a proof
+   that assumed the margin and the fixed point, and the guard passed. Strip comments, follow
+   the proof of the main theorem through the lemmas of the same file (`_reaches` in
+   `tests/test_floor_and_reading_claims.py`), check the statement's shape (the fixed point is
+   produced, the margin is the derived function), and pin the Section premises so a new one
+   fails until someone checks it against the paper.
+
 8. **Finish with the authoritative run** — `LIBERTAD_REQUIRE_COQ=1 pytest tests/` — and never
    pipe it (`| tail` returns tail's exit code; three failures once reported success). Report
    the sweep as: findings verified / findings dissolved / edits applied / guard added and its

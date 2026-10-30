@@ -323,3 +323,30 @@ con Pandoc + Typst.
 
 Implementación PyTorch del juego adversarial Persona–Ambiente (Lewin-former):
 la checklist está en `../sources/lewin-former-session.md` §4.
+
+## Publicar en GitHub Pages
+
+```bash
+# Ensayo (reconstruye artifacts/web/ y muestra qué se publicaría, sin publicar;
+# con --skip-build usa el artifacts/web/ que ya está)
+.venv/bin/python analysis/publish_web.py --dry-run --allow-dirty
+
+# Publicar en la rama gh-pages
+.venv/bin/python analysis/publish_web.py --allow-dirty
+
+# Con un mensaje de commit propio
+.venv/bin/python analysis/publish_web.py --message "deploy: v1.0 release" --allow-dirty
+```
+
+Necesita: la rama `gh-pages` (se crea sola), el remoto `origin` y git.
+
+### Opciones de `publish_web.py`
+
+| Opción | Qué hace |
+|------|-------------|
+| `--dry-run` | Muestra el resultado sin publicar (igual reconstruye, salvo con `--skip-build`) |
+| `--allow-dirty` | Permite cambios sin commitear |
+| `--message "msg"` | Mensaje de commit propio |
+| `--skip-build` | No reconstruye: usa el `artifacts/web/` existente |
+
+El script corre `build_all.sh --html-only`, copia `artifacts/web/` a un directorio temporal, inicializa git, commitea y hace *force-push* a `origin/gh-pages`. La primera publicación crea la rama `gh-pages`; después hay que activar GitHub Pages en la configuración del repositorio (fuente: rama `gh-pages`, raíz).

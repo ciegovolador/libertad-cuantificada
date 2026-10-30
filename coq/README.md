@@ -42,10 +42,8 @@ arriba las mantienen completas los tests.
 ## Qué dice y qué no dice «0 `Admitted`»
 
 - `theories/` y `theories_native/` no contienen ningún `Admitted`.
-- Dos `Axiom` tienen contenido:
-  - `opial_convergence` (`BaillonHaddadSatiatedConvergence.v`) es el teorema de Opial, importado.
-  - `non_identifiability` (`ZeroKnowledgeProofSystem.v`) no sostiene ningún resultado numerado
-    del paper.
+- Un solo `Axiom` tiene contenido: `non_identifiability` (`ZeroKnowledgeProofSystem.v`), que
+  no sostiene ningún resultado numerado del paper. Ningún resultado numerado descansa en un `Axiom`.
 - Los archivos que importan un hecho externo como `Hypothesis` de sección lo dicen en su fila de
   `TEST_SUMMARY.md` y en el Apéndice O del paper.
 - `Coq.Reals` descansa a su vez en los axiomas clásicos de la stdlib (`ClassicalDedekindReals`,
@@ -64,10 +62,20 @@ opam repo add coq-released https://coq.inria.fr/opam/released --switch libertad-
 opam install --switch libertad-coq coq.9.1.1 coq-mathcomp-algebra.2.6.0 coq-mathcomp-analysis.1.16.0 coq-mathcomp-reals-stdlib.1.16.0 rocq-mathcomp-real-closed.2.0.6
 ```
 
+En el devcontainer (`.devcontainer/`, imagen `rocq/rocq-prover:9.1.1`) no hace falta crear el
+switch: `coqc` ya está en el `PATH`, y la línea `eval` de abajo se saltea.
+
+Cada línea de `_CoqProject` es `-theories/X.v`, con un guion adelante, en el orden en que hay
+que compilar. Para un archivo con dependencias se compila ese prefijo de la lista:
+
 ```bash
-export PATH=$HOME/.opam/libertad-coq/bin:$PATH
+eval $(opam env --switch=libertad-coq --set-switch)
 cd coq
-coqc -Q theories Libertad theories/FieldTheory.v                  # un archivo; antes, sus dependencias
+coqc -Q theories Libertad theories/FieldTheory.v                  # un archivo sin dependencias del proyecto
+# un archivo con dependencias (aquí la Observación 19): todo _CoqProject hasta él, en orden
+( for f in $(sed -n 's/^-\(theories\/.*\.v\)$/\1/p' _CoqProject); do
+    coqc -Q theories Libertad "$f" || { echo "✗ $f" >&2; exit 1; }
+    [ "$f" = theories/Observacion19Margin.v ] && break; done )
 # el bloque mathcomp nativo, en el orden de _CoqProject.native:
 ( for f in $(sed -n 's/^-\(theories_native\/.*\.v\)$/\1/p' _CoqProject.native); do
     coqc -Q theories_native Libertad "$f" || { echo "✗ $f" >&2; exit 1; }; done )   # sale con 1 en el primer fallo
@@ -81,12 +89,17 @@ LIBERTAD_REQUIRE_COQ=1 ../.venv/bin/pytest ../tests/test_coq_native_build.py
 cd coq && ./check.sh theories/FieldTheory.v
 ```
 
+`check.sh` inlinea las dependencias del archivo, así que no hay que compilarlas antes. El
+showroom web (`artifacts/web/coq/`) muestra sólo las teorías de la lista `ALL_THEORIES` de
+`analysis/build_coq_web.py`. Para mostrar otra hay que agregar su nombre a esa lista (y a
+`HAS_DEPS` si importa módulos `Libertad.*`) y regenerar con `python3 analysis/build_coq_web.py`.
+
 No correr `check.sh` mientras corre la suite completa de tests: compiten por el mismo motor.
 
 **Todo, como el proyecto lo da por verificado** (desde la raíz del repositorio):
 
 ```bash
-LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 pytest tests/
+LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/
 ```
 
 `LIBERTAD_REQUIRE_LIFEGPT=1` además exige el clon de LifeGPT con su checkpoint de 51 MB

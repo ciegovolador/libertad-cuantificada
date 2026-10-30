@@ -27,7 +27,7 @@ cuando la elección se suaviza y otras no.
    navegador una vez construido el sitio.
 
 **Para orientarse en el paper**, que es largo: la
-[guía de lectura](manuscript/GUIA_DE_LECTURA.md), una página con las cinco palabras que hay
+[guía de lectura](manuscript/GUIA_DE_LECTURA.md), una página con las siete palabras que hay
 que saber, tres caminos de lectura y qué significan las marcas ⊢, ◐ y ∅.
 
 Los demás archivos de la raíz —planes, registros de sesión, revisiones viejas— son de trabajo
@@ -80,7 +80,7 @@ verificación que sostiene ese archivo.
 | `node`/`npm` | KaTeX (fórmulas renderizadas del lado del servidor), jsCoq (páginas Coq interactivas) | sistema u `nvm` |
 | `pandoc`, `typst` | pipeline del PDF (`paper.pdf`) | binarios standalone (ver `analysis/README.md`) / Homebrew |
 | jsCoq (`cd wasm && npm install`) | **opcional**: `--verify-coq` (corre `coq/check.sh` en WASM) | ver `coq/README.md` |
-| `coqc` (opam) | **opcional**: las 45 teorías nativas y la guarda de autocontención (`LIBERTAD_REQUIRE_COQ=1 pytest tests/test_coq_native_build.py`) | ver `coq/README.md` |
+| `coqc` (opam) | **opcional**: las 46 teorías nativas y la guarda de autocontención (`LIBERTAD_REQUIRE_COQ=1 pytest tests/test_coq_native_build.py`) | ver `coq/README.md` |
 
 `analysis/build_all.sh` corta con un mensaje claro si falta `uv`, `pandoc` o `typst`;
 la primera corrida descarga lo demás (jsCoq, ~140 MB, una sola vez, salvo con `--skip-coq-web`).
@@ -98,7 +98,7 @@ tabla — queda bajo `artifacts/web/` y el servidor dev responde un 404 temátic
 Después, una corrida completa (`./analysis/build_all.sh`) agrega el PDF y las
 páginas Coq.
 
-### Empezar rápido
+### El build completo
 
 Un solo comando construye **todo** lo publicable — figuras, PDF, la versión web
 interactiva, el mapa conceptual y la tabla periódica — en el orden correcto:
@@ -133,6 +133,17 @@ todo queda en `artifacts/`:
 | `artifacts/web/coq/` | Coq real, compilado a WebAssembly, corriendo en el navegador: elegís una demostración del paper y la evaluás paso a paso. Necesita servirse por http — ver abajo. |
 | `artifacts/fig1_tricotomia.{png,svg}`, `artifacts/fig2_ca_regimes.{png,svg}` | Las dos figuras del paper, sueltas. |
 
+**Variantes del build**:
+
+```bash
+./analysis/build_all.sh --html-only     # todo menos el PDF (salta pandoc/typst)
+./analysis/build_all.sh --verify-coq    # además, verifica las 237 teorías de coq/theories/*.v en jsCoq (las 46 nativas piden coqc: ver coq/README.md)
+./analysis/build_all.sh --skip-coq-web  # salta el Coq interactivo (evita el install de jsCoq, ~140MB, la primera vez)
+```
+
+Para regenerar una sola pieza a mano (por ejemplo mientras se edita `manuscript/paper.md`
+y no hace falta rehacer todo), ver la tabla de scripts en `analysis/README.md`.
+
 **Para explorar** (portada, con acceso a todo) — abrí `index.html` directo, sin servidor:
 
 ```bash
@@ -153,43 +164,8 @@ analysis/serve_web.sh start 3000
 # abrí http://localhost:3000/ (la portada) o http://localhost:3000/coq/ (Coq interactivo)
 ```
 
-## Publicar en GitHub Pages
-
-```bash
-# Ensayo (reconstruye artifacts/web/ y muestra qué se publicaría, sin publicar;
-# con --skip-build usa el artifacts/web/ que ya está)
-.venv/bin/python analysis/publish_web.py --dry-run --allow-dirty
-
-# Publicar en la rama gh-pages
-.venv/bin/python analysis/publish_web.py --allow-dirty
-
-# Con un mensaje de commit propio
-.venv/bin/python analysis/publish_web.py --message "deploy: v1.0 release" --allow-dirty
-```
-
-Necesita: la rama `gh-pages` (se crea sola), el remoto `origin` y git.
-
-### Opciones
-
-| Opción | Qué hace |
-|------|-------------|
-| `--dry-run` | Muestra el resultado sin publicar (igual reconstruye, salvo con `--skip-build`) |
-| `--allow-dirty` | Permite cambios sin commitear |
-| `--message "msg"` | Mensaje de commit propio |
-| `--skip-build` | No reconstruye: usa el `artifacts/web/` existente |
-
-El script corre `build_all.sh --html-only`, copia `artifacts/web/` a un directorio temporal, inicializa git, commitea y hace *force-push* a `origin/gh-pages`. La primera publicación crea la rama `gh-pages`; después hay que activar GitHub Pages en la configuración del repositorio (fuente: rama `gh-pages`, raíz).
-
-## Variantes útiles del build
-
-```bash
-./analysis/build_all.sh --html-only     # todo menos el PDF (salta pandoc/typst)
-./analysis/build_all.sh --verify-coq    # además, verifica las 231 teorías de coq/theories/*.v en jsCoq (las 45 nativas piden coqc: ver coq/README.md)
-./analysis/build_all.sh --skip-coq-web  # salta el Coq interactivo (evita el install de jsCoq, ~140MB, la primera vez)
-```
-
-Para regenerar una sola pieza a mano (por ejemplo mientras se edita `manuscript/paper.md`
-y no hace falta rehacer todo), ver la tabla de scripts en `analysis/README.md`.
+Publicar el sitio en GitHub Pages es una tarea de mantenimiento: ver «Publicar en GitHub
+Pages» en `analysis/README.md`.
 
 ## Estructura del repositorio
 
@@ -198,7 +174,7 @@ manuscript/paper.md    el paper — fuente única de verdad
 analysis/               scripts que construyen artifacts/ desde las fuentes (ver su README)
 artifacts/               salidas regenerables: PDF, web, mapa, tabla, figuras
 sources/                 notas de trabajo (una idea por archivo; índice en sources/INDEX.md)
-coq/                     formalización parcial en Coq (231 + 45 teorías, 0 admits — ver coq/README.md)
+coq/                     formalización parcial en Coq (237 + 46 teorías, 0 admits — ver coq/README.md)
 reviews/                 auditorías y revisiones con fecha, registro histórico (índice en reviews/INDEX.md)
 review/                  una auditoría de claridad de otra sesión de trabajo (registro histórico)
 tests/                   la suite de pytest: guardas del paper, del sitio y de Coq
@@ -228,10 +204,10 @@ sitio, registro histórico).
 
 ## Verificación matemática (Coq)
 
-231 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 45 en mathcomp nativo, cero
-`Admitted`, verificadas con un checker real vía jsCoq/WASM (las 45 nativas requieren
+237 teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + 46 en mathcomp nativo, cero
+`Admitted`, verificadas con un checker real vía jsCoq/WASM (las 46 nativas requieren
 `coqc` de opam y no compilan bajo el bundle jsCoq/WASM). El showroom web
-(`artifacts/web/coq/`) expone hoy una curaduría de 30 (`ALL_THEORIES` en `analysis/build_coq_web.py`); todas las teorías son
+(`artifacts/web/coq/`) expone hoy una curaduría de 32 (`ALL_THEORIES` en `analysis/build_coq_web.py`); todas las teorías son
 autocontenidas y las que faltan se agregan a `ALL_THEORIES` al instante (ver `coq/README.md`):
 
 ```bash

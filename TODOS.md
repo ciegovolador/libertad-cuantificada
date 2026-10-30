@@ -1,5 +1,17 @@
 # TODOs
 
+## 2026-10-30: auditoría independiente aplicada, desde la causa
+
+- **Cerrado**: el margen y $p^*$ de la Observación 19 (`Observacion19Margin.v`); la (i) en la forma del enunciado. §6.4 sigue en 60/8/0.
+- **Queda para decidir**: instalar los extras `models,web` en `.venv` (torch es grande); hasta entonces la corrida autoritativa usa `/usr/bin/python3`, que los tiene.
+- **No hecho a propósito**: publicar el sitio (pedido explícito de no publicar); regenerar los laboratorios desde el registro nuevo queda para el próximo build.
+
+## 2026-10-29: Observaciones 11, 19 y la ley reducida a ⊢ (§6.4: 60/8/0)
+
+- **Cerrado**: Observación 11(a) sin Opial ni equilibrio supuesto (`Observacion11FixedPointExists.v`); Observación 19(ii) sin la cota del resto (`Observacion19RealDynamics.v`); la ley reducida en dimensión general (`ReducedObservableLawGeneralDim.v`).
+- **Trampa de `check.sh`**: aplana todas las dependencias en un solo archivo, así que dos cadenas que definen el mismo nombre no pueden componerse en WASM aunque `coqc` lo acepte. La cadena saciada renombró `dotp`/`vsub` → `sdotp`/`svsub` (y `sgm_sum_swap`, `sgm_sum_nonneg`, `sdl_sum_opp`, `shp_quad_in_t_nonneg`). Antes de componer dos cadenas, aplanar con `coq/resolve_deps.py` y buscar nombres repetidos.
+- **Siguen ◐ (8)**: Definiciones 7 y 11; Proposiciones 13 y 25; Teorema 1; Apéndices K.1 (coeficiente cúbico de Hopf), K.3 (régimen no estricto: Brouwer y Opial) y K.13 (definitud para todo $k$).
+
 ## 2026-10-26, cuarta vuelta: Definición 6 a ⊢ (§6.4: 58/10/0)
 
 - **Cerrado**: Definición 6 (`Definicion6DestiniesPartition.v`): los seis destinos y la partición que la definición afirma.

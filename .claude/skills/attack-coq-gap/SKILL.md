@@ -199,6 +199,38 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      And a contraction stated in «the» norm is weaker than the paper's «uniform contraction».
      State it in an arbitrary ν with equivalence constants, and prove the max norm is an
      instance (`maxnorm_is_nu`).
+   - **Reading the paragraph, not just the row, found the next gap.** The reduced-law row said
+     «∅ todo fuera de la instancia escalar», and the body claims three general facts: Ḃ = −2μB
+     for matrices, decay along every solution, and autonomy of u = W_qᵀW_k on the balanced
+     slice. Autonomy is uniqueness of the psd square root ((W_qᵀW_q)² = uuᵀ). Proof: take an
+     eigenvector v of P − Q; vᵀ(P² − Q²)v = λ(vᵀPv + vᵀQv), and a psd form vanishing at v kills
+     v. Traps when `Rstruct`'s R meets Coq's real lemmas:
+     - `exp`'s argument is parsed in `R_scope` (`Rmult`), the rest in `ring_scope` (`GRing.mul`).
+     - `%R` is the delimiter of BOTH scopes, so `(a * b)%R` is still ring multiplication.
+       Write `Rmult a b`.
+     - A numeral `0` can be `IZR Z0` in one place and `Algebra.zero` in another, and rewrites
+       won't match across them.
+     - Convert with `have Hconv : forall x y : R, x * y = Rmult x y := fun x y => erefl`, then
+       `apply: lemma; exact: H`, which succeeds where `exact: (lemma H)` fails on the sort.
+     - mathcomp's `field` wants `x != 0` facts in the context beforehand.
+     - Generalize matrix products (`move: (A *m B) => X`) before an entrywise `ring`.
+2m. **When Coq's hypothesis is a cruder bound than the paper's wording, state the paper's
+   hypothesis and prove the crude one as an instance.** 2026-10-30, Observación 19: the paper's (i)
+   says «the contribution of Δ to the symmetric part stays inside the margin», and the file took
+   `o19_DC c < r0`, an entrywise constant valid for every weight, which is a sufficient condition
+   and not the statement. An independent check caught it after the row was marked ⊢. The fix was
+   to take `D` with `Hcov : Cov_w(Δ·v, a·v)/T ≤ D‖v‖²` on the ball and `D < r0` as the Section
+   hypotheses, and to keep the old constant as a lemma (`o19_cov_explicit`). Same reading for a
+   «Sea X el margen…» in a statement: X is a defined quantity, so derive it. `Hmargin` became
+   `o19_margin_derived`, with r0 an explicit formula from admissibility plus a lower bound on the
+   softmax weights over the ball. **Check after every closure**: for each Section `Hypothesis`,
+   find the clause of the paper statement it encodes, word for word. If none matches, it is
+   either an extra assumption or a stronger form of one.
+   **Composing two chains in WASM**: `check.sh` flattens every import into one namespace, so run
+   `python3 coq/resolve_deps.py F.v` and count repeated top-level names before writing the file.
+   The Satiated chain and the Banach chain shared `dotp`/`vsub` and four helpers; renaming the
+   Satiated side (`sdotp`/`svsub`, `sgm_`, `sdl_`, `shp_`) was the fix (step 6l). Put lemmas
+   that both chains need in a file that imports neither (`SoftmaxQueryBounds.v`).
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown
@@ -565,6 +597,10 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    `tests/test_acronyms_spelled_out.py`, because a new Apéndice O row said «una EDO»: add
    that guard and `tests/test_paper_readability.py` to the cheap list whenever paper prose
    changed, and write «ecuación diferencial», never the acronym.
+   Add `tests/test_coq_header_qed_counts.py` whenever a `.v` gained or lost a `Qed`. On
+   2026-10-30 the authoritative run failed on it: moving 7 lemmas from
+   `Observacion11FixedPointExists.v` to `SoftmaxQueryBounds.v` left its header at «28 Qed»
+   (it has 21), and adding `o19_cov_explicit` left `Observacion19RealDynamics.v` at 68 (it has 69).
    **Two flattening traps seen the same day.** `check.sh` puts every inlined module in one
    namespace, so two dependencies that both define a top-level name cannot be imported together:
    `BivectorLagrange.v` and `SlowRuleGameLQ.v` both define `Dlq_pos`, `detJ`, `trJ`. Natively it
