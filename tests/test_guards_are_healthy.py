@@ -385,6 +385,7 @@ def test_library_axiom_detector_is_not_vacuous():
     assert not list(_LIBRARY_AXIOM_IMPORT.finditer("(* ClassicalChoice is not imported here *)\n"))
 
 
+@pytest.mark.after_build
 def test_service_worker_is_current_with_the_assets_it_caches():
     """`artifacts/web/sw.js` must match what `analysis/build_sw.py` would emit.
 

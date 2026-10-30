@@ -18,10 +18,13 @@ WEB = ROOT / "artifacts" / "web"
 # whose input does not exist must SKIP, exactly like an optional dependency;
 # failing teaches readers to ignore red. When the artifacts are present -- any
 # local run after a build, and the `build` job -- these run normally.
-pytestmark = pytest.mark.skipif(
-    not (WEB / "ac-lab.html").is_file(),
-    reason="artifacts/web/ not built here; run ./analysis/build_all.sh (the `build` job does)",
-)
+pytestmark = [
+    pytest.mark.after_build,
+    pytest.mark.skipif(
+        not (WEB / "ac-lab.html").is_file(),
+        reason="artifacts/web/ not built here; run ./analysis/build_all.sh (the `build` job does)",
+    ),
+]
 
 # Every page that should exist
 REQUIRED_PAGES = [

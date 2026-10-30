@@ -25,6 +25,11 @@ from connectome_probe import load_worm  # noqa: E402
 
 BLOCK_ART = ROOT / "artifacts" / "connectome_tc_probe_larval_block.json"
 FULL_ART = ROOT / "artifacts" / "connectome_tc_probe_larval_full_settle.json"
+# data/raw/ is gitignored (downloaded with provenance notes), so a clone has no worm graph.
+WORM_RAW = ROOT / "data" / "raw" / "c-elegans-connectome" / "Connectome.csv"
+needs_worm = pytest.mark.skipif(
+    not WORM_RAW.is_file(), reason="data/raw/ worm connectome not downloaded"
+)
 BAND = (1.95, 2.15)
 
 
@@ -60,6 +65,7 @@ def test_connectome_guard_is_not_vacuous():
         _check_rows(broken["rows"])
 
 
+@needs_worm
 def test_worm_bank_fresh_amplitude_in_band():
     """One fresh recompute (no artifact): worm d=4 at f=0.90 settles in-band."""
     W, _ = load_worm()
@@ -70,6 +76,7 @@ def test_worm_bank_fresh_amplitude_in_band():
     assert row["grad_at_0.9"] < 1e-8
 
 
+@needs_worm
 def test_sparse_bank_matches_dense_path():
     """The implicit sparse SVD must reproduce the dense bank (the shared-bank
     critical-temperature test depends
@@ -85,6 +92,7 @@ def test_sparse_bank_matches_dense_path():
     assert (np.linalg.svd(Q[:, :4].T @ Q[:, 4:], compute_uv=False) < 1e-8).all()
 
 
+@needs_worm
 def test_sparse_bank_guard_is_not_vacuous():
     import numpy as np
 
@@ -118,6 +126,7 @@ def test_full_settle_guard_is_not_vacuous():
         _check_rows(broken["rows"])
 
 
+@needs_worm
 def test_fast_settle_matches_step_dynamics():
     """The allocation-free settle must integrate the identical dynamics."""
     import numpy as np

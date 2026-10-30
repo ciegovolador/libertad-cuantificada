@@ -44,6 +44,7 @@ requires_venv = pytest.mark.skipif(
 
 # Sin @requires_venv a proposito: importa `build_pdf` EN ESTE interprete y
 # `build_html` no toca matplotlib, asi que no necesita el venv que lo gateaba.
+@pytest.mark.after_build
 def test_build_pdf_html_smoke():
     """build_pdf.build_html() returns non-empty HTML with known markers."""
     import sys

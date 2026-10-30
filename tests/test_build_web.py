@@ -216,6 +216,7 @@ class TestNavMapIntegration:
             # Verify the target lab exists and has a valid paper_anchor
             assert entry["paper_anchor"], f"{slug}: empty paper_anchor"
 
+    @pytest.mark.after_build
     def test_every_chip_key_is_a_heading_of_the_built_paper(self):
         """A key with a dropped accent matched nothing and §4.3/§4.4 lost their chip silently."""
         html = (ROOT / "artifacts" / "web" / "paper.html").read_text(encoding="utf-8")
@@ -305,6 +306,7 @@ Content.
         assert sec_map  # Should have section mappings
 
 
+@pytest.mark.after_build
 def test_sw_version_matches_current_assets():
     """artifacts/web/sw.js is a generated artifact whose SW_VERSION is a
     content hash over STATIC_ASSETS (analysis/build_sw.py). The SW serves
@@ -331,6 +333,7 @@ def test_sw_version_matches_current_assets():
     )
 
 
+@pytest.mark.after_build
 def test_sw_js_is_valid_javascript():
     """A content hash of malformed shape slips past test_sw_version_matches
     _current_assets (which only compares the hex string), yet a ServiceWorker
@@ -363,6 +366,7 @@ if __name__ == "__main__":
     pytest.main([__file__, "-v"])
 
 
+@pytest.mark.after_build
 def test_every_in_page_link_of_the_built_paper_has_a_target():
     """22 "Demostración: Apéndice G.n" jump links pointed at `f-g-n`, an id scheme that only
     Apéndice F's headers ever had (found 2026-10-15). The builder now resolves the target from

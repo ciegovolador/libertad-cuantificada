@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
@@ -83,12 +85,11 @@ def test_next_prev_slug_chain():
 
 
 def test_entry_for_unknown_slug_raises():
-    import pytest
-
     with pytest.raises(KeyError):
         nav_map.entry_for("does-not-exist")
 
 
+@pytest.mark.after_build
 def test_anchor_drift_paper_html_ids_match_route():
     """Validates that nav_map.py's paper_anchor values match
     actual id attributes in artifacts/web/paper.html (the file links point to).

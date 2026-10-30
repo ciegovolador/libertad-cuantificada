@@ -141,6 +141,9 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
+markers = [
+    "after_build: reads artifacts/web/ as build_all.sh leaves it; CI runs these in the `build` job, after the build",
+]
 
 [tool.coverage.run]
 source = ["analysis"]

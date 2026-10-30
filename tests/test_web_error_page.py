@@ -18,6 +18,10 @@ from urllib.request import Request, urlopen
 
 import pytest
 
+# Every test here serves or reads artifacts/web/ as build_all.sh leaves it (the 404 page,
+# index.html, the Coq bundle), so CI runs them in the `build` job, after the build.
+pytestmark = pytest.mark.after_build
+
 ROOT = Path(__file__).resolve().parent.parent
 sys_path_setup_done = False
 if str(ROOT / "analysis") not in __import__("sys").path:

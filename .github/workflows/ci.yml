@@ -17,7 +17,11 @@ jobs:
         working-directory: analysis
 
     steps:
+      # Full history: test_build_hygiene checks that build.json's commit exists and is
+      # reachable from HEAD, which a depth-1 checkout cannot answer (2026-10-30).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -155,13 +159,14 @@ jobs:
         # pip/npm, not opam, so the two Coq guards legitimately skip. What must
         # never happen is a skip being READ as a pass -- so the step below makes
         # that explicit in the log rather than leaving 144 silent "s" characters.
+        #
+        # 2026-10-30: the four `-k` exclusions above became a marker, `after_build`
+        # (registered in analysis/pyproject.toml), once eleven more tests that read the
+        # built site had landed and failed here: the 404 page, index.html, the labs,
+        # paper.html, KaTeX. They run in the `build` job, right after build_all.sh.
         run: >
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
-          --junitxml=/tmp/pytest.xml
-          -k "not test_anchor_drift_paper_html_ids_match_route
-          and not test_service_worker_is_current_with_the_assets_it_caches
-          and not test_sw_version_matches_current_assets
-          and not test_sw_js_is_valid_javascript"
+          --junitxml=/tmp/pytest.xml -m "not after_build"
 
       # Green reached partly by turning failures into skips, and by making the
       # lint/type gates non-blocking, buys a tick that verifies less than the red
@@ -244,15 +249,11 @@ jobs:
       - name: Build all artifacts (web; PDF is on-demand per CLAUDE.md)
         run: ./build_all.sh --html-only
 
-      # The SW drift guards are excluded from lint-and-test (no sw.js there);
-      # this is where they become meaningful: build_all.sh just regenerated
-      # sw.js, so a stale or missing file after a real build fails here.
-      - name: Service-worker drift guards (after a real build)
-        run: >
-          ../.venv/bin/pytest -q
-          ../tests/test_guards_are_healthy.py::test_service_worker_is_current_with_the_assets_it_caches
-          ../tests/test_build_web.py::test_sw_version_matches_current_assets
-          ../tests/test_build_web.py::test_sw_js_is_valid_javascript
+      # Every test marked `after_build` (the service-worker drift guards, the labs, the
+      # 404 page, paper.html) is excluded from lint-and-test, where the site is not
+      # built; this is where they become meaningful: build_all.sh just regenerated it.
+      - name: Tests that read the built site (after a real build)
+        run: ../.venv/bin/pytest -q ../tests --ignore=../tests/test_lab_bdd.py -m after_build
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
