@@ -14,7 +14,7 @@ COQ = ROOT / "coq" / "theories" / "EquilibriumIsIProjection.v"
 NATIVE = ROOT / "coq" / "theories_native" / "FastEquilibriumExistsInteriorHull.v"
 
 
-def test_equilibrium_is_rule_independent_and_an_I_projection():
+def test_equilibrium_is_rule_independent_and_an_i_projection():
     import equilibrium_max_entropy_check as check
 
     out = check.main(n_configs=60, write=False)

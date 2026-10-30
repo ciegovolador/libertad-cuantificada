@@ -38,12 +38,28 @@ def test_sync_rewrites_a_stale_label_and_rejects_an_unknown_id():
 
 
 def test_detector_sees_every_hand_written_form_and_nothing_else():
-    for bare in ("la Proposición 6", "Prop. 7", "Apéndice K", "Ap. J", "Apéndice K.4", "ver K.4",
-                 "§4.5", "paper §5", "Proposiciones 3 y 4", "Apéndice N, ítem 9"):
+    for bare in (
+        "la Proposición 6",
+        "Prop. 7",
+        "Apéndice K",
+        "Ap. J",
+        "Apéndice K.4",
+        "ver K.4",
+        "§4.5",
+        "paper §5",
+        "Proposiciones 3 y 4",
+        "Apéndice N, ítem 9",
+    ):
         assert doc_refs.hand_written(f"- x {bare}.\n"), bare
-    for fine in ("[Proposición 6](ref:187a887c-180d-49e7-8fdb-640275124ece)(ii)", "[Proposición 6][187a887c](ii)",
-                 "este §5", "`sources/x.md` §4.2", "decía «Proposición 6»", "el Hecho 5",
-                 "`Teorema1Assembled.v`"):
+    for fine in (
+        "[Proposición 6](ref:187a887c-180d-49e7-8fdb-640275124ece)(ii)",
+        "[Proposición 6][187a887c](ii)",
+        "este §5",
+        "`sources/x.md` §4.2",
+        "decía «Proposición 6»",
+        "el Hecho 5",
+        "`Teorema1Assembled.v`",
+    ):
         assert not doc_refs.hand_written(f"- x {fine}.\n"), fine
 
 
@@ -71,9 +87,14 @@ def test_generated_links_open_the_paper_at_a_real_heading():
             slugs.add(base if n == 0 else f"{base}-{n}")
     bad = []
     for doc in doc_refs.DOCS:
-        for key, target in re.findall(r'^\[([0-9a-f]{8})\]: (\S+)', doc.read_text(encoding="utf-8"), re.M):
+        for key, target in re.findall(
+            r"^\[([0-9a-f]{8})\]: (\S+)", doc.read_text(encoding="utf-8"), re.M
+        ):
             path, _, anchor = target.partition("#")
             if not (doc.parent / path).resolve() == doc_refs.PAPER.resolve() or anchor not in slugs:
                 bad.append(f"{doc.name} [{key}]: {target}")
     assert not bad, "\n".join(bad[:10])
-    assert doc_refs.gh_slug("1.1 Qué se demuestra, y qué queda abierto") == "11-qué-se-demuestra-y-qué-queda-abierto"
+    assert (
+        doc_refs.gh_slug("1.1 Qué se demuestra, y qué queda abierto")
+        == "11-qué-se-demuestra-y-qué-queda-abierto"
+    )

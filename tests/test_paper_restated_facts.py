@@ -340,7 +340,10 @@ RESTATEMENTS = {
     # Teorema 1's bridge has two routes; "three more hypotheses" is only the imported one
     "bridge": (r"otras tres hipótesis", r"(?i)importad|K\.14"),
     # K.14's own bridge gives finite-horizon tracking, not long-time behavior
-    "own_bridge": (r"(?i)v[ií]a propia|propia, a pasos|teorema propio a pasos constantes", r"(?i)horizonte finito"),
+    "own_bridge": (
+        r"(?i)v[ií]a propia|propia, a pasos|teorema propio a pasos constantes",
+        r"(?i)horizonte finito",
+    ),
     # the third obstruction needs the quotient AND the quadratic penalty (K.6)
     "reparam": (
         r"(?i)reparametriz\w+ (?:las )?reglas|parametrizadas por el invariante",
@@ -380,7 +383,11 @@ RESTATEMENTS = {
 
 def test_restatements_carry_their_hypotheses():
     text = _paper()
-    bad = [f"{k}: {s}" for k, (trig, scope) in RESTATEMENTS.items() for s in unscoped(text, trig, scope)]
+    bad = [
+        f"{k}: {s}"
+        for k, (trig, scope) in RESTATEMENTS.items()
+        for s in unscoped(text, trig, scope)
+    ]
     assert not bad, "\n".join(bad)
 
 
@@ -412,7 +419,8 @@ def test_no_hand_typed_range_of_definitions_outside_table_labels():
     hits = [
         line[:120]
         for line in _paper().split("\n")
-        if re.search(r"Definiciones \d+\s*[–-]\s*\d+", line) and not line.startswith("| Definiciones")
+        if re.search(r"Definiciones \d+\s*[–-]\s*\d+", line)
+        and not line.startswith("| Definiciones")
     ]
     assert not hits, "\n".join(hits)
 

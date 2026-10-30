@@ -271,7 +271,7 @@ def _numbered_items(paper_text: str, heading_re: str) -> set[int]:
     m = re.search(heading_re, paper_text, re.MULTILINE)
     if not m:
         return set()
-    rest = paper_text[m.end():]
+    rest = paper_text[m.end() :]
     nxt = re.search(r"^## ", rest, re.MULTILINE)
     body = rest[: nxt.start()] if nxt else rest
     return {int(n) for n in re.findall(r"^(\d+)\. ", body, re.MULTILINE)}
@@ -291,7 +291,9 @@ def _nucleo_citation_errors(text: str, paper_text: str) -> list[str]:
     for m in _BARE_SUBSECTION_RE.finditer(text):
         label = f"{m.group(1)}.{m.group(2)}"
         if label not in valid and not _annotated(lower, m.start(), m.end()):
-            errors.append(f"NUCLEO.md:{line(m.start())}: '{label}' is not a subsection of the paper")
+            errors.append(
+                f"NUCLEO.md:{line(m.start())}: '{label}' is not a subsection of the paper"
+            )
     for m in _ITEM_RE.finditer(text):
         if _annotated(lower, m.start(), m.end()):
             continue
@@ -328,8 +330,13 @@ def test_nucleo_citation_detector_catches_each_form():
     paper = PAPER_MD.read_text(encoding="utf-8")
     for defect in ("ver D.9 y la prueba", "(paper §5 ítem 9)", "la atención (Definición 1/8)"):
         assert _nucleo_citation_errors(f"- **x** — {defect}.\n", paper), defect
-    for fine in ("Apéndice N, ítem 9", "Apéndice L.2", "decía H.12, hoy Apéndice N ítem 9",
-                 "§5 ítem 9 —hoy Apéndice N, ítem 9—", 'corregido, decía "Obs. 11/5"'):
+    for fine in (
+        "Apéndice N, ítem 9",
+        "Apéndice L.2",
+        "decía H.12, hoy Apéndice N ítem 9",
+        "§5 ítem 9 —hoy Apéndice N, ítem 9—",
+        'corregido, decía "Obs. 11/5"',
+    ):
         assert not _nucleo_citation_errors(f"- **x** — {fine}.\n", paper), fine
 
 
@@ -659,7 +666,9 @@ def _inline_mark_mismatches(text: str) -> list[str]:
                     continue
                 if real is not None and real != gm.group(1):
                     line = body[: par.start()].count("\n") + 1
-                    bad.append(f"paper.md:{line}: {label} says {gm.group(1)}, Apéndice O says {real}")
+                    bad.append(
+                        f"paper.md:{line}: {label} says {gm.group(1)}, Apéndice O says {real}"
+                    )
     return bad
 
 
@@ -687,7 +696,8 @@ def _coq_definers() -> dict[str, set[str]]:
             src = f.read_text(encoding="utf-8")
             for m in re.finditer(
                 r"^\s*(?:Theorem|Lemma|Corollary|Definition|Fixpoint|Proposition|Fact|Remark)\s+(\w+)",
-                src, re.M,
+                src,
+                re.M,
             ):
                 defs.setdefault(m.group(1), set()).add(f.name)
     return defs
@@ -720,7 +730,8 @@ def test_row_file_detector_is_not_vacuous():
     probe = "`proposicion1_bridge` de `AutomatonBridgeSampledChain.v`"
     assert probe in text, "the probe citation moved; pick another"
     injected = text.replace(probe, "`proposicion1_bridge`").replace(
-        "AutomatonBridgeSampledChain.v", "OtherFile.v")
+        "AutomatonBridgeSampledChain.v", "OtherFile.v"
+    )
     assert any("proposicion1_bridge" in b for b in _rows_citing_a_lemma_without_its_file(injected))
 
 

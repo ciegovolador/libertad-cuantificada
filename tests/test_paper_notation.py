@@ -38,28 +38,32 @@ RETIRED = {
     r"harness —el entorno de ejecución y su memoria \(§1\)": "§1 never defines the harness; the reading is in §2.1",
     r"(?<!_)E\\,p\s*=\s*(?:\\lambda|0)|\\\|E\^": "Definición 5's linear action is L_E; E is the environment's state (§2.2)",
     # the same operator in Apéndice B.4's matrix vocabulary, missed by the first pattern (2026-10-16)
-    r"\$E\$ (?:defectuosa|no cuadrada|no normal|real, sin)|autovector (?:real )?de \$E\$|\$Ep_k|\$Ev=|\\rho\(E\)|\\\|E\\\|_2|\$EE\^":
-        "Definición 5's linear action is L_E, also as a matrix in Apéndice B.4",
+    r"\$E\$ (?:defectuosa|no cuadrada|no normal|real, sin)|autovector (?:real )?de \$E\$|\$Ep_k|\$Ev=|\\rho\(E\)|\\\|E\\\|_2|\$EE\^": "Definición 5's linear action is L_E, also as a matrix in Apéndice B.4",
     r"a la vez condición y\s+virtud": "Proposición 22's virtues are the keys with NEGATIVE sign (descent on ln Z), not the keys",
     r"empuja\s+de\s+vuelta": "in Definición 3 the goal moves away (u is its effort); γ is how much it moves away per extra push",
     # the query–value loop was K, the same letter as the keys K of Observación 1 (2026-10-16)
-    r"(?<![\w\\{])K\s*:?=\s*(?:W_k\^\\top\s*)?W_qW_v|(?<![\w\\{])K\+K\^\\top|(?<![\w\\{])Kg\b|(?<![\w\\{])K_[PE]\b":
-        "the query–value loop is W_{qv}; K is the key matrix of Observación 1",
+    r"(?<![\w\\{])K\s*:?=\s*(?:W_k\^\\top\s*)?W_qW_v|(?<![\w\\{])K\+K\^\\top|(?<![\w\\{])Kg\b|(?<![\w\\{])K_[PE]\b": "the query–value loop is W_{qv}; K is the key matrix of Observación 1",
     # the same loop as a quadratic form or a product, missed by the pattern above until
     # Proposición 24(iii) was found still reading «u^\top Ku» (2026-10-24)
-    r"\^\\top\s*K\s*u\b|(?<![\w\\{])KH\^\*":
-        "the query–value loop is W_{qv}, also as a quadratic form u^T W_{qv} u",
+    r"\^\\top\s*K\s*u\b|(?<![\w\\{])KH\^\*": "the query–value loop is W_{qv}, also as a quadratic form u^T W_{qv} u",
     # «Observación 5bis/5ter/11bis» read as typos to a first-time reader; they are 17/18/19 now,
     # and a new result takes the next free number instead of a suffix (2026-10-16)
     # every KIND of result, not only Observaciones: «Corolario 2bis» survived the first version
     # of this pattern for two months (found 2026-10-24)
     r"(?:Observaci(?:ón|ones)|Obs\.|Proposici(?:ón|ones)|Corolarios?|Lemas?|Teoremas?|Definici(?:ón|ones))"
-    r"\s+(?:\d+\s*(?:,|/|y)\s*)*\d+(?:bis|ter)\b|(?<=/)\d+(?:bis|ter)\b":
-        "a result takes the next free number, not a bis/ter suffix",
+    r"\s+(?:\d+\s*(?:,|/|y)\s*)*\d+(?:bis|ter)\b|(?<=/)\d+(?:bis|ter)\b": "a result takes the next free number, not a bis/ter suffix",
     r"la Definición 1 la\s+sostiene": "bits/atoms is a READING of Definición 2 (V_i also reads a region), not a consequence of Definición 1",
 }
 
-DECLARED = [r"\lambda_{\mathrm{cult}}", r"\overline W", r"$\mu$", r"$R_E,\ R_C$", r"$\varphi$", r"\mathfrak{E}", r"$V(\cdot)$"]
+DECLARED = [
+    r"\lambda_{\mathrm{cult}}",
+    r"\overline W",
+    r"$\mu$",
+    r"$R_E,\ R_C$",
+    r"$\varphi$",
+    r"\mathfrak{E}",
+    r"$V(\cdot)$",
+]
 
 
 def _paper() -> str:
@@ -86,7 +90,14 @@ def test_retired_notation_does_not_come_back():
 
 def test_declared_overloads_keep_their_row_in_appendix_a():
     rows = [line for line in _appendix_a(_paper()).split("\n") if line.startswith("|")]
-    missing = [sym for sym in DECLARED if not any(line.startswith(f"| {sym}") or f"| ${sym}" in line or sym in line.split("|")[1] for line in rows)]
+    missing = [
+        sym
+        for sym in DECLARED
+        if not any(
+            line.startswith(f"| {sym}") or f"| ${sym}" in line or sym in line.split("|")[1]
+            for line in rows
+        )
+    ]
     assert not missing, missing
 
 
@@ -137,7 +148,10 @@ def synonym_hits(text: str) -> list[str]:
         window = " ".join(lines[n - 1 : n + 1]).replace("\n", " ")
         # exempt only the two glosses that define the term: «su *teacher* por media móvil» (§2.2)
         # and «*teacher* de media móvil (… aprendizaje profundo)» (Apéndice A)
-        gloss = re.search(r"\*teacher\* por media\s+móvil|\*teacher\* de media móvil,? \(?(?:en )?aprendizaje profundo", window)
+        gloss = re.search(
+            r"\*teacher\* por media\s+móvil|\*teacher\* de media móvil,? \(?(?:en )?aprendizaje profundo",
+            window,
+        )
         if re.search(r"\*teachers?\*", line) and not gloss:
             hits.append(f"line {n}: «teacher» outside its definition (use «copia lenta»)")
         if re.search(r"(?<!\()\*Game of Life\*", line):
@@ -202,10 +216,12 @@ RETIRED_DOCS = {
 
 def _live_docs() -> dict[str, str]:
     import sys
+
     sys.path.insert(0, str(ROOT / "analysis"))
     import doc_refs
+
     nucleo = (ROOT / "NUCLEO.md").read_text(encoding="utf-8")
-    table = nucleo[nucleo.index("## Tabla de símbolos (canónica)"):]
+    table = nucleo[nucleo.index("## Tabla de símbolos (canónica)") :]
     table = table[: table.find("\n## ", 5) if table.find("\n## ", 5) > 0 else len(table)]
     out = {"NUCLEO.md §0–11": doc_refs.live_part(nucleo), "NUCLEO.md tabla de símbolos": table}
     for name in ("README.md", "CITATION.cff", "CONTRIBUTING.md", "MAPA_CONCEPTUAL.md"):
@@ -238,21 +254,27 @@ def test_doc_detector_is_not_vacuous():
 # in Apéndice O, §5, §6.1 and NUCLEO: a reader could not tell the axes apart. The epistemic
 # «demostrado» is ✓ now; ⊢/◐/∅ is mechanization only.
 def epistemic_turnstiles(appendix_e: str) -> list[str]:
-    legend_free = [l for l in appendix_e.split("\n") if "mecanizado" not in l and "Apéndice O" not in l]
-    return [l[:60] for l in legend_free if "⊢" in l]
+    legend_free = [
+        ln for ln in appendix_e.split("\n") if "mecanizado" not in ln and "Apéndice O" not in ln
+    ]
+    return [ln[:60] for ln in legend_free if "⊢" in ln]
 
 
 def test_appendix_e_uses_check_not_turnstile():
     t = _paper()
-    e = t[t.index("## Apéndice E."): t.index("## Apéndice F.")]
+    e = t[t.index("## Apéndice E.") : t.index("## Apéndice F.")]
     assert "✓" in e
     assert not epistemic_turnstiles(e), epistemic_turnstiles(e)
 
 
 def test_map_status_column_uses_its_own_glyphs():
     mapa = (ROOT / "MAPA_CONCEPTUAL.md").read_text(encoding="utf-8")
-    statuses = {c.strip() for l in mapa.split("\n") if l.startswith("| ") and l.count("|") >= 5
-                for c in [l.split("|")[3]]}
+    statuses = {
+        c.strip()
+        for ln in mapa.split("\n")
+        if ln.startswith("| ") and ln.count("|") >= 5
+        for c in [ln.split("|")[3]]
+    }
     bad = {s for s in statuses if s in ("⊢", "◐")}
     assert not bad, bad
 

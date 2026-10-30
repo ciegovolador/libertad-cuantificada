@@ -93,7 +93,9 @@ def test_readme_first_step_exists_in_a_fresh_clone():
     must be a file git tracks."""
     import subprocess
 
-    tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split())
+    tracked = set(
+        subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    )
     paths = first_step_paths((ROOT / "README.md").read_text(encoding="utf-8"))
     assert paths, "step 1 of «Por dónde empezar» links no file"
     assert all(p in tracked for p in paths), [p for p in paths if p not in tracked]
@@ -111,7 +113,10 @@ def test_every_tracked_root_file_is_explained_in_the_readme():
     import subprocess
 
     root_files = [
-        p for p in subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        p
+        for p in subprocess.run(
+            ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True
+        ).stdout.split()
         if "/" not in p
     ]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")

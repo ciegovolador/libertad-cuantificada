@@ -16,10 +16,22 @@ COQ = ROOT / "coq" / "theories" / "CoupledFreeEnergyIsLyapunov.v"
 def test_the_coupled_game_descends_one_joint_free_energy():
     import coupled_free_energy_check as check
 
-    out = check.main(seeds=1, starts=3, ode_steps=400, map_steps=3000, n_reciprocal=3,
-                     reciprocal_steps=2000, reciprocal_long=20000, n_nonreciprocal=3,
-                     nonreciprocal_steps=6000, n_sweep=15, n_planar=30, morse_starts=40,
-                     cycle_per_cell=0, write=False)
+    out = check.main(
+        seeds=1,
+        starts=3,
+        ode_steps=400,
+        map_steps=3000,
+        n_reciprocal=3,
+        reciprocal_steps=2000,
+        reciprocal_long=20000,
+        n_nonreciprocal=3,
+        nonreciprocal_steps=6000,
+        n_sweep=15,
+        n_planar=30,
+        morse_starts=40,
+        cycle_per_cell=0,
+        write=False,
+    )
     sat = out["satiated_K13"]
     assert sat["identity_max_error"] < 1e-12
     assert sat["ode_Phi_increases"] == 0

@@ -445,7 +445,9 @@ def test_crossing_budget_guard_is_not_vacuous():
     with pytest.raises(AssertionError):
         _check_crossing(bad, art)
     # a scaling exponent copied from the hypothesis instead of the measurement
-    bad = text.replace(r"escala como $\mu_{\mathrm{cult}}^{0.96}$", r"escala como $\mu_{\mathrm{cult}}^{2.00}$", 1)
+    bad = text.replace(
+        r"escala como $\mu_{\mathrm{cult}}^{0.96}$", r"escala como $\mu_{\mathrm{cult}}^{2.00}$", 1
+    )
     with pytest.raises(AssertionError):
         _check_crossing(bad, art)
     # a configuration count that outruns the sweep

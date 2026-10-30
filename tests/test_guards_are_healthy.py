@@ -351,7 +351,9 @@ _LIBRARY_AXIOM_IMPORT = re.compile(
 
 def _library_axiom_imports() -> list[tuple[str, str]]:
     out = []
-    for f in sorted((ROOT / "coq" / "theories").glob("*.v")) + sorted((ROOT / "coq" / "theories_native").glob("*.v")):
+    for f in sorted((ROOT / "coq" / "theories").glob("*.v")) + sorted(
+        (ROOT / "coq" / "theories_native").glob("*.v")
+    ):
         for m in _LIBRARY_AXIOM_IMPORT.finditer(f.read_text(encoding="utf-8")):
             out.append((f.name, m.group(1)))
     return out
@@ -366,7 +368,9 @@ def test_library_axiom_imports_are_disclosed():
     paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
     problems = []
     for fname, module in _library_axiom_imports():
-        row = next((ln for ln in summary.splitlines() if ln.strip().startswith(f"| `{fname}`")), None)
+        row = next(
+            (ln for ln in summary.splitlines() if ln.strip().startswith(f"| `{fname}`")), None
+        )
         content = [c.strip() for c in row.strip().strip("|").split("|")][-1] if row else ""
         if module not in content:
             problems.append(f"{fname}: imports {module}, its TEST_SUMMARY row does not say so")

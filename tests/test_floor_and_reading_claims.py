@@ -246,6 +246,7 @@ def test_cocoercivity_claim_has_its_composition():
     Until 2026-10-29 this test was conditional on a phrase («ya no se importa») and silently
     passed once the phrase was reworded away. It now locates the row or fails loudly."""
     import re
+
     paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
     row = re.search(r"^\| Observaciones 11, 19 \| (\S) \|", paper, re.M)
     assert row, "could not find the Apéndice O row «Observaciones 11, 19»; update this guard"
@@ -257,8 +258,9 @@ def test_cocoercivity_claim_has_its_composition():
     # Reachability through the proofs, comments stripped: a name in a header comment or a lemma
     # that is defined but never used does not count (2026-10-30, an independent check injected a
     # proof that assumed the fixed point and the margin, and the plain substring test passed).
-    assert _reaches(fpe, "observacion11_a", "satiated_cocoercive"), \
+    assert _reaches(fpe, "observacion11_a", "satiated_cocoercive"), (
         "Observación 11 must use the proved cocoercivity"
+    )
     assert _reaches(mar, "observacion19", "observacion11_a"), "pstar must come from Observación 11"
     assert _reaches(mar, "observacion19", "o19_margin_derived"), "the margin must be derived"
     stmt = re.search(r"Theorem observacion19 (.*?)Proof\.", mar, re.S).group(1)
@@ -268,7 +270,10 @@ def test_cocoercivity_claim_has_its_composition():
     # The standing premises, pinned. A new one is a new hypothesis of Observación 11/19, to be
     # checked against the paper's statement before it is added here.
     expected = {
-        "Observacion11FixedPointExists.v": (fpe, {"HT", "hq", "hRE", "bq0", "HLc", "HMi", "Hrho", "Hadm"}),
+        "Observacion11FixedPointExists.v": (
+            fpe,
+            {"HT", "hq", "hRE", "bq0", "HLc", "HMi", "Hrho", "Hadm"},
+        ),
         "Observacion19Margin.v": (mar, {"HT", "hq", "hRE", "bq0", "HMi", "Hrho", "Hadm", "Hc"}),
     }
     for name, (src, hyps) in expected.items():
@@ -295,8 +300,15 @@ def _coq_code(src):
 def _reaches(code, start, target):
     """Whether the proof of `start` uses `target`, directly or through lemmas of the same file."""
     import re
-    bodies = {m.group(1): m.group(2) for m in re.finditer(
-        r"^(?:Theorem|Lemma|Corollary|Definition)\s+(\w+)(.*?)(?:Qed|Defined)\.", code, re.M | re.S)}
+
+    bodies = {
+        m.group(1): m.group(2)
+        for m in re.finditer(
+            r"^(?:Theorem|Lemma|Corollary|Definition)\s+(\w+)(.*?)(?:Qed|Defined)\.",
+            code,
+            re.M | re.S,
+        )
+    }
     seen, todo = set(), [start]
     while todo:
         n = todo.pop()

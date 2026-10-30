@@ -35,9 +35,7 @@ class _Result:
 @pytest.fixture()
 def error_page_html() -> str:
     page = ROOT / "artifacts" / "web" / "404.html"
-    assert page.is_file(), (
-        "build_404.py must run before this test (orchestrator Phase 1)"
-    )
+    assert page.is_file(), "build_404.py must run before this test (orchestrator Phase 1)"
     return page.read_text(encoding="utf-8")
 
 
@@ -45,9 +43,7 @@ def _serve_once(path: str, headers: dict | None = None) -> _Result:
     import server_handler  # noqa: WPS433  (needs analysis/ on sys.path)
 
     port = _free_port()
-    httpd = server_handler.ThreadingHTTPServer(
-        ("127.0.0.1", port), server_handler.LibertadHandler
-    )
+    httpd = server_handler.ThreadingHTTPServer(("127.0.0.1", port), server_handler.LibertadHandler)
     httpd.daemon_threads = True
     res = _Result()
     thread = threading.Thread(target=httpd.handle_request, daemon=True)
@@ -64,9 +60,7 @@ def _serve_once(path: str, headers: dict | None = None) -> _Result:
             res.status = getattr(exc, "code", 0)
             res.raw = getattr(exc, "read", lambda: b"")()
             res.body = (
-                res.raw.decode("utf-8", "replace")
-                if isinstance(res.raw, bytes)
-                else str(res.raw)
+                res.raw.decode("utf-8", "replace") if isinstance(res.raw, bytes) else str(res.raw)
             )
             hdr = getattr(exc, "headers", None)
             res.headers = {k.lower(): v for k, v in hdr.items()} if hdr else {}
@@ -118,9 +112,7 @@ def test_text_assets_are_gzip_served_when_requested() -> None:
 def test_gzip_keeps_the_404_path_working() -> None:
     """The 404 page is served through send_error, not send_head; gzip must not
     change how missing paths answer (the Errors gap this file guards)."""
-    res = _serve_once(
-        "/esta-pagina-no-existe.html", headers={"Accept-Encoding": "gzip"}
-    )
+    res = _serve_once("/esta-pagina-no-existe.html", headers={"Accept-Encoding": "gzip"})
     assert res.status == HTTPStatus.NOT_FOUND
     assert "Esa página no existe" in res.body
 
@@ -148,9 +140,7 @@ def test_non_coq_pages_are_not_isolation_capped() -> None:
 
 def test_portada_footer_offers_an_issue_link() -> None:
     index = ROOT / "artifacts" / "web" / "index.html"
-    assert "github.com/ciegovolador/libertad/issues" in index.read_text(
-        encoding="utf-8"
-    )
+    assert "github.com/ciegovolador/libertad/issues" in index.read_text(encoding="utf-8")
 
 
 def test_portada_revision_matches_build_json() -> None:
@@ -170,13 +160,9 @@ def test_manifest_is_linked_and_installed() -> None:
     """site.webmanifest exists, is linked by the layout template on a real
     generated page, and is cached by the service worker for offline use."""
     manifest = ROOT / "artifacts" / "web" / "site.webmanifest"
-    assert manifest.is_file(), (
-        "build_manifest.py must run before this test (orchestrator Phase 1)"
-    )
+    assert manifest.is_file(), "build_manifest.py must run before this test (orchestrator Phase 1)"
     assert json.loads(manifest.read_text(encoding="utf-8"))["name"]
     index = ROOT / "artifacts" / "web" / "index.html"
-    assert '<link rel="manifest" href="site.webmanifest">' in index.read_text(
-        encoding="utf-8"
-    )
+    assert '<link rel="manifest" href="site.webmanifest">' in index.read_text(encoding="utf-8")
     sw = (ROOT / "artifacts" / "web" / "sw.js").read_text(encoding="utf-8")
     assert "'./site.webmanifest'" in sw

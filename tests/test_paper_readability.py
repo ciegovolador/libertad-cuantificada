@@ -8,6 +8,7 @@ only in §6.4. Each check below fails on the paper as it was that day.
 """
 
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,7 +69,9 @@ def test_paragraph_splitter_keeps_list_items_apart():
 # "Benaïm (1999, Def. 1.1)" is not a project label and stays allowed.
 # Inside an appendix a bare "(K.4)" points within the same lettered family and reads fine;
 # in the body (Resumen through §7) it is a code the reader cannot place.
-SHORT_LABEL = re.compile(r"\bAp\.\s*[A-Z]\b|\bDef\.\s*\d+\b(?!\.\d)|\((?:[A-Z]\.\d+)(?:–[A-Z]\.\d+)?\)")
+SHORT_LABEL = re.compile(
+    r"\bAp\.\s*[A-Z]\b|\bDef\.\s*\d+\b(?!\.\d)|\((?:[A-Z]\.\d+)(?:–[A-Z]\.\d+)?\)"
+)
 SHORT_LABEL_ANYWHERE = re.compile(r"\bAp\.\s*[A-Z]\b|\bDef\.\s*\d+\b(?!\.\d)")
 
 
@@ -106,7 +109,7 @@ SELF_REFERENCE = {
 def self_references(text: str) -> list[str]:
     text = text.split("\n## Referencias")[0]
     return [
-        f"{kind}: line {text.count(chr(10), 0, m.start()) + 1}: {text[m.start():m.end() + 30]!r}"
+        f"{kind}: line {text.count(chr(10), 0, m.start()) + 1}: {text[m.start() : m.end() + 30]!r}"
         for kind, pat in SELF_REFERENCE.items()
         for m in re.finditer(pat, text)
     ]
@@ -128,9 +131,7 @@ def test_self_reference_detector_is_not_vacuous():
 # no hint that their statements live in an appendix. Not every mention needs the pointer —
 # that would bloat the text — but the FIRST one in the body (before Apéndice A) must name
 # the appendix in the same sentence.
-import sys as _sys
-
-_sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tests"))
 from test_paper_restated_facts import sentences as _split_sentences  # noqa: E402
 
 _KIND = r"(Definición|Proposición|Teorema|Lema|Corolario|Observación) (\d+\w*)"
@@ -138,7 +139,7 @@ _KIND = r"(Definición|Proposición|Teorema|Lema|Corolario|Observación) (\d+\w*
 
 def first_mention_gaps(text: str) -> list[str]:
     lines = text.split("\n")
-    a = next(k for k, l in enumerate(lines) if l.startswith("## Apéndice A."))
+    a = next(k for k, ln in enumerate(lines) if ln.startswith("## Apéndice A."))
     body = "\n".join(lines[:a])
     in_appendix = {}
     for m in re.finditer(r"^>*\s*>?\s*\*\*" + _KIND, text, re.M):
@@ -162,9 +163,13 @@ def first_mention_gaps(text: str) -> list[str]:
             # appendix: a pointer for a different result in another appendix does not count
             where = in_appendix[label]
             if "." in where:  # a subsection: name it exactly (K.13, not K.4)
-                ok = re.search(rf"\b{re.escape(where)}\b", s) or re.search(rf"Apéndice {where[0]}\b(?!\.)", s)
+                ok = re.search(rf"\b{re.escape(where)}\b", s) or re.search(
+                    rf"Apéndice {where[0]}\b(?!\.)", s
+                )
             else:
-                ok = re.search(rf"Apéndices?\s+(?:[A-O](?:\.\d+)?[,y\s–-]*)*{where}\b|\b{where}\.\d", s)
+                ok = re.search(
+                    rf"Apéndices?\s+(?:[A-O](?:\.\d+)?[,y\s–-]*)*{where}\b|\b{where}\.\d", s
+                )
             if not ok:
                 gaps.append(f"{label}: {s[:100]}")
     return gaps
@@ -179,7 +184,9 @@ def test_first_mention_detector_is_not_vacuous():
     # probe: the first body mention of Proposición 16 (the §1.1 aside that carried it was cut
     # on 2026-10-30; the sentence in §2.3 is the first one now)
     wrong = PAPER.replace("La Proposición 16 (Apéndice L.3)", "La Proposición 16 (Apéndice L.4)", 1)
-    assert any(g.startswith("Proposición 16") for g in first_mention_gaps(wrong)), "wrong subsection passed"
+    assert any(g.startswith("Proposición 16") for g in first_mention_gaps(wrong)), (
+        "wrong subsection passed"
+    )
     text = PAPER.replace("La Proposición 16 (Apéndice L.3)", "La Proposición 16", 1)
     assert text != PAPER, "the injection no longer matches the paper"
     assert any(g.startswith("Proposición 16") for g in first_mention_gaps(text))
@@ -202,7 +209,9 @@ def three_space_continuations(text: str) -> list[int]:
 
 
 def test_list_continuation_paragraphs_use_four_spaces():
-    text = (Path(__file__).resolve().parent.parent / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parent.parent / "manuscript" / "paper.md").read_text(
+        encoding="utf-8"
+    )
     assert not three_space_continuations(text), three_space_continuations(text)
 
 
@@ -229,7 +238,9 @@ def nested_list_runs_into_top_level(text: str) -> list[int]:
 
 
 def test_nested_lists_end_with_a_blank_line():
-    text = (Path(__file__).resolve().parent.parent / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parent.parent / "manuscript" / "paper.md").read_text(
+        encoding="utf-8"
+    )
     assert not nested_list_runs_into_top_level(text), nested_list_runs_into_top_level(text)
 
 

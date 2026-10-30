@@ -473,8 +473,14 @@ jobs:
           # libertad-coq: coq-released + default).
           RUN_OPAM repository add coq-released https://coq.inria.fr/opam/released || true
           RUN_OPAM update
+          # Same packages and versions as coq/README.md's opam line (guarded by
+          # tests/test_toolchain_versions_agree.py). mathcomp-analysis was missing until
+          # 2026-10-30: four native files import derive/normedtype and failed with
+          # "Unable to locate library".
           RUN_OPAM install -y \
+            rocq-mathcomp-algebra.2.6.0 \
             rocq-mathcomp-field.2.6.0 \
+            rocq-mathcomp-analysis.1.16.0 \
             rocq-mathcomp-real-closed.2.0.6 \
             rocq-mathcomp-reals-stdlib.1.16.0
 

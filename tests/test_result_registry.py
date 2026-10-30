@@ -194,7 +194,9 @@ def test_numbered_coq_sections_match_their_result():
         ):
             display = f"{kind_of[m.group(1)]} {m.group(2)}"
             if display not in backs.get(path.name, set()):
-                bad.append(f"{path.name}: Section {m.group(1)}{m.group(2)}…, registry: {sorted(backs.get(path.name, set()))}")
+                bad.append(
+                    f"{path.name}: Section {m.group(1)}{m.group(2)}…, registry: {sorted(backs.get(path.name, set()))}"
+                )
     assert not bad, "\n".join(bad)
 
 
