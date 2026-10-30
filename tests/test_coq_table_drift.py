@@ -638,6 +638,92 @@ def test_section_11_results_table_matches_apendice_o():
     assert not bad, "\n".join(bad)
 
 
+def _inline_mark_mismatches(text: str) -> list[str]:
+    """Body parentheticals that give a result's mark, «(Proposición 5, Apéndice B.4, ⊢)»,
+    against Apéndice O. Only whole results: a part spec, «Proposición 3(ii)», is skipped."""
+    body = text[: text.index("## Apéndice O")]
+    kind = r"(Proposición|Observación|Definición|Lema|Corolario|Teorema)"
+    bad = []
+    for par in re.finditer(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", body):
+        for seg in par.group(1).split(";"):
+            gm = re.search(r",\s*(⊢|◐|∅)\s*$", seg)
+            if not gm:
+                continue
+            for lm in re.finditer(kind + r" (\d+)(\(|[a-z])?", seg):
+                if lm.group(3):
+                    continue
+                label = f"{lm.group(1)} {lm.group(2)}"
+                try:
+                    real = _ledger_glyph(text, label)
+                except AssertionError:
+                    continue
+                if real is not None and real != gm.group(1):
+                    line = body[: par.start()].count("\n") + 1
+                    bad.append(f"paper.md:{line}: {label} says {gm.group(1)}, Apéndice O says {real}")
+    return bad
+
+
+def test_inline_body_marks_match_apendice_o():
+    """The body restates marks inline, «(Observación 15, Apéndice M.3, ◐)». On 2026-10-30 an
+    independent audit found two that had stayed ◐ after their Apéndice O rows went ⊢: no guard
+    compared the inline copies (STYLE_GUIDE §XVIII, a second copy rots)."""
+    bad = _inline_mark_mismatches(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_inline_mark_detector_is_not_vacuous():
+    """Inject the exact defect the audit found and require the detector to see it."""
+    text = PAPER_MD.read_text(encoding="utf-8")
+    good = "(Observación 15, Apéndice M.3, ⊢)"
+    assert good in text, "the probe sentence moved; pick another inline mark"
+    injected = text.replace(good, "(Observación 15, Apéndice M.3, ◐)", 1)
+    assert any("Observación 15" in b for b in _inline_mark_mismatches(injected))
+
+
+def _coq_definers() -> dict[str, set[str]]:
+    defs: dict[str, set[str]] = {}
+    for d in ("theories", "theories_native"):
+        for f in (ROOT / "coq" / d).glob("*.v"):
+            src = f.read_text(encoding="utf-8")
+            for m in re.finditer(
+                r"^\s*(?:Theorem|Lemma|Corollary|Definition|Fixpoint|Proposition|Fact|Remark)\s+(\w+)",
+                src, re.M,
+            ):
+                defs.setdefault(m.group(1), set()).add(f.name)
+    return defs
+
+
+def _rows_citing_a_lemma_without_its_file(text: str) -> list[str]:
+    """Apéndice O rows that name a Coq theorem but not the file that holds it. A name defined
+    in several files is skipped: the row's own file list has to disambiguate it."""
+    defs, bad = _coq_definers(), []
+    for row in _paper_64_rows(text):
+        files = set(re.findall(r"(\w+\.v)\b", row))
+        for name in re.findall(r"`(\w+)`", row):
+            owners = defs.get(name, set())
+            if len(owners) == 1 and not owners & files:
+                bad.append(f"{row.split('|')[1].strip()[:40]}: `{name}` without `{min(owners)}`")
+    return bad
+
+
+def test_apendice_o_rows_name_the_file_of_each_theorem():
+    """The reading guide promises that each Apéndice O row names the file and the theorem. On
+    2026-10-30 a second independent audit found the Observaciones 11/19 row citing four lemmas
+    with no file; a sweep then found 48 such citations in 16 rows. A reader with a theorem name
+    and no file has to grep two directories to check a mark."""
+    bad = _rows_citing_a_lemma_without_its_file(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_row_file_detector_is_not_vacuous():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    probe = "`proposicion1_bridge` de `AutomatonBridgeSampledChain.v`"
+    assert probe in text, "the probe citation moved; pick another"
+    injected = text.replace(probe, "`proposicion1_bridge`").replace(
+        "AutomatonBridgeSampledChain.v", "OtherFile.v")
+    assert any("proposicion1_bridge" in b for b in _rows_citing_a_lemma_without_its_file(injected))
+
+
 def test_verification_table_is_not_in_the_body():
     text = PAPER_MD.read_text(encoding="utf-8")
     table_at = text.index("partición sobre los resultados numerados")

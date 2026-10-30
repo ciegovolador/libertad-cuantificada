@@ -446,8 +446,10 @@ def test_paper_coq_preamble_side_counts_match_the_tree():
         (f.name, line)
         for f in theories
         for line in f.read_text(encoding="utf-8").splitlines()
-        # one of the two is written `#[local] Axiom` (BaillonHaddadSatiatedConvergence.v),
-        # deliberately scoped; a bare `^Axiom ` regex misses it and reports 1 of 2
+        # `#[local] Axiom` too: Opial was written that way in BaillonHaddadSatiatedConvergence.v
+        # until 2026-10-29, and a bare `^Axiom ` regex would miss the next scoped one
         if re.match(r"^(#\[local\]\s*)?Axiom ", line)
     ]
-    assert len(axioms) == 2, f"expected exactly two content Axioms, found {len(axioms)}: {axioms}"
+    # 2 -> 1 on 2026-10-29: Opial left the bundle when Observación 11's convergence was
+    # proved without it (Observacion11FixedPointExists.v). Only non_identifiability remains.
+    assert len(axioms) == 1, f"expected exactly one content Axiom, found {len(axioms)}: {axioms}"

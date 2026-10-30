@@ -52,3 +52,28 @@ def test_every_registered_kind_is_citable():
     displays = {full for full, _ in doc_refs.entries().values()}
     for example in ("Teorema 1", "Apéndice K.4", "§4.5", "Apéndice F", "Apéndice N, ítem 1"):
         assert example in displays, example
+
+
+def test_generated_links_open_the_paper_at_a_real_heading():
+    """Every definition line in the living documents must be a link a Markdown viewer can follow:
+    a path to paper.md plus an anchor that one of its headings produces. Until 2026-10-30 they
+    were `ref:<uuid>`, which no viewer resolves, so the reading guide's links went nowhere."""
+    import re
+
+    lines = doc_refs.PAPER.read_text(encoding="utf-8").splitlines()
+    seen, slugs = {}, set()
+    for line in lines:
+        m = doc_refs.HEADING.match(line)
+        if m:
+            base = doc_refs.gh_slug(m.group(2))
+            n = seen.get(base, 0)
+            seen[base] = n + 1
+            slugs.add(base if n == 0 else f"{base}-{n}")
+    bad = []
+    for doc in doc_refs.DOCS:
+        for key, target in re.findall(r'^\[([0-9a-f]{8})\]: (\S+)', doc.read_text(encoding="utf-8"), re.M):
+            path, _, anchor = target.partition("#")
+            if not (doc.parent / path).resolve() == doc_refs.PAPER.resolve() or anchor not in slugs:
+                bad.append(f"{doc.name} [{key}]: {target}")
+    assert not bad, "\n".join(bad[:10])
+    assert doc_refs.gh_slug("1.1 Qué se demuestra, y qué queda abierto") == "11-qué-se-demuestra-y-qué-queda-abierto"

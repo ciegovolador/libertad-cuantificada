@@ -240,15 +240,74 @@ def test_null_rule_census_matches_the_scalar_dichotomy():
 
 
 def test_cocoercivity_claim_has_its_composition():
-    """The paper says Baillon-Haddad is no longer imported for Observation 11's convergence;
-    that is true only while the convergence theorem is instantiated with the proved lemma."""
+    """Apéndice O marks Observaciones 11 and 19 ⊢ «sin hechos importados». That is true only
+    while the composed theorems exist and use the PROVED cocoercivity and the DERIVED margin.
+
+    Until 2026-10-29 this test was conditional on a phrase («ya no se importa») and silently
+    passed once the phrase was reworded away. It now locates the row or fails loudly."""
+    import re
     paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
-    coq = (ROOT / "coq" / "theories" / "BaillonHaddadSatiatedConvergence.v").read_text(
-        encoding="utf-8"
-    )
-    if "Baillon–Haddad no se importa" in paper or "ya no se importa" in paper:
-        assert "Theorem satiated_branch_converges_real_field" in coq
-        assert "satiated_cocoercive nR d Ccal Wq T" in coq
+    row = re.search(r"^\| Observaciones 11, 19 \| (\S) \|", paper, re.M)
+    assert row, "could not find the Apéndice O row «Observaciones 11, 19»; update this guard"
+    if row.group(1) != "⊢":
+        return
+    th = ROOT / "coq" / "theories"
+    fpe = _coq_code((th / "Observacion11FixedPointExists.v").read_text(encoding="utf-8"))
+    mar = _coq_code((th / "Observacion19Margin.v").read_text(encoding="utf-8"))
+    # Reachability through the proofs, comments stripped: a name in a header comment or a lemma
+    # that is defined but never used does not count (2026-10-30, an independent check injected a
+    # proof that assumed the fixed point and the margin, and the plain substring test passed).
+    assert _reaches(fpe, "observacion11_a", "satiated_cocoercive"), \
+        "Observación 11 must use the proved cocoercivity"
+    assert _reaches(mar, "observacion19", "observacion11_a"), "pstar must come from Observación 11"
+    assert _reaches(mar, "observacion19", "o19_margin_derived"), "the margin must be derived"
+    stmt = re.search(r"Theorem observacion19 (.*?)Proof\.", mar, re.S).group(1)
+    head, _, concl = stmt.partition(" :\n")
+    assert "exists ps" in concl and "(ps" not in head, "pstar must be produced, not given"
+    assert "D < o19_r0 " in concl, "the margin must be the derived o19_r0, not a free r0"
+    # The standing premises, pinned. A new one is a new hypothesis of Observación 11/19, to be
+    # checked against the paper's statement before it is added here.
+    expected = {
+        "Observacion11FixedPointExists.v": (fpe, {"HT", "hq", "hRE", "bq0", "HLc", "HMi", "Hrho", "Hadm"}),
+        "Observacion19Margin.v": (mar, {"HT", "hq", "hRE", "bq0", "HMi", "Hrho", "Hadm", "Hc"}),
+    }
+    for name, (src, hyps) in expected.items():
+        assert not re.search(r"^\s*(#\[local\]\s*)?(Axiom|Parameter|Conjecture)\s", src, re.M), name
+        found = set(re.findall(r"^\s*Hypothesis\s+(\w+)", src, re.M))
+        assert found == hyps, f"{name}: Section premises changed: {sorted(found ^ hyps)}"
+
+
+def _coq_code(src):
+    """The source with (nested) comments removed."""
+    out, depth, i = [], 0, 0
+    while i < len(src):
+        if src.startswith("(*", i):
+            depth, i = depth + 1, i + 2
+        elif depth and src.startswith("*)", i):
+            depth, i = depth - 1, i + 2
+        else:
+            if not depth:
+                out.append(src[i])
+            i += 1
+    return "".join(out)
+
+
+def _reaches(code, start, target):
+    """Whether the proof of `start` uses `target`, directly or through lemmas of the same file."""
+    import re
+    bodies = {m.group(1): m.group(2) for m in re.finditer(
+        r"^(?:Theorem|Lemma|Corollary|Definition)\s+(\w+)(.*?)(?:Qed|Defined)\.", code, re.M | re.S)}
+    seen, todo = set(), [start]
+    while todo:
+        n = todo.pop()
+        if n in seen or n not in bodies:
+            continue
+        seen.add(n)
+        words = set(re.findall(r"\b\w+\b", bodies[n]))
+        if target in words:
+            return True
+        todo.extend(words & bodies.keys())
+    return False
 
 
 # Sixteenth pass (2026-10-13). Each phrase was in the paper before the fix:

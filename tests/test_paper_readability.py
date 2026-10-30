@@ -176,9 +176,11 @@ def test_first_body_mention_of_an_appendix_result_names_the_appendix():
 
 
 def test_first_mention_detector_is_not_vacuous():
-    wrong = PAPER.replace("es la Proposición 16 (Apéndice L.3)", "es la Proposición 16 (Apéndice L.4)", 1)
+    # probe: the first body mention of Proposición 16 (the §1.1 aside that carried it was cut
+    # on 2026-10-30; the sentence in §2.3 is the first one now)
+    wrong = PAPER.replace("La Proposición 16 (Apéndice L.3)", "La Proposición 16 (Apéndice L.4)", 1)
     assert any(g.startswith("Proposición 16") for g in first_mention_gaps(wrong)), "wrong subsection passed"
-    text = PAPER.replace("es la Proposición 16 (Apéndice L.3)", "es la Proposición 16", 1)
+    text = PAPER.replace("La Proposición 16 (Apéndice L.3)", "La Proposición 16", 1)
     assert text != PAPER, "the injection no longer matches the paper"
     assert any(g.startswith("Proposición 16") for g in first_mention_gaps(text))
 
