@@ -233,6 +233,26 @@ def insert_item_anchors(paper_text, items):
     return paper_text
 
 
+def insert_result_anchors(paper_text, entries):
+    """Escribe el ancla de cada resultado numerado que todavía no la tiene (idempotente).
+
+    2026-11-07 (comité, ronda 3): las secciones y los ítems del Apéndice N recibían su ancla, los
+    resultados no. Un resultado nuevo sin ancla tomaba un uuid nuevo en cada corrida, y una cita a su
+    id desde un volumen se rompía en la siguiente sin aviso. El ancla va en la línea anterior a la
+    declaración, como las existentes.
+    """
+    ids = iter(e["id"] for e in entries)
+
+    def sub(m):
+        uid = next(ids)
+        if m.group(1):
+            return m.group(0)
+        start = m.group(0)
+        return f"<!-- id: {uid} -->\n{start}"
+
+    return DECL.sub(sub, paper_text)
+
+
 def parse(paper_text):
     out = []
     for m in DECL.finditer(paper_text):
@@ -269,6 +289,24 @@ def main():
     # see the same text (a concurrent edit between two reads would misattach ids).
     paper_text = PAPER.read_text(encoding="utf-8")
     entries = dedupe(parse(paper_text))
+    unanchored = [e for e, m in zip(entries, DECL.finditer(paper_text), strict=True) if not m.group(1)]
+    if unanchored:
+        if "--check" in sys.argv:
+            print("resultados sin ancla en paper.md: " + ", ".join(e["display"] for e in unanchored)
+                  + " — correr analysis/build_result_registry.py (sin --check) para escribirlas")
+            return 1
+        # keep the id the registry already gave this result, so a citation made in between survives
+        previous = {}
+        if REGISTRY.exists():
+            previous = {r["display"]: r["id"] for r in json.loads(REGISTRY.read_text(encoding="utf-8"))["results"]}
+        anchored_ids = {e["id"] for e in entries if e not in unanchored}
+        for e in unanchored:
+            old = previous.get(e["display"])
+            if old and old not in anchored_ids:
+                e["id"] = old
+        paper_text = insert_result_anchors(paper_text, entries)
+        PAPER.write_text(paper_text, encoding="utf-8")
+        print("anclas escritas en paper.md: " + ", ".join(e["display"] for e in unanchored))
     coq = coq_files_by_display()
     for e in entries:
         e["coq"] = coq.get(e["display"], [])

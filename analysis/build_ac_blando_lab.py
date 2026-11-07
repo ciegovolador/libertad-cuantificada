@@ -212,7 +212,7 @@ LAB_BODY = r"""
   vecindario 3-celdas); bajando T el softmax colapsa al patrón más cercano y, desde una
   semilla binaria, el autómata blando reproduce el duro exactamente por debajo de un umbral T*.</p>
 
-  <div class="card">
+  <div class="card" id="redondeo">
     <div class="controls">
       <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
       <input type="range" id="rule-slider" min="0" max="255" value="110">
@@ -275,9 +275,67 @@ LAB_BODY = r"""
     vale 178, por encima del máximo posible, y no informa; a T = 0,05 vale 0,23.</p>
   </div>
 
+  <div class="card" id="empujon" style="margin-top:1.5rem">
+    <h2 style="margin:0 0 .3em;font-size:1.15rem;">Empujar lo que una regla lee</h2>
+    <p class="note" style="max-width:70ch">Tres celdas, y la regla fija: se mueve un poco lo que lee,
+    hacia una celda, y se mide cuánto cambia lo que devuelve. Con claves de cubo, esa derivada es
+    $t(1-\rho^2)$ por la derivada discreta de la regla promediada por el operador de ruido, con
+    $t=1/(3T)$ y $\rho=\tanh t$ ([[ref:d69b169c-9f5c-4d56-9a0a-14b19b4c7e3a]]). La última columna
+    la mide por diferencias finitas sobre la lectura misma.</p>
+    <div class="controls">
+      <label>Regla <select id="pu-rule"><option value="maj">mayoría</option><option value="par">paridad (izquierda · derecha)</option></select></label>
+      <button class="act secondary" id="pu-c0">izquierda +1</button>
+      <button class="act secondary" id="pu-c1">centro +1</button>
+      <button class="act secondary" id="pu-c2">derecha −1</button>
+      <label>Temperatura T <input type="range" id="pu-t" min="0.05" max="2" step="0.01" value="0.61"></label>
+      <span id="pu-t-val" class="note" style="margin:0"></span>
+    </div>
+    <table class="readout-table">
+      <thead><tr><th>celda</th><th>cambio al darla vuelta</th><th>promediado por el ruido</th><th>derivada, fórmula</th><th>derivada, medida</th></tr></thead>
+      <tbody id="pu-body"></tbody>
+    </table>
+    <p class="note" style="max-width:70ch">Con la mayoría en (+1, +1, −1), la celda de la derecha no
+    cambia la regla, y sin embargo la derivada no es cero: el ruido mezcla vecindarios donde esa celda
+    decide. Con T muy baja la derivada se apaga, porque una lectura sin duda no responde a un empujón chico.</p>
+  </div>
+
   <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
   "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
   pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados. · v4</p>
+"""
+
+
+PUSH_JS = r"""
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const X = [];
+  for (const a of [1, -1]) for (const b of [1, -1]) for (const c of [1, -1]) X.push([a, b, c]);
+  const RULES = { maj: (x) => (x[0] + x[1] + x[2] > 0 ? 1 : -1), par: (x) => x[0] * x[2] };
+  const nb = [1, 1, -1];
+  const D = (f, l, x) => { const u = x.slice(), d = x.slice(); u[l] = 1; d[l] = -1; return (f(u) - f(d)) / 2; };
+  const smooth = (g, rho, a) => X.reduce((s, y) => s + g(y) * y.reduce((p, yi, i) => p * (yi === a[i] ? (1 + rho) / 2 : (1 - rho) / 2), 1), 0);
+  const read = (f, t, a) => { let z = 0, s = 0; for (const x of X) { const w = Math.exp(t * (a[0] * x[0] + a[1] * x[1] + a[2] * x[2])); z += w; s += w * f(x); } return s / z; };
+  const fmt = (v) => (Math.abs(v) < 5e-5 ? "0" : v.toFixed(4)).replace(".", ",");
+  function draw() {
+    const T = parseFloat($("pu-t").value), t = 1 / (3 * T), rho = Math.tanh(t), f = RULES[$("pu-rule").value];
+    $("pu-t-val").textContent = "T = " + T.toFixed(2).replace(".", ",") + " · ρ = " + rho.toFixed(3).replace(".", ",");
+    const names = ["izquierda", "centro", "derecha"], h = 1e-5;
+    $("pu-body").innerHTML = names.map((name, l) => {
+      const sm = smooth((y) => D(f, l, y), rho, nb), formula = t * (1 - rho * rho) * sm;
+      const up = nb.slice(), dn = nb.slice(); up[l] += h; dn[l] -= h;
+      const measured = (read(f, t, up) - read(f, t, dn)) / (2 * h);
+      return "<tr><td>" + name + "</td><td>" + fmt(D(f, l, nb)) + "</td><td>" + fmt(sm) + "</td><td>" + fmt(formula) + "</td><td>" + fmt(measured) + "</td></tr>";
+    }).join("");
+  }
+  [0, 1, 2].forEach((l) => $("pu-c" + l).addEventListener("click", () => {
+    nb[l] = -nb[l];
+    $("pu-c" + l).textContent = ["izquierda", "centro", "derecha"][l] + (nb[l] > 0 ? " +1" : " −1");
+    draw();
+  }));
+  $("pu-rule").addEventListener("change", draw);
+  $("pu-t").addEventListener("input", draw);
+  draw();
+})();
 """
 
 
@@ -330,7 +388,7 @@ def render() -> str:
         description="Laboratorio del autómata blando: el puente entre reglas discretas y temperatura.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
-        body_js=f"<script>{LAB_JS}</script><script>{VOL8_JS}</script>",
+        body_js=f"<script>{LAB_JS}</script><script>{VOL8_JS}</script><script>{PUSH_JS}</script>",
     )
 
 

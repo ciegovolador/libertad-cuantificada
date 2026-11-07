@@ -124,6 +124,9 @@ else
   log "Paper: manuscript/paper.md -> artifacts/paper.{html,pdf}"
   "$PY" analysis/build_pdf.py
   ok "artifacts/paper.pdf"
+  log "Serie: manuscript/volumen-*.md -> artifacts/volumenes/*.pdf (ERRATA.md: cada edición los incluye)"
+  "$PY" analysis/build_pdf_typst.py manuscript/volumen-*.md
+  ok "artifacts/volumenes/"
 fi
 
 # --- 5. Web site (orchestrator: paper, shared components, 11 labs, 
@@ -138,11 +141,14 @@ ORCH_ARGS=()
 ok "artifacts/web/ (papel + 11 laboratorios + sync + embed + portada + páginas de referencia)"
 
 # Copy PDF into web root so the nav rail links work from both artifacts/ and artifacts/web/
-if [ -f artifacts/paper.pdf ]; then
+# The site publishes only an edition (ERRATA.md): an edicion-N tag on HEAD with a clean tree.
+# Any other build keeps the last edition's PDF on the site.
+EDITION=$(git describe --tags --exact-match 2>/dev/null | grep -E '^edicion-[0-9]+$' || true)
+if [ -f artifacts/paper.pdf ] && [ -n "$EDITION" ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
   cp artifacts/paper.pdf artifacts/web/paper.pdf
-  ok "artifacts/web/paper.pdf (copiado para la barra de navegación)"
+  ok "artifacts/web/paper.pdf ($EDITION)"
 else
-  warn "artifacts/paper.pdf not found (skipping copy to web/)"
+  warn "no es una edición etiquetada y limpia: la web conserva el PDF de la última edición"
 fi
 
 # --- 6. Coq interactive web: built by the orchestrator (Phase 5) above, unless

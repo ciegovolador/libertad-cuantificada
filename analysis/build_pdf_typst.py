@@ -404,13 +404,22 @@ def git_revision() -> str:
     return (rev or "sin git") + (" +cambios" if dirty else "")
 
 
+def edition_tag() -> str | None:
+    """The edition this tree is, if any: an `edicion-N` tag on HEAD with a clean tree (ERRATA.md).
+    Only an edition is published on the site; any other build keeps the last edition's PDF there."""
+    rev = git_revision()
+    return rev if re.fullmatch(r"edicion-\d+", rev) else None
+
+
 def build_fingerprint(src: Path = SRC) -> str:
     h = hashlib.sha256()
     h.update(src.read_bytes())
     h.update(Path(__file__).read_bytes())
     short = h.hexdigest()[:8]
     today = datetime.date.today().isoformat()
-    return f"build {short} · {today} · git {git_revision()}"
+    edition = edition_tag()
+    head = f"Edición {edition.split('-')[1]} · " if edition else ""
+    return f"{head}build {short} · {today} · git {git_revision()}"
 
 
 def outputs_for(src: Path) -> tuple[Path, Path, Path | None]:
@@ -419,7 +428,7 @@ def outputs_for(src: Path) -> tuple[Path, Path, Path | None]:
     if src.resolve() == SRC.resolve():
         return OUT_TYP, OUT_PDF, WEB_COPY
     base = ROOT / "artifacts" / "volumenes" / src.stem
-    return base.with_suffix(".typ"), base.with_suffix(".pdf"), None
+    return base.with_suffix(".typ"), base.with_suffix(".pdf"), ROOT / "artifacts" / "web" / "volumenes" / f"{src.stem}.pdf"
 
 
 def build(src: Path = SRC) -> int:
@@ -467,9 +476,12 @@ def build(src: Path = SRC) -> int:
         print(r.stderr, file=sys.stderr)  # warnings only, non-fatal
     print(f"wrote {out_pdf}")
 
-    if web_copy is not None and web_copy.parent.is_dir():
+    if web_copy is not None and edition_tag():
+        web_copy.parent.mkdir(parents=True, exist_ok=True)
         web_copy.write_bytes(out_pdf.read_bytes())
-        print(f"wrote {web_copy} (copy, kept in sync automatically)")
+        print(f"wrote {web_copy} (edition {edition_tag()})")
+    elif web_copy is not None:
+        print(f"not an edition ({git_revision()}): the site keeps the last edition's PDF; {web_copy.name} not copied")
     return 0
 
 

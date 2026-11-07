@@ -81,7 +81,15 @@ def _references() -> int:
     return sum(1 for ln in text[i:j].split("\n") if re.match(r"^\d+\. ", ln))
 
 
-VALUES: dict[str, Callable[[], int]] = {
+_ES = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince".split()
+_EN = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen".split()
+
+
+def _volumes() -> int:
+    return len(list((ROOT / "manuscript").glob("volumen-*.md")))
+
+
+VALUES: dict[str, Callable[[], int | str]] = {
     "wasm_theories": lambda: len(_theories("theories")),
     "wasm_lines": lambda: _lines("theories"),
     "native_theories": lambda: len(_theories("theories_native")),
@@ -97,10 +105,15 @@ VALUES: dict[str, Callable[[], int]] = {
     "volumes": lambda: len(list((ROOT / "manuscript").glob("volumen-*.md"))),
     "references": _references,
     "bundle_theories": _bundle_theories,
+    # counts the prose writes in words (comité, ronda 3, 2026-11-07: «otros diez problemas» stood for
+    # the eleven items of Apéndice N)
+    "volumes_es": lambda: _ES[_volumes()],
+    "volumes_en": lambda: _EN[_volumes()],
+    "open_problems_es": lambda: _ES[len(_registry()["items"])],
 }
 
 
-def render(text: str, values: dict[str, int] | None = None) -> tuple[str, list[str]]:
+def render(text: str, values: dict[str, int | str] | None = None) -> tuple[str, list[str]]:
     """Fill every marker; return (text, unknown names)."""
     values = values if values is not None else {k: f() for k, f in VALUES.items()}
     unknown: list[str] = []

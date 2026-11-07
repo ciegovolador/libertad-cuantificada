@@ -37,14 +37,14 @@ WEB = ROOT / "artifacts" / "web"
 # and the labs built so far the academic one, so the link goes down from the volume page to the lab;
 # the lab does not name the volume (STYLE_GUIDE §XXV). Guard: tests/test_volume_pages.py.
 VOLUME_LABS = {
-    "dee69cb0": "meta-lab",
-    "5e21a45c": "continuacion-lab",
-    "90e04893": "reglas-lab",
-    "ef502799": "reglas-lab",
-    "e4265d85": "campo-lab",
-    "8b1b0f28": "ac-lab",
-    "46cbea25": "ac-blando-lab",
-    "94a8b2bf": "ac-blando-lab",
+    "dee69cb0": "meta-lab#panel-escalar",
+    "5e21a45c": "continuacion-lab#panel-autovector",
+    "90e04893": "reglas-lab#juego-lento",
+    "ef502799": "reglas-lab#juego-lento",
+    "e4265d85": "campo-lab#vol5",
+    "8b1b0f28": "ac-blando-lab#empujon",  # the push response on cube keys (ronda 3: ac-lab never ran it)
+    "46cbea25": "ac-blando-lab#redondeo",
+    "94a8b2bf": "ac-blando-lab#vol8",
 }
 INDEX = WEB / "serie.html"
 DEF_LINE = re.compile(r'^\[([^\]]+)\]:\s+(\S+)(?:\s+"([^"]*)")?\s*$', re.M)
@@ -126,7 +126,8 @@ def render_volume(path: Path, headings: dict[str, str], vols: list[Path]) -> str
         nav.append(f'<a href="{vols[i + 1].stem}.html">volumen {i + 2} →</a>')
     lab = VOLUME_LABS.get(str(meta.get("id", ""))[:8])
     if lab:
-        nav.append(f'<a href="{lab}.html">el ejemplo, para correrlo</a>')
+        slug, _, anchor = lab.partition("#")
+        nav.append(f'<a href="{slug}.html{"#" + anchor if anchor else ""}">el ejemplo, para correrlo</a>')
     pdf = WEB / "volumenes" / f"{path.stem}.pdf"
     if pdf.exists():
         nav.append(f'<a href="volumenes/{path.stem}.pdf">PDF</a>')

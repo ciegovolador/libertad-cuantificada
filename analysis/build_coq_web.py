@@ -82,11 +82,11 @@ ALL_THEORIES = [
     # the headline results (abstract, «Qué es nuevo»), added 2026-10-30
     "FourierWalshGeneralN.v",
     "Observacion16ClosedForm.v",
-    "EmpujarUnaRegla.v",
+    "CubePushResponse.v",
     "FreeEnergyRecursionConverges.v",
     "Proposicion24Closed.v",
 ]
-FEATURED = "EmpujarUnaRegla.v"  # the push response on cube keys: both halves of the title
+FEATURED = "CubePushResponse.v"  # the push response on cube keys: both halves of the title
 INDEX_TITLE = "Coq interactivo — Libertad cuantificada y reglas de autómatas"
 
 # Files that Require Import Libertad.X (browser pages need inline deps since
@@ -98,7 +98,7 @@ HAS_DEPS = {
     "HopfKappa0Crossing.v", "ExplicitRepellerRadius.v", "ExpansiveLoopConverse.v",
     "AutomatonBridgeSampledChain.v",
     "Observacion11FixedPointExists.v", "Observacion19Margin.v",
-    "FourierWalshGeneralN.v", "Observacion16ClosedForm.v", "EmpujarUnaRegla.v",
+    "FourierWalshGeneralN.v", "Observacion16ClosedForm.v", "CubePushResponse.v",
     "FreeEnergyRecursionConverges.v", "Proposicion24Closed.v",
     "CliffordModelGeneralM.v",
 }
