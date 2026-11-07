@@ -8,8 +8,7 @@
  * real matrix, expressible in Coq.Reals -- and does NOT close the cubic
  * Lyapunov coefficient l1 (left sub/supercritical sign), which needs a
  * third-order Taylor computation entirely out of Coq.Reals' reach and
- * stays empty exactly as K.1 declares (source: m(3,m(6)), puntos 4 y 6
- * de series-plan.md item 4; the degenerate LQ instance has l1 identically
+ * stays empty exactly as K.1 declares; the degenerate LQ instance has l1 identically
  * 0, so the sign question is vacuous there: this file keeps that scope).
  *
  * Reuses, not re-derives:

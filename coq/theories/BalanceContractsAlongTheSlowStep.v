@@ -16,7 +16,7 @@
 (*                                                                    *)
 (* Lo que NO esta probado: que el campo SEA Lipschitz sobre la banda. *)
 (* Numericamente la pendiente tiende a 1/T, y se reduce a acotar      *)
-(* sup |u * tanh'(u)|; ese paso queda abierto y es de una variable.   *)
+(* sup |u * tanh'(u)|; ese paso se cerro en SlowFieldNotGloballyLipschitz.v (band_slope_sup). *)
 (**********************************************************************)
 
 Require Import Reals Lra.

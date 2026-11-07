@@ -127,6 +127,7 @@
 -theories/AggregateWedgeNormObservacion12.v
 -theories/Proposicion16GramSelfDominance.v
 -theories/AutomatonBridgeSampledChain.v
+-theories/RoundedOrbitExact.v
 -theories/PlanarLinearNoBoundedChaos.v
 -theories/RuleSensitivityProbe.v
 -theories/MyopicNashFirstOrder.v
@@ -170,6 +171,7 @@
 -theories/ContentBlindHeadCannotComputeLife.v
 -theories/SingleSoftmaxHeadCannotComputeLife.v
 -theories/CliffordModelCl20.v
+-theories/CliffordModelGeneralM.v
 -theories/CoupledSmallGainInstance.v
 -theories/CoupledSmallGainVector.v
 -theories/EuclideanContractionWithoutBlockSmallGain.v
@@ -188,6 +190,7 @@
 -theories/Prop3iiBilateralFixedPoint.v
 -theories/AlignedGapInTheInterior.v
 -theories/EulerTruncationFromLipschitz.v
+-theories/ConstantStepTrackingVector.v
 -theories/TwoFreedomsJointLaw.v
 -theories/GoalFreedomIsDegenerate.v
 -theories/FrontierIsADiscontinuityOfGamma.v
@@ -236,3 +239,7 @@
 -theories/SoftmaxQueryBounds.v
 -theories/Observacion11FixedPointExists.v
 -theories/Observacion19Margin.v
+-theories/Proposicion24Closed.v
+-theories/EmpujarUnaRegla.v
+-theories/Proposicion2NoisyProbe.v
+-theories/Proposicion24StateSpace.v
