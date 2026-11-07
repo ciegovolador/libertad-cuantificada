@@ -26,19 +26,29 @@ def _flat(text: str) -> str:
     return " ".join(text.split())
 
 
+# 2026-10-30, the author: «Libertad cuantificada y reglas de autómatas» is the title of the
+# work, not negotiable, with no subtitle and no author line for now. The title is pinned here
+# so that a rewrite cannot drift it, and every copy carries it bare.
+TITLE = "Libertad cuantificada y reglas de autómatas"
+
+
+def test_the_work_has_its_fixed_title_and_no_subtitle():
+    assert FM["title"] == TITLE
+    assert "subtitle" not in FM, "the work has no subtitle (author's decision, 2026-10-30)"
+
+
 def test_readme_title_is_the_paper_title():
     assert README.splitlines()[0] == f"# {FM['title']}"
-    assert FM["subtitle"] in _flat(README)
 
 
-def test_citation_title_is_the_paper_title_and_subtitle():
+def test_citation_title_is_the_paper_title():
     m = re.search(r'^title: "(.*)"$', CITATION, re.M)
-    assert m and m.group(1) == f"{FM['title']} — {FM['subtitle']}", m and m.group(1)
+    assert m and m.group(1) == FM["title"], m and m.group(1)
 
 
 def test_readme_bibtex_title_matches():
     m = re.search(r"title\s*=\s*\{(.*?)\},", README, re.S)
-    assert m and _flat(m.group(1)) == f"{FM['title']} --- {FM['subtitle']}", m and m.group(1)
+    assert m and _flat(m.group(1)) == FM["title"], m and m.group(1)
 
 
 def test_readme_lists_every_page_of_the_site():
@@ -123,3 +133,28 @@ def test_every_tracked_root_file_is_explained_in_the_readme():
     section = readme.split("## Estructura del repositorio", 1)[1].split("\n## ", 1)[0]
     missing = [p for p in root_files if p not in section]
     assert not missing, missing
+
+
+def _series_titles() -> list[str]:
+    out = {}
+    for p in (ROOT / "manuscript").glob("volumen-*.md"):
+        n = int(re.match(r"volumen-(\d+)-", p.name).group(1))
+        m = re.search(r'^title:\s*"(.+)"', p.read_text(encoding="utf-8"), re.M)
+        out[n] = m.group(1)
+    return [out[n] for n in sorted(out)]
+
+
+def test_front_door_presents_the_series_in_order():
+    """2026-10-31, the publishing committee: README, the reading guide and CITATION.cff named
+    «volumen» zero times while eight volumes existed, and the README called everything but the
+    paper «material de trabajo». No guard asked. Now the README lists every volume title in reading
+    order, the guide carries the series↔paper correspondence table, and CITATION names the series."""
+    titles = _series_titles()
+    positions = [README.find(t) for t in titles]
+    assert all(i >= 0 for i in positions), [
+        t for t, i in zip(titles, positions, strict=True) if i < 0
+    ]
+    assert positions == sorted(positions), "README lists the volumes out of reading order"
+    guide = (ROOT / "manuscript" / "GUIA_DE_LECTURA.md").read_text(encoding="utf-8")
+    assert "## Si se llega desde la serie" in guide and "| En la serie | En el paper |" in guide
+    assert "serie de" in CITATION and "volúmenes" in CITATION

@@ -248,3 +248,264 @@ def test_nested_list_detector_is_not_vacuous():
     bad = "*   item\n    - sub uno\n      sigue\n*   **Medición formal**"
     assert nested_list_runs_into_top_level(bad) == [4]
     assert not nested_list_runs_into_top_level(bad.replace("\n*   **M", "\n\n*   **M"))
+
+
+# ---- Cadence: no wall of text (STYLE_GUIDE §XXIII) -----------------------------------
+# 2026-10-30: measured against the first draft (af11d5a), whose voice the series recovers.
+# It never ran more than 3 prose paragraphs without a break, its median paragraph was 60
+# words and its mean sentence 19. The body of paper.md that day: runs of up to 6 paragraphs,
+# 25 paragraphs over 120 words, 78 sentences over 40, mean 31. A "break" is anything that
+# lets the eye rest: a heading, a list, a displayed formula, a table or a stated result.
+# Validated by hand: the first version merged a heading into the paragraph before it because
+# a result anchor (<!-- id -->) sat on the line above, so anchors are stripped first. The
+# whole-project review the same day found two more artifacts by reading the longest runs:
+# fenced code counted as prose (coq/README.md, "run of 13"), and the glossary's
+# «**Término.** definición» entries counted as a 27-paragraph wall. Both are breaks now.
+
+WALL_WORDS = 120  # a paragraph longer than this is a wall
+ABSTRACT_WORDS = 160  # an abstract is one paragraph by convention; the first draft's ran 155
+LONG_SENTENCE = 40
+MAX_RUN = 4  # prose paragraphs in a row before a break
+DEFINITION_ITEM_WORDS = 80  # a short bold-labelled paragraph is a definition-list item
+
+
+def _cadence_blocks(text: str) -> list[tuple[str, str]]:
+    text = re.sub(r"(?s)^---\n.*?\n---\n", "", text, count=1)
+    text = re.sub(r"(?s)\$\$.*?\$\$", "\n\n[DISPLAY]\n\n", text)
+    text = re.sub(r"(?m)^<!--.*?-->\s*$\n?", "", text)
+    text = re.sub(r"(?s)```.*?```", "\n\n[DISPLAY]\n\n", text)  # code is a break, not prose
+    out = []
+    for b in re.split(r"\n\s*\n|\n(?=- |\d+\. )", text):
+        s = b.strip()
+        if not s:
+            continue
+        if s.startswith("#"):
+            kind = "abstract-head" if re.match(r"#+\s*(Resumen|Abstract)\b", s) else "break"
+        elif s.startswith(("[DISPLAY]", "|", ">")) or re.match(r"(- |\d+\. |\* )", s):
+            kind = "break"
+        elif re.match(r"\*\*[^*]{1,80}\*\*", s) and len(s.split()) <= DEFINITION_ITEM_WORDS:
+            kind = "break"  # a glossary entry, «**Término.** definición»: a list item, not a wall
+        else:
+            kind = "abstract" if out and out[-1][0] == "abstract-head" else "prose"
+        out.append((kind, " ".join(s.split())))
+    return [("break", p) if k == "abstract-head" else (k, p) for k, p in out]
+
+
+def cadence(text: str) -> dict[str, float]:
+    blocks = _cadence_blocks(text)
+    prose = [p for k, p in blocks if k in ("prose", "abstract")]
+    sentences = [len(s.split()) for p in prose for s in _sentences(p) if s.strip()]
+    runs, r = [], 0
+    for k, _ in blocks + [("break", "")]:
+        if k in ("prose", "abstract"):
+            r += 1
+        elif r:
+            runs.append(r)
+            r = 0
+    return {
+        "walls": sum(
+            len(p.split()) > (ABSTRACT_WORDS if k == "abstract" else WALL_WORDS)
+            for k, p in blocks
+            if k in ("prose", "abstract")
+        ),
+        "long_sentences": sum(n > LONG_SENTENCE for n in sentences),
+        "mean_sentence": sum(sentences) / max(len(sentences), 1),
+        "longest_run": max(runs, default=0),
+        "runs_over_max": sum(x > MAX_RUN for x in runs),
+    }
+
+
+# The monograph's body may not get worse than it was on 2026-10-30; lower these as it
+# improves, never raise them.
+PAPER_CADENCE_CEILING = {"walls": 25, "long_sentences": 76, "longest_run": 6, "runs_over_max": 3}
+
+
+def test_paper_body_cadence_does_not_get_worse():
+    body = PAPER[PAPER.index("## Resumen") : PAPER.index("\n## Apéndice A.")]
+    c = cadence(body)
+    worse = {k: (c[k], v) for k, v in PAPER_CADENCE_CEILING.items() if c[k] > v}
+    assert not worse, worse
+
+
+# Every volume written for the series, and the reading guide, keeps the first draft's
+# cadence: no wall, no run over MAX_RUN, sentences around twenty words.
+def _series_texts() -> dict[str, str]:
+    names = ["GUIA_DE_LECTURA.md"] + [p.name for p in (ROOT / "manuscript").glob("volumen-*.md")]
+    return {n: (ROOT / "manuscript" / n).read_text(encoding="utf-8") for n in names}
+
+
+def cadence_problems(text: str) -> list[str]:
+    c = cadence(text)
+    problems = []
+    if c["walls"]:
+        problems.append(f"{c['walls']} paragraph(s) over {WALL_WORDS} words")
+    if c["longest_run"] > MAX_RUN:
+        problems.append(f"{c['longest_run']} prose paragraphs in a row (max {MAX_RUN})")
+    if c["mean_sentence"] > 25:
+        problems.append(f"mean sentence {c['mean_sentence']:.1f} words (max 25)")
+    return problems
+
+
+def test_series_texts_keep_the_first_draft_cadence():
+    bad = {n: p for n, t in _series_texts().items() if (p := cadence_problems(t))}
+    assert not bad, bad
+
+
+def test_cadence_detector_is_not_vacuous():
+    wall = " ".join(["palabra"] * 130) + "."
+    assert cadence_problems(wall)
+    run = "\n\n".join(["Una oración corta y clara."] * 6)
+    assert any("in a row" in p for p in cadence_problems(run))
+    # an anchor above a heading must not hide the heading
+    anchored = "Uno.\n\nDos.\n\nTres.\n\n<!-- id: x -->\n### Sección\n\nCuatro.\n\nCinco."
+    assert cadence(anchored)["longest_run"] == 3
+    # code and glossary entries are breaks, a long bold-led paragraph is still prose
+    assert cadence("Uno.\n\n```\nx\n```\n\nDos.")["longest_run"] == 1
+    glossary = "\n\n".join(f"**Término {i}.** Una definición corta." for i in range(8))
+    assert cadence(glossary)["longest_run"] == 0
+    assert cadence("**Rótulo.** " + " ".join(["palabra"] * 130) + ".")["walls"] == 1
+    # the voice the series recovers passes; the third draft, already sprawling, does not
+    assert not cadence_problems(_draft("af11d5a"))
+    third = cadence_problems(_draft("ae06e4f"))
+    assert any("over 120 words" in p for p in third) and any("mean sentence" in p for p in third)
+
+
+def _draft(commit: str) -> str:
+    import subprocess
+
+    return subprocess.run(
+        ["git", "show", f"{commit}:manuscript/paper.md"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+# --- forward citations inside the appendices (2026-11-06) -------------------------------
+# Result numbers are stable ids shared with the series, the Coq files and the labs, so a
+# result stated late keeps its number (STYLE_GUIDE §XIII). What a reader needs instead is a
+# pointer where the result is first met: «más abajo», or the appendix that states it. The
+# body is covered by the first-mention guard above; this covers results that the body never
+# mentions and that an appendix cites before stating (Proposición 22 and Observación 19
+# inside K.13, Observación 13 pointed at the wrong appendix from Apéndice A).
+_KINDS = r"(Proposición|Observación|Corolario|Lema|Teorema|Definición)"
+_POINTER = re.compile(r"más abajo|Apéndices? [A-N]\b|\b[A-N]\.\d|enunciad[ao] (?:en|más)")
+
+
+def forward_citation_gaps(text: str) -> list[str]:
+    body_end = text.index("\n## Apéndice A.")
+    body = text[:body_end]
+    stated = {}
+    for m in re.finditer(r"^> \*\*" + _KINDS + r" (\d+)\b", text, re.M):
+        stated.setdefault((m.group(1), m.group(2)), m.start())
+    gaps = []
+    for (kind, num), pos in stated.items():
+        if pos < body_end or re.search(rf"{kind} {num}(?!\d)", body):
+            continue
+        first = re.search(rf"{kind} {num}(?!\d)", text[body_end:pos])
+        if first:
+            a = body_end + first.start()
+            # the citation's own paragraph only: a heading nearby is not a pointer
+            start = max(text.rfind("\n\n", 0, a) + 2, a - 120)
+            stop = text.find("\n\n", a)
+            stop = min(stop if stop != -1 else len(text), a + len(first.group()) + 90)
+            window = text[start:stop]
+            if not _POINTER.search(window):
+                gaps.append(
+                    f"{kind} {num}: first cited at line {text.count(chr(10), 0, a) + 1}, stated later"
+                )
+    return gaps
+
+
+def test_appendix_forward_citations_carry_a_pointer():
+    gaps = forward_citation_gaps(PAPER)
+    assert not gaps, "\n".join(gaps)
+
+
+def test_forward_citation_detector_is_not_vacuous():
+    doc = (
+        "Cuerpo.\n\n## Apéndice A. Notación\n\nla Observación 19 lo ensancha localmente, y la\n"
+        "Proposición 24 globalmente."
+        + " Texto de relleno sin punteros."
+        * 8
+        + "\n\n## Apéndice B. X\n\n"
+        "> **Observación 19 (algo).** Enunciado.\n"
+    )
+    assert forward_citation_gaps(doc)
+    assert not forward_citation_gaps(
+        doc.replace("Observación 19 lo", "Observación 19 (más abajo) lo")
+    )
+
+
+# --- a result's home is never a summary (2026-11-06) ---------------------------------------
+# §1.1 maps the paper, §5 holds scope and the open problem, §6.1 places each contribution
+# against the literature. The editorial review of 2026-10-31 found them restating each other,
+# and the mechanism underneath was worse: a mechanized result (the degeneracy of goal-freedom
+# alone) was stated ONLY in §6.1, its Apéndice O row was labelled «§6.1», and two body
+# sentences cited «§6.1, ítem N» instead of the result. A summary that is a claim's only home
+# cannot be shortened without losing the claim, which is why the restatements never collapsed.
+_SUMMARY_POINTER = re.compile(r"§6\.1,? ítem \d+|las recoge §6\.1|§1\.1,? (?:ítem|párrafo)")
+_SUMMARY_ROW = re.compile(r"^\| (?:§1\.1|§5|§6\.1|§7|Resumen)\b", re.M)
+
+
+def summary_homes(text: str) -> list[str]:
+    i = text.index("\n## Apéndice O.")
+    j = text.index("\n## ", i + 5)
+    hits = [
+        f"pointer «{m.group()}» at line {text.count(chr(10), 0, m.start()) + 1}"
+        for m in _SUMMARY_POINTER.finditer(text)
+    ]
+    hits += [
+        f"Apéndice O row labelled by a summary: {m.group()}"
+        for m in _SUMMARY_ROW.finditer(text[i:j])
+    ]
+    return hits
+
+
+def test_no_result_lives_only_in_a_summary_section():
+    bad = summary_homes(PAPER)
+    assert not bad, "\n".join(bad)
+
+
+def test_summary_home_detector_is_not_vacuous():
+    doc = (
+        "nunca se alcanza (§6.1 ítem 9), y por no especificación (§6.1, ítem 2).\n\n"
+        "## Apéndice O. Verificación\n\n| §6.1, la libertad-de-meta sola es **degenerada** | ⊢ | x |\n\n## Referencias\n"
+    )
+    assert len(summary_homes(doc)) == 3
+    assert not summary_homes(
+        doc.replace("§6.1 ítem 9", "Proposición 9(vi)")
+        .replace("§6.1, ítem 2", "Observación 14")
+        .replace("| §6.1, la", "| Apéndice J, la")
+    )
+
+
+# --- the skills' cadence block is one text, copied (2026-11-06) ------------------------------
+# The editorial review of 2026-10-31 found the «Cadence: no wall of text» block copied into seven
+# skills and the copies drifted apart. They were re-synced, but nothing kept them in sync.
+def cadence_block_variants(skills: dict[str, str]) -> dict[str, list[str]]:
+    variants: dict[str, list[str]] = {}
+    for name, text in skills.items():
+        i = text.find("\n## Cadence: no wall of text")
+        if i == -1:
+            continue
+        j = text.find("\n## ", i + 5)
+        variants.setdefault(text[i : j if j != -1 else len(text)].strip(), []).append(name)
+    return variants
+
+
+def test_skill_cadence_blocks_are_identical():
+    skills = {
+        p.parent.name: p.read_text(encoding="utf-8")
+        for p in (ROOT / ".claude" / "skills").glob("*/SKILL.md")
+    }
+    variants = cadence_block_variants(skills)
+    assert len(variants) <= 1, {k[:200]: v for k, v in variants.items()}
+
+
+def test_cadence_block_detector_is_not_vacuous():
+    block = "\n## Cadence: no wall of text (STYLE_GUIDE §XXIII)\n\n- one claim per sentence\n"
+    same = {"a": "x" + block, "b": "y" + block + "\n## Other\n"}
+    assert len(cadence_block_variants(same)) == 1
+    assert len(cadence_block_variants({**same, "c": "z" + block.replace("one", "two")})) == 2

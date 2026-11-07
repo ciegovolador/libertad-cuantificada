@@ -88,11 +88,15 @@ def test_ids_never_change_for_unchanged_results():
     text = PAPER.read_text(encoding="utf-8")
     before = {e["id"]: e["display"] for e in _registry()["results"]}
     # retitular un resultado y renumerar otro, sin tocar sus anclas
-    mutated = text.replace(
-        "**Corolario 6 (las reglas separables por coordenada fallan necesariamente).**",
-        "**Corolario 6 (otro título completamente distinto).**",
-        1,
+    # The title is replaced by pattern, not by a copied string: a copied title stops matching
+    # the day the title is edited and the test then checks nothing (found 2026-10-30).
+    mutated, n = re.subn(
+        r"\*\*Corolario 6 \([^)]*\)",
+        "**Corolario 6 (otro título completamente distinto)",
+        text,
+        count=1,
     )
+    assert n == 1, "the retitling did not happen; the test would be vacuous"
     ids_after = set(ANCHOR.findall(mutated))
     assert set(before) <= ids_after, "editar el título movió algún ID de resultado"
 
