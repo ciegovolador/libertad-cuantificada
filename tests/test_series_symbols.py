@@ -193,6 +193,12 @@ TERMS = {
     # 2026-11-07: an adversarial read of the thesis found «sensibilidad» defined in volume 4 and
     # proposed for the thesis with another object; registering it is what lets tests/test_thesis.py
     # see such a collision
+    # 2026-11-07, comité ronda 3: the thesis said «giro» for the antisymmetric part while volumes
+    # 3–4 use it for rules that circle; registering the thesis's image words lets tests/test_thesis.py
+    # require that each one lands, with its sense, in the volume that owns it
+    "giro": {4: "las reglas dan vueltas sin llegar: autovalores complejos de J"},
+    "paisaje": {4: "la parte simétrica de J, con pozos y lomas"},
+    "duda": {6: "la temperatura: cuánto reparte la atención entre lo que se parece"},
     "sensibilidad": {
         4: "cuánto se mueven las posiciones asentadas cuando una regla se mueve un poco",
     },

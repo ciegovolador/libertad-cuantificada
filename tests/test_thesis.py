@@ -27,7 +27,13 @@ import build_volumes_web as bv  # noqa: E402
 THESIS_SENSES = {
     "regla": "tabla de un autómata: el valor de cada vecindario",
     "lectura": "b, lo que devuelve la atención",
+    "giro": "las reglas dan vueltas sin llegar: autovalores complejos de J",
+    "paisaje": "la parte simétrica de J, con pozos y lomas",
+    "duda": "la temperatura: cuánto reparte la atención entre lo que se parece",
 }
+
+# the thesis's image words: each must be declared above and land in a volume with that sense
+IMAGE_WORDS = ("paisaje", "giro", "duda", "lectura", "regla")
 
 
 def sense_problems(thesis: str) -> list[str]:
@@ -58,3 +64,34 @@ def test_the_sense_detector_is_not_vacuous():
     assert any("acoplamiento" in b for b in sense_problems(first))
     assert any("sensibilidad" in b for b in sense_problems("su sensibilidad a una celda"))
     assert not sense_problems("Las reglas de un autómata dan un ejemplo.")
+
+
+def landing_problems(volumes: dict[int, str]) -> list[str]:
+    out = []
+    for word in IMAGE_WORDS:
+        sense = THESIS_SENSES.get(word)
+        if sense is None:
+            out.append(f"«{word}» is an image word of the thesis with no declared sense")
+            continue
+        owners = [v for v, s in TERMS.get(word, {}).items() if s == sense]
+        if not any(re.search(rf"\b{word}", volumes.get(v, "").lower()) for v in owners):
+            out.append(f"«{word}» does not land: no volume among {owners} uses it")
+    return out
+
+
+def _volumes() -> dict[int, str]:
+    vols = {}
+    for p in sorted((ROOT / "manuscript").glob("volumen-*.md")):
+        vols[int(re.match(r"volumen-(\d+)-", p.name).group(1))] = p.read_text(encoding="utf-8")
+    return vols
+
+
+def test_every_image_word_of_the_thesis_lands_in_its_volume():
+    """2026-11-07: «paisaje», «duda» appeared in no volume, and «giro» meant another thing there,
+    so a reader stepping down from the thesis found nowhere to land (comité, ronda 3)."""
+    bad = landing_problems(_volumes())
+    assert not bad, "\n".join(bad)
+
+
+def test_the_landing_detector_is_not_vacuous():
+    assert any("paisaje" in b for b in landing_problems({4: "sin la palabra"}))

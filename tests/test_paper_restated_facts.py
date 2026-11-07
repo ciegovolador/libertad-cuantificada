@@ -414,6 +414,16 @@ RESTATEMENTS = {
         r"(?i)\b(?:dos|tres|cuatro) (?:obstrucciones|obstáculos)\b",
         r"(?i)congela|hoja conservada|silla|direcci[oó]n neutra|\bcabeza\b",
     ),
+    # --- 2026-11-07, committee round 3: the appendix tables restated Proposición 24 without
+    # «W_q invertible». A dissipative W_qW_v only makes W_q surjective; the strict convexity of
+    # φ(p)=ln Z(W_qp/T), hence the unique minimum, needs it injective. Proposición 25 has no
+    # entry on purpose: «los dos lazos disipativos» already implies M, W_P, W_E invertible
+    # (sym(MᵀW_P)≺0 makes the square product nonsingular), so its restatements lose nothing.
+    "prop24_wq": (
+        r"(?i)syss[^.;|]{0,80}(?:lazo|disipativ)|(?:lazo|disipativ)[^.;|]{0,60}\bsyss\b"
+        r"|cualesquiera regiones admisibles[^.;|]{0,80}disipativ",
+        r"W_q\$? invertible",
+    ),
 }
 
 
@@ -452,6 +462,8 @@ def test_restatement_detectors_are_not_vacuous():
         # 2026-11-06, verbatim from the paper before the naming pass
         "obstruction_count": "**Una sola convexidad detrás de dos obstrucciones.**",
         "obstruction_count_old": "cuadrática en $\\overline W$** quita las dos obstrucciones, y la parte de estabilidad del Teorema 1 pasa a tener una instancia",
+        # 2026-11-07, verbatim from the K.10 table before round 3
+        "prop24_wq": "atracción global con cualesquiera regiones admisibles si el lazo es disipativo, y sobre toda configuración admisible syss lo es, salvo el borde semidefinido (Proposición 24)",
     }
     for k, sentence in old.items():
         trig, scope = RESTATEMENTS[

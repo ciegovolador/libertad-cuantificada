@@ -816,3 +816,79 @@ def test_nucleo_mark_detector_is_not_vacuous():
     paper = PAPER_MD.read_text(encoding="utf-8")
     assert nucleo_overclaims("- **criterio local (⊢, [Teorema 1][d3eedbcc])**", paper)
     assert not nucleo_overclaims("- **criterio local (◐, [Teorema 1][d3eedbcc])**", paper)
+
+
+_SECTION_SUBJECT = re.compile(r"\W*(Apéndice [A-N]\.\d+|§\d+\.\d+)(?!\d)")
+
+
+def _section_overclaims(paper_text: str, table_text: str) -> list[str]:
+    """Rows of the detailed table whose subject is «Apéndice X.n» or «§n.n» and whose glyph is
+    stronger than that subject's Apéndice O row. A row about one mechanized piece of a ◐ subsection
+    says «(pieza)» after the subject and is exempt."""
+    i = paper_text.index("\n## Apéndice O.")
+    j = paper_text.index("\n## ", i + 5)
+    ledger = {}
+    for line in paper_text[i:j].split("\n"):
+        m = re.match(r"\| ((?:Apéndice [A-N]\.\d+|§\d+\.\d+)[^|]*?) \| (⊢|◐|∅) \|", line)
+        if m:
+            ledger.setdefault(_SECTION_SUBJECT.match(m.group(1)).group(1), m.group(2))
+    bad = []
+    for n, line in enumerate(table_text.split("\n"), 1):
+        cols = line.split("|")
+        if not line.startswith("|") or len(cols) < 4 or "(pieza)" in cols[1]:
+            continue
+        m = _SECTION_SUBJECT.match(cols[1])
+        g = re.match(r"\s*(⊢|◐|∅)", cols[3])
+        if m and g and m.group(1) in ledger:
+            if _VERDICT_RANK[g.group(1)] > _VERDICT_RANK[ledger[m.group(1)]]:
+                bad.append(
+                    f"coq-verification-table.md:{n}: {m.group(1)} says {g.group(1)}, Apéndice O {ledger[m.group(1)]}"
+                )
+    return bad
+
+
+def test_section_subject_rows_never_claim_more_than_the_ledger():
+    """2026-11-07 (comité, ronda 3): rows about «Apéndice K.1», K.3, K.13 and §4.4 said ⊢ where
+    Apéndice O says ◐. The guard above reads only numbered results, so it never compared them."""
+    bad = _section_overclaims(
+        PAPER_MD.read_text(encoding="utf-8"), TABLE_MD.read_text(encoding="utf-8")
+    )
+    assert not bad, "\n".join(bad)
+
+
+def test_section_subject_detector_is_not_vacuous():
+    table = TABLE_MD.read_text(encoding="utf-8")
+    injected = table.replace("| ◐ (la mitad espectral ⊢)", "| ⊢ (la mitad espectral ⊢)", 1)
+    assert injected != table
+    assert any(
+        "Apéndice K.1" in b
+        for b in _section_overclaims(PAPER_MD.read_text(encoding="utf-8"), injected)
+    )
+
+
+def ledger_rows_without_a_file(text: str) -> list[str]:
+    i = text.index("\n## Apéndice O.")
+    j = text.index("\n## ", i + 5)
+    out = []
+    for line in text[i:j].split("\n"):
+        cells = [c.strip() for c in line.split("|")]
+        if (
+            len(cells) >= 4
+            and cells[2] in ("⊢", "◐")
+            and not re.search(r"`[A-Za-z0-9_]+\.v`", line)
+        ):
+            out.append(cells[1][:60])
+    return out
+
+
+def test_every_mechanized_ledger_row_names_its_file():
+    """The refutation goes down one layer at a time (STYLE_GUIDE §XXV): from a result to its
+    Apéndice O row, and from the row to the Coq file. On 2026-11-07 (comité, ronda 3) 28 rows marked
+    ⊢ or ◐ named no file, and the reader of the paper could not get from the row to the theorem."""
+    bad = ledger_rows_without_a_file(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_ledger_file_detector_is_not_vacuous():
+    sample = "\n## Apéndice O. x\n| Resultado | Marca | Eslabón |\n|---|---|---|\n| Lema 9 | ⊢ | prosa |\n\n## Fin\n"
+    assert ledger_rows_without_a_file(sample) == ["Lema 9"]

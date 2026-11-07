@@ -36,17 +36,28 @@ CITES = {
 }
 BUILDERS = {"tabla-periodica": "build_tabla.py", "mapa-conceptual": "build_mapa.py"}
 
-# Text that names a volume or the series.
-VOLUME_NAME = re.compile(
-    r"\bvolumen \d|volumen-\d|serie\.html|\bla serie de ocho|series-plan", re.I
-)
+# Text that names a volume or the series: a number, a file, or a volume's title. The titles come
+# from the volumes' front matter, so a new volume is covered by itself. 2026-11-07 (comité, ronda
+# 3): `EmpujarUnaRegla.v` carried volume 6's title in its name, header and theorems, and the number
+# pattern alone never saw it.
+import volume_refs  # noqa: E402
+
+_TITLES = [title for _, (_, title, _) in volume_refs.volumes().items()]
+VOLUME_REF = r"\bvolumen \d|volumen-\d|serie\.html|\bla serie de ocho|series-plan"
+VOLUME_NAME = re.compile(VOLUME_REF, re.I)
+# In coq/ a title is a citation. In the paper it is not: the volumes took their titles from the
+# paper's own phrases (§3.2 «La libertad no se siente; se mide», the gloss «seguir siendo uno
+# mismo»), so there only numbers and files count.
+VOLUME_NAME_IN_COQ = re.compile(VOLUME_REF + "|" + "|".join(re.escape(t) for t in _TITLES), re.I)
 # Text, in a .v comment, that names a paper result.
 PAPER_RESULT = re.compile(
     r"Proposici[oó]n \d|Observaci[oó]n \d|Definici[oó]n \d|Corolario \d|Lema \d|Teorema \d"
     r"|Ap[eé]ndice [A-O]\b|\bpaper\b"
+    # identifiers and short labels name the paper too (comité, ronda 3): lema3_iota_iso, K.14
+    r"|\b(?:lema|proposicion|definicion|observacion|corolario|teorema)\d+|\b[A-O]\.\d+\b"
 )
 # The .v files that still name a paper result. It only goes down: lower it when a file is cleaned.
-COQ_NAMING_PAPER_CEILING = 211
+COQ_NAMING_PAPER_CEILING = 221  # 211 by prose; re-measured 2026-11-07 with identifiers and K.n
 
 
 def _builder(slug: str) -> Path | None:
@@ -127,14 +138,14 @@ def test_coq_docs_cite_no_volume():
     2026-11-06, because `analysis/volume_refs.py` listed it among the files that cite volumes."""
     for p in sorted((ROOT / "coq").glob("*.md")):
         text = p.read_text(encoding="utf-8")
-        assert "][v:" not in text and not VOLUME_NAME.search(text), p.name
+        assert "][v:" not in text and not VOLUME_NAME_IN_COQ.search(text), p.name
 
 
 def test_coq_names_no_volume():
     hits = [
         f"{p.name}: {m.group(0)}"
         for p in COQ
-        for m in VOLUME_NAME.finditer(p.read_text(encoding="utf-8"))
+        for m in VOLUME_NAME_IN_COQ.finditer(p.read_text(encoding="utf-8"))
     ]
     assert not hits, "\n".join(hits)
 
@@ -159,6 +170,9 @@ def test_the_layer_detectors_are_not_vacuous():
     assert not citation_violations(3, "[[ref:b207168f-0000]] and <a href='coq/x.html'>")
     assert not citation_violations(2, "[[vol:8b1b0f28]] [[ref:b207168f-0000]]")
     assert VOLUME_NAME.search("ver el volumen 6") and not VOLUME_NAME.search("contrae volumen")
+    assert VOLUME_NAME_IN_COQ.search("(* EMPUJAR UNA REGLA: *)") and not VOLUME_NAME.search(
+        "Empujar una regla"
+    )
     assert PAPER_RESULT.search("(* Proposicion 24(ii) *)") and PAPER_RESULT.search(
         "(* as in the paper *)"
     )

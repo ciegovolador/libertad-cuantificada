@@ -18,6 +18,11 @@ import counts  # noqa: E402
 # the phrases that describe the Coq tree and the Apéndice O ledger (not, e.g., rows of a data table)
 COUNT_PHRASE = re.compile(
     r"\b\d+\s+(?:teor[ií]as|l[ií]neas|nativas|en mathcomp nativo)\b|\*\*\d+ archivos\*\*|de las \d+ filas|curadur[ií]a de \d+"
+    r"|\b(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) volúmenes\b"
+    # «problemas» only where it counts Apéndice N: «dos problemas de un jugador» is mathematics
+    r"|\botros (?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) problemas\b"
+    r"|\b(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) problemas abiertos\b"
+    r"|\b(?:two|three|four|five|six|seven|eight|nine|ten) volumes\b"
 )
 
 
@@ -52,4 +57,7 @@ def test_count_templates_are_not_vacuous():
     assert counts.render("<!--#no_such_value-->1<!--/#-->", {})[1] == ["no_such_value"]
     assert counts.in_code("```\nlas <!--#native_theories-->45<!--/#--> nativas\n```")
     assert hand_typed_counts("las 46 teorías nativas") and not hand_typed_counts(stale)
+    assert hand_typed_counts("otros diez problemas") and not hand_typed_counts(
+        "dos problemas de un jugador"
+    )
     assert counts.strip(stale) == "Coq (WASM): 237 teorías"

@@ -331,3 +331,20 @@ def test_every_open_problem_item_has_a_stable_id():
     declared = re.findall(r"^(\d+)\. (?:<!-- id: [0-9a-f-]{36} -->)?\*\*", text[start:end], re.M)
     registered = [i["number"] for i in _registry().get("items", [])]
     assert declared and declared == registered, (declared, registered)
+
+
+def test_a_new_result_gets_its_anchor_written():
+    """2026-11-07 (comité, ronda 3): results, unlike sections, never got an anchor written, so a new
+    result took a fresh uuid on every run and a volume citing it broke on the next build."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "brr", ROOT / "analysis" / "build_result_registry.py"
+    )
+    brr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(brr)
+    text = "> **Lema 99 (prueba).** Algo.\n"
+    entries = brr.parse(text)
+    out = brr.insert_result_anchors(text, entries)
+    assert out.startswith(f"<!-- id: {entries[0]['id']} -->\n> **Lema 99")
+    assert brr.insert_result_anchors(out, brr.parse(out)) == out  # idempotent

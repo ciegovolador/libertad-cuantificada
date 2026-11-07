@@ -103,6 +103,10 @@ SELF_REFERENCE = {
     "session date": r"\b20\d\d-\d\d-\d\d\b",
     "agent name": r"\bClaude\b|\bfable\b|\breferee\b|\bsesión de trabajo\b",
     "repository state": r"sin artefacto|sin guion|ajuste exploratorio|no está en el repositorio",
+    # 2026-11-07 (committee, round 3): a volume said of the next one «Se escribe cuando su
+    # resultado central esté demostrado entero». The guard read only the paper.
+    "writing process": r"(?i)\bse escribe cuando|se escribir[áa]|\breubicad|\bse movi[óo]\b"
+    r"|versi[óo]n (?:anterior|previa) del (?:texto|documento|volumen)|\bhasta aqu[íi],",
 }
 
 
@@ -118,6 +122,20 @@ def self_references(text: str) -> list[str]:
 def test_finished_text_never_refers_to_its_own_process():
     hits = self_references(PAPER)
     assert not hits, "\n".join(hits)
+
+
+def test_volumes_never_refer_to_their_own_process():
+    """The volumes are finished text too (STYLE_GUIDE §VIII); until 2026-11-07 only the paper was read."""
+    hits = []
+    for p in sorted((ROOT / "manuscript").glob("volumen-*.md")):
+        body = p.read_text(encoding="utf-8").split("<!-- Referencias")[0]
+        hits += [f"{p.name}: {h}" for h in self_references(body)]
+    assert not hits, "\n".join(hits)
+
+
+def test_writing_process_detector_is_not_vacuous():
+    old = "por eso es otro volumen. Se escribe cuando su resultado central esté demostrado entero."
+    assert self_references(old)
 
 
 def test_self_reference_detector_is_not_vacuous():

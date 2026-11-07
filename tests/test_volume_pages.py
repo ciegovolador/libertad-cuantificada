@@ -79,9 +79,19 @@ def test_every_volume_page_links_the_lab_that_runs_its_example():
 
     ids = {uid[:8]: n for uid, (n, _, _) in volume_refs.volumes().items()}
     assert set(bv.VOLUME_LABS) == set(ids), "every volume needs its lab, and only volumes"
-    for vid, slug in bv.VOLUME_LABS.items():
+    for vid, target in bv.VOLUME_LABS.items():
+        slug, _, anchor = target.partition("#")
         assert nav_map.layer_of(slug) in (2, 3), (
             f"volumen {ids[vid]}: {slug} is not the volumes' layer or the one below"
+        )
+        # the link must reach the panel that runs the example (ronda 3: volume 6 pointed at a lab
+        # with no cube keys, no push and no majority)
+        builder = ROOT / "analysis" / f"build_{slug.removesuffix('-lab').replace('-', '_')}_lab.py"
+        assert anchor, (
+            f"volumen {ids[vid]}: {slug} without the anchor of the panel that runs its example"
+        )
+        assert f'id="{anchor}"' in builder.read_text(encoding="utf-8"), (
+            f"volumen {ids[vid]}: no panel #{anchor} in {builder.name}"
         )
 
 
@@ -100,3 +110,44 @@ def test_the_series_page_opens_with_the_thesis_from_its_one_source():
     assert text.startswith("La libertad es la derivada del vínculo entre una persona y su entorno")
     assert "según el promedio de cuánto cambia la regla" in text
     assert bv.thesis() in bv.render_index(bv.volumes()) or "&" in text
+
+
+SERIES_LAYER = 2  # the volumes and serie.html are the introductory layer (STYLE_GUIDE §XXV)
+
+
+def series_page_link_problems(html: str) -> list[str]:
+    """Links in a series page's content that go anywhere but its own layer or the one below."""
+    import nav_map
+
+    body = html[html.find('id="contenido"') :]
+    bad = []
+    for href in re.findall(r'href="([^"#]*)', body):
+        if not href or href.startswith(("http://", "https://", "volumenes/")):
+            continue
+        name = href.removesuffix(".html")
+        if href in ("paper.html", "serie.html") or name.startswith("volumen-"):
+            continue
+        if any(e["slug"] == name for e in nav_map.ROUTE) and nav_map.layer_of(name) in (
+            SERIES_LAYER,
+            SERIES_LAYER + 1,
+        ):
+            continue
+        bad.append(href)
+    return bad
+
+
+@pytest.mark.after_build
+def test_series_pages_link_only_their_layer_and_the_one_below():
+    """2026-11-07 (comité, ronda 3): serie.html and the volume pages were not in any layer registry,
+    so tests/test_layers.py never judged their links."""
+    pages = sorted(WEB.glob("volumen-*.html")) + [WEB / "serie.html"]
+    if not all(p.exists() for p in pages):
+        pytest.skip("the site is not built")
+    bad = {p.name: series_page_link_problems(p.read_text(encoding="utf-8")) for p in pages}
+    bad = {k: v for k, v in bad.items() if v}
+    assert not bad, bad
+
+
+def test_series_link_detector_is_not_vacuous():
+    page = '<div id="contenido"><a href="paper.html#x">p</a><a href="coq/index.html">c</a></div>'
+    assert series_page_link_problems(page) == ["coq/index.html"]

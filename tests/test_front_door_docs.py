@@ -158,3 +158,38 @@ def test_front_door_presents_the_series_in_order():
     guide = (ROOT / "manuscript" / "GUIA_DE_LECTURA.md").read_text(encoding="utf-8")
     assert "## Si se llega desde la serie" in guide and "| En la serie | En el paper |" in guide
     assert "serie de" in CITATION and "volúmenes" in CITATION
+
+
+def front_door_disagreements() -> list[str]:
+    """Title, author line and licenses must agree across CITATION.cff, .zenodo.json, LICENSE and the
+    README (comité, ronda 3, 2026-11-07: LICENSE said «M.», CITATION «Proyecto libertad», and
+    .zenodo.json declared only CC BY)."""
+    import json
+
+    zen = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    lic = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    out = []
+    if zen["title"] != FM["title"] or FM["title"] not in CITATION or FM["title"] not in lic:
+        out.append("title differs")
+    author = zen["creators"][0]["name"]
+    if f'name: "{author}"' not in CITATION or author not in lic:
+        out.append(f"author line differs from {author!r}")
+    if '"CC-BY-4.0"' not in CITATION or '"MIT"' not in CITATION or "MIT" not in zen["description"]:
+        out.append("licenses differ: text CC BY 4.0, code MIT")
+    # YAML and JSON cannot carry a count marker (the comment would show): compare the word instead
+    import sys
+
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import counts
+
+    word = counts.VALUES["volumes_es"]()
+    for name, text in (("CITATION.cff", CITATION), (".zenodo.json", zen["description"])):
+        for said in re.findall(r"\b(\w+) volúmenes\b", text):
+            if said in counts._ES and said != word:
+                out.append(f"{name} says {said} volúmenes, the series has {word}")
+    return out
+
+
+def test_front_door_files_agree_on_title_author_and_licenses():
+    bad = front_door_disagreements()
+    assert not bad, bad
