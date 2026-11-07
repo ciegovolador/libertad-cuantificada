@@ -240,6 +240,7 @@
 -theories/Observacion11FixedPointExists.v
 -theories/Observacion19Margin.v
 -theories/Proposicion24Closed.v
--theories/EmpujarUnaRegla.v
+-theories/CubePushResponse.v
 -theories/Proposicion2NoisyProbe.v
+-theories/RepeatedProbeChebyshev.v
 -theories/Proposicion24StateSpace.v

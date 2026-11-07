@@ -18,10 +18,12 @@
 (*  proposicion2_noisy_witness: no vacuidad, una moneda con errores     *)
 (*    +1/-1 y la meta de Zenon u(v) = 1 + v/2: el test da 1/2.          *)
 (*                                                                      *)
+(*  ..._local: las dos con la derivabilidad pedida solo en [v1, v2].    *)
+(*                                                                      *)
 (* La esperanza se toma como un operador lineal abstracto, que es todo  *)
 (* lo que el enunciado usa: no hace falta teoria de la medida.          *)
 (*                                                                      *)
-(* 5 Qed, 0 Admitted, 0 Axiom propios. Print Assumptions               *)
+(* 7 Qed, 0 Admitted, 0 Axiom propios. Print Assumptions               *)
 (* proposicion2_noisy: los axiomas de Coq.Reals mas                     *)
 (* Classical_Prop.classic y functional_extensionality_dep.              *)
 (* ==================================================================== *)
@@ -76,6 +78,17 @@ Proof.
   rewrite <- Hd, Heq. field. lra.
 Qed.
 
+(* La misma conclusion con la derivabilidad pedida solo en [v1, v2], la clase C1 del enunciado:
+   la hipotesis de seccion Hd1 (derivable en todo R) no se usa. *)
+Theorem proposicion2_noisy_local (v1 v2 : R) :
+  v1 < v2 -> (forall x, v1 <= x <= v2 -> derivable_pt_lim u x (u' x)) ->
+  exists xi, v1 < xi < v2 /\ E (p2n_gamma_hat v1 v2) = u' xi.
+Proof.
+  intros Hv Hloc. rewrite (p2n_E_gamma_hat v1 v2 Hv).
+  destruct (MVT_cor2 u u' v1 v2 Hv Hloc) as [xi [Heq Hxi]].
+  exists xi. split; [exact Hxi |]. rewrite Heq. field. lra.
+Qed.
+
 (* EL SESGO, ACOTADO POR LA CURVATURA: si |u''| <= M en [v1, v2], la pendiente que el test
    devuelve difiere de la pendiente en v1 a lo sumo en M (v2 - v1). *)
 Hypothesis Hd2 : forall x, derivable_pt_lim u' x (u'' x).
@@ -89,6 +102,25 @@ Proof.
   destruct (MVT_cor1 u' v1 xi pr (proj1 Hxi)) as [eta [Heq Heta]].
   assert (Hd : derive_pt u' eta (pr eta) = u'' eta) by (apply derive_pt_eq; apply Hd2).
   rewrite Hd in Heq. rewrite Heq.
+  assert (Hb : Rabs (u'' eta) <= M) by (apply HM; lra).
+  rewrite Rabs_mult, (Rabs_right (xi - v1)) by lra.
+  assert (0 <= M) by (pose proof (Rabs_pos (u'' eta)); lra).
+  apply Rle_trans with (M * (xi - v1)); [apply Rmult_le_compat_r; lra |].
+  apply Rmult_le_compat_l; lra.
+Qed.
+
+(* La cota del sesgo con u' derivable solo en [v1, v2]: Hd2 no se usa. *)
+Theorem proposicion2_bias_bound_local (v1 v2 M xi : R) :
+  v1 < v2 -> v1 < xi < v2 ->
+  (forall x, v1 <= x <= v2 -> derivable_pt_lim u' x (u'' x)) ->
+  (forall x, v1 <= x <= v2 -> Rabs (u'' x) <= M) ->
+  Rabs (u' xi - u' v1) <= M * (v2 - v1).
+Proof.
+  intros Hv Hxi Hloc HM.
+  assert (Hloc' : forall c, v1 <= c <= xi -> derivable_pt_lim u' c (u'' c))
+    by (intros c Hc; apply Hloc; lra).
+  destruct (MVT_cor2 u' u'' v1 xi (proj1 Hxi) Hloc') as [eta [Heq Heta]].
+  rewrite Heq.
   assert (Hb : Rabs (u'' eta) <= M) by (apply HM; lra).
   rewrite Rabs_mult, (Rabs_right (xi - v1)) by lra.
   assert (0 <= M) by (pose proof (Rabs_pos (u'' eta)); lra).

@@ -1,9 +1,9 @@
 (* ==================================================================== *)
-(* EmpujarUnaRegla.v                                                    *)
+(* CubePushResponse.v                                                   *)
 (*                                                                      *)
-(* EMPUJAR UNA REGLA: lo que una regla deja hacer se ve sólo empujándola, *)
-(* y para la atención la respuesta al empujón es la derivada discreta de *)
-(* la regla, suavizada por el operador de ruido.                         *)
+(* La respuesta a un empujón, sobre claves de cubo: lo que una regla     *)
+(* deja hacer se ve empujándola, y para la atención esa respuesta es la *)
+(* derivada discreta de la regla, suavizada por el operador de ruido.   *)
 (*                                                                      *)
 (* Leído desde las Definiciones 1-2. Claves de cubo: las regiones son    *)
 (* los 2^n vértices, C_x = x; la consulta es a (N = W_q p con p el       *)
@@ -22,16 +22,16 @@
 (*    t (1 - tanh^2(t a_l)) por la mitad de la diferencia al voltear el  *)
 (*    bit l: el empujón de un bit es la sonda EXACTA, sin el sesgo de     *)
 (*    valor medio de la Proposición 2 (cada coordenada tiene dos puntos). *)
-(*  empujar_una_regla: las dos cosas para la regla entera, b = E_a[phi]. *)
-(*  empujar_una_regla_en_el_cubo: en los vértices, compuesta con la     *)
+(*  cube_push_response: las dos cosas para la regla entera, b = E_a[phi]. *)
+(*  cube_push_response_en_el_cubo: en los vértices, compuesta con la     *)
 (*    Observación 16 (rule_covariance_is_the_smoothed_discrete_derivative): *)
 (*    la respuesta es t (1 - rho^2) (T_rho D_l phi)(a), rho = tanh t, y   *)
 (*    rho por ella es t (1 - rho^2) por la mitad del volteo.             *)
-(*  empujar_una_regla_paridad(_no_trivial): no vacuidad con la paridad  *)
+(*  cube_push_response_paridad(_no_trivial): no vacuidad con la paridad  *)
 (*    de dos bits (grado 2), una regla que la Proposición 24 excluye.    *)
 (*                                                                      *)
 (* 27 Qed, 0 Admitted, 0 Axiom propios. Print Assumptions               *)
-(* empujar_una_regla_en_el_cubo: los axiomas de Coq.Reals más            *)
+(* cube_push_response_en_el_cubo: los axiomas de Coq.Reals más            *)
 (* functional_extensionality_dep.                                       *)
 (* ==================================================================== *)
 
@@ -309,11 +309,11 @@ Proof.
   apply fwEf_of_expansion. apply eur_terms_set. exact H.
 Qed.
 
-(* EMPUJAR UNA REGLA, para toda consulta real. b(a) = E_a[phi] es la conducta de la
+(* LA RESPUESTA A UN EMPUJÓN, para toda consulta real. b(a) = E_a[phi] es la conducta de la
    Definicion 1 con claves de cubo y la regla phi como virtud.
    (i) empujar la coordenada l de la consulta mueve la conducta a tasa t Cov(phi, x_l);
    (ii) el empujon de un bit mide lo mismo, salvo un factor explicito. *)
-Theorem empujar_una_regla (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+Theorem cube_push_response (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
   (l < length a)%nat -> Forall (fun q => length (snd q) = length a) terms ->
   derivable_pt_lim (fun s => fwEf t (eur_set a l s) (fwphi_at terms)) (nth l a 0)
                    (t * rule_cov t a l terms) /\
@@ -341,7 +341,7 @@ Qed.
 (* EN LOS VERTICES, compuesta con la Observacion 16: la respuesta al empujon es la derivada
    discreta de la regla suavizada por el operador de ruido, y el empujon de un bit la mide
    exacta, con rho = tanh t. *)
-Corollary empujar_una_regla_en_el_cubo (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+Corollary cube_push_response_en_el_cubo (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
   Forall fwpm1 a -> (l < length a)%nat -> Forall (fun q => length (snd q) = length a) terms ->
   derivable_pt_lim (fun s => fwEf t (eur_set a l s) (fwphi_at terms)) (nth l a 0)
                    (t * (1 - mytanh t * mytanh t) * rule_Dl t a l terms) /\
@@ -350,7 +350,7 @@ Corollary empujar_una_regla_en_el_cubo (t : R) (a : list R) (l : nat) (terms : l
       * ((fwEf t (eur_set a l 1) (fwphi_at terms) - fwEf t (eur_set a l (-1)) (fwphi_at terms)) / 2).
 Proof.
   intros Ha Hl Hterms.
-  destruct (empujar_una_regla t a l terms Hl Hterms) as [Hd Hf].
+  destruct (cube_push_response t a l terms Hl Hterms) as [Hd Hf].
   rewrite (rule_covariance_is_the_smoothed_discrete_derivative t a l terms Ha Hl Hterms) in Hd, Hf.
   rewrite (eur_vertex_sq t a l Ha Hl) in Hf.
   split.
@@ -362,7 +362,7 @@ Qed.
 (* NO VACUIDAD, y fuera del alcance de la Proposicion 24: la paridad de dos bits (grado 2 de
    Fourier, la regla 90 en su vecindario) con la consulta en el vertice (1, -1) cumple todas
    las hipotesis. Proposicion 24 la excluye: su virtud no es lineal en la clave. *)
-Lemma empujar_una_regla_paridad (t : R) :
+Lemma cube_push_response_paridad (t : R) :
   derivable_pt_lim (fun s => fwEf t (eur_set [1; -1] 0 s) (fwphi_at [(1, [true; true])])) 1
                    (t * (1 - mytanh t * mytanh t) * rule_Dl t [1; -1] 0 [(1, [true; true])]) /\
   mytanh t * (t * (1 - mytanh t * mytanh t) * rule_Dl t [1; -1] 0 [(1, [true; true])])
@@ -370,14 +370,14 @@ Lemma empujar_una_regla_paridad (t : R) :
       * ((fwEf t (eur_set [1; -1] 0 1) (fwphi_at [(1, [true; true])])
           - fwEf t (eur_set [1; -1] 0 (-1)) (fwphi_at [(1, [true; true])])) / 2).
 Proof.
-  apply (empujar_una_regla_en_el_cubo t [1; -1] 0 [(1, [true; true])]).
+  apply (cube_push_response_en_el_cubo t [1; -1] 0 [(1, [true; true])]).
   - apply Forall_cons; [left; reflexivity |].
     apply Forall_cons; [right; reflexivity | apply Forall_nil].
   - simpl. lia.
   - repeat constructor.
 Qed.
 
-Lemma empujar_una_regla_paridad_no_trivial (t : R) :
+Lemma cube_push_response_paridad_no_trivial (t : R) :
   0 < t -> rule_Dl t [1; -1] 0 [(1, [true; true])] <> 0.
 Proof.
   intro Ht. unfold rule_Dl, term_Dl, sing_of, fwRsum. simpl.
