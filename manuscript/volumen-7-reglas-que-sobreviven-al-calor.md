@@ -111,7 +111,7 @@ $T=0{,}25$ la cota del error es 0,97, menor que 1, y el redondeo acierta.
 
 Toda regla de celdas $\pm1$ es, de una sola manera, una suma de términos, cada uno un producto de
 celdas con un coeficiente: los caracteres del volumen 6. Con estas claves el parecido $\langle N,C_i\rangle$ es una suma sobre celdas, así que el peso de
-cada vecindario es un producto de un factor por celda: las celdas se sortean como monedas
+cada vecindario es un producto de un factor por celda. Las celdas se sortean como monedas
 independientes, y cada una coincide con la actual con probabilidad $(1+\sigma)/2$, donde
 $\sigma=\tanh\tau$ y $\tau=1/(3T)$ es la inversa de la temperatura por celda. Cada término de la
 regla que lee $k$ celdas queda multiplicado por $\sigma^k$: es el operador de ruido del volumen 6. La mayoría es

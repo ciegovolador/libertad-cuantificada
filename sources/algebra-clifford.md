@@ -214,6 +214,9 @@ para `S`, no un mecanismo nuevo—. Identificadores: `bibliografia.md` §17.
   ref. 39 y a `sources/bibliografia.md` (`doi:10.1017/CBO9780511807497`, verificado contra
   Cambridge Core y Semantic Scholar; antes sólo ISBN).
 - **Lo que quedaba abierto (lado acción) — CERRADO por completo, 2026-08-20**:
+
+> **Estado 2026-11-06:** «cerrado» era condicional: el álgebra estaba postulada, y un tipo de un punto cumple sus 19 hipótesis. `coq/theories/CliffordModelGeneralM.v` construye $\mathrm{Cl}(d,0)$ para todo $d$, con generadores y bivectores independientes; el Lema 3 y la Definición 11 son ⊢ desde entonces.
+
   `coq/theories/CliffordActionGeneralM.v` axiomatiza `Cl(m,0)` por sus relaciones
   definitorias (existencia como hipótesis, no derivada desde cero — mismo espíritu que
   Hecho 5/Borkar) y mecaniza la identidad de conmutador `ι(B)v = ½(Bv − vB)` exactamente

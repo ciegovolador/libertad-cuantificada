@@ -16,7 +16,7 @@ rompe.
 
 ## Si se llega desde la serie
 
-La serie de ocho volúmenes (el README la lista en orden) cuenta este paper en piezas cortas, y para
+La serie de <!--#volumes_es-->ocho<!--/#--> volúmenes (el README la lista en orden) cuenta este paper en piezas cortas, y para
 leer cada pieza sola le cambió nombres a algunos objetos. La tabla los traduce. Los volúmenes se
 leen primero; el paper es la referencia, con las demostraciones, el registro de verificación y los
 problemas abiertos.
@@ -29,6 +29,9 @@ problemas abiertos.
 | conducta (volumen [5][v:e4265d85]), lectura (volúmenes 6–8) | conducta, $b$ | el promedio de las virtudes con los pesos de la atención |
 | punto de asiento | punto fijo; en el volumen [5][v:e4265d85], equilibrio rápido | en los volúmenes [2][v:5e21a45c]–[4][v:ef502799], donde los esfuerzos o las posiciones dejan de moverse; en el [5][v:e4265d85], donde la conducta se anula |
 | acoplamiento, $\gamma$ (volúmenes [1][v:dee69cb0] y [2][v:5e21a45c]) | pendiente $\gamma=u'(v)$ ([Definición 3][d3826d50]) | cuánto responde el entorno a una unidad de esfuerzo |
+| giro (volumen [4][v:ef502799]) | rotación del juego lento: autovalores complejos de $J$ | las reglas dan vueltas sin llegar; la parte antisimétrica $A$ es su semilla, no el giro |
+| paisaje (volumen [4][v:ef502799]) | parte simétrica $S_J$ de $J$ | la forma, con pozos y lomas, que dibuja la parte simétrica |
+| duda (volumen [6][v:8b1b0f28]) | temperatura $T$ | cuánto reparte la atención entre lo que se le parece |
 | sensibilidad (volumen [4][v:ef502799]) | sensibilidad del equilibrio ([Lema 2][73652025], [Proposición 11][6ce8a7df]) | cuánto se mueven las posiciones asentadas cuando una regla se mueve un poco |
 | libertad de cambiar el mundo, $1-\gamma$ | libertad-de-meta, $1-\gamma$ | cuánto rinde el esfuerzo extra |
 | margen de continuación, $1-\rho$ | margen de continuación | cuánto le falta al factor para llegar a 1 |
@@ -110,6 +113,7 @@ aparte, en su enunciado. La tabla completa, resultado por resultado, es el
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
 [v:5e21a45c]: volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
+[v:8b1b0f28]: volumen-6-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
 [v:90e04893]: volumen-3-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
 [v:dee69cb0]: volumen-1-la-libertad-se-mide.md "vol:dee69cb0-b295-48ff-b3ad-7f90ab779f60"
 [v:e4265d85]: volumen-5-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"

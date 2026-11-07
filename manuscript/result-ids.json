@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 66,
+  "count": 68,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -10,7 +10,7 @@
       "title": "campo y conducta",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
-        "EmpujarUnaRegla.v",
+        "CubePushResponse.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v",
@@ -24,7 +24,7 @@
       "number": "2",
       "title": "convención notacional del eslogan",
       "coq": [
-        "EmpujarUnaRegla.v",
+        "CubePushResponse.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v"
@@ -109,6 +109,16 @@
         "Proposicion2NoisyProbe.v",
         "Pursuit.v",
         "RuleSensitivityProbe.v"
+      ]
+    },
+    {
+      "id": "ad11491d-e6e5-49a2-a62b-124064b179c4",
+      "kind": "Corolario",
+      "display": "Corolario 8",
+      "number": "8",
+      "title": "repetir el test decide el lado",
+      "coq": [
+        "RepeatedProbeChebyshev.v"
       ]
     },
     {
@@ -206,6 +216,16 @@
       "title": "finito implica eventualmente periódico",
       "coq": [
         "Bisimulation.v"
+      ]
+    },
+    {
+      "id": "55de28b0-1eae-40b7-b69a-e5fb6d4885cf",
+      "kind": "Observación",
+      "display": "Observación 20",
+      "number": "20",
+      "title": "margen de una cabeza de recolección",
+      "coq": [
+        "SoftmaxGatherMargin.v"
       ]
     },
     {
@@ -469,8 +489,8 @@
       "coq": [
         "CharacterCovarianceUnderAttention.v",
         "CubeExpectationIsLinear.v",
+        "CubePushResponse.v",
         "DiscreteDerivativeFromCovariance.v",
-        "EmpujarUnaRegla.v",
         "Observacion16ClosedForm.v"
       ]
     },

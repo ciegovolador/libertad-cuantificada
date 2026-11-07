@@ -132,8 +132,12 @@ diferencia queda acotada por la curvatura y por la distancia entre los dos ritmo
 además el esfuerzo del ritmo que la persona quería; cuándo eso cuesta y cuánto es el tema del
 control dual, que estudia el costo de aprender mientras se actúa.
 
+Repetir la medición achica el error. Con $k+1$ repeticiones independientes, el error del promedio
+de las cuentas, elevado al cuadrado, es en promedio $k+1$ veces menor, y la probabilidad de quedar del lado equivocado del filo baja
+como $1/(k+1)$, mientras la persecución esté más lejos del filo que esa diferencia, $M\,(v_2-v_1)$.
+
 **Lo que cambia para el lector:** dos ritmos de esfuerzo bien elegidos alcanzan, repitiendo la medición,
-para saber de qué lado del filo está una persecución que no esté más cerca del filo que ese sesgo.
+para saber de qué lado del filo está una persecución que no esté más cerca del filo que esa diferencia.
 
 ## 6. Por qué el filo está en 1
 
@@ -199,6 +203,7 @@ demostración está verificada por completo, con un programa que revisa demostra
 | 2, el test de dos niveles, con errores de promedio cero | [Proposición 2][b207168f] ⊢ |
 | 2, la cota por la curvatura | [Proposición 2][b207168f] ⊢ |
 | 2, sin errores | [Proposición 2][b207168f] ⊢ |
+| 2, repetir la medición decide el lado | [Corolario 8][ad11491d] ⊢ |
 | 3, una sola unidad, si y sólo si | [§3.1][feebe5cc] ⊢ |
 | 3, el signo se da vuelta sin ella | [§3.1][feebe5cc] ⊢ |
 | 3, la resta obliga a la misma unidad | [§3.1][feebe5cc] ⊢ |
@@ -211,6 +216,7 @@ simple el mismo acoplamiento $\gamma$ decide si un desplazamiento se apaga o cre
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [35364ed1]: paper.md#32-la-libertad-no-se-siente-se-mide "ref:35364ed1-13ac-413e-abb4-b55e4dc26f5a"
+[ad11491d]: paper.md#32-la-libertad-no-se-siente-se-mide "ref:ad11491d-e6e5-49a2-a62b-124064b179c4"
 [b207168f]: paper.md#32-la-libertad-no-se-siente-se-mide "ref:b207168f-0c50-49be-9ff5-405ed65f722b"
 [d3826d50]: paper.md#31-persecución-y-acoplamiento "ref:d3826d50-5363-4b67-8da6-008ff5eee5ce"
 [ecba2324]: paper.md#31-persecución-y-acoplamiento "ref:ecba2324-fd38-45c6-b2a8-36f6a53ed2d0"

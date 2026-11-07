@@ -63,8 +63,8 @@ Este volumen trata un caso, con cuatro condiciones:
 
 - una persona sola, con regiones que no se mueven;
 - valores que leen la clave: $V_i=W_v\,C_i$, la misma región vista por una segunda matriz;
-- una matriz de consulta $W_q$ que no pierde información: dos estados distintos dan consultas
-  distintas;
+- una matriz de consulta $W_q$ invertible: dos estados distintos dan consultas distintas, y toda
+  consulta sale de algún estado;
 - claves que rodean al origen: una bola alrededor del origen cabe dentro de la figura que forman.
   Eso asegura que exista un punto donde la conducta se anula.
 
@@ -185,7 +185,7 @@ decidir: un lazo con $z^\top W_{qv}z\le0$ siempre, e igual a cero en alguna dire
 
 En el lenguaje del volumen 2, con esas mismas condiciones, la persona que actúa por atención vuelve
 a su punto de asiento desde cualquier arranque y en cualquier entorno si su lazo disipa en toda
-dirección y el paso es seguro; si el lazo expande en alguna dirección, hay un entorno donde deja de
+dirección y el paso es seguro. Si el lazo expande en alguna dirección, hay un entorno donde deja de
 volver. A diferencia del criterio de aquel volumen, esto vale lejos del punto, no sólo cerca. Con un paso demasiado
 grande, como $\eta=3$ en el ejemplo, deja de volver aunque el lazo disipe.
 
@@ -202,14 +202,16 @@ persona se aleja (Resultado 4): la diferencia entre reemplazar y sumar es la que
 
 La autoatención como sistema de partículas, con estructura de gradiente bajo hipótesis de simetría,
 es de Geshkovski, Letrouit, Polyanskiy y Rigollet (2023, *Advances in Neural Information Processing
-Systems* 36, arXiv:2305.05465; y *Bulletin of the American Mathematical Society* 62(3), 2025,
+Systems* 36, doi:10.52202/075280-2493, arXiv:2305.05465; y *Bulletin of the American Mathematical Society* 62(3), 2025,
 doi:10.1090/bull/1863). Ahí todas las fichas se mueven y se atraen entre
-sí; este volumen trata un caso más simple, una consulta frente a claves fijas.
+sí; este volumen trata un caso más simple, una consulta frente a claves fijas. El lazo $W_qW_v$ compone el circuito consulta–clave con el de valor–salida de Elhage, Nanda, Olsson
+y otros (2021, *A mathematical framework for transformer circuits*,
+transformer-circuits.pub/2021/framework/index.html).
 
 La forma de la convergencia, parte simétrica definida negativa y antisimétrica libre, es la de las
 redes de operador monótono (Winston y Kolter, 2020, arXiv:2006.08591), entre los modelos de
-equilibrio profundo (Bai, Kolter y Koltun, 2019, arXiv:1909.01377). La energía libre de acá es la
-física, $-\ln Z$; la variacional de Friston (2010, doi:10.1038/nrn2787) la acota para un modelo generativo.
+equilibrio profundo (Bai, Kolter y Koltun, 2019, arXiv:1909.01377). La energía libre de acá es la de la
+física con el signo cambiado y sin $T$; la variacional de Friston (2010, doi:10.1038/nrn2787) la acota para un modelo generativo.
 
 Lo que este volumen agrega, en ese caso: para la atención *softmax*, el logaritmo de la suma de los
 pesos como certificado, el umbral del paso explícito, y la recíproca sobre las configuraciones.

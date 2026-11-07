@@ -187,7 +187,7 @@ demostración está verificada por completo, con un programa que revisa demostra
 |---|---|
 | 1, la distancia de un paso | [Proposición 17][932ae7c9] ⊢ |
 | 2, el recorrido sorteado | [Proposición 18][6a944442] ⊢ |
-| 3, una cota para cada celda | [Proposición 1][b4d563a4] ⊢ |
+| 3, una cota para cada celda | [Observación 20][55de28b0] ⊢ |
 | la medición de LifeGPT | [Apéndice F.6][46027b36] medición |
 
 La medición de LifeGPT no es un teorema: el paper la da junto a la temperatura que la cota
@@ -195,15 +195,15 @@ garantiza en cada celda, y la garantía nunca supera la medición.
 
 ## Lo que sigue
 
-El volumen 9, *Dos jugadores, una energía libre*, junta los dos hilos de la serie: la carrera de
-reglas de los volúmenes 3 y 4, ahora con jugadores cuya conducta es una atención, como la del volumen 5, y que ajustan sus matrices,
-y dos personas que se leen una a la otra. Lo que los volúmenes 3 y 4 dicen de la matriz que
-mueve sus reglas no pasa solo a ese juego, y por eso es otro volumen. Se escribe cuando su resultado central esté demostrado entero.
+El volumen 9, *Dos jugadores, una energía libre*, junta los dos hilos de la serie. Uno es la carrera de
+reglas de los volúmenes 3 y 4. El otro es la atención del volumen 5, ahora en dos personas que se
+leen una a la otra y ajustan sus matrices. Lo que los volúmenes 3 y 4 dicen de la matriz que
+mueve sus reglas no pasa solo a ese juego, y por eso es otro volumen. Una parte de su resultado central todavía no está demostrada.
 Su pregunta es cuándo las dos comparten una sola energía libre, una cantidad que la atención misma
 define y que, si sólo baja, no deja girar.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [46027b36]: paper.md#f6-el-puente-verificado-una-instancia-numérica-completa "ref:46027b36-5c2d-4296-a9e7-24d62fa085bc"
+[55de28b0]: paper.md#f61-lifegpt-la-medición-y-por-qué-una-cabeza-no-alcanza "ref:55de28b0-1eae-40b7-b69a-e5fb6d4885cf"
 [6a944442]: paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:6a944442-c4ce-488f-9b12-f76cfeafdad0"
 [932ae7c9]: paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:932ae7c9-744f-488e-b42d-017742047896"
-[b4d563a4]: paper.md#23-un-caso-trabajado-conway-y-las-máquinas-celulares "ref:b4d563a4-f4b6-4e96-a42d-92019cee816d"

@@ -1438,6 +1438,19 @@ Verificá el identificador (Crossref/DOI, arXiv, ISBN) antes de pegar. Plantilla
 - estado: [P] citada en el paper | [bg] trasfondo | por decidir
 ```
 
+### `[P]` Pimm 1984 — The complexity and stability of ecosystems
+- Pimm, S. L. (1984). The complexity and stability of ecosystems. *Nature*, 307, 321–326.
+- id: doi:10.1038/307321a0 (título, autor, revista y páginas verificados en Crossref, 2026-11-07)
+- aporta: el tiempo de retorno, medir la estabilidad por lo que tarda un sistema en volver tras un desplazamiento; es la medición de la libertad-de-continuación (Definición 5)
+- estado: [P] citada en el paper, tras la Definición 5, y en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]
+
+### `[P]` Scheffer et al. 2009 — Early-warning signals for critical transitions
+- Scheffer, M., Bascompte, J., Brock, W. A., Brovkin, V., Carpenter, S. R., Dakos, V., Held, H., van Nes, E. H., Rietkerk, M. y Sugihara, G. (2009). Early-warning signals for critical transitions. *Nature*, 461, 53–59.
+- id: doi:10.1038/nature08227 (título, autores, revista y páginas verificados en Crossref, 2026-11-07)
+- aporta: el tiempo de retorno crece cerca de un cambio de régimen
+- estado: [P] citada en el paper, tras la Definición 5, y en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]
+
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
 [v:46cbea25]: ../manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:5e21a45c]: ../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
 [v:94a8b2bf]: ../manuscript/volumen-8-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"

@@ -56,7 +56,7 @@ En fórmulas, con consulta $N$ (el volumen 5 la escribía $W_q\,p$), claves $C_i
 $$w_i := \frac{e^{\langle N,C_i\rangle/T}}{\sum_j e^{\langle N,C_j\rangle/T}},\qquad b := \sum_i w_i\,V_i .$$
 
 $\langle N,C_i\rangle$ es el producto escalar: mide cuánto se parecen la consulta y la clave. La
-temperatura fija cuán marcada es la elección: a temperatura baja casi todo el peso va a la clave
+temperatura fija cuán marcada es la elección, o cuánta **duda** tiene: a temperatura baja casi todo el peso va a la clave
 que más se parece; a temperatura alta los pesos se emparejan. Es el modelo de elección logit de la
 economía y la distribución de Boltzmann de la física. $b$ es la **lectura**; el volumen 5 la
 llamó conducta, porque allí movía a una persona.
@@ -88,8 +88,8 @@ Sea $n$ el número de celdas de un vecindario. El ejemplo del volumen 5, un esta
 claves, $+1$ y $-1$, temperatura 1 y valores $c$ veces la clave, tenía conducta $c\tanh p$: es esto
 mismo con $n=1$, una regla que devuelve $c$ veces el bit y la consulta $a=p$, un número real.
 
-La atención lee la regla así: los candidatos son
-las esquinas, la clave de cada esquina es la esquina dividida por $\sqrt n$, para que mida 1, el
+La atención lee la regla así. Los candidatos son
+las esquinas, y la clave de cada esquina es la esquina dividida por $\sqrt n$, para que mida 1. El
 valor es lo que la regla, $\varphi$, devuelve en ella, y la consulta es la clave del vecindario
 actual: si $a$ es esa esquina, la consulta es $N=a/\sqrt n$. Lo que sigue vale también para $a$
 real cualquiera, no sólo una esquina. Con $\tau:=1/(nT)$, la inversa de la temperatura por celda, los pesos quedan

@@ -72,8 +72,8 @@ que el jugador no anticipa que, si cambia su regla, las posiciones se reacomodan
 **Resultado 1 (estacionario no es lo mismo que Nash miope).** Todo Nash miope es estacionario. Lo
 recíproco falla: hay estacionarios donde un jugador mejora moviendo su regla en una dirección y
 empeora en otra, y un estacionario así no es Nash miope. Si el error de cada jugador, con segundas derivadas continuas, se curva hacia arriba en su propia
-regla, el estacionario es un Nash miope estricto, uno donde mover sólo la propia regla un poco, en
-cualquier dirección, empeora; con reglas de varias coordenadas, «se curva hacia
+regla, el estacionario es un Nash miope estricto: mover sólo la propia regla un poco, en
+cualquier dirección, empeora. Con reglas de varias coordenadas, «se curva hacia
 arriba» es que la matriz de segundas derivadas sea definida positiva, $z^\top Hz>0$ para todo
 $z\neq0$.
 

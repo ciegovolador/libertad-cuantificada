@@ -20,7 +20,7 @@ y esperar. Y con muchas direcciones manda la que más amplifica.
 
 ## De dónde viene
 
-El volumen 1 midió la libertad de cambiar el mundo. Una persona persigue una meta que responde a
+El volumen 1 midió la libertad de cambiar el mundo, que allí se llamó libertad-de-meta. Una persona persigue una meta que responde a
 su esfuerzo; el **acoplamiento** $\gamma$ es cuánto más se aleja la meta por cada unidad extra de
 esfuerzo, y la libertad de cambiar el mundo es $1-\gamma$. Es cero en $\gamma=1$, donde empujar
 más no cambia nada; un $\gamma$ negativo quiere decir que la meta se acerca cuando la persona
@@ -72,7 +72,7 @@ $$v_{t+1}=u_t+1,\qquad u_{t+1}=\gamma\,v_t+1 .$$
 La segunda hace el papel de la meta del volumen 1: $\gamma$ es cuánto responde a cada unidad de
 esfuerzo de la primera. Con $\gamma=\tfrac12$ es la meta de Zenón del volumen 1, la que responde con medio
 metro por segundo a cada uno de quien la persigue, $u=1+\tfrac12v$, y
-los esfuerzos se asientan donde allí la meta iba a 3 m/s con el corredor a 4: $v=4$, $u=3$, el
+los esfuerzos se asientan donde la meta iba a 3 m/s con el corredor a 4: $v=4$, $u=3$, el
 **punto de asiento**, lo que las dos sostienen juntas.
 
 Ahora un desplazamiento: la primera se esfuerza una unidad de más. La desviación pasa de una a la

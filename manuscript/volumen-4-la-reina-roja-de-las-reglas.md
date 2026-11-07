@@ -78,7 +78,10 @@ corrección de $E$ es igual al de la regla de $E$ sobre la de $P$; en la antisim
 lo que a uno lo acerca, al otro lo aleja.
 
 Un **autovalor** de $J$ es un número $\lambda$, quizás complejo, con $Jz=\lambda z$ para algún
-$z\neq0$; su parte imaginaria es la que hace girar.
+$z\neq0$; su parte imaginaria es la que hace girar. En imágenes, la parte simétrica es la forma
+de un **paisaje**, con pozos y lomas, y la antisimétrica es la semilla del **giro**, que ningún
+paisaje produce. Sin ella no hay giro, pero no siempre lo produce: si los dos efectos cruzados
+tienen el mismo signo, un cambio de unidades la borra, y las reglas no giran.
 
 **Resultado 1 (el giro exige la parte antisimétrica).** En cualquier dimensión, todo autovalor de
 $J$ tiene su parte real entre el menor y el mayor autovalor de $S_J$, y su parte imaginaria acotada
@@ -171,10 +174,10 @@ asentadas cuando una regla se mueve un poco. En el juego de la sección 2 la sen
 pendientes, $\tfrac1\Delta\begin{pmatrix}1&\alpha\\\beta&1\end{pmatrix}$; lo que el reposo no dice es
 si un juego real tiene esa forma.
 
-En un juego general, donde las posiciones responden a las reglas
-de cualquier forma suave y lo que cada jugador corrige depende de las posiciones, con al menos dos reglas, como acá, y con
-las reglas quietas en $\theta_0$ se puede cambiar el juego de modo que la parte rápida, su punto de asiento y todo lo observable en $\theta_0$ queden
-iguales, y la sensibilidad sea cualquier matriz. Por lo tanto, la misma observación es compatible
+Tómese un juego general, donde las posiciones responden a las reglas de cualquier forma suave y lo
+que cada jugador corrige depende de las posiciones. Si hay al menos dos reglas, como acá, el juego se
+puede cambiar con las reglas quietas en $\theta_0$. La parte rápida, su punto de asiento y todo lo
+observable en $\theta_0$ quedan iguales, y la sensibilidad pasa a ser cualquier matriz. Por lo tanto, la misma observación es compatible
 con $A=0$ y con $A\neq0$: con y sin la parte que hace girar.
 
 **Resultado 6 (empujar sí distingue).** Si cada jugador corre su regla un poco, un eje por vez, y
