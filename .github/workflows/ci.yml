@@ -185,10 +185,10 @@ jobs:
       - name: Report which guards did NOT run here
         if: always()
         run: |
-          echo "::warning title=Coq guards skipped::test_coq_check.py and"\
-               "test_coq_native_build.py need opam/jsCoq and are SKIPPED in CI."\
-               "They are not evidence of anything here. Before release or merge run"\
-               "  LIBERTAD_REQUIRE_COQ=1 pytest tests/"\
+          echo "::warning title=Coq guards skipped::test_coq_check.py (jsCoq/WASM)"\
+               "runs in NO CI job; test_coq_native_build.py skips here and runs in coq-guards."\
+               "A skip is not evidence of anything. Before release or merge run"\
+               "  LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/"\
                "locally, where a missing toolchain becomes a FAILURE instead of a skip." 
 
   build:

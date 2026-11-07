@@ -256,9 +256,62 @@ de los valores V<sub>i</sub>.</p>
   </div>
 </div>
 
+
+<div class="card" id="vol5" style="margin-top:1.5rem">
+<h2 style="margin:0 0 .3em;font-size:1.15rem;">Una persona sola, en una dimensión</h2>
+<p class="note" style="max-width:70ch">Un ejemplo para correr: dos regiones
+con claves +1 y −1, la consulta es tu estado p, la temperatura es 1, y el valor de cada región es c
+veces su clave. La conducta es b = c·tanh p, y cada paso suma η·b al estado. La energía libre es
+F = ln(2 cosh p). Probá c = −1, η = 0,25 desde p = 2: el estado baja a 1,76, 1,52, 1,30…</p>
+<div class="controls">
+  <label>c, el lazo <input type="range" id="v5-c" min="-1.5" max="1.5" step="0.05" value="-1"></label>
+  <span id="v5-c-val" class="note" style="margin:0"></span>
+  <label>η, el paso <input type="range" id="v5-eta" min="0.05" max="2.5" step="0.05" value="0.25"></label>
+  <span id="v5-eta-val" class="note" style="margin:0"></span>
+  <label>p al arrancar <input type="range" id="v5-p0" min="-3" max="3" step="0.1" value="2"></label>
+  <span id="v5-p0-val" class="note" style="margin:0"></span>
+</div>
+<div class="readout">
+  <div>El lazo <b id="v5-loop">—</b></div>
+  <div>Llegada garantizada ([[ref:f642847a-f06b-420c-9f9a-ce45ff377422]]) si η &lt; <b id="v5-bound">—</b></div>
+  <div>Lo que pasa en 20 pasos <b id="v5-verdict">—</b></div>
+</div>
+<table class="steps" id="v5-table" style="margin-top:.6em"><thead><tr><th>paso</th><th>p</th><th>F = ln(2 cosh p)</th></tr></thead><tbody></tbody></table>
+<p class="note" style="max-width:70ch">La garantía es una condición suficiente: el ejemplo llega
+también con pasos más grandes, y la simulación muestra dónde. Con c &gt; 0 el lazo expande y la
+energía libre sólo sube: nadie se acerca al origen.</p>
+</div>
+
 <p class="sub">Esto es lo que sentís cuando algo te llama la atención sin que lo decidas:
 varias cosas compiten por vos, una "gana" más que las otras, y eso empuja lo que hacés
 después — antes de que puedas ponerlo en palabras.</p>
+"""
+
+
+VOL5_JS = r"""
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (x) => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(1) : x.toFixed(3)).replace(".", ",");
+  function run() {
+    const c = parseFloat($("v5-c").value), eta = parseFloat($("v5-eta").value), p0 = parseFloat($("v5-p0").value);
+    $("v5-c-val").textContent = fmt(c); $("v5-eta-val").textContent = fmt(eta); $("v5-p0-val").textContent = fmt(p0);
+    const orbit = [p0];
+    for (let k = 0; k < 20; k++) { const p = orbit[orbit.length - 1]; orbit.push(p + eta * c * Math.tanh(p)); }
+    $("v5-loop").textContent = c < 0 ? "disipa (c < 0)" : c > 0 ? "expande (c > 0)" : "es nulo";
+    // Resultado 2 in this example: kappa = |c|, ||W|| = |c|, R_C = 1, so eta < min{1/(2|c|), 1/(2|c|)}
+    $("v5-bound").textContent = c < 0 ? fmt(1 / (2 * Math.abs(c))) : "no hay garantía";
+    const last = orbit[orbit.length - 1];
+    $("v5-verdict").textContent = !isFinite(last) || Math.abs(last) > 1e6 ? "se escapa"
+      : Math.abs(last) < 1e-2 ? "llega al origen (p₂₀ = " + fmt(last) + ")" : "no llega (p₂₀ = " + fmt(last) + ")";
+    const rows = orbit.filter((_, k) => k <= 5 || k === 20).map((p, i, a) => {
+      const k = i <= 5 ? i : 20;
+      return "<tr><td>" + k + "</td><td>" + fmt(p) + "</td><td>" + fmt(Math.log(2 * Math.cosh(p))) + "</td></tr>";
+    });
+    $("v5-table").querySelector("tbody").innerHTML = rows.join("");
+  }
+  ["v5-c", "v5-eta", "v5-p0"].forEach((id) => $(id).addEventListener("input", run));
+  run();
+})();
 """
 
 
@@ -290,7 +343,7 @@ def render() -> str:
         description="Laboratorio del campo: el escenario base de Libertad cuantificada.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
-        body_js=f"<script>{LAB_JS}</script>",
+        body_js=f"<script>{LAB_JS}</script><script>{VOL5_JS}</script>",
         footer_html=footer,
     )
 

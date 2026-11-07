@@ -229,7 +229,10 @@ def melting_temperatures(net, gs, gather, stride: int = 3) -> dict:
     the median logit gap to the runner-up, the effective number of rivals
     m_eff = sum_i exp(ell_i - ell_t + gap), and the MELTING temperature at
     which the target weight drops to 1/2 (SoftmaxGatherMargin.v:
-    melting_temperature gives T_m = gap / ln m as the guaranteed bound)."""
+    melting_temperature gives T ln r <= gap, with r the number of rivals, as a
+    SUFFICIENT condition for w_t >= 1/2). Each cell's guaranteed temperature
+    gap / ln r is computed on the same row, so the theorem is checked against
+    the measured crossing cell by cell: it must never exceed it."""
     heads = [
         (r["layer"], r["head"], tuple(r["offset"]))
         for r in gather
@@ -239,6 +242,7 @@ def melting_temperatures(net, gs, gather, stride: int = 3) -> dict:
     gaps: dict = {k: [] for k in heads}
     meff: dict = {k: [] for k in heads}
     wrapped_w: dict = {k: [] for k in heads}
+    safe: dict = {k: [] for k in heads}
     for g, g2 in gs:
         x = encode(g, g2)
         with torch.no_grad():
@@ -263,6 +267,7 @@ def melting_temperatures(net, gs, gather, stride: int = 3) -> dict:
                     else:
                         hi = mid
                 tm[(lay, h, (di, dj))].append(lo)
+                safe[(lay, h, (di, dj))].append(gap / float(np.log(row.numel() - 1)))
                 gaps[(lay, h, (di, dj))].append(gap)
                 meff[(lay, h, (di, dj))].append(torch.exp(diff + gap).sum().item())
     out = []
@@ -276,6 +281,13 @@ def melting_temperatures(net, gs, gather, stride: int = 3) -> dict:
                 "m_eff": round(float(np.median(meff[k])), 2),
                 "melting_T_median": round(float(np.median(tm[k])), 3),
                 "melting_T_p10": round(float(np.percentile(tm[k], 10)), 3),
+                "guaranteed_T_median": round(float(np.median(safe[k])), 3),
+                "guarantee_never_exceeds_melting": bool(
+                    all(
+                        s_ <= t_ + 1e-6 or g_ <= 0
+                        for s_, t_, g_ in zip(safe[k], tm[k], gaps[k], strict=True)
+                    )
+                ),
                 "wrapped_cells_target_weight": round(float(np.mean(wrapped_w[k])), 4)
                 if wrapped_w[k]
                 else None,

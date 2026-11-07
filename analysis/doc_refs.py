@@ -205,6 +205,21 @@ GUIA = ROOT / "manuscript" / "GUIA_DE_LECTURA.md"
 DOCS = {NUCLEO: live_part, MAPA: lambda text: text, GUIA: lambda text: text}
 
 
+def _verification_part(text: str) -> str:
+    """A volume cites the paper only in its last section, «En el paper» (refreshed by
+    analysis/donde_refutarlo.py); the rest of the volume names other authors' results
+    («Proposición 3.4» of Weinberger and Shayevitz), which are not paper citations."""
+    m = re.search(r"\n## \d+\. En el paper\n", text)
+    if not m:
+        return ""
+    end = text.find("\n## ", m.end())
+    return text[m.end() : end if end != -1 else len(text)]
+
+
+# 2026-11-06: the volumes joined (estrategia editorial, §3): the paper is where the series is refuted.
+DOCS.update(dict.fromkeys(sorted((ROOT / "manuscript").glob("volumen-*.md")), _verification_part))
+
+
 def sync_file(path: Path = NUCLEO) -> tuple[str, str, int, list[str]]:
     """(texto actual, texto sincronizado, etiquetas cambiadas, errores) de un documento."""
     text = path.read_text(encoding="utf-8")

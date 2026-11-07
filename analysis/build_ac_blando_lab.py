@@ -253,9 +253,72 @@ LAB_BODY = r"""
     exactamente cero en esta corrida.</p>
   </div>
 
+
+  <div class="card" id="vol8" style="margin-top:1.5rem">
+    <h2 style="margin:0 0 .3em;font-size:1.15rem;">Sortear en vez de redondear</h2>
+    <p class="note" style="max-width:70ch">Un ejemplo para correr: tres
+    celdas, ocho vecindarios (m = 8), separación g = 2/3, la regla 90. En vez de redondear, cada celda
+    sortea su valor con los pesos de la atención. Un tablero de 100 celdas corre sorteado y exacto a la
+    vez, y se cuenta en cuántas celdas difieren. Las cotas son de [[ref:932ae7c9-744f-488e-b42d-017742047896]]
+    y [[ref:6a944442-c4ce-488f-9b12-f76cfeafdad0]]; lo medido sale de la corrida.</p>
+    <div class="controls">
+      <label>Temperatura T <input type="range" id="v8-t" min="0.03" max="0.5" step="0.01" value="0.1"></label>
+      <span id="v8-t-val" class="note" style="margin:0"></span>
+      <button class="act" id="v8-run">Correr de nuevo</button>
+    </div>
+    <div class="readout">
+      <div>Una celda se equivoca, a lo sumo, con probabilidad <b id="v8-one">—</b></div>
+      <div>Celdas equivocadas por paso, cota <b id="v8-step">—</b> · medido <b id="v8-step-m">—</b></div>
+      <div>Suma con descuento ½ por paso, cota <b id="v8-sum">—</b> · máximo posible 100 · medido <b id="v8-sum-m">—</b></div>
+    </div>
+    <p class="note" style="max-width:70ch">Las cotas son condiciones suficientes: a T = 0,1 la de la suma
+    vale 178, por encima del máximo posible, y no informa; a T = 0,05 vale 0,23.</p>
+  </div>
+
   <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
   "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
   pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados. · v4</p>
+"""
+
+
+VOL8_JS = r"""
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const L = 100, M = 8, G = 2 / 3, MU = 0.5, STEPS = 30;
+  const fmt = (x) => (x >= 100 ? x.toFixed(0) : x >= 1 ? x.toFixed(2) : x.toPrecision(2)).replace(".", ",");
+  const bits = (j) => [(j >> 2) & 1, (j >> 1) & 1, j & 1];
+  const rule90 = (j) => { const b = bits(j); return b[0] ^ b[2]; };
+  const index = (board, i) => (board[(i - 1 + L) % L] << 2) | (board[i] << 1) | board[(i + 1) % L];
+  function weights(t, star) {
+    const bs = bits(star), w = [];
+    for (let j = 0; j < M; j++) { const h = bits(j).reduce((a, x, k) => a + (x !== bs[k]), 0); w.push(Math.exp((1 - 2 * h / 3) / t)); }
+    const z = w.reduce((a, x) => a + x, 0); return w.map((x) => x / z);
+  }
+  function sample(w) { let u = Math.random(); for (let j = 0; j < M; j++) { u -= w[j]; if (u <= 0) return j; } return M - 1; }
+  function run() {
+    const t = parseFloat($("v8-t").value);
+    $("v8-t-val").textContent = fmt(t);
+    const one = (M - 1) * Math.exp(-G / t);
+    $("v8-one").textContent = fmt(one);
+    $("v8-step").textContent = fmt(L * one);
+    $("v8-sum").textContent = fmt((MU / ((1 - MU) * (1 - MU))) * L * L * one);
+    let exact = Array.from({ length: L }, () => (Math.random() < 0.5 ? 1 : 0)), sampled = exact.slice();
+    let perStep = 0, sum = 0;
+    for (let s = 1; s <= STEPS; s++) {
+      const nextExact = exact.map((_, i) => rule90(index(exact, i)));
+      const nextSampled = sampled.map((_, i) => rule90(sample(weights(t, index(sampled, i)))));
+      // errors this step alone: the sampled step against the exact step from the same board
+      perStep += sampled.reduce((a, _, i) => a + (rule90(sample(weights(t, index(sampled, i)))) !== rule90(index(sampled, i))), 0);
+      exact = nextExact; sampled = nextSampled;
+      sum += Math.pow(MU, s) * exact.reduce((a, x, i) => a + (x !== sampled[i]), 0);
+    }
+    $("v8-step-m").textContent = fmt(perStep / STEPS);
+    $("v8-sum-m").textContent = fmt(sum);
+  }
+  $("v8-t").addEventListener("input", run);
+  $("v8-run").addEventListener("click", run);
+  run();
+})();
 """
 
 
@@ -267,7 +330,7 @@ def render() -> str:
         description="Laboratorio del autómata blando: el puente entre reglas discretas y temperatura.",        body_html=LAB_BODY,
         slug=slug,
         head_css=LAB_CSS,
-        body_js=f"<script>{LAB_JS}</script>",
+        body_js=f"<script>{LAB_JS}</script><script>{VOL8_JS}</script>",
     )
 
 

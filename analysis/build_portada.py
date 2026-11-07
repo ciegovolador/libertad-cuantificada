@@ -180,7 +180,7 @@ def render() -> str:
 
     return template_base.render_portada_page(
         title=f"{FM['title']} — portada",
-        description=f"{FM['title']}: {FM['subtitle'][0].lower()}{FM['subtitle'][1:]}. Laboratorios interactivos, el paper completo y una tabla periódica de sistemas.",
+        description=f"{FM['title']}. Laboratorios interactivos, el paper completo y una tabla periódica de sistemas.",
         body_html=f"""
 <main id="contenido" tabindex="-1">
 <div class="wrap">

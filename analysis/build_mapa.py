@@ -169,7 +169,7 @@ def _body_html(nnodes: int, nedges: int) -> str:
     <span class="eyebrow">mapa conceptual</span>
     <h1>Mapa conceptual — {TITLE}</h1>
     <p class="eli5" style="font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch;">Imaginá un mapa donde cada punto es una idea clave del paper y cada línea dice cómo se relacionan. Arrastrá, hacé click, explorá: así se ve la libertad matemática hecha visible.</p>
-    <p class="dek">{nnodes} objetos del proyecto y {nedges} relaciones entre ellos, en el vocabulario epistémico de las tablas del [[ref:e8c0507c-68e5-4c6c-91e6-506667d0cc5c]] del paper: <code>✓</code> demostrado, <code>~</code> conjetura, <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y refutado. Arrastrá los nodos, pasá el mouse por una arista para ver el enunciado exacto, hacé click en un nodo para aislar su vecindario.</p>
+    <p class="dek">{nnodes} objetos del proyecto y {nedges} relaciones entre ellos, en el vocabulario epistémico de las tablas del [[ref:e8c0507c-68e5-4c6c-91e6-506667d0cc5c]] del paper: <code>✓</code> demostrado, <code>~</code> conjetura, <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y refutado. Es el eje de qué está demostrado; la verificación en Coq (⊢, ◐, ∅) es otro eje y está en el [[ref:e6c74be4-df72-4f92-848f-f2a48ded379f]], así que un resultado puede ser ✓ acá y ◐ allá. Arrastrá los nodos, pasá el mouse por una arista para ver el enunciado exacto, hacé click en un nodo para aislar su vecindario.</p>
   </header>
 
   <div class="stage">

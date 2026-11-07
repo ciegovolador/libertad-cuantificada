@@ -11,6 +11,12 @@ plan-eng-review, "UX entry point" review). `tests/test_nav.py` recomputes
 `slugify()` fresh from `manuscript/paper.md`'s actual headings and fails
 loudly if these drift — see that test before hand-editing an anchor here.
 
+`layer` is the page's layer (author, 2026-11-06; STYLE_GUIDE §XXV, README «Las capas»): 1
+divulgation, 2 introductory, 3 academic, 4 hard data, and 0 for the hub, which belongs to the whole
+site. A page cites only its own layer and the one right below. Every lab built so far is academic
+(3): each is anchored to a paper section and cites the paper; jsCoq is hard data (4). Introductory and
+divulgation labs are still to be written. Guard: `tests/test_layers.py`.
+
 `has_rail` gates whether the shared nav rail (lab_theme.NAV_HTML) renders a
 dot for this stop. All 9 narrative stops (the 7 labs plus tabla-periodica and
 mapa-conceptual) have `has_rail=True`; coq/ never gets the rail at all
@@ -41,6 +47,7 @@ def paper_pdf_available() -> bool:
 
 class NavEntry(TypedDict):
     slug: str
+    layer: int
     title: str
     next_phrase: str | None
     paper_anchor: str
@@ -50,6 +57,7 @@ class NavEntry(TypedDict):
 ROUTE: list[NavEntry] = [
     {
         "slug": "portada",
+        "layer": 0,
         "title": "Portada",
         "next_phrase": "empezar la ruta guiada",
         "paper_anchor": "resumen",
@@ -59,6 +67,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "campo-lab",
+        "layer": 3,
         "title": "Laboratorio del campo",
         "next_phrase": "S y C: la fracción detrás de las dos libertades",
         "paper_anchor": "21-el-campo-y-la-conducta",
@@ -66,6 +75,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "sc-lab",
+        "layer": 3,
         "title": "Laboratorio de S/C — cuánto querés, cuánto podés",
         "next_phrase": "persecución: ¿podés cambiar el mundo?",
         "paper_anchor": "22-dos-jugadores-el-juego-acoplado",
@@ -73,6 +83,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "meta-lab",
+        "layer": 3,
         "title": "Laboratorio de persecución",
         "next_phrase": "continuación: ¿podés seguir siendo vos?",
         "paper_anchor": "3-la-libertad-de-meta",
@@ -80,6 +91,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "continuacion-lab",
+        "layer": 3,
         "title": "Laboratorio de continuación",
         "next_phrase": "el juego lento: el resultado central del paper",
         "paper_anchor": "4-la-libertad-de-continuación",
@@ -87,6 +99,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "reglas-lab",
+        "layer": 3,
         "title": "Laboratorio del juego lento",
         "next_phrase": "autómatas celulares: el ejemplo concreto",
         "paper_anchor": "45-el-juego-lento-de-las-reglas-un-teorema-local-en-el-apéndice-k",
@@ -94,6 +107,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "ac-lab",
+        "layer": 3,
         "title": "Laboratorio de autómatas celulares",
         "next_phrase": "el autómata blando: el puente a temperatura T",
         "paper_anchor": (
@@ -103,6 +117,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "ac-blando-lab",
+        "layer": 3,
         "title": "Laboratorio del autómata blando",
         "next_phrase": "Levenshtein y complejidad económica: tokens, distancia, complejidad",
         "paper_anchor": "f-f-1",
@@ -110,6 +125,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "levenshtein-lab",
+        "layer": 3,
         "title": "Laboratorio de Levenshtein y complejidad económica",
         "next_phrase": "la tabla periódica: el mapa de todos los casos",
         "paper_anchor": "resumen",
@@ -117,6 +133,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "attention-lab",
+        "layer": 3,
         "title": "Laboratorio de atención codificador-decodificador",
         "next_phrase": "la instancia softmax, leída: la identidad que se transmite",
         "paper_anchor": "21-el-campo-y-la-conducta",
@@ -124,6 +141,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "lewin-lab",
+        "layer": 3,
         "title": "Laboratorio de la instancia softmax — la identidad que se transmite",
         "next_phrase": "Shannon: capacidad de canal y entropía",
         "paper_anchor": "46-la-instancia-softmax-leída",
@@ -131,6 +149,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "shannon-lab",
+        "layer": 3,
         "title": "Laboratorio de Shannon — capacidad de canal",
         "next_phrase": "la tabla periódica: el mapa de todos los casos",
         "paper_anchor": "21-el-campo-y-la-conducta",
@@ -138,6 +157,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "tabla-periodica",
+        "layer": 3,
         "title": "Tabla periódica de sistemas acoplados por reglas",
         "next_phrase": "el mapa conceptual: el grafo completo",
         "paper_anchor": "apéndice-e-la-clasificación-teoría-independiente",
@@ -145,6 +165,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "mapa-conceptual",
+        "layer": 3,
         "title": "Mapa conceptual",
         "next_phrase": "las pruebas: para quien quiera verlas correr",
         "paper_anchor": "resumen",
@@ -152,6 +173,7 @@ ROUTE: list[NavEntry] = [
     },
     {
         "slug": "coq",
+        "layer": 4,
         "title": "Coq interactivo",
         "next_phrase": None,  # last stop
         "paper_anchor": "apéndice-g-demostraciones-24",
@@ -212,3 +234,7 @@ PAPER_LAB_CHIPS: dict[str, str] = {
     "apéndice-e-la-clasificación-teoría-independiente": "tabla-periodica",
     "resumen": "mapa-conceptual",
 }
+
+
+def layer_of(slug: str) -> int:
+    return entry_for(slug)["layer"]

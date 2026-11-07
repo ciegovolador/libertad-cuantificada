@@ -235,7 +235,10 @@ def render_page(
 """
     # Stable paper references ([[ref:<uuid>]]) become the current result number here,
     # so a renumbering of the paper cannot leave a page citing the wrong object.
-    return paper_refs.resolve(html)
+    # and [[vol:<8 hex>]] becomes a link to that volume's page (analysis/volume_refs.py)
+    import volume_refs
+
+    return volume_refs.resolve_tokens(paper_refs.resolve(html))
 
 
 def render_lab_page(

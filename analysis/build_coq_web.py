@@ -6,9 +6,9 @@ already uses headlessly) so a reader can step through this project's actual
 proofs live, in the browser — evaluate one line at a time, see the goal state
 change, edit and re-check. Each of the theories in ALL_THEORIES below gets its
 own static page with its real source pre-loaded in the editor — a curated
-subset of the project's 177 `.v` files, not all of them (all are self-contained
-and trivially addable to ALL_THEORIES; the list has just never been swept
-to catch up as new files landed — see `reviews/deep-audit-2026-08-21.md` I.6).
+subset of the project's `.v` files, not all of them. The subset must carry the files
+that back the paper's headline results (2026-10-30: it carried none of them; the review
+in `reviews/division/editorial-proyecto-2026-10-30.md` found it).
 
 Hard constraint, not a bug: jsCoq needs ES modules + a Web Worker, both of
 which browsers refuse to load from a bare `file://` page (no valid origin).
@@ -30,6 +30,7 @@ Usage:
     python analysis/build_coq_web.py
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -61,6 +62,7 @@ ALL_THEORIES = [
     "RecursiveSelfImprovement.v",
     "ZeroKnowledgeProofSystem.v",
     "BivectorLagrange.v",
+    "CliffordModelGeneralM.v",  # Lema 3 and Definición 11 for every m (2026-11-06)
     "PeriodicTable.v",
     "RankOnePrimitives.v",
     "SlowRuleGameFrozenAtFastEquilibrium.v",
@@ -77,8 +79,15 @@ ALL_THEORIES = [
     "AutomatonBridgeSampledChain.v",
     "Observacion11FixedPointExists.v",
     "Observacion19Margin.v",
+    # the headline results (abstract, «Qué es nuevo»), added 2026-10-30
+    "FourierWalshGeneralN.v",
+    "Observacion16ClosedForm.v",
+    "EmpujarUnaRegla.v",
+    "FreeEnergyRecursionConverges.v",
+    "Proposicion24Closed.v",
 ]
-FEATURED = "SlowRuleGameLQ.v"  # richest self-contained proof (Prop. 8, LQ closed form)
+FEATURED = "EmpujarUnaRegla.v"  # the push response on cube keys: both halves of the title
+INDEX_TITLE = "Coq interactivo — Libertad cuantificada y reglas de autómatas"
 
 # Files that Require Import Libertad.X (browser pages need inline deps since
 # they don't load libertad.coq-pkg at runtime).
@@ -89,6 +98,9 @@ HAS_DEPS = {
     "HopfKappa0Crossing.v", "ExplicitRepellerRadius.v", "ExpansiveLoopConverse.v",
     "AutomatonBridgeSampledChain.v",
     "Observacion11FixedPointExists.v", "Observacion19Margin.v",
+    "FourierWalshGeneralN.v", "Observacion16ClosedForm.v", "EmpujarUnaRegla.v",
+    "FreeEnergyRecursionConverges.v", "Proposicion24Closed.v",
+    "CliffordModelGeneralM.v",
 }
 # "LinearAttention.v" removed 2026-08-21 (deep audit I.6): dead entry — the
 # file is never in ALL_THEORIES, so this dependency flag was never read.
@@ -183,8 +195,11 @@ def build_theory_picker(current: str) -> str:
         cls = " current" if name == current else ""
         results = backed.get(f, [])
         tip = ("sostiene: " + ", ".join(results)) if results else "no sostiene ningún resultado numerado del paper"
+        # a newcomer looks for a result, not a file: the chip says which results it backs
+        label = " · ".join(results) if results else name
+        tip = f"{name}.v — {tip}"
         groups[bool(results)].append(
-            f'<a class="theory-chip{cls}" href="{name}.html" title="{tip}">{name}</a>')
+            f'<a class="theory-chip{cls}" href="{name}.html" title="{tip}">{label}</a>')
     return (
         '<div id="theory-picker">'
         f'<span class="label">Demostraciones de resultados del paper:</span>{"".join(groups[True])}'
@@ -255,7 +270,11 @@ def main() -> int:
         (OUT_DIR / f"{name}.html").write_text(html, encoding="utf-8")
 
     # index.html = the featured theory
-    shutil.copy2(OUT_DIR / f"{FEATURED[:-2]}.html", OUT_DIR / "index.html")
+    # The landing page is the featured proof under the work's title, not a file name.
+    featured = (OUT_DIR / f"{FEATURED[:-2]}.html").read_text(encoding="utf-8")
+    featured = re.sub(r"<title>.*?</title>", f"<title>{INDEX_TITLE}</title>", featured, count=1)
+    featured = re.sub(r'(<meta property="og:title" content=")[^"]*(")', rf"\g<1>{INDEX_TITLE}\g<2>", featured, count=1)
+    (OUT_DIR / "index.html").write_text(featured, encoding="utf-8")
 
     # site.css — the Coq pages link it, but it must be *inside* the output dir
     # (the coq/ tree is served standalone, per ../AGENTS.md). Sync it.

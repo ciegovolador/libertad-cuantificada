@@ -33,6 +33,8 @@
       "m_eff": 3.59,
       "melting_T_median": 1.253,
       "melting_T_p10": 1.223,
+      "guaranteed_T_median": 0.29,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0
     },
     {
@@ -46,6 +48,8 @@
       "m_eff": 1.37,
       "melting_T_median": 1.564,
       "melting_T_p10": 0.05,
+      "guaranteed_T_median": 0.257,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0
     },
     {
@@ -59,6 +63,8 @@
       "m_eff": 3.64,
       "melting_T_median": 2.24,
       "melting_T_p10": 1.918,
+      "guaranteed_T_median": 0.765,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0001
     },
     {
@@ -72,6 +78,8 @@
       "m_eff": 4.03,
       "melting_T_median": 1.997,
       "melting_T_p10": 1.777,
+      "guaranteed_T_median": 0.691,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": null
     },
     {
@@ -85,6 +93,8 @@
       "m_eff": 3.62,
       "melting_T_median": 1.66,
       "melting_T_p10": 1.522,
+      "guaranteed_T_median": 0.486,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0256
     },
     {
@@ -98,6 +108,8 @@
       "m_eff": 1.62,
       "melting_T_median": 1.451,
       "melting_T_p10": 1.355,
+      "guaranteed_T_median": 0.242,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0001
     },
     {
@@ -111,6 +123,8 @@
       "m_eff": 6.42,
       "melting_T_median": 1.496,
       "melting_T_p10": 1.279,
+      "guaranteed_T_median": 0.549,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0104
     },
     {
@@ -124,6 +138,8 @@
       "m_eff": 3.32,
       "melting_T_median": 2.303,
       "melting_T_p10": 1.995,
+      "guaranteed_T_median": 0.877,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": null
     },
     {
@@ -137,6 +153,8 @@
       "m_eff": 3.06,
       "melting_T_median": 1.629,
       "melting_T_p10": 1.459,
+      "guaranteed_T_median": 0.494,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0002
     },
     {
@@ -150,6 +168,8 @@
       "m_eff": 5.11,
       "melting_T_median": 1.46,
       "melting_T_p10": 1.289,
+      "guaranteed_T_median": 0.45,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.036
     },
     {
@@ -163,6 +183,8 @@
       "m_eff": 3.75,
       "melting_T_median": 1.616,
       "melting_T_p10": 1.441,
+      "guaranteed_T_median": 0.509,
+      "guarantee_never_exceeds_melting": true,
       "wrapped_cells_target_weight": 0.0
     }
   ],
@@ -276,6 +298,17 @@
         "one_minus_wmax": 0.135
       }
     ]
+  },
+  "toroidal_coverage": {
+    "cells_fully_covered": 784,
+    "coverage_histogram": {
+      "5": 43,
+      "6": 21,
+      "7": 176,
+      "8": 784
+    },
+    "misses_on_rows_0_and_31": 64,
+    "misses_total": 240
   },
   "teacher_forced_accuracy": 1.0,
   "gather_heads": [

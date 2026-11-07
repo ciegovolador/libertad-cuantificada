@@ -357,6 +357,11 @@ LAB_BODY = r"""
   <div class="panel active" id="panel-ac1d">
     <p class="eli5">256 reglas, un tablero. Algunas se apagan, otras ciclan, otras explotan en fractales.
     Este laboratorio te deja ver el destino de cada regla, en vivo.</p>
+    <p class="sub">Cada una de estas reglas es una atención llevada a temperatura cero
+    ([[ref:b4d563a4-f4b6-4e96-a42d-92019cee816d]]): cada vecindario es una clave, la regla es la
+    virtud que la clave lee, y la celda nueva reemplaza a la vieja. Lo que comparten con el resto
+    del marco es esa lectura, no la actualización. Si subís la temperatura, la regla se
+    difumina: eso es el <a href="ac-blando-lab.html">laboratorio de autómatas blandos</a>.</p>
     <p class="sub">[[ref:23ca5e33-9ad7-4f87-bccd-3429537c1d69]] y [[ref:e6b97a10-1dbd-4782-931c-105661bbea16]]: regímenes de Wolfram (ordenado, periódico, caótico, Clase 4).
     Regla 110 (Clase 4) es universal — cualquier computación cabe aquí. La regla "combinar" alterna
     dos reglas cada N filas ([[ref:7ffad3e3-1e6b-4a7b-82c7-856576d9fd8e]]).</p>

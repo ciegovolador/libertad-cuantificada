@@ -367,13 +367,14 @@ def title_block(meta: dict) -> str:
     title = meta.get("title", "").replace('"', '\\"')
     author = meta.get("author", "")
     date = meta.get("date", "")
+    byline = " · ".join(x for x in (author, date) if x)
     return f"""
 #align(center)[
   #text(size: 17pt, weight: "bold")[{title}]
   #v(0.6em)
   #line(length: 3.2em, stroke: 0.8pt)
   #v(0.6em)
-  #text(size: 10.5pt, fill: rgb("#555555"))[{author} · {date}]
+  #text(size: 10.5pt, fill: rgb("#555555"))[{byline}]
 ]
 #v(1.2em)
 """
@@ -390,21 +391,51 @@ def title_block(meta: dict) -> str:
 # session: multiple rounds of "still broken" that were actually stale
 # browser/server caches showing an old build, indistinguishable from a
 # real bug without a way to check at a glance.
-def build_fingerprint() -> str:
+def git_revision() -> str:
+    """The commit a printed edition comes from (estrategia editorial 2026-11-06, §2): a reader who
+    refutes a PDF must be able to say which version. Tag if one points at HEAD, else the short sha;
+    «+cambios» when the tree has uncommitted edits."""
+    def run(*args: str) -> str:
+        r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+
+    rev = run("describe", "--tags", "--exact-match") or run("rev-parse", "--short", "HEAD")
+    dirty = bool(run("status", "--porcelain", "--untracked-files=no"))
+    return (rev or "sin git") + (" +cambios" if dirty else "")
+
+
+def build_fingerprint(src: Path = SRC) -> str:
     h = hashlib.sha256()
-    h.update(SRC.read_bytes())
+    h.update(src.read_bytes())
     h.update(Path(__file__).read_bytes())
     short = h.hexdigest()[:8]
     today = datetime.date.today().isoformat()
-    return f"build {short} · {today}"
+    return f"build {short} · {today} · git {git_revision()}"
 
 
-def build() -> int:
-    """Run the full pipeline. Called directly by build_pdf.py's main()."""
-    meta, body = parse_front_matter(SRC.read_text(encoding="utf-8"))
+def outputs_for(src: Path) -> tuple[Path, Path, Path | None]:
+    """(typst, pdf, web copy) for a source. The paper keeps its historical paths; a volume of the
+    series gets artifacts/volumenes/<name>.pdf, from the same pipeline and the same source tree."""
+    if src.resolve() == SRC.resolve():
+        return OUT_TYP, OUT_PDF, WEB_COPY
+    base = ROOT / "artifacts" / "volumenes" / src.stem
+    return base.with_suffix(".typ"), base.with_suffix(".pdf"), None
+
+
+def build(src: Path = SRC) -> int:
+    """Run the full pipeline. Called directly by build_pdf.py's main(); `src` may be a volume."""
+    out_typ, out_pdf, web_copy = outputs_for(src)
+    import counts  # template values computed from the tree, so a PDF never ships a stale count
+
+    text, unknown = counts.render(src.read_text(encoding="utf-8"))
+    if unknown:
+        print(f"unknown count markers: {unknown}", file=sys.stderr)
+        return 1
+    meta, body = parse_front_matter(counts.strip(text))
     body = preprocess(body)
 
-    tmp_md = OUT_TYP.with_suffix(".pp.md")
+    tmp_md = out_typ.with_suffix(".pp.md")
+    out_typ.parent.mkdir(parents=True, exist_ok=True)
     tmp_md.write_text(body, encoding="utf-8")
 
     r = subprocess.run(
@@ -418,14 +449,13 @@ def build() -> int:
     body_typ = fix_known_glue_bugs(split_glued_scripts(r.stdout))
     body_typ = unwrap_table_figures(body_typ)
 
-    OUT_TYP.parent.mkdir(exist_ok=True)
-    preamble = PREAMBLE.replace("__BUILD_FINGERPRINT__", build_fingerprint())
-    OUT_TYP.write_text(preamble + title_block(meta) + body_typ, encoding="utf-8")
+    preamble = PREAMBLE.replace("__BUILD_FINGERPRINT__", build_fingerprint(src))
+    out_typ.write_text(preamble + title_block(meta) + body_typ, encoding="utf-8")
     tmp_md.unlink()
-    print(f"wrote {OUT_TYP}")
+    print(f"wrote {out_typ}")
 
     r = subprocess.run(
-        ["typst", "compile", "--root", str(ROOT), str(OUT_TYP), str(OUT_PDF)],
+        ["typst", "compile", "--root", str(ROOT), str(out_typ), str(out_pdf)],
         capture_output=True,
         text=True,
     )
@@ -435,13 +465,15 @@ def build() -> int:
         return r.returncode
     if r.stderr.strip():
         print(r.stderr, file=sys.stderr)  # warnings only, non-fatal
-    print(f"wrote {OUT_PDF}")
+    print(f"wrote {out_pdf}")
 
-    if WEB_COPY.parent.is_dir():
-        WEB_COPY.write_bytes(OUT_PDF.read_bytes())
-        print(f"wrote {WEB_COPY} (copy, kept in sync automatically)")
+    if web_copy is not None and web_copy.parent.is_dir():
+        web_copy.write_bytes(out_pdf.read_bytes())
+        print(f"wrote {web_copy} (copy, kept in sync automatically)")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(build())
+    # python3 analysis/build_pdf_typst.py [manuscript/volumen-N-....md ...]: no argument builds the paper
+    sources = [ROOT / a if not Path(a).is_absolute() else Path(a) for a in sys.argv[1:]] or [SRC]
+    raise SystemExit(max(build(s) for s in sources))

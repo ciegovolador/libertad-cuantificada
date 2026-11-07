@@ -213,6 +213,7 @@ def build_html(md_text: str) -> str:
         title=title,
         author=author,
         date=date,
+        byline=" · ".join(x for x in (author, date) if x),
         body=html,
         katex_css=inline_katex_css(),
     )
@@ -301,7 +302,7 @@ TEMPLATE = """<!doctype html>
 <header class="title">
   <h1>{title}</h1>
   <div class="rule"></div>
-  <div class="byline">{author} · {date}</div>
+  <div class="byline">{byline}</div>
 </header>
 {body}
 <script>

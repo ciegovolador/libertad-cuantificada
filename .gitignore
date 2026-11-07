@@ -39,6 +39,7 @@ wasm/*.log
 artifacts/*.png
 artifacts/*.svg
 artifacts/*.pdf
+artifacts/volumenes/
 artifacts/*.html
 artifacts/web/*.html
 artifacts/web/*.pdf

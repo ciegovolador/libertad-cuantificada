@@ -96,6 +96,16 @@ if [ ! -d analysis/node_modules/katex ]; then
   (cd analysis && npm install)
 fi
 
+# --- 2b. Counts and generated citations, burned in before anything renders ---
+# Every count that describes the tree (theories, lines, Apéndice O rows) is a template value
+# (analysis/counts.py), and each volume's «En el paper» column is generated
+# (analysis/donde_refutarlo.py); both run first so no build ships a stale number (2026-11-06).
+log "Counts and the «Dónde refutarlo» column"
+"$PY" analysis/counts.py
+"$PY" analysis/donde_refutarlo.py
+"$PY" analysis/doc_refs.py
+ok "counts, refutation column and paper citations current"
+
 # --- 3. Figures --------------------------------------------------------------
 log "Figure 1: tricotomía del acoplamiento"
 "$PY" analysis/fig_tricotomia.py

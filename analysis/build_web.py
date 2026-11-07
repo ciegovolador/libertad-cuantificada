@@ -65,7 +65,9 @@ def toolbar_links() -> str:
     """
     links = []
     for entry in nav_map.ROUTE:
-        if entry["slug"] in ("portada", "coq"):
+        # the paper is the academic layer: it links only pages of its own layer or below, never
+        # a volume or an introductory lab (STYLE_GUIDE §XXV)
+        if entry["slug"] in ("portada", "coq") or entry["layer"] < 3:
             continue
         label = entry["title"].split(" — ")[0].replace("Laboratorio", "Lab.", 1)
         label = label.split(" de sistemas")[0]  # "Tabla periódica de sistemas acoplados…"
@@ -315,7 +317,8 @@ def inject_paper_lab_chips(html: str) -> str:
     def repl(m: re.Match) -> str:
         tag, hid, inner = m.group(1), m.group(2), m.group(3)
         lab_slug = lab_for_section.get(hid)
-        if lab_slug:
+        # only a lab of the paper's own layer or below (STYLE_GUIDE §XXV)
+        if lab_slug and nav_map.layer_of(lab_slug) >= 3:
             entry = nav_map.entry_for(lab_slug)
             chip = (
                 f'<a class="lab-chip" href="{lab_slug}.html" '
@@ -369,6 +372,7 @@ def main() -> int:
     out = (
         TEMPLATE.replace("{lang}", lang)
         .replace("{title}", title)
+        .replace("{byline}", " · ".join(x for x in (author, date) if x))
         .replace("{author}", author)
         .replace("{date}", date)
         .replace("{katex_css}", inline_katex_css())
@@ -538,7 +542,7 @@ TEMPLATE = """<!doctype html>
     <header class="title">
       <h1>{title}</h1>
       <div class="rule"></div>
-      <div class="byline">{author} · {date}</div>
+      <div class="byline">{byline}</div>
     </header>
     {body}
   </main>
