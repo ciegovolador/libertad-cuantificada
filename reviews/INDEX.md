@@ -4,7 +4,7 @@ Generado por `analysis/build_doc_indexes.py`; no editar a mano. Cada revisión e
 **registro histórico**: dice lo que se encontró en su fecha, con la numeración del paper
 de ese momento, y no se reescribe. Para el estado actual, el paper y su Apéndice O.
 
-## Revisiones y auditorías (40)
+## Revisiones y auditorías (39)
 
 - [`CONTRADICTION_AUDIT_2026-07-30.md`](CONTRADICTION_AUDIT_2026-07-30.md) — Contradiction & Definition-Before-Use Audit
 - [`CONTRADICTION_AUDIT_2026-07-31.md`](CONTRADICTION_AUDIT_2026-07-31.md) — Contradiction & Definition-Before-Use Audit (third pass)
@@ -36,7 +36,6 @@ de ese momento, y no se reescribe. Para el estado actual, el paper y su Apéndic
 - [`paper-readability-audit-2026-08-31.md`](paper-readability-audit-2026-08-31.md) — Auditoría de legibilidad, cadencia, congruencia y STYLE_GUIDE — manuscript/paper.md (4573 líneas, 2026-08-31)
 - [`publish-readiness-verdict-2026-09-06.md`](publish-readiness-verdict-2026-09-06.md) — Publicabilidad: veredicto del 2026-09-06 (full project review)
 - [`research-audit-2026-08-28.md`](research-audit-2026-08-28.md) — Research audit — libertad
-- [`revision-conceptual-publicacion-2026-10-08.md`](revision-conceptual-publicacion-2026-10-08.md) — Conceptual review for publication: Nature and/or a top math journal (2026-10-08)
 - [`revision-independiente-2026-09-25.md`](revision-independiente-2026-09-25.md) — Revisión independiente 2026-09-25 — cuatro frentes, y dos de ellos refutan a esta sesión
 - [`revision-independiente-opus-2026-09-05.md`](revision-independiente-opus-2026-09-05.md) — Revisión independiente (Opus, dos agentes fríos) — última semana (2026-09-05)
 - [`revision-multifrente-2026-09-24-25.md`](revision-multifrente-2026-09-24-25.md) — Revisión multifrente 2026-09-24/25 — siete pasadas, y lo que encontraron
@@ -65,6 +64,22 @@ de ese momento, y no se reescribe. Para el estado actual, el paper y su Apéndic
 - [`content/congruencia-y-hallazgos-2026-07-04.md`](content/congruencia-y-hallazgos-2026-07-04.md) — Las dos libertades y hallazgos de la revisión de congruencia
 - [`content/review-haiku-2026-07-04.md`](content/review-haiku-2026-07-04.md) — Evaluación de "La libertad como acoplamiento"
 - [`content/revision-editorial-2026-07-03.md`](content/revision-editorial-2026-07-03.md) — Revisión editorial extensiva: paper.md y anexos
+
+## `division/` (13)
+
+- [`division/README.md`](division/README.md) — Splitting the paper: every proposal in one place
+- [`division/division-por-audiencias-2026-10-30.md`](division/division-por-audiencias-2026-10-30.md) — Splitting the paper by audience: review and plan (2026-10-30)
+- [`division/editorial-comite-2026-11-06-ronda2.md`](division/editorial-comite-2026-11-06-ronda2.md) — Comité editorial, segunda ronda — 2026-11-06
+- [`division/editorial-comite-2026-11-06.md`](division/editorial-comite-2026-11-06.md) — Comité editorial, proyecto entero — 2026-11-06
+- [`division/editorial-proyecto-2026-10-30.md`](division/editorial-proyecto-2026-10-30.md) — Editorial report: the whole project (2026-10-30)
+- [`division/editorial-proyecto-2026-10-31.md`](division/editorial-proyecto-2026-10-31.md) — Revisión editorial del proyecto: serie, paper, fuentes y proceso (2026-10-31)
+- [`division/editorial-serie-2026-10-30.md`](division/editorial-serie-2026-10-30.md) — Editorial report: the series «Libertad cuantificada y reglas de autómatas» (2026-10-30)
+- [`division/estrategia-editorial-2026-11-06.md`](division/estrategia-editorial-2026-11-06.md) — Estrategia editorial (2026-11-06)
+- [`division/plan-division-en-dos-papers-2026-09-12.md`](division/plan-division-en-dos-papers-2026-09-12.md) — División en dos papers en inglés — decisión DIFERIDA. Qué va a cada uno, qué se corta, qué falta para cada sumisión, y por qué no se hace todavía.
+- [`division/plan-volumenes-2026-10-30.md`](division/plan-volumenes-2026-10-30.md) — Plan de los volúmenes de la serie (2026-10-30)
+- [`division/revision-conceptual-publicacion-2026-10-08.md`](division/revision-conceptual-publicacion-2026-10-08.md) — Conceptual review for publication: Nature and/or a top math journal (2026-10-08)
+- [`division/rewrite-prep-2026-10-13.md`](division/rewrite-prep-2026-10-13.md) — Preparación para la reescritura — 2026-10-13
+- [`division/series-plan.md`](division/series-plan.md) — Series plan: de un paper a un programa editorial
 
 ## `math/` (4)
 

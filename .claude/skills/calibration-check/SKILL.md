@@ -12,8 +12,8 @@ description: Honest status/direction check — use when the user asks some varia
    what's in flight, and what could go wrong — *before* narrowing to a recommendation. Don't
    collapse the second into the first; a status ask that only gets a recommendation reads as
    non-responsive.
-1. **Locate the actual core, don't assume it.** `NUCLEO.md`'s own opening line states what
-   the paper's núcleo is (currently: dynamical freedom, `1-γ` generalized to the spectrum
+1. **Locate the actual core, don't assume it.** `NUCLEO.md` states what the paper's núcleo is (search «núcleo»;
+   the file opens with a working-document disclaimer, not the núcleo) (currently: dynamical freedom, `1-γ` generalized to the spectrum
    of the coupled map — but re-read it, don't rely on this summary going stale). Most work
    in this project — a corollary closure, a documentation fix, an appendix tightening — is
    real and correctly scoped but sits in *infrastructure*, not the core. Say which one the
@@ -49,3 +49,19 @@ description: Honest status/direction check — use when the user asks some varia
 6. **When genuinely redirected to new work**, hand off cleanly to `full-project-audit` (if
    the ask is "what does this enable / are we missing connections") or `attack-coq-gap` (if
    the ask is "go close a specific gap") rather than restarting the calibration loop.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

@@ -7,8 +7,8 @@ description: Spawn or run a high-effort structural/style review of the paper —
 
 1. **This is usually a request to spawn separate capacity, not to review inline.** "Use
    opus" / "independent review" means the user wants a review that doesn't share this
-   session's blind spots and confirmation bias — prefer `/code-review ultra` (or the
-   `code-reviewer`/`Plan` agent type) over reviewing it yourself in the same context you
+   session's blind spots and confirmation bias — prefer a fresh general-purpose agent
+   with no project context (`/code-review` reviews diffs, not prose) over reviewing it yourself in the same context you
    wrote the content in, when the ask names a model or says "independent."
 2. **Structural/macro pass ("forest for the trees")**: is there a genuinely linear
    front-to-back reading path? Check for: content that's development/derivation living in
@@ -43,10 +43,15 @@ description: Spawn or run a high-effort structural/style review of the paper —
    a review can itself be built on stale line numbers or a mis-description of what a file
    contains. Expect roughly half of a review's proposed fixes to turn out to be no-ops
    (already correct) once verified — that's normal, not a sign the review was wasted.
-7. **Output as a prioritized punch list** (P0 blockers / P1 high-leverage / P2 polish, this
+6b. **Sequential, not sampled.** For a review of `paper.md` as a whole, run the relay read
+   described in `full-project-audit` step 6a (consecutive chunks, a running notes file handed
+   from reader to reader), and state the coverage in the report. Grep finds a phrase; only an
+   in-order read finds a restatement that dropped a hypothesis 3,000 lines after its statement.
+7. **Output as a prioritized punch list** (high priority: blockers / medium: high-leverage / low:
+   polish, in words, no bare codes, this
    project's own established format), with each item's real verification status attached —
    not just the review's original claim. Get explicit sign-off before executing any
-   structural edit to `manuscript/paper.md` (standing project rule — no edit without asking
+   structural edit to `manuscript/paper.md` (CLAUDE.md, «Conventions» — no edit without asking
    first) or before doing several unrelated fixes as one big sweep; batch by theme.
 8. **If a review surfaces a recurring failure mode, feed it back into `STYLE_GUIDE.md` or
    the relevant skill file**, not just into this one paper fix — this project's own
@@ -118,7 +123,9 @@ description: Spawn or run a high-effort structural/style review of the paper —
    hand-written restatement that dropped a hypothesis. So the output of such a pass is not
    only edits: each verified class gets an entry in `RESTATEMENTS`
    (`tests/test_paper_restated_facts.py`: claim → the scope that must travel with it) or in
-   `RETIRED` (`tests/test_paper_notation.py`: a spelling that must not come back), checked
+   `RETIRED` (`tests/test_paper_notation.py`: a spelling that must not come back) or in
+   `OWNED` (same file: a letter that may appear bare only next to one of its declared owners —
+   RETIRED stops a reuse that already happened, OWNED the next one), checked
    against the pre-fix text before it is trusted (STYLE_GUIDE §XXII). When a reviewer's
    number disagrees with the paper, read the artifact before editing: on 2026-10-15 a flagged
    delay census ("escala 1/6") was right and the reviewer's comparison was the wrong one.
@@ -132,3 +139,26 @@ description: Spawn or run a high-effort structural/style review of the paper —
    first body mention of each appendix result names its appendix (guard in
    `tests/test_paper_readability.py`); (d) run an independent newcomer read of the condensed
    passages before calling it done.
+
+15. **Before collapsing repeated summaries, find what only the summary says.** On 2026-11-06 the
+   «collapse the self-descriptions of §5 and §6.1» item had stayed open because §6.1 was the
+   only home of a mechanized result, and the body and Apéndice O cited «§6.1, ítem N». So first
+   move every claim a summary is the sole home of into its result (or appendix), repoint the
+   citations at the result, and only then delete the restatement. Each summary keeps one job
+   (STYLE_GUIDE §XVIII); the guard is `test_no_result_lives_only_in_a_summary_section`.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

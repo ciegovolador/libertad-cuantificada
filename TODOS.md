@@ -1,5 +1,29 @@
 # TODOs
 
+## 2026-11-06, segunda vuelta: el Apéndice K.14, a ⊢ en $\mathbb R^n$ (Apéndice O: 61/8/0)
+
+**Cerrado.** `coq/theories/ConstantStepTrackingVector.v` (28 `Qed`) deriva de la iteración en $\mathbb R^n$ las dos recurrencias que la cadena escalar suponía, prueba la truncación de Euler en $\mathbb R^n$ con la misma $M_2$, y deriva por inducción que los iterados lentos quedan en $K$. Eso último lo usaba la demostración del paper sin enunciarlo; ahora el enunciado lo dice.
+
+**Lo nuevo de depuración** está en el paso 2p de `attack-coq-gap`. Y una guarda nueva: `test_ledger_rows_quote_each_other_correctly`, porque la fila del Teorema 1 citaba a K.14 como ◐.
+
+**Queda ◐, con su motivo:**
+- la Proposición 13 y la 25(iii): Poincaré–Bendixson y Bendixson–Dulac;
+- K.1: el coeficiente cúbico $l_1$;
+- el Teorema 1: la vía importada del Hecho 5;
+- K.13: la definitud para $k$ general;
+- la Definición 7: $F$ entero en Coq;
+- §4.4: la dimensión general y el caso no lineal.
+
+**El candidato acotado que sigue es K.3, el régimen no estricto.** La existencia del punto fijo sale sin Brouwer, por contracciones aproximantes y el mínimo del residuo sobre un compacto (`EVT_min_rV`, el patrón de `contraction_fixed_exists`). La convergencia de Krasnoselskii–Mann sale sin Opial: es Fejér más un punto de acumulación. Las dos necesitan compacidad, que está en el bloque nativo.
+
+## 2026-11-06: el Lema 3 y la Definición 11, a ⊢ (Apéndice O: 60/9/0)
+
+**Cerrado.** `coq/theories/CliffordModelGeneralM.v` (61 `Qed`, 0 `Admitted`, `check.sh` y `coqc` nativo código 0) construye $\mathrm{Cl}(d,0)$ para todo $d$, con $A_{n+1}$ = matrices $2\times2$ sobre $A_n$. Prueba ahí las 19 hipótesis que `CliffordActionGeneralM.v` postulaba, la independencia de generadores y bivectores, $\iota$ como isomorfismo sobre los bivectores del álgebra, y la Definición 11 ($uw=\langle u,w\rangle+u\wedge w$, con la cuña leída de vuelta).
+
+**Lo nuevo de depuración** está en el paso 2o de `attack-coq-gap`. Un tipo de un punto cumplía las 19 hipótesis, así que «condicional a la existencia» no era el hueco: el hueco era la independencia. Cuatro trampas: `simpl` a través de un `Let`, desplegar después de `simpl`, `N` choca con la stdlib, y `andb_true_r` vive en `Bool`.
+
+**Queda ◐:** las 9 filas restantes del Apéndice O, cada una con su eslabón escrito en la fila.
+
 ## 2026-10-30: auditoría independiente aplicada, desde la causa
 
 - **Cerrado**: el margen y $p^*$ de la Observación 19 (`Observacion19Margin.v`); la (i) en la forma del enunciado. §6.4 sigue en 60/8/0.
@@ -107,7 +131,7 @@ Lecciones de mecanización nuevas: (1) `Require` sin `Import` más un alias `Mod
 
 ## 2026-10-12: undécima pasada — la confusión persona/perturbación, un piso más abajo
 
-Lista (E1–E15 + P2) y resolución en `reviews/revision-conceptual-publicacion-2026-10-08.md`,
+Lista (E1–E15 + P2) y resolución en `reviews/division/revision-conceptual-publicacion-2026-10-08.md`,
 undécima pasada. Lo central: continuar se define por destino (banda central de E.1), con la
 Definición 5 y la Proposición 4 como dos lecturas con alcance; el Corolario 1 dice cuál usa.
 La reciprocidad excluye la rotación sólo con lazos simétricos (`cfe_nonsymmetric_loop_rotates`).
@@ -120,7 +144,7 @@ líneas de Coq.
 
 Encargo: «look for contradictions and non sense in the whole project, enfasis on paper», luego
 «fix them all» y «solve root causes, not patches». Lista completa (D1–D44 + P2) y su resolución en
-`reviews/revision-conceptual-publicacion-2026-10-08.md`, décima pasada.
+`reviews/division/revision-conceptual-publicacion-2026-10-08.md`, décima pasada.
 
 - **Lo conceptual (D1)**: la Proposición 4 leía «la perturbación muere» como «la persona se
   disuelve» y pedía $\rho(J)=1$ para continuar, sobre el **mismo** Jacobiano cuya $\rho<1$ es la
@@ -6016,7 +6040,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
 - **2026-09-12 — commits por arcos hechos** (e344896, 768edd9, 3dba888, 9b2349b, ce6b3f5; sin
   push). Quedan fuera a propósito: cambios de diseño web y AGENTS/CLAUDE/DESIGN/ROADMAP de la
   otra sesión, `reviews/`, sus nativos sin registrar. **División en dos papers: diferida**,
-  plan detallado en `sources/plan-division-en-dos-papers-2026-09-12.md` (contenido de cada
+  plan detallado en `reviews/division/plan-division-en-dos-papers-2026-09-12.md` (contenido de cada
   uno, cortes, bloqueantes, procedimiento, tres decisiones pendientes).
 
 - **2026-09-12 — eslabón Jacobiano→bola**: `JacobianBoundsOnBallGiveMonotoneCocoercive.v` (5 Qed):
@@ -6066,7 +6090,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   `pow_lt_1_zero`/`Pow_x_infinity`), §6.4 del paper (conteos 176/37872; Proposición 3(ii)
   ∅→⊢ 2026-09-14; Corolario 1: la cláusula «sigue ∅»→«ya es ⊢», línea del punto fijo
   `p_v=a·p_u+k_v` syss `a k_u+k_v=0`, testigo `(0,k_u)`; el glifo de Corolario 1 queda ◐ a
-  revisión aparte, anotado en tabla y plan). `sources/series-plan.md` P1 marcado CERRADO.
+  revisión aparte, anotado en tabla y plan). `reviews/division/series-plan.md` P1 marcado CERRADO.
   **Fallos de guardas preexistentes arreglados (los que TODOS.md anotaba el 2026-09-11)**: los
   cuatro quedan en verde — `Proposicion14ivClosed.v` (cierre 14(iv), `Qed`, fue la "brecha de
   23 archivos nativos") y `CliffordGeneralMDerivation.v` (scaffold de hand-derivation Cl(m), compila
@@ -6128,7 +6152,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   había marcado: **19** lecturas caen en los nueve desplazamientos de Moore y **una en (2,−1),
   fuera del vecindario**, cuya anulación no cuesta nada (exactitud 1.00). Corregido en las tres
   superficies que cargaban el número (`paper.md` §2.3 y F.6.1, `sources/lifegpt-como-instrumento-2026-09-11.md`,
-  `sources/series-plan.md`). **Causa raíz**: `tests/test_paper_numbers_match_artifacts.py`
+  `reviews/division/series-plan.md`). **Causa raíz**: `tests/test_paper_numbers_match_artifacts.py`
   existía desde el 2026-09-11 para exactamente esta clase —«el paper declara un número medido, el
   repo tiene la medición, deben coincidir»— y **pasaba en verde con el error adentro**: guardaba
   exactitudes y temperaturas del mismo artefacto, ningún conteo. Extendida con
@@ -6245,7 +6269,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   **178→179 teorías / 38245→38673 líneas** (los atrapó en rojo, dos veces,
   `test_paper_coq_counts_match_the_tree`). **Lo que esto desbloquea**: con Λ=ln ρ(J) en
   hiperbólicos ⊢ y la alineación ⊢ (2026-09-17), las **tres** piezas del Teorema-meta 1 de P1
-  están mecanizadas — lo que queda ahí es redactarlo, no mecanizarlo (`sources/series-plan.md` §3).
+  están mecanizadas — lo que queda ahí es redactarlo, no mecanizarlo (`reviews/division/series-plan.md` §3).
   **Lo que NO cierra**: que $LG$ sea la constante óptima (domina a $\sup\|D\bar g\,\bar g\|$ y
   puede ser estrictamente mayor — $\bar g=\sin$ da $LG=1$ contra un sup de $1/2$); es un
   resultado de **redundancia** de la hipótesis, no de finura de la constante. Y todo es escalar,
@@ -6637,7 +6661,7 @@ de esta noche: 708 passed, 3 failed (los 3 = la edición concurrente), 2 skipped
   que borré**: los dos ejes resultan atados en **dos familias por mecanismos sin relación entre
   sí** —el **paso** en las 24 instancias saciadas, el **esfuerzo compartido** en el instrumento
   del Ap. J—, evidencia bastante más fuerte contra la lectura de independencia que cualquiera de
-  las dos por separado. Arreglado también: `sources/series-plan.md` seguía diciendo que del
+  las dos por separado. Arreglado también: `reviews/division/series-plan.md` seguía diciendo que del
   Teorema-meta 1 «queda redactar, no mecanizar», que la propia sesión refutó; y la nota «NO en
   paper.md» de `NUCLEO.md`, ya falsa. **Tercer error propio atrapado en dos días** (números
   inventados, teorema sin hipótesis de frontera, y ahora una primacía falsa): los tres del mismo

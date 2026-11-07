@@ -1,0 +1,10 @@
+{
+  "title": "Libertad cuantificada y reglas de autómatas",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "El paper y los ocho volúmenes de la serie, con la verificación en Coq. La cita canónica es el paper; cada edición es una etiqueta edicion-N del repositorio.",
+  "creators": [{"name": "Proyecto libertad"}],
+  "language": "spa",
+  "license": "cc-by-4.0",
+  "keywords": ["dinámica de sistemas", "acoplamiento", "libertad", "autómatas celulares", "prueba formal", "coq"]
+}

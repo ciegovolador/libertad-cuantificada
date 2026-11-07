@@ -4,7 +4,8 @@
 - **What this is:** a mathematical framework with local, conditional results (quantified
   freedom for coupled two-player dynamical systems), published as a rigorous paper,
   a partial Coq formalization, a set of interactive web labs, and a forthcoming narrative
-  popular-science book series ("Libertad cuantificada y zapatos de goma").
+  popular-science book series, under the work's one title ("Libertad cuantificada y
+  reglas de autómatas"; fixed by the author 2026-10-30, no subtitle).
 - **Who it's for:** researchers reading the paper, curious non-specialists using the
   labs and eventually the book — explicitly including readers with zero math
   background ("mi mamá, mi abuela").

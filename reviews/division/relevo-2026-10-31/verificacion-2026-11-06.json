@@ -1,0 +1,958 @@
+[
+ {
+  "id": "L1-01",
+  "severity": "alta",
+  "finding": "§5: «girar requiere atención no recíproca» drops the symmetric-loops hypothesis (vs §6.1(3), Prop 25(iv))",
+  "verdict": "FIXED",
+  "why": "now «con lazos simétricos, girar requiere, por lo tanto, atención no recíproca»"
+ },
+ {
+  "id": "L1-02",
+  "severity": "alta",
+  "finding": "Def 1 calls d_v=d_p the only tie, but Prop 1 is not literally an instance",
+  "verdict": "NOT-A-DEFECT",
+  "why": "the sentence is about d vs d_v, which do differ in Prop 1; cell state and virtue are both scalar, so d_v=d_p holds, and Prop 1 declares its replacement update"
+ },
+ {
+  "id": "L1-03",
+  "severity": "alta",
+  "finding": "«teoremas (todo lo marcado ⊢/◐ en el Apéndice O)» reuses Coq marks as the theorem line",
+  "verdict": "FIXED",
+  "why": "now «los teoremas (todo lo que el texto demuestra; las marcas del Apéndice O dicen cuánto de cada uno está mecanizado)»"
+ },
+ {
+  "id": "L1-04",
+  "severity": "media",
+  "finding": "Prop 24 hypothesis worded three ways (abstract/table/§5); W_qW_v square only if d=d_e",
+  "verdict": "NOT-A-DEFECT",
+  "why": "«virtudes que leen la clave» is the linear channel V_i=W_vC_i, and Prop 24 makes W_v act on the key, so W_qW_v is square"
+ },
+ {
+  "id": "L1-05",
+  "severity": "media",
+  "finding": "slogan «libertad instantánea … S/C» names the behaviour b as a third freedom",
+  "verdict": "NOT-A-DEFECT",
+  "why": "declared as the project's mnemonic slogan of origin, and the next sentence says that, formalized, it is the behaviour; the «no una tercera libertad» lines refer to the slow game"
+ },
+ {
+  "id": "L1-06",
+  "severity": "media",
+  "finding": "«Un paso de b … puede cambiar lo intangible (W_q, W_k)»: a step of b moves only the state; rules are fixed",
+  "verdict": "PRESENT",
+  "why": "a step of b updates p with W fixed (§2.2); rewriting W_q,W_k is the slow game",
+  "old": "Un paso de $b$ es la misma partición $S/C$ de §2.1, a su escala más chica: puede cambiar lo",
+  "new": "Con las reglas quietas, un paso de $b$ mueve sólo el estado. La partición $S/C$ de §2.1 dice qué puede cambiar un paso que cierra el error: lo"
+ },
+ {
+  "id": "L1-07",
+  "severity": "media",
+  "finding": "Nota: λ',μ' «a escala lenta de aprendizaje» collides with the slow rule game; λ' is in the fast map F",
+  "verdict": "PRESENT",
+  "why": "λ' enters F with the rules fixed; «escala lenta de aprendizaje» is the name of rule rewriting",
+  "old": "(identidad/norma a escala lenta de aprendizaje)",
+  "new": "(identidad/norma, contra una copia lenta del propio estado)"
+ },
+ {
+  "id": "L1-08",
+  "severity": "media",
+  "finding": "table ties perception (rewrites W_q,W_k) to |λ|, computed at fixed rules",
+  "verdict": "NOT-A-DEFECT",
+  "why": "the paragraph before the table already declares «la lectura orienta, no deriva»"
+ },
+ {
+  "id": "L1-09",
+  "severity": "media",
+  "finding": "Prop 7(ii) Apéndice K.8 vs Prop 7(i) Apéndice K.18",
+  "verdict": "NOT-A-DEFECT",
+  "why": "K.8 holds the statement and K.18 its proof; both pointers are right"
+ },
+ {
+  "id": "L1-10",
+  "severity": "media",
+  "finding": "«Proposición 8 … ninguno puede implicar al otro» needs a scope qualifier given Prop 3(iv)",
+  "verdict": "NOT-A-DEFECT",
+  "why": "Prop 8 is the independence of the scalar (γ>1) and rotational Red Queens (K.24), which is what the sentence claims"
+ },
+ {
+  "id": "L1-11",
+  "severity": "media",
+  "finding": "«la tasa propia de la brecha es un autovalor … tasa=0 donde |λ|=1» is self-contradictory as read",
+  "verdict": "PRESENT",
+  "why": "if the rate is an eigenvalue, the inherited crossing is the eigenvalue on the unit circle; «tasa=0» is the continuous-time rate of §4.6",
+  "old": "Lo que se hereda es el cruce —tasa $=0$ donde $|\\lambda|=1$—,",
+  "new": "Lo que se hereda es el cruce —el autovalor en el círculo unitario, $|\\lambda|=1$, donde se anula la tasa en tiempo continuo de §4.6—,"
+ },
+ {
+  "id": "L1-12",
+  "severity": "media",
+  "finding": "u in §4.6 (adopted culture) vs u(v) of Def 3",
+  "verdict": "NOTATION",
+  "why": "one symbol, two meanings"
+ },
+ {
+  "id": "L1-13",
+  "severity": "media",
+  "finding": "Cor 6 restated without «a temperatura alta» / «necesariamente»; «separable» suggests a sum",
+  "verdict": "FIXED",
+  "why": "intro, conclusion and §1.1 table now carry «a temperatura alta en algún vecindario», and Cor 6 defines «separable por coordenada» as s_i·g"
+ },
+ {
+  "id": "L1-14",
+  "severity": "media",
+  "finding": "«las únicas que salen de un teorema propio» but Obs 8 (⊢) is in the next group",
+  "verdict": "FIXED",
+  "why": "now «las que salen de un teorema propio»"
+ },
+ {
+  "id": "L1-15a",
+  "severity": "media",
+  "finding": "heading «el ganador lo fija el acoplamiento» with no result on who wins, and against «ninguno juega para ganar»",
+  "verdict": "PRESENT",
+  "why": "no result states a winner; what γ, |λ|, ρ fix is each player's destiny",
+  "old": "**Ninguna subjetividad es universalmente mejor; el ganador lo fija el acoplamiento.**",
+  "new": "**Ninguna subjetividad es universalmente mejor; el destino lo fija el acoplamiento.**"
+ },
+ {
+  "id": "L1-15b",
+  "severity": "media",
+  "finding": "«quién gana lo fija el acoplamiento … Esa segunda mitad es resultado de este marco»: no result cited",
+  "verdict": "PRESENT",
+  "why": "the framework measures destinies through γ, |λ|, ρ(D_xF) (§3–§4); it proves no winner",
+  "old": "es determinado, y quién gana lo fija el acoplamiento —$\\gamma$, $|\\lambda|$, $\\rho(D_xF)$—.\nEsa segunda mitad es resultado de este marco, no de NFL; NFL sólo despeja el terreno.",
+  "new": "es determinado, y qué destino alcanza cada jugador lo fija el acoplamiento —$\\gamma$, $|\\lambda|$, $\\rho(D_xF)$—.\nEsa segunda mitad es lo que este marco mide (§3–§4), no un teorema de NFL; NFL sólo despeja el terreno."
+ },
+ {
+  "id": "L1-16",
+  "severity": "baja",
+  "finding": "Prop 2: bias O(Δv) needs |u''|≤M; v_0 undefined",
+  "verdict": "FIXED",
+  "why": "now «a lo sumo M Δv si |u''|≤M», with v_1 (matches proposicion2_bias_bound)"
+ },
+ {
+  "id": "L1-17",
+  "severity": "baja",
+  "finding": "symbol overloads ρ, κ, μ, m, β, s, g, b_1b_2, C",
+  "verdict": "NOTATION",
+  "why": "one symbol, several meanings"
+ },
+ {
+  "id": "L1-18a",
+  "severity": "baja",
+  "finding": "D_l used undefined in §6.1 item",
+  "verdict": "PRESENT",
+  "why": "D_l is defined only in Obs 16 (K.13)",
+  "old": "$T_\\rho D_l\\varphi$, de modo que las dos escalas",
+  "new": "$T_\\rho D_l\\varphi$, con $D_l$ la derivada discreta en la coordenada $l$, de modo que las dos escalas"
+ },
+ {
+  "id": "L1-18b",
+  "severity": "baja",
+  "finding": "n in «crece como n^2» undefined in §6.1",
+  "verdict": "PRESENT",
+  "why": "n is the ray parameter θ_n=(u/n,n) of K.4, not named here",
+  "old": "el cociente de Lipschitz crece como $n^2$ sobre el mismo rayo—,",
+  "new": "el cociente de Lipschitz crece como el cuadrado del parámetro de escala sobre el mismo rayo—,"
+ },
+ {
+  "id": "L1-18c",
+  "severity": "baja",
+  "finding": "used before defined: Λ, ⟨s⟩, Reina Roja, claves, Θ, δ",
+  "verdict": "NOTATION",
+  "why": "forward uses with pointers (Λ→App B, Reina Roja→§3/K.8); δ and Θ undefined in §6.1 belong to the notation pass"
+ },
+ {
+  "id": "L1-19",
+  "severity": "baja",
+  "finding": "§4 roadmap lists §4.1–§4.5 only; §4.6 exists",
+  "verdict": "PRESENT",
+  "why": "§4.6 «La instancia softmax, leída» is not announced",
+  "old": "§4.5 da su alcance y su lugar en el\nmarco.",
+  "new": "§4.5 da su alcance y su lugar en el\nmarco, y §4.6 lee la instancia *softmax*."
+ },
+ {
+  "id": "L1-20",
+  "severity": "baja",
+  "finding": "Apéndice O cited as the place where content lives (e.g. the T>0 margin and melting temperature, L449, L1092)",
+  "verdict": "NEEDS-DECISION",
+  "why": "the melting-temperature margin and the two impossibilities are stated only in O's rows; moving them into F/G is a content relocation"
+ },
+ {
+  "id": "L1-21",
+  "severity": "baja",
+  "finding": "«§6.3 ordena los dos [Obs 14, 15]»",
+  "verdict": "FIXED",
+  "why": "§1 now points to M.3 for Obs 14/15; §6.3 exists and orders the appendices"
+ },
+ {
+  "id": "L1-22",
+  "severity": "baja",
+  "finding": "«el juego de dos matrices de §2.2 es su generalización natural» vs «ninguna definición liga la curva de reacción a las matrices»",
+  "verdict": "PRESENT",
+  "why": "§3.1 says no definition ties γ to the matrices, so they are not its generalization",
+  "old": "y el juego de dos matrices de §2.2 es su generalización\nnatural.",
+  "new": "y el juego de dos matrices de §2.2 es el modelo de más\ndimensiones, que ninguna definición liga todavía a $\\gamma$ (§3)."
+ },
+ {
+  "id": "L1-23",
+  "severity": "baja",
+  "finding": "«quita las dos obstrucciones»: which two",
+  "verdict": "FIXED",
+  "why": "now «quita la silla y la dirección neutra»"
+ },
+ {
+  "id": "L1-24",
+  "severity": "baja",
+  "finding": "«Las relaciones medidas … ésta una identidad de forma cerrada»: an identity is not a measurement",
+  "verdict": "PRESENT",
+  "why": "one of the two relations is measured (the step), the other is a closed-form identity",
+  "old": "Las relaciones medidas entre los dos ejes son dos,",
+  "new": "Las relaciones encontradas entre los dos ejes son dos,"
+ },
+ {
+  "id": "L1-25",
+  "severity": "baja",
+  "finding": "«semi-conjugación en el límite … bisimulación funcional» overreaches",
+  "verdict": "NOT-A-DEFECT",
+  "why": "the relation holds for the limit map, and the next sentence states it fails at every fixed T_0>0"
+ },
+ {
+  "id": "L1-26",
+  "severity": "baja",
+  "finding": "«λ=−1 el oscilador» covers period-2 only",
+  "verdict": "PRESENT",
+  "why": "a period-k oscillator has a k-th root of unity, not only −1",
+  "old": "—$\\lambda=1$ la configuración quieta, $\\lambda=-1$ el oscilador—",
+  "new": "—$\\lambda=1$ la configuración quieta, $\\lambda=-1$ el oscilador de período dos—"
+ },
+ {
+  "id": "L1-27",
+  "severity": "baja",
+  "finding": "Obs 8 row, Estado column: premises drop Σ_C≻0",
+  "verdict": "PRESENT",
+  "why": "the first column requires keys that fill the space; the measured-premise list omits it",
+  "old": "las premisas leídas en la Definición 1 —virtudes centradas,",
+  "new": "las premisas leídas en la Definición 1 —claves que llenan el espacio, virtudes centradas,"
+ },
+ {
+  "id": "L1-28a",
+  "severity": "baja",
+  "finding": "life2vec precision repeated three times; centre-manifold caveat three times",
+  "verdict": "FIXED",
+  "why": "intro now defers to §4.4 («§4.4 precisa qué entrena»); centre manifold appears twice (B summary, §4.4)"
+ },
+ {
+  "id": "L1-28b",
+  "severity": "baja",
+  "finding": "intro lists cell statuses without «imposible» (§6.1 adds it)",
+  "verdict": "PRESENT",
+  "why": "E.3 has the — mark (imposible por construcción)",
+  "old": "demostrado, conjetura, heurística o vacío (el desarrollo",
+  "new": "demostrado, conjetura, heurística, vacío o imposible (el desarrollo"
+ },
+ {
+  "id": "R6-01",
+  "severity": "alta",
+  "finding": "N 1(b): Prop 25 global convergence without both loops dissipative",
+  "verdict": "FIXED",
+  "why": "now «La convergencia global vale, con los dos lazos disipativos»"
+ },
+ {
+  "id": "R6-02",
+  "severity": "media",
+  "finding": "N 1(b): Obs 8 «falsa en un entorno abierto» drops ΣV_i=0",
+  "verdict": "FIXED",
+  "why": "now «en un entorno abierto de virtudes centradas»"
+ },
+ {
+  "id": "R6-03",
+  "severity": "media",
+  "finding": "K.14 promises Hopf cycles tracked; N 1(c) says the crossing has no instance on F",
+  "verdict": "FIXED",
+  "why": "now «donde existan, los ciclos de Hopf (sobre F no hay cruce que los produzca: Apéndice N, ítem 1(c))»"
+ },
+ {
+  "id": "R6-04",
+  "severity": "media",
+  "finding": "K.14 «tracking en horizontes finitos y contención del límite» vs its Corollary",
+  "verdict": "FIXED",
+  "why": "now «da tracking en horizontes finitos, no convergencia de θ_k a un punto»"
+ },
+ {
+  "id": "R6-05",
+  "severity": "media",
+  "finding": "Prop 13 proof: A:=−J and «régimen c_0−a_0=2» undefined",
+  "verdict": "FIXED",
+  "why": "proof now uses J̃=−J and «el régimen β_fast−α_fast=2 de la Proposición 9»"
+ },
+ {
+  "id": "R6-06",
+  "severity": "media",
+  "finding": "App M «Nada en §2–§5 ni en ningún otro apéndice la usa» vs §6.1 citing Obs 14",
+  "verdict": "FIXED",
+  "why": "now «Ningún resultado de §2–§5 ni de otro apéndice la necesita como hipótesis»"
+ },
+ {
+  "id": "R6-07a",
+  "severity": "media",
+  "finding": "L.4 «Lo que sobrevive del párrafo es el registro numérico, no la conjetura»: residue of a deleted paragraph",
+  "verdict": "PRESENT",
+  "why": "the conjecture is now named (lectura por nivel de Fourier promedio, I[f]<2) but «del párrafo» still speaks about the text",
+  "old": "Lo que sobrevive del párrafo es el registro\nnumérico, no la conjetura:",
+  "new": "Lo que queda en pie es el registro\nnumérico, no la conjetura:"
+ },
+ {
+  "id": "R6-07b",
+  "severity": "media",
+  "finding": "L.4 «el primer contraejemplo es … antes que el Ejemplo 3.3» (earlier vs smaller)",
+  "verdict": "PRESENT",
+  "why": "«más chico que el publicado» is fixed; «antes que» still reads as a date",
+  "old": "(Apéndice N, ítem 11)—, antes que el\nEjemplo 3.3",
+  "new": "(Apéndice N, ítem 11)—, frente al\nEjemplo 3.3"
+ },
+ {
+  "id": "R6-b01",
+  "severity": "baja",
+  "finding": "K.14: T horizon vs T_{θ,η} Euler map in the same subsection",
+  "verdict": "NOTATION",
+  "why": "horizon is now t_f; symbol issue"
+ },
+ {
+  "id": "R6-b02",
+  "severity": "baja",
+  "finding": "K.14 bound uses ‖g‖_∞ but only ‖ḡ‖_∞ is assumed",
+  "verdict": "PRESENT",
+  "why": "the theorem and step (i) use ‖g‖_∞, which no hypothesis bounds",
+  "old": "con $\\bar g$ acotada en $K$ por $\\|\\bar g\\|_\\infty$.",
+  "new": "con $g$ y $\\bar g$ acotadas en $K$ por $\\|g\\|_\\infty$ y $\\|\\bar g\\|_\\infty$."
+ },
+ {
+  "id": "R6-b03",
+  "severity": "baja",
+  "finding": "K.14: C(t_f) omits the dependence on ‖x_0−x*(θ_0)‖",
+  "verdict": "PRESENT",
+  "why": "step (ii) uses ‖δ_k‖=O(η_s/η), which ignores the transient; constant_step_tracking_end_to_end (ConstantStepTrackingLemma.v) carries an L_g d_0/L_ḡ term",
+  "old": "> con $C(t_f)=e^{L_{\\bar g}t_f}\\max\\{2L_{x^*}L_g\\|g\\|_\\infty/(cL_{\\bar g}),\\,M_2/(2L_{\\bar g})\\}$.",
+  "new": "> con $C(t_f)=e^{L_{\\bar g}t_f}\\max\\{2L_{x^*}L_g\\|g\\|_\\infty/(cL_{\\bar g}),\\,M_2/(2L_{\\bar g})\\}$.\n> La cota de $\\theta_k$ es la del arranque rápido en equilibrio, $x_0=x^*(\\theta_0)$; si no, la cadena\n> mecanizada le suma $e^{L_{\\bar g}t_f}L_g\\|x_0-x^*(\\theta_0)\\|/L_{\\bar g}$."
+ },
+ {
+  "id": "R6-b04a",
+  "severity": "baja",
+  "finding": "K.14 item 4: L_{g,x} for L_g",
+  "verdict": "PRESENT",
+  "why": "the theorem names the constant L_g",
+  "old": "que $\\Delta g_k$ está acotado por $L_{g,x}\\delta_k$ es la",
+  "new": "que $\\Delta g_k$ está acotado por $L_g\\|\\delta_k\\|$ es la"
+ },
+ {
+  "id": "R6-b04b",
+  "severity": "baja",
+  "finding": "K.14 item 4: says Step (i) «entrega» the Lipschitz, which is a hypothesis",
+  "verdict": "PRESENT",
+  "why": "uniform Lipschitz in K is the second hypothesis",
+  "old": "deriva de la Lipschitz uniforme que el Paso (i) ya entrega,",
+  "new": "deriva de la Lipschitz uniforme en $K$, que es hipótesis,"
+ },
+ {
+  "id": "R6-b04c",
+  "severity": "baja",
+  "finding": "K.14 item 4: exponential written e^{L\\bar gT}",
+  "verdict": "PRESENT",
+  "why": "the theorem's factor is e^{L_ḡ t_f}",
+  "old": "en la forma exponencial $e^{L\\bar gT}$ que el",
+  "new": "en la forma exponencial $e^{L_{\\bar g}t_f}$ que el"
+ },
+ {
+  "id": "R6-b05a",
+  "severity": "baja",
+  "finding": "K.14 «Cuatro límites honestos»: self-grading adjective (§IX-bis)",
+  "verdict": "PRESENT",
+  "why": "«honestos» rates the text",
+  "old": "**Cuatro límites honestos que ninguno de los tres teoremas cierra:**",
+  "new": "**Cuatro límites que ninguno de los tres teoremas cierra:**"
+ },
+ {
+  "id": "R6-b05b",
+  "severity": "baja",
+  "finding": "K.14 «Cuatro límites» item 1 omits the third theorem",
+  "verdict": "PRESENT",
+  "why": "the third theorem gets boundedness above the K.4 threshold and leaves basin permanence below",
+  "old": "El primer teorema la localiza en la estabilidad rápida uniforme en $K$; el segundo la asume.",
+  "new": "El primer teorema la localiza en la estabilidad rápida uniforme en $K$; el segundo la asume; el tercero la obtiene por encima del umbral de K.4 y, por debajo, la deja como permanencia en la cuenca."
+ },
+ {
+  "id": "R6-b06",
+  "severity": "baja",
+  "finding": "K.15 «La función implícita no interviene» while x*∈C¹ is the IFT",
+  "verdict": "NOT-A-DEFECT",
+  "why": "the sentence places the IFT upstream, in the definition of local fast stability, which already supplies the C¹ branch"
+ },
+ {
+  "id": "R6-b07",
+  "severity": "baja",
+  "finding": "K.16: η as segment parameter, ξ undefined",
+  "verdict": "PRESENT",
+  "why": "the second-order step is Taylor with Lagrange remainder; ξ and η are undefined there",
+  "old": "dos veces el valor medio dan $f(\\theta_X^*+h)-f(\\theta_X^*)=\n\\xi\\,h^\\top\\nabla^2f(\\theta_X^*+\\eta h)\\,h>0$.",
+  "new": "el desarrollo de Taylor con resto de Lagrange da $f(\\theta_X^*+h)-f(\\theta_X^*)=\n\\tfrac12\\,h^\\top\\nabla^2f(\\theta_X^*+sh)\\,h>0$ para algún $s\\in(0,1)$."
+ },
+ {
+  "id": "R6-b08",
+  "severity": "baja",
+  "finding": "K.17 homonym note M vs Prop 25's M and K.19's M",
+  "verdict": "NOTATION",
+  "why": "symbol collision"
+ },
+ {
+  "id": "R6-b09",
+  "severity": "baja",
+  "finding": "Cor 2 proof ignores the α<−2 branch",
+  "verdict": "NOT-A-DEFECT",
+  "why": "Cor 2 gives (0,√2−1) as «p. ej.»; the proof only needs a nonempty range"
+ },
+ {
+  "id": "R6-b10",
+  "severity": "baja",
+  "finding": "K.23 «la única instancia resuelta en forma cerrada»",
+  "verdict": "FIXED",
+  "why": "now «en esta instancia resuelta en forma cerrada»"
+ },
+ {
+  "id": "R6-b11",
+  "severity": "baja",
+  "finding": "K.25 evaluates at p*=0 without V_++V_-=0",
+  "verdict": "PRESENT",
+  "why": "p*=0 is a fixed point iff V_++V_-=0 (Obs 9)",
+  "old": "punto simétrico $p^*=0$ ($w_+=w_-=1/2$)",
+  "new": "punto simétrico $p^*=0$ —punto fijo syss $V_++V_-=0$— ($w_+=w_-=1/2$)"
+ },
+ {
+  "id": "R6-b12",
+  "severity": "baja",
+  "finding": "L intro «dos objetos ya presentes en el cuerpo»: the Clifford wedge is appendix-only",
+  "verdict": "PRESENT",
+  "why": "the wedge first appears in Def 10 (L.1)",
+  "old": "objetos ya presentes en el cuerpo del texto —la\ncuña de Clifford y la parte antisimétrica de Bendixson—",
+  "new": "objetos —la\ncuña de Clifford de la Definición 10 y la parte antisimétrica de Bendixson del Apéndice K.8—"
+ },
+ {
+  "id": "R6-b13",
+  "severity": "baja",
+  "finding": "L.2 «L.3 y L.4 no dependen de K más allá de la Definición 10» (Def 10 is L.1)",
+  "verdict": "PRESENT",
+  "why": "matches §6.3's wording",
+  "old": "cambio, no dependen de K más allá de la Definición 10.",
+  "new": "cambio, no dependen de K ni de L.1–L.2 más allá de la Definición 10."
+ },
+ {
+  "id": "R6-b14",
+  "severity": "baja",
+  "finding": "L.2: Obs 6/Prop 10 «se enuncian y prueban en K.11» (proved K.21/K.22); Cor 4 placed in K",
+  "verdict": "PRESENT",
+  "why": "proofs are K.21/K.22; Cor 4 is in L.2",
+  "old": "se enuncian y prueban en Apéndice\nK.11, junto al resto de la maquinaria del juego lento de reglas que consumen (Lema 2, Proposición 7,\nCorolario 4);",
+  "new": "se enuncian en Apéndice\nK.11 y se prueban en K.21 y K.22, junto al resto de la maquinaria del juego lento de reglas que consumen (Lema 2, Proposición 7);\nel Corolario 4, que las usa, está en L.2;"
+ },
+ {
+  "id": "R6-b15",
+  "severity": "baja",
+  "finding": "L.3 «las dos proposiciones que siguen» (four propositions and two observations follow)",
+  "verdict": "PRESENT",
+  "why": "Props 15–18 and Obs 12–13 follow",
+  "old": "eso es lo que las dos proposiciones que siguen\nprecisan.",
+  "new": "eso es lo que las proposiciones que siguen\nprecisan."
+ },
+ {
+  "id": "R6-b16",
+  "severity": "baja",
+  "finding": "Prop 15 promises Prop 17 bounds Kantorovich by the bivector sum",
+  "verdict": "NOT-A-DEFECT",
+  "why": "with one-hot keys K(T)=Σ_{i≠i*} w_i d_V ≤ d_max Σ_{i≠i*} w_i‖δ_{i*}∧δ_i‖, so the weighted sum of unit bivectors does bound it"
+ },
+ {
+  "id": "R6-b17",
+  "severity": "baja",
+  "finding": "Prop 16 «(L.3 dejaba como candidata)» inside L.3",
+  "verdict": "PRESENT",
+  "why": "speaks of the text's history",
+  "old": "> cuantificación que L.3 dejaba como candidata.",
+  "new": "> cuantificación de la caída de pesos que la Proposición 15 describe."
+ },
+ {
+  "id": "R6-b18",
+  "severity": "baja",
+  "finding": "«la estabilidad sólo exige det J>0» (also needs tr J>0)",
+  "verdict": "PRESENT",
+  "why": "Routh-Hurwitz at m=2 needs tr J>0 and det J>0",
+  "old": "vía Routh-Hurwitz, donde la estabilidad sólo exige\n$\\det J>0$ —sin techo—;",
+  "new": "vía Routh-Hurwitz, donde la estabilidad exige, a $m=2$,\n$\\mathrm{tr}\\,J>0$ y $\\det J>0$ —sin techo—;"
+ },
+ {
+  "id": "R6-b19",
+  "severity": "baja",
+  "finding": "Prop 13 called «el caso escalar de la Prop 9» though it is general nonlinear planar",
+  "verdict": "PRESENT",
+  "why": "Prop 13 assumes only F_X∈C², not the LQ form",
+  "old": "($\\theta\\in\\mathbb{R}^2$, el caso escalar de la Proposición 9)",
+  "new": "($\\theta\\in\\mathbb{R}^2$, la dimensión del caso escalar de la Proposición 9, sin su forma lineal-cuadrática)"
+ },
+ {
+  "id": "R6-b20a",
+  "severity": "baja",
+  "finding": "M «Por qué no podía salir de otro modo» then concedes only the LQ case is proved",
+  "verdict": "PRESENT",
+  "why": "the heading claims more than the paragraph keeps (canonical identification only)",
+  "old": "**Por qué no podía salir de otro modo.**",
+  "new": "**Por qué no hay identificación canónica.**"
+ },
+ {
+  "id": "R6-b20b",
+  "severity": "baja",
+  "finding": "M: «Σ vive en Λ²(Θ)» (only its antisymmetric part does)",
+  "verdict": "PRESENT",
+  "why": "Σ is a matrix; B_A corresponds to its antisymmetric part",
+  "old": "es consistente con esto —$\\Sigma$ vive\nen el mismo",
+  "new": "es consistente con esto —la parte antisimétrica de $\\Sigma$ vive\nen el mismo"
+ },
+ {
+  "id": "R6-b21",
+  "severity": "baja",
+  "finding": "M.4 «ya sugerida por la Proposición 1/15 (virtudes como vectores)»: Prop 15 vectorizes keys",
+  "verdict": "PRESENT",
+  "why": "Props 1 and 15 use one-hot keys and scalar virtues",
+  "old": "La salida natural, ya sugerida por la\nProposición 1/15 (virtudes como vectores en vez de escalares): re-codificar cada virtud",
+  "new": "La salida natural es la de las claves de las\nProposiciones 1 y 15, aplicada a las virtudes: re-codificar cada virtud"
+ },
+ {
+  "id": "R6-b22",
+  "severity": "baja",
+  "finding": "N intro «en orden de importancia» but item 11 (the title thread) last",
+  "verdict": "PRESENT",
+  "why": "the order is not by importance; reordering would be structural, dropping the claim is minimal",
+  "old": "lista de problemas abiertos del marco, en orden de importancia, cada uno",
+  "new": "lista de problemas abiertos del marco, cada uno"
+ },
+ {
+  "id": "R6-b23",
+  "severity": "baja",
+  "finding": "N 1(b) Prop 24 «llega desde cualquier arranque» drops the step threshold",
+  "verdict": "FIXED",
+  "why": "now «con canal lineal y paso bajo el umbral de la Proposición 24»"
+ },
+ {
+  "id": "R6-b24",
+  "severity": "baja",
+  "finding": "N 1(c) «no descartado por (b)» (should be Prop 13)",
+  "verdict": "PRESENT",
+  "why": "what stops excluding chaos at m≥3 is Poincaré–Bendixson (Prop 13), not item (b)",
+  "old": "candidato genuino, no descartado por (b).",
+  "new": "candidato genuino, que la Proposición 13 ya no descarta."
+ },
+ {
+  "id": "R6-b25",
+  "severity": "baja",
+  "finding": "N 10 «Fuera del caso lineal (donde |λ|=1⇔|γ|=1…)»",
+  "verdict": "NOT-A-DEFECT",
+  "why": "the parenthetical describes the excluded linear case, which is correct grammar"
+ },
+ {
+  "id": "R6-b26",
+  "severity": "baja",
+  "finding": "Cor 6 example «s_0·Maj_3» while coordinates are i∈[n]",
+  "verdict": "PRESENT",
+  "why": "coordinates are indexed from 1",
+  "old": "$s_0\\cdot\\mathrm{Maj}_3$",
+  "new": "$s_1\\cdot\\mathrm{Maj}_3$"
+ },
+ {
+  "id": "R6-coll",
+  "severity": "baja",
+  "finding": "new collisions T, A, ρ, κ, g, N, d, m, c, δ, e_i, H, F, μ_k",
+  "verdict": "NOTATION",
+  "why": "symbol collisions"
+ },
+ {
+  "id": "O-01",
+  "severity": "media",
+  "finding": "Def 11 row says it is the base of Cor 3 and Props 14/15",
+  "verdict": "FIXED",
+  "why": "row now «la base de Corolario 3 y Proposiciones 14–15 es la Definición 10, no ésta»"
+ },
+ {
+  "id": "O-02",
+  "severity": "media",
+  "finding": "K.14 O row must say conditional",
+  "verdict": "FIXED",
+  "why": "K.14 row ◐, scalar scope, finite horizon; Teorema 1 row names local+uniform fast stability"
+ },
+ {
+  "id": "O-03",
+  "severity": "baja",
+  "finding": "§6.4 per-glyph counts vs O",
+  "verdict": "FIXED",
+  "why": "O has 58 ⊢ and 10 ◐ rows; §6.4 says 58/10/0 of 68 and that counts are rows"
+ },
+ {
+  "id": "O-04",
+  "severity": "media",
+  "finding": "Teorema 1 «Demostrado, autocontenido» in K.12 vs ◐ (also «demostrado» in K preamble/K.4)",
+  "verdict": "FIXED",
+  "why": "K.12 now «Demostrado, autocontenido (en prosa; … la del Teorema 1 es ◐)»; the prose proof is complete in K.17"
+ },
+ {
+  "id": "P-01",
+  "severity": "baja",
+  "finding": "«T en Apéndice K.3» cited as a finite step bound; K.3's T is a temperature",
+  "verdict": "PRESENT",
+  "why": "K.3's bound is T>‖W_q‖‖W_k‖‖W_v‖R_E², a temperature",
+  "old": "estados ($T$ en Apéndice K.3, $\\eta^*$ en Observación 11): nunca gratis",
+  "new": "estados ($\\eta^*$ en la Observación 11; en el Apéndice K.3 la cota análoga es de temperatura, no de paso): nunca gratis"
+ },
+ {
+  "id": "P-02",
+  "severity": "baja",
+  "finding": "Figure 2 placed in the body by F.1; it is in F.3",
+  "verdict": "PRESENT",
+  "why": "Figure 2 is at F.3",
+  "old": "vive en el cuerpo, con la ilustración de Conway y\nla Figura 2.",
+  "new": "vive en el cuerpo, con la ilustración de Conway; la Figura 2\nestá en F.3."
+ },
+ {
+  "id": "P-03",
+  "severity": "baja",
+  "finding": "Lema 1 title «acotado» vs FINITE hypothesis",
+  "verdict": "FIXED",
+  "why": "G.10 is now «Lema 1 (finito implica eventualmente periódico)»"
+ },
+ {
+  "id": "P-04",
+  "severity": "baja",
+  "finding": "G opens «el cuerpo —§2 a §5—» vs body §2–§7 (§1) and its own heading (§2–§4)",
+  "verdict": "PRESENT",
+  "why": "§1 defines the body as §2–§7",
+  "old": "Convención de este paper: el cuerpo —§2 a §5— afirma;",
+  "new": "Convención de este paper: el cuerpo —§2 a §7— afirma;"
+ },
+ {
+  "id": "P-05",
+  "severity": "baja",
+  "finding": "§6.4 says E.3 marks with ✓, ~, ≈, ∅ but E.3 also uses —",
+  "verdict": "PRESENT",
+  "why": "E.3 has — (imposible por construcción)",
+  "old": "que marca con ✓, ~, ≈ y ∅:",
+  "new": "que marca con ✓, ~, ≈, ∅ y —:"
+ },
+ {
+  "id": "P-06",
+  "severity": "media",
+  "finding": "Obs 5 «flujo lento deja W_v intacto» without the weight-decay scope",
+  "verdict": "FIXED",
+  "why": "Obs 5, §2.1 and K.4 now say «sin weight decay» and that the penalty alone drives W_v to zero"
+ },
+ {
+  "id": "P-07",
+  "severity": "media",
+  "finding": "Teorema 1 restated in §6.2 without the fast-stability hypothesis",
+  "verdict": "FIXED",
+  "why": "now «para la ecuación lenta y con la estabilidad rápida local que la define»"
+ },
+ {
+  "id": "P-08",
+  "severity": "baja",
+  "finding": "144/144 never explained",
+  "verdict": "PRESENT",
+  "why": "analysis/delay_general_softmax.py ema_extended runs 24 instances × τ∈{0.05,0.2,0.5} × η∈{η_0/2, η_0/4}",
+  "old": "sistema de cuatro componentes medido es estable en 144 de 144 casos con umbral nunca inferior",
+  "new": "sistema de cuatro componentes medido —las 24 instancias, con tasa de copia $\\tau\\in\\{0.05,0.2,0.5\\}$ y paso a la mitad y a la cuarta parte del umbral— es estable en 144 de 144 casos con umbral nunca inferior"
+ },
+ {
+  "id": "C-01",
+  "severity": "media",
+  "finding": "K.12 «Todo lo demostrado es condicional a [Hecho 5]»",
+  "verdict": "FIXED",
+  "why": "now «Leer este apéndice como «condicional a que el Hecho 5 aplique» subestima…»"
+ },
+ {
+  "id": "C-02",
+  "severity": "media",
+  "finding": "K.12 «se anula en todo punto fijo» drops W_v injective",
+  "verdict": "FIXED",
+  "why": "now «con W_v inyectiva, el campo lento miope de −ln Z se anula en todo punto fijo»"
+ },
+ {
+  "id": "C-03",
+  "severity": "alta",
+  "finding": "K.13 table: Prop 25 global convergence without dissipative loops",
+  "verdict": "FIXED",
+  "why": "now «convergencia global sin unicidad con los dos lazos disipativos»"
+ },
+ {
+  "id": "C-04",
+  "severity": "media",
+  "finding": "Obs 8 slice dropped in K.13 restatements",
+  "verdict": "FIXED",
+  "why": "K.13 now «dentro de las virtudes centradas», «caso libre centrado»"
+ },
+ {
+  "id": "C-05",
+  "severity": "media",
+  "finding": "K.13 Conclusión drops Obs 19 «local en p»",
+  "verdict": "FIXED",
+  "why": "now «para la dinámica real —local en p—»"
+ },
+ {
+  "id": "C-06",
+  "severity": "media",
+  "finding": "K.13 table «el Apéndice K.14 lo prueba directo» unconditioned",
+  "verdict": "FIXED",
+  "why": "now «en horizonte finito y condicional a la estabilidad rápida local y uniforme»"
+ },
+ {
+  "id": "C-06b",
+  "severity": "media",
+  "finding": "same class, K.12 last paragraph: «el puente pasos-constantes→ecuación diferencial está cerrado en Apéndice K.14» unconditioned",
+  "verdict": "PRESENT",
+  "why": "K.12's own bullet and K.14 condition it on local+uniform fast stability and a finite horizon",
+  "old": "el puente pasos-constantes→ecuación diferencial está cerrado en\nApéndice K.14).",
+  "new": "el puente pasos-constantes→ecuación diferencial, en horizonte finito y condicional a la estabilidad rápida\nlocal y uniforme, está en Apéndice K.14)."
+ },
+ {
+  "id": "C-07",
+  "severity": "baja",
+  "finding": "K.13 Conclusión opens with a sentence fragment («el mapa … con las regiones dadas. Está cerrada»)",
+  "verdict": "PRESENT",
+  "why": "the first sentence has no verb, and «Está cerrada» has no feminine subject",
+  "old": "**Conclusión**: el mapa de la estabilidad rápida de un jugador (K.4, aviso del mapa acoplado),\ncon las regiones dadas. Está **cerrada**",
+  "new": "**Conclusión**: así queda el mapa de la estabilidad rápida de un jugador (K.4, aviso del mapa acoplado),\ncon las regiones dadas. La estabilidad rápida está **cerrada**"
+ },
+ {
+  "id": "X-01",
+  "severity": "media",
+  "finding": "several different lists called «las tres/dos obstrucciones»",
+  "verdict": "FIXED",
+  "why": "renamed 2026-11-06 (congelamiento, hoja conservada, silla, dirección neutra)"
+ },
+ {
+  "id": "X-02",
+  "severity": "baja",
+  "finding": "App B κ_0>0 necessary not sufficient vs §6.2 restatement",
+  "verdict": "FIXED",
+  "why": "§6.2 now «el iterado discreto pide además un paso chico (Apéndice B)»"
+ },
+ {
+  "id": "X-03",
+  "severity": "baja",
+  "finding": "E says E.1–E.3 use nothing from the body yet cites Prop 3 and Cor 1",
+  "verdict": "PRESENT",
+  "why": "E.3 notes cite Prop 3 and Cor 1 as cell exemplars; §6.3 already says E cites examples from the whole paper",
+  "old": "E.1–E.3 no usan nada del cuerpo —E.4 sí, $\\gamma$ y el\nCorolario 1—.",
+  "new": "E.1–E.3 no dependen del cuerpo: lo citan sólo como ejemplar de una celda (Proposición 3,\nCorolario 1); E.4 sí lo usa, con $\\gamma$ y el Corolario 1."
+ },
+ {
+  "id": "X-04",
+  "severity": "baja",
+  "finding": "«24 instancias» vs «7 de 24 sorteos»",
+  "verdict": "NOT-A-DEFECT",
+  "why": "same 24 instances (notes resolved)"
+ },
+ {
+  "id": "E3-01",
+  "severity": "baja",
+  "finding": "J: «a−m vs a/m» with a, m undefined",
+  "verdict": "PRESENT",
+  "why": "a and m are the adoption rate gλ_cult and μ_cult; a/m is R_0",
+  "old": "($a-m$ cambia al reescalar el reloj; $a/m$ no)",
+  "new": "(con $a:=g\\lambda_{\\mathrm{cult}}$ y $m:=\\mu_{\\mathrm{cult}}$, $a-m$ cambia al reescalar el reloj; $a/m=R_0$ no)"
+ },
+ {
+  "id": "E3-02",
+  "severity": "baja",
+  "finding": "J: «las dos variantes del instrumento» never described",
+  "verdict": "PRESENT",
+  "why": "analysis/crossing_budget.py: the instrument of record (near-conserved fixed manifold) and the one where μ' also dissolves transverse culture",
+  "old": "tres semillas, los dos ejes y las dos variantes del instrumento. El",
+  "new": "tres semillas, los dos ejes y las dos variantes del instrumento —la de registro, cuyo punto fijo es una variedad casi conservada, y una en que $\\mu_{\\mathrm{cult}}$ disuelve también la cultura transversal y el punto fijo queda aislado—. El"
+ },
+ {
+  "id": "E3-03",
+  "severity": "baja",
+  "finding": "J: «las dos versiones retiradas» refers to the text's history",
+  "verdict": "PRESENT",
+  "why": "the two are the failing couplings named earlier in J",
+  "old": "lección de las dos versiones retiradas queda en su lugar:",
+  "new": "lección de los dos acoplamientos que fallan queda en su lugar:"
+ },
+ {
+  "id": "E3-04",
+  "severity": "baja",
+  "finding": "K.4: M, K, L_m, Q undefined in the box Lipschitz constant",
+  "verdict": "PRESENT",
+  "why": "bilinear_slow_field_lipschitz_on_box (SlowFieldNotGloballyLipschitz.v): box |q|≤Q, |k'|≤K, M bound and L_m Lipschitz constant of the mixing function",
+  "old": "con constante explícita $M+KL_mQ+K^2L_m$.",
+  "new": "con constante explícita $M+KL_mQ+K^2L_m$ en la caja $|q|\\le Q$, $|k|\\le K$, con $M$ y $L_m$ la cota y la constante de Lipschitz de la función de mezcla ($M=L_m=1$ para $\\tanh$)."
+ },
+ {
+  "id": "E3-05",
+  "severity": "baja",
+  "finding": "K.4: c and r undefined in «‖Fx̂−x̂‖≤(1−c)r»",
+  "verdict": "PRESENT",
+  "why": "c is the contraction factor (root of the squared-norm factor), r the ball radius",
+  "old": "con el residuo $\\|F\\hat x-\\hat x\\|\\le(1-c)r$ la bola es",
+  "new": "con $c$ la raíz de ese factor y $r$ el radio de la bola, si el residuo cumple $\\|F\\hat x-\\hat x\\|\\le(1-c)r$ la bola es"
+ },
+ {
+  "id": "E3-06",
+  "severity": "baja",
+  "finding": "K.4: 𝒫 and M used before Prop 25 defines them",
+  "verdict": "NOT-A-DEFECT",
+  "why": "K.4 flags the forward use («Hay una excepción: la Proposición 25 (K.13) sí»)"
+ },
+ {
+  "id": "E3-07",
+  "severity": "baja",
+  "finding": "K.4: s and Λ undefined",
+  "verdict": "NOTATION",
+  "why": "undefined-symbol residue for the notation pass"
+ },
+ {
+  "id": "E3-08",
+  "severity": "media",
+  "finding": "Obs 5 without μ scope; L3942 «región estable fijada en la inicialización»; H.8 «nodos fijos a las dos escalas»",
+  "verdict": "FIXED",
+  "why": "K.4 now «sin weight decay, deja W_v intacto … por esta vía»; H.8 phrase gone"
+ },
+ {
+  "id": "E3-09",
+  "severity": "baja",
+  "finding": "G.8 «Apéndice N, ítem 10» concavity and glossary «N 1(c)» pointers",
+  "verdict": "NOT-A-DEFECT",
+  "why": "Reader 6 confirmed both items hold that content"
+ },
+ {
+  "id": "E3-10",
+  "severity": "media",
+  "finding": "Teorema 1 «demostrado / sigue siendo cierto / que es correcto» vs ◐",
+  "verdict": "NOT-A-DEFECT",
+  "why": "prose proof is complete (K.17); ◐ is the mechanization mark"
+ },
+ {
+  "id": "E4-01",
+  "severity": "media",
+  "finding": "K.7 states Teorema 1 under ρ(D_xF)<1, but K.6's instance is relative to the leaf (ρ=1 on the whole space)",
+  "verdict": "PRESENT",
+  "why": "Lema 2 (K.15) already allows ρ measured on the leaf tangent; the statement should carry it",
+  "old": "equilibrios rápidos con $\\rho(D_xF)<1$ en un entorno de $\\theta^*$ (K.4)—,",
+  "new": "equilibrios rápidos con $\\rho(D_xF)<1$ en un entorno de $\\theta^*$, medido sobre la tangente de la hoja conservada cuando $W_v$ es singular (K.1, K.4)—,"
+ },
+ {
+  "id": "E4-02",
+  "severity": "baja",
+  "finding": "K.10 cites «Borkar (2025)»",
+  "verdict": "NOT-A-DEFECT",
+  "why": "reference 23 exists with DOI 10.1016/j.spa.2025.104759"
+ },
+ {
+  "id": "E4-03",
+  "severity": "baja",
+  "finding": "K.11: estimator B̂_A «no está construido»",
+  "verdict": "NOT-A-DEFECT",
+  "why": "a scope statement, which §IX-bis keeps"
+ },
+ {
+  "id": "E4-04",
+  "severity": "baja",
+  "finding": "collisions p,q / β / R / K / v / Θ / b,c in K.1–K.12",
+  "verdict": "NOTATION",
+  "why": "symbol collisions"
+ },
+ {
+  "id": "E5-01",
+  "severity": "media",
+  "finding": "K.13: «Caso A de Observación 7» never defined (1 of 3)",
+  "verdict": "PRESENT",
+  "why": "Obs 7 names no Case A; it is the branch V_+>V_-",
+  "old": "el caso A de la Observación 7 —su testigo",
+  "new": "la rama $V_+>V_-$ de la Observación 7 —su testigo"
+ },
+ {
+  "id": "E5-02",
+  "severity": "media",
+  "finding": "K.13: «Caso A» (2 of 3)",
+  "verdict": "PRESENT",
+  "why": "same",
+  "old": "del Caso A de\nObservación 7 ($V_+>V_-$).",
+  "new": "de la rama\n$V_+>V_-$ de la Observación 7."
+ },
+ {
+  "id": "E5-03",
+  "severity": "media",
+  "finding": "K.13: «Caso A» (3 of 3)",
+  "verdict": "PRESENT",
+  "why": "same",
+  "old": "generalizando el Caso A de Observación 7 ($V_+>V_-$,\n$R=2$ escalar)",
+  "new": "generalizando la rama $V_+>V_-$ de la Observación 7\n($R=2$ escalar)"
+ },
+ {
+  "id": "E5-04",
+  "severity": "baja",
+  "finding": "Prop 25(v): g and π_X undefined",
+  "verdict": "NEEDS-DECISION",
+  "why": "g (the encounter gain in the scalar channel) and π_X appear only in (v) and its proof; their definition must come from the author or the source file, not be guessed"
+ },
+ {
+  "id": "E5-05",
+  "severity": "baja",
+  "finding": "K.13: D_V, D_C undefined in the near-hard-head bound",
+  "verdict": "PRESENT",
+  "why": "NearHardHeadCovarianceBoundVec.v: diameters |v_i−v_t|≤D_v, |k_i−k_t|≤D_k, bound on the operator norm",
+  "old": "$|\\mathrm{Cov}_w(V,C)|\\le(1-w_{i^\\star})(2-w_{i^\\star})D_VD_C$, exactamente cero",
+  "new": "$\\Vert\\mathrm{Cov}_w(V,C)\\Vert\\le(1-w_{i^\\star})(2-w_{i^\\star})D_VD_C$ —norma de operador, con $D_V:=\\max_i\\Vert V_i-V_{i^\\star}\\Vert$ y $D_C:=\\max_i\\Vert C_i-C_{i^\\star}\\Vert$—, exactamente cero"
+ },
+ {
+  "id": "E5-06",
+  "severity": "baja",
+  "finding": "K.13: margin r_S+r_A<1 used before it is defined",
+  "verdict": "PRESENT",
+  "why": "first used in Prop 25's discussion, defined in the delay paragraph",
+  "old": "la hipótesis medida $r_S+r_A<1$ deja de",
+  "new": "la hipótesis medida $r_S+r_A<1$ —el margen de retardo, definido más abajo en esta sección— deja de"
+ },
+ {
+  "id": "E5-07",
+  "severity": "media",
+  "finding": "delay «ρ<1 same threshold ∀k» doubtful",
+  "verdict": "NOT-A-DEFECT",
+  "why": "true with the channel the Coq file uses (report §7)"
+ },
+ {
+  "id": "E5-08",
+  "severity": "media",
+  "finding": "result order: K.4 before K.1; K.13 results out of numeric order (Prop 22 cited before stated); Prop 11, Obs 12–13, Props 19–21 out of order across L/M",
+  "verdict": "NEEDS-DECISION",
+  "why": "reordering appendices/subsections is structural; the paper declares numbers as stable ids"
+ },
+ {
+  "id": "E5-09",
+  "severity": "baja",
+  "finding": "K.13 collisions ρ, κ, φ, μ, W_v; β bare",
+  "verdict": "NOTATION",
+  "why": "symbol collisions"
+ },
+ {
+  "id": "K14-01",
+  "severity": "baja",
+  "finding": "K.14 cites a «Primera honestidad» of K.5 that K.5 does not contain (1 of 2)",
+  "verdict": "PRESENT",
+  "why": "ghost label (§VIII)",
+  "old": "—declarada, no cerrada, en la \"Primera honestidad\" de K.5— se cierra",
+  "new": "—declarada, no cerrada, en K.5— se cierra"
+ },
+ {
+  "id": "K14-02",
+  "severity": "baja",
+  "finding": "K.14 «La otra mitad de la \"Primera honestidad\"» (2 of 2)",
+  "verdict": "PRESENT",
+  "why": "ghost label (§VIII)",
+  "old": "**La otra mitad de la \"Primera honestidad\": pasos decrecientes, ahora sobre el iterado.**",
+  "new": "**La otra vía de K.5: pasos decrecientes, ahora sobre el iterado.**"
+ }
+]

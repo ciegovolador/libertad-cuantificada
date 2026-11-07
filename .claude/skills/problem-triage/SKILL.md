@@ -44,3 +44,19 @@ three buckets before doing anything else, not to default to either "panic and re
    note or a `NUCLEO.md` line explaining WHY (a) failed and (b) was chosen (or vice versa) —
    a future session hitting the same-looking gap needs the reasoning, not just today's
    verdict, to avoid re-litigating it from scratch.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

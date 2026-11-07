@@ -10,7 +10,10 @@ Bridge between Claude Code (terminal/IDE) and Claude Science (web). Both operate
 ## Quick Start
 
 1. **In Claude Science (web):** Grant host access to this folder or use git remote
-2. **In Claude Code (terminal):** Always `git pull` before work, `git push` after
+**Project rule: never commit or push unless the user asks in that turn.** The pushes below are
+what a sync looks like once the user has asked for one, not a routine.
+
+2. **In Claude Code (terminal):** Always `git pull` before work; `git push` after, when the user asks
 3. **In Claude Science:** Always `/git pull` at start of session, `/git push` after
 
 ## Connection Methods
@@ -34,7 +37,7 @@ If direct filesystem access unavailable:
 1. In Claude Science: `/git clone https://github.com/ciegovolador/libertad.git` (or whichever remote)
 2. Before work in Claude Code: `git pull`
 3. Work on manuscript/analysis in Claude Code
-4. After work: `git commit && git push`
+4. After work, when the user asks: `git commit && git push`
 5. In Claude Science: `/git pull` to fetch, then generate artifacts
 6. In Claude Science: `/git push` (or download artifacts manually)
 7. Back in Claude Code: `git pull` to sync
@@ -46,7 +49,7 @@ If direct filesystem access unavailable:
 
 | Path | Purpose | Writable by | Notes |
 |------|---------|-------------|-------|
-| `manuscript/` | Paper source | Both | Markdown/LaTeX; primary output is PDF (don't commit) |
+| `manuscript/` | Paper source | Both | Markdown; the PDF is built only on request (don't commit it) |
 | `analysis/` | Analysis scripts | Both | Python/R; generate `data/` and `artifacts/` |
 | `data/raw/` | Raw input data | Claude Code only | Gitignored; keep provenance notes elsewhere |
 | `artifacts/` | Generated figures, tables, reports | Both | Output of Claude Science; commit these |
@@ -77,8 +80,11 @@ python analysis/build_web.py
 ```
 
 ### Ending a Session (Claude Code)
+Commit and push only when the user asks for it in that turn (CLAUDE.md, «No commit without explicit
+ask»). Then stage the files you changed **by name**, never `git add -A`: the tree holds other
+sessions' untracked files, and one commit would sweep them in.
 ```bash
-git add -A
+git add <the files you changed>
 git commit -m "describe what changed"
 git push   # send to Claude Science
 ```

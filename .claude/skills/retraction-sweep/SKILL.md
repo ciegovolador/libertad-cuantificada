@@ -29,6 +29,13 @@ retraction landed in the document the skeptic doesn't consult.
    the exact string you are about to delete, across the whole repo, and fix every hit before
    you write the replacement anywhere.
 
+2b. **Then grep the claim by meaning, because a paraphrase survives a verbatim grep.** 2026-10-30:
+   Apéndice F's «la conexión residual es la versión suave» was corrected to «two wirings of one read
+   b(T)», and the verbatim grep came back clean. But §2.3 made the same claim in other words:
+   «las dos libertades del cuerpo se apliquen al autómata sin traducción intermedia». An editorial
+   review found it the same day. For a correction about how two things relate, grep for the two
+   endpoints appearing together (here «autómata» near «libertad» or «residual»), read every hit,
+   and add the paraphrase to the guard's patterns.
 3. **The headline is a separate claim from the body — check it separately.** Three of the six
    cases had a body that already told the truth under a bold heading still announcing the
    strong version: *"El umbral de temperatura compone hacia small-gain"* heading a paragraph
@@ -88,7 +95,30 @@ retraction landed in the document the skeptic doesn't consult.
    produced, the margin is the derived function), and pin the Section premises so a new one
    fails until someone checks it against the paper.
 
-8. **Finish with the authoritative run** — `LIBERTAD_REQUIRE_COQ=1 pytest tests/` — and never
+7b. **A notation rename is a retraction too, and it must compile.** On 2026-11-06 the day's
+   renames reached the paper only: the supplementary table, `coq/TEST_SUMMARY.md` and NUCLEO kept
+   $\rho+\kappa$, $w_t$ and $\rho_k$. Five formulas also came out as `\lec_G` and `\etac_{qv}`,
+   because the replacement glued the new letter to the preceding command. Leave a space after every
+   replaced command. Run `test_every_latex_command_in_the_paper_exists`, and add the old spelling
+   to `RETIRED_DOCS` (which scans both tables) as well as to `RETIRED`.
+8. **Finish with the authoritative run** — `LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/`, the one command in CONTRIBUTING.md «Cómo correr
+   la suite»; without the LifeGPT variable 13 tests skip silently — and never
    pipe it (`| tail` returns tail's exit code; three failures once reported success). Report
    the sweep as: findings verified / findings dissolved / edits applied / guard added and its
    non-vacuity evidence. Nothing gets committed unless the user says so that turn.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

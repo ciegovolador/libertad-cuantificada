@@ -1,25 +1,35 @@
 cff-version: 1.2.0
-message: "Si usás este trabajo, citá el paper — la cita canónica del repositorio."
-title: "Libertad cuantificada y reglas de autómatas — Un marco con resultados locales y condicionales, y su instancia exacta en reglas de autómatas celulares"
+message: "La cita canónica de este trabajo es el paper."
+title: "Libertad cuantificada y reglas de autómatas"
 abstract: >-
-  Un marco que define y mide la libertad de un jugador acoplado a su entorno,
-  que puede ser inerte u otro jugador. Tiene dos componentes con su propio
-  umbral: la libertad-de-meta (¿puedo cambiar el mundo a mi favor?, el margen
-  1-γ, donde γ es cuánto se aleja la meta por cada empujón extra) y la
-  libertad-de-continuación (¿puedo seguir siendo yo mientras lo intento?, si
-  mi estado se preserva, se disuelve o explota). Ninguna de las dos se lee
-  desde adentro: la primera se mide empujando y mirando la respuesta, la
-  segunda perturbando una vez y esperando a ver si el estado vuelve. Cuando además
-  cambian las reglas de los jugadores, el criterio de estabilidad es local y
-  condicional a que la dinámica rápida se estabilice. Como instancia exacta,
-  un autómata celular clásico es la atención a temperatura cero; con claves en
-  los vértices de un cubo, al suavizar esa elección, las reglas lineales sobreviven a toda temperatura y una familia
-  identificada falla, mientras que la clasificación general sigue abierta.
+  Ser libre no es que nada lo frene a uno: es que el propio esfuerzo cambie
+  algo, y poder seguir siendo uno mismo mientras tanto. El trabajo define y
+  mide esas dos libertades para un jugador acoplado a su entorno, que puede ser
+  inerte u otro jugador. La libertad-de-meta es 1-γ, donde γ es
+  cuánto se aleja la meta por cada empujón extra; la libertad-de-continuación
+  dice si el estado del jugador se preserva, se disuelve o explota. Ninguna se
+  lee desde adentro: la primera se mide empujando y observando la respuesta, la
+  segunda perturbando una vez y esperando a ver si el estado vuelve. Cuando
+  además cambian las reglas de los jugadores, el criterio de estabilidad es
+  local y condicional a que la dinámica rápida se estabilice. La regla
+  con la que el jugador reparte su atención se modela con la fórmula de
+  atención de los modelos de lenguaje. Un autómata celular clásico es el límite
+  de temperatura cero de esa atención, con el estado reemplazado por la
+  conducta; con claves en los vértices de un cubo, la temperatura actúa como el
+  operador de ruido de Boole, y desde la atención se leen dos resultados de
+  Weinberger y Shayevitz: las reglas lineales se recuperan a toda
+  temperatura y una familia identificada falla. La clasificación general sigue
+  abierta.
+  El trabajo se presenta como una serie de ocho volúmenes cortos que se leen
+  en orden (manuscript/volumen-*.md), y como el paper del que salen, que es
+  la referencia completa.
 authors:
   - name: "Proyecto libertad"
 date-released: "2026-09-26"
 version: "HEAD"
-license: "CC-BY-4.0"
+license:
+  - "CC-BY-4.0"
+  - "MIT"
 keywords:
   - dinámica de sistemas
   - acoplamiento

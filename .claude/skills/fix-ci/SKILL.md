@@ -84,7 +84,13 @@ Never `build_pdf.py`, never `publish_web.py`, never touch gh-pages.
 
 - **A test that reads a generated file** gets `@pytest.mark.after_build` (or module
   `pytestmark`), never a new `-k "not …"` entry in `ci.yml`: a hand list drifts, a marker
-  travels with the test. Register new markers in `analysis/pyproject.toml`.
+  travels with the test. Register new markers in `analysis/pyproject.toml`, the one list;
+  `tests/conftest.py` reads it so a run from the repository root sees them too
+  (`test_every_marker_used_is_registered` fails on an unregistered one).
+- **Config is found from the directory you run in.** pytest and ruff read `analysis/pyproject.toml`
+  only when started from `analysis/`, as CI does. From the root, pytest had no markers (32
+  unknown-mark warnings in the 2026-11-06 authoritative run) and ruff used its defaults, reporting
+  dozens of findings CI never sees. Reproduce a CI step from `analysis/`, with CI's own command line.
 - **A test that reads gitignored data** (`data/raw`, checkpoints) gets a `skipif` on the path,
   like its neighbours — and if the number matters, a `LIBERTAD_REQUIRE_*` variable so the
   authoritative run fails instead of skipping.
