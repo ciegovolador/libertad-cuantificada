@@ -8,7 +8,7 @@ Para orientarse antes de abrir una nota: `NUCLEO.md` (en la raíz) tiene una ent
 concepto y dice en qué nota vive cada uno, y `MAPA_CONCEPTUAL.md` muestra cómo se
 relacionan. La tabla `coq-verification-table.md`, más abajo, dice qué está verificado.
 
-## Notas (153)
+## Notas (152)
 
 - [`aletrnatias-attencion.md`](aletrnatias-attencion.md) — 1. Atención Lineal (Métodos basados en Kernels)
 - [`algebra-clifford.md`](algebra-clifford.md) — Álgebra de Clifford — una valencia multivector con término de conflicto (parcialmente construido; ver §4)
@@ -138,7 +138,6 @@ relacionan. La tabla `coq-verification-table.md`, más abajo, dice qué está ve
 - [`rule-coadaptation-spectral-gap-tractability-2026-09-01.md`](rule-coadaptation-spectral-gap-tractability-2026-09-01.md) — El gap espectral de la co-adaptación de reglas SÍ es computable a la escala real del paper — la afirmación de intratabilidad de la nota anterior era prematura
 - [`ruthless-review-2026-09-02-rigor-readability-synthesis.md`](ruthless-review-2026-09-02-rigor-readability-synthesis.md) — Revisión ruthless 2026-09-02 — un error matemático real (Proposición 11(i-bis)), una definición colgante, y cinco resultados que son uno solo.
 - [`separabilidad-derivada-2026-09-04.md`](separabilidad-derivada-2026-09-04.md) — La separabilidad no es una elección de modelo
-- [`series-plan.md`](series-plan.md) — Series plan: de un paper a un programa editorial
 - [`shannon-entropia-informacion.md`](shannon-entropia-informacion.md) — Cómo encaja Shannon / la entropía — puntero
 - [`small-gain-es-la-norma-equivocada-2026-09-11.md`](small-gain-es-la-norma-equivocada-2026-09-11.md) — El *small-gain* por bloques es la norma equivocada para el juego softmax saciado — la contracción euclídea (= monotonía local del pseudo-gradiente) es la cor…
 - [`small-gain-mapa-acoplado-2026-09-03.md`](small-gain-mapa-acoplado-2026-09-03.md) — Small-gain sobre el mapa acoplado de dos jugadores
@@ -155,7 +154,7 @@ relacionan. La tabla `coq-verification-table.md`, más abajo, dice qué está ve
 - [`umbral-rapido-lento-covarianza-negativa-n-general.md`](umbral-rapido-lento-covarianza-negativa-n-general.md) — la estabilidad rápida local, general N — Cov_w(V,C)<0 en el punto fijo generaliza Observación 9
 - [`umbral-rapido-lento-criterio-exacto-n2.md`](umbral-rapido-lento-criterio-exacto-n2.md) — Hacia un criterio exacto, no sólo un ejemplo: la estabilidad rápida para atención aditiva, $N=2$,
 - [`umbral-rapido-lento-obstruccion-bola-abierta.md`](umbral-rapido-lento-obstruccion-bola-abierta.md) — Ataque a la estabilidad rápida — obstrucción de Bendixson para la capa rápida (R≥2, d≥1 general) y no-ajuste del umbral T de Apéndice K.3
-- [`umbral-rapido-lento-tracking-pasos-constantes.md`](umbral-rapido-lento-tracking-pasos-constantes.md) — El puente discreto→EDO para el juego lento de la Definición 6 — teorema de *tracking* con pasos constantes $(\eta,\eta_s)$, error $O(\eta_s/\eta + \eta_s)$,…
+- [`umbral-rapido-lento-tracking-pasos-constantes.md`](umbral-rapido-lento-tracking-pasos-constantes.md) — El puente discreto→EDO para el juego lento de la Definición 7 — teorema de *tracking* con pasos constantes $(\eta,\eta_s)$, error $O(\eta_s/\eta + \eta_s)$,…
 - [`variedad-neutra-del-instrumento-2026-09-12.md`](variedad-neutra-del-instrumento-2026-09-12.md) — El Lewin-former tiene d−1 autovalores a ~1e-7 de 1 (las componentes de la cultura ortogonales a la identidad son casi conservadas); las lecturas espectrales…
 - [`verificabilidad-zkp-noidentificabilidad.md`](verificabilidad-zkp-noidentificabilidad.md) — Verificabilidad con zero-knowledge proofs en relación a la no-identificabilidad
 - [`virtud-condiciones-como-capacidad.md`](virtud-condiciones-como-capacidad.md) — $V_i$ como $C_i$ ejercida — "virtud" en lugar de "valor", saciedad, y qué cuesta atar $W_v$
@@ -164,7 +163,7 @@ relacionan. La tabla `coq-verification-table.md`, más abajo, dice qué está ve
 - [`wolfram-games-between-programs.md`](wolfram-games-between-programs.md) — Games between Programs" de Stephen Wolfram — paralelo real para Lema 1, eco cualitativo (no formal) para el juego lento
 - [`word2vec-wittgenstein-firth-bert-econcomplex-conway.md`](word2vec-wittgenstein-firth-bert-econcomplex-conway.md) — Word2Vec → Wittgenstein/Firth → BERT/Agentes → Complejidad Económica/Levenshtein → Conway/Wolfram
 
-## Planes de acción, estados y registros de sesión (8)
+## Planes de acción, estados y registros de sesión (7)
 
 - [`SNAPSHOT-2026-07-26-hopfield-h1-thread.md`](SNAPSHOT-2026-07-26-hopfield-h1-thread.md) — Snapshot — H1/Hopfield residual-instability thread (2026-07-26)
 - [`SNAPSHOT-2026-07-27-full-session-tiers.md`](SNAPSHOT-2026-07-27-full-session-tiers.md) — Snapshot — full session state, all tiers (2026-07-27)
@@ -173,7 +172,6 @@ relacionan. La tabla `coq-verification-table.md`, más abajo, dice qué está ve
 - [`accion-sobre-ruthless-referee-review-2026-09-13.md`](accion-sobre-ruthless-referee-review-2026-09-13.md) — Acción sobre la revisión de árbitro — Fase 2 (P0 prosa) ejecutada 2026-09-14; checklist F (K.1, C15, K.12) y C4 cerrados 2026-09-17 (§5); A3 CERRADA entera —…
 - [`action-plan-deep-review-2026-08-24.md`](action-plan-deep-review-2026-08-24.md) — Plan de acción para el deep review integrado — con dos correcciones de estado encontradas al verificar, no al confiar
 - [`estado-nucleo-libertad-dinamica-y-trabajo-pendiente-2026-08-31.md`](estado-nucleo-libertad-dinamica-y-trabajo-pendiente-2026-08-31.md) — Estado del núcleo — "libertad dinámica" ≠ tercera libertad, y el trabajo pendiente (handoff para revisión de otro agente)
-- [`plan-division-en-dos-papers-2026-09-12.md`](plan-division-en-dos-papers-2026-09-12.md) — División en dos papers en inglés — decisión DIFERIDA. Qué va a cada uno, qué se corta, qué falta para cada sumisión, y por qué no se hace todavía.
 
 ## Hallazgos retractados (7)
 

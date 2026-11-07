@@ -10,6 +10,7 @@
       "title": "campo y conducta",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
+        "EmpujarUnaRegla.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v",
@@ -23,6 +24,7 @@
       "number": "2",
       "title": "convención notacional del eslogan",
       "coq": [
+        "EmpujarUnaRegla.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v"
@@ -89,6 +91,7 @@
         "PerturbationMeasurementAxisProbe.v",
         "PerturbationMeasurementSegmentTFC.v",
         "PerturbationMeasurementVectorGamma.v",
+        "Proposicion2NoisyProbe.v",
         "Pursuit.v",
         "RuleSensitivityProbe.v"
       ]
@@ -103,6 +106,7 @@
         "PerturbationMeasurementAxisProbe.v",
         "PerturbationMeasurementSegmentTFC.v",
         "PerturbationMeasurementVectorGamma.v",
+        "Proposicion2NoisyProbe.v",
         "Pursuit.v",
         "RuleSensitivityProbe.v"
       ]
@@ -199,7 +203,7 @@
       "kind": "Lema",
       "display": "Lema 1",
       "number": "1",
-      "title": "acotado implica eventualmente periódico",
+      "title": "finito implica eventualmente periódico",
       "coq": [
         "Bisimulation.v"
       ]
@@ -212,6 +216,7 @@
       "title": "juego lento de reglas",
       "coq": [
         "ConstantStepTrackingLemma.v",
+        "ConstantStepTrackingVector.v",
         "CoupledSmallGainGlobalDecay.v",
         "EulerTruncationFromLipschitz.v",
         "FastEquilibriumNeedsOriginInHull.v",
@@ -429,7 +434,9 @@
         "FreeEnergyFlowConverges.v",
         "FreeEnergyIsFastLyapunov.v",
         "FreeEnergyPairFlowConverges.v",
-        "FreeEnergyRecursionConverges.v"
+        "FreeEnergyRecursionConverges.v",
+        "Proposicion24Closed.v",
+        "Proposicion24StateSpace.v"
       ]
     },
     {
@@ -448,6 +455,8 @@
         "FreeEnergyIsFastLyapunov.v",
         "FreeEnergyPairFlowConverges.v",
         "FreeEnergyRecursionConverges.v",
+        "Proposicion24Closed.v",
+        "Proposicion24StateSpace.v",
         "SharedRepertoireSwapSymmetry.v"
       ]
     },
@@ -461,6 +470,7 @@
         "CharacterCovarianceUnderAttention.v",
         "CubeExpectationIsLinear.v",
         "DiscreteDerivativeFromCovariance.v",
+        "EmpujarUnaRegla.v",
         "Observacion16ClosedForm.v"
       ]
     },
@@ -488,7 +498,7 @@
       "kind": "Observación",
       "display": "Observación 8",
       "number": "8",
-      "title": "la inestabilidad de Observación 7 es un hecho abierto, no un punto aislado",
+      "title": "la inestabilidad de Observación 7 persiste en un abierto de virtudes centradas, no es un punto aislado",
       "coq": [
         "ExplicitRepellerRadius.v",
         "FluctuationDissipationGeneralDim.v",
@@ -575,7 +585,8 @@
       "title": "valencia multivector",
       "coq": [
         "BivectorLagrange.v",
-        "CliffordActionGeneralM.v"
+        "CliffordActionGeneralM.v",
+        "CliffordModelGeneralM.v"
       ]
     },
     {
@@ -589,6 +600,7 @@
         "BivectorLagrange.v",
         "CliffordActionGeneralM.v",
         "CliffordModelCl20.v",
+        "CliffordModelGeneralM.v",
         "Proposicion9FromTheFastFixedPoint.v"
       ]
     },
@@ -679,7 +691,8 @@
       "coq": [
         "Proposicion16GramSelfDominance.v",
         "Proposicion21RuidoPositividad.v",
-        "Proposicion21iInstanciaRegla30.v"
+        "Proposicion21iInstanciaRegla30.v",
+        "RoundedOrbitExact.v"
       ]
     },
     {
@@ -743,7 +756,7 @@
       "kind": "Corolario",
       "display": "Corolario 6",
       "number": "6",
-      "title": "las reglas separables por coordenada fallan necesariamente; corolario de Weinberger y Shayevitz, 2018/19, Proposición 3.9",
+      "title": "una regla separable por coordenada con el resto no balanceado ni constante falla el redondeo a temperatura alta; corolario de Weinberger y Shayevitz, 2018/19, Proposición 3.9",
       "coq": [
         "Corolario6InstanciaRegla30.v",
         "MinorityNeighbourhoodFails.v"
@@ -756,7 +769,8 @@
       "number": "11",
       "title": "acoplamiento de Clifford",
       "coq": [
-        "CliffordModelCl20.v"
+        "CliffordModelCl20.v",
+        "CliffordModelGeneralM.v"
       ]
     },
     {
@@ -958,7 +972,7 @@
       "kind": "subsección",
       "display": "G.10",
       "number": "G.10",
-      "title": "Lema 1 (acotado implica eventualmente periódico)"
+      "title": "Lema 1 (finito implica eventualmente periódico)"
     },
     {
       "id": "fc06f734-9c52-401d-8fb8-a8f5a9cb6b85",
@@ -1063,7 +1077,7 @@
       "kind": "subsección",
       "display": "K.5",
       "number": "K.5",
-      "title": "La reducción: el iterado lento sigue una ecuación diferencial (importado)"
+      "title": "La reducción: el iterado lento sigue una ecuación diferencial (la ruta de la literatura)"
     },
     {
       "id": "f290ddd5-d003-4b68-b810-1a221c4c549e",

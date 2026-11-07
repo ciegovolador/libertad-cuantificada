@@ -8,7 +8,7 @@ o/: extensión de Apéndice B (γ/|λ|/Λ, "tres umbrales, una frontera") y Apé
 
 Apéndice B del paper establece que $\gamma=1$ (escalar, esfuerzo), $|\lambda|=1$ (operador
 lineal, estado) y $\Lambda=0$ (flujo no lineal) son la misma frontera crítica —entre
-contraerse y expandirse— vista a tres escalas. El juego lento de reglas (Definición 6,
+contraerse y expandirse— vista a tres escalas. El juego lento de reglas (Definición 7,
 Apéndice K) tiene su propio criterio de estabilidad, Teorema 1: $\theta^*$ es
 exponencialmente estable syss $J:=D\bar g(\theta^*)$ es positivo-estable,
 $\kappa_0:=\min_{\lambda\in\mathrm{spec}(J)}\mathrm{Re}\,\lambda>0$. La pregunta: ¿$\kappa_0=0$
@@ -17,7 +17,7 @@ comparte el nombre "umbral de estabilidad"?
 
 ## 1. La construcción
 
-El iterado lento real de la Definición 6 es $\theta_{k+1}=\theta_k-\eta_sg(x_k,\theta_k)$.
+El iterado lento real de la Definición 7 es $\theta_{k+1}=\theta_k-\eta_sg(x_k,\theta_k)$.
 El Apéndice K.14 (Teorema de *tracking*) ya establece que este iterado, para $\eta_s/\eta$
 pequeño, rastrea la EDO lenta $\dot\theta=-\bar g(\theta)$ con error $O(\eta_s/\eta+\eta_s)$.
 Tomando esa EDO como el objeto de referencia y discretizándola por Euler a paso $\eta_s$

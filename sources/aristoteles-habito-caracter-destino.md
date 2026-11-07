@@ -158,7 +158,7 @@ Segunda candidata, complementaria: $\mathrm{Var}_w(V)=\tfrac12\sum_{i,j}w_iw_j\|
 
 **Objetos.** Una conducta $b_t$ (un instante) frente a la trayectoria $\{x_t\}$ del mapa
 acoplado $x_{t+1}=F(x_t;\theta)$ con $\theta$ **fijo** (§2.2, y capa rápida de la
-Definición 6).
+Definición 7).
 
 **Lectura.** Comportamiento = la **órbita de la capa rápida bajo regla fija**. Es
 exactamente la distinción que el paper ya usa como eje vertebral: §2.2 y §4.1–§4.3 tratan
@@ -169,7 +169,7 @@ las reglas están fijas […]; lo que evoluciona es el estado."
 **Cuantificación.** $|\lambda|$ (Definición 5) en el caso ideal, $\rho(J)$ (Proposición 3)
 en general, $\Lambda$ (Apéndice B) fuera del régimen lineal: los tres son estadísticos de
 **trayectoria** de la capa rápida, y el paper ya explicita su protocolo de medición —
-§4.1: "medir $|\lambda|$ […] no exige sondear — exige esperar", con
+§4.1: "medir $|\lambda|$ […] no exige dos niveles de esfuerzo: exige una perturbación y esperar", con
 $\|E^{t+1}p\|/\|E^tp\|$ por *power iteration*. Eso encaja con la semántica del eslabón: un
 comportamiento no se lee en un acto, se lee esperando.
 
@@ -180,7 +180,7 @@ estadístico de trayectoria. Pertenece al eslabón 1. Forzarla al eslabón 2 ser
 
 ### Eslabón 3 — comportamiento repetido → hábito
 
-**Objetos.** El juego lento, Definición 6:
+**Objetos.** El juego lento, Definición 7:
 $\theta_{k+1}=\theta_k-\eta_s\,g(x_k,\theta_k)$, con $\eta_s\ll\eta$.
 
 **Éste es el eslabón más fuerte de los cinco, y no por analogía: por construcción.** Dos
@@ -207,7 +207,7 @@ espacio vital, camina por el espacio de las formas que ese espacio vital puede t
   (Teorema 1(i)), con $\|\theta(t)-\theta^*\|\le c\,e^{-\kappa t}\|\theta(0)-\theta^*\|$.
   La constante de tiempo $1/\kappa_0$ es, literalmente, "cuánto tarda en cuajar un hábito".
   Y $\kappa_0\to0$ en el filo de Hopf (Proposición 7): hábitos que nunca cuajan.
-- **Cuánta repetición compra cuánto hábito:** la razón $\eta_s/\eta$ (Definición 6).
+- **Cuánta repetición compra cuánto hábito:** la razón $\eta_s/\eta$ (Definición 7).
 
 **Confianza: muy alta.** Si algún eslabón justifica usar la cadena en el paper, es éste.
 

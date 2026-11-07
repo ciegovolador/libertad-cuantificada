@@ -1,5 +1,5 @@
 src: demostración (Claude Code, cierre del hueco B.4 de `review-ruthless-2.md` — "el teorema central sin puente al iterado real")
-title: El puente discreto→EDO para el juego lento de la Definición 6 — teorema de *tracking* con pasos constantes $(\eta,\eta_s)$, error $O(\eta_s/\eta + \eta_s)$, y la variante de pasos decrecientes que hace al Hecho 5 un teorema sobre el iterado real
+title: El puente discreto→EDO para el juego lento de la Definición 7 — teorema de *tracking* con pasos constantes $(\eta,\eta_s)$, error $O(\eta_s/\eta + \eta_s)$, y la variante de pasos decrecientes que hace al Hecho 5 un teorema sobre el iterado real
 o/: continuación directa de `sources/h1-discrete-cycle-averaging-route.md` (2026-08-08); cierra la "Primera honestidad" de `manuscript/paper.md` (Apéndice K.5) y el §5 ítem 1(a)
 
 # El iterado con pasos constantes rastrea la EDO lenta
@@ -8,7 +8,7 @@ o/: continuación directa de `sources/h1-discrete-cycle-averaging-route.md` (202
 espera *tracking* con error $O(\eta+\eta_s/\eta)$ … que **no probamos aquí**" (K.5, L2572-2579)—
 se cierra de raíz: bajo las hipótesis que el paper ya usa para el Hecho 5 (la estabilidad rápida con la
 refinación exponencial uniforme, la Lipschitz global de los campos, la acotación casi segura), el sistema acoplado de la
-Definición 6 con **pasos constantes** $(\eta,\eta_s)$, $\eta_s\ll\eta$, satisface, para todo
+Definición 7 con **pasos constantes** $(\eta,\eta_s)$, $\eta_s\ll\eta$, satisface, para todo
 $k\le T/\eta_s$ y todo $T>0$ finito:
 
 $$ \|\theta_k - \theta(k\eta_s)\| \le C(T)\big(\eta_s/\eta + \eta_s\big), \qquad
@@ -33,12 +33,12 @@ fijo rápido sigue siendo la condición de partida).
 
 ## 0. Situación y notación
 
-Se reutiliza la Definición 6 del paper sin cambios: $x\in\mathbb R^n$ (estado rápido),
+Se reutiliza la Definición 7 del paper sin cambios: $x\in\mathbb R^n$ (estado rápido),
 $\theta=(\theta_P,\theta_E)\in\Theta\subseteq\mathbb R^{m_P}\times\mathbb R^{m_E}$
 (reglas), capa rápida $x_{t+1}=F(x_t;\theta)$, $h(x,\theta):=F(x;\theta)-x$; energías libres
 $\mathcal F_X\in C^2$; campo lento $g(x,\theta):=(\nabla_{\theta_P}\mathcal F_P,\,
 \nabla_{\theta_E}\mathcal F_E)$ (gradiente del juego, miope). El **sistema acoplado** que el
-algoritmo de la Definición 6 realmente ejecuta —un paso de cada capa por iteración— es
+algoritmo de la Definición 7 realmente ejecuta —un paso de cada capa por iteración— es
 
 $$ x_{k+1} = x_k + \eta\,h(x_k,\theta_k), \qquad
    \theta_{k+1} = \theta_k - \eta_s\,g(x_k,\theta_k), \qquad \eta_s \ll \eta \ll 1. \tag{T}$$
@@ -437,3 +437,13 @@ Que $LG$ sea la constante **óptima**: domina a $\sup\|D\bar g\,\bar g\|$ y pued
 estrictamente mayor ($\bar g=\sin$ da $LG=1$ contra un supremo de $1/2$). Es un resultado de
 **redundancia** de la hipótesis, no de finura de la constante. Y todo es escalar, como el resto de
 la cadena WASM.
+
+## El caso vectorial (2026-11-06)
+
+`coq/theories/ConstantStepTrackingVector.v` cierra lo que la línea anterior dejaba escalar. La cadena escalar no se toca: tomaba como hipótesis las dos recurrencias de error, y ahora esas recurrencias se **derivan** de la iteración de la Definición 7 en $\mathbb R^n$, con la norma euclídea.
+
+- **Las recurrencias.** $\delta_{k+1}\le(1-\tfrac c2\eta)\delta_k+\eta_sL_{x^*}\|g\|_\infty$ y $e_{k+1}\le(1+\eta_sL_{\bar g})e_k+\eta_sL_g\delta_k+\tfrac12M_2\eta_s^2$ salen de la desigualdad triangular (`ksv_delta_rec`, `ksv_e_rec`).
+- **La truncación de Euler en $\mathbb R^n$**, con la misma $M_2=L_{\bar g}\|\bar g\|_\infty$ (`ksv_euler_truncation`). Se proyecta sobre el propio error $w=\tau_k$: $u\mapsto\langle w,\theta(u)\rangle+u\langle w,\bar g(\theta(t))\rangle-A(u-t)^2/2$ tiene derivada no positiva, así que $\|w\|^2\le\|w\|M_2h^2/2$. Es el mismo argumento de la parábola, sin Taylor.
+- **Los iterados lentos quedan en $K$.** La demostración del paper aplica $L_{x^*}$ en $\theta_k$ y $\theta_{k+1}$ sin enunciar que están en $K$. Se deriva: las constantes son las globales restringidas a $K$, así que $K$ puede ser el tubo cerrado de radio $r_\theta$ alrededor de la trayectoria. Si la cota del teorema es a lo sumo $r_\theta$, los iterados no salen, por inducción (`ksv_iterates_stay_in_K`). La cota para $\theta_{k+1}$ sólo usa los iterados hasta $k$.
+
+`k14_tracking_vector` da las dos cotas del Teorema con las constantes del paper. Axiomas: los de `Coq.Reals` y `classic`, que usa el teorema del valor medio de la biblioteca, como en el archivo escalar.

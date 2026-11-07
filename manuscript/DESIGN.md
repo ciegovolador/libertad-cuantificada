@@ -1,3 +1,7 @@
+> **Reemplazado** por el `DESIGN.md` de la raíz del repositorio, que es el que rige (CLAUDE.md,
+> «Design System»). Este archivo queda como registro del sistema de 2026-09; no tomar decisiones
+> de diseño desde acá.
+
 # Design System — Libertad Quantificada
 
 ## Philosophy

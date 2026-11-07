@@ -28,7 +28,7 @@ renumerado y reorganizado varias veces desde entonces. El resultado de independe
 las dos Reina Roja es hoy **Proposición 6** (`manuscript/paper.md`, demostración en
 Apéndice K.24); "Proposición 18" hoy nombra un resultado distinto (simetría de $\kappa$,
 Apéndice M), y "Apéndice G.18" —renumerada el 2026-09-01— nombra hoy un resultado no
-relacionado (Lema 1, acotado implica eventualmente periódico, ahora Apéndice G.10). El
+relacionado (Lema 1, finito implica eventualmente periódico, ahora Apéndice G.10). El
 glosario de Apéndice I cita correctamente el estado actual (Apéndice
 H.1/H.4); esta nota queda como registro histórico de la aplicación original, no como
 referencia de numeración vigente.

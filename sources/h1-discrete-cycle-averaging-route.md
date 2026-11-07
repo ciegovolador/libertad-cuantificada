@@ -21,7 +21,7 @@ $R\ge3$, sin resolver aquí.
 
 La sesión anterior identificó dos vías externas para relajar el requisito de pasos
 decrecientes (Hecho 5) (Kwon et al. 2024, Shen & Chen 2022 — ver
-`sources/bibliografia.md` §19), ambas todavía sin verificar contra la Definición 6 real.
+`sources/bibliografia.md` §19), ambas todavía sin verificar contra la Definición 7 real.
 Una tercera vía, **nativa** al aparato que este paper ya tiene en vez de importada de la
 literatura de aproximación estocástica, parecía plausible: el propio Hecho 5, tal como
 está citado en `manuscript/paper.md` (L2536-2549), dice que la conclusión sobre $\theta_k$

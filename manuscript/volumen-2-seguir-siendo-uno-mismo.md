@@ -1,0 +1,236 @@
+---
+id: 5e21a45c-953d-4366-b592-3ab269b1ec3d
+title: "Seguir siendo uno mismo"
+series: "Libertad cuantificada y reglas de autómatas — volumen 2"
+lang: es
+---
+
+## Resumen
+
+Cambiar el mundo no alcanza: también importa seguir siendo uno mismo mientras se lo intenta. Este
+volumen mide esa segunda libertad. Algo desplaza a una persona de donde estaba, y la pregunta es
+qué pasa después: si el desplazamiento se apaga, si se queda, o si crece hasta romperla. La
+respuesta es un factor: cuánto se multiplica el desplazamiento en cada paso. Cinco resultados lo
+sostienen, demostrados y verificados paso a paso en el paper. En el caso ideal, con un factor
+menor que uno el desplazamiento se apaga, con uno se conserva y con más de uno crece. Cuando dos
+personas se responden, ese factor sale del acoplamiento, el mismo número que mide la libertad de
+cambiar el mundo, y las dos libertades van juntas en un tramo y opuestas en otro. En ese juego,
+medir el factor pide un solo desplazamiento
+y esperar. Y con muchas direcciones manda la que más amplifica.
+
+## De dónde viene
+
+El volumen 1 midió la libertad de cambiar el mundo. Una persona persigue una meta que responde a
+su esfuerzo; el **acoplamiento** $\gamma$ es cuánto más se aleja la meta por cada unidad extra de
+esfuerzo, y la libertad de cambiar el mundo es $1-\gamma$. Es cero en $\gamma=1$, donde empujar
+más no cambia nada; un $\gamma$ negativo quiere decir que la meta se acerca cuando la persona
+empuja más: el entorno ayuda. Conocer $\gamma$ pide variar el esfuerzo. Este volumen mide la otra
+libertad y termina reencontrando ese mismo $\gamma$. Se puede leer solo.
+
+## 1. La pregunta
+
+Una persona actúa y el entorno le devuelve algo. Seguir siendo uno mismo es que lo que la persona
+es no se disuelva ni explote mientras actúa. Como en el volumen 1, eso no se lee mirando hacia
+adentro en un instante: se lee en lo que pasa con un desplazamiento a lo largo del tiempo.
+
+**Lo que cambia para el lector:** «seguir siendo uno mismo» pasa a ser una pregunta sobre el
+destino de un desplazamiento.
+
+## 2. Un solo factor
+
+El **estado** de una persona es la lista de números que la describe. El caso más simple: en cada
+paso, el entorno devuelve ese estado en su misma dirección, es decir, multiplica la lista entera por
+un número $\lambda$. Si $\lambda$ es negativo, además lo invierte.
+Después de $t$ pasos, el tamaño es $\lvert\lambda\rvert^t$ veces el inicial. Acá lo que se
+multiplica es el estado entero, y con $\lambda\neq1$ el único estado que no se mueve es el cero: apagarse es
+disolverse. La sección 7 vuelve sobre esto cuando el estado al que se vuelve no es el cero.
+
+- Con $\lvert\lambda\rvert<1$ la persona se **disuelve**: con $\lambda=0{,}9$, a los diez pasos
+  queda un 35 %.
+- Con $\lvert\lambda\rvert=1$ **continúa**: el tamaño no cambia.
+- Con $\lvert\lambda\rvert>1$ **explota**: con $\lambda=1{,}1$, a los diez pasos es 2,6 veces más
+  grande.
+
+**Resultado 1 (el caso ideal).** Si el entorno multiplica el estado de la persona por $\lambda$ en
+cada paso, la persona se disuelve si $\lvert\lambda\rvert<1$, conserva su tamaño si
+$\lvert\lambda\rvert=1$, y, si su estado no es nulo, explota si $\lvert\lambda\rvert>1$.
+
+Este caso es raro: casi nadie es devuelto por su entorno exactamente en la misma dirección. Sirve
+para fijar el umbral: $\lvert\lambda\rvert=1$. Es un 1 como el $\gamma=1$ del volumen 1, pero
+acá cuenta el tamaño del factor y no su signo, así que el umbral tiene dos lados, $1$ y $-1$.
+
+**Lo que cambia para el lector:** la segunda libertad tiene un umbral, y está en 1.
+
+## 3. Dos personas que se responden
+
+Dos personas ajustan su esfuerzo cada una al de la otra. La primera repite el último esfuerzo de
+la segunda y le suma 1; la segunda responde con $\gamma$ veces el último esfuerzo de la primera,
+más 1:
+
+$$v_{t+1}=u_t+1,\qquad u_{t+1}=\gamma\,v_t+1 .$$
+
+La segunda hace el papel de la meta del volumen 1: $\gamma$ es cuánto responde a cada unidad de
+esfuerzo de la primera. Con $\gamma=\tfrac12$ es la meta de Zenón del volumen 1, la que responde con medio
+metro por segundo a cada uno de quien la persigue, $u=1+\tfrac12v$, y
+los esfuerzos se asientan donde allí la meta iba a 3 m/s con el corredor a 4: $v=4$, $u=3$, el
+**punto de asiento**, lo que las dos sostienen juntas.
+
+Ahora un desplazamiento: la primera se esfuerza una unidad de más. La desviación pasa de una a la
+otra y vuelve: $(1,0)\to(0,\gamma)\to(\gamma,0)\to(0,\gamma^2)\to\dots$ Cada dos pasos queda
+multiplicada por $\gamma$, con su signo. Si dos pasos multiplican el tamaño por
+$\lvert\gamma\rvert$, un paso lo multiplica, en promedio, por el número que multiplicado por sí
+mismo da $\lvert\gamma\rvert$: el factor por paso es $\sqrt{\lvert\gamma\rvert}$.
+
+| $\gamma$ | Libertad de cambiar el mundo, $1-\gamma$ | Factor por paso | La desviación cada dos pasos |
+|---|---|---|---|
+| $\tfrac12$ | 0,5 | 0,71 | $1\to0{,}5\to0{,}25$: se apaga |
+| $-\tfrac12$ | 1,5 | 0,71 | $1\to-0{,}5\to0{,}25$: se apaga, cambiando de signo |
+| $1$ | 0 | 1 | no hay punto de asiento: los esfuerzos crecen sin tope |
+| $-2$ | 3 | 1,41 | $1\to-2\to4$: crece, cambiando de signo |
+
+**Resultado 2 (el eje $\gamma$).** Con $\gamma\ne1$, las dos personas vuelven a su punto de
+asiento desde cualquier arranque si y sólo si $\lvert\gamma\rvert<1$. Después de $2m$ pasos, el
+tamaño de la desviación queda multiplicado por $\lvert\gamma\rvert^m$. Con $\gamma=0$ desaparece en
+dos pasos.
+
+**Lo que cambia para el lector:** cuando dos se responden, el mismo número decide si una puede
+cambiar a la otra y si las dos siguen siendo quienes eran.
+
+## 4. Las dos libertades, juntas y opuestas
+
+Acá lo que se apaga no es el estado entero, como en la sección 2, sino la desviación respecto del
+punto de asiento: apagarse es volver a él. La segunda libertad se mide con lo que le falta al
+factor para llegar a 1: el **margen de continuación**, $1-\sqrt{\lvert\gamma\rvert}$. Las dos libertades dependen de $\gamma$, y no de
+la misma manera.
+
+- Entre $\gamma=0$ y $\gamma=1$, las dos crecen juntas cuando $\gamma$ baja.
+- Por debajo de $\gamma=0$, el entorno ayuda: a medida que $\gamma$ baja, $1-\gamma$ sube, más
+  libertad de cambiar el mundo. Pero la ayuda hace oscilar a las dos personas, el margen de
+  continuación baja, y pasado $\gamma=-1$ la oscilación crece. En la tabla, $\gamma=-2$ tiene la
+  mayor libertad de cambiar el mundo, 3, y la desviación se duplica cada dos pasos.
+
+Con $\gamma$ negativo, más ayuda es más libertad de cambiar el mundo y menos de seguir siendo uno
+mismo.
+
+**Lo que cambia para el lector:** las dos libertades son dos ejes, y en un tramo una se compra con
+la otra.
+
+## 5. Medir: un desplazamiento y esperar
+
+La primera libertad es una pendiente, y el volumen 1 la midió con dos niveles de esfuerzo. La
+segunda se mide con uno solo: desplazar el esfuerzo una vez desde el punto de asiento y mirar qué
+queda después. El desplazamiento también es un sondeo; lo que cambia es que alcanza con uno,
+porque la respuesta del otro se ve en el tiempo.
+
+En el ejemplo, la desviación dos pasos después es exactamente $\gamma$ veces la inicial, con su
+signo. Un desplazamiento y una espera de dos pasos dan $\gamma$ entero: con él, las dos libertades,
+$1-\gamma$ y $1-\sqrt{\lvert\gamma\rvert}$. Hace falta conocer el punto de asiento, para medir la
+desviación desde ahí.
+
+**Resultado 3 (la espera mide el acoplamiento).** En el juego de dos personas, con $\gamma\ne1$,
+la desviación respecto del punto de asiento, dos pasos después, es $\gamma$ veces la actual, desde
+cualquier arranque.
+
+**Lo que cambia para el lector:** en un juego de dos, un solo desplazamiento y una espera bastan
+para conocer las dos libertades.
+
+## 6. Muchas direcciones
+
+En general el entorno no devuelve a la persona en su misma dirección. Pero suele haber algunas
+direcciones que sí devuelve sobre sí mismas, cada una con su factor; esos factores son sus
+**autovalores**. A
+veces el factor es un número complejo, y la dirección gira en lugar de volver sobre sí misma: pasa
+en el juego de dos personas con $\gamma<0$. Lo que cuenta es el tamaño del factor, y el que decide
+es el de mayor tamaño, el **radio espectral** $\rho$. Cerca de un punto de asiento, la
+**dinámica linealizada** reemplaza la respuesta del entorno por la recta que mejor la aproxima ahí,
+como una pendiente reemplaza a una curva en un tramo corto.
+
+**Resultado 4 (el criterio general).** Para la dinámica linealizada cerca de un punto de asiento,
+si $\rho<1$ todo desplazamiento se apaga, por lo menos tan rápido como $K\,q^t$ para algún $K$ y
+algún $q<1$; si $\rho>1$, hay un desplazamiento que crece a velocidad exponencial.
+
+Con $\rho<1$, $1-\rho$ es el margen de continuación en general. En el juego de dos personas
+$\rho=\sqrt{\lvert\gamma\rvert}$, y se recupera el margen de la sección 4.
+
+**Lo que cambia para el lector:** con muchas direcciones, seguir siendo uno mismo depende de la
+dirección en la que el entorno más amplifica.
+
+## 7. Dos interpretaciones del mismo umbral
+
+El punto al que se vuelve importa, y nombrarlo es una interpretación, no un cálculo. En el ejemplo, las
+dos personas se asientan en esfuerzos sostenidos, $v=4$ y $u=3$: volver ahí es que la identidad
+compartida resiste, y $\rho<1$ es seguir siendo uno mismo.
+
+Sin el «más 1» de las dos ecuaciones, el punto de asiento es el esfuerzo cero. Volver ahí es apagarse: con
+$\rho<1$ la persona se disuelve, y sólo con $\lvert\gamma\rvert=1$ la desviación ni se apaga ni
+crece. La cuenta de la desviación es la misma en las dos interpretaciones; lo que cambia es si volver al
+punto de asiento es conservarse o apagarse. Con $\gamma=1$ no hay margen que medir: no hay un único
+punto de asiento.
+
+Con finitos estados posibles, como un tablero de celdas vivas o muertas que cambia siempre de la
+misma manera, explotar es imposible: todo recorrido termina repitiéndose. Ahí seguir siendo uno mismo es
+quedar en un estado no vacío que no cambia, o en un ciclo, y disolverse es terminar en el estado
+vacío.
+
+**Resultado 5 (tablero finito).** Si los estados posibles son finitos y el cambio es siempre el mismo, todo
+recorrido termina repitiéndose.
+
+**Lo que cambia para el lector:** antes de decir cuánta libertad de continuación hay, hay que decir
+alrededor de qué punto se mide.
+
+## 8. Trabajo previo
+
+Las curvas de reacción de dos jugadores son, en tiempo discreto, las de la carrera armamentista de
+Richardson (1960, *Arms and Insecurity*) y las de la telaraña de Kaldor (1934, *The Review of
+Economic Studies* 1(2), 122–136, doi:10.2307/2967618). Que el duopolio de Cournot sea estable
+cuando el producto de las pendientes de reacción es menor que 1 en valor absoluto se sigue del
+mismo cálculo (Theocharis, 1960, *The Review of Economic Studies* 27(2), 133–134, doi:10.2307/2296135).
+
+Medir la
+estabilidad por lo que tarda un sistema en volver después de un desplazamiento es el tiempo de
+retorno de la ecología (Pimm, 1984, *Nature* 307, 321–326, doi:10.1038/307321a0), y ese tiempo
+crece cerca de un cambio de régimen (Scheffer y otros, 2009, *Nature* 461, 53–59,
+doi:10.1038/nature08227).
+
+Lo que este volumen agrega es una interpretación: el mismo acoplamiento que mide la primera libertad mide
+la segunda, y las dos se separan cuando el entorno ayuda.
+
+## 9. Alcance
+
+Todo es lineal o linealizado: el criterio general vale para la dinámica linealizada cerca de un
+punto de asiento, y qué pasa lejos lo deciden los términos que la linealización descarta. Cuando la
+persona deja el estado vacío, la linealización no dice qué encuentra: en un mapa lineal, la
+explosión; en uno que se satura, una identidad. El juego de dos personas usa respuestas rectas y la
+primera responde con pendiente 1. Fuera de esa estructura, medir el factor pide más que dos pasos:
+un desplazamiento genérico y una espera larga.
+
+## 10. En el paper
+
+Cada resultado tiene su enunciado en el paper, con su demostración. La marca ⊢ dice que esa
+demostración está verificada por completo, con un programa que revisa demostraciones paso a paso:
+
+| Resultado | En el paper |
+|---|---|
+| 1, el caso ideal | [Definición 5][a63e28d0] ⊢ |
+| 2, el eje $\gamma$, si y sólo si | [Corolario 1][35871d6b] ⊢ |
+| 2, $\lvert\gamma\rvert^m$ cada $2m$ pasos | [Proposición 3][08e54d89] ⊢ |
+| 2, con $\gamma=0$, dos pasos | [Corolario 1][35871d6b] ⊢ |
+| 3, la espera mide $\gamma$, con signo | [Proposición 3][08e54d89] ⊢ |
+| 4, $\rho<1$: se apaga | [Proposición 4][3dcb503c] ⊢ |
+| 4, $\rho>1$: hay uno que crece | [Proposición 4][3dcb503c] ⊢ |
+| 5, tablero finito | [Lema 1][e41510d1] ⊢ |
+| destinos en un tablero finito | [Definición 6][12ecc9d2] ⊢ |
+
+## Lo que sigue
+
+El volumen 3 deja que este mismo juego cambie. Las pendientes quedan fijas, y el «más 1» de cada
+ecuación pasa a ser la regla de cada jugador: un número que el jugador corrige para
+equivocarse menos, con la del otro tal como está. La pregunta pasa a ser si esa carrera de reglas se asienta, gira o se aleja sin cota.
+
+<!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
+[08e54d89]: paper.md#42-el-caso-lineal-bilateral-completo "ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f"
+[12ecc9d2]: paper.md#e1-el-eje-de-destinos "ref:12ecc9d2-c308-49f3-abfa-968ce7335aa2"
+[35871d6b]: paper.md#42-el-caso-lineal-bilateral-completo "ref:35871d6b-82cf-4460-9e81-e050cfc4eb51"
+[3dcb503c]: paper.md#43-el-criterio-general-linealizado-con-sus-límites "ref:3dcb503c-93d8-4dbb-95cf-871040121ebf"
+[a63e28d0]: paper.md#41-el-caso-ideal "ref:a63e28d0-0f17-4805-8dc2-1264b499e795"
+[e41510d1]: paper.md#e1-el-eje-de-destinos "ref:e41510d1-c767-4a21-ad66-8f141ac7209b"
