@@ -45,7 +45,7 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
   proposes; it does not change the paper on its own. Skills cite this line rather than restate it.
 - **Four layers, and each one cites only the layer right below it** (author, 2026-11-06; the
   roadmap in `README.md`, «Las capas»). 1 divulgation (posts, not yet written) → 2 introductory (the
-  eight volumes) → 3 academic (`manuscript/paper.md`) → 4 hard data (Coq and code). Each layer has its own
+  <!--#volumes_en-->eight<!--/#--> volumes) → 3 academic (`manuscript/paper.md`) → 4 hard data (Coq and code). Each layer has its own
   labs, and every lab belongs to exactly one layer. The rule comes from software architecture: a lower
   layer never names an upper one (the paper does not name the series; a `.v` file names no volume and
   no paper result), and an upper layer cites only the layer right below, never two down (a volume
@@ -60,6 +60,14 @@ Shared substrate between **Claude Code** (terminal/IDE) and **Claude Science**
   file: that link is the paper's Apéndice O, one layer down. If the paper does not state it,
   state it in the paper first, by mechanizing, never by weakening the volume. Guard:
   `tests/test_series_refutation.py`.
+- **The roots stay at the door** (author, 2026-11-07; estrategia editorial §10). The work has seven
+  roots, from the 2026-07-02 origin: Lewin made precise, freedom as the environment's response,
+  measured not felt, keep playing, identity against culture, the pattern as a person, and the closing
+  line. On 2026-11-07 every guard passed, but Lewin appeared zero times in the series. The text that
+  describes the text was a third of the body. `analysis/essence_check.py` measures where each root lives
+  and what each part weighs. `tests/test_essence.py` holds ceilings that only go down and floors that only
+  go up. The `essence-finder` skill re-checks against the origin, at each edition and committee round. The
+  `self-description-cutter` skill cuts the enemy. The plan is `reviews/division/plan-esencia-2026-11-07.md`.
 - **When a review/audit finds a gap — a missing proof, an unverified hypothesis, an
   unclosed condition like fast stability (la estabilidad rápida) — default to fixing the root cause, not to stating the
   gap more clearly.** A scope caveat ("this doesn't cover case X yet") is a fallback for
@@ -168,7 +176,7 @@ stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico se
 toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
-**Guarda mecanica**: `tests/test_coq_native_build.py` compila las <!--#wasm_theories-->244<!--/#--> teorias de
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las <!--#wasm_theories-->245<!--/#--> teorias de
 `coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las <!--#native_theories-->45<!--/#--> de
 `coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue

@@ -110,6 +110,8 @@ La lista de trabajo del comité (`editorial-comite-2026-11-06.md`, §4) se lee a
 
 ## 7. Construido el 2026-11-06
 
+> **Reemplazado en parte por el §8** (2026-11-07): los laboratorios hechos son académicos y ya no citan volúmenes con `[[vol:]]`; la guarda `test_every_volume_is_run_by_some_lab` se volvió `test_every_volume_page_links_the_lab_that_runs_its_example`. Las notas de «capa del medio» de los §1 y §5 son la lectura anterior a las cuatro capas.
+
 - **Capa del medio.** Los volúmenes 5 y 8 tienen su panel: en el laboratorio del campo, la persona sola en una dimensión; en el del autómata blando, el paso sorteado contra el redondeado. Los ocho volúmenes están citados por algún laboratorio con `[[vol:<id>]]`, que la plantilla resuelve. Guarda: `test_every_volume_is_run_by_some_lab`.
 - **Formato.** `analysis/build_volumes_web.py` publica en el sitio `serie.html` y una página por volumen, desde la misma fuente que el paper. Las citas al paper llevan al enunciado en `paper.html`. `analysis/build_pdf_typst.py` da a cada volumen su PDF, con el commit de git en la huella.
 - **Alineación.** La columna «En el paper» de cada volumen (§3) la genera `analysis/donde_refutarlo.py`, y los conteos son plantillas (`analysis/counts.py`).
@@ -163,8 +165,8 @@ Queda abajo de ese techo, a propósito: los nombres de teoremas como `proposicio
 ## 9. El puente entre la divulgación y la capa introductoria (autor, 2026-11-07)
 
 > *La libertad es la derivada del vínculo entre una persona y su entorno, leída desde ella. Esa
-> derivada tiene dos partes: una es la forma de un paisaje, con pozos y lomas; la otra es un giro, que
-> ningún paisaje produce. Un autómata la muestra a escala: si una regla lee con algo de duda, su
+> derivada tiene dos partes: una es la forma de un paisaje, con pozos y lomas; la otra es la semilla
+> de un giro que ningún paisaje produce. Un autómata la muestra a escala: si una regla lee con algo de duda, su
 > lectura depende de cada celda según el promedio de cuánto cambia la regla al dar vuelta esa celda.*
 
 **Por qué es un puente.** Funciona en las dos capas. En la divulgación se lee sin matemática, y
@@ -175,7 +177,7 @@ que corregir. Quien la cambie tiene que conservar cada correspondencia.
 |---|---|---|
 | la libertad es la derivada del vínculo entre una persona y su entorno, leída desde ella | una **definición**: el jacobiano del sistema acoplado, leído desde la persona. Las dos libertades del paper son dos lecturas suyas: la pendiente $1-\gamma$ (Definición 4) y cuánto se multiplica un desplazamiento de la persona, $\lvert\lambda\rvert$ (Definición 5). «Vista desde la persona» deja afuera lo que el entorno hace solo. **Alcance:** en el filo $\lvert\lambda\rvert=1$ decide la derivada a lo largo del recorrido (el exponente de Lyapunov, §4.3); donde la dinámica es sólo Lipschitz, las mediciones del paper son diferencias finitas, y la derivada es su límite | Definiciones 4–5, §4.3, Proposición 7 |
 | es la forma de un paisaje, con pozos y lomas | la parte simétrica, el hessiano de una energía; «lomas» incluye los puntos de silla | Proposición 7; Proposiciones 24 y 25 |
-| es un giro, que ningún paisaje produce | la parte antisimétrica $A$, el **giro** (*spin*) de la mecánica de medios continuos: cuánto rotan los estados vecinos unos respecto de otros. Un campo que baja por un paisaje tiene $A=0$. **No promete que las trayectorias den vueltas**, cosa que pide autovalores complejos (Proposición 7(i) sólo acota $\lvert\mathrm{Im}\,\lambda\rvert\le\lVert A\rVert$), y la separación depende de las unidades (`DiagonalGaugeSymmetrization.v`) | Proposición 7(i), Proposición 25 |
+| es la semilla de un giro que ningún paisaje produce | la parte antisimétrica $A$, el **giro** (*spin*) de la mecánica de medios continuos: cuánto rotan los estados vecinos unos respecto de otros. Un campo que baja por un paisaje tiene $A=0$. **No promete que las trayectorias den vueltas**, cosa que pide autovalores complejos (Proposición 7(i) sólo acota $\lvert\mathrm{Im}\,\lambda\rvert\le\lVert A\rVert$), y la separación depende de las unidades (`DiagonalGaugeSymmetrization.v`) | Proposición 7(i), Proposición 25 |
 | con algo de duda | $\sigma=\tanh\tau<1$; sin duda el factor se anula y no hay respuesta | [volumen 6, *Empujar una regla*][v:8b1b0f28], Resultado 3 |
 | su lectura depende de cada celda | «lectura» con su sentido registrado de los volúmenes 6–8: $\partial b/\partial a_l$; se deriva la lectura, con la regla fija | ídem |
 | según (y «a escala», que enmarca el ejemplo) | la proporción: el factor $\tau(1-\sigma^2)$, positivo y el mismo para todas las celdas. «Según» no afirma igualdad, así que no hace falta otro «a escala» | ídem |
@@ -229,12 +231,72 @@ que corregir. Quien la cambie tiene que conservar cada correspondencia.
   aparece dos veces. Al bajar la carga se cambia el orden, no las imágenes; «en proporción al
   promedio» se probó y se descartó por apagar el tono.
 
+- **«La semilla de un giro» (comité, ronda 3, 2026-11-07).** «Es un giro» seguía leyéndose como
+  una promesa de que las trayectorias dan vueltas, y la parte antisimétrica no la hace: sólo la
+  permite. «Semilla» conserva la imagen y dice lo que el resultado da. Las imágenes de la tesis
+  aterrizan ahora en un volumen: «paisaje» y «giro» en el [volumen 4, *La Reina Roja de las reglas*][v:ef502799], «duda» en el
+  [volumen 6, *Empujar una regla*][v:8b1b0f28] (`IMAGE_WORDS` en `tests/test_thesis.py`).
+- **Los dos «dos».** La tesis dice que la derivada «tiene dos partes», y el paper tiene dos
+  libertades. No son lo mismo: las dos libertades son dos **lecturas** de la derivada (la pendiente
+  y el factor de un desplazamiento), no sus dos partes (la simétrica y la antisimétrica). El README
+  lo dice en «Cómo se mide», en una frase, para que nadie empareje partes con libertades.
+
 Las reglas no son una segunda tesis: son un ejemplo de la primera.
+
+## 10. Las raíces y el peso (autor, 2026-11-07)
+
+**Por qué existe.** Cuatro meses después del primer borrador todas las guardas pasaban y la esencia
+faltaba en la puerta. Lewin, sujeto de la primera oración del 2 de julio, no aparecía en ninguno de los
+ocho volúmenes. El experimento con el que empezó el proyecto no tenía volumen. Y el texto que habla del
+texto ocupaba un tercio del cuerpo. La lectura que lo encontró es `reviews/division/la-esencia-2026-11-07.md`.
+El proceso para repetirla es el skill `essence-finder`.
+
+**Las siete raíces.** Vienen de la sesión de origen (`sources/lewin-former-session.md`), del primer
+borrador (`git show af11d5a:manuscript/paper.md`) y de la versión del 3 de julio. Sus marcadores viven en
+`analysis/essence_check.py`, y la guarda en `tests/test_essence.py`.
+
+| Raíz | La idea | En el paper | Volumen que la lleva | Lo que falta |
+|---|---|---|---|---|
+| `lewin` | la conducta es la persona leyendo su entorno, $B=f(P,E)$; formalizado al mínimo, eso es la atención. Lewin es el sujeto | Definición 1, Observación 1 (§2.1) | ninguno | Lewin en la primera oración del resumen y en la apertura del [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] |
+| `respuesta` | el entorno es un segundo jugador, y la libertad es su respuesta, una derivada: $1-\gamma$ | Definiciones 3–4 (§3.1) | [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] | — |
+| `medir` | no se siente, se mide, y medir cuesta; si el campo es cautivo, dejar de empujar y cambiar el juego | Proposición 2, Corolario 8 (§3.2) | [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] | «cambiar el juego» en el volumen |
+| `seguir-jugando` | la vida es una secuencia entre nacimiento y muerte; el fin no es ganar sino seguir jugando | §4, §4.4, Apéndice D | [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] | la imagen del juego en el volumen |
+| `identidad-cultura` | identidad y cultura son dos autodestilaciones; su competencia da socialización o liderazgo, $R_0=g\lambda_{\mathrm{cult}}/\mu_{\mathrm{cult}}$; el ciclo descongelar, mover, recongelar | §2.2, §4.6, Apéndice J | ninguno | un volumen propio |
+| `patron-persona` | el autómata es una persona en su tablero: un *glider* sigue siendo él mismo mientras se mueve | una oración en §2.3 | ninguno | el *glider* en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] |
+| `cierre` | libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado por el campo, y que puede seguir jugando | §7 | ninguno | el cierre de la serie |
+
+**El segundo hilo.** Los volúmenes 3 a 8 no son raíces, y no por eso sobran. Cada uno se apoya en una:
+- [volumen 3, *La carrera de las reglas*][v:90e04893] y [volumen 4, *La Reina Roja de las reglas*][v:ef502799] llevan la
+  `respuesta` al nivel de las reglas, con su tercer régimen, la Reina Roja;
+- [volumen 5, *La atención tiene energía libre*][v:e4265d85] es el mecanismo de `lewin`;
+- [volumen 6, *Empujar una regla*][v:8b1b0f28], [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] y
+  [volumen 8, *El peso de la clave correcta*][v:94a8b2bf] hacen de los autómatas una pregunta propia, qué
+  reglas sobreviven, que no es `patron-persona`.
+
+Se presentan como segundo hilo, no como la tesis.
+
+**El peso: que lo principal sea lo principal.** Cuatro reglas, medidas por `essence_check.py`:
+1. **En la puerta van las raíces, con sus palabras, y el mecanismo después.** La puerta es el resumen y
+   §1 del paper, la página de la serie y la apertura de cada volumen-raíz. Meta: las siete raíces en la
+   puerta del paper (hoy, una).
+2. **El texto sobre el texto sólo baja.** Hoy es el 33 % del cuerpo: §1.1, §5, §6.1, §6.3 y §6.4. En el
+   primer borrador era cerca del 5 %, y la meta es volver a menos del 15 %. Lo corta el skill
+   `self-description-cutter`.
+3. **La serie pesa en las raíces.** Hoy el 26 % de sus palabras está en volúmenes que son hogar de una
+   raíz, y la meta es la mitad. Se llega agregando volúmenes-raíz, no recortando el segundo hilo.
+4. **La herramienta del momento no entra a la puerta.** En julio fue el juego lento y en octubre el
+   análisis booleano. El resultado más difícil de probar no es por eso el más importante. Antes de
+   poner un resultado técnico en el resumen o en un título, se pregunta a qué raíz sirve.
+
+**Cada cuánto.** Al empezar una edición, después de cada ronda del comité, y siempre que alguien diga
+que «se perdió algo». El plan que nace de esta sección es `reviews/division/plan-esencia-2026-11-07.md`.
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
 [v:46cbea25]: ../../manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:5e21a45c]: ../../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
 [v:8b1b0f28]: ../../manuscript/volumen-6-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
 [v:90e04893]: ../../manuscript/volumen-3-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
 [v:94a8b2bf]: ../../manuscript/volumen-8-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
 [v:dee69cb0]: ../../manuscript/volumen-1-la-libertad-se-mide.md "vol:dee69cb0-b295-48ff-b3ad-7f90ab779f60"
+[v:e4265d85]: ../../manuscript/volumen-5-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
 [v:ef502799]: ../../manuscript/volumen-4-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"

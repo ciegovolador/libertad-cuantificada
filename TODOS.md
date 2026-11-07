@@ -1,5 +1,18 @@
 # TODOs
 
+## 2026-11-07: las raíces vuelven a la puerta (plan abierto)
+
+**Hallazgo.** La esencia se perdió en la puerta, no en la matemática (`reviews/division/la-esencia-2026-11-07.md`). Lewin aparece 0 veces en la serie, y el experimento de origen ($R_0$, identidad contra cultura) no tiene volumen. El texto sobre el texto es el 33 % del cuerpo. **El plan, ítem por ítem, es `reviews/division/plan-esencia-2026-11-07.md`.** Las raíces y su mapa a los volúmenes están en estrategia editorial §10. La guarda es `tests/test_essence.py`, y los skills son `essence-finder` y `self-description-cutter`.
+
+## 2026-11-07: comité editorial, ronda 3, aplicado desde la causa (Apéndice O: 63/8/0)
+
+**Cerrado.** La lista de `reviews/division/editorial-comite-2026-11-07-ronda3.md`. Dos filas nuevas ⊢: la Observación 20 (el margen de la reunión, `SoftmaxGatherMargin.v`) y el Corolario 8 (repetir el test de dos niveles decide el lado, `RepeatedProbeChebyshev.v`). La Proposición 2 pide en Coq la derivabilidad sólo en $[v_1,v_2]$. El detalle está en el CHANGELOG.
+
+**Queda para el autor:**
+- el volumen 8 cierra anunciando un volumen 9 que no existe todavía;
+- los volúmenes 6 y 7 entran a su tema con párrafos, no con el ejemplo corriendo;
+- el $\Delta v$ óptimo del test de dos niveles (sesgo contra varianza) sigue abierto, y se declara así.
+
 ## 2026-11-06, segunda vuelta: el Apéndice K.14, a ⊢ en $\mathbb R^n$ (Apéndice O: 61/8/0)
 
 **Cerrado.** `coq/theories/ConstantStepTrackingVector.v` (28 `Qed`) deriva de la iteración en $\mathbb R^n$ las dos recurrencias que la cadena escalar suponía, prueba la truncación de Euler en $\mathbb R^n$ con la misma $M_2$, y deriva por inducción que los iterados lentos quedan en $K$. Eso último lo usaba la demostración del paper sin enunciarlo; ahora el enunciado lo dice.

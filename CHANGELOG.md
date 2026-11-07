@@ -10,6 +10,42 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 
 ## HEAD (sin versionar)
 
+### Agregado (2026-11-07, las raíces y el peso)
+
+- **Las siete raíces del trabajo**, leídas en la sesión de origen y en las versiones del 2, 3 y 9 de julio, con su mapa a los volúmenes y cuatro reglas de peso: estrategia editorial §10. La lectura es `reviews/division/la-esencia-2026-11-07.md`, y el plan, `reviews/division/plan-esencia-2026-11-07.md`.
+- **`analysis/essence_check.py`** mide dónde está cada raíz (la puerta del paper, el cuerpo, los volúmenes) y cuánto pesa cada parte del cuerpo y de la serie. **`tests/test_essence.py`** guarda esas cifras con techos que sólo bajan y pisos que sólo suben, y exige que toda sección del cuerpo tenga clase.
+- **Dos skills:** `essence-finder` (el control contra la deriva, desde el origen) y `self-description-cutter` (cortar el texto cuyo tema es el texto). `editorial-review` gana un §0 con las raíces y una mesa de esencia en el comité.
+
+### Corregido (2026-11-07, comité editorial, ronda 3)
+
+La lista entera de `reviews/division/editorial-comite-2026-11-07-ronda3.md`, cada punto desde la causa.
+
+- **Matemática que el texto afirmaba sin teorema.**
+  - **Corolario 8** (repetir el test de dos niveles decide el lado del filo): la probabilidad de equivocarse de lado es a lo sumo $\sigma^2/((k+1)(\lvert\gamma(v_1)-1\rvert-M\Delta v)^2)$. Lo prueba `RepeatedProbeChebyshev.v`, con Chebyshev para una esperanza abstracta. El volumen 1 lo afirmaba («repitiendo la medición») y el paper lo daba por abierto.
+  - **Proposición 2** con la derivabilidad sólo en $[v_1,v_2]$, como dice su enunciado (`proposicion2_noisy_local`, `proposicion2_bias_bound_local`). Antes Coq pedía derivabilidad en toda la recta.
+  - **Observación 20** (el margen de la reunión de la *softmax*) queda numerada, con su fila ⊢ en el Apéndice O. El volumen 8 citaba un párrafo sin número.
+- **Hipótesis que faltaban en los enunciados:**
+  - Proposición 25: $M$, $W_P$ y $W_E$ invertibles, en la existencia del equilibrio (la convergencia ya los implica, porque pide los dos lazos disipativos);
+  - Proposición 24: $W_q$ invertible, en la tabla del K.10 y en el Apéndice N, con una guarda nueva (`prop24_wq` en `RESTATEMENTS`);
+  - K.14: Lipschitz local, no global;
+  - la raya degenerada: «tiende a 1».
+- **Crédito:**
+  - en el resumen, O'Donnell (el ruido booleano) y Ramsauer et al. (la energía de la atención);
+  - en el volumen 5, Geshkovski et al. y Elhage et al.;
+  - después de la Definición 5, Pimm (1984) y Scheffer et al. (2009);
+  - Yang et al. (2024), después de la Proposición 16.
+- **Capas.** `EmpujarUnaRegla.v` pasa a `CubePushResponse.v`, porque el nombre de un `.v` no puede llevar el título de un volumen. `tests/test_layers.py` detecta ahora títulos de volúmenes en `coq/`, y nombres de resultados del paper escritos como identificadores (`lema3_…`, `K.14`).
+- **Guardas nuevas:**
+  - una fila del Apéndice O sin archivo (`ledger_rows_without_a_file`);
+  - un conteo de `Qed` de la tabla suplementaria que no coincide con su archivo;
+  - una sección con más ⊢ que su tabla;
+  - un resultado nuevo sin ancla, que ahora escribe `build_result_registry.py` reutilizando el id;
+  - los enlaces de la página de la serie;
+  - el desacuerdo entre README, CITATION, `.zenodo.json` y LICENSE;
+  - las imágenes de la tesis que no aterrizan en un volumen.
+- **El §VIII también en los volúmenes.** El volumen 8 narraba su propia escritura («Se escribe cuando…»); ahora dice el hecho. La guarda de autorreferencia leía sólo el paper, y ahora lee los ocho volúmenes, con un patrón para el proceso de escritura.
+- **Ediciones.** El PDF lleva «Edición N» cuando hay una etiqueta, y la copia web de los PDF de los volúmenes queda atada a la edición.
+
 ### Corregido (2026-11-07, la tesis recupera el tono)
 
 - La tesis vuelve a sus imágenes y conserva el rigor: «la derivada del vínculo entre una persona y su entorno, leída desde ella»; «es un giro», porque la parte antisimétrica es el giro de lo cercano; «un autómata la muestra a escala»; «su lectura depende de cada celda según el promedio…». «Lectura» se usa en su sentido registrado.

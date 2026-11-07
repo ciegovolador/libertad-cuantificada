@@ -7,7 +7,7 @@ description: Publisher's review for the WRITING stage — turning the monograph 
 
 The project's math is mostly settled and recorded (Apéndice O, `sources/coq-verification-table.md`).
 What is not settled is **who reads what**. `manuscript/paper.md` grew from a 2,006-word first
-draft to about 106k words with 66 numbered results, and seven split proposals stalled because
+draft to about 106k words with its numbered results, and seven split proposals stalled because
 nobody chose the lead piece (`reviews/division/README.md`). The strategy in force is
 `reviews/division/estrategia-editorial-2026-11-06.md` (author, 2026-11-06). Everything is published
 online and in print: the GitHub repo, the project's site and PDFs. The eight volumes are the
@@ -18,12 +18,34 @@ The layers are four (author, 2026-11-06; README «Las capas», STYLE_GUIDE §XXV
 code). Each layer cites only the one right below and never one above, as in layered software; every
 lab belongs to one layer, and the voice follows the layer. The format follows the HoTT book: one source, tagged editions, errata per
 edition, print on demand. The alignment follows Tao's blueprint: each volume closes with a generated
-«Dónde refutarlo» table (claim → paper result id → Apéndice O mark → Coq theorem). The volume order
+«En el paper» section (claim → paper result id → Apéndice O mark; the Coq theorem is one layer
+further down, in Apéndice O). The volume order
 and format are in `reviews/division/plan-volumenes-2026-10-30.md`. This skill is the desk that judges
 each piece of that plan the way a publishing house would, before and after it is written.
 
 Read STYLE_GUIDE §VI (crossover groundbreakers) and §VII (layers, not dilution) first. This
 skill does not repeat them; it applies them per piece and per house.
+
+## 0. The roots: what every piece serves
+
+Before the shelf, the roots. The work was born on 2026-07-02 with seven ideas, and estrategia
+editorial §10 lists them, with the volume that carries each one and the four weight rules:
+- `lewin`: behaviour is a person reading their environment, $B=f(P,E)$; formalized, it is attention, and
+  Lewin is the subject;
+- `respuesta`: the environment is a second player, and freedom is its response, $1-\gamma$;
+- `medir`: freedom is measured, not felt, and measuring costs; if the field is captive, change the game;
+- `seguir-jugando`: life is a sequence between birth and death, and the goal is to keep playing;
+- `identidad-cultura`: identity and culture are two self-distillations, $R_0$ separates socialization
+  from leadership;
+- `patron-persona`: a glider is a person who stays themselves while moving;
+- `cierre`: free is the one whose effort the field does not cancel, and who can keep playing.
+
+For every piece, say which root it serves and whether its door says so in the root's own words. A piece
+that serves none is the second thread (volumes 3–8 today), and it is presented as such, never as the
+thesis. On 2026-11-07 every desk of this skill had passed while Lewin appeared zero times in the series:
+the desks judged pieces, and nobody judged the whole against its origin. That check is the
+`essence-finder` skill, with the guard `tests/test_essence.py`. Its enemy, the text that describes the
+text, is the `self-description-cutter` skill.
 
 ## 1. Name the shelf before reading a line
 
@@ -177,7 +199,7 @@ this project:
   literature for the noise operator) and states the classification it does **not** have.
 - **Grand-unification register.** A piece that says it explains freedom, culture, brains and
   transformers at once reads as a manifesto. Each piece claims its own result; the series
-  claims the connection, once, in the concept essay, as a reading (STYLE_GUIDE §IX-bis: name
+  claims the connection, once, in the README thesis (estrategia §9), as a reading (STYLE_GUIDE §IX-bis: name
   what is not proved, don't grade what is).
 - **Taleb's register is a voice, not a license.** Aphorisms are welcome («La libertad no se
   siente; se mide»), and each one is backed by the result that proves it. An aphorism with no
@@ -279,8 +301,17 @@ form in the paper is an unpublishable claim, however true. For every volume:
 - **Credit travels with the claim.** A result the paper credits to prior work is credited in the
   volume too, with the same identifier ([volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] claimed two families the paper credits to
   Weinberger and Shayevitz).
-- **The reverse path.** Does the reference let an academic find the plain version? Until the author
-  rules on whether the paper names the series, report it, don't fix it.
+- **Every proved-sounding sentence of the body, not only the table rows.** 2026-11-07 (committee,
+  round 3): [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] closed a section on «repitiendo la medición» deciding the side
+  of the edge, while the paper called consistency open and its table had no row for it. The table
+  was clean because the claim never reached it. Read each «Lo que cambia para el lector» and each
+  sentence with a verb of certainty, and check it has a row whose cited statement says it. The fix
+  was a theorem (Corolario 8, mechanized), not a softer sentence.
+- **The cited target is a numbered result.** The same round, [volumen 8, *El peso de la clave correcta*][v:94a8b2bf] cited an unnumbered
+  paragraph of F.6.1: no label, no Apéndice O row, no mark. Number it in the paper (Observación 20),
+  let `build_result_registry.py` write its anchor, and give it its Apéndice O row.
+- **No reverse path.** The author ruled (2026-11-06) that the paper does not name the series
+  (STYLE_GUIDE §XXV, guard `tests/test_layers.py`). A reverse link is a finding, not a fix to make.
 
 ## 5c. The layer desk (Pearl): does each piece know its layer?
 
@@ -367,6 +398,8 @@ coverage, and the coordinator writes their findings into the repository. The ros
 4. the paper against `sources/`, the two verification tables, NUCLEO and MAPA;
 5. the committee (§1–§2 for every house) and process consistency (skills, CLAUDE.md, front door);
 6. the layer and edition desks (§5c, §6c).
+7. the essence desk (§0): run `essence-finder` and `python3 analysis/essence_check.py`, and report
+   each root at the door, in the series and in its home volume, with the weights of §10.
 
 What that first round taught:
 - **Verify every finding before it enters the report.** One reader reported an Apéndice O row as
@@ -388,7 +421,7 @@ indexed in that folder's README. Sections:
 3. **Structure letter**: what moves, what goes, what the piece must restate.
 4. **Outsider desk** and **rigor desk** findings, each with its verification status against
    the live file.
-4b. **Alignment** (§5b): the «Dónde refutarlo» table per volume, or its gaps.
+4b. **Alignment** (§5b): the «En el paper» section per volume, or its gaps.
 4c. **Layers and editions** (§5c, §6c).
 5. **Line notes**: measured numbers before and after, and the worst ten sentences rewritten.
 6. **Punch list**: highest priority first, written out in words (no bare priority codes), each
