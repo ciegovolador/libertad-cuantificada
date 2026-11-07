@@ -51,8 +51,8 @@ description: Spawn or run a high-effort structural/style review of the paper —
    polish, in words, no bare codes, this
    project's own established format), with each item's real verification status attached —
    not just the review's original claim. Get explicit sign-off before executing any
-   structural edit to `manuscript/paper.md` (CLAUDE.md, «Conventions» — no edit without asking
-   first) or before doing several unrelated fixes as one big sweep; batch by theme.
+   edit to `manuscript/paper.md`, structural or not (CLAUDE.md, «Conventions»: the paper is edited
+   only with the user's sign-off in that turn) or before doing several unrelated fixes as one big sweep; batch by theme.
 8. **If a review surfaces a recurring failure mode, feed it back into `STYLE_GUIDE.md` or
    the relevant skill file**, not just into this one paper fix — this project's own
    instruction, verbatim, after catching a repeat offense: "add the issue and prescription
@@ -126,7 +126,13 @@ description: Spawn or run a high-effort structural/style review of the paper —
    `RETIRED` (`tests/test_paper_notation.py`: a spelling that must not come back) or in
    `OWNED` (same file: a letter that may appear bare only next to one of its declared owners —
    RETIRED stops a reuse that already happened, OWNED the next one), checked
-   against the pre-fix text before it is trusted (STYLE_GUIDE §XXII). When a reviewer's
+   against the pre-fix text before it is trusted (STYLE_GUIDE §XXII). **Before adding a "dropped" hypothesis, check
+   whether the ones the restatement keeps imply it** (2026-11-07, committee round 3): the review said
+   Proposición 25's rows dropped «$M$, $W_P$, $W_E$ invertibles», but each row says «los dos lazos
+   disipativos», and $\mathrm{sym}(M^\top W_P)\prec0$ already makes those square matrices
+   invertible. Proposición 24's «$W_q$ invertible» is not implied (a dissipative $W_qW_v$ only makes
+   $W_q$ surjective), so that one got a guard entry. Write the reason a class has no entry in the
+   guard's comment, so the next review does not re-add it. When a reviewer's
    number disagrees with the paper, read the artifact before editing: on 2026-10-15 a flagged
    delay census ("escala 1/6") was right and the reviewer's comparison was the wrong one.
 

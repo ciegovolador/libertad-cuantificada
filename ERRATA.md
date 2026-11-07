@@ -8,7 +8,7 @@
   esa versión y le asigna un DOI propio. El DOI de concepto apunta siempre a la última edición; el de
   versión, a una edición fija. Quien refuta cita el de versión.
 - **Qué abre una edición nueva:** un cambio en un enunciado, en una hipótesis o en una marca del
-  Apéndice O. Una errata de redacción que no toca ninguno de los tres se anota abajo y espera a la
+  Apéndice O, o en un resultado de un volumen. Una errata de redacción que no toca ninguno de los tres se anota abajo y espera a la
   edición siguiente.
 - **La web y el papel.** El sitio puede corregirse todos los días. El PDF descargable y el impreso
   son siempre los de la última edición etiquetada, impresos bajo demanda.

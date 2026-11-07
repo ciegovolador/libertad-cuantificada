@@ -240,7 +240,7 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
      conditions (an operator bound on W_q, a bound on every key index) are derivable. Get the
      first from `rc_frobenius`. For the second, truncate the keys past n: indices past n never
      enter the behavior. Don't add them as hypotheses.
-   - **Observación 9 + Observación 16** (`EmpujarUnaRegla.v`). The two lived in different
+   - **Observación 9 + Observación 16** (`CubePushResponse.v`). The two lived in different
      representations: softmax over nat-indexed regions vs Fourier lists on the cube. No bridge
      between them was needed. On cube keys E_a[χ_U] = ∏_{l∈U} tanh(t·a_l) for **any** real query,
      so a derivative in the query is a one-variable tanh derivative (`mytanh_derivable`), and the
@@ -260,6 +260,15 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    same file turns the paper's «sesgo O(Δv) fijado por u''» into a theorem with the mean-value
    theorem applied to u'. Before trusting a ⊢, compare the objects of the paper's statement with
    those of the Coq statement, one by one.
+   **Probability, the same way (2026-11-07, Corolario 8):** add monotonicity to the abstract E and
+   a probability is the expectation of an indicator (`if Rle_dec … then 1 else 0`), so Chebyshev is
+   one `HE_mono` step and the variance of an average is an induction with one cross term
+   (`RepeatedProbeChebyshev.v`). `E` of equal functions needs no functional extensionality: it
+   follows from monotonicity both ways. Run `About <theorem>` after the proof: a Section hypothesis
+   the proof never used is dropped there, and it should be dropped from the header too (`HE_const`
+   was). **And localize a global hypothesis**: Coq asked `derivable_pt_lim u x` for every `x`
+   while the statement says $C^1$ on $[v_1,v_2]$. `MVT_cor2` takes the derivative only on the
+   closed interval, so the local version is the same proof (`proposicion2_noisy_local`).
 2o. **«Conditional on the existence of the structure» can be vacuous: test the one-point model.**
    2026-11-06, Lema 3 and Definición 11 (`CliffordModelGeneralM.v`). `CliffordActionGeneralM.v`
    postulated $\mathrm{Cl}(m,0)$ by 19 `Hypothesis` lines, and the rows read «◐, conditional on

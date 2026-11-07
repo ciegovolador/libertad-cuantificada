@@ -14,7 +14,7 @@ Bridge between Claude Code (terminal/IDE) and Claude Science (web). Both operate
 what a sync looks like once the user has asked for one, not a routine.
 
 2. **In Claude Code (terminal):** Always `git pull` before work; `git push` after, when the user asks
-3. **In Claude Science:** Always `/git pull` at start of session, `/git push` after
+3. **In Claude Science:** Always `/git pull` at start of session, `/git push` after, when the user asks
 
 ## Connection Methods
 
@@ -25,7 +25,7 @@ If Claude Science and Claude Code are on the same machine:
 1. In Claude Science: Settings → Host Access → Grant read-write to `/home/m/Documents/lab/libertad/`
 2. In Claude Science: `/sync pull` to fetch latest
 3. Work: Edit, run scripts, generate artifacts
-4. In Claude Science: `/git push` to sync back
+4. In Claude Science, when the user asks: `/git push` to sync back
 
 **Pros:** Instant file sync, no manual copy step  
 **Cons:** Requires local Claude Science or network filesystem access
@@ -39,7 +39,7 @@ If direct filesystem access unavailable:
 3. Work on manuscript/analysis in Claude Code
 4. After work, when the user asks: `git commit && git push`
 5. In Claude Science: `/git pull` to fetch, then generate artifacts
-6. In Claude Science: `/git push` (or download artifacts manually)
+6. In Claude Science, when the user asks: `/git push` (or download artifacts manually)
 7. Back in Claude Code: `git pull` to sync
 
 **Pros:** Works over the internet, standard git workflow  
@@ -86,13 +86,13 @@ sessions' untracked files, and one commit would sweep them in.
 ```bash
 git add <the files you changed>
 git commit -m "describe what changed"
-git push   # send to Claude Science
+git push   # send to Claude Science (only when the user asks)
 ```
 
 ### Ending a Session (Claude Science)
 ```
 /git commit -m "analysis: generated new figures"
-/git push   # send to Claude Code
+/git push   # send to Claude Code (only when the user asks)
 ```
 
 ## Validation
@@ -131,7 +131,7 @@ This verifies:
 1. In **Claude Code**: `git status` → what changed?
 2. In **Claude Science**: `/git status` → what changed?
 3. Decide: who has the "real" version?
-4. In Claude Code: `git pull && git push` to sync
+4. In Claude Code, when the user asks: `git pull && git push` to sync
 5. In Claude Science: `/git pull` to fetch
 6. Or manually copy files and commit on both sides
 

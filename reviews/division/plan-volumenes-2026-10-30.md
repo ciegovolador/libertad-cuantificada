@@ -1,5 +1,8 @@
 # Plan de los volúmenes de la serie (2026-10-30)
 
+> **Actualización 2026-11-07.** La «tabla de verificación con teorema y archivo» y el paso 7 (`THEOREM_TO_PAPER`) quedaron reemplazados: cada volumen cierra en «En el paper», que cita el paper por id, y el teorema de Coq está una capa más abajo, en el Apéndice O (estrategia editorial §8, STYLE_GUIDE §XXV).
+
+
 Serie: **«Libertad cuantificada y reglas de autómatas»**. El [volumen 6, *Empujar una regla*][v:8b1b0f28], escrito primero, fija el formato. El autor aprobó su formato, su
 tono y su largo, y pidió que se entienda sin contexto. Este plan aplica las dos cosas a los
 demás volúmenes. Método: `.claude/skills/editorial-review/SKILL.md`.

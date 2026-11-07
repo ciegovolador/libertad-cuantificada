@@ -2,23 +2,23 @@
 
 <!-- tesis: la fuente única; analysis/build_volumes_web.py la copia a serie.html -->
 **La tesis.** La libertad es la derivada del vínculo entre una persona y su entorno, leída desde
-ella. Esa derivada tiene dos partes: una es la forma de un paisaje, con pozos y lomas; la otra es un
-giro, que ningún paisaje produce. Un autómata la muestra a escala: si una regla lee con algo de
-duda, su lectura depende de cada celda según el promedio de cuánto cambia la regla al dar vuelta esa
-celda.
+ella. Esa derivada tiene dos partes: una es la forma de un paisaje, con pozos y lomas; la otra es la
+semilla de un giro que ningún paisaje produce. Un autómata la muestra a escala: si una regla lee con
+algo de duda, su lectura depende de cada celda según el promedio de cuánto cambia la regla al dar
+vuelta esa celda.
 <!-- /tesis -->
 
-**En tres frases.** Ser libre no es que nada lo frene a uno: es que el propio esfuerzo cambie
+**Cómo se mide.** Las dos libertades son dos lecturas de esa derivada, no sus dos partes. Ser libre no es que nada lo frene a uno: es que el propio esfuerzo cambie
 algo, y poder seguir siendo uno mismo mientras tanto. Las dos cosas se miden, y ninguna se lee
 mirando hacia adentro: la primera se mide empujando y observando cómo responde el entorno; la
-segunda, perturbando una vez y esperando a ver si uno vuelve. La regla con la que alguien
+segunda, perturbando una vez y esperando a ver si uno vuelve. La manera en que alguien
 reparte su atención se modela con la misma fórmula de atención de los modelos de lenguaje
 actuales, y un autómata celular como el Juego de la Vida es esa misma fórmula llevada a «todo o
 nada».
 
 ## Por dónde empezar
 
-1. **La serie**: ocho volúmenes cortos, de una sentada cada uno, que se leen en orden. Cada uno
+1. **La serie**: <!--#volumes_es-->ocho<!--/#--> volúmenes cortos, de una sentada cada uno, que se leen en orden. Cada uno
    agrega una sola idea a la del anterior y, a la vez, se lee solo: repite lo que usa.
    1. [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0]: la primera libertad es una pendiente, y se mide empujando.
    2. [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]: la segunda es un factor, y se mide perturbando una vez y esperando.
@@ -60,7 +60,7 @@ laboratorios.
 | Capa | Textos | Laboratorios | Estado |
 |---|---|---|---|
 | 1. Divulgación | notas para el público general | laboratorios de divulgación | por escribir |
-| 2. Introductoria | los ocho volúmenes de la serie | laboratorios introductorios | escrita |
+| 2. Introductoria | los <!--#volumes_es-->ocho<!--/#--> volúmenes de la serie | laboratorios introductorios | textos escritos; laboratorios por escribir |
 | 3. Académica | el paper | laboratorios académicos | escrita |
 | 4. Datos duros | Coq y el código | demostraciones y software real | escrita |
 
@@ -69,7 +69,9 @@ inmediatamente debajo, y nunca a una de arriba. Así, la serie remite al paper, 
 código, y ninguna capa inferior nombra a una superior: el paper no nombra la serie. Quien quiere
 refutar una afirmación baja una capa por vez, hasta la demostración.
 
-Cada laboratorio pertenece a una capa. Los de hoy todavía no tienen la suya asignada.
+Cada laboratorio pertenece a una capa (`layer` en `analysis/nav_map.py`). Los hechos hasta hoy son
+académicos, y el Coq interactivo es de datos duros; los introductorios y los de divulgación están
+por escribir.
 
 ## Qué afirma, con un poco más de detalle
 
@@ -107,9 +109,9 @@ fallan en algún vecindario a temperatura alta; y la respuesta de la conducta a 
 consulta es la derivada discreta de la regla, suavizada, que voltear un bit determina
 (verificado en Coq). La clasificación general sigue abierta.
 
-La serie es la lectura; `manuscript/paper.md` es la referencia completa de la que sale. Todo lo
-demás en este repositorio (`sources/`, `NUCLEO.md`, `MAPA_CONCEPTUAL.md`, `coq/`) es material de
-trabajo o verificación que sostiene esas dos capas.
+La serie es la capa introductoria; `manuscript/paper.md`, la académica, es la referencia completa de
+la que sale; `coq/` y `analysis/` son los datos duros. `sources/`, `NUCLEO.md` y
+`MAPA_CONCEPTUAL.md` son material de trabajo, fuera de las capas.
 
 ## Construir y ver el sitio
 
@@ -230,6 +232,8 @@ MAPA_CONCEPTUAL.md       fuente del grafo interactivo (nodos/aristas en tablas m
 STYLE_GUIDE.md           convenciones de escritura del proyecto
 DESIGN.md                sistema de diseño del sitio (tipografías, colores)
 CITATION.cff             cómo citar el trabajo
+ERRATA.md                ediciones (etiqueta edicion-N, DOI) y erratas por edición
+.zenodo.json             metadatos del archivo de Zenodo para el DOI de cada edición
 CLAUDE.md, AGENTS.md     instrucciones para los agentes de IA que trabajan en el repositorio (el mismo texto)
 Makefile, run_tests.sh, jest.config.js, ci-budgets.json   atajos de prueba y techos de la integración continua
 .mcp.json, .gitignore    configuración de herramientas
@@ -246,7 +250,7 @@ sitio, registro histórico).
 
 ## Verificación matemática (Coq)
 
-<!--#wasm_theories-->244<!--/#--> teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + <!--#native_theories-->45<!--/#--> en mathcomp nativo, cero
+<!--#wasm_theories-->245<!--/#--> teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + <!--#native_theories-->45<!--/#--> en mathcomp nativo, cero
 `Admitted`, verificadas con un checker real vía jsCoq/WASM (las <!--#native_theories-->45<!--/#--> nativas requieren
 `coqc` de opam y no compilan bajo el bundle jsCoq/WASM). El showroom web
 (`artifacts/web/coq/`) expone hoy una curaduría de <!--#bundle_theories-->38<!--/#--> (`ALL_THEORIES` en `analysis/build_coq_web.py`); todas las teorías son

@@ -25,6 +25,7 @@ abstract: >-
   la referencia completa.
 authors:
   - name: "Proyecto libertad"
+repository-code: "https://github.com/ciegovolador/libertad"
 date-released: "2026-09-26"
 version: "HEAD"
 license:
