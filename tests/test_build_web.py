@@ -180,6 +180,11 @@ class TestInjectPaperLabChips:
         assert "▶ probalo en el lab" in out
         assert 'href="campo-lab.html"' in out
 
+    def test_chip_survives_a_renamed_heading(self):
+        """The chip follows the heading's number, not its slug (2026-11-12, §4.5 renamed)."""
+        html = '<h3 id="45-otro-titulo-cualquiera">4.5 Otro título cualquiera</h3>'
+        assert 'href="reglas-lab.html"' in build_web.inject_paper_lab_chips(html)
+
     def test_no_chip_for_unknown(self):
         html = '<h2 id="unknown-section">Unknown</h2>'
         out = build_web.inject_paper_lab_chips(html)

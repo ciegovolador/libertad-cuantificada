@@ -127,7 +127,7 @@ def test_the_paper_page_links_no_upper_page():
             assert nav_map.layer_of(slug) >= 3, f"the paper's toolbar links {slug}, above it"
     for slug in nav_map.PAPER_LAB_CHIPS.values():
         html = build_web.inject_paper_lab_chips(
-            "".join(f'<h2 id="{k}">x</h2>' for k, v in nav_map.PAPER_LAB_CHIPS.items() if v == slug)
+            "".join(f'<h2 id="h">{k} x</h2>' for k, v in build_web.chip_labs().items() if v == slug)
         )
         if nav_map.layer_of(slug) < 3:
             assert f"{slug}.html" not in html, f"a chip of the paper links {slug}, above it"

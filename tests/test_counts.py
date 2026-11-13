@@ -22,6 +22,9 @@ COUNT_PHRASE = re.compile(
     # «problemas» only where it counts Apéndice N: «dos problemas de un jugador» is mathematics
     r"|\botros (?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) problemas\b"
     r"|\b(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce) problemas abiertos\b"
+    # the count after the noun: «Los demás problemas abiertos —diez, con su prescripción…» sat in §5
+    # beside a templated «otros once» in §1.1 until 2026-11-07
+    r"|\bproblemas abiertos\W{1,3}(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b"
     r"|\b(?:two|three|four|five|six|seven|eight|nine|ten) volumes\b"
 )
 
@@ -60,4 +63,16 @@ def test_count_templates_are_not_vacuous():
     assert hand_typed_counts("otros diez problemas") and not hand_typed_counts(
         "dos problemas de un jugador"
     )
+    assert hand_typed_counts("Los demás problemas abiertos —diez, con su prescripción")
     assert counts.strip(stale) == "Coq (WASM): 237 teorías"
+
+
+def test_plain_files_count_the_volumes_from_the_tree():
+    """YAML and JSON cannot hold a marker; their volume count is rewritten as a phrase (2026-11-12)."""
+    word = counts.VALUES["volumes_es"]()
+    for p in counts.PLAIN:
+        assert f"{word} volúmenes" in p.read_text(encoding="utf-8"), p.name
+    stale = "una serie de ocho volúmenes cortos"
+    assert counts.render_plain(stale, {"volumes_es": "nueve"}) == "una serie de nueve volúmenes cortos"
+    assert counts.render_plain("cada volumen", {"volumes_es": "nueve"}) == "cada volumen"
+

@@ -157,6 +157,9 @@ class LewinFormer(nn.Module):
     lambda' is the IDENTITY of the person: how strongly the person's identity
     is transmitted into the surrounding culture/environment u' (E); mu' is the
     environment norm, how strongly E's established culture pushes back into P.
+    These are the paper's transmission and dissolution rates (lambda_cult, mu_cult,
+    §4.6), NOT the slow-copy rigidities lambda', mu' of §2.2, which this sweep holds
+    fixed: the names collide, the objects do not (2026-11-12, essence pass).
 
     Leadership is the regime where P's identity ASYMPTOTICALLY TRANSMITS into E
     and saturates in an S-curve (a finite carrying capacity) -- the growth is

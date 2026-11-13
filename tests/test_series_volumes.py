@@ -65,15 +65,26 @@ def structure_problems(vols: dict[int, str]) -> list[str]:
 
 # volume -> (the earlier volume it actually builds on, why the series returns there)
 SEAMS = {
-    5: (
+    4: (
         2,
         (
-            "two threads: the rule game (3, 4) grows out of volume 2's two players; attention "
-            "(5, 6, 7) grows out of volume 2's single person. Cheapest first puts the game first."
+            "the rule game (4, 5) grows out of volume 2's two players, after the identity-and-culture "
+            "volume (3) took the same two players by the side of what one leaves in the other"
+        ),
+    ),
+    6: (
+        2,
+        (
+            "attention (6, 7, 8, 9) grows out of volume 2's single person. Cheapest first puts the "
+            "game first."
         ),
     ),
 }
-MAX_SEAMS = 1
+# 2026-11-12 (author): a second seam, so that the root «identidad-cultura» (estrategia §10) has a
+# volume. It builds on volume 2 (the factor and its threshold at one), never on the volume before
+# it, so every placement needed one more seam; faking a dependency by naming the previous volume
+# was the alternative this rule exists to prevent. Three threads now grow out of volume 2.
+MAX_SEAMS = 2
 
 
 def _sections(text: str) -> dict[str, str]:

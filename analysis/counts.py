@@ -35,7 +35,13 @@ DOCS = [
     ROOT / "CONTRIBUTING.md",
     ROOT / "coq" / "README.md",
     ROOT / "manuscript" / "GUIA_DE_LECTURA.md",
+    ROOT / "ERRATA.md",
 ]
+
+# Formats that cannot hold an HTML comment (YAML, JSON): the count is a phrase this script rewrites and
+# checks. CITATION.cff and .zenodo.json said «nueve» by hand while every marker was current, and would
+# have gone stale with the tenth volume (2026-11-12).
+PLAIN = [ROOT / "CITATION.cff", ROOT / ".zenodo.json"]
 
 
 def _theories(block: str) -> list[Path]:
@@ -128,6 +134,12 @@ def render(text: str, values: dict[str, int | str] | None = None) -> tuple[str, 
     return MARKER.sub(fill, text), unknown
 
 
+def render_plain(text: str, values: dict[str, int | str] | None = None) -> str:
+    """Rewrite «<number word> volúmenes» to the current count, for files without markers."""
+    word = values["volumes_es"] if values is not None else VALUES["volumes_es"]()
+    return re.sub(r"\b(?:" + "|".join(_ES[2:]) + r") volúmenes\b", f"{word} volúmenes", text)
+
+
 def in_code(text: str) -> list[str]:
     """Markers inside a fenced block or an inline code span, where the comment renders literally."""
     code = re.findall(r"(?ms)^```.*?^```|`[^`\n]*`", text)
@@ -154,6 +166,18 @@ def main() -> int:
         for name in unknown:
             print(f"{path.relative_to(ROOT)}: marcador desconocido «{name}»")
             status = 1
+        if new != text:
+            if check:
+                print(f"{path.relative_to(ROOT)}: conteos desactualizados (correr analysis/counts.py)")
+                status = 1
+            else:
+                path.write_text(new, encoding="utf-8")
+                print(f"{path.relative_to(ROOT)}: conteos actualizados")
+    for path in PLAIN:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        new = render_plain(text, values)
         if new != text:
             if check:
                 print(f"{path.relative_to(ROOT)}: conteos desactualizados (correr analysis/counts.py)")

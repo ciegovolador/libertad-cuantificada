@@ -595,10 +595,10 @@ def test_64_summary_counts_match_the_table():
     rows = _paper_64_rows(text)
     glyphs = [row.split("|")[2].strip()[:1] for row in rows]
     m = _SUMMARY_RE.search(text)
-    assert m, "§6.4 no longer states the per-glyph row counts in the guarded form"
+    assert m, "Apéndice O.1 no longer states the per-glyph row counts in the guarded form"
     said = tuple(int(g) for g in m.groups())
     real = (len(rows), glyphs.count("⊢"), glyphs.count("◐"), glyphs.count("∅"))
-    assert said == real, f"§6.4 says {said} (filas, ⊢, ◐, ∅); the table has {real}"
+    assert said == real, f"Apéndice O.1 says {said} (filas, ⊢, ◐, ∅); the table has {real}"
 
 
 def _ledger_glyph(text: str, label: str) -> str | None:
@@ -619,33 +619,6 @@ def _ledger_glyph(text: str, label: str) -> str | None:
     if not found:
         return None
     return min(found, key=_VERDICT_RANK.__getitem__)
-
-
-def _section_11_results_rows(text: str) -> list[list[str]]:
-    sec = text[text.index("### 1.1 ") : text.index("\n## 2. ")]
-    start = sec.index("| Resultado | Qué dice | Coq |")
-    rows = []
-    for line in sec[start:].splitlines()[2:]:
-        if not line.startswith("|"):
-            break
-        rows.append([c.strip() for c in line.strip().strip("|").split("|")])
-    return rows
-
-
-def test_section_11_results_table_matches_apendice_o():
-    """§1.1's short table of main results is a second copy of Apéndice O's marks
-    (STYLE_GUIDE §XVIII), so it is checked against it, row by row (2026-10-24)."""
-    text = PAPER_MD.read_text(encoding="utf-8")
-    rows = _section_11_results_rows(text)
-    assert len(rows) >= 8, rows
-    bad = []
-    for cell, _what, mark in rows:
-        # the cell also says where the result lives, «Proposición 24 (Apéndice K.13)»
-        label = re.match(r"\S+ \d+", cell).group(0)
-        real = _ledger_glyph(text, label)
-        if real != mark:
-            bad.append(f"{label}: §1.1 says {mark}, Apéndice O says {real}")
-    assert not bad, "\n".join(bad)
 
 
 def _inline_mark_mismatches(text: str) -> list[str]:
@@ -685,10 +658,13 @@ def test_inline_body_marks_match_apendice_o():
 
 def test_inline_mark_detector_is_not_vacuous():
     """Inject the exact defect the audit found and require the detector to see it."""
+    # 2026-11-07: the live probe sentence left with §6.1's status recaps (self-description-cutter),
+    # so the defect is injected as a sentence of its own, which no edit of the paper can remove.
     text = PAPER_MD.read_text(encoding="utf-8")
-    good = "(Observación 15, Apéndice M.3, ⊢)"
-    assert good in text, "the probe sentence moved; pick another inline mark"
-    injected = text.replace(good, "(Observación 15, Apéndice M.3, ◐)", 1)
+    assert not any("Observación 15" in b for b in _inline_mark_mismatches(text))
+    injected = text.replace(
+        "## Resumen", "## Resumen\n\nUna prueba (Observación 15, Apéndice M.3, ◐).\n", 1
+    )
     assert any("Observación 15" in b for b in _inline_mark_mismatches(injected))
 
 

@@ -297,7 +297,9 @@ def _cadence_blocks(text: str) -> list[tuple[str, str]]:
         s = b.strip()
         if not s:
             continue
-        if s.startswith("#"):
+        if re.fullmatch(r"-{3,}|\*{3,}|_{3,}", s):
+            kind = "break"  # a horizontal rule is a break, not a one-word paragraph (2026-11-12)
+        elif s.startswith("#"):
             kind = "abstract-head" if re.match(r"#+\s*(Resumen|Abstract)\b", s) else "break"
         elif s.startswith(("[DISPLAY]", "|", ">")) or re.match(r"(- |\d+\. |\* )", s):
             kind = "break"
@@ -335,7 +337,7 @@ def cadence(text: str) -> dict[str, float]:
 
 # The monograph's body may not get worse than it was on 2026-10-30; lower these as it
 # improves, never raise them.
-PAPER_CADENCE_CEILING = {"walls": 25, "long_sentences": 76, "longest_run": 6, "runs_over_max": 3}
+PAPER_CADENCE_CEILING = {"walls": 16, "long_sentences": 0, "longest_run": 5, "runs_over_max": 1}
 
 
 def test_paper_body_cadence_does_not_get_worse():
@@ -379,6 +381,7 @@ def test_cadence_detector_is_not_vacuous():
     assert cadence(anchored)["longest_run"] == 3
     # code and glossary entries are breaks, a long bold-led paragraph is still prose
     assert cadence("Uno.\n\n```\nx\n```\n\nDos.")["longest_run"] == 1
+    assert cadence("Uno.\n\n---\n\nDos.")["longest_run"] == 1
     glossary = "\n\n".join(f"**Término {i}.** Una definición corta." for i in range(8))
     assert cadence(glossary)["longest_run"] == 0
     assert cadence("**Rótulo.** " + " ".join(["palabra"] * 130) + ".")["walls"] == 1

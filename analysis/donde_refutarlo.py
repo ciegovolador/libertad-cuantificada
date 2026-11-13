@@ -16,7 +16,7 @@ Before 2026-11-06 the table also had «Teorema» and «Archivo» columns with Co
 `THEOREM_TO_PAPER` mapped them to the paper. That skipped a layer. `render` still reads the old
 four-column form and writes the new one, keeping the claim and the paper cell.
 
-    python3 analysis/donde_refutarlo.py          # refresh labels and marks in the eight volumes
+    python3 analysis/donde_refutarlo.py          # refresh labels and marks in every volume
     python3 analysis/donde_refutarlo.py --check  # fail if any is stale or broken
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ CITE = re.compile(r"\[([^\]]+)\]\[([0-9a-f]{8})\]")
 
 # Paper targets that are not numbered results: which Apéndice O row gives their mark
 # (None: a measurement, not a theorem).
-O_ROW_FOR = {"§3.1": "§3, ¿está bien definido el umbral", "F.6": None}
+O_ROW_FOR = {"§3.1": "§3, ¿está bien definido el umbral", "F.6": None, "§4.6": None, "§2.3": None}
 
 _KINDS = {"Definici": "Definición", "Proposici": "Proposición", "Observaci": "Observación",
           "Corolario": "Corolario", "Lema": "Lema", "Teorema": "Teorema"}

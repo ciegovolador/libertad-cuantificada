@@ -348,3 +348,22 @@ def test_a_new_result_gets_its_anchor_written():
     out = brr.insert_result_anchors(text, entries)
     assert out.startswith(f"<!-- id: {entries[0]['id']} -->\n> **Lema 99")
     assert brr.insert_result_anchors(out, brr.parse(out)) == out  # idempotent
+
+
+def test_a_new_appendix_subsection_gets_its_anchor_written():
+    """2026-11-07 (essence plan): «### O.2» was born when §6.4 moved into Apéndice O, and the builder
+    gave it a fresh uuid on every run without writing it, the same failure results had until round 3.
+    Every kind the registry tracks (result, body heading, appendix subsection, Apéndice N item) must
+    have its anchor written by the builder."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "brr", ROOT / "analysis" / "build_result_registry.py"
+    )
+    brr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(brr)
+    text = "### Z.9 Una subsección nueva\n\nTexto.\n"
+    sections = brr.parse_sections(text)
+    out = brr.insert_section_anchors(text, sections)
+    assert out.startswith(f"<!-- id: {sections[0]['id']} -->\n### Z.9")
+    assert brr.insert_section_anchors(out, brr.parse_sections(out)) == out  # idempotent

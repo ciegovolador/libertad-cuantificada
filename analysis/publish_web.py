@@ -45,6 +45,14 @@ def _git_head() -> str:
 BUILD_SCRIPT = ROOT / "analysis" / "build_all.sh"
 
 
+def draft_pdfs() -> list[Path]:
+    """PDFs on the site when HEAD is not an edition tag: they would publish a draft as the edition."""
+    pdfs = sorted(ARTIFACTS_WEB.glob("*.pdf")) + sorted(ARTIFACTS_WEB.glob("volumenes/*.pdf"))
+    tag = subprocess.run(["git", "describe", "--tags", "--exact-match"], cwd=ROOT, capture_output=True,
+                         text=True).stdout.strip()
+    return [] if tag.startswith("edicion-") else pdfs
+
+
 def run(cmd, cwd=None, check=True, capture=False):
     """Run shell command. Accepts string or list."""
     if isinstance(cmd, str):
@@ -94,6 +102,16 @@ def main():
     # 4. Verify artifacts/web exists
     if not ARTIFACTS_WEB.exists():
         print(f"Error: {ARTIFACTS_WEB} not found. Run build first.")
+        return 1
+
+    # 4b. The downloadable PDF is always an edition's (ERRATA.md). A draft PDF on the site is fine for
+    # the author's preview and must not be published: refuse, do not strip (stripping would leave links).
+    drafts = draft_pdfs()
+    if drafts:
+        print("Error: the site holds draft PDFs, not an edition (ERRATA.md):")
+        for d in drafts:
+            print(f"  {d.relative_to(ROOT)}")
+        print("Tag an edition (edicion-N on a clean main), or rebuild with ./build_all.sh --html-only.")
         return 1
 
     # 5. Deploy

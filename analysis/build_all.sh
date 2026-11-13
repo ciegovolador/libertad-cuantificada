@@ -120,6 +120,9 @@ if [ "$HTML_ONLY" -eq 1 ]; then
   log "Paper: manuscript/paper.md -> artifacts/paper.html (HTML only, no PDF)"
   "$PY" analysis/build_pdf.py --html
   ok "artifacts/paper.html"
+  # no PDF on the site in this mode, not even an older one: a page would link a PDF older than itself
+  rm -f artifacts/web/paper.pdf artifacts/web/volumenes/*.pdf
+  warn "--html-only: el sitio queda sin PDF (ni uno viejo)"
 else
   log "Paper: manuscript/paper.md -> artifacts/paper.{html,pdf}"
   "$PY" analysis/build_pdf.py
@@ -127,6 +130,10 @@ else
   log "Serie: manuscript/volumen-*.md -> artifacts/volumenes/*.pdf (ERRATA.md: cada edición los incluye)"
   "$PY" analysis/build_pdf_typst.py manuscript/volumen-*.md
   ok "artifacts/volumenes/"
+  log "Monografías: cortadas de manuscript/paper.md -> artifacts/monografias/*.pdf"
+  "$PY" analysis/monographs.py --write
+  "$PY" analysis/build_pdf_typst.py artifacts/monografias/*.md
+  ok "artifacts/monografias/"
 fi
 
 # --- 5. Web site (orchestrator: paper, shared components, 11 labs, 
@@ -140,16 +147,10 @@ ORCH_ARGS=()
 "$PY" analysis/build_orchestrator.py ${ORCH_ARGS[@]+"${ORCH_ARGS[@]}"}
 ok "artifacts/web/ (papel + 11 laboratorios + sync + embed + portada + páginas de referencia)"
 
-# Copy PDF into web root so the nav rail links work from both artifacts/ and artifacts/web/
-# The site publishes only an edition (ERRATA.md): an edicion-N tag on HEAD with a clean tree.
-# Any other build keeps the last edition's PDF on the site.
-EDITION=$(git describe --tags --exact-match 2>/dev/null | grep -E '^edicion-[0-9]+$' || true)
-if [ -f artifacts/paper.pdf ] && [ -n "$EDITION" ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
-  cp artifacts/paper.pdf artifacts/web/paper.pdf
-  ok "artifacts/web/paper.pdf ($EDITION)"
-else
-  warn "no es una edición etiquetada y limpia: la web conserva el PDF de la última edición"
-fi
+# The PDFs reach the site from build_pdf_typst.py itself (paper and volumes), marked «Borrador» unless
+# HEAD is an edition tag. The edition rule (ERRATA.md) is enforced by publish_web.py, which refuses to
+# publish a draft PDF. Until 2026-11-13 this step copied only for a tagged clean tree, so the local site
+# kept an untracked 2026-10-30 build forever: no edition had ever been tagged.
 
 # --- 6. Coq interactive web: built by the orchestrator (Phase 5) above, unless
 # --skip-coq-web passed --skip build_coq_web.py. It used to be re-run here as well,

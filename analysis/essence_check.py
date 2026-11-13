@@ -81,7 +81,6 @@ ROOTS = {
 SECTION_CLASS = {
     "## Resumen": "puerta",
     "## 1. ": "puerta",
-    "### 1.1 ": "autodescripcion",
     "## 2. ": "nucleo",
     "### 2.1 ": "nucleo",
     "### 2.2 ": "nucleo",
@@ -96,26 +95,28 @@ SECTION_CLASS = {
     "### 4.4 ": "nucleo",
     "### 4.5 ": "segundo-hilo",
     "### 4.6 ": "nucleo",  # the Lewin-former, read: R0, identity over norm (root identidad-cultura)
-    "## 5. ": "autodescripcion",
+    # §5 is scope and what could refute the work: content, not a description of the text. Its
+    # closing status list restates Apéndice N and K.13, so it got its own heading on 2026-11-07.
+    "## 5. ": "alcance",
+    "### 5.1 ": "autodescripcion",
     "## 6. ": "autodescripcion",
     "### 6.1 ": "autodescripcion",
     "### 6.2 ": "trabajo-relacionado",
-    "### 6.3 ": "autodescripcion",
-    "### 6.4 ": "autodescripcion",
     "## 7. ": "nucleo",  # the closing line is a root
 }
 
 # What each volume carries, by its front-matter id prefix: the root it is the home of, or the second
 # thread (rules, attention, automata as a question of their own). The map is in estrategia §10.
 VOLUME_CARRIES = {
-    "dee69cb0": ["respuesta", "medir"],  # 1, La libertad no se siente; se mide
-    "5e21a45c": ["seguir-jugando"],  # 2, Seguir siendo uno mismo
-    "90e04893": [],  # 3, La carrera de las reglas
-    "ef502799": [],  # 4, La Reina Roja de las reglas
-    "e4265d85": [],  # 5, La atención tiene energía libre
-    "8b1b0f28": [],  # 6, Empujar una regla
-    "46cbea25": [],  # 7, Reglas que sobreviven al calor
-    "94a8b2bf": [],  # 8, El peso de la clave correcta
+    "dee69cb0": ["lewin", "respuesta", "medir"],  # 1, La libertad no se siente; se mide
+    "5e21a45c": ["seguir-jugando", "patron-persona", "cierre"],  # 2, Seguir siendo uno mismo
+    "7c108629": ["identidad-cultura"],  # 3, Identidad y cultura (2026-11-12)
+    "90e04893": [],  # 4, La carrera de las reglas
+    "ef502799": [],  # 5, La Reina Roja de las reglas
+    "e4265d85": [],  # 6, La atención tiene energía libre
+    "8b1b0f28": [],  # 7, Empujar una regla
+    "46cbea25": [],  # 8, Reglas que sobreviven al calor
+    "94a8b2bf": [],  # 9, El peso de la clave correcta
 }
 
 
@@ -160,7 +161,7 @@ def body_weights(paper: str) -> dict[str, float]:
 
 
 def door(paper: str) -> str:
-    return paper[paper.index("## Resumen") : paper.index("\n### 1.1 ")]
+    return paper[paper.index("## Resumen") : paper.index("\n## 2. ")]
 
 
 def _volume_id(text: str) -> str:
@@ -201,6 +202,151 @@ def series_weights() -> dict[str, float]:
     return {k: round(100 * v / total, 1) for k, v in words.items()} | {"palabras": total}
 
 
+# The noise of the prose (2026-11-12, second essence pass): the roots were back at the door, and the
+# body's prose still read like the 07-09 drift. Against the first draft, sentences had grown from 23 to
+# 34 words on average, sentences over 40 words from 8 % to 27 %, and pointers to another section from 4
+# to 14 per thousand words; the abstract went from 156 words to 583. Tables and quoted statements are
+# left out: their rows are not sentences. Validated on a hand-read sample (the longest «sentences» were
+# tables until they were excluded).
+POINTER = re.compile(r"§\d[\d.]*|Apéndices? [A-O](?:\.\d+)?")
+META = re.compile(
+    r"\bCoq\b|⊢|◐|∅|mecaniz|el paper\b|este trabajo|el texto\b|el cuerpo\b|Apéndice O|estatus|verificad",
+    re.I,
+)
+
+
+def prose_noise(paper: str) -> dict[str, float]:
+    """Sentence length, long sentences, pointers and meta-talk in the body's prose, and the abstract."""
+    text = re.sub(r"<!--.*?-->", "", paper, flags=re.S)
+    text = re.sub(r"\$\$.*?\$\$", " F ", text, flags=re.S)
+    end = text.find("\n## Apéndice A.")
+    if end < 0:
+        end = text.find("\n## Referencias")
+    lines = text[:end].splitlines()
+    prose = "\n".join(line for line in lines if not line.lstrip().startswith(("|", ">")))
+    flat = re.sub(r"\s+", " ", prose)
+    sentences = [
+        len(x.split())
+        for x in re.split(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚ¿*])", flat)
+        if len(x.split()) > 3
+    ]
+    n = _words(prose)
+    a = text.find("## Resumen")
+    abstract = text[a : text.find("\n## 1", a)]
+    return {
+        "frase_media": round(sum(sentences) / len(sentences), 1),
+        "frases_largas_pct": round(100 * sum(x > 40 for x in sentences) / len(sentences), 1),
+        "punteros_por_mil": round(1000 * len(POINTER.findall(prose)) / n, 1),
+        "meta_por_mil": round(1000 * len(META.findall(prose)) / n, 1),
+        "resumen_palabras": len(abstract.split()) - 2,
+    }
+
+
+# The origin's ideas, one by one (2026-11-13, fourth pass): 51 ideas of the first draft, the session it
+# came from, the 07-03 synthesis and the 07-09 door, each with a pattern checked by hand. The roots say
+# what the work is about; this list says what it said. An idea leaves the paper only with a reason.
+ORIGIN_IDEAS: list[tuple[str, str]] = [
+    ('O1 Lewin B=f(P,E), nociones cualitativas', r"cualitativ"),
+    ('O2 vocabulario de Lewin (valencia/tensión/barrera/locomoción)', r"locomoci[oó]n"),
+    ('O3 subjetividad del campo: mismo entorno, otra persona, otro campo', r"mismo entorno con distinta persona|distinta persona"),
+    ('O4 contemporaneidad = normalización', r"contemporaneidad"),
+    ('O5 la conducta es un desplazamiento, no una etiqueta', r"no es una etiqueta"),
+    ('O6 tensión = distancia a la meta', r"[Tt]ensi[oó]n es"),
+    ('O7 barrera = región con peso nulo', r"w_i\s*\\to\s*0|peso se anula"),
+    ('O8 el entorno no es pasivo: segundo jugador', r"segundo jugador"),
+    ('O9 rigidez de la persona = identidad', r"rigidez de la (?:\*\*)?identidad"),
+    ('O10 rigidez del entorno = norma / cultura', r"la de la \*\*norma\*\*|rigidez del entorno"),
+    ('O11 viaje con recurso agotable, consumo en U, v*', r"agotable|forma de U|máxima economía"),
+    ('O12 brecha y curva de reacción', r"curva de reacci[oó]n"),
+    ('O13 tasa de cierre r(v), dr/dv = 1−γ', r"tasa de cierre"),
+    ('O14 alcanzabilidad: la curva cruza la diagonal', r"diagonal"),
+    ('O15 ¿qué pasa al empujar más fuerte?', r"empuja[rn]? más|empujón extra"),
+    ('O16 Zenón, Aquiles', r"Aquiles"),
+    ('O17 cinta, escalera mecánica', r"escalera mec"),
+    ('O18 Reina Roja de Carroll', r"Carroll|correr para quedarse"),
+    ('O19 progreso neto que compra cada unidad de esfuerzo', r"compra cada|cada unidad (?:extra )?de esfuerzo"),
+    ('O20 libres / de cinta / cautivos', r"cautiv"),
+    ('O21 libertad negativa: el esfuerzo se vuelve en contra', r"se vuelve en contra"),
+    ('O22 no se siente, se mide', r"no se siente"),
+    ('O23 a esfuerzo constante sólo se ve el valor, no la pendiente', r"esfuerzo constante"),
+    ('O24 ilusión de Zenón: sentirse atrapado siendo libre', r"atrapad[oa] siendo libre|Sentirse atrapado"),
+    ('O25 test de dos niveles', r"dos niveles"),
+    ('O26 excitación persistente', r"persistente"),
+    ('O27 test secuencial de Wald', r"Wald"),
+    ('O28 dejar de empujar y cambiar el juego', r"cambiar el juego"),
+    ('O29 conocerse cuesta: control dual', r"control dual"),
+    ('O30 barrera dinámica', r"barrera (?:es )?din[aá]mica|barrera sin muro"),
+    ('O31 socialización / liderazgo', r"socializaci[oó]n"),
+    ('O32 ciclo de Lewin (descongelar, mover, recongelar)', r"recongel"),
+    ('O33 local y relativa', r"local y relativa|relativa a una meta"),
+    ('O34 sin carga moral', r"carga moral"),
+    ('O35 no toda situación humana es una brecha escalar', r"situaci[oó]n humana"),
+    ('O36 línea de cierre', r"esfuerzo no es cancelado"),
+    ('O37 saberlo exige perturbarse y mirar la respuesta', r"perturbarse y mirar"),
+    ('O38 el león y el hombre (Besicovitch)', r"Besicovitch|le[oó]n y el hombre"),
+    ('O39 carreras armamentistas, telaraña, Reina Roja biológica', r"Richardson"),
+    ('S1 varias cabezas = sistemas de tensión coexistentes', r"cabezas|multi-?head"),
+    ('S2 capas = diferenciación del espacio vital', r"diferenciaci[oó]n"),
+    ('S3 máscaras de atención = barreras', r"m[aá]scara"),
+    ('S4 equilibrio = cuasi-equilibrio estacionario de Lewin', r"cuasi.?equilibrio"),
+    ('S5 copia lenta (teacher EMA) = identidad', r"copia lenta"),
+    ('T1 vida como secuencia entre nacimiento y muerte', r"nacimiento"),
+    ('T2 no ganar sino seguir jugando', r"seguir jugando"),
+    ('T3 tablero = entorno, patrón = persona', r"\*\*tablero\*\*\s+es el entorno|tablero es el entorno"),
+    ('T4 dos niveles: instantáneo y dinámico', r"instant[aá]ne"),
+    ('N1 ¿puede cambiar el mundo? / ¿seguir siendo uno mismo?', r"cambiar el mundo"),
+    ('N2 individuo ↔ estructura (vector / matriz)', r"individuo"),
+    ('N3 agencia ↔ estructura', r"agencia"),
+]
+# Removed on purpose, with the commit that did it.
+ORIGIN_IDEAS_REMOVED = {
+    "O11 viaje con recurso agotable, consumo en U, v*": "f6d1951, 2026-07-05: reconstrucción desde primeros "
+    "principios; era otro problema, y su lección (el óptimo no se calcula, se sondea) vive en «se mide»",
+}
+
+
+def origin_ideas_missing(paper: str) -> list[str]:
+    """Ideas of the origin with no match in the paper and no recorded reason for leaving it."""
+    return [n for n, p in ORIGIN_IDEAS if n not in ORIGIN_IDEAS_REMOVED and not re.search(p, paper)]
+
+
+def layer_noise(text: str) -> dict[str, float]:
+    """Words per sentence and % over 40 words in any text (tables and quoted statements left out).
+
+    `prose_noise` measured only the body (2026-11-12). On 2026-11-13 the appendices, 80 % of the paper,
+    still averaged 40.6 words per sentence with 425 sentences over 40, unseen by any ceiling.
+    """
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"\$\$.*?\$\$", " F ", text, flags=re.S)
+    text = re.sub(r"(?m)^\[[0-9a-fv:]+\]:.*$", "", text)
+    prose = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(("|", ">")))
+    # paragraph by paragraph, so a heading, a list item or a caption is never glued to the next sentence,
+    # and a sentence may start with «, $ or a digit (the volumes' reader found 28 false long sentences)
+    sentences = []
+    for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*] |\d+\. |#))", prose):
+        block = block.strip()
+        if not block or block.startswith("#") or block.startswith("---"):
+            continue
+        flat = re.sub(r"\s+", " ", re.sub(r"^(?:[-*]|\d+\.)\s+", "", block))
+        for x in re.split(r"(?<=[.!?:])\s+(?=[A-ZÁÉÍÓÚ¿*«$\d(])", flat):
+            if len(x.split()) > 3:
+                sentences.append(len(x.split()))
+    if not sentences:
+        return {"frase_media": 0.0, "frases_largas_pct": 0.0}
+    return {
+        "frase_media": round(sum(sentences) / len(sentences), 1),
+        "frases_largas_pct": round(100 * sum(x > 40 for x in sentences) / len(sentences), 1),
+    }
+
+
+def appendix_noise(paper: str) -> dict[str, float]:
+    return layer_noise(paper[paper.index("\n## Apéndice A.") : paper.index("## Referencias")])
+
+
+def series_noise() -> dict[str, float]:
+    return layer_noise("\n\n".join(p.read_text(encoding="utf-8") for p in VOLUMES))
+
+
 def measure() -> dict:
     paper = PAPER.read_text(encoding="utf-8")
     roots = roots_report(paper)
@@ -212,6 +358,9 @@ def measure() -> dict:
         "cuerpo": body_weights(paper),
         "serie": series_weights(),
         "sin_clase": unclassified(paper),
+        "ruido": prose_noise(paper),
+        "ruido_apendices": appendix_noise(paper),
+        "ruido_serie": series_noise(),
     }
 
 
@@ -239,6 +388,9 @@ def main() -> int:
         f"\nSerie ({m['serie']['palabras']} palabras): raíz {m['serie']['raiz']} %, "
         f"segundo hilo {m['serie']['segundo-hilo']} %"
     )
+    print("\nRuido de la prosa del cuerpo (07-02: 23,4 / 7,9 / 3,9 / 1,1 / 156):")
+    for k, v in m["ruido"].items():
+        print(f"  {k:20} {v:6}")
     if m["sin_clase"]:
         print(
             "\nSecciones sin clase (clasificarlas en SECTION_CLASS):", *m["sin_clase"], sep="\n  "

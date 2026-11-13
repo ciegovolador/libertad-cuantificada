@@ -355,7 +355,9 @@ def unwrap_table_figures(typ_src: str) -> str:
             m += 1
         n_unwrapped += 1
         i = m
-    if n_unwrapped == 0:
+    # A source with no tables (Apéndices H and M, cut as one monograph on 2026-11-13) legitimately has
+    # nothing to unwrap; the shape-change alarm is for output that HAS tables in an unknown wrapping.
+    if n_unwrapped == 0 and re.search(r"\btable\(", typ_src):  # any table call, with or without «#»
         raise RuntimeError(
             "No table figure()s found to unwrap — Pandoc's table-wrapping "
             "output shape changed; update the markers above."
@@ -418,7 +420,8 @@ def build_fingerprint(src: Path = SRC) -> str:
     short = h.hexdigest()[:8]
     today = datetime.date.today().isoformat()
     edition = edition_tag()
-    head = f"Edición {edition.split('-')[1]} · " if edition else ""
+    # a draft says so on every page: the local site shows it, and publish_web.py refuses to ship it
+    head = f"Edición {edition.split('-')[1]} · " if edition else "Borrador, no es una edición · "
     return f"{head}build {short} · {today} · git {git_revision()}"
 
 
@@ -427,6 +430,10 @@ def outputs_for(src: Path) -> tuple[Path, Path, Path | None]:
     series gets artifacts/volumenes/<name>.pdf, from the same pipeline and the same source tree."""
     if src.resolve() == SRC.resolve():
         return OUT_TYP, OUT_PDF, WEB_COPY
+    mono = ROOT / "artifacts" / "monografias"
+    if src.resolve().parent == mono.resolve():  # a piece cut from paper.md by analysis/monographs.py
+        base = mono / src.stem
+        return base.with_suffix(".typ"), base.with_suffix(".pdf"), ROOT / "artifacts" / "web" / "monografias" / f"{src.stem}.pdf"
     base = ROOT / "artifacts" / "volumenes" / src.stem
     return base.with_suffix(".typ"), base.with_suffix(".pdf"), ROOT / "artifacts" / "web" / "volumenes" / f"{src.stem}.pdf"
 
@@ -476,13 +483,25 @@ def build(src: Path = SRC) -> int:
         print(r.stderr, file=sys.stderr)  # warnings only, non-fatal
     print(f"wrote {out_pdf}")
 
-    if web_copy is not None and edition_tag():
+    # The local site always shows the PDF just built (2026-11-13: it kept an untracked 2026-10-30 build,
+    # «the last edition's», although no edition had ever been tagged). The edition rule (ERRATA.md) is
+    # enforced where it matters, at publishing: publish_web.py refuses a draft PDF.
+    if web_copy is not None:
         web_copy.parent.mkdir(parents=True, exist_ok=True)
         web_copy.write_bytes(out_pdf.read_bytes())
-        print(f"wrote {web_copy} (edition {edition_tag()})")
-    elif web_copy is not None:
-        print(f"not an edition ({git_revision()}): the site keeps the last edition's PDF; {web_copy.name} not copied")
+        tag = edition_tag()
+        print(f"wrote {web_copy} ({'edition ' + tag if tag else 'draft, not an edition'})")
+    for stale in stale_volume_pdfs():
+        stale.unlink()
+        print(f"removed {stale} (its volume no longer exists)")
     return 0
+
+
+def stale_volume_pdfs() -> list[Path]:
+    """Volume PDFs, local or on the site, whose source volume no longer exists (renumbered series)."""
+    current = {p.stem for p in (ROOT / "manuscript").glob("volumen-*.md")}
+    dirs = [ROOT / "artifacts" / "volumenes", ROOT / "artifacts" / "web" / "volumenes"]
+    return sorted(p for d in dirs if d.is_dir() for p in d.glob("volumen-*.pdf") if p.stem not in current)
 
 
 if __name__ == "__main__":

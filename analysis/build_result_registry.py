@@ -185,6 +185,22 @@ def insert_heading_anchors(paper_text, headings):
     return HEADING.sub(sub, paper_text)
 
 
+def insert_section_anchors(paper_text, sections):
+    """Escribe el ancla de cada subsección de apéndice que todavía no la tiene (idempotente).
+
+    2026-11-07: al mover §6.4 al Apéndice O nació «### O.2», y el builder le daba un uuid nuevo en
+    cada corrida sin escribirlo, la misma falla que los resultados tenían hasta la ronda 3 del
+    comité: los encabezados del cuerpo ya escribían su ancla, las subsecciones no.
+    """
+    ids = iter(x["id"] for x in sections)
+
+    def sub(m):
+        uid = next(ids)
+        return m.group(0) if m.group(1) else f"<!-- id: {uid} -->\n{m.group(0)}"
+
+    return SECTION.sub(sub, paper_text)
+
+
 # Apéndices whose top-level numbered items are cited from outside the paper. Apéndice N is
 # the list of open problems "en orden de importancia": reordering it is expected, and
 # NUCLEO.md's "§5 ítem 9" pointers already broke once when the list moved out of §5.
@@ -311,8 +327,25 @@ def main():
     for e in entries:
         e["coq"] = coq.get(e["display"], [])
     sections = parse_sections(paper_text)
+    unanchored_sections = [x for x, m in zip(sections, SECTION.finditer(paper_text), strict=True) if not m.group(1)]
+    if unanchored_sections:
+        if "--check" in sys.argv:
+            print("subsecciones sin ancla en paper.md: " + ", ".join(x["display"] for x in unanchored_sections)
+                  + " — correr analysis/build_result_registry.py (sin --check) para escribirlas")
+            return 1
+        previous = {}
+        if REGISTRY.exists():
+            previous = {x["display"]: x["id"] for x in json.loads(REGISTRY.read_text(encoding="utf-8"))["sections"]}
+        anchored_ids = {x["id"] for x in sections if x not in unanchored_sections}
+        for x in unanchored_sections:
+            old = previous.get(x["display"])
+            if old and old not in anchored_ids:
+                x["id"] = old
+        paper_text = insert_section_anchors(paper_text, sections)
+        PAPER.write_text(paper_text, encoding="utf-8")
+        print("anclas escritas en paper.md: " + ", ".join(x["display"] for x in unanchored_sections))
     headings = parse_headings(paper_text)
-    missing = [h["display"] for h, m in zip(headings, HEADING.finditer(paper_text)) if not m.group(1)]
+    missing = [h["display"] for h, m in zip(headings, HEADING.finditer(paper_text), strict=True) if not m.group(1)]
     if missing:
         if "--check" in sys.argv:
             print("secciones sin ancla en paper.md: " + ", ".join(missing)

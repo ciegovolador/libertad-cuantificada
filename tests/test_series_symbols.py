@@ -32,30 +32,30 @@ REGISTRY = {
     "gamma": {
         1: "pendiente de la curva de reacción",
         2: "pendiente de la curva de reacción",
-        3: "pendiente de la curva de reacción",
+        4: "pendiente de la curva de reacción",
     },
     "xi": {1: "punto intermedio del valor medio"},
-    "lambda": {2: "autovalor", 3: "autovalor", 4: "autovalor"},
+    "lambda": {2: "autovalor", 4: "autovalor", 5: "autovalor"},
     "rho": {
         2: "radio espectral, factor de contracción",
-        4: "radio espectral, factor de contracción",
+        5: "radio espectral, factor de contracción",
     },
-    "Delta": {3: "1 - alpha beta", 4: "1 - alpha beta"},
-    "alpha": {3: "pendiente del perseguidor", 4: "pendiente del perseguidor"},
-    "beta": {3: "pendiente del evasor", 4: "pendiente del evasor"},
-    "theta": {3: "reglas de los jugadores", 4: "reglas de los jugadores"},
-    "omega": {3: "frecuencia angular del giro", 4: "frecuencia angular del giro"},
-    "eta": {5: "paso", 6: "paso"},
-    "kappa": {5: "disipación mínima del lazo"},
-    "varphi": {6: "regla de autómata"},
+    "Delta": {4: "1 - alpha beta", 5: "1 - alpha beta"},
+    "alpha": {4: "pendiente del perseguidor", 5: "pendiente del perseguidor"},
+    "beta": {4: "pendiente del evasor", 5: "pendiente del evasor"},
+    "theta": {4: "reglas de los jugadores", 5: "reglas de los jugadores"},
+    "omega": {4: "frecuencia angular del giro", 5: "frecuencia angular del giro"},
+    "eta": {6: "paso", 7: "paso"},
+    "kappa": {6: "disipación mínima del lazo"},
+    "varphi": {7: "regla de autómata"},
     "tau": {
-        6: "inversa de la temperatura por celda, 1/(nT)",
         7: "inversa de la temperatura por celda, 1/(nT)",
+        8: "inversa de la temperatura por celda, 1/(nT)",
     },
-    "sigma": {6: "correlación tanh tau", 7: "correlación tanh tau"},
-    "psi": {7: "factor de una regla separable"},
-    "delta": {7: "separación mínima entre valores"},
-    "mu": {8: "descuento por paso"},
+    "sigma": {7: "correlación tanh tau", 8: "correlación tanh tau"},
+    "psi": {8: "factor de una regla separable"},
+    "delta": {8: "separación mínima entre valores"},
+    "mu": {9: "descuento por paso"},
 }
 
 # bold-defined terms that recur, each the same object restated so the later volume reads alone
@@ -174,21 +174,21 @@ TERMS = {
         2: "γ, cuánto responde el entorno a una unidad de esfuerzo",
     },
     "regla": {
-        3: "número que un jugador suma a su respuesta",
         4: "número que un jugador suma a su respuesta",
         5: "número que un jugador suma a su respuesta",
-        6: "tabla de un autómata: el valor de cada vecindario",
+        6: "número que un jugador suma a su respuesta",
         7: "tabla de un autómata: el valor de cada vecindario",
         8: "tabla de un autómata: el valor de cada vecindario",
+        9: "tabla de un autómata: el valor de cada vecindario",
     },
     "lectura": {
-        6: "b, lo que devuelve la atención",
         7: "b, lo que devuelve la atención",
         8: "b, lo que devuelve la atención",
+        9: "b, lo que devuelve la atención",
     },
     "margen": {
         2: "margen de continuación, 1 - rho",
-        4: "margen de continuación, 1 - rho",
+        5: "margen de continuación, 1 - rho",
     },
     # 2026-11-07: an adversarial read of the thesis found «sensibilidad» defined in volume 4 and
     # proposed for the thesis with another object; registering it is what lets tests/test_thesis.py
@@ -196,20 +196,20 @@ TERMS = {
     # 2026-11-07, comité ronda 3: the thesis said «giro» for the antisymmetric part while volumes
     # 3–4 use it for rules that circle; registering the thesis's image words lets tests/test_thesis.py
     # require that each one lands, with its sense, in the volume that owns it
-    "giro": {4: "las reglas dan vueltas sin llegar: autovalores complejos de J"},
-    "paisaje": {4: "la parte simétrica de J, con pozos y lomas"},
-    "duda": {6: "la temperatura: cuánto reparte la atención entre lo que se parece"},
+    "giro": {5: "las reglas dan vueltas sin llegar: autovalores complejos de J"},
+    "paisaje": {5: "la parte simétrica de J, con pozos y lomas"},
+    "duda": {7: "la temperatura: cuánto reparte la atención entre lo que se parece"},
     "sensibilidad": {
-        4: "cuánto se mueven las posiciones asentadas cuando una regla se mueve un poco",
+        5: "cuánto se mueven las posiciones asentadas cuando una regla se mueve un poco",
     },
     "conducta": {
         1: "la conducta de un oligopolio, en economía",
-        5: "b, lo que devuelve la atención",
         6: "b, lo que devuelve la atención",
+        7: "b, lo que devuelve la atención",
     },
 }
 BRIDGES = {
-    ("regla", 6): "«regla» nombraba otra cosa",
+    ("regla", 7): "«regla» nombraba otra cosa",
 }
 
 
@@ -274,3 +274,63 @@ def test_every_tracked_term_has_a_row_in_the_reading_guide():
 def test_guide_term_detector_is_not_vacuous():
     guide = "x\n\n| En la serie | En el paper | Qué es |\n|---|---|---|\n| regla | θ | un número |\n\nfin"
     assert guide_term_gaps(guide, {"regla": {}, "lazo": {}}) == ["lazo"]
+
+
+# --- Latin letters shared by consecutive volumes (2026-11-12) -------------------------------------
+# The registry above covers Greek letters only. Volume 3, written on 2026-11-12, reused $u$ and $m$,
+# which volume 2 had just used for an effort and a whole number, and volume 4 reused $u$ again: an
+# in-order newcomer read found it, no guard did. Meanings for every Latin letter would be a long
+# registry of indices, so this is a baseline instead, like coq/known-duplicate-names.txt: the letters
+# two consecutive volumes share today are acknowledged, and a NEW shared letter fails until its
+# meaning in both volumes is written in LATIN_SHARED_MEANINGS.
+LATIN_SHARED_BASELINE = {
+    (1, 2): {"u", "v"},
+    (4, 5): {"E", "J", "P", "t", "x", "z"},
+    (5, 6): {"J", "z"},
+    (6, 7): {"C", "R", "T", "V", "W", "Z", "b", "c", "e", "i", "j", "p", "q", "w"},
+    (7, 8): {"C", "N", "T", "V", "b", "e", "i", "j", "w", "x"},
+    (8, 9): {"C", "N", "T", "V", "b", "e", "g", "i", "j", "m", "w"},
+}
+# (volume pair, letter) -> the meaning it has in both, when a new shared letter is legitimate
+LATIN_SHARED_MEANINGS: dict[tuple[tuple[int, int], str], str] = {}
+
+
+def latin_letters(text: str) -> set[str]:
+    text = text.split("<!-- Referencias")[0]
+    text = re.sub(r"(?s)## De dónde viene\n.*?(?=\n## )", "", text)
+    text = re.sub(r"(?s)## Lo que sigue\n.*$", "", text)
+    math = " ".join(re.findall(r"\$\$?([^$]+)\$\$?", text))
+    math = re.sub(r"\\[a-zA-Z]+", "", math)
+    return set(re.findall(r"(?<![a-zA-Z])([a-zA-Z])(?![a-zA-Z])", math))
+
+
+def latin_problems(
+    vols: dict[int, str], baseline=LATIN_SHARED_BASELINE, meanings=LATIN_SHARED_MEANINGS
+):
+    letters = {n: latin_letters(t) for n, t in vols.items()}
+    bad = []
+    for n in sorted(letters):
+        if n + 1 not in letters:
+            continue
+        shared = letters[n] & letters[n + 1]
+        for x in sorted(shared - baseline.get((n, n + 1), set())):
+            if ((n, n + 1), x) not in meanings:
+                bad.append(
+                    f"${x}$ appears in volumes {n} and {n + 1}: register its meaning in both, or pick another letter"
+                )
+    return bad
+
+
+def test_consecutive_volumes_add_no_unregistered_shared_letter():
+    vols = {}
+    for p in (ROOT / "manuscript").glob("volumen-*.md"):
+        vols[int(re.match(r"volumen-(\d+)-", p.name).group(1))] = p.read_text(encoding="utf-8")
+    problems = latin_problems(vols)
+    assert not problems, problems
+
+
+def test_latin_letter_detector_is_not_vacuous():
+    # the 2026-11-12 defect: volume 3 used $u$ and $m$ right after volume 2 did
+    vols = {2: "Esfuerzo $u_{t+1}$ y $2m$ pasos.", 3: "La fracción $u$ y la tasa $m$."}
+    assert len(latin_problems(vols, baseline={}, meanings={})) == 2
+    assert not latin_problems(vols, baseline={(2, 3): {"u", "m"}}, meanings={})

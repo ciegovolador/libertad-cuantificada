@@ -300,7 +300,7 @@ def test_paper_axiom_count_matches_the_tree():
     # the moment someone rewords the prose -- demonstrated 2026-09-05 by
     # changing "contiene" to "incluye" and watching this test pass. Fail loudly
     # instead: an unparseable claim is a broken guard, not a satisfied one.
-    m = _re.search(r"el bundle (?:contiene|incluye|tiene) \*\*(\w+)\*\*", paper)
+    m = _re.search(r"[Ee]l bundle (?:contiene|incluye|tiene) \*\*(\w+)\*\*", paper)  # sentence-initial too (2026-11-13)
     assert m, (
         "could not locate §6.4's axiom-count sentence. If the wording changed, update "
         "this pattern -- do NOT let the check vanish silently, which is exactly how "

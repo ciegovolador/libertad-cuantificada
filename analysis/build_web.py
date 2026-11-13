@@ -25,6 +25,7 @@ from pathlib import Path
 import markdown
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lab_theme  # noqa: E402
 import nav_map  # noqa: E402
 import shared_utils  # noqa: E402
 from build_pdf import (  # noqa: E402
@@ -310,13 +311,41 @@ def build_sidebar(flat_toc) -> str:
     return "<ul>" + "".join(items) + "</ul>"
 
 
+_HEADING_NUMBER = re.compile(r"(?:Apéndice\s+)?([A-Z]?\.?\d+(?:\.\d+)*|[A-Z])\b")
+
+
+def heading_number(inner_html: str) -> str | None:
+    """«2.1», «F.1», «E» or «Resumen» from a heading's text: the stable part of a heading."""
+    text = re.sub(r"<[^>]+>", "", inner_html).strip()
+    if text.startswith("Resumen"):
+        return "Resumen"
+    m = _HEADING_NUMBER.match(text)
+    return m.group(1) if m else None
+
+
+def chip_labs() -> dict[str, str]:
+    """PAPER_LAB_CHIPS resolved from registry ids to heading numbers ('4.5' -> 'reglas-lab')."""
+    import paper_refs
+
+    displays = {uid[:8]: d for uid, d in paper_refs.displays().items()}
+    out = {}
+    for key, lab in nav_map.PAPER_LAB_CHIPS.items():
+        if key == "resumen":
+            out["Resumen"] = lab
+            continue
+        if key not in displays:
+            raise KeyError(f"PAPER_LAB_CHIPS: {key} is not a registry id")
+        out[displays[key].removeprefix("§").removeprefix("Apéndice ").strip()] = lab
+    return out
+
+
 def inject_paper_lab_chips(html: str) -> str:
     """Inject '▶ probalo en el lab' chips after headings that have a corresponding lab."""
-    lab_for_section = nav_map.PAPER_LAB_CHIPS
+    lab_for_number = chip_labs()
 
     def repl(m: re.Match) -> str:
         tag, hid, inner = m.group(1), m.group(2), m.group(3)
-        lab_slug = lab_for_section.get(hid)
+        lab_slug = lab_for_number.get(heading_number(inner) or "")
         # only a lab of the paper's own layer or below (STYLE_GUIDE §XXV)
         if lab_slug and nav_map.layer_of(lab_slug) >= 3:
             entry = nav_map.entry_for(lab_slug)
@@ -340,12 +369,12 @@ def inject_paper_lab_chips(html: str) -> str:
 def stale_chip_keys(html: str) -> list[str]:
     """PAPER_LAB_CHIPS keys that match no heading of the built paper.
 
-    The keys are pandoc heading slugs typed by hand; an accent dropped from one
-    ("con-sus-limites" for "con-sus-límites") silently left §4.3 and §4.4 without
-    their chip. main() makes a stale key a build error, not a missing chip.
+    The keys were pandoc heading slugs typed by hand: an accent dropped from one left §4.3 and
+    §4.4 without their chip, and a renamed §4.5 broke the build (2026-11-12). They are registry
+    ids now, matched by heading number; main() still makes an unmatched one a build error.
     """
-    ids = set(re.findall(r'<h[23]\s+id="([^"]+)"', html))
-    return [k for k in nav_map.PAPER_LAB_CHIPS if k not in ids]
+    numbers = {heading_number(m) for m in re.findall(r'<h[23]\s+id="[^"]+">(.*?)</h[23]>', html, re.S)}
+    return [k for k in chip_labs() if k not in numbers]
 
 
 def main() -> int:
@@ -378,7 +407,7 @@ def main() -> int:
         .replace("{katex_css}", inline_katex_css())
         .replace("{sidebar}", sidebar)
         .replace("{toolbar_links}", toolbar_links())
-        .replace("{pdf_link}", '      <a class="tb-link" href="paper.pdf" rel="noopener" '
+        .replace("{pdf_link}", f'      <a class="tb-link" href="{lab_theme.asset_href("paper.pdf")}" rel="noopener" '
                  'title="Descargar el paper en PDF">⭳ PDF</a>\n' if nav_map.paper_pdf_available() else "")
         .replace("{body}", html)
     )

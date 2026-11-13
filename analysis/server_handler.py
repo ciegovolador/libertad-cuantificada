@@ -54,6 +54,9 @@ class LibertadHandler(http.server.SimpleHTTPRequestHandler):
         return "gzip" in self.headers.get("Accept-Encoding", "")
 
     def end_headers(self):
+        # A local preview must show the build just made (2026-11-13: a PDF stayed old for hours). With no
+        # Cache-Control a browser caches by heuristic, ~10 % of the file's age, so an old file looks fresh.
+        self.send_header("Cache-Control", "no-cache")
         if self._is_coq_path():
             self.send_header("Cross-Origin-Opener-Policy", "same-origin")
             self.send_header("Cross-Origin-Embedder-Policy", "require-corp")

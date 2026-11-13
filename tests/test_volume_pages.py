@@ -98,7 +98,9 @@ def test_every_volume_page_links_the_lab_that_runs_its_example():
 def test_an_unknown_volume_token_fails_the_build():
     import volume_refs
 
-    assert "volumen 5" in volume_refs.resolve_tokens("[[vol:e4265d85]]")
+    assert "volumen 6" in volume_refs.resolve_tokens(
+        "[[vol:e4265d85]]"
+    )  # 5 until volume 3 was inserted
     with pytest.raises(KeyError):
         volume_refs.resolve_tokens("[[vol:00000000]]")
 
@@ -110,6 +112,17 @@ def test_the_series_page_opens_with_the_thesis_from_its_one_source():
     assert text.startswith("La libertad es la derivada del vínculo entre una persona y su entorno")
     assert "según el promedio de cuánto cambia la regla" in text
     assert bv.thesis() in bv.render_index(bv.volumes()) or "&" in text
+
+
+def test_the_series_page_counts_its_volumes_from_the_files():
+    """«Los ocho volúmenes» stayed on the series page after the ninth was written (2026-11-12)."""
+    import counts
+
+    page = bv.render_index(bv.volumes())
+    assert f"Los {counts.VALUES['volumes_es']()} volúmenes" in page
+    for word in counts._ES:
+        if word != counts.VALUES["volumes_es"]():
+            assert f"Los {word} volúmenes" not in page, word
 
 
 SERIES_LAYER = 2  # the volumes and serie.html are the introductory layer (STYLE_GUIDE §XXV)
@@ -151,3 +164,14 @@ def test_series_pages_link_only_their_layer_and_the_one_below():
 def test_series_link_detector_is_not_vacuous():
     page = '<div id="contenido"><a href="paper.html#x">p</a><a href="coq/index.html">c</a></div>'
     assert series_page_link_problems(page) == ["coq/index.html"]
+
+
+def test_stale_volume_pages_are_detected(tmp_path, monkeypatch):
+    """A page whose volume was renamed is removed by the builder (2026-11-12, volume 3 inserted)."""
+    import build_volumes_web as bvw
+
+    monkeypatch.setattr(bvw, "WEB", tmp_path)
+    (tmp_path / "volumen-3-viejo.html").write_text("x", encoding="utf-8")
+    (tmp_path / "volumen-3-nuevo.html").write_text("x", encoding="utf-8")
+    vols = [Path("manuscript/volumen-3-nuevo.md")]
+    assert [p.name for p in bvw.stale_pages(vols)] == ["volumen-3-viejo.html"]

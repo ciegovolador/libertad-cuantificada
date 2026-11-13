@@ -205,11 +205,13 @@ def e3_census(text: str):
     }
 
 
-def test_e3_census_in_section_6_1_matches_tables():
-    t = _paper()
-    c = e3_census(t)
+def test_e3_census_matches_tables():
+    """The census lived in §6.1 until 2026-11-07 and moved to E.3, next to the tables it counts;
+    the sentence is found wherever it is, and its numbers must still be the tables'."""
+    t = re.sub(r"\s+", " ", _paper())
+    c = e3_census(_paper())
     m = re.search(
-        r"De las\s+(\d+) celdas de las dos tablas \((?:Apéndice )?E\.3\): (\d+) llevan al menos una marca \*\*✓\*\*, "
+        r"De las\s+(\d+) celdas(?: de las dos tablas \((?:Apéndice )?E\.3\))?[:,] (\d+) llevan al menos una marca \*\*✓\*\*, "
         r"(\d+) son \*\*∅\*\* puro y (\d+)\s+son \*\*—\*\*.*?Las \*\*(\d+)\*\* restantes se reparten en "
         r"(\d+) de sólo\s+\*\*~\*\*.*?(\d+) de sólo \*\*≈\*\*.*?y (\d+) que llevan ambas\.\s+"
         r"Contadas como marcas y no como celdas, \*\*~\*\* aparece (\d+) veces y \*\*≈\*\* (\d+)",

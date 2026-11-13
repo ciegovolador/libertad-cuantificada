@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the series on the site: artifacts/web/serie.html and one page per volume.
 
-Estrategia editorial 2026-11-06, §2: one source, every format. The eight volumes are the
+Estrategia editorial 2026-11-06, §2: one source, every format. The volumes are the
 foundational papers for the general public, and until now they reached neither the site nor any
 PDF. Each page is rendered from `manuscript/volumen-*.md` with the paper's own markdown and KaTeX
 pipeline (`build_web.build_body_html`) and the shared page shell (`template_base.render_page`, which
@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 
 import build_web  # noqa: E402
+import counts  # noqa: E402
+import essence_check  # noqa: E402
 import lab_theme  # noqa: E402
 import paper_refs  # noqa: E402
 import template_base  # noqa: E402
@@ -39,6 +41,7 @@ WEB = ROOT / "artifacts" / "web"
 VOLUME_LABS = {
     "dee69cb0": "meta-lab#panel-escalar",
     "5e21a45c": "continuacion-lab#panel-autovector",
+    "7c108629": "lewin-lab#r0",  # R0 = g·λ_cult/μ_cult, the volume's example (2026-11-12)
     "90e04893": "reglas-lab#juego-lento",
     "ef502799": "reglas-lab#juego-lento",
     "e4265d85": "campo-lab#vol5",
@@ -130,7 +133,7 @@ def render_volume(path: Path, headings: dict[str, str], vols: list[Path]) -> str
         nav.append(f'<a href="{slug}.html{"#" + anchor if anchor else ""}">el ejemplo, para correrlo</a>')
     pdf = WEB / "volumenes" / f"{path.stem}.pdf"
     if pdf.exists():
-        nav.append(f'<a href="volumenes/{path.stem}.pdf">PDF</a>')
+        nav.append(f'<a href="{lab_theme.asset_href(f"volumenes/{path.stem}.pdf")}">PDF</a>')
     footer = '<p class="note">' + " · ".join(nav) + ' · <a href="paper.html">el paper, donde se refuta</a></p>'
     title = meta.get("title", path.stem)
     page_body = f'<div class="wrap" id="contenido" tabindex="-1"><h1>{_html.escape(title)}</h1>{body}{footer}</div>'
@@ -145,21 +148,53 @@ def render_volume(path: Path, headings: dict[str, str], vols: list[Path]) -> str
     )
 
 
+# The two groups of the series page. Which volume carries a root of the thesis comes from
+# `essence_check.VOLUME_CARRIES` (estrategia editorial §10), never from a list typed here: on 2026-11-07
+# the page listed the eight volumes as one sequence, and nothing told a reader that two carried the
+# thesis and six the second thread.
+GROUPS = {
+    True: ("La tesis", "Las dos libertades, con sus raíces: el campo de Lewin, medir empujando, seguir jugando."),
+    False: (
+        "El segundo hilo",
+        "Las reglas de los jugadores, la atención que las mueve y los autómatas. Cada volumen se apoya en "
+        "una de las dos libertades y no es la tesis.",
+    ),
+}
+
+
 def render_index(vols: list[Path]) -> str:
-    items = []
+    sections, current, items = [], None, []
+
+    def close() -> None:
+        if items:
+            title, lead = GROUPS[current]
+            start = int(items[0][0])
+            sections.append(
+                f"<h2>{title}</h2><p>{lead}</p>"
+                f'<ol class="serie" start="{start}">{"".join(li for _, li in items)}</ol>'
+            )
+
     for i, v in enumerate(vols, 1):
         md = v.read_text(encoding="utf-8")
         meta, _ = build_web.parse_front_matter(md)
+        root = bool(essence_check.VOLUME_CARRIES.get(str(meta.get("id", ""))[:8]))
+        if root is not current:
+            close()
+            current, items = root, []
         items.append(
-            f'<li><a href="{v.stem}.html"><strong>{i}. {_html.escape(meta.get("title", v.stem))}</strong></a>'
-            f"<br>{_abstract(md)}</li>"
+            (
+                i,
+                f'<li><a href="{v.stem}.html"><strong>{i}. {_html.escape(meta.get("title", v.stem))}</strong></a>'
+                f"<br>{_abstract(md)}</li>",
+            )
         )
+    close()
     body = (
         '<div class="wrap" id="contenido" tabindex="-1"><h1>La serie</h1>'
         f'<p class="lead">{_html.escape(thesis())}</p>'
-        "<p>Ocho volúmenes cortos, que se leen en orden. Cada uno se lee solo y cierra con una tabla que "
+        "<p>Volúmenes cortos, que se leen en orden. Cada uno se lee solo y cierra con una tabla que "
         'lleva cada resultado a su enunciado en <a href="paper.html">el paper</a>, que es donde se refuta.</p>'
-        f'<ol class="serie">{"".join(items)}</ol></div>'
+        f'{"".join(sections)}</div>'
     )
     return template_base.render_page(
         title="La serie",
@@ -168,7 +203,8 @@ def render_index(vols: list[Path]) -> str:
         head_css=head_css(),
         include_nav=True,
         include_site_css=True,
-        description="Los ocho volúmenes de la serie, en orden.",
+        # the count comes from the files, never typed: «ocho» outlived the ninth volume (2026-11-12)
+        description=f"Los {counts.VALUES['volumes_es']()} volúmenes de la serie, en orden.",
     )
 
 
@@ -183,7 +219,17 @@ def main() -> int:
         print(f"wrote {out.relative_to(ROOT)}")
     INDEX.write_text(render_index(vols), encoding="utf-8")
     print(f"wrote {INDEX.relative_to(ROOT)}")
+    for stale in stale_pages(vols):
+        stale.unlink()
+        print(f"removed {stale.relative_to(ROOT)} (no volume has that name any more)")
     return 0
+
+
+def stale_pages(vols: list[Path]) -> list[Path]:
+    """Built volume pages whose source no longer exists. 2026-11-12: inserting volume 3 renamed six
+    files, and the pages under the old names stayed on the site, reachable and out of date."""
+    current = {f"{v.stem}.html" for v in vols}
+    return sorted(p for p in WEB.glob("volumen-*.html") if p.name not in current)
 
 
 if __name__ == "__main__":

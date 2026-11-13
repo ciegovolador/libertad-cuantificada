@@ -40,6 +40,9 @@ artifacts/*.png
 artifacts/*.svg
 artifacts/*.pdf
 artifacts/volumenes/
+artifacts/monografias/
+artifacts/web/volumenes/
+artifacts/web/monografias/
 artifacts/*.html
 artifacts/web/*.html
 artifacts/web/*.pdf

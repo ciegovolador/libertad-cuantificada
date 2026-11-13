@@ -9,6 +9,7 @@ and the same localStorage keys for theme + visited tracking.
 from pathlib import Path
 
 import build_mapa
+import lab_theme
 import nav_map
 import paper_refs
 import template_base
@@ -170,7 +171,7 @@ def render() -> str:
     stops_str = ",\n".join(stops_items)
 
     # Primary CTA + two secondary links in secondary-links div
-    pdf = '\n        <a href="paper.pdf">Descargar PDF</a>' if nav_map.paper_pdf_available() else ""
+    pdf = f'\n        <a href="{lab_theme.asset_href("paper.pdf")}">Descargar PDF</a>' if nav_map.paper_pdf_available() else ""
     doors = f"""
       <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">

@@ -15,8 +15,10 @@ import build_pdf_typst as b  # noqa: E402
 
 
 def test_every_volume_has_its_own_pdf_path_and_the_paper_keeps_its_own():
-    paths = {b.outputs_for(v)[1] for v in sorted((ROOT / "manuscript").glob("volumen-*.md"))}
-    assert len(paths) == 8 and all(p.parent.name == "volumenes" for p in paths)
+    vols = sorted((ROOT / "manuscript").glob("volumen-*.md"))
+    paths = {b.outputs_for(v)[1] for v in vols}
+    # one distinct path per volume file, never a typed count: «== 8» failed on the ninth (2026-11-12)
+    assert len(paths) == len(vols) and all(p.parent.name == "volumenes" for p in paths)
     assert b.outputs_for(b.SRC)[1] == b.OUT_PDF
 
 
@@ -24,3 +26,83 @@ def test_fingerprint_names_the_source_and_the_git_revision():
     vol = sorted((ROOT / "manuscript").glob("volumen-*.md"))[0]
     assert "· git " in b.build_fingerprint(vol)
     assert b.build_fingerprint(vol) != b.build_fingerprint(b.SRC)
+
+
+# 2026-11-13: «the PDF after a build is old». The local site kept an untracked 2026-10-30 build as «the
+# last edition's» although no edition had ever been tagged, the pages checked artifacts/paper.pdf but
+# linked the site copy, and every volume page linked a PDF the site did not have.
+
+
+def test_a_draft_says_so_on_every_page():
+    if b.edition_tag():
+        return
+    assert b.build_fingerprint(b.SRC).startswith("Borrador, no es una edición")
+
+
+def test_stale_volume_pdfs_are_detected(tmp_path, monkeypatch):
+    (tmp_path / "manuscript").mkdir()
+    (tmp_path / "manuscript" / "volumen-1-a.md").write_text("x")
+    d = tmp_path / "artifacts" / "volumenes"
+    d.mkdir(parents=True)
+    (d / "volumen-1-a.pdf").write_bytes(b"")
+    (d / "volumen-1-viejo.pdf").write_bytes(b"")
+    monkeypatch.setattr(b, "ROOT", tmp_path)
+    assert [p.name for p in b.stale_volume_pdfs()] == ["volumen-1-viejo.pdf"]
+
+
+def test_publishing_refuses_a_draft_pdf(tmp_path, monkeypatch):
+    import publish_web
+
+    monkeypatch.setattr(publish_web, "ARTIFACTS_WEB", tmp_path)
+    assert publish_web.draft_pdfs() == []
+    (tmp_path / "paper.pdf").write_bytes(b"")
+    if not b.edition_tag():
+        assert publish_web.draft_pdfs() == [tmp_path / "paper.pdf"]
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.after_build
+def test_every_pdf_link_on_the_site_points_to_a_file():
+    import re
+
+    import hashlib
+
+    web = ROOT / "artifacts" / "web"
+    dead, stale, seen = [], [], 0
+    for page in web.glob("*.html"):
+        text = page.read_text(encoding="utf-8", errors="replace")
+        for href, ver in re.findall(r'href="([^"#?]+\.pdf)(?:\?v=([0-9a-f]+))?"', text):
+            seen += 1
+            f = web / href
+            if not f.is_file():
+                dead.append(f"{page.name} -> {href}")
+            elif ver != hashlib.sha256(f.read_bytes()).hexdigest()[:10]:
+                # the PDF was rebuilt and the page was not: a cache keyed on the URL serves the old one
+                stale.append(f"{page.name} -> {href}?v={ver or '(sin hash)'}")
+    assert not dead, dead
+    assert not stale, f"rebuild the pages after the PDF (build_all.sh does): {stale}"
+    if (web / "paper.pdf").is_file():
+        assert seen, "no PDF link found: the link pattern no longer matches the pages"
+
+
+def test_a_source_with_no_tables_builds_and_an_unknown_table_shape_still_fails():
+    """Apéndices H and M, cut as one monograph, have no tables: nothing to unwrap is not an error
+    (2026-11-13). A table in a wrapping the unwrapper does not know still is."""
+    assert b.unwrap_table_figures("= Título\nTexto sin tablas.\n") == "= Título\nTexto sin tablas.\n"
+    try:
+        b.unwrap_table_figures("#figure(table(columns: 2)[a][b], kind: table)")
+    except RuntimeError:
+        return
+    raise AssertionError("an unknown table shape passed")
+
+
+def test_the_edition_check_names_its_blockers():
+    """«When to tag edicion-1» is a list of blockers (analysis/edition_check.py, 2026-11-13)."""
+    import edition_check as ec
+
+    b = ec.blockers(run_ci=False)
+    if ec._git("branch", "--show-current") != "main":
+        assert any("main" in x for x in b)
+    assert ec.next_edition() >= 1
