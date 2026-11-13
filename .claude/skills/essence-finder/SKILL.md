@@ -50,7 +50,7 @@ python3 analysis/essence_check.py --json   # to compare with a previous run
 
 **Define each class before quoting a percentage.** The 2026-11-07 review first said «51 % del cuerpo
 habla del texto», counting the abstract, §1, related work and the conclusion. The narrow class (§1.1,
-§5, §6.1, §6.3, §6.4) is 33 %. Both are true, and only the second is the enemy. The abstract and §1 are
+§5, §6.1, §6.3, §6.4) was 33 %; after the first cut, the same day, it is §5.1 and §6.1. Both are true, and only the second is the enemy. The abstract and §1 are
 the door, which has to carry the roots, and related work is about others. The classes live in
 `SECTION_CLASS`, and a new body section must be classified there or the guard fails.
 
@@ -58,6 +58,97 @@ the door, which has to carry the roots, and related work is about others. The cl
 markers read «la libertad se mide» as the whole `medir` root and «seguir siendo uno mismo» as
 `seguir-jugando`. A root with two halves needs both markers, and the detector is checked on the first
 draft in `test_the_root_detector_is_not_vacuous`.
+
+## 3b. Presence is not weight; measure the noise too
+
+On 2026-11-12, with 7/7 roots at the door, a second pass still found the essence buried. The root
+markers count **presence**. Meanwhile:
+- 55 % of the abstract was the second thread;
+- none of the three results it called new was about freedom;
+- the body's prose had doubled its long sentences and tripled its pointers since the first draft.
+
+`prose_noise` (in the same script) measures five numbers against the first draft: words per
+sentence, % of sentences over 40 words, pointers and meta-talk per thousand words, and the abstract's
+length. `NOISE_CEILING` holds them.
+
+For the door, also count **words per thread**, not only which roots appear. Self-description inside
+the door and the core escapes `SECTION_CLASS`, which classifies whole sections. `meta_por_mil` per
+section finds it: §1 had 15.7 per thousand, against 1.1 in the first draft.
+
+Validate the splitter on a hand-read sample first: tables and quoted statements are not sentences.
+And never propose merging or cutting a second-thread volume to raise the root share. The volumes were
+split for a reason, and the second thread is named, not cut.
+
+**Measure every layer, not the one you were looking at.** `prose_noise` measured only the body. On
+2026-11-13 the body was below the first draft's sentence length, while the appendices, 80 % of the
+paper, were at 40.6 words per sentence and 41.6 % over 40, and nothing failed. `layer_noise` measures
+any text paragraph by paragraph, and the appendices and the series have their own ceilings. When a
+new layer appears (a divulgation post, a lab text), give it its ceiling in the same change.
+
+## 3c. Read all, by relay: presence, weight, work
+
+A measurement sees presence and weight. Only reading everything sees **work**: which result uses each
+root. On 2026-11-12 the third pass read all 7,841 lines and the nine volumes. Thirteen parallel readers
+worked from one brief, `reviews/division/esencia-lectura-2026-11-12/README.md`, which is reusable. It
+found what no detector had:
+- the theorem that ties the two freedoms ($\gamma R_0^2$) lived only in the open-problems list;
+- the *glider* had two incompatible readings and no result;
+- K.11 promised a measurement with no estimator;
+- §7 ended on rules, not on freedom.
+
+How to run it:
+- cut the text at section boundaries into chunks of about 10k words;
+- give every reader the origin, the abstract and §1, and the same eight questions;
+- have each reader note every claim **with its hypotheses**, so the synthesis can find repetition
+  across chunks;
+- verify each finding the plan rests on against the text, and mark it «(verificado)»; the rest keeps
+  its chunk number;
+- treat cut totals as upper bounds: two readers can cut the same claim at different sites.
+
+A proved fact in Apéndice N or O with no numbered home is a buried result
+(`PROVED_IN_OPEN_PROBLEMS_CEILING`).
+The ledger guard only sees rows. A fact proved in Coq with **no** row escapes it: Observación 25
+lived only in N.10 as «eso es lo mecanizado». So every mechanization claim inside Apéndice N must
+name its result (`test_mechanization_claims_in_the_open_problems_name_their_result`). And «está
+mecanizada» placed after a textbook identity can credit the wrong object, as N.11 did with Parseval.
+Name the result whose file proves it.
+
+## 3d. Applying a relay's cuts
+
+A reader's cut proposal is a hypothesis about the text. On 2026-11-12, two of the first three
+proposals checked were wrong: one said a passage had a copy in `sources/`, and it had none; one said a
+passage served neither thread, and it was a counterexample used elsewhere. So the cuts are applied by a
+second pass, `reviews/division/esencia-lectura-2026-11-12/APLICAR.md`. For each proposal it:
+- finds the passage by its text;
+- reads it with its neighbours;
+- greps its uses and the other homes of its claims;
+- logs «aplicado / movido / rechazado / diferido» with the reason.
+
+Paper chunks go one agent at a time, because concurrent edits to one file clobber each other.
+Volumes, which are separate files, can run in parallel.
+
+After each chunk, run **every** test that reads the paper, not a hand-picked list:
+`pytest $(grep -lE "paper\.md|PAPER" tests/test_*.py)`. That is about 300 tests, which run in 16 seconds.
+On 2026-11-13 a short list let two guarded cuts through, a scope qualifier and a counted sentence,
+and only the 90-minute suite found them.
+
+After all chunks, check across them: every `$…$` formula and every number of the pre-cut copy must
+still be in the paper, verbatim or in another notation. That check catches a claim cut in chunk A
+because it lived in chunk B, when chunk B cut that home too.
+
+## 3e. Idea by idea, not only root by root
+
+The roots say what the work is about, and the origin also says many smaller things. On 2026-11-13, after
+four passes on the roots, a ledger of 51 ideas from the first draft, its session and the 07-03 and 07-09
+doors found two that no pass had seen:
+- the field's subjectivity, «el mismo entorno con distinta persona da un campo distinto», the content
+  of $B=f(P,E)$, absent from the series;
+- Lewin's quasi-stationary equilibrium, the origin of the second freedom, absent from the volume of the
+  second freedom.
+
+The ledger lives in `ORIGIN_IDEAS` (`analysis/essence_check.py`). An idea may leave the paper only with
+its reason and its commit in `ORIGIN_IDEAS_REMOVED`. Check each pattern by hand: three of the first ones
+missed text that was there. When a new pass reads the origin, add the ideas it finds to the list.
 
 ## 4. Diagnose the mechanism, not only the symptom
 
@@ -83,6 +174,36 @@ Proposals, ranked by how much essence each returns per word changed. Each one na
 
 Paper edits need the author's sign-off in that turn. Volume and README edits follow the voice rules
 (STYLE_GUIDE §XXIV–§XXV).
+
+## 5b. A root can be false in today's theory: test it before restoring it
+
+The origin's image of Lewin's cycle, «unfreeze → move → refreeze = lower the norm, let the game run,
+raise it», was tested against the current theory before it went back in (2026-11-07). The reading
+failed in both models, but not Lewin's cycle itself. In these models the norm has no content, so they
+cannot represent his refreeze, where the new content becomes the norm. A newcomer read of the
+volume caught the overstatement (2026-11-12). The failures:
+- in the $R_0$ instrument the crossing is transcritical and has no memory, so raising the norm again
+  dissolves the adopted culture;
+- in the self-distillation of §2.2 the fixed point does not depend on the rigidity.
+
+What held was narrower, and was mechanized as Observación 21: a culture lasts as long as the identity
+that transmits it beats the norm. Restore what holds, label it as a reading, and say what failed. A
+root is the origin's question, not a promise that its first answer was right
+(`mechanizing-is-a-test-of-the-claim`).
+
+**A root volume must still obey the series rules.** The identity-and-culture volume builds on
+volumes 2 and 5, never on its predecessor, so every placement needs a second seam. That is the
+author's decision about the series. Do not fake a dependency by naming the previous volume. The author
+chose the second seam on 2026-11-12 (`MAX_SEAMS = 2`, reason written in `tests/test_series_volumes.py`).
+**Inserting a volume renumbers the series**, and what has to move is listed here:
+- the file names and each `series:` line;
+- every «volumen N» inside the volumes;
+- the number-keyed registries (`REGISTRY`, `TERMS`, `BRIDGES`, `SEAMS`);
+- `sw_template.js`, `VOLUME_LABS` and `VOLUME_CARRIES`;
+- the README's hand-numbered list, and «N volúmenes» in CITATION and `.zenodo.json`.
+
+The ids keep every citation outside the volumes. The builder removes pages under old names.
+Transform the `series:` line once: a general «volumen N» pattern already catches it.
 
 ## 6. Persist, so the finding is not lost
 

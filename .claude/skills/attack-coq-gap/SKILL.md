@@ -290,7 +290,7 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    - `Let N` is a top-level name for the stdlib-collision guard, and `N` is the stdlib's binary
      naturals. Name Section abbreviations with the file's prefix (`cmN`).
    - `andb_true_r` needs `Require Import Bool`; `lift_restore` takes its Section's `m` explicitly.
-   - Raising a row to ⊢ moves every copy of its mark (2p adds the ledger's own copies): Apéndice O, the §1.1 map of contents
+   - Raising a row to ⊢ moves every copy of its mark (2p adds the ledger's own copies): Apéndice O (the §1.1 map of contents was cut on 2026-11-07)
      («(Definición 11, Apéndice M.1, ◐)»), the verification table, `TEST_SUMMARY.md` and
      NUCLEO. `test_inline_body_marks_match_apendice_o` catches the body copies; run
      `tests/test_coq_table_drift.py` right after the edit.
@@ -310,7 +310,7 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    $\theta_{k+1}$ uses only iterates up to $k$). Then a closing induction removes the hypothesis.
    Traps:
    - Every mean value theorem of the stdlib (`MVT`, `MVT_cor1`, `MVT_cor2`, `Rolle`,
-     `derive_increasing_interv`) uses `classic`. Name the result in §6.4's disclosure.
+     `derive_increasing_interv`) uses `classic`. Name the result in Apéndice O.1's disclosure (§6.4 until 2026-11-07).
    - After a Section closes, each definition takes only the variables it uses (`ksv_bound` lost
      `n`). Do not write positional argument lists. Use `apply (lemma explicit-vars) with (N := k);
      try assumption`, and print `About lemma.` from a truncated copy of the file when unsure.
@@ -724,8 +724,8 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    with each importer's names and its other imports. The prefix rename (`fdg_`, `jsb_vsub`) is safe
    when the importers take the names only from the renamed module. Then remove the module from
    the owner lists in `coq/known-duplicate-names.txt`; the guard now fails on a lost owner too.
-   A new file moves more than the theory count: the total line count in §6.4, the count of
-   files that declare `Hypothesis` (§6.4, guarded by `test_guards_are_healthy.py`), and, if it
+   A new file moves more than the theory count: the total line count in Apéndice O.1, the count of
+   files that declare `Hypothesis` (Apéndice O.1, guarded by `test_guards_are_healthy.py`), and, if it
    ships, the README's showcase count (`curaduría de N`). All four are guarded; run the list above.
    Edit those counts by PATTERN (`sed -E 's/\b218( \+ 39)? teorías/219\1 teorías/g'`), never by line
    number: an earlier edit in the same pass shifts the lines, and `sed '186s/…/'` silently misses

@@ -3,7 +3,7 @@
 > **Actualización 2026-11-07.** La «tabla de verificación con teorema y archivo» y el paso 7 (`THEOREM_TO_PAPER`) quedaron reemplazados: cada volumen cierra en «En el paper», que cita el paper por id, y el teorema de Coq está una capa más abajo, en el Apéndice O (estrategia editorial §8, STYLE_GUIDE §XXV).
 
 
-Serie: **«Libertad cuantificada y reglas de autómatas»**. El [volumen 6, *Empujar una regla*][v:8b1b0f28], escrito primero, fija el formato. El autor aprobó su formato, su
+Serie: **«Libertad cuantificada y reglas de autómatas»**. El [volumen 7, *Empujar una regla*][v:8b1b0f28], escrito primero, fija el formato. El autor aprobó su formato, su
 tono y su largo, y pidió que se entienda sin contexto. Este plan aplica las dos cosas a los
 demás volúmenes. Método: `.claude/skills/editorial-review/SKILL.md`.
 
@@ -41,11 +41,11 @@ oraciones, y que este se lee solo) y todos cierran con «Lo que sigue». Lo guar
 | 1 | *La libertad no se siente; se mide* | una pendiente: empujar para medir | — | una persecución: Zenón, la cinta, la Reina Roja | Def. 3–4, Obs. 2, Prop. 2, unidades | escrito, con lecturas sin contexto y de árbitro |
 | 2 | *Seguir siendo uno mismo* | un estado y un factor: perturbar una vez y esperar | el mismo $\gamma$ decide el destino cuando los dos reaccionan (Cor. 1) | dos personas que se responden; una vida quieta y un oscilador | Def. 5, 6, Prop. 3, Cor. 1, Prop. 4, Lema 1 | escrito, con lecturas sin contexto y de árbitro |
 | 3 | *La carrera de las reglas* | reglas que cambian, dos escalas | el juego de dos personas del [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c], con sus constantes como reglas | el juego lineal-cuadrático, $\alpha=-\tfrac12$ y $\beta$ como dial | Def. 8, Prop. 6, 9(i)–(iv) | escrito; el Teorema 1 (◐) va al alcance |
-| 4 | *La Reina Roja de las reglas* | el giro: su causa, su velocidad y su medida | el tercer destino del [volumen 3, *La carrera de las reglas*][v:90e04893] | el mismo juego | Def. 9, Prop. 7, 8, 9(v)–(vi), 10, Cor. 2, 7, Obs. 6 | escrito; partido el 2026-10-31 del sexto volumen de entonces porque cargaba cinco conceptos |
+| 4 | *La Reina Roja de las reglas* | el giro: su causa, su velocidad y su medida | el tercer destino del [volumen 4, *La carrera de las reglas*][v:90e04893] | el mismo juego | Def. 9, Prop. 7, 8, 9(v)–(vi), 10, Cor. 2, 7, Obs. 6 | escrito; partido el 2026-10-31 del sexto volumen de entonces porque cargaba cinco conceptos |
 | 5 | *La atención tiene energía libre* | la conducta como atención | **costura**: vuelve a la persona sola del [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] y le da una conducta | dos regiones, $+1$ y $-1$ | Prop. 24, Obs. 8, 11, `Proposicion24Closed.v`, `Proposicion24StateSpace.v` | escrito, con lecturas sin contexto y de árbitro |
-| 6 | *Empujar una regla* | la atención leyendo una regla de autómata | el empujón del [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] sobre la lectura del [volumen 5, *La atención tiene energía libre*][v:e4265d85] | mayoría y regla 90; la Vida | Prop. 16 (límite frío), 21(i), Obs. 9, 16, `EmpujarUnaRegla.v` | escrito; su §6 (qué reglas sobreviven) pasó al [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] el 2026-10-31 |
-| 7 | *Reglas que sobreviven al calor* | la supervivencia de una regla al redondeo: un paso, todos los pasos, tres familias | la lectura del [volumen 6, *Empujar una regla*][v:8b1b0f28], redondeada | la mayoría, la regla 90, la Vida | Prop. 16, 21(ii)–(iii), Cor. 6, `RoundedOrbitExact.v` | escrito; el árbitro encontró que la órbita redondeada no tenía teorema (ahora `RoundedOrbitExact.v`); partido el 2026-10-31 porque llegó a 2.898 palabras con cuatro ideas |
-| 8 | *El peso de la clave correcta* | el peso que pierde la clave correcta, como probabilidad: sortear y una red entrenada | el redondeo del [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25], cambiado por los pesos mismos | tres celdas; un tablero de 100; LifeGPT | Prop. 17–18, `melting_temperature`, F.6.1 | escrito el 2026-10-31 con las secciones de sorteo y LifeGPT del 7; el árbitro de entonces encontró que la ventana medida de LifeGPT se leía como predicción del teorema (el script emite ahora la temperatura garantizada) |
+| 6 | *Empujar una regla* | la atención leyendo una regla de autómata | el empujón del [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] sobre la lectura del [volumen 6, *La atención tiene energía libre*][v:e4265d85] | mayoría y regla 90; la Vida | Prop. 16 (límite frío), 21(i), Obs. 9, 16, `EmpujarUnaRegla.v` | escrito; su §6 (qué reglas sobreviven) pasó al [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25] el 2026-10-31 |
+| 7 | *Reglas que sobreviven al calor* | la supervivencia de una regla al redondeo: un paso, todos los pasos, tres familias | la lectura del [volumen 7, *Empujar una regla*][v:8b1b0f28], redondeada | la mayoría, la regla 90, la Vida | Prop. 16, 21(ii)–(iii), Cor. 6, `RoundedOrbitExact.v` | escrito; el árbitro encontró que la órbita redondeada no tenía teorema (ahora `RoundedOrbitExact.v`); partido el 2026-10-31 porque llegó a 2.898 palabras con cuatro ideas |
+| 8 | *El peso de la clave correcta* | el peso que pierde la clave correcta, como probabilidad: sortear y una red entrenada | el redondeo del [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25], cambiado por los pesos mismos | tres celdas; un tablero de 100; LifeGPT | Prop. 17–18, `melting_temperature`, F.6.1 | escrito el 2026-10-31 con las secciones de sorteo y LifeGPT del 7; el árbitro de entonces encontró que la ventana medida de LifeGPT se leía como predicción del teorema (el script emite ahora la temperatura garantizada) |
 
 Después de los ocho, cuando sus núcleos sean ⊢: un noveno volumen, *Dos jugadores, una energía libre* (Prop. 25),
 *El bivector* y un volumen de lecturas.
@@ -94,12 +94,12 @@ anterior. Un noveno volumen, *Dos jugadores, una energía libre*, es donde los d
 
 1. El orden de lectura y la numeración.
 2. El idioma: los volúmenes están en castellano; la traducción va al final, sobre texto congelado.
-3. Si el [volumen 3, *La carrera de las reglas*][v:90e04893] entra antes de que el Teorema 1 pase de ◐ a ⊢.
+3. Si el [volumen 4, *La carrera de las reglas*][v:90e04893] entra antes de que el Teorema 1 pase de ◐ a ⊢.
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
-[v:46cbea25]: ../../manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:46cbea25]: ../../manuscript/volumen-8-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
 [v:5e21a45c]: ../../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
-[v:8b1b0f28]: ../../manuscript/volumen-6-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
-[v:90e04893]: ../../manuscript/volumen-3-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
+[v:8b1b0f28]: ../../manuscript/volumen-7-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
+[v:90e04893]: ../../manuscript/volumen-4-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
 [v:dee69cb0]: ../../manuscript/volumen-1-la-libertad-se-mide.md "vol:dee69cb0-b295-48ff-b3ad-7f90ab779f60"
-[v:e4265d85]: ../../manuscript/volumen-5-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
+[v:e4265d85]: ../../manuscript/volumen-6-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"

@@ -35,6 +35,7 @@ Editorial reports on each piece (`editorial-<piece>-<date>.md`) also go here; th
 | 2026-11-06 | [`editorial-comite-2026-11-06-ronda2.md`](editorial-comite-2026-11-06-ronda2.md) | Round 2 with the alignment, layer and edition desks: «Dónde refutarlo» gaps (volumes 6–8 state unnumbered results), regressions of the day in the body, missing credit, no volume reaches the site or a PDF | superseded by round 3 |
 | 2026-11-07 | [`editorial-comite-2026-11-07-ronda3.md`](editorial-comite-2026-11-07-ronda3.md) | Round 3, six independent readers. The thesis does not land in the layer below: in the series «giro» means trajectories that circle, and its image words appear in no volume. Two of the day's own K.14 sentences overclaim. Volume 8 cites a result that lacks its bound. Volume PDFs are missing. Guards miss identifiers and K.n subjects. | **current punch list** |
 | 2026-10-30 | [`plan-volumenes-2026-10-30.md`](plan-volumenes-2026-10-30.md) | The volumes after *Empujar una regla*: the format it fixed, now eight volumes with their question, running example and fully verified core, reading and production order | **current plan for the series** |
+| 2026-11-13 | [`editorial-monografias-2026-11-13.md`](editorial-monografias-2026-11-13.md) | la capa académica como artículo + tres monografías compañeras + lecturas + aparato, de una sola fuente y sin renumerar | **en vigor** (decisión del autor) |
 
 ## Elsewhere, read only the lines given
 

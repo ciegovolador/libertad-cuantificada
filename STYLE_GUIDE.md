@@ -91,7 +91,7 @@ hubiera escrito de una sola vez, por alguien que ya sabía adónde iba.
 
 *   **Sin citas a archivos internos de trabajo.** Nunca citar, en el texto final, un archivo que el lector del documento terminado no puede abrir: notas de sesión, auditorías, planes, `sources/*.md`, `NUCLEO.md`, `STYLE_GUIDE.md` (este mismo archivo), `reviews/MATH_AUDIT.md`, `reviews/MANUSCRIPT_REVIEW.md`, o cualquier `.md`/`.py`/`.sh` del repositorio de desarrollo. Si el contenido citado es sustantivo y falta en el documento, **se incorpora** (nueva sección/apéndice, o se resume inline); si es prescindible, se borra la cita entera, no se deja el nombre del archivo. Detector: `grep -n '\.md\|`sources/\|`NUCLEO\|`analysis/\|`coq/' <documento>` — cualquier resultado fuera de un "Material suplementario" declarado al final es sospechoso.
 *   **Sin numeración fantasma.** Nunca referenciar una sección, ítem o número que existió en una versión anterior del documento pero ya no existe en la actual ("§2.3 original", "la antigua Proposición 1", "el ítem que era X"). Si el lector busca esa sección y no la encuentra, el documento parece roto aunque esté completo. Si renombrar/renumerar dejó una nota de compatibilidad tipo "esto se llamaba X, ahora es Y", esa nota se borra en cuanto ya no queda ningún rastro de X en el documento — no tiene destinatario. Detector: buscar "original", "antigu[ao]", "ahora es", "ya no es" cerca de un número de sección o de resultado.
-*   **Sin narrar el proceso de edición.** Nunca describir, en el texto final, qué se movió, qué se reescribió, qué "se queda aquí en el lugar que ya tenía", o "en el sitio donde antes iba" algo. Esas frases hablan del archivo, no del tema. La convención editorial (p. ej. "el cuerpo afirma, el apéndice prueba") se explica en presente, como una regla del documento tal como es — nunca como el resultado de una reorganización que el lector debería reconstruir. Detector: "reubicad", "se movió", "reescrito/a", "en el lugar que ya tenía", "donde antes iba", "versión anterior/previa del documento". Vale también para los volúmenes, que son texto terminado: uno anunciaba el siguiente con «Se escribe cuando su resultado central esté demostrado entero». Se dice el hecho («una parte de su resultado central todavía no está demostrada»), no el plan de escritura. Guarda: `self_references` en `tests/test_paper_readability.py`, sobre el paper y los ocho volúmenes (2026-11-07).
+*   **Sin narrar el proceso de edición.** Nunca describir, en el texto final, qué se movió, qué se reescribió, qué "se queda aquí en el lugar que ya tenía", o "en el sitio donde antes iba" algo. Esas frases hablan del archivo, no del tema. La convención editorial (p. ej. "el cuerpo afirma, el apéndice prueba") se explica en presente, como una regla del documento tal como es — nunca como el resultado de una reorganización que el lector debería reconstruir. Detector: "reubicad", "se movió", "reescrito/a", "en el lugar que ya tenía", "donde antes iba", "versión anterior/previa del documento". Vale también para los volúmenes, que son texto terminado: uno anunciaba el siguiente con «Se escribe cuando su resultado central esté demostrado entero». Se dice el hecho («una parte de su resultado central todavía no está demostrada»), no el plan de escritura. Guarda: `self_references` en `tests/test_paper_readability.py`, sobre el paper y cada volumen (2026-11-07).
 *   **Sin comparar con un borrador fantasma.** Nunca escribir como si el lector ya hubiera leído una versión previa del mismo párrafo ("hasta aquí, cierto y trivial", "el contenido nuevo está en...", "esto ya señalaba que..."). Si una idea es simple, se afirma como simple, sin el "hasta aquí" que presupone una comparación que el lector nunca vio. Detector: "hasta aquí", "el contenido nuevo", "ya señalaba", "como ya se dijo antes" — cualquiera de estos exige leer el párrafo completo para confirmar si describe matemática (válido) o versiones del texto (bug).
 *   **Sin metadatos de sesión.** Nunca dejar fechas de revisión, nombres de modelo/agente ("revisión fable", "referee 2026-07-07", "Claude Code"), ni checkpoints de auditoría dentro del texto final — esos viven en el control de versiones (`git log`), no en el documento. Detector: `grep -niE '2026-[0-9]{2}-[0-9]{2}|revisión (fable|opus)|referee|checkpoint|claude|sonnet|opus\b'`.
 *   **Regla del diagnóstico: si el arreglo necesita una nota que lo explique, el arreglo
@@ -332,10 +332,11 @@ matemática/import formal sin nombre.
 *   **Narrar la cobertura interna de Coq (qué incisos, qué falta, "compila sin
     `Admitted` para X pero no Y") es una cita a un archivo interno aunque no se nombre el
     archivo** — viola §VIII igual que citar `coq/theories/Archivo.v` por su nombre. La
-    cobertura de verificación mecánica tiene un solo lugar en el documento final (§6.4,
-    la tabla ⊢/◐/∅) — el mismo principio de "un símbolo, una nota, un lugar" de §IX,
-    generalizado a estatus de verificación. Un enunciado en el cuerpo señala esa tabla
-    con `*(Verificación mecánica: §6.4.)*`, sin narrar el desglose ahí mismo.
+    cobertura de verificación mecánica tiene un solo lugar en el documento final (el
+    Apéndice O: su cobertura en O.1, la tabla ⊢/◐/∅ en O.2; fue §6.4 hasta el 2026-11-07) — el
+    mismo principio de "un símbolo, una nota, un lugar" de §IX, generalizado a estatus de
+    verificación. Un enunciado en el cuerpo señala esa tabla con `*(Verificación mecánica:
+    Apéndice O.)*`, sin narrar el desglose ahí mismo.
 *   **Un renombre de símbolo se propaga a todo el documento o no se hace.** Renombrar un
     símbolo colisionante (p. ej. por §IX) sólo en el enunciado principal de un Teorema o
     Proposición, dejando el nombre viejo en los apéndices de demostración que lo citan,
@@ -768,8 +769,10 @@ lleva sólo sus conteos, derivados por un test.
 causa: un resultado mecanizado (la libertad-de-meta sola es degenerada) estaba enunciado **sólo**
 en §6.1, su fila del Apéndice O se rotulaba «§6.1», y dos frases del cuerpo citaban
 «§6.1, ítem N» en vez del resultado. Acortar un resumen así borra la afirmación, y por eso el
-resumen crecía. Regla: cada sección de resumen tiene **un** trabajo. §1.1 es el mapa, §5 es el
-alcance y el problema abierto, y §6.1 sitúa cada contribución frente a la literatura. Todo lo
+resumen crecía. Regla: cada sección de resumen tiene **un** trabajo. §5 es el alcance y el
+problema abierto, y §6.1 sitúa cada contribución frente a la literatura. (El mapa de §1.1 se
+cortó el 2026-11-07: repetía §2–§4 y el Apéndice O, y sus dos frases propias pasaron a §2 y a §5;
+`reviews/division/plan-esencia-2026-11-07.md`, ítem 7.) Todo lo
 que un resumen enuncia vive antes en su resultado, y las citas apuntan al resultado. La guarda
 es `test_no_result_lives_only_in_a_summary_section` en `tests/test_paper_readability.py`: falla
 con «§6.1, ítem N» y con una fila del Apéndice O rotulada por §1.1, §5, §6.1, §7 o el Resumen.
@@ -782,6 +785,15 @@ cuando había 242. Una guarda por número encuentra el desvío después; una pla
 conteo que describe el árbol es un marcador `<!--#nombre-->N<!--/#-->` que `analysis/counts.py`
 reescribe desde los archivos, y la construcción lo corre primero. Fuera de un marcador, una frase de
 conteo hace fallar `tests/test_counts.py`.
+
+**La plantilla cubre sólo los archivos que conoce (2026-11-12).** Con todos los marcadores al día, la
+página de la serie decía «ocho volúmenes» y una prueba esperaba 8, porque un generador en Python y una
+prueba quedan fuera de `DOCS`. ERRATA y esta guía también lo decían. Tres reglas:
+- un generador o una prueba lee el conteo de `counts.VALUES` o de los archivos, nunca lo escribe;
+- un formato sin comentarios (YAML, JSON) va en `PLAIN`, donde `counts.py` reescribe la frase;
+- un texto que no necesita el número no lo dice: «cada volumen», no «los nueve volúmenes».
+
+Al agregar un volumen, buscar el número viejo en cifras y en palabras en `tests/` y `analysis/`.
 
 **Las páginas generadas citan el paper por identificador, también las secciones.** La
 portada, el sitio y el mapa conceptual citaban «§5.4», «Ap. I» o «Proposición 8 (LQ)» a mano,
@@ -1213,7 +1225,7 @@ terminan en «-és»; las dos se excluyen.
 | Capa | Textos | Laboratorios |
 |---|---|---|
 | 1. Divulgación | notas para el público general (por escribir) | de divulgación |
-| 2. Introductoria | los ocho volúmenes de la serie | introductorios |
+| 2. Introductoria | los volúmenes de la serie | introductorios |
 | 3. Académica | el paper | académicos |
 | 4. Datos duros | Coq y el código | demostraciones y software real |
 

@@ -10,6 +10,201 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 
 ## HEAD (sin versionar)
 
+### Agregado (2026-11-13, tarde, las tres preguntas sobre las monografías)
+
+- **Cada monografía se lee sola en lo que usa.** El PDF de cada una trae «Lo que usa del artículo»: los
+  enunciados de los que depende (toda Definición citada y todo resultado citado dos veces o más),
+  cortados de `paper.md` al construir. Guarda: `test_each_monograph_restates_what_it_relies_on`.
+- **`analysis/edition_check.py`** responde cuándo etiquetar `edicion-1` con una lista de bloqueos. Hoy
+  hay cinco, entre ellos la última corrida de CI en `main`, que falló.
+- Los borradores de las puertas de K, E, J y H, para la firma del autor, están en
+  `reviews/division/editorial-monografias-2026-11-13.md`, §5.
+
+### Corregido (2026-11-13, tarde, el PDF viejo otra vez)
+
+- **El archivo era nuevo; el navegador mostraba el viejo.** El servidor local no mandaba `Cache-Control`.
+  Sin él, un navegador da por fresco un archivo durante cerca del 10 % de su edad, y el PDF del 2026-10-30
+  quedaba «fresco» un día y medio. El *service worker* tampoco ayudaba: su `fetch()` de red respondía
+  desde la caché HTTP del navegador.
+- **Arreglo, en tres capas.**
+  - `server_handler.py` manda `Cache-Control: no-cache`.
+  - El *service worker* revalida cada pedido de red (`cache: 'no-cache'`).
+  - Cada enlace a un PDF (paper, portada y volúmenes) lleva el hash de su contenido,
+    `paper.pdf?v=<hash>`, como ya lo llevaba `site.css`: un PDF nuevo tiene una URL que ninguna caché
+    vio.
+- **La guarda** ve los enlaces con hash, falla si el hash no coincide con el archivo (el PDF se
+  reconstruyó y la página no), y falla si deja de encontrar enlaces.
+
+### Agregado (2026-11-13, el artículo y sus monografías compañeras)
+
+- **La capa académica se lee como seis piezas de una sola fuente**, por decisión del autor («cada
+  apéndice es una monografía compañera»):
+  - el artículo *Libertad cuantificada* (cuerpo, B, C, D, G);
+  - tres monografías: *El juego lento de las reglas* (K, L.1–L.2), *Reglas de autómatas que
+    sobreviven al calor* (E, F, L.3–L.4) y *La instancia softmax, medida* (J);
+  - *Lecturas y propuestas* (H, M);
+  - el aparato (A, I, N, O, referencias).
+  Nada se movió ni se renumeró.
+- **El registro, la guarda y la construcción.** `analysis/monographs.py` declara cada pieza con su
+  lector y su promesa. `tests/test_monographs.py` exige que cada palabra pertenezca a una sola pieza y
+  pone techos a las citas entre monografías. `build_all.sh` construye los seis PDF en
+  `artifacts/monografias/`, cada uno con su puerta «Qué promete». §1 nombra las tres monografías.
+- **El PDF de una fuente sin tablas** (H y M) ya no se toma como un cambio de formato de pandoc: la
+  alarma sólo suena si hay tablas en una forma desconocida.
+
+### Corregido (2026-11-13, el PDF viejo después de construir)
+
+- **Causa.** La copia del PDF al sitio esperaba una etiqueta `edicion-N` sobre un árbol limpio. Nunca hubo
+  ninguna, así que el sitio local servía un PDF sin seguimiento del 2026-10-30, llamado «la última
+  edición». Las páginas, además, decidían el enlace mirando `artifacts/paper.pdf`, que es otro archivo,
+  y los volúmenes nunca llegaban al sitio.
+- **Arreglo.** `build_pdf_typst.py` copia siempre el PDF del paper y los de los volúmenes al sitio
+  local, con «Borrador, no es una edición» en cada página. Borra los PDF de volúmenes cuyo fuente ya
+  no existe (seis, de la numeración vieja). Los enlaces miran el archivo que enlazan. `--html-only`
+  deja el sitio sin PDF, ni uno viejo. `publish_web.py` se niega a publicar un borrador: la regla de
+  ERRATA se cumple al publicar, no al construir.
+- **Guardas** (`tests/test_build_pdf_sources.py`):
+  - todo enlace a un PDF del sitio apunta a un archivo;
+  - se detectan los PDF de volúmenes viejos;
+  - el borrador lo dice en el pie;
+  - publicar rechaza un borrador.
+
+### Corregido (2026-11-13, noche, quinta vuelta: todas las capas)
+
+- **Los apéndices y la serie se leen como el origen.** Las frases se partieron sin cortar contenido. En los apéndices pasaron de 40,6 a 22,5 palabras por frase y de 41,6 % a 3,5 % de frases de más de 40. En la serie, de 24,6 a 19,7 palabras y de 10,6 % a 0,4 %. El primer borrador tenía 23,4 y 7,9 %. No se perdió ninguna afirmación, fórmula ni número.
+- **La medida cubre todas las capas.** `layer_noise` parte por párrafo, así que un título, un ítem o un pie no se pegan a la frase siguiente, y una frase puede empezar con «, $ o «(ii)». Guardas: `APPENDIX_NOISE_CEILING` y `SERIES_NOISE_CEILING`.
+- **§3.1 decía «el único puente formal»** entre la pendiente y la conducta. Era falso desde la Observación 25, y además remitía a un ítem de N sobre otro par. §6.1 suma las ligaduras de las Observaciones 23–25.
+- El resumen bajó de 471 a 438 palabras.
+
+### Corregido (2026-11-13, noche, la cuarta vuelta: idea por idea)
+
+- **Un libro de 51 ideas del origen** (`ORIGIN_IDEAS`, guarda `test_no_idea_of_the_origin_leaves_the_paper_silently`). Una idea sólo sale del paper con su razón y su commit. Encontró dos ideas raíz que la serie no tenía:
+  - la subjetividad del campo («el mismo entorno, leído por otra persona, da otro campo»), ahora en el volumen 6;
+  - el cuasi-equilibrio estacionario de Lewin como el umbral de la segunda libertad, ahora en el volumen 2, con Lewin (1947) y su DOI.
+- **El Apéndice F remite a §2.3** en vez de repetirlo.
+- **Las frases del cuerpo, partidas sin cortar contenido.** 23 → 0 frases de más de 60 palabras y 82 → 7 de más de 40. La frase media de `prose_noise` pasó de 31,2 a 21,7 palabras, por debajo del primer borrador (23,4). Los techos bajaron. La prueba de no vacuidad del detector de ruido ahora fija los números del borrador, en vez de exigir que el borrador sea «más silencioso que hoy», premisa que falló por éxito.
+
+### Corregido (2026-11-13, tarde, lo diferido)
+
+- **Observación 25 (el paso ata las dos libertades).** Bajo monotonía fuerte, la susceptibilidad del equilibrio a un empujón es a lo sumo $1/\mu$. Con el multiplicador lento $1-\eta\mu$, el producto de las dos libertades queda acotado por el paso. Estaba mecanizada (`GoalFreedomMeetsContinuation.v`) sin fila en el Apéndice O, y su único hogar era la lista de problemas abiertos. Es la gemela de la Observación 24: la primera ata las dos libertades por el paso, la segunda por el esfuerzo compartido.
+- **N.11 atribuía «está mecanizada» a la identidad de Parseval**, que no tiene archivo Coq. Lo mecanizado es el camino de la Observación 16, y Parseval es de O'Donnell (2014).
+- Guarda nueva: dentro del Apéndice N, toda afirmación de mecanización nombra su resultado. Sobre el texto anterior encuentra 3.
+- Decididos y conservados, con su razón en el plan: la comparación de motivos de K.4, el §2 del volumen 3, la medición k=3 y las reexplicaciones de los volúmenes 6–9.
+- La guarda que leía el conteo de axiomas acepta la frase al comienzo de oración. El alcance de la regla nula («estado rápido fijo, fuera del equilibrio rápido») volvió a su fila.
+- `APLICAR.md` corre todas las pruebas que leen el paper, unas 300 en 16 segundos, en vez de una lista elegida.
+
+### Corregido (2026-11-13, el corte grande, verificado ítem por ítem)
+
+- **El paper pasó de 106.336 a 95.203 palabras** (−10,5 %). La serie perdió unas 650. Ningún enunciado,
+  demostración, hipótesis, *id* ni fila del Apéndice O se tocó.
+- **Cómo se aplicó.** Trece lectores fueron uno por uno sobre el paper y dos sobre la serie, con un
+  procedimiento común (`reviews/division/esencia-lectura-2026-11-12/APLICAR.md`). Cada propuesta se
+  verificó contra el texto actual y contra sus usos antes de aplicarla. Cada decisión (aplicada,
+  movida, rechazada o diferida, con su razón) está en la tabla «Aplicado (2026-11-13)» de su tramo.
+- **Rechazos con razón**, por ejemplo:
+  - H.2 y H.3 no tenían desarrollo en `sources/`;
+  - el *denoiser* de C es el contraejemplo de K.14;
+  - H.5 y H.6 los citan los laboratorios;
+  - el censo de E.3 lo guarda una prueba;
+  - varias referencias tenían su única cita en el pasaje propuesto.
+- **Lo que se corrigió al cortar:**
+  - una oración falsa del Apéndice B, que decía que la parte (a) del Principio no estaba mecanizada y
+    está ⊢;
+  - el nombre *Game of Life*, devuelto a §1;
+  - el contraste con Hopfield y Ramsauer, llevado a K.3;
+  - la divergencia escalar de las reglas, devuelta a su fila del Apéndice O.
+- **El Apéndice M se queda** (ítem 20), con sus resultados numerados; sólo se acortó su prosa.
+- **Verificación cruzada entre tramos:** ninguna fórmula ni número del paper previo al corte falta.
+  Las 159 fórmulas que el detector marcó eran pares de `$` mal emparejados, o están con otra notación.
+- **Techos:** paredes 22 → 16, frases largas 55 → 48, punteros 13,6 → 12,0 por mil, meta 3,3 → 2,5 por
+  mil. El piso de la serie en raíz sube a 34,8 %.
+
+### Corregido (2026-11-12, noche, el resto del plan de la esencia)
+
+- **El protocolo de la Proposición 10, ejecutado.** K.11 prometía «se mide por protocolo» sin estimador. En el caso lineal-cuadrático, $\widehat A$ recupera la forma cerrada con error menor que $10^{-10}$, y el régimen coincide con la Proposición 9(iv) en 447 de 447 pares (`analysis/k11_protocol.py`, `tests/test_k11_protocol.py`).
+- **La rigidez no decide quién se pliega.** No entra en $R_0$ y fija sólo cuánto tarda la persona en volver a sí misma (Observación 18). Lo dicen §4.6 y el volumen 3, y la docstring del instrumento distingue su `lambda_identity`, la tasa de transmisión, de la rigidez de §2.2.
+- **El recongelar de Lewin tiene forma en el juego de reglas.** Con $W_v$ inyectiva y sin *weight decay*, las reglas se congelan donde la capa rápida equilibra (K.1). La lectura descongelar = salir del cono disipativo no se sostuvo, y el mover queda fuera de la teoría (§4.6).
+- K.13 dice por qué importa la estabilidad rápida: sin ella no hay $\gamma$.
+- **La serie.** El volumen 1 cierra en «saberlo exige perturbarse y mirar la respuesta» y dice que la medida es relativa a una meta. Los volúmenes 4 y 5 nombran a la persona y al entorno, el 7 conserva a la persona, y el 8 y el 9 se atan a la tesis.
+- **Cortes.** §6.2 RSI y DPO, de 725 a 272 palabras con todas sus citas. K.12, de 568 a 234. Los ítems de §6.1 que eran una lista de apéndices.
+- Texto sobre el texto: 7,9 % del cuerpo. Los techos de ruido bajaron.
+
+### Corregido (2026-11-12, la esencia leída entera: el trabajo de las raíces)
+
+Una lectura completa por relevo (trece lectores, `reviews/division/esencia-completa-2026-11-12.md`)
+encontró raíces nombradas pero no trabajadas, y resultados sin hogar.
+- **El teorema que dice por qué hay dos libertades tiene enunciado.** Observación 24: en el instrumento,
+  $\gamma R_0^2=\lambda_{\mathrm{cult}}/\mu_{\mathrm{cult}}$ por encima de la frontera, y más libertad-de-meta
+  va con más margen de continuación. Observación 23: la libertad-de-meta sola no distingue un campo
+  muerto de uno dominado. Observación 22: las tres lecturas de la frontera coinciden en signo. Las tres
+  estaban mecanizadas y vivían en los problemas abiertos o en el Apéndice O.
+- **La puerta dice la tesis.** El resumen pasó de 584 a 477 palabras, y «Qué es nuevo» dice qué es nuevo
+  sobre la libertad. §1 nombra a Lewin y $B=f(P,E)$, que el Apéndice A ya le atribuía. El texto sobre el
+  texto de §1 y §4.5 se cortó, y §7 termina en la línea de cierre del origen.
+- **El *glider*, medido.** Ninguna de las 22 perturbaciones de una celda que lo tocan lo deja volver
+  (`analysis/glider_push.py`): es la imagen del filo, no de un margen. Lo dicen §1, §2.3, §4 y el volumen 2.
+- Lecturas rotuladas en los resultados que ya trabajaban una raíz: K.4, Proposiciones 22 y 25,
+  Observación 13. El glosario tiene las filas de la tesis.
+
+Guardas:
+- `PROVED_IN_OPEN_PROBLEMS_CEILING`, ahora en 0;
+- `NOISE_CEILING`, bajado;
+- una regla horizontal ya no cuenta como párrafo de prosa en la cadencia;
+- `tests/test_glider_push.py`.
+- las fichas «probalo en el lab» del paper se buscan por id del registro y número de encabezado, no por *slug*: renombrar §4.5 rompió la construcción (`PAPER_LAB_CHIPS`, `build_web.chip_labs`);
+- las tres Observaciones nuevas tienen su fila en `sources/coq-verification-table.md`, con su ubicación anterior entre paréntesis.
+
+### Agregado (2026-11-12, el volumen 3, *Identidad y cultura*)
+
+- **La raíz que faltaba tiene volumen.** El [volumen 3, *Identidad y cultura*][v:7c108629] trata la copia lenta (Observación 18) y la cultura que dura mientras la identidad transmitida supere a la norma (Observación 21). Muestra que el umbral es un cociente que el reloj no mueve, y prueba la parte del ciclo de Lewin que la cuenta representa: descongelar funciona, y subir la norma de nuevo disuelve lo adoptado. No refuta a Lewin: la norma del modelo no tiene contenido, y no puede representar el recongelar, que hace de lo nuevo la norma. Lo acredita a Lewin (1947, doi:10.1177/001872674700100103) y a Diekmann, Heesterbeek y Metz (1990), y lo corre en `lewin-lab#r0`.
+- **La serie pasa a nueve volúmenes.** Los volúmenes 3–8 son ahora 4–9, y los ids sostienen todas las citas. Por decisión del autor, la regla de dependencias admite una segunda costura (`MAX_SEAMS = 2`): tres hilos nacen del volumen 2.
+- **El constructor de la serie borra las páginas de volúmenes que ya no existen.** El renombre había dejado seis páginas viejas alcanzables.
+- **El README** lista el volumen nuevo y deja de narrar su escritura («se escribe cuando…»). CITATION y `.zenodo.json` dicen «nueve».
+- **Sin subtítulo con Lewin**, por decisión del autor.
+- Todas las raíces tienen volumen (antes, una de siete), y el 33,8 % de la serie está en volúmenes-raíz (antes, 26,4 %).
+
+### Corregido (2026-11-12, el volumen 3 después de su primera lectura de recién llegado)
+
+El volumen pasaba todas las guardas, y una lectora sin contexto encontró trece defectos:
+- **el ejemplo del reloj iba al revés**: con pasos dobles, cada tasa por unidad de tiempo se duplica (3, 2 → 6, 4), y el cociente sigue en 1,5;
+- **«norma» nombraba dos objetos**, la rigidez de la copia lenta y la tasa de disolución; ahora son dos nombres, y la sección 3 dice que ninguna tasa es la rigidez;
+- **la «refutación» de Lewin** era más de lo que el modelo puede decir;
+- **los puntos, la estabilidad y las letras** estaban sin definir: $\dot c$, «estable», ⊢, y una $u$ y una $m$ que el volumen 2 usa con otro sentido;
+- faltaban hipótesis: la suma entre 0 y 2 de la copia lenta, y $h(a-d)<2$ para que la cultura adoptada sea la que queda.
+
+Lo que lo sostiene ahora:
+- **`culture_multiplier_stable`** (`RateIsNotAMultiplier.v`, 16 Qed): con $R_0>1$ y $0<\eta(a-m)<2$, el factor en $u^*$ tiene tamaño menor que uno. La Observación 21 lo enuncia, y su fila del Apéndice O lo cita.
+- **`LATIN_SHARED_BASELINE`** (`tests/test_series_symbols.py`): una letra latina que comparten dos volúmenes consecutivos tiene que estar reconocida. Antes, la guarda veía sólo las griegas.
+- **Los conteos fuera de `DOCS` también se calculan.** `CITATION.cff` y `.zenodo.json` entran en `PLAIN`, donde `counts.py` reescribe y comprueba la frase. ERRATA entra en `DOCS`. ERRATA, la guía de estilo y el skill editorial dejan de decir cuántos volúmenes hay. La regla está en la guía de estilo, junto a «Un conteo se calcula».
+- **La página de la serie y la prueba de los PDF cuentan los volúmenes desde los archivos.** La descripción de la página seguía diciendo «ocho», y la prueba de los PDF esperaba 8. Ahora ambas leen `counts.VALUES`, con una guarda en `tests/test_volume_pages.py`.
+
+### Corregido (2026-11-12, el texto sobre el texto, por debajo del 15 %)
+
+- **§6.1 reescrita frente a la literatura**, de 2.828 a 1.263 palabras. Cada ítem dice qué añade y a quién se lo debe, y conserva todas sus citas, dos de las cuales no aparecían en ningún otro lugar. Los enunciados repetidos y las marcas de estatus se fueron: viven en sus resultados y en el Apéndice O. El recuento de celdas del Apéndice E pasó a E.3, junto a sus tablas.
+- **§5.1 condensada** a dos párrafos: el problema, dónde está y dónde está el detalle. Conserva las hipótesis que viajan con cada enunciado (regiones admisibles, borde semidefinido, horizonte finito, copias congeladas).
+- **Texto sobre el texto: 18,2 % → 8,7 % del cuerpo.** §6.1 sigue contada como autodescripción, así que la cifra mide el corte y no una reclasificación. La cadencia mejoró y sus techos bajaron: muros 25 → 22, frases largas 66 → 59, corridas largas 3 → 2.
+- **Guardas reapuntadas, no aflojadas.** El recuento de E.3 se busca donde esté, y sus números se comparan con las tablas. La sonda de marcas en línea inyecta su propio defecto. Cada resultado que el corte dejó sin puntero lo tiene donde ahora se lo nombra primero.
+
+### Corregido (2026-11-07, el plan de la esencia, ejecutado)
+
+- **Las siete raíces en la puerta del paper** (antes, una). El resumen abre con la línea de cierre del primer borrador y con Lewin como sujeto: «la idea viene de la teoría de campo de Kurt Lewin». Dice también «cambiar el juego» y «seguir jugando», y en §1 entran la socialización y el liderazgo ($R_0$, como lectura) y el *glider*.
+- **La serie lleva seis raíces** (antes, una):
+  - volumen 1: Lewin (1936, doi:10.1037/10019-000) y «dejar de empujar y cambiar el juego»;
+  - volumen 2: la vida como un juego que se sigue jugando (Carse, 1986), el *glider* como ciclo en un tablero cerrado (verificado por simulación) y la línea de cierre.
+- **Observación 21**: la cultura dura mientras la identidad transmitida supere a la norma. El cruce es transcrítico y sin histéresis, y la frontera es la razón $R_0$, invariante al reloj (`RateIsNotAMultiplier.v`, ya mecanizado). La lectura del ciclo de Lewin de la sesión de origen («subir la norma recongela») no se sostiene. Como la norma del modelo no tiene contenido, no representa el recongelar de Lewin, que hace de lo nuevo la norma; §4.6 lo dice desde el 2026-11-12.
+- **El texto sobre el texto, de 33,1 % a 18,2 % del cuerpo.** 8,8 puntos son reclasificación: §5 es alcance y refutación, y sólo su lista de estado, ahora §5.1, es un resumen. El resto son cortes:
+  - se cortaron §1.1 y §6.3, con sus frases propias llevadas a §2, §5 y L.3;
+  - §6.4 pasó a ser el Apéndice O.1;
+  - el resumen perdió un párrafo duplicado.
+- **La página de la serie** separa «La tesis» del «segundo hilo» según `VOLUME_CARRIES`, y deja de escribir «ocho» a mano.
+- **Guardas:**
+  - el registro escribe el ancla de una subsección nueva de apéndice;
+  - la guarda de conteos ve el número después del sustantivo («problemas abiertos —diez»);
+  - Proposición 6 con su puntero;
+  - techos bajados: frases largas 76 → 66, texto sobre el texto 33,2 → 18,3;
+  - pisos subidos: raíces en la puerta 1 → 7.
+- **Bloqueado, del autor:** el volumen de identidad y cultura necesita una segunda costura en la serie.
+
 ### Agregado (2026-11-07, las raíces y el peso)
 
 - **Las siete raíces del trabajo**, leídas en la sesión de origen y en las versiones del 2, 3 y 9 de julio, con su mapa a los volúmenes y cuatro reglas de peso: estrategia editorial §10. La lectura es `reviews/division/la-esencia-2026-11-07.md`, y el plan, `reviews/division/plan-esencia-2026-11-07.md`.

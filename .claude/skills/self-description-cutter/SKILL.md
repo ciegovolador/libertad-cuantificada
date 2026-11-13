@@ -25,7 +25,7 @@ roots out of the door (estrategia editorial §10).
 python3 analysis/essence_check.py   # «autodescripcion», % of the body
 ```
 
-The sections counted are in `SECTION_CLASS` (§1.1, §5, §6.1, §6.3 and §6.4 on 2026-11-07).
+The sections counted are in `SECTION_CLASS`. On 2026-11-07 they were §1.1, §5, §6.1, §6.3 and §6.4. After the first cut the same day they are §5.1 and §6.1: §1.1 and §6.3 were cut, §6.4 moved to Apéndice O.1, and §5's scope and refutation tables were reclassified as content («alcance»).
 
 Inside the other sections, find self-describing sentences with these patterns, and read every hit,
 because a pattern is not a finding (`three-findings-were-detector-artifacts`):
@@ -54,8 +54,44 @@ because a pattern is not a finding (`three-findings-were-detector-artifacts`):
    redundant with a destination, real loss, or false claim. Only a real loss goes back in, and it goes to
    its result, not to a summary.
 4. Run `tests/test_paper_restated_facts.py`, `tests/test_paper_readability.py` and `tests/test_essence.py`.
+   Also run `tests/test_acronyms_spelled_out.py`. A cut can remove the place where something is
+   first introduced, and then the next use becomes the first one. On 2026-11-12, condensing §6.2
+   removed the only spelled-out «WASM (WebAssembly…)», and cutting a list of locations in §4.5 removed
+   Definición 9's first pointer to its appendix. Re-introduce it at the new first use, not back in the cut
+   passage. Also: a cut shrinks the body, so a ratio ceiling (self-description share, pointers per
+   thousand) can fail with nothing added. Answer that by cutting, never by raising the ceiling.
 5. **Lower `SELF_DESCRIPTION_CEILING` in `tests/test_essence.py` to the new value, in the same change.**
    A cut that does not lower the ceiling can come back.
+
+## 3b. What the first cut taught (2026-11-07)
+
+- **A class per section counts too much.** §5 was counted whole as self-description, and most of it
+  was scope and the tables of what could refute the work: content. Only its closing status list was a
+  recap. When only part of a section is the enemy, give that part its own heading (§5.1) and classify
+  the heading; do not cut content to move a number.
+- **Report a drop split by its cause.** 33.1 % → 18.2 % was 8.8 points of reclassification and about
+  6 points of real cuts. A number that falls by redefinition is not a cut.
+- **Cutting a section moves its first mentions.** §6.4 held the body's only mention of Proposición 6;
+  after the move its first citation sat in K.5, ahead of its statement in K.6. Run
+  `tests/test_paper_readability.py` (the forward-citation guard) after every cut, and fix the citation
+  where it is, with a pointer.
+- **A moved section keeps its anchor; a new subsection gets one from the builder.** Move the
+  `<!-- id: … -->` line with the heading, so NUCLEO, MAPA and the reading guide follow it. Run
+  `analysis/build_result_registry.py` twice: the second `--check` must be clean.
+- **A summary holds first mentions; the cut moves them.** Rewriting §6.1 (2,828 → 1,263 words) left
+  eleven results first met somewhere without their appendix, and four first cited in an appendix
+  ahead of their statement. Two guards caught it:
+  `test_first_body_mention_of_an_appendix_result_names_the_appendix` and
+  `test_appendix_forward_citations_carry_a_pointer`. Give each result its own pointer where it is now
+  first met. One pointer for a group of results stated in different appendices fails, and should.
+- **Guards anchored to the cut text move with it.** The E.3 census check read §6.1, and a
+  non-vacuity probe used a live sentence of §6.1. Retarget the first to wherever the census lives,
+  with the numbers still checked against the tables. Make the second synthetic: inject the defect as
+  a sentence of its own, which no edit of the paper can remove.
+- **Keep every citation once.** Mertikopoulos et al. and Pustejovsky had no other mention in the
+  text. Grep each name before cutting the sentence that carries it.
+- **Navigation goes to the appendix that holds it.** §6.4, the verification coverage, became
+  Apéndice O.1. It was not deleted, because a referee reads it.
 
 ## 4. Rules that are not negotiable
 

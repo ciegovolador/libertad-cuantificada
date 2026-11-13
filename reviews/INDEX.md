@@ -65,16 +65,20 @@ de ese momento, y no se reescribe. Para el estado actual, el paper y su Apéndic
 - [`content/review-haiku-2026-07-04.md`](content/review-haiku-2026-07-04.md) — Evaluación de "La libertad como acoplamiento"
 - [`content/revision-editorial-2026-07-03.md`](content/revision-editorial-2026-07-03.md) — Revisión editorial extensiva: paper.md y anexos
 
-## `division/` (17)
+## `division/` (21)
 
 - [`division/README.md`](division/README.md) — Splitting the paper: every proposal in one place
 - [`division/division-por-audiencias-2026-10-30.md`](division/division-por-audiencias-2026-10-30.md) — Splitting the paper by audience: review and plan (2026-10-30)
 - [`division/editorial-comite-2026-11-06-ronda2.md`](division/editorial-comite-2026-11-06-ronda2.md) — Comité editorial, segunda ronda — 2026-11-06
 - [`division/editorial-comite-2026-11-06.md`](division/editorial-comite-2026-11-06.md) — Comité editorial, proyecto entero — 2026-11-06
 - [`division/editorial-comite-2026-11-07-ronda3.md`](division/editorial-comite-2026-11-07-ronda3.md) — Comité editorial, ronda 3 (2026-11-07)
+- [`division/editorial-monografias-2026-11-13.md`](division/editorial-monografias-2026-11-13.md) — Editorial: el artículo y sus monografías compañeras (2026-11-13)
 - [`division/editorial-proyecto-2026-10-30.md`](division/editorial-proyecto-2026-10-30.md) — Editorial report: the whole project (2026-10-30)
 - [`division/editorial-proyecto-2026-10-31.md`](division/editorial-proyecto-2026-10-31.md) — Revisión editorial del proyecto: serie, paper, fuentes y proceso (2026-10-31)
 - [`division/editorial-serie-2026-10-30.md`](division/editorial-serie-2026-10-30.md) — Editorial report: the series «Libertad cuantificada y reglas de autómatas» (2026-10-30)
+- [`division/esencia-completa-2026-11-12.md`](division/esencia-completa-2026-11-12.md) — La esencia, leída entera (2026-11-12)
+- [`division/esencia-cuarta-2026-11-13.md`](division/esencia-cuarta-2026-11-13.md) — La esencia, cuarta vuelta: idea por idea (2026-11-13)
+- [`division/esencia-ruido-2026-11-12.md`](division/esencia-ruido-2026-11-12.md) — La esencia, segunda vuelta: el peso y el ruido (2026-11-12)
 - [`division/estrategia-editorial-2026-11-06.md`](division/estrategia-editorial-2026-11-06.md) — Estrategia editorial (2026-11-06)
 - [`division/la-esencia-2026-11-07.md`](division/la-esencia-2026-11-07.md) — La esencia del trabajo: las dos primeras versiones contra hoy (2026-11-07)
 - [`division/plan-division-en-dos-papers-2026-09-12.md`](division/plan-division-en-dos-papers-2026-09-12.md) — División en dos papers en inglés — decisión DIFERIDA. Qué va a cada uno, qué se corta, qué falta para cada sumisión, y por qué no se hace todavía.

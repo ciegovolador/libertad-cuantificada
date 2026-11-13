@@ -22,12 +22,13 @@ qué aporta.
 ## 1. Teoría de campo (Lewin)
 
 ### `[P]` Lewin 1936 — Principles of Topological Psychology
-- Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill.
+- Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill. doi:10.1037/10019-000
 - id: doi:10.1037/10019-000
 - aporta: el espacio vital y su topología; la persona-en-entorno como campo.
 
 ### `[P]` Lewin 1943 — Defining the "field at a given time"
-- Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310.
+- Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310. doi:10.1037/h0062738
+- Lewin, K. (1947). Frontiers in group dynamics: concept, method and reality in social science; social equilibria and social change. *Human Relations*, 1(1), 5–41. doi:10.1177/001872674700100103
 - id: doi:10.1037/h0062738
 - aporta: el **principio de contemporaneidad** (solo el campo presente determina la conducta presente).
 
@@ -694,13 +695,13 @@ La escalera de memoria y el ancla de la no-introspección (`bisimulacion.md` §2
 - Yang, A., Strobl, L., Chiang, D. y Angluin, D. (2024). Simulating Hard Attention Using Soft Attention. *arXiv preprint*.
 - id: arXiv:2412.09925 (v1 2024-12-13, v2 2025-06-26; resumen leído 2026-10-30)
 - aporta: la atención blanda simula la dura con una temperatura que depende de la menor brecha entre el puntaje máximo y los demás; el umbral $T^\star$ de la Proposición 16(iii) depende de la misma cantidad. El resumen no da la forma funcional: no afirmar que coinciden.
-- estado: [P] citada en el paper y en el [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25]
+- estado: [P] citada en el paper y en el [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25]
 
 ### `[bg]` Berkovich & Buehler 2025 — LifeGPT
 - Berkovich, J. A. y Buehler, M. J. (2025). LifeGPT. *npj Artificial Intelligence*, 1, 23.
 - id: doi:10.1038/s44387-025-00014-w (resuelve a npj Artificial Intelligence; verificado 2026-10-30)
-- aporta: el transformador entrenado sobre la Vida cuyos parámetros públicos mide `analysis/lifegpt_probe.py` (Apéndice F.6.1, [volumen 8, *El peso de la clave correcta*][v:94a8b2bf], §5).
-- estado: [P] citada en el paper y en el [volumen 8, *El peso de la clave correcta*][v:94a8b2bf]
+- aporta: el transformador entrenado sobre la Vida cuyos parámetros públicos mide `analysis/lifegpt_probe.py` (Apéndice F.6.1, [volumen 9, *El peso de la clave correcta*][v:94a8b2bf], §5).
+- estado: [P] citada en el paper y en el [volumen 9, *El peso de la clave correcta*][v:94a8b2bf]
 ### `[bg]` Turing 1936 — On computable numbers
 - Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265.
 - id: doi:10.1112/plms/s2-42.1.230
@@ -1451,6 +1452,6 @@ Verificá el identificador (Crossref/DOI, arXiv, ISBN) antes de pegar. Plantilla
 - estado: [P] citada en el paper, tras la Definición 5, y en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
-[v:46cbea25]: ../manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:46cbea25]: ../manuscript/volumen-8-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
 [v:5e21a45c]: ../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
-[v:94a8b2bf]: ../manuscript/volumen-8-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
+[v:94a8b2bf]: ../manuscript/volumen-9-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"

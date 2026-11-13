@@ -29,8 +29,8 @@ Pearl escribió una sola teoría en tres capas. *The Book of Why* (2018) es para
 **La regla que cruza las capas:** la divulgación simplifica el camino, nunca el enunciado. Un
 volumen puede saltear la prueba. No puede soltar una hipótesis, cambiar un «existe» por un
 «para todo», ni llamar garantía a una medición. El comité del 2026-11-06 encontró tres
-violaciones de esta regla en un día: la Observación 6 sin $m\ge2$, el crédito del [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] y
-una oración falsa del [volumen 3, *La carrera de las reglas*][v:90e04893] (`editorial-comite-2026-11-06.md`, §4).
+violaciones de esta regla en un día: la Observación 6 sin $m\ge2$, el crédito del [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25] y
+una oración falsa del [volumen 4, *La carrera de las reglas*][v:90e04893] (`editorial-comite-2026-11-06.md`, §4).
 
 **La capa del medio es la que falta.** El comité dio la misma nota en dos casas: O'Reilly pide un
 cuaderno ejecutable por volumen y Santillana pide ejercicios. Las dos piden la capa del *Primer*.
@@ -104,7 +104,7 @@ La lista de trabajo del comité (`editorial-comite-2026-11-06.md`, §4) se lee a
 2. **Decidido (2026-11-06):** cada edición es una etiqueta `edicion-N` con su DOI de Zenodo. La abre un cambio en un enunciado, una hipótesis o una marca, y el PDF de la web es siempre la última edición etiquetada (`ERRATA.md`, `.zenodo.json`).
 3. **Decidido (2026-11-06, con el skill `editorial-review`):** tercera persona, como el paper (STYLE_GUIDE §XXIV). Lo que hace leíble a un libro de divulgación es la cuenta hecha frente al lector, con números chicos, un ejemplo que corre y oraciones cortas, y eso ya lo exigen la prueba de Paenza, la de contexto y la cadencia. Una primera persona que convence acercaría la serie al registro de manifiesto, el riesgo del §4 del skill. La segunda persona queda en los laboratorios, que son la capa del medio.
 4. **Decidido (2026-11-06):** el paper no nombra la serie. Lo decide la regla de las capas del §8: una capa inferior no conoce a una superior.
-5. Cómo cierra el [volumen 8, *El peso de la clave correcta*][v:94a8b2bf] mientras el noveno no exista.
+5. Cómo cierra el [volumen 9, *El peso de la clave correcta*][v:94a8b2bf] mientras el noveno no exista.
 6. Cuándo se traduce, siempre sobre una edición congelada.
 
 
@@ -178,7 +178,7 @@ que corregir. Quien la cambie tiene que conservar cada correspondencia.
 | la libertad es la derivada del vínculo entre una persona y su entorno, leída desde ella | una **definición**: el jacobiano del sistema acoplado, leído desde la persona. Las dos libertades del paper son dos lecturas suyas: la pendiente $1-\gamma$ (Definición 4) y cuánto se multiplica un desplazamiento de la persona, $\lvert\lambda\rvert$ (Definición 5). «Vista desde la persona» deja afuera lo que el entorno hace solo. **Alcance:** en el filo $\lvert\lambda\rvert=1$ decide la derivada a lo largo del recorrido (el exponente de Lyapunov, §4.3); donde la dinámica es sólo Lipschitz, las mediciones del paper son diferencias finitas, y la derivada es su límite | Definiciones 4–5, §4.3, Proposición 7 |
 | es la forma de un paisaje, con pozos y lomas | la parte simétrica, el hessiano de una energía; «lomas» incluye los puntos de silla | Proposición 7; Proposiciones 24 y 25 |
 | es la semilla de un giro que ningún paisaje produce | la parte antisimétrica $A$, el **giro** (*spin*) de la mecánica de medios continuos: cuánto rotan los estados vecinos unos respecto de otros. Un campo que baja por un paisaje tiene $A=0$. **No promete que las trayectorias den vueltas**, cosa que pide autovalores complejos (Proposición 7(i) sólo acota $\lvert\mathrm{Im}\,\lambda\rvert\le\lVert A\rVert$), y la separación depende de las unidades (`DiagonalGaugeSymmetrization.v`) | Proposición 7(i), Proposición 25 |
-| con algo de duda | $\sigma=\tanh\tau<1$; sin duda el factor se anula y no hay respuesta | [volumen 6, *Empujar una regla*][v:8b1b0f28], Resultado 3 |
+| con algo de duda | $\sigma=\tanh\tau<1$; sin duda el factor se anula y no hay respuesta | [volumen 7, *Empujar una regla*][v:8b1b0f28], Resultado 3 |
 | su lectura depende de cada celda | «lectura» con su sentido registrado de los volúmenes 6–8: $\partial b/\partial a_l$; se deriva la lectura, con la regla fija | ídem |
 | según (y «a escala», que enmarca el ejemplo) | la proporción: el factor $\tau(1-\sigma^2)$, positivo y el mismo para todas las celdas. «Según» no afirma igualdad, así que no hace falta otro «a escala» | ídem |
 | el promedio de | el operador $\mathsf R_\sigma$, sobre los vecindarios que la duda mezcla | ídem |
@@ -195,7 +195,7 @@ que corregir. Quien la cambie tiene que conservar cada correspondencia.
 - **«Hace que las reglas corran»:** pide contexto que la frase no da.
 - **«Suavizado por la temperatura»:** en abstracto no hay calor, y la temperatura es la duda.
 - **«Empujón», «sensibilidad», «influencia», «respuesta»:**
-  - «sensibilidad» ya tiene en el [volumen 4, *La Reina Roja de las reglas*][v:ef502799] un sentido más
+  - «sensibilidad» ya tiene en el [volumen 5, *La Reina Roja de las reglas*][v:ef502799] un sentido más
     estrecho, el del equilibrio;
   - «influencia» es un término técnico del paper, un promedio de cuadrados;
   - «respuesta» nombra también el resultado.
@@ -234,8 +234,8 @@ que corregir. Quien la cambie tiene que conservar cada correspondencia.
 - **«La semilla de un giro» (comité, ronda 3, 2026-11-07).** «Es un giro» seguía leyéndose como
   una promesa de que las trayectorias dan vueltas, y la parte antisimétrica no la hace: sólo la
   permite. «Semilla» conserva la imagen y dice lo que el resultado da. Las imágenes de la tesis
-  aterrizan ahora en un volumen: «paisaje» y «giro» en el [volumen 4, *La Reina Roja de las reglas*][v:ef502799], «duda» en el
-  [volumen 6, *Empujar una regla*][v:8b1b0f28] (`IMAGE_WORDS` en `tests/test_thesis.py`).
+  aterrizan ahora en un volumen: «paisaje» y «giro» en el [volumen 5, *La Reina Roja de las reglas*][v:ef502799], «duda» en el
+  [volumen 7, *Empujar una regla*][v:8b1b0f28] (`IMAGE_WORDS` en `tests/test_thesis.py`).
 - **Los dos «dos».** La tesis dice que la derivada «tiene dos partes», y el paper tiene dos
   libertades. No son lo mismo: las dos libertades son dos **lecturas** de la derivada (la pendiente
   y el factor de un desplazamiento), no sus dos partes (la simétrica y la antisimétrica). El README
@@ -257,20 +257,20 @@ borrador (`git show af11d5a:manuscript/paper.md`) y de la versión del 3 de juli
 
 | Raíz | La idea | En el paper | Volumen que la lleva | Lo que falta |
 |---|---|---|---|---|
-| `lewin` | la conducta es la persona leyendo su entorno, $B=f(P,E)$; formalizado al mínimo, eso es la atención. Lewin es el sujeto | Definición 1, Observación 1 (§2.1) | ninguno | Lewin en la primera oración del resumen y en la apertura del [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] |
+| `lewin` | la conducta es la persona leyendo su entorno, $B=f(P,E)$; formalizado al mínimo, eso es la atención. Lewin es el sujeto | Definición 1, Observación 1 (§2.1); el resumen | [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] (2026-11-07) | — |
 | `respuesta` | el entorno es un segundo jugador, y la libertad es su respuesta, una derivada: $1-\gamma$ | Definiciones 3–4 (§3.1) | [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] | — |
-| `medir` | no se siente, se mide, y medir cuesta; si el campo es cautivo, dejar de empujar y cambiar el juego | Proposición 2, Corolario 8 (§3.2) | [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] | «cambiar el juego» en el volumen |
-| `seguir-jugando` | la vida es una secuencia entre nacimiento y muerte; el fin no es ganar sino seguir jugando | §4, §4.4, Apéndice D | [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] | la imagen del juego en el volumen |
-| `identidad-cultura` | identidad y cultura son dos autodestilaciones; su competencia da socialización o liderazgo, $R_0=g\lambda_{\mathrm{cult}}/\mu_{\mathrm{cult}}$; el ciclo descongelar, mover, recongelar | §2.2, §4.6, Apéndice J | ninguno | un volumen propio |
-| `patron-persona` | el autómata es una persona en su tablero: un *glider* sigue siendo él mismo mientras se mueve | una oración en §2.3 | ninguno | el *glider* en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] |
-| `cierre` | libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado por el campo, y que puede seguir jugando | §7 | ninguno | el cierre de la serie |
+| `medir` | no se siente, se mide, y medir cuesta; si el campo es cautivo, dejar de empujar y cambiar el juego | Proposición 2, Corolario 8 (§3.2) | [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] | — (2026-11-07) |
+| `seguir-jugando` | la vida es una secuencia entre nacimiento y muerte; el fin no es ganar sino seguir jugando | §4, §4.4, Apéndice D | [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] | — (2026-11-07) |
+| `identidad-cultura` | identidad y cultura son dos autodestilaciones; su competencia da socialización o liderazgo, $R_0=g\lambda_{\mathrm{cult}}/\mu_{\mathrm{cult}}$; el ciclo descongelar, mover, recongelar | §2.2, §4.6 (Observaciones 18 y 21), Apéndice J | [volumen 3, *Identidad y cultura*][v:7c108629] (2026-11-12, con una segunda costura que el autor aprobó) | — |
+| `patron-persona` | el autómata es una persona en su tablero: un *glider* sigue siendo él mismo mientras se mueve | §2.3 | [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] (2026-11-07) | — |
+| `cierre` | libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado por el campo, y que puede seguir jugando | §7 y el resumen | [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] (2026-11-07) | — |
 
 **El segundo hilo.** Los volúmenes 3 a 8 no son raíces, y no por eso sobran. Cada uno se apoya en una:
-- [volumen 3, *La carrera de las reglas*][v:90e04893] y [volumen 4, *La Reina Roja de las reglas*][v:ef502799] llevan la
+- [volumen 4, *La carrera de las reglas*][v:90e04893] y [volumen 5, *La Reina Roja de las reglas*][v:ef502799] llevan la
   `respuesta` al nivel de las reglas, con su tercer régimen, la Reina Roja;
-- [volumen 5, *La atención tiene energía libre*][v:e4265d85] es el mecanismo de `lewin`;
-- [volumen 6, *Empujar una regla*][v:8b1b0f28], [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] y
-  [volumen 8, *El peso de la clave correcta*][v:94a8b2bf] hacen de los autómatas una pregunta propia, qué
+- [volumen 6, *La atención tiene energía libre*][v:e4265d85] es el mecanismo de `lewin`;
+- [volumen 7, *Empujar una regla*][v:8b1b0f28], [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25] y
+  [volumen 9, *El peso de la clave correcta*][v:94a8b2bf] hacen de los autómatas una pregunta propia, qué
   reglas sobreviven, que no es `patron-persona`.
 
 Se presentan como segundo hilo, no como la tesis.
@@ -292,11 +292,12 @@ Se presentan como segundo hilo, no como la tesis.
 que «se perdió algo». El plan que nace de esta sección es `reviews/division/plan-esencia-2026-11-07.md`.
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
-[v:46cbea25]: ../../manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:46cbea25]: ../../manuscript/volumen-8-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
 [v:5e21a45c]: ../../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
-[v:8b1b0f28]: ../../manuscript/volumen-6-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
-[v:90e04893]: ../../manuscript/volumen-3-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
-[v:94a8b2bf]: ../../manuscript/volumen-8-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
+[v:7c108629]: ../../manuscript/volumen-3-identidad-y-cultura.md "vol:7c108629-60e3-4853-93d6-7c61ab4faedd"
+[v:8b1b0f28]: ../../manuscript/volumen-7-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
+[v:90e04893]: ../../manuscript/volumen-4-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
+[v:94a8b2bf]: ../../manuscript/volumen-9-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
 [v:dee69cb0]: ../../manuscript/volumen-1-la-libertad-se-mide.md "vol:dee69cb0-b295-48ff-b3ad-7f90ab779f60"
-[v:e4265d85]: ../../manuscript/volumen-5-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
-[v:ef502799]: ../../manuscript/volumen-4-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"
+[v:e4265d85]: ../../manuscript/volumen-6-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
+[v:ef502799]: ../../manuscript/volumen-5-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"

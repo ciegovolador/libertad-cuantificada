@@ -18,19 +18,20 @@ nada».
 
 ## Por dónde empezar
 
-1. **La serie**: <!--#volumes_es-->ocho<!--/#--> volúmenes cortos, de una sentada cada uno, que se leen en orden. Cada uno
+1. **La serie**: <!--#volumes_es-->nueve<!--/#--> volúmenes cortos, de una sentada cada uno, que se leen en orden. Cada uno
    agrega una sola idea a la del anterior y, a la vez, se lee solo: repite lo que usa.
    1. [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0]: la primera libertad es una pendiente, y se mide empujando.
    2. [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]: la segunda es un factor, y se mide perturbando una vez y esperando.
-   3. [volumen 3, *La carrera de las reglas*][v:90e04893]: dos jugadores corrigen sus reglas; tres destinos posibles.
-   4. [volumen 4, *La Reina Roja de las reglas*][v:ef502799]: el giro de esas reglas, su causa, su velocidad y su medida.
-   5. [volumen 5, *La atención tiene energía libre*][v:e4265d85]: una persona cuya conducta es una atención, y cuándo llega.
-   6. [volumen 6, *Empujar una regla*][v:8b1b0f28]: la atención leyendo la regla de un autómata, y su respuesta a un empujón.
-   7. [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25]: cuánta temperatura aguanta esa lectura redondeada.
-   8. [volumen 8, *El peso de la clave correcta*][v:94a8b2bf]: el peso que pierde la clave correcta, al sortear y en una red entrenada.
+   3. [volumen 3, *Identidad y cultura*][v:7c108629]: cuánto de una persona adopta su grupo, y cuánto dura.
+   4. [volumen 4, *La carrera de las reglas*][v:90e04893]: dos jugadores corrigen sus reglas; tres destinos posibles.
+   5. [volumen 5, *La Reina Roja de las reglas*][v:ef502799]: el giro de esas reglas, su causa, su velocidad y su medida.
+   6. [volumen 6, *La atención tiene energía libre*][v:e4265d85]: una persona cuya conducta es una atención, y cuándo llega.
+   7. [volumen 7, *Empujar una regla*][v:8b1b0f28]: la atención leyendo la regla de un autómata, y su respuesta a un empujón.
+   8. [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25]: cuánta temperatura aguanta esa lectura redondeada.
+   9. [volumen 9, *El peso de la clave correcta*][v:94a8b2bf]: el peso que pierde la clave correcta, al sortear y en una red entrenada.
 
-   Un noveno volumen, *Dos jugadores, una energía libre*, se escribe cuando su resultado central
-   esté demostrado entero. La [guía de lectura](manuscript/GUIA_DE_LECTURA.md) da la tabla que
+   Falta un volumen, *Dos jugadores, una energía libre*: una parte de su resultado central todavía
+   no está demostrada. La [guía de lectura](manuscript/GUIA_DE_LECTURA.md) da la tabla que
    traduce los nombres de la serie a los del paper.
 2. **El paper** ([`manuscript/paper.md`](manuscript/paper.md), el texto fuente en Markdown): la
    referencia completa, con todas las demostraciones, el registro de verificación resultado por
@@ -60,7 +61,7 @@ laboratorios.
 | Capa | Textos | Laboratorios | Estado |
 |---|---|---|---|
 | 1. Divulgación | notas para el público general | laboratorios de divulgación | por escribir |
-| 2. Introductoria | los <!--#volumes_es-->ocho<!--/#--> volúmenes de la serie | laboratorios introductorios | textos escritos; laboratorios por escribir |
+| 2. Introductoria | los <!--#volumes_es-->nueve<!--/#--> volúmenes de la serie | laboratorios introductorios | textos escritos; laboratorios por escribir |
 | 3. Académica | el paper | laboratorios académicos | escrita |
 | 4. Datos duros | Coq y el código | demostraciones y software real | escrita |
 
@@ -68,6 +69,11 @@ La regla de dependencia sale de la arquitectura de software. Una capa cita sólo
 inmediatamente debajo, y nunca a una de arriba. Así, la serie remite al paper, el paper a Coq y al
 código, y ninguna capa inferior nombra a una superior: el paper no nombra la serie. Quien quiere
 refutar una afirmación baja una capa por vez, hasta la demostración.
+
+En la serie, los volúmenes que llevan la tesis van primero: las dos libertades, con el campo de Lewin
+del que nacen. Los que siguen son el segundo hilo, las reglas y los autómatas: cada uno se apoya en una
+de las dos libertades y ninguno es la tesis. Qué volumen lleva cada idea de origen lo dice la estrategia editorial, en «Las raíces y el
+peso».
 
 Cada laboratorio pertenece a una capa (`layer` en `analysis/nav_map.py`). Los hechos hasta hoy son
 académicos, y el Coq interactivo es de datos duros; los introductorios y los de divulgación están
@@ -299,11 +305,12 @@ del repo). BiBTeX:
 ```
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
-[v:46cbea25]: manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:46cbea25]: manuscript/volumen-8-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
 [v:5e21a45c]: manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
-[v:8b1b0f28]: manuscript/volumen-6-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
-[v:90e04893]: manuscript/volumen-3-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
-[v:94a8b2bf]: manuscript/volumen-8-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
+[v:7c108629]: manuscript/volumen-3-identidad-y-cultura.md "vol:7c108629-60e3-4853-93d6-7c61ab4faedd"
+[v:8b1b0f28]: manuscript/volumen-7-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
+[v:90e04893]: manuscript/volumen-4-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
+[v:94a8b2bf]: manuscript/volumen-9-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
 [v:dee69cb0]: manuscript/volumen-1-la-libertad-se-mide.md "vol:dee69cb0-b295-48ff-b3ad-7f90ab779f60"
-[v:e4265d85]: manuscript/volumen-5-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
-[v:ef502799]: manuscript/volumen-4-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"
+[v:e4265d85]: manuscript/volumen-6-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
+[v:ef502799]: manuscript/volumen-5-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"

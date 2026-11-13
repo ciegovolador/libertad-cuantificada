@@ -3,6 +3,10 @@
 **Pedido del autor:** «double down on the review of these two early versions and compare with current…
 we want to see the essence of this work». Continúa `primer-borrador-vs-hoy-2026-11-07.md`.
 
+> **Corrección (2026-11-12).** La revisión de la ejecución encontró que el ciclo de Lewin no se puede
+> refutar con estos modelos: su norma no tiene contenido. Vale sólo que subir la norma de nuevo no fija lo
+> adoptado (Observación 21 y §4.6).
+
 > **Corrección (2026-11-07, misma tarde).** El «51 %» de texto que habla del texto contaba el resumen, §1,
 > el trabajo relacionado y la conclusión. Con la clase estrecha que mide `analysis/essence_check.py`
 > (§1.1, §5, §6.1, §6.3, §6.4) es el **33 %** hoy, el **22,5 %** el 9 de julio y el **5,4 %** en el
@@ -61,7 +65,7 @@ cualquier teorema.
 | 1. Lewin hecho preciso | §2.1, como lista de vocabulario; en el resumen la frase va al revés (la atención de los modelos de lenguaje modela a la persona) | **0** menciones de Lewin | **invertida en la puerta, ausente en la serie** |
 | 2. La libertad es la respuesta, una derivada | Definición 4, §3.1; la tesis del README volvió a «la derivada» | volumen 1 | **conservada y reforzada** |
 | 3. Se mide y cuesta; cambiar el juego | §3.2, demostrada (Proposición 2, Corolario 8); «cambiar el juego» aparece una vez | volumen 1 mide y cuesta; «dejar de empujar» o «cambiar el juego», **0** | **demostrada, pero sin su consecuencia práctica en la serie** |
-| 4. La vida como secuencia; seguir jugando | §4.4 («sólo $|\lambda|=1$ es vida», con alcance), Apéndice D, §7 | volumen 2 trata la continuación; «seguir jugando», nacimiento y muerte, **0** | **conservada en el paper, sin su imagen en la serie** |
+| 4. La vida como secuencia; seguir jugando | §4.4 («sólo $\lvert\lambda\rvert=1$ es vida», con alcance), Apéndice D, §7 | volumen 2 trata la continuación; «seguir jugando», nacimiento y muerte, **0** | **conservada en el paper, sin su imagen en la serie** |
 | 5. Identidad y cultura; socialización y liderazgo | §2.2 como «parámetros de diseño» $\lambda',\mu'$. El experimento de origen **se construyó** (el *Lewin-former*, `analysis/lewin_former.py`) y su lectura es $R_0=g\lambda_{\mathrm{cult}}/\mu_{\mathrm{cult}}$, la identidad transmitida sobre la norma, en §4.6 (335 palabras) y el Apéndice J | «cultura», **0** | **medida y enterrada; el ciclo de Lewin, perdido** |
 | 6. El autómata es una persona | una oración en §2.3 (*glider*, naturaleza muerta, semilla, extinción) | *glider*, **0**; el autómata de la serie es otra pregunta: qué reglas sobreviven al calor | **transformada en otra tesis** |
 | 7. El cierre | §7, entero | **no** | **conservado en el paper** |

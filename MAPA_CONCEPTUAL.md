@@ -124,7 +124,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 |---|---|---|---|---|
 | Gödel | indecidibilidad | ~ | ¿Dónde cae el marco entero como sistema formal? — pregunta abierta, no paso de carga. | `sources/godel-lagrange-wittgenstein.md` |
 | Lagr | interpolación de Lagrange | ✓ | Existencia de una regla que ajusta finitos pares — no implica alcanzabilidad como atractor. | `sources/godel-lagrange-wittgenstein.md` |
-| Coq | formalización Coq | ✓ | las teorías de `coq/theories/` compilan en jsCoq/WASM y con `coqc` nativo, y las de `coq/theories_native/` con `coqc`, sin `Admitted` (conteos al día en el [§6.4][b6bb104b] del paper) — `coq/tests/` es andamiaje viejo, no evidencia. | `coq/README.md` |
+| Coq | formalización Coq | ✓ | las teorías de `coq/theories/` compilan en jsCoq/WASM y con `coqc` nativo, y las de `coq/theories_native/` con `coqc`, sin `Admitted` (conteos al día en el [O.1][b6bb104b] del paper) — `coq/tests/` es andamiaje viejo, no evidencia. | `coq/README.md` |
 | NFL | No Free Lunch | ✓ | Sin subjetividad universalmente mejor a priori — pero en coevolución sí hay ganadores, fijados por `γ/\|λ\|`. | `sources/no-free-lunch.md` |
 | Witt | significado = uso | ≈ | Los pesos `w` cuantifican el uso-en-contexto — puente conceptual, no identidad con el significado. | `NUCLEO.md` §0 |
 
@@ -296,7 +296,7 @@ la nota conceptual.
 [b08088d1]: manuscript/paper.md#k9-el-caso-lineal-cuadrático-resuelto-por-completo "ref:b08088d1-4d2d-4a3b-ab91-8ff7811608bb"
 [b425b9a3]: manuscript/paper.md#m2-estructura-elemental "ref:b425b9a3-cea7-4785-894e-04899b7e6c6d"
 [b4d563a4]: manuscript/paper.md#23-un-caso-trabajado-conway-y-las-máquinas-celulares "ref:b4d563a4-f4b6-4e96-a42d-92019cee816d"
-[b6bb104b]: manuscript/paper.md#64-cobertura-de-verificación-mecánica-coq "ref:b6bb104b-d67c-4610-8e8c-160c254100ff"
+[b6bb104b]: manuscript/paper.md#o1-cobertura-de-verificación-mecánica-coq "ref:b6bb104b-d67c-4610-8e8c-160c254100ff"
 [be4dfbf1]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:be4dfbf1-86c1-4624-a84b-5ae31f88e44c"
 [c619d486]: manuscript/paper.md#apéndice-b-lambda-rho-y-los-límites-de-la-linealización "ref:c619d486-e34b-46c7-a0f2-6c39104510a3"
 [c73609a9]: manuscript/paper.md#k7-el-teorema-de-estabilidad-local "ref:c73609a9-0bef-46a3-bbb4-838a22f3b944"

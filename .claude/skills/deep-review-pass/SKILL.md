@@ -118,7 +118,7 @@ description: Spawn or run a high-effort structural/style review of the paper —
    entry.** The 2026-10-15 audit split the paper across four independent readers: (a) each
    Definición against every sentence that invokes it, (b) every symbol against Apéndice A's
    "un símbolo, un significado", (c) each central claim's status and scope on every surface it
-   appears on (abstract, §1.1, §5, §6.1, §7, Apéndice O), (d) NUCLEO and MAPA against the
+   appears on (abstract, §1, §5, §6.1, §7, Apéndice O), (d) NUCLEO and MAPA against the
    paper. Every finding was in the prose, none in the math, and the dominant mechanism was a
    hand-written restatement that dropped a hypothesis. So the output of such a pass is not
    only edits: each verified class gets an entry in `RESTATEMENTS`

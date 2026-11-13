@@ -10,7 +10,7 @@ What is not settled is **who reads what**. `manuscript/paper.md` grew from a 2,0
 draft to about 106k words with its numbered results, and seven split proposals stalled because
 nobody chose the lead piece (`reviews/division/README.md`). The strategy in force is
 `reviews/division/estrategia-editorial-2026-11-06.md` (author, 2026-11-06). Everything is published
-online and in print: the GitHub repo, the project's site and PDFs. The eight volumes are the
+online and in print: the GitHub repo, the project's site and PDFs. The volumes are the
 foundational papers for a general public. The paper is for academia, and it is where a reader goes to
 refute what the series says, so every volume claim must exist in the paper with the same hypotheses.
 The layers are four (author, 2026-11-06; README «Las capas», STYLE_GUIDE §XXV): divulgation
@@ -63,7 +63,7 @@ first, in the review's opening lines:
 
 | Lens | The reader | What the house buys | What it cuts first | This project's candidate |
 |---|---|---|---|---|
-| ***Nature* / *PNAS* / *Science*** | any scientist, outside the field | one finding of broad consequence, its evidence, and why it matters, in the first paragraph | derivations, side threads, every second result | the foundational volume, [volumen 6, *Empujar una regla*][v:8b1b0f28], or Proposición 24's iff with its delta against Ramsauer et al. (2020); the 2026-11-06 committee found the cube results shrinkable to exponential-family identities, so lead with the iff |
+| ***Nature* / *PNAS* / *Science*** | any scientist, outside the field | one finding of broad consequence, its evidence, and why it matters, in the first paragraph | derivations, side threads, every second result | the foundational volume, [volumen 7, *Empujar una regla*][v:8b1b0f28], or Proposición 24's iff with its delta against Ramsauer et al. (2020); the 2026-11-06 committee found the cube results shrinkable to exponential-family identities, so lead with the iff |
 | **Springer monograph / lecture notes** | a specialist who will check every line | completeness, reference value, a stable numbering | rhetoric, readings, anything unproved presented as proved | the slow game (Teorema 1) as a monograph; `paper.md` itself |
 | **O'Reilly** | a practitioner who learns by running things | runnable examples and a path from zero to working | history, philosophy, proofs that don't change what the reader does | the labs and jsCoq as "attention dynamics, hands-on" |
 | **Random House trade nonfiction** (Taleb's *Incerto*) | an educated general reader | one idea pushed hard, a voice, stories, aphorisms that can be quoted | hedges, notation, "on the other hand" | the volumes as the popular layer; there is no separate concept essay (the title went to [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0]). Voice ruled 2026-11-06: third person (STYLE_GUIDE §XXIV); readability comes from the Paenza and context tests, not from the pronoun |
@@ -116,24 +116,24 @@ Answer in this order, briefly:
   **Read the series in order, not only each volume.** 2026-10-31, every volume had passed its
   own newcomer and referee reads, and one reader going 1 → 6 still found the cost in the
   sequence: ρ meant a contraction factor, then tanh t, then a contraction factor again; φ was the
-  free energy in [volumen 5, *La atención tiene energía libre*][v:e4265d85] and the rule in [volumen 6, *Empujar una regla*][v:8b1b0f28]; «brecha» was bold-defined twice with different
-  objects; [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] defined the automaton two volumes before it was used, and [volumen 6, *Empujar una regla*][v:8b1b0f28] used it
+  free energy in [volumen 6, *La atención tiene energía libre*][v:e4265d85] and the rule in [volumen 7, *Empujar una regla*][v:8b1b0f28]; «brecha» was bold-defined twice with different
+  objects; [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] defined the automaton two volumes before it was used, and [volumen 7, *Empujar una regla*][v:8b1b0f28] used it
   without defining it; the sixth volume of that day carried five new concepts and was split into
-  [volumen 3, *La carrera de las reglas*][v:90e04893] and [volumen 4, *La Reina Roja de las reglas*][v:ef502799]. After each new volume,
+  [volumen 4, *La carrera de las reglas*][v:90e04893] and [volumen 5, *La Reina Roja de las reglas*][v:ef502799]. After each new volume,
   run one in-order read of the whole series in a separate agent (symbols, names, openings against
   closings, concepts used before they are introduced, running examples that restart). Register
   every Greek symbol a new volume uses in `tests/test_series_symbols.py`, with its meaning; a
   symbol with two meanings must not appear in consecutive volumes. A volume that adds more than
   one concept, or runs well past the others' length, is two volumes.
   **Naming the previous volume is not depending on it.** Later on 2026-10-31 a second in-order
-  read found the series was a tree walked depth-first: [volumen 3, *La carrera de las reglas*][v:90e04893] opened by naming the
+  read found the series was a tree walked depth-first: [volumen 4, *La carrera de las reglas*][v:90e04893] opened by naming the
   volume before it (then the attention-and-automata volume) while its body used only the game of
   [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c], and «regla» changed meaning at that seam. Every guard of the day passed, because they
   checked the transition sentence. Before fixing an order, draw the dependency graph from what each
   body actually uses, not from «De dónde viene»; order by it, cheapest concept first; and when two
   threads must merge, name the one seam. `tests/test_series_volumes.py` now checks the body
   (`SEAMS`, at most one). Moving a section to the volume that owns its concept is part of the same
-  fix: [volumen 6, *Empujar una regla*][v:8b1b0f28] carried the survival question that is [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25]'s title.
+  fix: [volumen 7, *Empujar una regla*][v:8b1b0f28] carried the survival question that is [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25]'s title.
   **Words drift too, not only symbols.** A third read the same day found «lectura», «margen»,
   «regla» and «conducta» each meaning two or three things across consecutive volumes; the symbol
   and bold-term guards could not see plain words. Register each technical word per volume in
@@ -162,7 +162,7 @@ Answer in this order, briefly:
   in one sitting. A section whose last sentence is a scope limit fails it: move the limit into
   «Alcance» and close on the consequence.
 - **The context test (a reader with no project context).** 2026-10-30, the first draft of
-  [volumen 6, *Empujar una regla*][v:8b1b0f28] was correct, short and in the right tone, and a reader without context could not say
+  [volumen 7, *Empujar una regla*][v:8b1b0f28] was correct, short and in the right tone, and a reader without context could not say
   what it was about after the abstract. The fixes, now a checklist for every volume:
   1. the abstract opens with the hook in plain words and uses none of the project's vocabulary
      (virtud, consulta, operador de ruido) before defining it; it counts its results right;
@@ -182,6 +182,19 @@ Answer in this order, briefly:
   8. every scope sentence keeps its quantifier («falla en algún vecindario», not «en los»).
   Run the newcomer read in a separate agent with no project context, as two readers (secondary
   school; a scientist from another field), before calling a volume done.
+  **Every guard passing is not a newcomer read.** 2026-11-12, [volumen 3, *Identidad y cultura*][v:7c108629] passed the whole
+  suite, and a fresh reader found 13 defects, five of them high:
+  - its clock example ran backwards: with double steps the rates per unit time double, they do not halve;
+  - «norma» named two objects;
+  - it claimed to refute Lewin with a model that cannot represent his refreeze: the norm only dissolves and has
+    no content. **A model refutes only what it can represent**, so scope every «refutes» to the model's objects;
+  - it used $\dot c$, «estable» and ⊢ undefined;
+  - it reused $u$ and $m$ with the meanings of the volume before.
+  The Latin-letter clash is now a guard (`LATIN_SHARED_BASELINE` in `tests/test_series_symbols.py`); the other
+  findings are not mechanizable, which is why the read is mandatory. Check every worked example by computing
+  it, and every new stability claim against a theorem (the volume's «es la que queda» needed
+  `culture_multiplier_stable`, proved the same day). After fixing, sweep the claim's other surfaces: the
+  CHANGELOG still carried the Lewin overclaim after the volume had dropped it.
 - **The Paenza test for a popular piece.** Can a reader with no math follow every step on a
   bus, with the author doing the computation in front of them? A chapter that needs a
   blackboard is in the wrong book.
@@ -241,14 +254,14 @@ this project:
     the real limit, and in the example the real limit was four times larger. Say «garantiza» and,
     when the example allows it, show where the real limit is;
   - *the link sentence*: «De dónde viene» and «Lo que sigue» join two volumes, and a joining
-    sentence carries the conditions of both ([volumen 5, *La atención tiene energía libre*][v:e4265d85] to [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] dropped the step condition). Rhetoric
+    sentence carries the conditions of both ([volumen 6, *La atención tiene energía libre*][v:e4265d85] to [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c] dropped the step condition). Rhetoric
     hides there too: «medir no pide sondear» was false, since a single displacement is a probe;
     say what the method needs (one displacement, a known rest point).
-  Every number of a running example comes from a script, not from mental rounding: [volumen 5, *La atención tiene energía libre*][v:e4265d85]
+  Every number of a running example comes from a script, not from mental rounding: [volumen 6, *La atención tiene energía libre*][v:e4265d85]
   shipped 0,13 and 0,20 for 0,1249 and 0,1947.
 - **A measurement and a theorem about it are two numbers; a step and a trajectory are two
-  claims.** 2026-10-30, in what was then one volume and is now [volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] (the rounded orbit)
-  and [volumen 8, *El peso de la clave correcta*][v:94a8b2bf] (LifeGPT, the sampled sum), three findings of one kind:
+  claims.** 2026-10-30, in what was then one volume and is now [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25] (the rounded orbit)
+  and [volumen 9, *El peso de la clave correcta*][v:94a8b2bf] (LifeGPT, the sampled sum), three findings of one kind:
   - the text called LifeGPT's measured half-weight crossing «the temperature the gap predicts»,
     while `melting_temperature` is only sufficient and sits below every measured crossing.
     Report the measured number as measured, the theorem's number as a safe region, and have the
@@ -260,7 +273,7 @@ this project:
   - «the maximum of the sum is 200» counted the k = 0 term, where both boards coincide. Before
     writing a «maximum possible», read the index range of the sum in the `.v` file.
   A per-head figure is a median when the script takes a median; say «la mediana».
-  The same day, the abstract of what is now [volumen 4, *La Reina Roja de las reglas*][v:ef502799] said «el giro se acelera» near the fast layer's edge, true
+  The same day, the abstract of what is now [volumen 5, *La Reina Roja de las reglas*][v:ef502799] said «el giro se acelera» near the fast layer's edge, true
   only when the two slopes share a sign, and the volume's own running example has opposite signs.
   Check every abstract and «Lo que cambia» sentence against the running example's parameters.
 - **The running example obeys the definitions and keeps marginal apart from level.** The first
@@ -299,7 +312,7 @@ form in the paper is an unpublishable claim, however true. For every volume:
   it and the paper had not followed. A mismatch in either direction counts; fix the paper when the
   series is right, by mechanizing, never by weakening the volume.
 - **Credit travels with the claim.** A result the paper credits to prior work is credited in the
-  volume too, with the same identifier ([volumen 7, *Reglas que sobreviven al calor*][v:46cbea25] claimed two families the paper credits to
+  volume too, with the same identifier ([volumen 8, *Reglas que sobreviven al calor*][v:46cbea25] claimed two families the paper credits to
   Weinberger and Shayevitz).
 - **Every proved-sounding sentence of the body, not only the table rows.** 2026-11-07 (committee,
   round 3): [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0] closed a section on «repitiendo la medición» deciding the side
@@ -307,7 +320,7 @@ form in the paper is an unpublishable claim, however true. For every volume:
   was clean because the claim never reached it. Read each «Lo que cambia para el lector» and each
   sentence with a verb of certainty, and check it has a row whose cited statement says it. The fix
   was a theorem (Corolario 8, mechanized), not a softer sentence.
-- **The cited target is a numbered result.** The same round, [volumen 8, *El peso de la clave correcta*][v:94a8b2bf] cited an unnumbered
+- **The cited target is a numbered result.** The same round, [volumen 9, *El peso de la clave correcta*][v:94a8b2bf] cited an unnumbered
   paragraph of F.6.1: no label, no Apéndice O row, no mark. Number it in the paper (Observación 20),
   let `build_result_registry.py` write its anchor, and give it its Apéndice O row.
 - **No reverse path.** The author ruled (2026-11-06) that the paper does not name the series
@@ -387,6 +400,18 @@ same rules.
 - Run an independent newcomer read and a hostile-referee read of each finished piece in
   separate agents, handing them the piece's claims as hypotheses to refute.
 
+## 7a. The academic layer is an article with companion monographs
+
+The author, 2026-11-13: «every appendix is a companion monograph». The paper stays one source and one
+numbering. It is read and shipped as six pieces, each with its own shelf: the article, three
+monographs, readings and proposals, and the apparatus. The pieces are declared, with reader and
+promise, in `analysis/monographs.py`, and reviewed in `reviews/division/editorial-monografias-2026-11-13.md`.
+
+When judging a piece of the academic layer, use its own shelf, not the whole paper's. Before moving a
+section between pieces, read the citation graph: the seam is where citations thin out. L split
+cleanly that way, L.1–L.2 to the slow game and L.3–L.4 to the automata. A new appendix must join a piece,
+or `tests/test_monographs.py` fails. Citations between monographs have ceilings that only go down.
+
 ## 7b. Running the committee: independent readers, then verification
 
 A whole-project round runs as separate agents, none of which edits anything. Each states its
@@ -431,11 +456,12 @@ Then feed back: a failure seen twice becomes a STYLE_GUIDE rule or a guard, and 
 table gains the lesson.
 
 <!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
-[v:46cbea25]: ../../../manuscript/volumen-7-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:46cbea25]: ../../../manuscript/volumen-8-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
 [v:5e21a45c]: ../../../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
-[v:8b1b0f28]: ../../../manuscript/volumen-6-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
-[v:90e04893]: ../../../manuscript/volumen-3-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
-[v:94a8b2bf]: ../../../manuscript/volumen-8-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
+[v:7c108629]: ../../../manuscript/volumen-3-identidad-y-cultura.md "vol:7c108629-60e3-4853-93d6-7c61ab4faedd"
+[v:8b1b0f28]: ../../../manuscript/volumen-7-empujar-una-regla.md "vol:8b1b0f28-0d38-419a-ad40-24271dac97b1"
+[v:90e04893]: ../../../manuscript/volumen-4-la-carrera-de-las-reglas.md "vol:90e04893-b645-40ee-9ce5-2c7215902e52"
+[v:94a8b2bf]: ../../../manuscript/volumen-9-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"
 [v:dee69cb0]: ../../../manuscript/volumen-1-la-libertad-se-mide.md "vol:dee69cb0-b295-48ff-b3ad-7f90ab779f60"
-[v:e4265d85]: ../../../manuscript/volumen-5-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
-[v:ef502799]: ../../../manuscript/volumen-4-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"
+[v:e4265d85]: ../../../manuscript/volumen-6-la-atencion-tiene-energia-libre.md "vol:e4265d85-4e17-4e2e-84b0-a7c0f9b881cb"
+[v:ef502799]: ../../../manuscript/volumen-5-la-reina-roja-de-las-reglas.md "vol:ef502799-8b23-444f-9566-57348bad9485"
