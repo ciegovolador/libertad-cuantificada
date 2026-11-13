@@ -10,8 +10,7 @@ lang: es
 Cambiar el mundo no alcanza: también importa seguir siendo uno mismo mientras se lo intenta. Este
 volumen mide esa segunda libertad. Algo desplaza a una persona de donde estaba, y la pregunta es
 qué pasa después: si el desplazamiento se apaga, si se queda, o si crece hasta romperla. La
-respuesta es un factor: cuánto se multiplica el desplazamiento en cada paso. Cinco resultados lo
-sostienen, demostrados y verificados paso a paso en el paper. En el caso ideal, con un factor
+respuesta es un factor: cuánto se multiplica el desplazamiento en cada paso. En el caso ideal, con un factor
 menor que uno el desplazamiento se apaga, con uno se conserva y con más de uno crece. Cuando dos
 personas se responden, ese factor sale del acoplamiento, el mismo número que mide la libertad de
 cambiar el mundo, y las dos libertades van juntas en un tramo y opuestas en otro. En ese juego,
@@ -20,18 +19,21 @@ y esperar. Y con muchas direcciones manda la que más amplifica.
 
 ## De dónde viene
 
-El volumen 1 midió la libertad de cambiar el mundo, que allí se llamó libertad-de-meta. Una persona persigue una meta que responde a
-su esfuerzo; el **acoplamiento** $\gamma$ es cuánto más se aleja la meta por cada unidad extra de
-esfuerzo, y la libertad de cambiar el mundo es $1-\gamma$. Es cero en $\gamma=1$, donde empujar
-más no cambia nada; un $\gamma$ negativo quiere decir que la meta se acerca cuando la persona
-empuja más: el entorno ayuda. Conocer $\gamma$ pide variar el esfuerzo. Este volumen mide la otra
-libertad y termina reencontrando ese mismo $\gamma$. Se puede leer solo.
+El volumen 1 midió la libertad de cambiar el mundo, que allí se llamó libertad-de-meta. El
+**acoplamiento** $\gamma$ es cuánto más se aleja una meta por cada unidad extra de esfuerzo de quien
+la persigue, y esa libertad es $1-\gamma$: cero en $\gamma=1$, donde empujar más no cambia nada.
+Este volumen mide la otra libertad y termina reencontrando ese mismo $\gamma$. Se puede leer solo.
 
 ## 1. La pregunta
 
 Una persona actúa y el entorno le devuelve algo. Seguir siendo uno mismo es que lo que la persona
 es no se disuelva ni explote mientras actúa. Como en el volumen 1, eso no se lee mirando hacia
 adentro en un instante: se lee en lo que pasa con un desplazamiento a lo largo del tiempo.
+
+Una imagen lo resume, y es una interpretación, no un resultado. Una vida va de un nacimiento a una muerte,
+como una secuencia que empieza y termina. Quien la vive no juega para ganar, porque ganar sería llegar
+al final: juega para seguir jugando, la distinción entre juego finito e infinito de Carse (1986, *Finite
+and Infinite Games*). Seguir siendo uno mismo es poder seguir en el juego.
 
 **Lo que cambia para el lector:** «seguir siendo uno mismo» pasa a ser una pregunta sobre el
 destino de un desplazamiento.
@@ -43,7 +45,7 @@ paso, el entorno devuelve ese estado en su misma dirección, es decir, multiplic
 un número $\lambda$. Si $\lambda$ es negativo, además lo invierte.
 Después de $t$ pasos, el tamaño es $\lvert\lambda\rvert^t$ veces el inicial. Acá lo que se
 multiplica es el estado entero, y con $\lambda\neq1$ el único estado que no se mueve es el cero: apagarse es
-disolverse. La sección 7 vuelve sobre esto cuando el estado al que se vuelve no es el cero.
+disolverse.
 
 - Con $\lvert\lambda\rvert<1$ la persona se **disuelve**: con $\lambda=0{,}9$, a los diez pasos
   queda un 35 %.
@@ -59,6 +61,11 @@ Este caso es raro: casi nadie es devuelto por su entorno exactamente en la misma
 para fijar el umbral: $\lvert\lambda\rvert=1$. Es un 1 como el $\gamma=1$ del volumen 1, pero
 acá cuenta el tamaño del factor y no su signo, así que el umbral tiene dos lados, $1$ y $-1$.
 
+Kurt Lewin llamó cuasi-equilibrio estacionario a un estado así, en el que las fuerzas que mueven a
+una persona y las que la sostienen se compensan y el campo se mantiene (Lewin, 1947, *Human
+Relations* 1(1), 5–41, doi:10.1177/001872674700100103). Leído así, el umbral $\lvert\lambda\rvert=1$ es
+ese cuasi-equilibrio.
+
 **Lo que cambia para el lector:** la segunda libertad tiene un umbral, y está en 1.
 
 ## 3. Dos personas que se responden
@@ -71,8 +78,7 @@ $$v_{t+1}=u_t+1,\qquad u_{t+1}=\gamma\,v_t+1 .$$
 
 La segunda hace el papel de la meta del volumen 1: $\gamma$ es cuánto responde a cada unidad de
 esfuerzo de la primera. Con $\gamma=\tfrac12$ es la meta de Zenón del volumen 1, la que responde con medio
-metro por segundo a cada uno de quien la persigue, $u=1+\tfrac12v$, y
-los esfuerzos se asientan donde la meta iba a 3 m/s con el corredor a 4: $v=4$, $u=3$, el
+metro por segundo a cada uno de quien la persigue, $u=1+\tfrac12v$. Los esfuerzos se asientan donde la meta iba a 3 m/s con el corredor a 4: $v=4$, $u=3$, el
 **punto de asiento**, lo que las dos sostienen juntas.
 
 Ahora un desplazamiento: la primera se esfuerza una unidad de más. La desviación pasa de una a la
@@ -98,8 +104,7 @@ cambiar a la otra y si las dos siguen siendo quienes eran.
 
 ## 4. Las dos libertades, juntas y opuestas
 
-Acá lo que se apaga no es el estado entero, como en la sección 2, sino la desviación respecto del
-punto de asiento: apagarse es volver a él. La segunda libertad se mide con lo que le falta al
+La segunda libertad se mide con lo que le falta al
 factor para llegar a 1: el **margen de continuación**, $1-\sqrt{\lvert\gamma\rvert}$. Las dos libertades dependen de $\gamma$, y no de
 la misma manera.
 
@@ -112,6 +117,10 @@ la misma manera.
 Con $\gamma$ negativo, más ayuda es más libertad de cambiar el mundo y menos de seguir siendo uno
 mismo.
 
+Ser libre pide las dos. Libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado
+por el entorno, y que puede seguir jugando sin disolverse ni explotar. Como nada de eso se siente desde
+adentro, saberlo exige perturbarse y mirar la respuesta.
+
 **Lo que cambia para el lector:** las dos libertades son dos ejes, y en un tramo una se compra con
 la otra.
 
@@ -123,8 +132,7 @@ queda después. El desplazamiento también es un sondeo; lo que cambia es que al
 porque la respuesta del otro se ve en el tiempo.
 
 En el ejemplo, la desviación dos pasos después es exactamente $\gamma$ veces la inicial, con su
-signo. Un desplazamiento y una espera de dos pasos dan $\gamma$ entero: con él, las dos libertades,
-$1-\gamma$ y $1-\sqrt{\lvert\gamma\rvert}$. Hace falta conocer el punto de asiento, para medir la
+signo. Hace falta conocer el punto de asiento, para medir la
 desviación desde ahí.
 
 **Resultado 3 (la espera mide el acoplamiento).** En el juego de dos personas, con $\gamma\ne1$,
@@ -146,8 +154,7 @@ es el de mayor tamaño, el **radio espectral** $\rho$. Cerca de un punto de asie
 como una pendiente reemplaza a una curva en un tramo corto.
 
 **Resultado 4 (el criterio general).** Para la dinámica linealizada cerca de un punto de asiento,
-si $\rho<1$ todo desplazamiento se apaga, por lo menos tan rápido como $K\,q^t$ para algún $K$ y
-algún $q<1$; si $\rho>1$, hay un desplazamiento que crece a velocidad exponencial.
+si $\rho<1$ todo desplazamiento se apaga, por lo menos tan rápido como $K\,q^t$ para algún $K$ y algún $q<1$. Si $\rho>1$, hay un desplazamiento que crece a velocidad exponencial.
 
 Con $\rho<1$, $1-\rho$ es el margen de continuación en general. En el juego de dos personas
 $\rho=\sqrt{\lvert\gamma\rvert}$, y se recupera el margen de la sección 4.
@@ -172,6 +179,13 @@ misma manera, explotar es imposible: todo recorrido termina repitiéndose. Ahí 
 quedar en un estado no vacío que no cambia, o en un ciclo, y disolverse es terminar en el estado
 vacío.
 
+El *glider* del Juego de la Vida de Conway lo muestra; ahí el tablero es el entorno, y el patrón, la persona. En ese juego cada celda vive o muere según
+cuántas de sus ocho vecinas están vivas, y el *glider* es un patrón de cinco celdas que cada cuatro
+pasos recupera su forma, una celda más allá en diagonal. En un tablero cerrado sobre sí mismo y
+bastante grande vuelve al estado de partida: un ciclo. Se mueve y sigue siendo el
+mismo patrón, pero sin margen: si se cambia una sola celda de las que lo tocan, no vuelve. Es una
+imagen de esta libertad en su filo, no una medida de su factor.
+
 **Resultado 5 (tablero finito).** Si los estados posibles son finitos y el cambio es siempre el mismo, todo
 recorrido termina repitiéndose.
 
@@ -188,7 +202,7 @@ mismo cálculo (Theocharis, 1960, *The Review of Economic Studies* 27(2), 133–
 
 Medir la
 estabilidad por lo que tarda un sistema en volver después de un desplazamiento es el tiempo de
-retorno de la ecología (Pimm, 1984, *Nature* 307, 321–326, doi:10.1038/307321a0), y ese tiempo
+retorno de la ecología (Pimm, 1984, *Nature* 307, 321–326, doi:10.1038/307321a0). Ese tiempo
 crece cerca de un cambio de régimen (Scheffer y otros, 2009, *Nature* 461, 53–59,
 doi:10.1038/nature08227).
 
@@ -220,17 +234,17 @@ demostración está verificada por completo, con un programa que revisa demostra
 | 4, $\rho>1$: hay uno que crece | [Proposición 4][3dcb503c] ⊢ |
 | 5, tablero finito | [Lema 1][e41510d1] ⊢ |
 | destinos en un tablero finito | [Definición 6][12ecc9d2] ⊢ |
+| el *glider* no vuelve después de un empujón de una celda (sección 7) | [§2.3][4acf3771] medición |
 
 ## Lo que sigue
 
-El volumen 3 deja que este mismo juego cambie. Las pendientes quedan fijas, y el «más 1» de cada
-ecuación pasa a ser la regla de cada jugador: un número que el jugador corrige para
-equivocarse menos, con la del otro tal como está. La pregunta pasa a ser si esa carrera de reglas se asienta, gira o se aleja sin cota.
+El volumen 3 mira cuánto de la persona adopta su grupo, y cuánto dura.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [08e54d89]: paper.md#42-el-caso-lineal-bilateral-completo "ref:08e54d89-7bb5-4e0b-87e2-66107ff8b84f"
 [12ecc9d2]: paper.md#e1-el-eje-de-destinos "ref:12ecc9d2-c308-49f3-abfa-968ce7335aa2"
 [35871d6b]: paper.md#42-el-caso-lineal-bilateral-completo "ref:35871d6b-82cf-4460-9e81-e050cfc4eb51"
 [3dcb503c]: paper.md#43-el-criterio-general-linealizado-con-sus-límites "ref:3dcb503c-93d8-4dbb-95cf-871040121ebf"
+[4acf3771]: paper.md#23-un-caso-trabajado-conway-y-las-máquinas-celulares "ref:4acf3771-9b2c-449f-bbc1-9f7b64d5dc70"
 [a63e28d0]: paper.md#41-el-caso-ideal "ref:a63e28d0-0f17-4805-8dc2-1264b499e795"
 [e41510d1]: paper.md#e1-el-eje-de-destinos "ref:e41510d1-c767-4a21-ad66-8f141ac7209b"

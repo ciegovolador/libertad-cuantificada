@@ -11,8 +11,7 @@ Ser libre no es que nada lo frene a uno: es que el propio esfuerzo cambie algo. 
 convierte esa idea en un número. Alguien persigue una meta que también se mueve, y la meta
 responde a su esfuerzo. Lo que decide si correr más acerca o aleja es la pendiente de esa
 respuesta, el acoplamiento $\gamma$. La libertad de alcanzar la meta es lo que queda de cada
-unidad extra de esfuerzo después de que la meta reacciona: $1-\gamma$. Tres resultados lo
-sostienen, demostrados y verificados paso a paso en el paper. A esfuerzo
+unidad extra de esfuerzo después de que la meta reacciona: $1-\gamma$. A esfuerzo
 constante, $\gamma$ no se puede conocer: dos situaciones opuestas producen la misma observación.
 Con dos niveles sí, en promedio y salvo un sesgo de curvatura. Y el umbral $\gamma=1$ tiene
 sentido sólo si el esfuerzo y la respuesta se miden en la misma unidad. Por eso la libertad no
@@ -24,8 +23,13 @@ La idea habitual de la libertad es la ausencia de obstáculos: alguien es libre 
 impide. Esa idea falla en los dos sentidos. Hay situaciones sin ningún muro en las que todo
 esfuerzo extra se cancela, y situaciones que parecen cerradas y ceden al primer empujón distinto.
 
-Lo que separa unas de otras no es la distancia a la meta ni la presencia de barreras. Es cómo
-responde el entorno cuando uno empuja más. Este volumen mide esa respuesta.
+La psicología tiene una fórmula vieja para esto. Kurt Lewin escribió que la conducta es función de la
+persona y de su entorno a la vez, $B=f(P,E)$ (Lewin, 1936, *Principles of Topological Psychology*,
+doi:10.1037/10019-000). Lewin dejó «campo», «fuerza» y «barrera» como nociones cualitativas.
+
+Lo que separa unas situaciones de otras no es la distancia a la meta ni la presencia de barreras. Es
+cómo responde el entorno cuando uno empuja más. Este volumen mide esa respuesta, la parte del campo de
+Lewin que se puede medir empujando.
 
 **Lo que cambia para el lector:** la pregunta «¿es libre?» pasa a ser «¿qué hace el entorno
 cuando el esfuerzo crece?».
@@ -78,6 +82,10 @@ mueve. La meta de la Reina Roja tiene $c=-5$ y $\gamma=2$: a 4 m/s también se c
 a 6 m/s se abre a 1 m/s, y a 3 m/s se cierra a 2 m/s. Para quien persigue a esa meta, ir más
 despacio la acerca más rápido.
 
+Leída con Lewin, la Reina Roja es una barrera sin muro. No hay ninguna región bloqueada en el
+camino, y aun así el entorno cancela el esfuerzo extra: la barrera está en la respuesta, no en el
+camino.
+
 $\mathcal L$ habla del esfuerzo **extra**, no de si la meta se alcanza: a 4 m/s, las metas de
 Zenón y de la Reina Roja se alcanzan las dos en 100 segundos. El grado lleva signo. Un entorno
 inerte ($\gamma=0$, $\mathcal L=1$) y uno que castiga el esfuerzo ($\gamma=2$, $\mathcal L=-1$)
@@ -96,11 +104,10 @@ brecha se cierra a 1 m/s en los dos casos. En una, correr más ayuda; en la otra
 constante no hay forma de distinguirlas.
 
 **Resultado 1 (no identificable a esfuerzo constante).** Para todo esfuerzo $v_0$ y todo número
-$g$, existe una curva de reacción que da en $v_0$ la misma velocidad de la meta que la observada,
-y por lo tanto la misma tasa de la brecha, y que tiene pendiente $g$ en $v_0$. A esfuerzo
+$g$, existe una curva de reacción con pendiente $g$ en $v_0$ que da en $v_0$ la misma velocidad de la meta que la observada. Por lo tanto da también la misma tasa de la brecha. A esfuerzo
 constante, cualquier valor de $\gamma$ es compatible con lo observado.
 
-De ahí sale el título, como interpretación. Lo que una persona percibe de su situación, si corre a ritmo
+Lo que una persona percibe de su situación, si corre a ritmo
 fijo, es esa observación: un punto de la curva, no su pendiente. Sentirse atrapado y estar libre
 son compatibles con la misma observación, y también lo contrario.
 
@@ -119,12 +126,16 @@ En el ejemplo, a 4 y a 6 m/s, la meta de Zenón da $\dot s_1=-1$ y $\dot s_2=-2$
 $\hat\gamma=\tfrac12$. La de la Reina Roja da $\dot s_1=-1$ y $\dot s_2=+1$, y la cuenta da
 $\hat\gamma=2$. Las dos metas que eran iguales a ritmo constante quedan separadas.
 
+La cuenta dice también qué hacer. Con $\hat\gamma<1$, correr más mejora la brecha. Con
+$\hat\gamma>1$, la empeora, y lo que conviene es dejar de empujar y cambiar el juego: otra manera de
+perseguir la meta, no más esfuerzo.
+
 Las mediciones reales tienen errores. Si cada tasa medida trae un error que en promedio es cero,
 la cuenta sigue siendo útil en promedio.
 
 **Resultado 2 (el test de dos niveles).** Si la curva de reacción no tiene quiebres y los errores
 de medición tienen promedio cero, el promedio de $\hat\gamma$ es la pendiente de la curva en algún ritmo $\xi$
-entre $v_1$ y $v_2$, $\gamma(\xi)$: la pendiente puede cambiar de un ritmo a otro. Si además la pendiente cambia a lo sumo $M$ por cada
+entre $v_1$ y $v_2$, $\gamma(\xi)$. La pendiente puede cambiar de un ritmo a otro. Si además la pendiente cambia a lo sumo $M$ por cada
 metro por segundo, esa pendiente difiere de la pendiente en $v_1$ en a lo sumo $M\,(v_2-v_1)$.
 
 Con curvas rectas, $M=0$ y la cuenta da la pendiente exacta. Con curvas que se doblan, la
@@ -132,9 +143,8 @@ diferencia queda acotada por la curvatura y por la distancia entre los dos ritmo
 además el esfuerzo del ritmo que la persona quería; cuándo eso cuesta y cuánto es el tema del
 control dual, que estudia el costo de aprender mientras se actúa.
 
-Repetir la medición achica el error. Con $k+1$ repeticiones independientes, el error del promedio
-de las cuentas, elevado al cuadrado, es en promedio $k+1$ veces menor, y la probabilidad de quedar del lado equivocado del filo baja
-como $1/(k+1)$, mientras la persecución esté más lejos del filo que esa diferencia, $M\,(v_2-v_1)$.
+Repetir la medición achica el error. Con $k+1$ repeticiones independientes, la probabilidad de quedar del lado
+equivocado del filo baja como $1/(k+1)$, mientras la persecución esté más lejos del filo que esa diferencia, $M\,(v_2-v_1)$.
 
 **Lo que cambia para el lector:** dos ritmos de esfuerzo bien elegidos alcanzan, repitiendo la medición,
 para saber de qué lado del filo está una persecución que no esté más cerca del filo que esa diferencia.
@@ -147,8 +157,7 @@ hora y el esfuerzo en metros por segundo, la meta de Zenón, con $\gamma=\tfrac1
 $\gamma=1{,}8$: del otro lado del filo.
 
 **Resultado 3 (el umbral necesita una sola unidad).** Un cambio de unidades deja igual el
-acoplamiento de toda meta si y sólo si multiplica la respuesta y el esfuerzo por el mismo factor; si
-los factores difieren, hay metas cuyo acoplamiento cambia.
+acoplamiento de toda meta si y sólo si multiplica la respuesta y el esfuerzo por el mismo factor. Si los factores difieren, hay metas cuyo acoplamiento cambia.
 Sin eso, el signo de $\mathcal L$ puede darse vuelta: una meta con $\gamma=\tfrac12$, libre, leída
 con una vara cuatro veces distinta en un lado, da $\gamma=2$, cautiva.
 
@@ -173,7 +182,7 @@ cerrado sin excitación externa no revela el sistema que controla (Forssell y Lj
 
 Encontrar una pendiente sondeando a dos ritmos es la idea de la aproximación estocástica por diferencias finitas (Kiefer y
 Wolfowitz, 1952, *Annals of Mathematical Statistics* 23(3), 462–466,
-doi:10.1214/aoms/1177729392) y del control por búsqueda de extremos (Krstić y Wang, 2000,
+doi:10.1214/aoms/1177729392). Es también la idea del control por búsqueda de extremos (Krstić y Wang, 2000,
 *Automatica* 36(4), 595–601, doi:10.1016/S0005-1098(99)00183-1). El costo de sondear para
 aprender es el del control dual (Feldbaum, 1960–1961, Math-Net.Ru at12624).
 
@@ -184,12 +193,14 @@ $\gamma$ es una tasa marginal y no una barrera.
 
 ## 8. Alcance
 
-Todo es local: $\gamma$ es la pendiente cerca de un ritmo de esfuerzo, la curva de reacción se
-supone sin quiebres y quieta durante el sondeo, y donde el entorno cambia de golpe la medida vale
-sólo entre los saltos. Alcanzar la meta es otra pregunta, que depende de la curva entera y no de
-su pendiente. El volumen mide una de las dos libertades de la serie, la de cambiar el mundo; la
-otra, seguir siendo uno mismo mientras se lo intenta, es el tema del volumen 2. La curva de
-reacción se toma como dato: ningún resultado de la serie la deduce de un modelo del entorno.
+Todo es local: $\gamma$ es la pendiente cerca de un ritmo de esfuerzo, y la curva de reacción se supone sin quiebres y quieta durante el sondeo. Donde el entorno cambia de golpe, la medida vale sólo entre los saltos. Alcanzar la meta es otra pregunta, que depende de la curva entera y no de
+su pendiente. Y es relativa: $\gamma$ se define para una meta, así que un mismo entorno puede liberar
+para una meta y atrapar para otra, y la medida no lleva carga moral. La curva de reacción se toma como
+dato: ningún resultado de la serie la deduce de un modelo del entorno.
+
+**Lo que cambia para el lector:** libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es
+cancelado por su entorno; como eso no se siente desde adentro, saberlo exige perturbarse y mirar la
+respuesta.
 
 ## 9. En el paper
 
@@ -199,6 +210,7 @@ demostración está verificada por completo, con un programa que revisa demostra
 | Resultado | En el paper |
 |---|---|
 | definiciones: acoplamiento, libertad-de-meta | [Definición 3][d3826d50] ⊢, [Definición 4][ecba2324] ⊢ |
+| relativa a una meta: un entorno puede liberar para una y atrapar para otra (sección 8) | [Definición 4][ecba2324] ⊢ |
 | 1, no identificable a esfuerzo constante | [Observación 2][35364ed1] ⊢ |
 | 2, el test de dos niveles, con errores de promedio cero | [Proposición 2][b207168f] ⊢ |
 | 2, la cota por la curvatura | [Proposición 2][b207168f] ⊢ |

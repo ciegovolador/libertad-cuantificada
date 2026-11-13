@@ -1,21 +1,19 @@
 ---
 id: ef502799-8b23-444f-9566-57348bad9485
 title: "La Reina Roja de las reglas"
-series: "Libertad cuantificada y reglas de autómatas — volumen 4"
+series: "Libertad cuantificada y reglas de autómatas — volumen 5"
 lang: es
 ---
 
 ## Resumen
 
 Dos jugadores corrigen despacio sus reglas, y a veces las reglas giran para siempre alrededor de un
-punto al que ninguno llega. Este volumen pregunta qué produce ese giro y cómo se lo detecta: un solo
-objeto, la matriz que mueve las reglas, leída desde cinco lados. Seis
-resultados, demostrados y verificados paso a paso en el paper, lo responden.
+punto al que ninguno llega. Este volumen pregunta qué produce ese giro y cómo se lo detecta.
 
 Girar exige que los efectos cruzados de las reglas tengan signos opuestos, que lo que acerca a uno
 aleje al otro, y ningún cambio de
-unidades lo quita. Este giro no es la Reina Roja de un perseguidor cuya meta responde a cada esfuerzo extra
-alejándose más de lo que él avanza: ninguna de las dos condiciones implica la otra.
+unidades lo quita. Tampoco es la Reina Roja del volumen 1: ninguna de las dos condiciones implica
+la otra.
 
 Las posiciones de los
 jugadores se ajustan rápido, y la velocidad del giro depende de cuánto les falta para dejar de
@@ -26,9 +24,8 @@ hay que empujarlas.
 
 ## De dónde viene
 
-El volumen 3 resolvió una carrera de reglas en forma cerrada y encontró tres destinos: las reglas
-se asientan, giran para siempre o se alejan. Este volumen se queda con el mismo juego y estudia el
-giro. La sección 2 repite el juego, así que este volumen se puede leer solo.
+El volumen 4 resolvió una carrera de reglas y encontró que pueden girar para siempre. Este volumen
+estudia ese giro. La sección 2 repite el juego, así que se puede leer solo.
 
 ## 1. La pregunta
 
@@ -41,7 +38,7 @@ objeto con causa, velocidad y medida.
 
 ## 2. El juego
 
-Un perseguidor $P$ y un evasor $E$ tienen posiciones $x_P$, $x_E$ y **reglas** $\theta_P$,
+Un perseguidor $P$ y un evasor $E$, la persona y el entorno que le responde, tienen posiciones $x_P$, $x_E$ y **reglas** $\theta_P$,
 $\theta_E$: números que cada uno suma, en cada paso, a su respuesta a la posición del otro. Las posiciones responden una a la
 otra con pendientes fijas $\alpha$ y $\beta$:
 
@@ -52,9 +49,7 @@ quiere caer donde está el evasor, con error $\tfrac12(x_P^{+}-x_E)^2$; el evaso
 opuesto al perseguidor, con error $\tfrac12(x_E^{+}+x_P)^2$. Cada jugador corrige despacio su regla
 en la dirección que más baja su error, con las posiciones ya asentadas.
 
-Con $\Delta=1-\alpha\beta$ y las posiciones asentadas, la pendiente del error de cada jugador en
-su regla es una suma de las dos reglas con coeficientes fijos: una matriz $J$ por las reglas, donde
-cada fila dice cuánto cambia esa pendiente, la de un jugador, con cada regla. La corrección se trata como un
+Con $\Delta=1-\alpha\beta$ y las posiciones asentadas, la pendiente del error de cada jugador en su regla es una suma de las dos reglas con coeficientes fijos. Las dos juntas son una matriz $J$ por las reglas: cada fila dice cuánto cambia esa pendiente, la de un jugador, con cada regla. La corrección se trata como un
 movimiento continuo en un tiempo lento; el punto sobre $\theta$, $\dot\theta$, es su velocidad de
 cambio, y las reglas se mueven en contra de la pendiente, $\dot\theta=-J\theta$, con
 
@@ -65,7 +60,7 @@ con $\det J=J_{11}J_{22}-J_{12}J_{21}$, el **determinante**.
 
 Las reglas convergen a $\theta=0$ si $\beta-\alpha<2$, giran en una órbita cerrada con frecuencia
 angular $\omega=\sqrt{2/\Delta}$ si $\beta-\alpha=2$, y se alejan si $\beta-\alpha>2$. El ejemplo,
-como en el volumen 3, fija $\alpha=-\tfrac12$; el giro está en $\beta=1{,}5$.
+como en el volumen 4, fija $\alpha=-\tfrac12$; el giro está en $\beta=1{,}5$.
 
 **Lo que cambia para el lector:** todo el juego cabe en una matriz $J$ de dos por dos, y las
 preguntas de este volumen son preguntas sobre $J$.
@@ -74,7 +69,7 @@ preguntas de este volumen son preguntas sobre $J$.
 
 Toda matriz cuadrada se parte en una parte **simétrica**, $S_J=\tfrac12(J+J^\top)$, y una parte
 **antisimétrica**, $A=\tfrac12(J-J^\top)$. En la simétrica, el efecto de la regla de $P$ sobre la
-corrección de $E$ es igual al de la regla de $E$ sobre la de $P$; en la antisimétrica son opuestos:
+corrección de $E$ es igual al de la regla de $E$ sobre la de $P$. En la antisimétrica son opuestos:
 lo que a uno lo acerca, al otro lo aleja.
 
 Un **autovalor** de $J$ es un número $\lambda$, quizás complejo, con $Jz=\lambda z$ para algún
@@ -84,8 +79,7 @@ paisaje produce. Sin ella no hay giro, pero no siempre lo produce: si los dos ef
 tienen el mismo signo, un cambio de unidades la borra, y las reglas no giran.
 
 **Resultado 1 (el giro exige la parte antisimétrica).** En cualquier dimensión, todo autovalor de
-$J$ tiene su parte real entre el menor y el mayor autovalor de $S_J$, y su parte imaginaria acotada
-por el tamaño de $A$, el mayor factor por el que $A$ estira un vector. Por lo tanto, si $S_J$ es
+$J$ tiene su parte real entre el menor y el mayor autovalor de $S_J$. Su parte imaginaria está acotada por el tamaño de $A$, el mayor factor por el que $A$ estira un vector. Por lo tanto, si $S_J$ es
 definida positiva, $z^\top S_Jz>0$ para todo $z\neq0$, todo autovalor tiene parte real positiva, sea cual sea $A$, y en este juego eso es
 converger; y sin $A$ no hay giro.
 
@@ -101,9 +95,8 @@ este régimen cuando las reglas no convergen y la falla es por giro, no por una 
 eso pasa exactamente cuando los autovalores de $J$ son complejos y la traza, la suma de la diagonal,
 no es positiva: el ciclo y el escape en espiral.
 
-El volumen 1 llamó Reina Roja a otra cosa: un perseguidor cuyo blanco, cuando él acelera, acelera
-más, con pendiente mayor que 1. En este juego la pendiente con que el evasor responde al perseguidor
-es $\beta$, así que esa condición es $\beta>1$.
+La Reina Roja del volumen 1 es otra cosa: una meta que responde al esfuerzo con pendiente mayor que
+1, que en este juego es $\beta>1$.
 
 **Resultado 2 (las dos Reina Roja son independientes).** Hay pendientes con $\beta>1$ y sin Reina
 Roja rotacional ($\alpha=0$, $\beta=1{,}5$, donde las reglas convergen en espiral), y pendientes con
@@ -121,9 +114,8 @@ en que lo que acerca a uno aleja al otro: $J_{12}J_{21}<0$.
 ## 4. Cerca del borde de la parte rápida
 
 La parte rápida se asienta mientras $|\alpha\beta|<1$. Su **factor de contracción**, el radio espectral de la parte rápida, es
-$\rho=\sqrt{|\alpha\beta|}$: una desviación vuelve a su jugador cada dos pasos multiplicada por
-$\alpha\beta$, así que por paso, en promedio, la distancia al punto de asiento se multiplica por
-$\sqrt{|\alpha\beta|}$. Su margen es $1-\rho$, y se pierde cuando $\rho$ llega a 1.
+$\rho=\sqrt{|\alpha\beta|}$, como el factor por paso del juego de dos personas del volumen 2: una
+desviación vuelve a su jugador cada dos pasos multiplicada por $\alpha\beta$. Su margen es $1-\rho$, y se pierde cuando $\rho$ llega a 1.
 
 **Resultado 3 (las escalas se acoplan).** En el ciclo, $\omega^2\,\Delta=2$ exactamente. Como
 $\Delta=1-\alpha\beta$, con $\alpha\beta>0$ eso da $\omega=\sqrt2\,(1-\rho^2)^{-1/2}$, que crece sin
@@ -144,14 +136,13 @@ Las dos escalas no son independientes.
 
 ## 5. Mirar más lejos cambia el juego
 
-El jugador del volumen 3 es **miope**: congela las posiciones al calcular su corrección. Un jugador
+El jugador del volumen 4 es **miope**: congela las posiciones al calcular su corrección. Un jugador
 que anticipa que las posiciones se reacomodan corrige otra cosa: su error con las posiciones ya
 asentadas, que es la mitad del cuadrado de su corrección miope. Por eso su corrección es la miope
 multiplicada por cuánto esa misma corrección cambia con su propia regla, $J_{11}$ o $J_{22}$.
 
 **Resultado 4 (el juego que anticipa puede ser una silla de la dinámica).** Para el juego que anticipa,
-$\theta=0$ es el mínimo de los dos errores, y es un punto donde ninguno gana cambiando sólo su regla
-(un Nash estricto) salvo en $\beta=1$ o $\alpha=-1$. Pero su dinámica tiene matriz
+$\theta=0$ es el mínimo de los dos errores y es un Nash estricto, un punto donde ninguno gana cambiando sólo su regla. Las dos cosas valen salvo en $\beta=1$ o $\alpha=-1$. Pero su dinámica tiene matriz
 $J^{\mathrm{full}}=DJ$, con $D=\mathrm{diag}(J_{11},J_{22})$, la diagonal de $J$, y su determinante es negativo, una silla,
 exactamente cuando $\alpha<-1$ o $\beta>1$, dentro del dominio $|\alpha\beta|<1$ donde la parte
 rápida se asienta.
@@ -180,13 +171,12 @@ puede cambiar con las reglas quietas en $\theta_0$. La parte rápida, su punto d
 observable en $\theta_0$ quedan iguales, y la sensibilidad pasa a ser cualquier matriz. Por lo tanto, la misma observación es compatible
 con $A=0$ y con $A\neq0$: con y sin la parte que hace girar.
 
-**Resultado 6 (empujar sí distingue).** Si cada jugador corre su regla un poco, un eje por vez, y
-espera a que las posiciones se asienten, el cociente entre el cambio de las posiciones y el empuje
+**Resultado 6 (empujar sí distingue).** Cada jugador corre su regla un poco, un eje por vez, y espera a que las posiciones se asienten. Si lo hace, el cociente entre el cambio de las posiciones y el empuje
 tiende a la sensibilidad cuando el empuje tiende a cero. Con ella, y con lo que cada jugador ya sabe de su propio error —cómo su corrección depende de
 las posiciones, y su curvatura—, se reconstruyen $A$ y $S_J$, y con ellas el destino.
 
 Es el mismo principio que el volumen 1 aplicó al esfuerzo de una persona: una pendiente no se ve en
-un punto quieto, porque dos curvas distintas pueden pasar por ese punto; se mide moviéndose un poco
+un punto quieto, porque dos curvas distintas pueden pasar por ese punto. Se mide moviéndose un poco
 y mirando la respuesta. Acá la pendiente es la sensibilidad de las posiciones a las reglas.
 
 **Lo que cambia para el lector:** el giro del juego de reglas se mide con un protocolo, empujar y
@@ -201,16 +191,14 @@ aprendizaje por gradientes en juegos pueda evitar un Nash estricto es de Mazumda
 (2020, *SIAM Journal on Mathematics of Data Science* 2(1), 103–131, doi:10.1137/18M1231298). La
 Reina Roja es la metáfora de Van Valen (1973, *Evolutionary Theory* 1, 1–30).
 
-Lo que este volumen agrega: la relación exacta entre la frecuencia del giro y el margen de la parte
-rápida, la silla del juego que anticipa donde el miope converge, y la prueba de que, con las reglas
+Lo que este volumen agrega es la relación exacta entre la frecuencia del giro y el margen de la parte rápida. Agrega también la silla del juego que anticipa donde el miope converge, y la prueba de que, con las reglas
 quietas, la parte que hace girar no se identifica.
 
 ## 8. Alcance
 
 Los Resultados 2, 3 y 4 son del juego de este volumen: estados y reglas de una dimensión, errores
-cuadráticos. El Resultado 1 vale en toda dimensión, y los Resultados 5 y 6 valen para juegos generales,
-bajo la condición de que la parte rápida se asiente de manera uniforme, acercando las posiciones a
-su punto de asiento para toda regla cercana, y de que ese punto cambie suavemente con las reglas.
+cuadráticos. El Resultado 1 vale en toda dimensión. Los Resultados 5 y 6 valen para juegos generales, bajo dos condiciones: que la parte rápida se asiente de manera uniforme, acercando las posiciones a
+su punto de asiento para toda regla cercana, y que ese punto cambie suavemente con las reglas.
 
 Lo que este volumen dice de $J$ es de juegos donde la regla es un número que se suma; no se
 traslada solo a juegos donde la regla es otra cosa, como una matriz ajustada por gradiente.
@@ -236,8 +224,7 @@ Los números de los ejemplos salen de la matriz $J$.
 
 ## Lo que sigue
 
-El volumen 5 deja a los dos jugadores y vuelve a una sola persona, ahora con una conducta
-concreta: una atención, que reparte peso entre lo que la rodea según cuánto se parece a lo que
+El volumen 6 deja a los dos jugadores y vuelve a una sola persona. Ahora la persona tiene una conducta concreta: una atención, que reparte peso entre lo que la rodea según cuánto se parece a lo que
 busca. Pregunta cuándo su estado, empujado una y otra vez por esa atención, llega a un punto de
 asiento, para toda trayectoria y no sólo cerca. La respuesta es una cantidad que la atención misma
 define y que, cuando un solo signo lo permite, no hace más que bajar.

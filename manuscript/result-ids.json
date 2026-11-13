@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 68,
+  "count": 73,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -162,6 +162,57 @@
       "coq": [
         "Proposicion4SpectralRadiusCriterion.v",
         "SelfDistillationNeutralMode.v"
+      ]
+    },
+    {
+      "id": "60a2e0d5-7048-4093-8977-4212a7958520",
+      "kind": "Observación",
+      "display": "Observación 22",
+      "number": "22",
+      "title": "las tres lecturas de la frontera coinciden en signo",
+      "coq": [
+        "QuantitativeFrontier.v"
+      ]
+    },
+    {
+      "id": "999d5d64-f2ce-4299-82e2-26af2d1a737f",
+      "kind": "Observación",
+      "display": "Observación 25",
+      "number": "25",
+      "title": "el paso ata las dos libertades",
+      "coq": [
+        "GoalFreedomMeetsContinuation.v"
+      ]
+    },
+    {
+      "id": "0472834f-84d0-40ca-a852-442e17dd64fd",
+      "kind": "Observación",
+      "display": "Observación 21",
+      "number": "21",
+      "title": "la cultura dura mientras la identidad transmitida supere a la norma",
+      "coq": [
+        "RateIsNotAMultiplier.v"
+      ]
+    },
+    {
+      "id": "a92ecf10-256f-40c8-9983-0fa8d2663b89",
+      "kind": "Observación",
+      "display": "Observación 23",
+      "number": "23",
+      "title": "la libertad-de-meta sola es degenerada",
+      "coq": [
+        "DegeneracyNeedsNoClosedForm.v",
+        "GoalFreedomIsDegenerate.v"
+      ]
+    },
+    {
+      "id": "d3e366f4-5ce6-4af5-92cb-04bfc8293d05",
+      "kind": "Observación",
+      "display": "Observación 24",
+      "number": "24",
+      "title": "más libertad-de-meta va con más margen de continuación",
+      "coq": [
+        "TwoFreedomsJointLaw.v"
       ]
     },
     {
@@ -845,7 +896,7 @@
       ]
     }
   ],
-  "sections_count": 64,
+  "sections_count": 66,
   "sections": [
     {
       "id": "a7d06025-c873-4899-bb0a-258f4afb6e8b",
@@ -1294,9 +1345,23 @@
       "display": "M.4",
       "number": "M.4",
       "title": "Instancia en autómatas celulares: regla compartida vs. reglas distintas"
+    },
+    {
+      "id": "b6bb104b-d67c-4610-8e8c-160c254100ff",
+      "kind": "subsección",
+      "display": "O.1",
+      "number": "O.1",
+      "title": "Cobertura de verificación mecánica (Coq)"
+    },
+    {
+      "id": "7e88810c-9973-44ca-b707-06e06c7e19f4",
+      "kind": "subsección",
+      "display": "O.2",
+      "number": "O.2",
+      "title": "Resultado por resultado"
     }
   ],
-  "headings_count": 38,
+  "headings_count": 36,
   "headings": [
     {
       "id": "927c002a-30bf-48f6-8ce2-79bf659ecf36",
@@ -1304,13 +1369,6 @@
       "display": "§1",
       "number": "1",
       "title": "Introducción"
-    },
-    {
-      "id": "9e4aa38f-ec28-4cdf-9798-a4772bbc25b0",
-      "kind": "sección",
-      "display": "§1.1",
-      "number": "1.1",
-      "title": "Qué se demuestra, y qué queda abierto"
     },
     {
       "id": "603d8e61-c6a6-4e3f-ad64-59b56a1a0ca0",
@@ -1401,7 +1459,7 @@
       "kind": "sección",
       "display": "§4.5",
       "number": "4.5",
-      "title": "El juego lento de las reglas: un teorema local, en el Apéndice K"
+      "title": "El juego lento de las reglas: un teorema local"
     },
     {
       "id": "492e28a6-c2ba-49ea-8110-9f4a94250178",
@@ -1418,18 +1476,25 @@
       "title": "Alcance, limitaciones y problemas abiertos"
     },
     {
+      "id": "36aca5de-24d1-4e4d-8bfd-610e27764422",
+      "kind": "sección",
+      "display": "§5.1",
+      "number": "5.1",
+      "title": "El problema abierto que motivó el marco"
+    },
+    {
       "id": "65d0a545-9a94-4cc3-b233-2759019ee806",
       "kind": "sección",
       "display": "§6",
       "number": "6",
-      "title": "Contribuciones, trabajo relacionado y mapa del texto"
+      "title": "Contribuciones y trabajo relacionado"
     },
     {
       "id": "45613028-db02-4781-aa67-5769f9ceac3e",
       "kind": "sección",
       "display": "§6.1",
       "number": "6.1",
-      "title": "Contribuciones, con su estatus"
+      "title": "Contribuciones, frente a la literatura"
     },
     {
       "id": "20bc003a-67dd-474f-bd5f-9b9023070ae7",
@@ -1437,20 +1502,6 @@
       "display": "§6.2",
       "number": "6.2",
       "title": "Trabajo relacionado"
-    },
-    {
-      "id": "2c7006f9-821b-4968-91bf-bf2a4ff353a8",
-      "kind": "sección",
-      "display": "§6.3",
-      "number": "6.3",
-      "title": "Orden de los apéndices"
-    },
-    {
-      "id": "b6bb104b-d67c-4610-8e8c-160c254100ff",
-      "kind": "sección",
-      "display": "§6.4",
-      "number": "6.4",
-      "title": "Cobertura de verificación mecánica (Coq)"
     },
     {
       "id": "0034c80c-84e9-44a9-8e5a-d632061388fb",

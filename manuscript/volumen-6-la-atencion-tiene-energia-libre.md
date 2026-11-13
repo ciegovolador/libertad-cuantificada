@@ -1,7 +1,7 @@
 ---
 id: e4265d85-4e17-4e2e-84b0-a7c0f9b881cb
 title: "La atención tiene energía libre"
-series: "Libertad cuantificada y reglas de autómatas — volumen 5"
+series: "Libertad cuantificada y reglas de autómatas — volumen 6"
 lang: es
 ---
 
@@ -11,7 +11,7 @@ Una persona reparte su atención entre lo que la rodea y actúa según eso, una 
 a un punto de asiento, un estado donde deja de moverse, o se aleja sin parar? Este volumen responde con una cantidad que la
 propia atención define, su energía libre: un número que, en un caso, sólo baja, y en el otro,
 sólo sube. Cuál de los dos casos ocurre lo decide un solo objeto, el **lazo**: lo que la persona
-lee del entorno, compuesto con lo que obtiene de él. Cinco resultados lo sostienen, demostrados y verificados paso a paso en el paper.
+lee del entorno, compuesto con lo que obtiene de él.
 
 Si el lazo disipa, es decir, empuja
 siempre hacia atrás, la persona llega a su punto de asiento, con un tamaño de paso que se calcula y
@@ -21,7 +21,7 @@ de las regiones del entorno en la que el punto de asiento se vuelve inestable.
 
 ## De dónde viene
 
-El volumen 4 cerró el juego de dos jugadores que corrigen sus reglas. Este vuelve a una sola
+El volumen 5 cerró el juego de dos jugadores que corrigen sus reglas. Este vuelve a una sola
 persona y a la pregunta del volumen 2: si un desplazamiento se apaga o crece, con un factor por
 paso. Volver al punto de asiento después de que algo empuja es seguir siendo uno mismo, y ese
 criterio mira cerca del punto.
@@ -48,6 +48,10 @@ que se busca. Cada región del entorno tiene una **clave**, que dice cómo se la
 **valor**, que dice qué aporta si se la elige. La atención compara la consulta con cada clave, da
 más peso a las claves que más se parecen, y devuelve el promedio de los valores con esos pesos. La
 serie modela así la conducta de una persona.
+
+Es la forma que la serie le da a la fórmula de Kurt
+Lewin (1936, *Principles of Topological Psychology*, doi:10.1037/10019-000), la conducta como función de la persona y de su entorno. El parecido entre consulta y clave hace de valencia, y los pesos, que suman uno, miran sólo lo presente. Por eso el mismo entorno, leído
+por otra persona, da otro campo.
 
 En fórmulas, con estado $p$, consulta $W_q\,p$, claves $C_i$, valores $V_i$ y una temperatura
 $T>0$:
@@ -93,8 +97,8 @@ factor $T$ y con el signo cambiado. Su derivada respecto de la consulta es el pr
 bajo los pesos, dividido por $T$. En el
 ejemplo, $F(p)=\ln(2\cosh p)$, y su valor más bajo, $\ln 2$, está en el origen.
 
-En general, el lazo es la matriz $W_{qv}=W_q\,W_v$: lo que la consulta lee, compuesto con lo que el valor
-devuelve. A lo largo de la repetición, la energía libre cambia según ese lazo.
+En general, el lazo es la matriz $W_{qv}=W_q\,W_v$, y a lo largo de la repetición la energía libre
+cambia según él.
 
 **Resultado 1 (cómo cambia la energía libre).** Con pasos muy chicos, en el límite de tiempo
 continuo, la energía libre cambia a la tasa
@@ -114,10 +118,9 @@ ella la persona.
 $z^\top W_{qv}\,z$ es el producto escalar de $z$ con $W_{qv}z$: dice si la respuesta a un movimiento
 en la dirección $z$ apunta hacia adelante o hacia atrás. El lazo **disipa** cuando, en toda
 dirección $z$ distinta de cero, $z^\top W_{qv}\,z<0$: la respuesta siempre empuja hacia atrás. En el ejemplo, eso es $c<0$.
-Como la condición suficiente del volumen 4, ésta mira sólo la parte simétrica del lazo,
-$\tfrac12(W_{qv}+W_{qv}^\top)$: la antisimétrica, $\tfrac12(W_{qv}-W_{qv}^\top)$, da $z^\top(\cdot)z=0$ en toda
-dirección. El signo es el opuesto al de allá porque acá la conducta
-se suma al estado, y allá las reglas se movían en contra de $J$.
+La condición mira sólo la parte simétrica del lazo, $\tfrac12(W_{qv}+W_{qv}^\top)$: la
+antisimétrica, $\tfrac12(W_{qv}-W_{qv}^\top)$, da $z^\top(\cdot)z=0$ en toda dirección. El signo es el opuesto al del volumen 5
+porque acá la conducta se suma al estado, y allá las reglas se movían en contra de $J$.
 
 Sea $\kappa$ cuánto disipa como mínimo, el
 menor valor de $-z^\top W_{qv}z$ con $z$ de largo 1; sea $\lVert W_{qv}\rVert$ cuánto puede agrandar
@@ -133,10 +136,8 @@ En el ejemplo, con $c=-1$: $\kappa=1$, $\lVert W_{qv}\rVert=1$, $R_C=1$, y el um
 $\eta<\tfrac12$. Con $\eta=\tfrac14$, desde $p=2$, el estado baja a 1,76, 1,52, 1,30, 1,08… y a los
 veinte pasos está en 0,014; la energía libre baja en cada paso, de 2,02 hacia $\ln 2\approx0{,}69$.
 
-El umbral garantiza; no marca el límite. Cuando cada valor es su clave pasada por la matriz de consulta
-traspuesta y multiplicada por un $c<0$, $V_i=c\,W_q^\top C_i$, como en el ejemplo, hay un umbral propio más amplio, y en el ejemplo da $\eta<2$: con
-$\eta=1$ el estado llega en pocos pasos. Pasado ese límite, con $\eta=3$, el estado salta de un lado
-al otro del origen, $1\to-1{,}28\to1{,}29\to-1{,}29\to\dots$, y no llega nunca.
+El umbral garantiza; no marca el límite. En el ejemplo el límite propio es $\eta<2$: con $\eta=1$
+el estado llega en pocos pasos, y con $\eta=3$ salta de un lado al otro del origen, $1\to-1{,}28\to1{,}29\to-1{,}29\to\dots$, y no llega nunca.
 
 **Lo que cambia para el lector:** un lazo que disipa garantiza la llegada, y el umbral dice qué
 pasos son seguros.
@@ -149,8 +150,7 @@ ejemplo, $c>0$: los valores apuntan para el mismo lado que las claves.
 **Resultado 3 (alejamiento).** Si el lazo expande, la energía libre sube en cada paso en que el
 promedio de las claves no es cero. Y con menos, si el lazo no empuja hacia atrás en ninguna dirección, $z^\top W_{qv}z\ge0$ para
 todo $z$, ninguna trayectoria del estado
-que arranque fuera del punto de asiento se le acerca: su distancia queda acotada por debajo, para
-todo paso $\eta$.
+que arranque fuera del punto de asiento se le acerca. Su distancia queda acotada por debajo, para todo paso $\eta$.
 
 En el ejemplo, con $c=+1$ y $\eta=\tfrac14$, desde $p=0{,}1$ el estado sube a 0,12, 0,16, 0,19… y
 desde $p=-0{,}1$ baja simétricamente.
@@ -159,9 +159,7 @@ Cerca de un punto de asiento, la **repetición linealizada** reemplaza la repeti
 aproximación lineal; un **autovalor** suyo es el factor por el que multiplica, cada paso, alguna
 dirección que devuelve sobre sí misma.
 
-**Resultado 4 (valores iguales a las claves).** Si la consulta es el estado mismo, los valores son
-las claves, o se apartan de ellas menos que una tolerancia explícita, y los valores suman cero, el
-origen es un punto de asiento, y todo autovalor de la repetición linealizada ahí tiene tamaño mayor
+**Resultado 4 (valores iguales a las claves).** Supóngase que la consulta es el estado mismo, que los valores son las claves o se apartan de ellas menos que una tolerancia explícita, y que los valores suman cero. Bajo esas condiciones, el origen es un punto de asiento, y todo autovalor de la repetición linealizada ahí tiene tamaño mayor
 que 1: toda dirección se agranda.
 
 La tolerancia se lee en las claves: cuánto se reparten en la dirección en que menos se reparten,
@@ -179,12 +177,7 @@ alguna dirección** si $z^\top W_{qv}z>0$ para algún $z$.
 claves, que cumple las condiciones de la sección 2, cuyo punto de asiento es inestable: la
 repetición linealizada tiene ahí una dirección que se agranda.
 
-Por lo tanto, en tiempo continuo, la llegada es segura para toda disposición de las claves si el
-lazo disipa en toda dirección, y no lo es si expande en alguna. Entre los dos queda el borde, sin
-decidir: un lazo con $z^\top W_{qv}z\le0$ siempre, e igual a cero en alguna dirección.
-
-En el lenguaje del volumen 2, con esas mismas condiciones, la persona que actúa por atención vuelve
-a su punto de asiento desde cualquier arranque y en cualquier entorno si su lazo disipa en toda
+En el lenguaje del volumen 2, la persona que actúa por atención vuelve a su punto de asiento desde cualquier arranque y en cualquier entorno. Lo hace con las condiciones de la sección 2, si su lazo disipa en toda
 dirección y el paso es seguro. Si el lazo expande en alguna dirección, hay un entorno donde deja de
 volver. A diferencia del criterio de aquel volumen, esto vale lejos del punto, no sólo cerca. Con un paso demasiado
 grande, como $\eta=3$ en el ejemplo, deja de volver aunque el lazo disipe.
@@ -201,17 +194,15 @@ converge. Este volumen suma la conducta al estado, y ahí, con valores iguales a
 persona se aleja (Resultado 4): la diferencia entre reemplazar y sumar es la que decide.
 
 La autoatención como sistema de partículas, con estructura de gradiente bajo hipótesis de simetría,
-es de Geshkovski, Letrouit, Polyanskiy y Rigollet (2023, *Advances in Neural Information Processing
-Systems* 36, doi:10.52202/075280-2493, arXiv:2305.05465; y *Bulletin of the American Mathematical Society* 62(3), 2025,
-doi:10.1090/bull/1863). Ahí todas las fichas se mueven y se atraen entre
+es de Geshkovski, Letrouit, Polyanskiy y Rigollet. Está en *Advances in Neural Information Processing Systems* 36 (2023, doi:10.52202/075280-2493, arXiv:2305.05465) y en *Bulletin of the American Mathematical Society* 62(3) (2025, doi:10.1090/bull/1863). Ahí todas las fichas se mueven y se atraen entre
 sí; este volumen trata un caso más simple, una consulta frente a claves fijas. El lazo $W_qW_v$ compone el circuito consulta–clave con el de valor–salida de Elhage, Nanda, Olsson
 y otros (2021, *A mathematical framework for transformer circuits*,
 transformer-circuits.pub/2021/framework/index.html).
 
 La forma de la convergencia, parte simétrica definida negativa y antisimétrica libre, es la de las
 redes de operador monótono (Winston y Kolter, 2020, arXiv:2006.08591), entre los modelos de
-equilibrio profundo (Bai, Kolter y Koltun, 2019, arXiv:1909.01377). La energía libre de acá es la de la
-física con el signo cambiado y sin $T$; la variacional de Friston (2010, doi:10.1038/nrn2787) la acota para un modelo generativo.
+equilibrio profundo (Bai, Kolter y Koltun, 2019, arXiv:1909.01377). La energía libre
+variacional de Friston (2010, doi:10.1038/nrn2787) acota la de la física para un modelo generativo.
 
 Lo que este volumen agrega, en ese caso: para la atención *softmax*, el logaritmo de la suma de los
 pesos como certificado, el umbral del paso explícito, y la recíproca sobre las configuraciones.
@@ -242,7 +233,7 @@ demostración está verificada por completo, con un programa que revisa demostra
 
 ## Lo que sigue
 
-El volumen 6 se queda con una sola aplicación de la atención y la aplica a otra cosa: la regla de un
+El volumen 7 se queda con una sola aplicación de la atención y la aplica a otra cosa: la regla de un
 autómata celular. Pregunta cuánto cambia lo que la regla devuelve cuando se empuja lo que lee.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->

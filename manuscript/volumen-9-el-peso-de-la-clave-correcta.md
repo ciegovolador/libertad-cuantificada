@@ -1,7 +1,7 @@
 ---
 id: 94a8b2bf-80f7-40c4-8608-5332b817a790
 title: "El peso de la clave correcta"
-series: "Libertad cuantificada y reglas de autómatas — volumen 8"
+series: "Libertad cuantificada y reglas de autómatas — volumen 9"
 lang: es
 ---
 
@@ -10,19 +10,17 @@ lang: es
 Una atención que calcula la regla de un autómata reparte peso entre todos los vecindarios posibles,
 y casi todo va al correcto. Este volumen mira el resto: el peso que la clave correcta pierde cuando
 sube la temperatura. Si en lugar de redondear cada celda sortea su valor con esos pesos, se
-equivoca a lo sumo con ese peso perdido. Tres resultados, demostrados y verificados paso a paso en el paper, dicen cuánto es en un paso, cuánto se acumula en un recorrido entero y
+equivoca a lo sumo con ese peso perdido. Tres resultados dicen cuánto es en un paso, cuánto se acumula en un recorrido entero y
 cuándo la clave correcta conserva la mitad del peso.
 
 Una red entrenada para jugar a la Vida pone la misma pregunta frente a una medición. Una cota
-calculada celda por celda dice hasta qué temperatura la clave correcta conserva la mitad del peso,
-y la medición muestra dónde la pierde de verdad: más arriba, en la misma ventana en que la red deja
+calculada celda por celda dice hasta qué temperatura la clave correcta conserva la mitad del peso. La medición muestra dónde la pierde de verdad: más arriba, en la misma ventana en que la red deja
 de acertar.
 
 ## De dónde viene
 
-El volumen 7 calculó cuánto calor aguanta la regla de un autómata leída por atención cuando la
-lectura se redondea a su signo: por debajo de una temperatura que depende de la separación entre
-claves, el redondeo devuelve la regla exacta en todos los pasos. Este volumen deja el redondeo y
+El volumen 8 redondeó a su signo la lectura de una regla por atención y calculó cuánto calor
+aguanta. Este volumen deja el redondeo y
 mira los pesos mismos, como probabilidades. La sección 2 repite lo que hace falta, así que este
 volumen se puede leer solo.
 
@@ -56,7 +54,7 @@ caso, una clave se parece más a sí misma que a cualquier otra:
 
 $$g=\min_i\Big(\langle C_i,C_i\rangle-\max_{j\ne i}\langle C_i,C_j\rangle\Big).$$
 
-El ejemplo es el del volumen 7: tres celdas, con viva $=+1$ y muerta $=-1$, así que hay $m=8$
+El ejemplo es el del volumen 8: tres celdas, con viva $=+1$ y muerta $=-1$, así que hay $m=8$
 vecindarios, las ocho esquinas de un cubo. Con cada esquina dividida por $\sqrt3$ como clave, cada
 clave se parece 1 a sí misma; dos esquinas que difieren en una celda se parecen $(1+1-1)/3=\tfrac13$,
 y las demás, menos. Por lo tanto $g=1-\tfrac13=\tfrac23$.
@@ -89,10 +87,7 @@ Un autómata corre muchos pasos. En la versión sorteada, una celda equivocada q
 es lo que lee el paso siguiente, así que los errores se acumulan: después de $s$ pasos, cada celda
 lleva hasta $s$ ocasiones de haberse equivocado.
 
-**Resultado 2 (el recorrido).** En un tablero de $L$ celdas, si cada celda sortea su valor por
-separado, la cantidad promedio de celdas en que el recorrido sorteado difiere del exacto, sumada
-sobre todos los pasos con un descuento $\mu<1$ por paso, de modo que el paso $s$ cuenta con peso
-$\mu^s$, es a lo sumo
+**Resultado 2 (el recorrido).** Sea un tablero de $L$ celdas en que cada celda sortea su valor por separado, y sea $\mu<1$ un descuento por paso: el paso $s$ cuenta con peso $\mu^s$. La cantidad promedio de celdas en que el recorrido sorteado difiere del exacto, sumada sobre todos los pasos con ese descuento, es a lo sumo
 
 $$\frac{\mu}{(1-\mu)^2}\,L^2\,(m-1)\,e^{-g/T},$$
 
@@ -125,12 +120,11 @@ secuencia es una clave posible; la correcta es la de la celda vecina, y las dem�
 **rivales**. Calentar una cabeza es dividir todos sus puntajes, los productos $\langle N,C_i\rangle$,
 por $T$.
 
-**Resultado 3 (una cota para cada celda).** Si la clave correcta tiene $r$ rivales y su puntaje
-supera al mayor de ellos por una ventaja $h$, con $T\ln r\le h$ la clave correcta conserva al menos
+**Resultado 3 (una cota para cada celda).** Sea una clave correcta con $r$ rivales, cuyo puntaje supera al mayor de ellos por una ventaja $h$. Si $T\ln r\le h$, la clave correcta conserva al menos
 la mitad del peso: pesa al menos tanto como todas sus rivales juntas.
 
 Tiene la forma de la cota del Resultado 1, leída en una sola celda. La ventaja $h$ hace el papel de la separación
-$g$, y los $r$ rivales el de los $m-1$ vecindarios incorrectos: el peso perdido es a lo sumo
+$g$, y los $r$ rivales el de los $m-1$ vecindarios incorrectos. El peso perdido es a lo sumo
 $r\,e^{-h/T}$ veces el de la clave correcta, y $T\ln r\le h$ es justo la condición para que ese
 cociente no pase de 1.
 
@@ -138,7 +132,8 @@ En LifeGPT cada celda tiene más de mil rivales. Calculada celda por celda, con 
 y su propio $r$, la temperatura que la cota garantiza tiene una mediana por cabeza de entre 0,24 y
 0,88.
 
-**La medición.** La temperatura en que la clave correcta pierde de verdad la mitad del peso, medida
+**La medición.** Se mide como en el volumen 1: no se mira la red quieta, se la empuja, acá subiendo
+la temperatura, y se mira la respuesta. La temperatura en que la clave correcta pierde de verdad la mitad del peso, medida
 celda por celda sobre los parámetros públicos, tiene una mediana por cabeza de entre 1,25 y 2,3. La
 exactitud de la red, la fracción de celdas que predice bien, cae en esa misma ventana al subir la
 temperatura de todas sus cabezas:
@@ -160,11 +155,10 @@ el borde real más arriba.
 ## 6. Trabajo previo
 
 Que la atención blanda simule atención dura con una temperatura atada a la menor diferencia entre
-puntajes es de Yang, Strobl, Chiang y Angluin (2024, arXiv:2412.09925); las cotas de este volumen
+puntajes es de Yang, Strobl, Chiang y Angluin (2024, arXiv:2412.09925). Las cotas de este volumen
 dependen de esa misma diferencia, $g$ o $h$. Las métricas de bisimulación, distancias entre los
 estados de un proceso de decisión de Markov que descuentan los pasos futuros como el Resultado 2, son
-de Ferns, Panangaden y Precup (2004, *Proceedings of UAI*, 162–169, arXiv:1207.4114): versión cuantitativa de la
-bisimulación probabilística de Larsen y Skou (1991, *Information and Computation* 94(1), 1–28,
+de Ferns, Panangaden y Precup (2004, *Proceedings of UAI*, 162–169, arXiv:1207.4114). Son una versión cuantitativa de la bisimulación probabilística de Larsen y Skou (1991, *Information and Computation* 94(1), 1–28,
 doi:10.1016/0890-5401(91)90030-6). LifeGPT es de J. A. Berkovich y M. J. Buehler (2025, *npj
 Artificial Intelligence* 1, 23, doi:10.1038/s44387-025-00014-w).
 
@@ -195,10 +189,9 @@ garantiza en cada celda, y la garantía nunca supera la medición.
 
 ## Lo que sigue
 
-El volumen 9, *Dos jugadores, una energía libre*, junta los dos hilos de la serie. Uno es la carrera de
-reglas de los volúmenes 3 y 4. El otro es la atención del volumen 5, ahora en dos personas que se
-leen una a la otra y ajustan sus matrices. Lo que los volúmenes 3 y 4 dicen de la matriz que
-mueve sus reglas no pasa solo a ese juego, y por eso es otro volumen. Una parte de su resultado central todavía no está demostrada.
+El volumen 10, *Dos jugadores, una energía libre*, junta los dos hilos de la serie. Uno es la carrera de
+reglas de los volúmenes 4 y 5. El otro es la atención del volumen 6, ahora en dos personas que se
+leen una a la otra y ajustan sus matrices. Una parte de su resultado central todavía no está demostrada.
 Su pregunta es cuándo las dos comparten una sola energía libre, una cantidad que la atención misma
 define y que, si sólo baja, no deja girar.
 

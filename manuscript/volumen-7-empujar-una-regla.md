@@ -1,7 +1,7 @@
 ---
 id: 8b1b0f28-0d38-419a-ad40-24271dac97b1
 title: "Empujar una regla"
-series: "Libertad cuantificada y reglas de autómatas — volumen 6"
+series: "Libertad cuantificada y reglas de autómatas — volumen 7"
 lang: es
 ---
 
@@ -10,7 +10,7 @@ lang: es
 La fórmula de atención de los modelos de lenguaje, aplicada a la regla de un autómata celular
 como el Juego de la Vida, devuelve una versión borrosa de la regla. Este volumen mide esa
 versión y la empuja: mueve lo que la regla lee, con la regla fija, y mide cuánto cambia lo que
-devuelve. Cuatro resultados lo sostienen, todos demostrados y verificados paso a paso en el paper. La temperatura agrega a la regla un ruido con nombre propio, el
+devuelve. La temperatura agrega a la regla un ruido con nombre propio, el
 operador de ruido; a temperatura cero, la regla vuelve intacta. La
 respuesta a un empujón es la derivada discreta de la regla, cuánto cambia al dar vuelta un bit,
 vista a través de ese ruido. Y, conocida la temperatura,
@@ -18,10 +18,10 @@ fijar un solo bit en sus dos valores alcanza para conocer esa respuesta.
 
 ## De dónde viene
 
-El volumen 5 siguió la atención en el tiempo: lo que devuelve, sumado al estado una y otra vez, y
+El volumen 6 siguió la atención en el tiempo: lo que devuelve, sumado al estado una y otra vez, y
 cuándo esa repetición llega a un punto de asiento. Este volumen se queda con lo que la atención
 devuelve una sola vez y lo aplica a otra cosa, la regla de un autómata. La sección 2 repite todo lo que hace falta del
-volumen 5, así que este volumen se puede leer solo.
+volumen 6, así que este volumen se puede leer solo.
 
 ## 1. La pregunta
 
@@ -29,7 +29,7 @@ Un **autómata celular** es un tablero de celdas, cada una viva o muerta. En cad
 toma el valor que una regla fija da a su **vecindario**: ella y sus vecinas. La regla lee un
 vecindario y devuelve un valor.
 
-En los volúmenes 3 y 4 «regla» nombraba otra cosa: un número que un jugador suma a su respuesta.
+En los volúmenes 4 y 5 «regla» nombraba otra cosa: un número que un jugador suma a su respuesta.
 Acá la regla es la respuesta entera, una tabla con el valor que devuelve cada vecindario. La pregunta de este volumen es cuánto
 cambia lo que la regla devuelve cuando cambia lo que lee. En esta serie, medir una libertad es
 empujar y observar la respuesta, porque mirar en reposo no alcanza: un valor en un punto no dice
@@ -51,20 +51,19 @@ se lo elige. La atención compara la consulta con cada clave, da más peso a las
 parecen, y devuelve el promedio de los valores con esos pesos. Este volumen usa esos tres nombres,
 consulta, clave y valor.
 
-En fórmulas, con consulta $N$ (el volumen 5 la escribía $W_q\,p$), claves $C_i$, valores $V_i$ y una **temperatura** $T>0$:
+En fórmulas, con consulta $N$ (el volumen 6 la escribía $W_q\,p$), claves $C_i$, valores $V_i$ y una **temperatura** $T>0$:
 
 $$w_i := \frac{e^{\langle N,C_i\rangle/T}}{\sum_j e^{\langle N,C_j\rangle/T}},\qquad b := \sum_i w_i\,V_i .$$
 
 $\langle N,C_i\rangle$ es el producto escalar: mide cuánto se parecen la consulta y la clave. La
 temperatura fija cuán marcada es la elección, o cuánta **duda** tiene: a temperatura baja casi todo el peso va a la clave
 que más se parece; a temperatura alta los pesos se emparejan. Es el modelo de elección logit de la
-economía y la distribución de Boltzmann de la física. $b$ es la **lectura**; el volumen 5 la
-llamó conducta, porque allí movía a una persona.
+economía y la distribución de Boltzmann de la física. $b$ es la **lectura**; el volumen 6 la
+llamó conducta, porque allí movía a una persona. Acá también hay una: la celda es la persona, y su
+vecindario es el entorno que lee.
 
-Qué se hace después con $b$ es otra elección. Un modelo de lenguaje la suma al estado con un paso
-$\eta$, $p\leftarrow p+\eta\,b$; un autómata reemplaza el valor de la celda, $p\leftarrow b$.
-En el volumen 5 esa elección decidía la dinámica; acá no importa, porque todo es sobre una sola
-lectura.
+Un modelo de lenguaje suma $b$ al estado con un paso $\eta$, $p\leftarrow p+\eta\,b$; un autómata
+reemplaza el valor de la celda, $p\leftarrow b$.
 
 **Lo que cambia para el lector:** la atención es un promedio pesado por parecido, y la
 temperatura regula cuánto se reparte el peso.
@@ -84,9 +83,8 @@ El Juego de la Vida es lo mismo con nueve celdas, la celda y sus ocho vecinas en
 $2^9=512$ esquinas. Una celda muerta nace si tiene exactamente tres vecinas vivas; una viva sigue
 viva si tiene dos o tres.
 
-Sea $n$ el número de celdas de un vecindario. El ejemplo del volumen 5, un estado real $p$ con dos
-claves, $+1$ y $-1$, temperatura 1 y valores $c$ veces la clave, tenía conducta $c\tanh p$: es esto
-mismo con $n=1$, una regla que devuelve $c$ veces el bit y la consulta $a=p$, un número real.
+Sea $n$ el número de celdas de un vecindario. El ejemplo del volumen 6, con conducta $c\tanh p$, es
+este caso con $n=1$: una regla que devuelve $c$ veces el bit y la consulta $a=p$, un número real.
 
 La atención lee la regla así. Los candidatos son
 las esquinas, y la clave de cada esquina es la esquina dividida por $\sqrt n$, para que mida 1. El
@@ -143,8 +141,7 @@ $$\frac{\partial b}{\partial a_l}=\tau\;\mathrm{Cov}_a(\varphi,\,x_l).$$
 
 La respuesta de la lectura a un empujón es cuánto varían juntos la regla y el bit empujado, bajo
 los pesos. Es la forma que toma acá una identidad general de la atención: la derivada de un promedio bajo sus
-pesos es una covarianza. Es el paso siguiente al del volumen 5, donde la derivada de $\ln Z$
-respecto de la consulta era el promedio de las claves, dividido por $T$.
+pesos es una covarianza.
 
 **Resultado 3 (la covarianza es la derivada discreta con ruido).** Cuando la consulta es una
 esquina,
@@ -192,13 +189,13 @@ y la derivada discreta son los del análisis de funciones booleanas (O'Donnell, 
 Functions*, 2014, doi:10.1017/CBO9781139814782; arXiv:2105.10386).
 
 Lo que este volumen agrega es el puente: la atención con claves en las esquinas del cubo es, en las
-esquinas, el operador de ruido, y para toda consulta, un sorteo de monedas independientes; y la respuesta de esa lectura a un empujón es la derivada
+esquinas, el operador de ruido, y para toda consulta, un sorteo de monedas independientes. La respuesta de esa lectura a un empujón es la derivada
 discreta con ruido, determinada por fijar un bit en sus dos valores.
 
 ## 7. Alcance
 
 El volumen trata una sola lectura, no una dinámica en el tiempo, y no dice todavía cuándo
-redondear la lectura devuelve la regla; eso, también a lo largo del tiempo, es el tema del volumen 7.
+redondear la lectura devuelve la regla; eso, también a lo largo del tiempo, es el tema del volumen 8.
 
 ## 8. En el paper
 
@@ -218,9 +215,8 @@ demostración está verificada por completo, con un programa que revisa demostra
 
 ## Lo que sigue
 
-El volumen 7 sigue con las reglas y la temperatura: cuánto calor aguanta la lectura antes de que,
-redondeada, deje de devolver la regla, en un paso y en todos los que siguen, y para qué reglas se
-sabe que eso aguanta cualquier temperatura.
+El volumen 8 sigue con las reglas y la temperatura: cuánto calor aguanta la lectura antes de que,
+redondeada, deje de devolver la regla, en un paso y en todos los que siguen. Pregunta también para qué reglas se sabe que eso aguanta cualquier temperatura.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [4cc3f233]: paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:4cc3f233-fedc-4cde-8247-31c484c1f32f"
