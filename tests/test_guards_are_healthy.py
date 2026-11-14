@@ -175,7 +175,9 @@ _SPANISH_NUMBER = {0: "cero", 1: "un", 2: "dos", 3: "tres", 4: "cuatro", 5: "cin
 def _visible(text: str) -> str:
     import sys as _sys
 
-    _sys.path.insert(0, str(ROOT / "analysis"))
+    # the repository's analysis/, not ROOT's: the non-vacuity tests point ROOT at a small temp tree with no
+    # counts.py, and the import only worked when an earlier test had already loaded the module (2026-11-13)
+    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
     import counts
 
     return counts.strip(text)

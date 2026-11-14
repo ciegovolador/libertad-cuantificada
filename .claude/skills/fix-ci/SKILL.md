@@ -19,6 +19,23 @@ that runs in only one place:
 | 2 | actionlint | shellcheck SC2129 (repeated `>> "$GITHUB_ENV"`), there since September; `@latest` | grouped `{ …; } >> "$GITHUB_ENV"`; pinned `@v1.7.12` |
 | 3 | Run pytest | 16 tests read the BUILT site / `data/raw` / git history, in a job that never builds and clones shallow; 420 skips > 365 | pytest marker `after_build` (lint-and-test runs `-m "not after_build"`, the `build` job runs `-m after_build` after `build_all.sh`); `fetch-depth: 0`; `skipif` when `data/raw` is missing |
 
+**2026-11-13: `main` red again, and four more classes.** The red was only `deploy-production`, from
+2026-10-30 on.
+- **The push from a fresh repo has no credentials.** `publish_web.py` pushes `gh-pages` from a temp
+  repository, which never gets what `actions/checkout` writes into the clone's config. `GITHUB_TOKEN`
+  was passed and unused. Now it goes as an `http.extraheader` (never in the URL, which git may echo), and
+  the job declares `contents: write`. Guards: `test_the_deploy_push_authenticates_without_putting_the_token_in_the_url`
+  and `test_the_deploy_job_can_write`.
+- **A test that needs `node_modules` is an `after_build` test.** `render_index()` reads KaTeX from
+  `analysis/node_modules`, which only the build job installs. Two tests failed in a fresh clone and
+  passed in the working tree.
+- **A full disk makes mypy crash, and a crashed mypy reports a small count.** The budget is a
+  ceiling, so the vacuous count passes. Read mypy's last line («Found N errors in M files (checked K
+  source files)»): if it is not there, the count is not a count. Check `df -h /` first.
+- **A false alarm.** In a fresh clone on a machine with `coqc` and no built `.vo`,
+  `test_colliding_names_resolve_to_the_project_not_the_stdlib` reports UNRESOLVED. CI's lint-and-test
+  job has no `coqc` and skips it, and coq-guards builds the `.vo` first. Don't fix it.
+
 Why the local run missed them: **the working tree is not a clone.** It has the built site
 (`paper.html`, `index.html`, labs, 404), `data/raw/`, `node_modules`, full history and every
 `.vo`. CI has none. A reproduction in the working tree passed and CI still failed 16 tests.
