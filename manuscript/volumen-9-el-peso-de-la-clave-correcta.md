@@ -7,8 +7,8 @@ lang: es
 
 ## Resumen
 
-Una atención que calcula la regla de un autómata reparte peso entre todos los vecindarios posibles,
-y casi todo va al correcto. Este volumen mira el resto: el peso que la clave correcta pierde cuando
+¿Cuánto se equivoca una regla calculada con atención, si casi siempre acierta? Esa atención reparte
+peso entre todos los vecindarios posibles, y casi todo va al correcto. Este volumen mira el resto: el peso que la clave correcta pierde cuando
 sube la temperatura. Si en lugar de redondear cada celda sortea su valor con esos pesos, se
 equivoca a lo sumo con ese peso perdido. Tres resultados dicen cuánto es en un paso, cuánto se acumula en un recorrido entero y
 cuándo la clave correcta conserva la mitad del peso.

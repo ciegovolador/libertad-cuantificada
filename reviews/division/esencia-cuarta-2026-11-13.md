@@ -121,3 +121,22 @@ También:
 **Lo que cambia para el lector:** las tres capas, cuerpo, apéndices y serie, se leen con la frase del
 origen.
 
+## Sexta vuelta (2026-11-14): lo que queda es decisión, no grasa
+
+Remedido todo contra el origen:
+- las 51 ideas del origen están en el paper;
+- las siete raíces están en la puerta;
+- frase media del cuerpo 21,6 palabras, de los apéndices 22,4, de la serie 19,7 (primer borrador 23,4);
+- frases de más de 40 palabras: 1,4 %, 3,5 % y 0,4 % (borrador 7,9 %).
+
+Lo único nuevo salió de una prueba que ninguna vuelta había corrido: la primera oración de cada volumen
+(skill editorial-review, prueba de contexto 1). Los volúmenes 7 y 9 abrían con vocabulario del
+proyecto. Ahora abren con una pregunta llana: «¿Qué queda de una regla cuando se la lee con duda?» y
+«¿Cuánto se equivoca una regla calculada con atención, si casi siempre acierta?». La guarda es
+`test_every_volume_opens_on_a_plain_hook`.
+
+**Lo que cambia:** con las medidas en o por debajo del origen, más cortes serían cortar señal. Lo que
+sigue es del autor:
+- el peso de la serie (34,9 % en volúmenes-raíz), que no se arregla cortando el segundo hilo;
+- las lecturas independientes de cada pieza, para la edición.
+

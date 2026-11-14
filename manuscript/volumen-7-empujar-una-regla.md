@@ -7,8 +7,8 @@ lang: es
 
 ## Resumen
 
-La fórmula de atención de los modelos de lenguaje, aplicada a la regla de un autómata celular
-como el Juego de la Vida, devuelve una versión borrosa de la regla. Este volumen mide esa
+¿Qué queda de una regla cuando se la lee con duda? Leída con la fórmula de atención de los modelos de
+lenguaje, la regla de un autómata celular como el Juego de la Vida sale borrosa. Este volumen mide esa
 versión y la empuja: mueve lo que la regla lee, con la regla fija, y mide cuánto cambia lo que
 devuelve. La temperatura agrega a la regla un ruido con nombre propio, el
 operador de ruido; a temperatura cero, la regla vuelve intacta. La

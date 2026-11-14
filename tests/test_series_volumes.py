@@ -214,3 +214,31 @@ def test_each_volume_is_one_sitting():
 def test_length_detector_is_not_vacuous():
     assert length_problems({1: "palabra " * 10}, ceiling=5)
     assert not length_problems({1: "palabra " * 5}, ceiling=5)
+
+
+_JARGON = re.compile(r"(?i)\b(consulta|claves?|virtud(es)?|operador de ruido|fourier|softmax)\b")
+
+
+def hook_problems(text: str) -> list[str]:
+    """The abstract opens on a hook in plain words (editorial-review, context test 1): its first sentence
+    stays short and uses none of the project's vocabulary before defining it (2026-11-14: volume 7 opened
+    on 30 words of «fórmula de atención… regla de un autómata celular… versión borrosa»)."""
+    body = text[text.index("## Resumen") + len("## Resumen") :].strip()
+    first = re.split(r"(?<=[.?!])\s", body, maxsplit=1)[0]
+    out = []
+    if len(first.split()) > 25:
+        out.append(f"{len(first.split())} words")
+    if _JARGON.search(first):
+        out.append(f"jargon «{_JARGON.search(first).group(0)}»")
+    return out
+
+
+def test_every_volume_opens_on_a_plain_hook():
+    bad = {
+        p.name: hook_problems(p.read_text(encoding="utf-8"))
+        for p in sorted((ROOT / "manuscript").glob("volumen-*.md"))
+    }
+    bad = {k: v for k, v in bad.items() if v}
+    assert not bad, bad
+    old = "## Resumen\n\nLa fórmula de atención de los modelos de lenguaje, aplicada a la regla de un autómata celular como el Juego de la Vida, devuelve una versión borrosa de la regla. Más."
+    assert hook_problems(old)
