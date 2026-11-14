@@ -289,6 +289,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # publish_web.py pushes gh-pages with GITHUB_TOKEN: the token needs write access. Without this the
+    # default may be read-only; main's deploy failed from 2026-10-30 on «could not read Username».
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: analysis

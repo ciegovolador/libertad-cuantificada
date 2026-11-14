@@ -19,6 +19,8 @@ b - a < 2. Guard: tests/test_k11_protocol.py.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 
@@ -32,7 +34,7 @@ def settle(a: float, b: float, th: np.ndarray, tol: float = 1e-13, cap: int = 20
     raise RuntimeError("the fast layer did not settle")
 
 
-def protocol(a: float, b: float, th0: np.ndarray | None = None, step: float = 1e-3) -> dict:
+def protocol(a: float, b: float, th0: np.ndarray | None = None, step: float = 1e-3) -> dict[str, Any]:
     th0 = np.zeros(2) if th0 is None else th0
     x0 = settle(a, b, th0)
     D = np.column_stack([(settle(a, b, th0 + step * e) - x0) / step for e in np.eye(2)])
@@ -44,7 +46,7 @@ def protocol(a: float, b: float, th0: np.ndarray | None = None, step: float = 1e
     return {"A12": A[0, 1], "J": SJ + A, "B_norm": abs(A[0, 1])}
 
 
-def exact_A12(a: float, b: float) -> float:
+def exact_a12(a: float, b: float) -> float:
     return (a - b - 2.0) / (2.0 * (1.0 - a * b))
 
 
@@ -60,7 +62,7 @@ def exact_regime(a: float, b: float) -> str:
     return "convergente" if d < 2 - 1e-12 else ("ciclo" if abs(d - 2) <= 1e-12 else "escape")
 
 
-def sweep(n: int = 21) -> dict:
+def sweep(n: int = 21) -> dict[str, Any]:
     """Slopes on a grid with |a b| < 1 (the fast layer settles), plus the exact cycle line b = a + 2."""
     worst, agree, total = 0.0, 0, 0
     seen: dict[str, int] = {}
@@ -71,7 +73,7 @@ def sweep(n: int = 21) -> dict:
         if abs(a * b) >= 0.98:
             continue
         r = protocol(a, b, th0=np.array([0.3, -0.2]))
-        worst = max(worst, abs(r["A12"] - exact_A12(a, b)))
+        worst = max(worst, abs(r["A12"] - exact_a12(a, b)))
         total += 1
         agree += regime(r["J"]) == exact_regime(a, b)
         seen[exact_regime(a, b)] = seen.get(exact_regime(a, b), 0) + 1

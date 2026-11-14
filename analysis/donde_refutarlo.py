@@ -52,7 +52,8 @@ def o_marks(paper: str) -> tuple[dict[str, str], dict[str, str]]:
     """(label -> mark, first column -> mark) for the rows of Apéndice O."""
     i = paper.index("\n## Apéndice O.")
     j = paper.index("\n## ", i + 5)
-    by_label, by_row = {}, {}
+    by_label: dict[str, str] = {}
+    by_row: dict[str, str] = {}
     for line in paper[i:j].split("\n"):
         cells = [c.strip() for c in line.split("|")]
         if len(cells) < 4 or cells[2] not in ("⊢", "◐", "∅"):

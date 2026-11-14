@@ -23,10 +23,11 @@ GLIDER = [(1, 2), (2, 3), (3, 1), (3, 2), (3, 3)]
 
 def step(b: np.ndarray) -> np.ndarray:
     n = sum(np.roll(np.roll(b, i, 0), j, 1) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i, j) != (0, 0))
-    return ((n == 3) | ((b == 1) & (n == 2))).astype(np.uint8)
+    out: np.ndarray = ((n == 3) | ((b == 1) & (n == 2))).astype(np.uint8)
+    return out
 
 
-def _shape(cells: list[tuple[int, int]]) -> tuple:
+def _shape(cells: list[tuple[int, int]]) -> tuple[tuple[int, int], ...]:
     r0 = min(r for r, _ in cells)
     c0 = min(c for _, c in cells)
     return tuple(sorted((r - r0, c - c0) for r, c in cells))
@@ -51,7 +52,7 @@ def _components(b: np.ndarray) -> list[list[tuple[int, int]]]:
     return out
 
 
-def push_outcomes(size: int = 24, steps: int = 600) -> Counter:
+def push_outcomes(size: int = 24, steps: int = 600) -> Counter[str]:
     """Outcome of every single-cell flip that touches a glider placed away from the board's edge."""
     g = np.zeros((size, size), np.uint8)
     off = size // 2 - 2
@@ -62,7 +63,7 @@ def push_outcomes(size: int = 24, steps: int = 600) -> Counter:
         phases.add(_shape([tuple(x) for x in np.argwhere(b)]))
         b = step(b)
     touch = {(r + i, c + j) for r, c in map(tuple, np.argwhere(g)) for i in (-1, 0, 1) for j in (-1, 0, 1)}
-    out: Counter = Counter()
+    out: Counter[str] = Counter()
     for r, c in sorted(touch):
         b = g.copy()
         b[r, c] ^= 1

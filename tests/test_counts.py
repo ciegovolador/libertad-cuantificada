@@ -73,6 +73,7 @@ def test_plain_files_count_the_volumes_from_the_tree():
     for p in counts.PLAIN:
         assert f"{word} volúmenes" in p.read_text(encoding="utf-8"), p.name
     stale = "una serie de ocho volúmenes cortos"
-    assert counts.render_plain(stale, {"volumes_es": "nueve"}) == "una serie de nueve volúmenes cortos"
+    assert (
+        counts.render_plain(stale, {"volumes_es": "nueve"}) == "una serie de nueve volúmenes cortos"
+    )
     assert counts.render_plain("cada volumen", {"volumes_es": "nueve"}) == "cada volumen"
-

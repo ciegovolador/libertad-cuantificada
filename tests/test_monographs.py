@@ -53,7 +53,6 @@ def test_a_new_appendix_without_a_piece_fails():
     raise AssertionError("an appendix with no piece passed")
 
 
-
 def test_each_monograph_restates_what_it_relies_on(tmp_path, monkeypatch):
     """Self-contained means it restates, it doesn't point (editorial-review §3; author's question,
     2026-11-13). Each statement the monograph relies on is cut from the paper into its source."""
@@ -66,4 +65,3 @@ def test_each_monograph_restates_what_it_relies_on(tmp_path, monkeypatch):
             assert block, f"{label}: no statement block found in the paper"
             assert block in built, f"{name} relies on {label} and does not restate it"
     assert "Definición 1" in m.relied_on("juego-lento", PAPER)
-

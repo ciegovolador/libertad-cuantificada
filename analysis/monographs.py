@@ -17,13 +17,14 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "manuscript" / "paper.md"
 OUT = ROOT / "artifacts" / "monografias"
 
 # Section keys: "CUERPO" (abstract to §7), an appendix letter ("K"), or an appendix subsection ("L.3").
-PIECES: dict[str, dict] = {
+PIECES: dict[str, dict[str, Any]] = {
     "articulo": {
         "title": "Libertad cuantificada",
         "sections": ["CUERPO", "B", "C", "D", "G"],
@@ -71,12 +72,12 @@ def sections(paper: str) -> dict[str, tuple[int, int]]:
     refs = paper.index("\n## Referencias") + 1
     out["CUERPO"] = (0, apps[0][0])
     bounds = apps + [(refs, "")]
-    for (a, k), (b, _) in zip(bounds, bounds[1:]):
+    for (a, k), (b, _) in zip(bounds, bounds[1:], strict=False):
         subs = [(m.start() + a, m.group(1)) for m in re.finditer(rf"(?m)^### ({k}\.\d+)\b", paper[a:b])]
         if k == "L":  # L is split between two monographs: its preamble goes with L.1
             out[k] = (a, subs[0][0])
             sb = subs + [(b, "")]
-            for (x, sk), (y, _) in zip(sb, sb[1:]):
+            for (x, sk), (y, _) in zip(sb, sb[1:], strict=False):
                 out[sk] = (x, y)
         else:
             out[k] = (a, b)

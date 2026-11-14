@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 import k11_protocol as k  # noqa: E402
 
 
-def test_the_protocol_recovers_A_and_the_regime_everywhere():
+def test_the_protocol_recovers_the_antisymmetric_part_and_the_regime():
     out = k.sweep()
     assert out["regime_agree"] == out["pairs"] == 447
     assert out["max_A_error"] < 1e-8
@@ -29,4 +29,4 @@ def test_the_estimate_is_not_the_closed_form_copied():
     x0 = k.settle(a, b, th0)
     D = np.column_stack([(k.settle(a, b, th0 + 1e-3 * e) - x0) / 1e-3 for e in np.eye(2)])
     wrong = np.eye(2) @ D
-    assert abs((wrong[0, 1] - wrong[1, 0]) / 2 - k.exact_A12(a, b)) > 0.1
+    assert abs((wrong[0, 1] - wrong[1, 0]) / 2 - k.exact_a12(a, b)) > 0.1

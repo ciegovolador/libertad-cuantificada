@@ -65,9 +65,8 @@ import pytest  # noqa: E402
 
 @pytest.mark.after_build
 def test_every_pdf_link_on_the_site_points_to_a_file():
-    import re
-
     import hashlib
+    import re
 
     web = ROOT / "artifacts" / "web"
     dead, stale, seen = [], [], 0
@@ -90,7 +89,9 @@ def test_every_pdf_link_on_the_site_points_to_a_file():
 def test_a_source_with_no_tables_builds_and_an_unknown_table_shape_still_fails():
     """Apéndices H and M, cut as one monograph, have no tables: nothing to unwrap is not an error
     (2026-11-13). A table in a wrapping the unwrapper does not know still is."""
-    assert b.unwrap_table_figures("= Título\nTexto sin tablas.\n") == "= Título\nTexto sin tablas.\n"
+    assert (
+        b.unwrap_table_figures("= Título\nTexto sin tablas.\n") == "= Título\nTexto sin tablas.\n"
+    )
     try:
         b.unwrap_table_figures("#figure(table(columns: 2)[a][b], kind: table)")
     except RuntimeError:
@@ -106,3 +107,25 @@ def test_the_edition_check_names_its_blockers():
     if ec._git("branch", "--show-current") != "main":
         assert any("main" in x for x in b)
     assert ec.next_edition() >= 1
+
+
+def test_the_deploy_push_authenticates_without_putting_the_token_in_the_url(monkeypatch):
+    """main's deploy-production failed from 2026-10-30: «could not read Username». The fresh deploy repo
+    had no credentials and GITHUB_TOKEN was passed but unused (2026-11-13)."""
+    import publish_web
+
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert publish_web.auth_config("https://github.com/o/r.git") == []
+    monkeypatch.setenv("GITHUB_TOKEN", "t0k3n")
+    cfg = publish_web.auth_config("https://github.com/o/r.git")
+    assert (
+        cfg[0] == "-c" and "extraheader=AUTHORIZATION: basic " in cfg[1] and "t0k3n" not in cfg[1]
+    )
+    assert publish_web.auth_config("git@github.com:o/r.git") == []
+
+
+def test_the_deploy_job_can_write():
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = ci[ci.index("  deploy-production:") :]
+    job = job[: job.index("\n  canary:")] if "\n  canary:" in job else job
+    assert "contents: write" in job

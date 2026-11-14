@@ -22,6 +22,7 @@ import re
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "manuscript" / "paper.md"
@@ -73,11 +74,14 @@ def _bundle_theories() -> int:
 
     src = (ROOT / "analysis" / "build_coq_web.py").read_text(encoding="utf-8")
     m = re.search(r"ALL_THEORIES\s*=\s*(\[.*?\])", src, re.S)
+    if m is None:
+        raise ValueError("build_coq_web.py has no ALL_THEORIES list")
     return len(ast.literal_eval(m.group(1)))
 
 
-def _registry() -> dict:
-    return json.loads((ROOT / "manuscript" / "result-ids.json").read_text(encoding="utf-8"))
+def _registry() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((ROOT / "manuscript" / "result-ids.json").read_text(encoding="utf-8"))
+    return data
 
 
 def _references() -> int:
@@ -124,7 +128,7 @@ def render(text: str, values: dict[str, int | str] | None = None) -> tuple[str, 
     values = values if values is not None else {k: f() for k, f in VALUES.items()}
     unknown: list[str] = []
 
-    def fill(m: re.Match) -> str:
+    def fill(m: re.Match[str]) -> str:
         name = m.group(1)
         if name not in values:
             unknown.append(name)

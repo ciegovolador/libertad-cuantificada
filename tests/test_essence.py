@@ -115,7 +115,10 @@ def test_the_noise_detector_is_not_vacuous():
     try:
         draft = subprocess.run(
             ["git", "show", f"{essence_check.ORIGIN}:manuscript/paper.md"],
-            cwd=ROOT, capture_output=True, text=True, check=True,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
         draft = ""
@@ -123,9 +126,16 @@ def test_the_noise_detector_is_not_vacuous():
         # pinned to the first draft's own numbers, not to «quieter than today»: on 2026-11-13 the body's
         # long sentences (7.7 %) went below the draft's (7.9 %), and the old premise failed by success
         origin = essence_check.prose_noise(draft)
-        assert origin == {"frase_media": 23.4, "frases_largas_pct": 7.9, "punteros_por_mil": 3.9,
-                          "meta_por_mil": 1.1, "resumen_palabras": 156}, origin
-    table = "## Resumen\nUna.\n\n## 1. X\n\n| " + "celda " * 60 + "|\n\nCorta frase de prueba aquí.\n"
+        assert origin == {
+            "frase_media": 23.4,
+            "frases_largas_pct": 7.9,
+            "punteros_por_mil": 3.9,
+            "meta_por_mil": 1.1,
+            "resumen_palabras": 156,
+        }, origin
+    table = (
+        "## Resumen\nUna.\n\n## 1. X\n\n| " + "celda " * 60 + "|\n\nCorta frase de prueba aquí.\n"
+    )
     assert essence_check.prose_noise(table)["frases_largas_pct"] == 0
 
 
@@ -148,7 +158,9 @@ def test_no_proved_result_lives_only_in_the_open_problems():
     assert len(rows) <= PROVED_IN_OPEN_PROBLEMS_CEILING, (
         f"{rows}: a ⊢ fact homed in Apéndice N; state it as a numbered result where it belongs"
     )
-    assert proved_open_problem_rows("| Apéndice N, ítem 3, algo | ⊢ | x |") == ["Apéndice N, ítem 3"]
+    assert proved_open_problem_rows("| Apéndice N, ítem 3, algo | ⊢ | x |") == [
+        "Apéndice N, ítem 3"
+    ]
     assert not proved_open_problem_rows("| Apéndice N, ítem 3, algo | ◐ | x |")
 
 
@@ -175,7 +187,9 @@ def unnamed_mechanization_claims(paper: str) -> list[str]:
 def test_mechanization_claims_in_the_open_problems_name_their_result():
     bad = unnamed_mechanization_claims(essence_check.PAPER.read_text(encoding="utf-8"))
     assert not bad, bad
-    assert unnamed_mechanization_claims("el producto queda acotado por el paso —eso es lo mecanizado—")
+    assert unnamed_mechanization_claims(
+        "el producto queda acotado por el paso —eso es lo mecanizado—"
+    )
     assert not unnamed_mechanization_claims("acotado por el paso (Observación 25), mecanizado")
 
 
@@ -211,4 +225,3 @@ def test_the_layer_splitter_is_not_vacuous():
     assert essence_check.layer_noise(long)["frases_largas_pct"] == 100.0
     glued = "## Un título largo de sección\n\nUna frase corta acá. (ii) Otra frase corta acá."
     assert essence_check.layer_noise(glued)["frases_largas_pct"] == 0.0
-

@@ -53,6 +53,22 @@ def draft_pdfs() -> list[Path]:
     return [] if tag.startswith("edicion-") else pdfs
 
 
+def auth_config(remote_url: str) -> list[str]:
+    """git -c options that authenticate a push from CI (2026-11-13: main's deploy had failed since
+    2026-10-30 with «could not read Username»). The deploy dir is a fresh repo, so it never had the
+    credentials actions/checkout writes into the original clone; the workflow passes GITHUB_TOKEN and
+    nothing used it. Same mechanism as actions/checkout: an extra Authorization header, never the token
+    in the URL, which git may echo in an error."""
+    import base64
+    import os
+
+    token = os.environ.get("GITHUB_TOKEN", "")
+    if not token or not remote_url.startswith("https://github.com/"):
+        return []
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    return ["-c", f"http.https://github.com/.extraheader=AUTHORIZATION: basic {basic}"]
+
+
 def run(cmd, cwd=None, check=True, capture=False):
     """Run shell command. Accepts string or list."""
     if isinstance(cmd, str):
@@ -155,7 +171,8 @@ def main():
             return 0
 
         print("Pushing to gh-pages...")
-        result = run(f"git push --force {remote_url} HEAD:gh-pages", cwd=deploy_dir, check=False)
+        result = run(["git", *auth_config(remote_url), "push", "--force", remote_url, "HEAD:gh-pages"],
+                     cwd=deploy_dir, check=False)
         if result.returncode != 0:
             print("Push failed:")
             print(result.stderr)

@@ -29,6 +29,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "manuscript" / "paper.md"
@@ -169,7 +170,7 @@ def _volume_id(text: str) -> str:
     return m.group(1) if m else ""
 
 
-def roots_report(paper: str) -> dict[str, dict]:
+def roots_report(paper: str) -> dict[str, dict[str, Any]]:
     body = paper[: paper.index("\n## Apéndice A.")]
     out = {}
     for name, r in ROOTS.items():
@@ -347,7 +348,7 @@ def series_noise() -> dict[str, float]:
     return layer_noise("\n\n".join(p.read_text(encoding="utf-8") for p in VOLUMES))
 
 
-def measure() -> dict:
+def measure() -> dict[str, Any]:
     paper = PAPER.read_text(encoding="utf-8")
     roots = roots_report(paper)
     return {
