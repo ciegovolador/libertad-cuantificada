@@ -105,6 +105,7 @@ def test_an_unknown_volume_token_fails_the_build():
         volume_refs.resolve_tokens("[[vol:00000000]]")
 
 
+@pytest.mark.after_build  # render_index reads KaTeX from node_modules, which only the build job installs
 def test_the_series_page_opens_with_the_thesis_from_its_one_source():
     """The thesis (estrategia editorial §9, 2026-11-07) lives once, in README.md; the series page
     copies it at build time instead of keeping a second copy that could drift."""
@@ -114,6 +115,7 @@ def test_the_series_page_opens_with_the_thesis_from_its_one_source():
     assert bv.thesis() in bv.render_index(bv.volumes()) or "&" in text
 
 
+@pytest.mark.after_build  # render_index reads KaTeX from node_modules, which only the build job installs
 def test_the_series_page_counts_its_volumes_from_the_files():
     """«Los ocho volúmenes» stayed on the series page after the ninth was written (2026-11-12)."""
     import counts
