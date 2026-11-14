@@ -152,3 +152,39 @@ skill (§6c y §7). Hoy hay cinco:
 El orden: CI verde, commit y unión con `main`, las lecturas (un relevo de agentes por pieza), y al final
 la etiqueta, el release y el DOI. Todo eso es del autor, porque son commits y una publicación.
 
+## 6. Las preguntas que quedaban, respondidas con el skill (2026-11-14)
+
+### El resumen: ¿sale el párrafo de los autómatas?
+
+**No sale.** El título fijado, «Libertad cuantificada y reglas de autómatas», es el de todo `paper.md`. El
+skill trata al título como una afirmación: su promesa se comprueba contra el texto (§5, prueba de
+contexto 7). Ese párrafo es el único lugar del resumen que cumple «reglas de autómatas», y ya está en
+unas 66 palabras. El ítem 42 del plan se cierra como decidido.
+
+### Las ~261 palabras de reexplicación en los volúmenes 6–9
+
+**Se quedan.** La regla de la serie (autor, 2026-10-30) es «lineal y autocontenida a la vez», y cada
+volumen reafirma toda definición que usa (§3). El lector del tramo 13 confirmó que cada volumen las
+necesita para leerse solo. Lo que sí se puede pedir es que la reafirmación diga lo mismo con las mismas
+palabras en cada volumen. Eso lo cuida `TERMS` (`tests/test_series_symbols.py`).
+
+### El camino a `edicion-1`
+
+El orden sale del escritorio de ediciones (§6c), de la regla de lecturas independientes (§7) y de
+`analysis/edition_check.py`:
+1. **CI en verde en la rama.** Ya lo está: `bbee7ab` pasó lint-and-test, coq-guards y build.
+2. **Un *pull request*** de `paper/esencia-y-monografias` a `main`. `main` es ancestro de la rama, así
+   que la unión no tiene conflictos. Al unirse, `deploy-production` prueba en el lugar real el arreglo del
+   despliegue, y publica el sitio sin PDF, porque CI construye sólo HTML. Eso cumple ERRATA. Abrir el
+   PR y unirlo es del autor.
+3. **Las lecturas independientes de cada pieza terminada** (§7, §7b): una de recién llegado y una de
+   árbitro hostil. Son el artículo, las tres monografías, las lecturas y la serie. Las seis piezas de la
+   capa académica son de 2026-11-13, así que ninguna las pasó todavía. Cada lectura se anota en ERRATA,
+   «Lecturas: …».
+4. **El *release* y el DOI.** Se etiqueta `edicion-1` sobre `main` limpio y se publica el release en
+   GitHub. Zenodo, ya conectado al repositorio por el autor, asigna el DOI, que va a `CITATION.cff`.
+5. `edition_check.py` sin bloqueos.
+
+**Lo que cambia:** las tres preguntas tienen respuesta. Lo que queda pendiente son acciones del autor
+(el PR, la conexión con Zenodo, la etiqueta) y las lecturas.
+

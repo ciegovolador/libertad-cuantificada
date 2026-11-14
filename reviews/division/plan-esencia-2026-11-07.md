@@ -140,7 +140,7 @@ Nace de `esencia-cuarta-2026-11-13.md`. La guarda es `test_no_idea_of_the_origin
 | 39 | El cuasi-equilibrio estacionario de Lewin en el volumen 2, como lectura del umbral $\lvert\lambda\rvert=1$ | `lewin`, `seguir-jugando` | — | hecho (2026-11-13) |
 | 40 | El Apéndice F remite a §2.3 en vez de repetirlo | — | autor (paper) | hecho (2026-11-13) |
 | 41 | Partir las frases largas del cuerpo: 82 de más de 40 palabras y 23 de más de 60 (`esencia-lectura-2026-11-12/14-frases-largas.md`) | — | autor (paper) | hecho (2026-11-13): 82 → 7 de más de 40 palabras, 23 → 0 de más de 60; `prose_noise` 31,2 → 21,7 palabras por frase |
-| 42 | El resumen: el párrafo del segundo hilo (117 palabras) a §1, que ya lo dice. Decide qué promete la puerta | — | **autor** | en parte (2026-11-13): condensado a 66 palabras, porque el título fijado nombra el hilo; sacarlo entero sigue siendo del autor |
+| 42 | El resumen: el párrafo del segundo hilo (117 palabras) a §1, que ya lo dice. Decide qué promete la puerta | — | **autor** | decidido (2026-11-14, skill editorial-review): se queda, condensado, porque es el único lugar del resumen que cumple la mitad «reglas de autómatas» del título fijado |
 | 44 | Partir las frases largas de los apéndices: 40,6 → 22,5 palabras por frase y 41,6 → 3,5 % de frases largas; `APPENDIX_NOISE_CEILING` | — | autor (paper) | hecho (2026-11-13) |
 | 45 | Partir las frases largas de la serie: 24,6 → 19,7 y 10,6 → 0,4 %; `SERIES_NOISE_CEILING` | — | — | hecho (2026-11-13) |
 | 46 | §3.1 «el único puente formal», falso desde la Observación 25; §6.1 sin las ligaduras de las Observaciones 23–25 | `respuesta` | autor (paper) | hecho (2026-11-13) |
