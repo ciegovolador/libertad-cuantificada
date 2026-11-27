@@ -153,6 +153,20 @@ description: Spawn or run a high-effort structural/style review of the paper —
    citations at the result, and only then delete the restatement. Each summary keeps one job
    (STYLE_GUIDE §XVIII); the guard is `test_no_result_lives_only_in_a_summary_section`.
 
+16. **"Read the whole project linearly" means a relay in order, with a ledger of hypotheses.**
+    On 2026-11-25 fifteen readers read the paper, the series, the doors and `NUCLEO.md` in order,
+    one after another (`reviews/division/lectura-lineal-2026-11-25/`). Each started from a shared
+    `libro.md` holding every result with **all** its hypotheses, and appended to it without
+    rewriting. Parallel chunk reads had missed what this found, because a reformulation is checked
+    against its statement, not against memory:
+    - Observación 25's tie was false in general, since the `.v` took the claim's object as a premise;
+    - four theorems were cited beyond their object;
+    - eight Apéndice O rows were wider than their `.v`.
+    Brief: that directory's `README.md`. Applying: `APLICAR.md`. Paper chunks are applied one agent
+    at a time; separate files can run in parallel. Lower each ceiling the pass earns. Then read the
+    pass's own new text, in order, against the ledger. On 2026-11-26 that read found 9 errors in the
+    ~4,150 added words, one inside the rewritten Observación 25.
+
 ## Cadence: no wall of text (STYLE_GUIDE §XXIII)
 
 Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the

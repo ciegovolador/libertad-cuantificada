@@ -324,6 +324,15 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    - **Ledger rows quote each other.** Teorema 1's row said «(K.14, ◐: …)» after K.14's row
      went ⊢. The inline-mark guard reads the body only, so
      `test_ledger_rows_quote_each_other_correctly` now reads the ledger.
+2q. **A premise of the form `x = expr` can define the claim's own object.** 2026-11-25, Observación
+   25: `freedom_product_is_the_step` took `rho = 1 - eta*mu` as a hypothesis, and its header and the
+   paper called that rho «the multiplier of the slowest mode». The ⊢ covered algebra. The claim
+   «γ(1−|λ|)≤η in every monotone game» was false: DG=[[1,3/2],[0,1]] has every step eigenvalue 1−η
+   and margin 1/4. The fix was to prove what rho IS, by Cauchy–Schwarz on a slow mode
+   (`one_step_tie_sharp`: every one-step contraction is ≥1−ημ for every η), and to say when the
+   eigenvalue equals it (`asymptotic_tie_when_rotation_spares_a_slow_mode`). The counterexample went
+   into the same file. Before marking ⊢, read every premise that names an object of the statement
+   («the multiplier», «the margin», «the rate»), and prove it is that object.
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown
@@ -560,8 +569,10 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    an accepted residue: the paper and the tables cite them, so renaming breaks those citations. Prefer
    a mathematical name for a new theorem.
 6. **Register everything once it compiles — this project has independently rediscovered a
-   missed registration as a gap three times**: `coq/_CoqProject` (or `coq/_CoqProject.native` for a
-   file in `coq/theories_native/`), `coq/TEST_SUMMARY.md`,
+   missed registration as a gap three times**: `git add` the new file (staging only; committing is
+   the author's call), since on 2026-11-26 twelve registered theories were untracked and a clean clone
+   would not build (`test_every_registered_theory_is_tracked_by_git`); `coq/_CoqProject` (or
+   `coq/_CoqProject.native` for a file in `coq/theories_native/`), `coq/TEST_SUMMARY.md`,
    `sources/coq-verification-table.md` (new row or updated existing row — check whether the
    gap already has a row before adding a duplicate), and — if the file ships in the browser
    bundle — `analysis/build_coq_web.py`'s `ALL_THEORIES` list, plus `HAS_DEPS` when it has a

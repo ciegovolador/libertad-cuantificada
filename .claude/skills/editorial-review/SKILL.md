@@ -195,6 +195,13 @@ Answer in this order, briefly:
   it, and every new stability claim against a theorem (the volume's «es la que queda» needed
   `culture_multiplier_stable`, proved the same day). After fixing, sweep the claim's other surfaces: the
   CHANGELOG still carried the Lewin overclaim after the volume had dropped it.
+  **The academic pieces need it too** (2026-11-19, `reviews/division/lecturas-edicion-1-2026-11-14/`). Thirteen
+  readers, newcomer plus hostile referee, found 11 high defects with the suite green. Most were a formula true only
+  under a condition the original statement never wrote: a step size, fixed regions, a coordinate order, ODE versus
+  map. One hid behind a Coq `Definition` that named the rate «margin», so the theorem was true of the wrong
+  object. Ask each reader, for every closed formula, for which parameter values it fails. When a `.v` name carries
+  a paper word, unfold the paper's definition of that word and compare. Run the readers a few at a time: thirteen
+  in parallel hit the usage limit twice before any wrote a file.
 - **The Paenza test for a popular piece.** Can a reader with no math follow every step on a
   bus, with the author doing the computation in front of them? A chapter that needs a
   blackboard is in the wrong book.

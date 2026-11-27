@@ -65,7 +65,7 @@ de ese momento, y no se reescribe. Para el estado actual, el paper y su Apéndic
 - [`content/review-haiku-2026-07-04.md`](content/review-haiku-2026-07-04.md) — Evaluación de "La libertad como acoplamiento"
 - [`content/revision-editorial-2026-07-03.md`](content/revision-editorial-2026-07-03.md) — Revisión editorial extensiva: paper.md y anexos
 
-## `division/` (21)
+## `division/` (24)
 
 - [`division/README.md`](division/README.md) — Splitting the paper: every proposal in one place
 - [`division/division-por-audiencias-2026-10-30.md`](division/division-por-audiencias-2026-10-30.md) — Splitting the paper by audience: review and plan (2026-10-30)
@@ -78,9 +78,12 @@ de ese momento, y no se reescribe. Para el estado actual, el paper y su Apéndic
 - [`division/editorial-serie-2026-10-30.md`](division/editorial-serie-2026-10-30.md) — Editorial report: the series «Libertad cuantificada y reglas de autómatas» (2026-10-30)
 - [`division/esencia-completa-2026-11-12.md`](division/esencia-completa-2026-11-12.md) — La esencia, leída entera (2026-11-12)
 - [`division/esencia-cuarta-2026-11-13.md`](division/esencia-cuarta-2026-11-13.md) — La esencia, cuarta vuelta: idea por idea (2026-11-13)
+- [`division/esencia-octava-2026-11-25.md`](division/esencia-octava-2026-11-25.md) — La esencia, octava pasada: el origen entero contra hoy (2026-11-25)
 - [`division/esencia-ruido-2026-11-12.md`](division/esencia-ruido-2026-11-12.md) — La esencia, segunda vuelta: el peso y el ruido (2026-11-12)
+- [`division/esencia-septima-2026-11-19.md`](division/esencia-septima-2026-11-19.md) — La esencia, séptima pasada (2026-11-19)
 - [`division/estrategia-editorial-2026-11-06.md`](division/estrategia-editorial-2026-11-06.md) — Estrategia editorial (2026-11-06)
 - [`division/la-esencia-2026-11-07.md`](division/la-esencia-2026-11-07.md) — La esencia del trabajo: las dos primeras versiones contra hoy (2026-11-07)
+- [`division/lectura-lineal-2026-11-25.md`](division/lectura-lineal-2026-11-25.md) — La lectura lineal del proyecto (2026-11-25/26)
 - [`division/plan-division-en-dos-papers-2026-09-12.md`](division/plan-division-en-dos-papers-2026-09-12.md) — División en dos papers en inglés — decisión DIFERIDA. Qué va a cada uno, qué se corta, qué falta para cada sumisión, y por qué no se hace todavía.
 - [`division/plan-esencia-2026-11-07.md`](division/plan-esencia-2026-11-07.md) — Plan: devolver las raíces a la puerta (2026-11-07)
 - [`division/plan-volumenes-2026-10-30.md`](division/plan-volumenes-2026-10-30.md) — Plan de los volúmenes de la serie (2026-10-30)

@@ -22,7 +22,7 @@ The origin is short; read it entirely, never by grep:
 | the session the work came from | `git show af11d5a:sources/lewin-former-session.md` | Lewin → attention; identity and culture as two self-distillations; socialization, leadership, the unfreeze cycle |
 | the pursuit problem | `git show af11d5a:sources/problema-persecucion-destino-movil.md`, §1, §3.4, §6 | the moving goal; «cambiar el juego»; «perturbar para diagnosticar» |
 | the first draft, 2,255 words | `git show af11d5a:manuscript/paper.md` | the seven roots in their first words |
-| 07-03, the synthesis | `git show ae06e4f:manuscript/paper.md`, abstract and §1 | life as a sequence, «seguir jugando»; the automaton as a person |
+| 07-03, the synthesis | `git show ae06e4f:manuscript/paper.md`, **whole** (5,628 words, appendices A–C included) | life as a sequence, «seguir jugando»; the automaton as a person; the environment that plays its own game; irreducibility as no-introspection |
 | 07-09, the first long version | `git show 2ab3148:manuscript/paper.md`, abstract and §1.1 | Lewin as the subject of the bridge; the first technical drift |
 
 Reading the current text first anchors you to it, and then the origin reads as a rough draft of it.
@@ -149,6 +149,27 @@ doors found two that no pass had seen:
 The ledger lives in `ORIGIN_IDEAS` (`analysis/essence_check.py`). An idea may leave the paper only with
 its reason and its commit in `ORIGIN_IDEAS_REMOVED`. Check each pattern by hand: three of the first ones
 missed text that was there. When a new pass reads the origin, add the ideas it finds to the list.
+
+## 3f. The proof may already say it: read the theorem for the origin's sentence
+
+On 2026-11-25 the eighth pass read the 07-03 synthesis whole for the first time, and five readers found
+one mechanism in five places. The theorems prove sentences of the origin, and the text no longer says
+so where they are:
+- Observación 25 proves the first draft's hinge, «the environment's pull *is* the reaction curve», and
+  §3.1 opened by calling the two «independent axes»;
+- Proposición 24 proves Lewin's quasi-stationary equilibrium, and Lewin was not named;
+- Observación 13 proves «keep playing = keep the reachable behaviours open», and its reading was silent.
+
+So, for each sentence of the origin, grep the results that could prove it, and read their statements. A
+theorem that proves it gets one sentence next to it, labelled as a reading. Measure the symptom per
+chunk: «Lewin» fell from 15 in the body to 0 in the second half of K, while «Apéndice O» rose to 31.
+The text talked more about where things are proved than about what they prove.
+
+**Hand-read every match of `ORIGIN_IDEAS`, and register the decoy.** Three session ideas «were present»
+for two weeks because their patterns matched other text: LifeGPT's «96 cabezas», «diferenciación
+automática» and *life2vec*'s «enmascarado». A pattern is a claim about the text, like a Coq name. Print
+the context of each match. When a pattern hits the wrong text, tighten it and add the wrong text to
+`ORIGIN_IDEAS_DECOYS`, where `test_origin_idea_patterns_miss_their_decoys` keeps it out.
 
 ## 4. Diagnose the mechanism, not only the symptom
 
