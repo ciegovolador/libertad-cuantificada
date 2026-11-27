@@ -31,7 +31,8 @@
         "100000": 0
       },
       "always_survives": true,
-      "always_fails": false
+      "always_fails": false,
+      "exact_survivors_all_T": 8
     },
     "(1, 1, 2, 2)": {
       "rules": [
@@ -70,7 +71,8 @@
         "100000": 0
       },
       "always_survives": true,
-      "always_fails": false
+      "always_fails": false,
+      "exact_survivors_all_T": 24
     },
     "(1, 2, 2, 3)": {
       "rules": [
@@ -109,7 +111,10 @@
         "100000": 24
       },
       "always_survives": false,
-      "always_fails": true
+      "always_fails": true,
+      "exact_survivors_all_T": 0
     }
-  }
+  },
+  "exact_nonlinear_survivors_all_T": 32,
+  "exact_linear_survivors_all_T": 14
 }

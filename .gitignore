@@ -46,6 +46,7 @@ artifacts/web/monografias/
 artifacts/*.html
 artifacts/web/*.html
 artifacts/web/*.pdf
+artifacts/web/*.srchash
 # regenerable connectome cache (308 MB signed CSR, rebuilt from the 1 GB
 # feather by analysis/fly_loop_env.py load(); never a source of truth)
 artifacts/*.npz

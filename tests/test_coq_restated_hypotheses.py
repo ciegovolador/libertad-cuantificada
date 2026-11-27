@@ -24,6 +24,9 @@ KNOWN = {
         "Clscal_add_opp_cancel",
     ): "restates an algebra axiom of the structure",
     ("Observacion11GeometricConvergence.v", "o11_Hps"): "internal handle for a later rewrite",
+    ("ConstantStepTrackingSharp.v", "kss_d0_nonneg"): (
+        "internal handle: the fast-error norm's nonnegativity at d0, fed to fast_residual_tracking"
+    ),
     ("PerturbationMeasurementAxisProbe.v", "principio_b_axis_reconstruction"): (
         "definitional: Γ's entries are the axis derivatives by hypothesis; backs no necessity claim"
     ),

@@ -34,8 +34,12 @@ PIECES: dict[str, dict[str, Any]] = {
     "juego-lento": {
         "title": "El juego lento de las reglas",
         "sections": ["K", "L.1", "L.2"],
+        # article subsections restated whole: §2.2 defines F, lambda', mu' and beta, which K uses on
+        # every page and which no numbered statement carries (edition-1 read, 2026-11-19)
+        "restates": ["2.2"],
         "reader": "un especialista en dinámica de aprendizaje y teoría de juegos",
-        "promise": "el Teorema 1 y qué hipótesis de su puente cumple la atención real, cada una con su estado",
+        "promise": "el Teorema 1, enunciado en K.7 y mecanizado en parte, y qué hipótesis de su puente cumple la "
+                   "atención real, cada una con su estado; lo que precede a K.7 arma sus piezas",
     },
     "reglas-de-automatas": {
         "title": "Reglas de autómatas que sobreviven al calor",
@@ -47,13 +51,17 @@ PIECES: dict[str, dict[str, Any]] = {
         "title": "La instancia softmax, medida",
         "sections": ["J"],
         "reader": "un experimentalista que quiere reproducir la medición",
-        "promise": "las dos libertades y R0 medidas sobre un par softmax entrenado, con su metodología",
+        "promise": "R0 medido sobre un par softmax entrenado, con su metodología, y el estimador de la "
+                   "libertad-de-meta validado contra la forma cerrada del instrumento",
+        # small pieces restate every article result they cite, not only those cited twice (read 09)
+        "relies_min": 1,
     },
     "lecturas": {
         "title": "Lecturas y propuestas",
         "sections": ["H", "M"],
         "reader": "un investigador que busca puentes abiertos con otras literaturas",
         "promise": "identificaciones señaladas, cada una rotulada como propuesta, con lo que falta para ser resultado",
+        "relies_min": 1,
     },
     "aparato": {
         "title": "Aparato: símbolos, glosario, problemas abiertos y verificación",
@@ -70,7 +78,10 @@ def sections(paper: str) -> dict[str, tuple[int, int]]:
     out: dict[str, tuple[int, int]] = {}
     apps = [(m.start(), m.group(1)) for m in re.finditer(r"(?m)^## Apéndice ([A-Z])\.", paper)]
     refs = paper.index("\n## Referencias") + 1
-    out["CUERPO"] = (0, apps[0][0])
+    # the body starts after the paper's own front matter: copying it put a second title and an old date
+    # in the middle of the article (edition-1 read 01, 2026-11-19)
+    front = re.match(r"---\n.*?\n---\n", paper, re.S)
+    out["CUERPO"] = (front.end() if front else 0, apps[0][0])
     bounds = apps + [(refs, "")]
     for (a, k), (b, _) in zip(bounds, bounds[1:], strict=False):
         subs = [(m.start() + a, m.group(1)) for m in re.finditer(rf"(?m)^### ({k}\.\d+)\b", paper[a:b])]
@@ -97,7 +108,10 @@ def piece_of(key: str) -> str:
 
 def text_of(piece: str, paper: str) -> str:
     spans = sections(paper)
+    # the article carries the reference list too: its author-year citations must resolve inside the
+    # piece (edition-1 read 01, 2026-11-19); the list's home in the partition stays the apparatus
     keys = PIECES[piece]["sections"] + (["L"] if piece == "juego-lento" else [])
+    keys += ["REFERENCIAS"] if piece == "articulo" else []
     order = sorted(keys, key=lambda k: spans[k][0])
     return "".join(paper[spans[k][0] : spans[k][1]] for k in order)
 
@@ -133,11 +147,22 @@ def statement_block(label: str, paper: str) -> str | None:
     """The quoted statement of a numbered result, cut verbatim from the paper (its `>` lines)."""
     lines = paper.split("\n")
     for i, line in enumerate(lines):
-        if re.match(rf">\s*\*\*{re.escape(label)}\b", line):
+        if re.match(rf"(?:>\s*)+\*\*{re.escape(label)}\b", line):  # nested quotes too (Observación 1)
             j = i
             while j + 1 < len(lines) and lines[j + 1].startswith(">"):
                 j += 1
             return "\n".join(lines[i : j + 1])
+    return None
+
+
+def piece_of_label(label: str, paper: str) -> str | None:
+    """The piece where a numbered statement is stated (its bold label), or None."""
+    m = re.search(rf"\*\*{re.escape(label)}\b", paper)
+    if not m:
+        return None
+    for k, (a, b) in sections(paper).items():
+        if a <= m.start() < b:
+            return piece_of(k)
     return None
 
 
@@ -155,31 +180,62 @@ def relied_on(piece: str, paper: str) -> list[str]:
     for x in re.findall(_LABEL, text_of(piece, paper)):
         if home.get(x) == "articulo":
             counts[x] = counts.get(x, 0) + 1
-    keep = [k for k, n in counts.items() if n >= 2 or k.startswith("Definición")]
+    least = PIECES[piece].get("relies_min", 2)
+    keep = {k for k, n in counts.items() if n >= least or k.startswith("Definición")}
+    # a restated statement brings the definitions it cites: Definición 4 without Definición 3 left the
+    # slow-game reader with an undefined term (edition-1 read 04, 2026-11-19)
+    todo = list(keep)
+    while todo:
+        block = statement_block(todo.pop(), paper) or ""
+        for d in re.findall(r"Definición \d+", block):
+            if home.get(d) == "articulo" and d not in keep:
+                keep.add(d)
+                todo.append(d)
     return sorted(keep, key=lambda k: (k.split()[0], int(k.split()[1])))
+
+
+def body_subsection(num: str, paper: str) -> str:
+    """An article subsection copied whole, its heading demoted one level, for a monograph that relies
+    on objects the subsection defines in prose (no numbered statement to cut)."""
+    m = re.search(rf"(?m)^### {re.escape(num)} .*$", paper)
+    if not m:
+        raise ValueError(f"no article subsection {num}")
+    end = re.compile(r"(?m)^#{2,3} ").search(paper, m.end())
+    body = paper[m.end():end.start() if end else len(paper)].strip()
+    body = re.sub(r"(?m)^<!-- id: [0-9a-f-]+ -->\n?", "", body)
+    return "#" + m.group(0) + "\n\n" + body
 
 
 def write_sources(paper: str) -> list[Path]:
     """One markdown per piece, with its front matter: the input of build_pdf_typst.py, never edited."""
     OUT.mkdir(parents=True, exist_ok=True)
     out = []
-    for name, p in PIECES.items():
-        head = (f'---\ntitle: "{p["title"]}"\nseries: "Libertad cuantificada y reglas de autómatas — '
-                f'{"artículo" if name == "articulo" else "monografía compañera"}"\nlang: es\n---\n\n')
-        door = (f"## Qué promete\n\nPara {p['reader']}. Promete {p['promise']}. "
-                + ("Las monografías compañeras desarrollan sus apéndices largos." if name == "articulo"
-                   else "Es compañera del artículo *Libertad cuantificada*, y cita por número los "
-                   "resultados de las demás piezas: la numeración es una sola.") + "\n\n")
-        used = ""
-        if name in MONOGRAPHS:
-            blocks = [b for b in (statement_block(k, paper) for k in relied_on(name, paper)) if b]
-            if blocks:
-                used = ("## Lo que usa del artículo\n\nLos enunciados del artículo de los que esta monografía "
-                        "depende, copiados de la misma fuente al construirla:\n\n" + "\n\n".join(blocks) + "\n\n")
+    for name in PIECES:
         path = OUT / f"{name}.md"
-        path.write_text(head + door + used + text_of(name, paper), encoding="utf-8")
+        path.write_text(source_text(name, paper), encoding="utf-8")
         out.append(path)
     return out
+
+
+def source_text(name: str, paper: str) -> str:
+    """The full markdown source of one piece, as write_sources writes it (also used to tell whether a
+    built PDF is current)."""
+    p = PIECES[name]
+    head = (f'---\ntitle: "{p["title"]}"\nseries: "Libertad cuantificada y reglas de autómatas — '
+            f'{"artículo" if name == "articulo" else "monografía compañera"}"\nlang: es\n---\n\n')
+    door = (f"## Qué promete\n\nPara {p['reader']}. Promete {p['promise']}. "
+            + ("Las monografías compañeras desarrollan sus apéndices largos. La marca de verificación de cada "
+               "resultado (Apéndice O), los símbolos y el glosario están en el *Aparato*." if name == "articulo"
+               else "Es compañera del artículo *Libertad cuantificada*, y cita por número los "
+               "resultados de las demás piezas: la numeración es una sola.") + "\n\n")
+    used = ""
+    if name in MONOGRAPHS:
+        blocks = [body_subsection(k, paper) for k in p.get("restates", [])]
+        blocks += [b for b in (statement_block(k, paper) for k in relied_on(name, paper)) if b]
+        if blocks:
+            used = ("## Lo que usa del artículo\n\nLos enunciados del artículo de los que esta monografía "
+                    "depende, copiados de la misma fuente al construirla:\n\n" + "\n\n".join(blocks) + "\n\n")
+    return head + door + used + text_of(name, paper)
 
 
 def main() -> int:

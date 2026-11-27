@@ -547,3 +547,36 @@ def test_rotation_costs_goal_freedom_and_buys_no_continuation():
         abs(fresh["rows"][-1]["chi_max_times_mu"] - blocks_[0]["rows"][-1]["chi_max_times_mu"])
         < 1e-9
     )
+
+
+def test_susceptibility_bracket_holds_and_the_paper_quotes_it():
+    """SusceptibilityRotationBracket.v, measured: 1/sqrt(1+r^2) <= chi mu <= 1 on every
+    instance, |DG v|^2 = mu^2|v|^2 + |Av|^2 on the slow mode, and the range the paper
+    quotes for Observacion 25 (0,9996 to 1, r < 0,1) is the artifact's."""
+    import json
+
+    rows = json.loads(
+        (ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8")
+    )["susceptibility_bracket"]
+    assert len(rows) == 24
+    for row in rows:
+        assert row["lower_end"] - 1e-12 <= row["chi_times_mu"] <= 1 + 1e-12
+        assert row["pythagoras_residual"] < 1e-12
+    assert min(r["chi_times_mu"] for r in rows) >= 0.9996
+    assert max(r["r_rotation_on_slow_mode"] for r in rows) < 0.1
+    fresh = D.susceptibility_bracket(2, 4, 4)
+    stored = next(r for r in rows if (r["d"], r["regions"], r["seed"]) == (2, 4, 4))
+    assert abs(fresh["chi_times_mu"] - stored["chi_times_mu"]) < 1e-9
+    paper = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    assert "entre $0{,}9996$ y $1$, con $r_G<0{,}1$" in paper
+    # the asymptotic margin agrees with eta m_G to 4e-4, and the environment's own response (the
+    # slope of section 3.2) stays between 0,012/m_G and 0,21/m_G (2026-11-25: Observacion 25 had
+    # read the joint susceptibility as that slope)
+    sus = json.loads(
+        (ROOT / "artifacts" / "delay_general_softmax.json").read_text(encoding="utf-8")
+    )["susceptibility"]
+    assert max(abs(x["eta_over_one_minus_rho_slow"] * x["mu"] - 1) for x in sus) < 4e-4
+    env = [x["chi_E_random_max"] * x["mu"] for x in sus]
+    assert 0.012 <= min(env) and max(env) <= 0.215
+    assert "coincide con $\\eta m_G$ hasta $4\\cdot10^{-4}$" in paper
+    assert "entre $0{,}012/m_G$ y $0{,}21/m_G$" in paper

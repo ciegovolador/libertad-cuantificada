@@ -850,6 +850,27 @@ def susceptibility(d: int, r: int, seed: int, eta: float = 0.05, force: float = 
             "chi_slow_mode_times_mu": chi_slow * mu}
 
 
+def susceptibility_bracket(d: int, r: int, seed: int) -> dict[str, float]:
+    """SusceptibilityRotationBracket.v, measured.  Linearize the pseudo-gradient at the
+    fixed point, DG = S + A (S symmetric, A antisymmetric), mu = lambda_min(S) with
+    slow mode v.  The theorem brackets the maximal linear susceptibility
+    chi = ||DG^-1|| between 1/sqrt(mu^2 + |Av|^2) and 1/mu, with equality on the right
+    iff the rotation A annihilates a slow mode: 1/sqrt(1 + r^2) <= chi mu <= 1,
+    r = |Av| / mu."""
+    cp, ce = make_banks(d, r, seed)
+    x0 = fixed_point(cp, ce, d)
+    a, b = blocks(x0, cp, ce, d, 1.0)
+    m = np.eye(2 * d) - (a + b)
+    sym, anti = (m + m.T) / 2, (m - m.T) / 2
+    w, vecs = np.linalg.eigh(sym)
+    mu, v = float(w[0]), vecs[:, 0]
+    chi = float(np.linalg.norm(np.linalg.inv(m), 2))
+    rot = float(np.linalg.norm(anti @ v) / mu)
+    return {"d": d, "regions": r, "seed": seed, "mu": mu, "chi_times_mu": chi * mu,
+            "r_rotation_on_slow_mode": rot, "lower_end": float(1 / np.sqrt(1 + rot**2)),
+            "pythagoras_residual": float(abs(np.linalg.norm(m @ v) ** 2 - mu**2 - np.linalg.norm(anti @ v) ** 2))}
+
+
 def rotation_costs_freedom(d: int, r: int, seed: int, thetas=(0.0, 0.05, 0.1, 0.2, 0.4, 0.8)) -> dict[str, object]:
     """GoalFreedomMeetsContinuation.v, RedQueen section, measured: add theta * K (K a
     unit-norm random antisymmetric matrix, Proposicion 7's rotational Red Queen) to
@@ -958,6 +979,7 @@ def main() -> int:
                         "jacobian_ball_certificates": [jacobian_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
                         "closed_form_certificates": [closed_form_ball_certificate(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
                         "susceptibility": [susceptibility(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
+                        "susceptibility_bracket": [susceptibility_bracket(d, r, seed) for d, r in ((2, 4), (3, 5), (4, 7), (6, 9)) for seed in range(args.seeds)],
                         "rotation_costs_freedom": [rotation_costs_freedom(d, r, seed) for d, r, seed in ((2, 4, 1), (3, 5, 2), (4, 7, 0), (6, 9, 3))]}, indent=2) + "\n"
         )
     return 0

@@ -398,7 +398,7 @@ Upsilon Vert Xi arg bigl bigr binom blacksquare boxed cap cdots circ cong cos cu
 emptyset equiv gtrless iff inf infty int iota ker land ldots leftrightarrow lessgtr lim limsup ll
 longmapsto lor mapsto mathfrak mid mp nabla ni not notin nu oplus otimes overline parallel perp
 phi pi prec preceq quad setminus sim sin sinh square subset subseteq succ succeq sup supseteq
-textstyle tilde times triangle underbrace uparrow varepsilon varsigma vartheta vec vert wedge
+textstyle tilde times triangle underbrace upsilon uparrow varepsilon varsigma vartheta vec vert wedge
 widehat xrightarrow zeta
 """.split()
 )

@@ -31,6 +31,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,6 +113,67 @@ def any_mis_rounds(rule: int, T: float) -> bool:
     return False
 
 
+# Exact certificate (2026-11-19): with keys on the cube, b(T) at x* is
+# sum_U phi_hat(U) rho^|U| chi_U(x*), rho = tanh(1/(nT)), and rho sweeps (0, 1) as T sweeps
+# (0, inf).  A rule never mis-rounds for ANY T > 0 iff phi(x*) * b is > 0 on (0, 1) at every x*
+# (or vanishes only where phi(x*) = +1, which rounds right; not needed here).  Counted with
+# Sturm sequences over the rationals, so the five sampled temperatures above become all T.
+def _trim(p: list[Fraction]) -> list[Fraction]:
+    while len(p) > 1 and p[-1] == 0:
+        p = p[:-1]
+    return p
+
+
+def _rem(a: list[Fraction], b: list[Fraction]) -> list[Fraction]:
+    a = a[:]
+    while len(a) >= len(b) and any(a):
+        q = a[-1] / b[-1]
+        shift = len(a) - len(b)
+        for i, c in enumerate(b):
+            a[i + shift] -= q * c
+        a = _trim(a)
+        if len(a) < len(b):
+            break
+    return _trim(a)
+
+
+def _ev(p: list[Fraction], x: Fraction) -> Fraction:
+    return sum((c * x**i for i, c in enumerate(p)), Fraction(0))
+
+
+def _sign_changes(seq: list[Fraction]) -> int:
+    signs = [v > 0 for v in seq if v != 0]
+    return sum(a != b for a, b in zip(signs, signs[1:], strict=False))
+
+
+def _roots_in(p: list[Fraction], lo: Fraction, hi: Fraction) -> int:
+    """Distinct real roots of p in the half-open interval (lo, hi]."""
+    p = _trim(p)
+    if len(p) == 1:
+        return 0
+    dp = _trim([i * c for i, c in enumerate(p)][1:])
+    seq = [p, dp]
+    while len(seq[-1]) > 1 or seq[-1][0] != 0:
+        r = _rem(seq[-2], seq[-1])
+        if len(r) == 1 and r[0] == 0:
+            break
+        seq.append([-c for c in r])
+    return _sign_changes([_ev(q, lo) for q in seq]) - _sign_changes([_ev(q, hi) for q in seq])
+
+
+def exact_never_mis_rounds(rule: int) -> bool:
+    values = [1 if b else -1 for b in rule_table(rule)]
+    w = {U: Fraction(sum(values[x] * int(chi_U(x, U, N)) for x in range(M)), M) for U in range(M)}
+    for x in range(M):
+        p = [Fraction(0)] * (N + 1)
+        for U in range(M):
+            p[popcount(U)] += values[x] * w[U] * int(chi_U(x, U, N))
+        p = _trim(p)
+        if _ev(p, Fraction(1, 2)) <= 0 or _roots_in(p, Fraction(0), Fraction(1)) - (_ev(p, Fraction(1)) == 0) > 0:
+            return False
+    return True
+
+
 def main() -> int:
     balanced = [r for r in range(256) if popcount(r) == 4]
     linear = [r for r in balanced if is_linear(r)]
@@ -133,6 +195,7 @@ def main() -> int:
             "fails_by_T": fails_by_T,
             "always_survives": all(v == 0 for v in fails_by_T.values()),
             "always_fails": all(v == len(rules) for v in fails_by_T.values()),
+            "exact_survivors_all_T": sum(exact_never_mis_rounds(r) for r in rules),
         }
 
     result = {
@@ -141,6 +204,8 @@ def main() -> int:
         "nonlinear_count": len(nonlinear),
         "temperatures": temperatures,
         "by_level_distribution": sweep,
+        "exact_nonlinear_survivors_all_T": sum(exact_never_mis_rounds(r) for r in nonlinear),
+        "exact_linear_survivors_all_T": sum(exact_never_mis_rounds(r) for r in linear),
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

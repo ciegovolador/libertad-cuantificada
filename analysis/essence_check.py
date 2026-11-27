@@ -286,9 +286,11 @@ ORIGIN_IDEAS: list[tuple[str, str]] = [
     ('O37 saberlo exige perturbarse y mirar la respuesta', r"perturbarse y mirar"),
     ('O38 el león y el hombre (Besicovitch)', r"Besicovitch|le[oó]n y el hombre"),
     ('O39 carreras armamentistas, telaraña, Reina Roja biológica', r"Richardson"),
-    ('S1 varias cabezas = sistemas de tensión coexistentes', r"cabezas|multi-?head"),
-    ('S2 capas = diferenciación del espacio vital', r"diferenciaci[oó]n"),
-    ('S3 máscaras de atención = barreras', r"m[aá]scara"),
+    # S1–S3 matched other text until 2026-11-25: «sus 96 cabezas» of LifeGPT, «diferenciación
+    # automática», «enmascarado de tokens». The patterns now need the origin's own phrase.
+    ('S1 varias cabezas = sistemas de tensión coexistentes', r"sistemas? de tensi[oó]n"),
+    ('S2 capas = diferenciación del espacio vital', r"diferenciaci[oó]n (?:progresiva )?del espacio vital"),
+    ('S3 máscaras de atención = barreras', r"\bm[aá]scara"),
     ('S4 equilibrio = cuasi-equilibrio estacionario de Lewin', r"cuasi.?equilibrio"),
     ('S5 copia lenta (teacher EMA) = identidad', r"copia lenta"),
     ('T1 vida como secuencia entre nacimiento y muerte', r"nacimiento"),
@@ -298,11 +300,30 @@ ORIGIN_IDEAS: list[tuple[str, str]] = [
     ('N1 ¿puede cambiar el mundo? / ¿seguir siendo uno mismo?', r"cambiar el mundo"),
     ('N2 individuo ↔ estructura (vector / matriz)', r"individuo"),
     ('N3 agencia ↔ estructura', r"agencia"),
+    # The 07-03 synthesis (`git show ae06e4f:manuscript/paper.md`), read whole on 2026-11-25.
+    ('Y1 el entorno juega su propio juego: por eso la meta se mueve', r"juega su propio juego"),
+    ('Y2 el entorno como el inconsciente, que también quiere y responde', r"inconscien"),
+    ('Y3 la irreducibilidad es la no-introspección', r"exige correrlo|irreducibilidad"),
+    ('Y4 insight del lado de S, tipping point del lado de C', r"tipping|insight"),
+    ('Y5 la entropía no es la complejidad', r"entrop[ií]a no es"),
+    ('Y6 el cañón de gliders posterga el fin: juego infinito', r"cañón de \*gliders\* (?:es la imagen de seguir jugando|posterga)"),
 ]
+# Text that a loose pattern once matched instead of the idea. Each pattern must miss its decoys.
+ORIGIN_IDEAS_DECOYS = {
+    "S1 varias cabezas = sistemas de tensión coexistentes": ["alguna de sus 96 cabezas"],
+    "S2 capas = diferenciación del espacio vital": ["jacobianos por diferenciación automática"],
+    "S3 máscaras de atención = barreras": ["preentrenado con enmascarado de tokens"],
+}
 # Removed on purpose, with the commit that did it.
 ORIGIN_IDEAS_REMOVED = {
     "O11 viaje con recurso agotable, consumo en U, v*": "f6d1951, 2026-07-05: reconstrucción desde primeros "
     "principios; era otro problema, y su lección (el óptimo no se calcula, se sondea) vive en «se mide»",
+    "S1 varias cabezas = sistemas de tensión coexistentes": "nunca en el paper (2026-11-25, octava pasada): "
+    "la Definición 1 es una cabeza, y varias cabezas no son objeto del marco",
+    "S2 capas = diferenciación del espacio vital": "nunca en el paper (2026-11-25, octava pasada): el campo "
+    "tiene una capa, y la profundidad no se modela",
+    "Y4 insight del lado de S, tipping point del lado de C": "2026-11-25, octava pasada: los cruces del paper "
+    "($R_0=1$, transcrítico) son continuos; ningún resultado modela un salto por percolación",
 }
 
 

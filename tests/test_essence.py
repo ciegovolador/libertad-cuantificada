@@ -12,6 +12,7 @@ change improves a number, move the bound in the same change, as with the paper's
 §XXIII).
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,23 +22,23 @@ sys.path.insert(0, str(ROOT / "analysis"))
 import essence_check  # noqa: E402
 
 # Measured 2026-11-07. Move each bound toward the goal when a change earns it, never away.
-SELF_DESCRIPTION_CEILING = 7.8  # % of the body whose subject is the text (§5.1, §6.1): 33.2 on
+SELF_DESCRIPTION_CEILING = 6.8  # 6.8 after the linear relay read (2026-11-26); % of the body whose subject is the text (§5.1, §6.1): 33.2 on
 # 2026-11-07 morning, 18.3 after the first cut (8.8 points of it reclassifying §5), 8.8 after §5.1 and §6.1
 ROOTS_AT_THE_DOOR_FLOOR = (
     7  # of 7 (1 before the essence plan), present in the abstract and §1 with every marker
 )
 ROOTS_WITHOUT_A_VOLUME_CEILING = 0  # of 7 (6 before the plan; volume 3 carries identidad-cultura)
 ROOTS_WITHOUT_A_HOME_CEILING = 0  # of 7 (4 before the plan)
-SERIES_ROOT_SHARE_FLOOR = 34.8  # % of the series' words in root volumes (26.4 before the plan)
+SERIES_ROOT_SHARE_FLOOR = 35.8  # % of the series' words in root volumes (26.4 before the plan; 35.8 after the octava cuts, 2026-11-25)
 
 # The noise of the body's prose (2026-11-12, second pass; `prose_noise`); lowered the same day after the
 # door was rewritten (34.5 / 27.3 / 14.4 / 4.0 / 583 before). Today against the first draft.
 NOISE_CEILING = {
-    "frase_media": 21.6,  # words per sentence (23.4 on 2026-07-02)
+    "frase_media": 21.3,  # words per sentence (23.4 on 2026-07-02); 21.5 after the octava pass, 21.3 after the linear relay read (2026-11-26)
     "frases_largas_pct": 1.4,  # % of sentences over 40 words (7.9)
-    "punteros_por_mil": 11.7,  # «§n» and «Apéndice X» per thousand words (3.9)
-    "meta_por_mil": 2.5,  # Coq, marks, «el paper», «estatus» per thousand words (1.1)
-    "resumen_palabras": 438,  # the abstract (156)
+    "punteros_por_mil": 11.3,  # «§n» and «Apéndice X» per thousand words (3.9)
+    "meta_por_mil": 2.4,  # Coq, marks, «el paper», «estatus» per thousand words (1.1)
+    "resumen_palabras": 398,  # the abstract (156)
 }
 
 M = essence_check.measure()
@@ -194,20 +195,29 @@ def test_mechanization_claims_in_the_open_problems_name_their_result():
 
 
 def test_no_idea_of_the_origin_leaves_the_paper_silently():
-    """51 ideas of the origin (fourth pass, 2026-11-13): each is in the paper, or its removal is recorded."""
+    """The ideas of the origin (51 on 2026-11-13, six more from the 07-03 synthesis on 2026-11-25): each is
+    in the paper, or its removal is recorded."""
     paper = essence_check.PAPER.read_text(encoding="utf-8")
     assert not essence_check.origin_ideas_missing(paper), essence_check.origin_ideas_missing(paper)
-    assert len(essence_check.ORIGIN_IDEAS) == 51
+    assert len(essence_check.ORIGIN_IDEAS) == 57
     # not vacuous: with the subjectivity of the field gone, the guard fails
     gone = paper.replace("distinta persona", "otra cosa")
     assert any(n.startswith("O3 ") for n in essence_check.origin_ideas_missing(gone))
 
 
+def test_origin_idea_patterns_miss_their_decoys():
+    """A pattern that matches other text says an idea is there when it is not (S1–S3, 2026-11-25)."""
+    for name, decoys in essence_check.ORIGIN_IDEAS_DECOYS.items():
+        pattern = dict(essence_check.ORIGIN_IDEAS)[name]
+        for decoy in decoys:
+            assert not re.search(pattern, decoy), (name, decoy)
+
+
 # Every layer, not only the body (2026-11-13, fifth pass). The appendices, 80 % of the paper, were at
 # 40.6 words per sentence and 41.6 % over 40 words while the body's ceilings held; the series at 24.6
 # and 10.6 %. After the split: below the first draft (23.4 and 7.9 %) in all three layers.
-APPENDIX_NOISE_CEILING = {"frase_media": 22.5, "frases_largas_pct": 3.5}
-SERIES_NOISE_CEILING = {"frase_media": 19.7, "frases_largas_pct": 0.4}
+APPENDIX_NOISE_CEILING = {"frase_media": 21.9, "frases_largas_pct": 3.4}  # 21.9 after the linear relay read (2026-11-26); 22.3 after the octava A–J cuts, 3.4 after K first half, 22.1 after K second half (2026-11-25)
+SERIES_NOISE_CEILING = {"frase_media": 19.6, "frases_largas_pct": 0.0}  # 19.6 after the octava series cuts (2026-11-25)
 
 
 def test_every_layer_gets_no_noisier():

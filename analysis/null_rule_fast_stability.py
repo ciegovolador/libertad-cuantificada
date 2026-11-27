@@ -17,7 +17,12 @@ eta predicts that a complex pair destabilizes, so only second-order damping can 
 Run: python3 analysis/null_rule_fast_stability.py
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
+
+ARTIFACT = Path(__file__).resolve().parent.parent / "artifacts" / "null_rule_fast_stability.json"
 
 SEED = 3
 N_DRAWS = 20_000
@@ -66,12 +71,26 @@ def census(n_draws=N_DRAWS, seed=SEED):
     return counts
 
 
+def as_record(c, n_draws=N_DRAWS, seed=SEED):
+    return {
+        "draws": n_draws,
+        "seed": seed,
+        "eta_max": ETA_MAX,
+        "classes": {
+            cls: {"fast_stable": c[(cls, True)], "total": c[(cls, True)] + c[(cls, False)]}
+            for cls in CLASSES
+        },
+    }
+
+
 def main():
     c = census()
     print(f"draws: {N_DRAWS} (d<=3, R<=5, eta<={ETA_MAX}, seed {SEED})")
     for cls in CLASSES:
         tot = c[(cls, True)] + c[(cls, False)]
         print(f"spec(W_v^P W_v^E) {cls:14s}: fast-stable in {c[(cls, True)]} of {tot}")
+    text = json.dumps(as_record(c), indent=2, ensure_ascii=False) + "\n"
+    ARTIFACT.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -106,6 +106,16 @@ class BaseLabTest:
             "try { var s = location.pathname.split('/').pop().replace('.html', '');"
             " localStorage.setItem('libertad-tour-lab-' + s + '-done', '1'); } catch (e) {}"
         )
+        # The labs load a web-font stylesheet from fonts.googleapis.com, and `goto` waits for the
+        # load event, so the tests depended on the internet: under load, three timed out at 30 s
+        # in the 2026-11-26 authoritative run and passed alone. They test the page's own logic,
+        # so every request that is not the local server is aborted (the fonts fall back).
+        page.route(
+            "**/*",
+            lambda route: route.continue_()
+            if route.request.url.startswith(http_server)
+            else route.abort(),
+        )
         page.goto(http_server + self.BASE)
         page.wait_for_load_state("networkidle")
         return page

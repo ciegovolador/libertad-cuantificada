@@ -1,0 +1,17 @@
+{
+  "draws": 40000,
+  "kmax": 6,
+  "result": {
+    "opposite_sign": {
+      "destabilized": 5791,
+      "pct": 30.1,
+      "stable_k0": 19246
+    },
+    "same_sign": {
+      "destabilized": 0,
+      "pct": 0.0,
+      "stable_k0": 11871
+    }
+  },
+  "seed": 20260911
+}

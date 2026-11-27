@@ -39,11 +39,13 @@ no LaTeX/TeXLive install needed — see README for where to fetch them).
 """
 
 import datetime
+import functools
 import hashlib
 import re
 import subprocess
 import tempfile
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,7 +68,7 @@ BIG_CMD_RE = re.compile(r"\\[Bb]ig{1,2}[lr]?(?=[(){}\[\]|.])")
 SPACING_CMD_RE = re.compile(r"\\[,;!](?=[^a-zA-Z]|$)")
 
 
-def parse_front_matter(text: str) -> tuple[dict, str]:
+def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
     meta: dict[str, str] = {}
     if text.startswith("---"):
         end = text.find("\n---", 3)
@@ -232,12 +234,12 @@ def _split(tok: str) -> str | None:
 
 def split_glued_scripts(typ_src: str) -> str:
     def fix_math(seg: str) -> str:
-        def sub(m: re.Match) -> str:
+        def sub(m: re.Match[str]) -> str:
             tok = m.group(2)
             if typst_knows(tok):
-                return m.group(0)
+                return str(m.group(0))
             fixed = _split(tok)
-            return m.group(1) + fixed if fixed else m.group(0)
+            return str(m.group(1)) + fixed if fixed else str(m.group(0))
 
         return _SCRIPT_GLUE.sub(sub, seg)
 
@@ -365,7 +367,7 @@ def unwrap_table_figures(typ_src: str) -> str:
     return "".join(out)
 
 
-def title_block(meta: dict) -> str:
+def title_block(meta: dict[str, str]) -> str:
     title = meta.get("title", "").replace('"', '\\"')
     author = meta.get("author", "")
     date = meta.get("date", "")
@@ -418,11 +420,22 @@ def build_fingerprint(src: Path = SRC) -> str:
     h.update(src.read_bytes())
     h.update(Path(__file__).read_bytes())
     short = h.hexdigest()[:8]
-    today = datetime.date.today().isoformat()
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     edition = edition_tag()
     # a draft says so on every page: the local site shows it, and publish_web.py refuses to ship it
     head = f"Edición {edition.split('-')[1]} · " if edition else "Borrador, no es una edición · "
-    return f"{head}build {short} · {today} · git {git_revision()}"
+    return f"{head}build {short} · {now} · git {_revision_with_date()}"
+
+
+def _revision_with_date() -> str:
+    """«010e810 del 2026-11-14, con cambios sin commit»: the commit alone made a PDF built today read as
+    five days old (2026-11-19, «pdf seems outdated», the fourth time), because nothing had been committed
+    since; the footer now says which part is the commit and which part is newer."""
+    rev = git_revision()
+    base = rev.removesuffix(" +cambios")
+    r = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=ROOT, capture_output=True, text=True)
+    out = f"{base} del {r.stdout.strip()}" if r.returncode == 0 and r.stdout.strip() else base
+    return out + (", con cambios sin commit" if rev.endswith(" +cambios") else "")
 
 
 def outputs_for(src: Path) -> tuple[Path, Path, Path | None]:
@@ -489,12 +502,45 @@ def build(src: Path = SRC) -> int:
     if web_copy is not None:
         web_copy.parent.mkdir(parents=True, exist_ok=True)
         web_copy.write_bytes(out_pdf.read_bytes())
+        # which source this PDF was built from: a PDF older than its source is detectable (2026-11-14)
+        web_copy.with_suffix(".srchash").write_text(source_hash(src.read_text(encoding="utf-8")) + "\n")
         tag = edition_tag()
         print(f"wrote {web_copy} ({'edition ' + tag if tag else 'draft, not an edition'})")
     for stale in stale_volume_pdfs():
         stale.unlink()
         print(f"removed {stale} (its volume no longer exists)")
     return 0
+
+
+def source_hash(text: str) -> str:
+    """The hash of a PDF's source text and of this script. A site PDF is current when the hash stored
+    beside it (`<name>.srchash`) equals the hash of its source today."""
+    h = hashlib.sha256()
+    h.update(text.encode("utf-8"))
+    h.update(Path(__file__).read_bytes())
+    return h.hexdigest()[:16]
+
+
+def stale_site_pdfs() -> list[str]:
+    """Site PDFs built from a source that has changed since: «the PDF seems outdated» (2026-11-13 and
+    2026-11-14, after edits to paper.md and to volumes 7 and 9 with no rebuild)."""
+    import monographs
+
+    web = ROOT / "artifacts" / "web"
+    paper = SRC.read_text(encoding="utf-8")
+    sources: dict[Path, Callable[[], str]] = {web / "paper.pdf": lambda: paper}
+    for v in (ROOT / "manuscript").glob("volumen-*.md"):
+        sources[web / "volumenes" / f"{v.stem}.pdf"] = functools.partial(v.read_text, encoding="utf-8")
+    for name in monographs.PIECES:
+        sources[web / "monografias" / f"{name}.pdf"] = functools.partial(monographs.source_text, name, paper)
+    out = []
+    for pdf, text in sources.items():
+        if not pdf.is_file():  # only a PDF that exists can be stale; its source is computed only then
+            continue
+        stamp = pdf.with_suffix(".srchash")
+        if not stamp.is_file() or stamp.read_text().strip() != source_hash(text()):
+            out.append(str(pdf.relative_to(ROOT)))
+    return out
 
 
 def stale_volume_pdfs() -> list[Path]:

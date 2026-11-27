@@ -46,6 +46,13 @@ def paper_pdf_available() -> bool:
     return PAPER_PDF.is_file()
 
 
+def paper_pdf_stale() -> bool:
+    """True when the site's PDF was built from an older paper.md (build_pdf_typst.stale_site_pdfs)."""
+    import build_pdf_typst
+
+    return "artifacts/web/paper.pdf" in build_pdf_typst.stale_site_pdfs()
+
+
 class NavEntry(TypedDict):
     slug: str
     layer: int

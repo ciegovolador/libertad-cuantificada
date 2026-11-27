@@ -24,7 +24,6 @@ IDENTIFIER = re.compile(
 # Works with no identifier anywhere, each checked at the source on 2026-11-06.
 NO_ID = {
     "Hautus": "Indagationes Mathematicae 1969: not in Crossref; only the 1970 sequel has a DOI",
-    "Luft": "Johari window, 1955 UCLA proceedings, never digitized",
     "Page": "Stanford InfoLab TR 1999-66: the report number is the identifier; the server was down",
 }
 

@@ -190,10 +190,18 @@ def hand_written(text: str) -> list[str]:
     ]
 
 
+# The canonical symbol table, at the end of NUCLEO, is live too (2026-11-25, linear relay read): it
+# held «Observación 5ter» (now 18) and «Prop. 7» (now 9), hand-typed, because only §0–11 were read.
+SYMBOLS = "\n## Tabla de símbolos"
+
+
 def live_part(text: str) -> str:
     if LIVE_END not in text:
         raise SystemExit(f"NUCLEO.md ya no tiene '{LIVE_END.strip()}': actualizar LIVE_END")
-    return text.split(LIVE_END)[0]
+    if SYMBOLS not in text:
+        raise SystemExit(f"NUCLEO.md ya no tiene '{SYMBOLS.strip()}': actualizar SYMBOLS")
+    table = text.split(SYMBOLS, 1)[1].split("\n## ", 1)[0]
+    return text.split(LIVE_END)[0] + SYMBOLS + table
 
 
 MAPA = ROOT / "MAPA_CONCEPTUAL.md"

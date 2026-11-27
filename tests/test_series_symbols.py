@@ -292,7 +292,15 @@ LATIN_SHARED_BASELINE = {
     (8, 9): {"C", "N", "T", "V", "b", "e", "g", "i", "j", "m", "w"},
 }
 # (volume pair, letter) -> the meaning it has in both, when a new shared letter is legitimate
-LATIN_SHARED_MEANINGS: dict[tuple[tuple[int, int], str], str] = {}
+LATIN_SHARED_MEANINGS: dict[tuple[tuple[int, int], str], str] = {
+    # 2026-11-25: volume 6 names the origin slogan (V·N)/C with N = W_q p, the query; volume 7
+    # writes the same query N (= a/sqrt(n)) and says volume 6 wrote it W_q p
+    ((6, 7), "N"): "la consulta: N = W_q p en 6, N = a/sqrt(n) en 7",
+    # 2026-11-26, linear read 12 A2: volumes 4 and 5 say that a fixed step breaks the closed orbit;
+    # h is the duration of one step there, as in volume 3's discretized culture
+    ((3, 4), "h"): "la duración de un paso de la cuenta discreta",
+    ((4, 5), "h"): "la duración de un paso de la corrección",
+}
 
 
 def latin_letters(text: str) -> set[str]:

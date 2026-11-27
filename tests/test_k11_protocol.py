@@ -30,3 +30,20 @@ def test_the_estimate_is_not_the_closed_form_copied():
     D = np.column_stack([(k.settle(a, b, th0 + 1e-3 * e) - x0) / 1e-3 for e in np.eye(2)])
     wrong = np.eye(2) @ D
     assert abs((wrong[0, 1] - wrong[1, 0]) / 2 - k.exact_a12(a, b)) > 0.1
+
+
+def test_the_paper_quotes_the_artifact():
+    """K.11's «447 de 447 … 441 convergentes, 2 sobre el ciclo y 4 de escape» comes from
+    `artifacts/k11_protocol.json`, and the artifact is this sweep (2026-11-25, linear relay read:
+    the protocol wrote no artifact)."""
+    import json
+
+    stored = json.loads((ROOT / "artifacts" / "k11_protocol.json").read_text(encoding="utf-8"))
+    assert stored == k.record()
+    r = stored["regimes"]
+    paper = " ".join((ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8").split())
+    assert (
+        f"en {stored['regime_agree']} de {stored['pairs']} pares de pendientes: "
+        f"{r['convergente']} convergentes, {r['ciclo']} sobre el ciclo y {r['escape']} de escape"
+    ) in paper
+    assert stored["max_A_error"] < 1e-10

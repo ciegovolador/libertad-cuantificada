@@ -6,6 +6,7 @@ and prints the git revision in the build fingerprint so a reader can say which v
 These checks do not run pandoc or typst.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -129,3 +130,37 @@ def test_the_deploy_job_can_write():
     job = ci[ci.index("  deploy-production:") :]
     job = job[: job.index("\n  canary:")] if "\n  canary:" in job else job
     assert "contents: write" in job
+
+
+def test_site_pdfs_are_built_from_the_current_source():
+    """«The PDF seems outdated» (2026-11-13, 2026-11-14): the sources changed after the last PDF build and
+    nothing noticed. Each site PDF stores the hash of the source it was built from (<name>.srchash); a
+    PDF whose source changed since fails here, locally. CI builds no PDFs, so it has nothing to compare."""
+    stale = b.stale_site_pdfs()
+    assert not stale, f"rebuild the PDFs (analysis/build_all.sh, without --html-only): {stale}"
+
+
+def test_a_changed_source_makes_its_pdf_stale(tmp_path, monkeypatch):
+    web = tmp_path / "artifacts" / "web"
+    web.mkdir(parents=True)
+    src = tmp_path / "paper.md"
+    src.write_text("uno")
+    (web / "paper.pdf").write_bytes(b"%PDF")
+    (web / "paper.srchash").write_text(b.source_hash("uno") + "\n")
+    monkeypatch.setattr(b, "ROOT", tmp_path)
+    monkeypatch.setattr(b, "SRC", src)
+    assert b.stale_site_pdfs() == []
+    src.write_text("dos")
+    assert b.stale_site_pdfs() == ["artifacts/web/paper.pdf"]
+
+
+def test_the_footer_says_when_the_pdf_was_built_and_what_is_newer_than_the_commit():
+    """2026-11-19, «pdf seems outdated» a fourth time: the PDF was built that day, and its footer named only
+    the last commit, five days old, because the work was uncommitted. The footer carries the build time, the
+    commit's own date, and says when the source has changes newer than that commit."""
+    fp = b.build_fingerprint(b.SRC)
+    assert re.search(
+        r"build [0-9a-f]{8} · \d{4}-\d{2}-\d{2} \d{2}:\d{2} · git \S+ del \d{4}-\d{2}-\d{2}", fp
+    ), fp
+    if b.git_revision().endswith(" +cambios"):
+        assert fp.endswith(", con cambios sin commit"), fp

@@ -407,6 +407,14 @@ RESTATEMENTS = {
         r"[^.;|]{0,200}\bfall",
         r"(?i)temperatura alta|alta temperatura|T suficientemente grande",
     ),
+    # --- 2026-11-25, linear relay read: Observación 25's tie with the ASYMPTOTIC margin holds only
+    # when the rotation spares a slow mode (M=[[1,3/2],[0,1]] breaks it); the abstract, §3.1, §6.1, N.10
+    # and NUCLEO said «en todo juego monótono» because the .v took rho = 1 - eta mu as a hypothesis
+    # and its header named that rho «the slowest multiplier».
+    "obs25_asymptotic": (
+        r"\(1-(?:\|\\lambda\||\\vert\\lambda\\vert)(?:_\{\\text\{lenta\}\})?\)\s*(?:\\le|=)\s*\\eta",
+        r"(?i)modo (?:m[aá]s )?lento|rotaci[oó]n|un paso|A_G ?w ?= ?0",
+    ),
     # --- 2026-11-06: «obstrucciones» counted four different lists (relay read, 2026-10-31) ---
     # The slow game has four named obstructions (congelamiento, hoja conservada, silla,
     # dirección neutra); each passage groups them differently, so a count must name its
@@ -464,6 +472,8 @@ def test_restatement_detectors_are_not_vacuous():
         # 2026-11-06, verbatim from the paper before the naming pass
         "obstruction_count": "**Una sola convexidad detrás de dos obstrucciones.**",
         "obstruction_count_old": "cuadrática en $\\overline W$** quita las dos obstrucciones, y la parte de estabilidad del Teorema 1 pasa a tener una instancia",
+        # 2026-11-25, verbatim from the abstract before the linear relay read
+        "obs25_asymptotic": "En todo juego monótono, con paso chico, la pendiente de la reacción por el margen de continuación no pasa del paso, $\\gamma(1-|\\lambda|)\\le\\eta$.",
         # 2026-11-07, verbatim from the K.10 table before round 3
         "prop24_wq": "atracción global con cualesquiera regiones admisibles si el lazo es disipativo, y sobre toda configuración admisible syss lo es, salvo el borde semidefinido (Proposición 24)",
     }
@@ -546,3 +556,24 @@ def test_web_showcase_count_in_readme_matches_build_list():
     got = [int(x) for x in re.findall(r"curaduría de (\d+)", t)]
     assert got, "README.md no longer states the showcase size; update this guard"
     assert all(g == n for g in got), (got, n)
+
+
+FRONT_DOCS = (
+    "README.md",
+    "NUCLEO.md",
+    "manuscript/GUIA_DE_LECTURA.md",
+    "sources/coq-verification-table.md",
+    "coq/TEST_SUMMARY.md",
+)
+
+
+def test_the_asymptotic_tie_carries_its_condition_outside_the_paper_too():
+    """The same restatement in the series, the doors and the tables (2026-11-25)."""
+    trig, scope = RESTATEMENTS["obs25_asymptotic"]
+    files = [ROOT / r for r in FRONT_DOCS] + sorted((ROOT / "manuscript").glob("volumen-*.md"))
+    bad = [
+        f"{p.relative_to(ROOT)}: {s}"
+        for p in files
+        for s in unscoped(p.read_text(encoding="utf-8"), trig, scope)
+    ]
+    assert not bad, "\n".join(bad)

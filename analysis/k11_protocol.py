@@ -19,6 +19,8 @@ b - a < 2. Guard: tests/test_k11_protocol.py.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -80,5 +82,20 @@ def sweep(n: int = 21) -> dict[str, Any]:
     return {"pairs": total, "regime_agree": agree, "max_A_error": worst, "regimes": seen}
 
 
+ARTIFACT = Path(__file__).resolve().parent.parent / "artifacts" / "k11_protocol.json"
+
+
+def record() -> dict[str, Any]:
+    out = sweep()
+    return {
+        "pairs": int(out["pairs"]),
+        "regime_agree": int(out["regime_agree"]),
+        "max_A_error": float(out["max_A_error"]),
+        "regimes": {k: int(v) for k, v in sorted(out["regimes"].items())},
+    }
+
+
 if __name__ == "__main__":
-    print(sweep())
+    rec = record()
+    print(rec)
+    ARTIFACT.write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

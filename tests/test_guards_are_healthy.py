@@ -500,3 +500,28 @@ def test_every_marker_used_is_registered():
     assert not missing, (
         f"marks used in tests/ but not registered in analysis/pyproject.toml: {missing}"
     )
+
+
+def test_every_registered_theory_is_tracked_by_git():
+    """A theory in _CoqProject that git does not track passes here and fails from a clean clone
+    (2026-11-26: twelve registered theories, three artifacts and two tests the suite reads were
+    untracked; a reader starts from a clone). Staging is enough; committing is the author's call."""
+    import subprocess
+
+    try:
+        tracked = set(
+            subprocess.run(
+                ["git", "ls-files", "coq"], cwd=ROOT, capture_output=True, text=True, check=True
+            ).stdout.split()
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return  # not a git checkout: nothing to compare
+    missing = []
+    for proj, prefix in (("_CoqProject", "-theories/"), ("_CoqProject.native", "-theories_native/")):
+        path = ROOT / "coq" / proj
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith(prefix) and f"coq/{line[1:].strip()}" not in tracked:
+                missing.append(line[1:].strip())
+    assert not missing, f"registered but untracked (git add them): {missing}"

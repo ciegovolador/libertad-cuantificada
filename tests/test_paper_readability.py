@@ -530,3 +530,64 @@ def test_cadence_block_detector_is_not_vacuous():
     same = {"a": "x" + block, "b": "y" + block + "\n## Other\n"}
     assert len(cadence_block_variants(same)) == 1
     assert len(cadence_block_variants({**same, "c": "z" + block.replace("one", "two")})) == 2
+
+
+# --- a pointer names the right place (2026-11-19) ---------------------------------------------------------
+# The forward-citation guard above checks that a pointer is THERE. On 2026-11-19 a fix wrote «Observación 13
+# (Apéndice K.13)» for a result stated in L.3, and the guard passed; a sweep then found «Definición 2
+# (Apéndice K.8)», where K.8 was the J of the sentence, not the definition. A pointer «Resultado N (Apéndice X.n)»
+# must name where the result is stated, or a subsection whose heading names it (its proof).
+_RESULT_LABEL = r"(Proposición|Observación|Corolario|Lema|Teorema|Definición) (\d+)"
+
+
+def wrong_result_pointers(text: str) -> list[str]:
+    heads = [
+        (m.start(), m.group(1) or m.group(2) or "CUERPO")
+        for m in re.finditer(r"(?m)^#{2,3} (?:Apéndice ([A-Z])\.|([A-Z]\.\d+) |\d|Resumen)", text)
+    ]
+
+    def home_of(pos: int) -> str:
+        before = [h for p, h in heads if p <= pos]
+        return before[-1] if before else "CUERPO"
+
+    homes: dict[str, str] = {}
+    for m in re.finditer(r"\*\*" + _RESULT_LABEL + r"\b", text):
+        homes.setdefault(f"{m.group(1)} {m.group(2)}", home_of(m.start()))
+    proofs: dict[str, set[str]] = {}
+    for m in re.finditer(r"(?m)^#{3} ([A-Z]\.\d+) (.*)$", text):
+        for r in re.finditer(_RESULT_LABEL, m.group(2)):
+            proofs.setdefault(f"{r.group(1)} {r.group(2)}", set()).add(m.group(1))
+    bad = []
+    pat = (
+        _RESULT_LABEL + r"(?:\([ivx]+(?:-bis)?\))?(?: \([^()]*\))? \(Apéndice ([A-Z])(?:\.(\d+))?\)"
+    )
+    # Two citation forms: «Observación 16 (Apéndice K.13)» and «(Observación 16, Apéndice K.13)».
+    # Until 2026-11-25 only the first was read, and «(Observación 16, Apéndice L)» passed.
+    inline = r"\(" + _RESULT_LABEL + r"(?:\([ivx]+(?:-bis)?\))?, Apéndice ([A-Z])(?:\.(\d+))?\)"
+    for m in [*re.finditer(pat, text), *re.finditer(inline, text)]:
+        label = f"{m.group(1)} {m.group(2)}"
+        target = f"{m.group(3)}.{m.group(4)}" if m.group(4) else m.group(3)
+        ok = {homes.get(label, "")} | proofs.get(label, set())
+        if not any(o == target or (not m.group(4) and o.split(".")[0] == target) for o in ok):
+            line = text.count("\n", 0, m.start()) + 1
+            bad.append(
+                f"line {line}: «{m.group(0)}», but {label} lives in {sorted(o for o in ok if o)}"
+            )
+    return bad
+
+
+def test_result_pointers_name_where_the_result_lives():
+    bad = wrong_result_pointers(PAPER)
+    assert not bad, "\n".join(bad)
+
+
+def test_result_pointer_detector_is_not_vacuous():
+    doc = (
+        "## Resumen\n\nla Observación 13 (Apéndice K.13) lo dice.\n\n## Apéndice K. X\n\n### K.13 Algo\n\n"
+        "Texto.\n\n## Apéndice L. Y\n\n### L.3 Otra\n\n> **Observación 13 (algo).** Enunciado.\n"
+    )
+    assert wrong_result_pointers(doc)
+    assert not wrong_result_pointers(doc.replace("(Apéndice K.13)", "(Apéndice L.3)"))
+    inline = doc.replace("la Observación 13 (Apéndice K.13)", "(Observación 13, Apéndice K.13)")
+    assert wrong_result_pointers(inline)
+    assert not wrong_result_pointers(inline.replace("Apéndice K.13)", "Apéndice L.3)"))

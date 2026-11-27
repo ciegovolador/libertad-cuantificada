@@ -171,7 +171,7 @@ def render() -> str:
     stops_str = ",\n".join(stops_items)
 
     # Primary CTA + two secondary links in secondary-links div
-    pdf = f'\n        <a href="{lab_theme.asset_href("paper.pdf")}">Descargar PDF</a>' if nav_map.paper_pdf_available() else ""
+    pdf = f'\n        <a href="{lab_theme.asset_href("paper.pdf")}">Descargar PDF' + (" (desactualizado)" if nav_map.paper_pdf_stale() else "") + '</a>' if nav_map.paper_pdf_available() else ""
     doors = f"""
       <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">

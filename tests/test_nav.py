@@ -232,7 +232,8 @@ def test_portada_hero_has_one_primary_cta_and_two_secondary_links(monkeypatch):
         assert m and m.group(1).count("<a ") == (3 if available else 2)
         for href in ("paper.html", "mapa-conceptual.html"):
             assert f'href="{href}"' in m.group(1)
-        assert ('href="paper.pdf"' in html) == available
+        # the link is versioned, paper.pdf?v=<content hash>, so no cache can pin an old copy (2026-11-13)
+        assert bool(re.search(r'href="paper\.pdf\?v=[0-9a-f]+"', html)) == available
 
 
 def test_portada_reuses_all_lab_eli5_texts_verbatim():

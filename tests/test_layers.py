@@ -51,13 +51,15 @@ VOLUME_NAME = re.compile(VOLUME_REF, re.I)
 VOLUME_NAME_IN_COQ = re.compile(VOLUME_REF + "|" + "|".join(re.escape(t) for t in _TITLES), re.I)
 # Text, in a .v comment, that names a paper result.
 PAPER_RESULT = re.compile(
-    r"Proposici[oó]n \d|Observaci[oó]n \d|Definici[oó]n \d|Corolario \d|Lema \d|Teorema \d"
+    # «Corolario 3.9» is another paper's numbering (arXiv:2506.06194 in BalanceContractsAlongTheSlowStep.v);
+    # this paper's results never carry a dotted number (2026-11-26)
+    r"(?:Proposici[oó]n|Observaci[oó]n|Definici[oó]n|Corolario|Lema|Teorema) \d+(?!\.\d)"
     r"|Ap[eé]ndice [A-O]\b|\bpaper\b"
     # identifiers and short labels name the paper too (comité, ronda 3): lema3_iota_iso, K.14
     r"|\b(?:lema|proposicion|definicion|observacion|corolario|teorema)\d+|\b[A-O]\.\d+\b"
 )
 # The .v files that still name a paper result. It only goes down: lower it when a file is cleaned.
-COQ_NAMING_PAPER_CEILING = 221  # 211 by prose; re-measured 2026-11-07 with identifiers and K.n
+COQ_NAMING_PAPER_CEILING = 217  # 211 by prose; re-measured 2026-11-07 with identifiers and K.n; 219 on 2026-11-25 (linear relay read); 217 on 2026-11-26
 
 
 def _builder(slug: str) -> Path | None:
@@ -177,3 +179,10 @@ def test_the_layer_detectors_are_not_vacuous():
         "(* as in the paper *)"
     )
     assert not PAPER_RESULT.search("(* lema *)")
+
+
+def test_the_paper_naming_detector_skips_other_papers_numbering():
+    """«Corolario 3.9» of an external paper is not a result of this one; «Proposicion 7(i)» is."""
+    assert not PAPER_RESULT.search("y Peyre, arXiv:2506.06194, Corolario 3.9.")
+    assert PAPER_RESULT.search("-- Proposicion 7(i) --")
+    assert PAPER_RESULT.search("Observacion 25")

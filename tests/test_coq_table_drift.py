@@ -701,9 +701,10 @@ def test_ledger_rows_quote_each_other_correctly():
 
 def test_ledger_cross_mark_detector_is_not_vacuous():
     text = PAPER_MD.read_text(encoding="utf-8")
+    # 2026-11-26: K.14 went to ⊢ (the cycle branch closed), so the probe injects a stale ◐.
     good = "(K.14, ⊢ en $\\mathbb R^n$"
     assert good in text, "the probe moved; pick another cross-row mark"
-    injected = text.replace(good, "(K.14, ◐ en $\\mathbb R^n$", 1)
+    injected = text.replace(good, "(K.14, ◐: ⊢ en $\\mathbb R^n$", 1)
     assert any("K.14" in b for b in _ledger_cross_mark_mismatches(injected))
 
 

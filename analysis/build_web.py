@@ -408,7 +408,7 @@ def main() -> int:
         .replace("{sidebar}", sidebar)
         .replace("{toolbar_links}", toolbar_links())
         .replace("{pdf_link}", f'      <a class="tb-link" href="{lab_theme.asset_href("paper.pdf")}" rel="noopener" '
-                 'title="Descargar el paper en PDF">⭳ PDF</a>\n' if nav_map.paper_pdf_available() else "")
+                 'title="Descargar el paper en PDF">⭳ PDF' + (" (desactualizado)" if nav_map.paper_pdf_stale() else "") + '</a>\n' if nav_map.paper_pdf_available() else "")
         .replace("{body}", html)
     )
     OUT_DIR.mkdir(parents=True, exist_ok=True)
