@@ -24,7 +24,7 @@
 (*  - El cruce de Hopf del Apendice K.1 pide det J > 0: NO TIENE         *)
 (*    INSTANCIA sobre F. El coeficiente l1 no se calculo; se probo que   *)
 (*    no hay donde evaluarlo.                                            *)
-(*  - La Definicion 8 pide 0 no en spec(J): tampoco se puede satisfacer. *)
+(*  - La Definicion 9 pide 0 no en spec(J): tampoco se puede satisfacer. *)
 (*  - LA DICOTOMIA: o la capa rapida equilibra —y entonces el juego      *)
 (*    lento esta congelado— o no equilibra —y entonces la estabilidad    *)
 (*    rapida falla por AUSENCIA de equilibrio, no por inestabilidad—.    *)

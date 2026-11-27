@@ -242,6 +242,45 @@ Proof.
     apply Rmult_lt_compat_l; lra.
 Qed.
 
+(* margin_inst is the RATE eta mu (R0 - 1). Proposicion 4's margin is
+   1 - |multiplier| = 1 - |1 - margin_inst|, and the two agree only while the
+   step is small, eta mu (R0 - 1) <= 1 (edition-1 read, 2026-11-19: the paper
+   said «el margen es eta mu (R0 - 1)» with no step condition). Past 1 the
+   multiplier is negative and the margin is 2 - rate; past 2 the established
+   culture is unstable. Both cases are lemmas so the condition cannot be pruned. *)
+Theorem rate_is_the_margin_for_a_small_step (eta v : R)
+    (Hpos : 0 <= margin_inst eta v) (Hsmall : margin_inst eta v <= 1) :
+  1 - Rabs (1 - margin_inst eta v) = margin_inst eta v.
+Proof. rewrite Rabs_right by lra. lra. Qed.
+
+Theorem large_step_margin_is_two_minus_rate (eta v : R)
+    (Hlarge : 1 <= margin_inst eta v) :
+  1 - Rabs (1 - margin_inst eta v) = 2 - margin_inst eta v.
+Proof. rewrite Rabs_left1 by lra. lra. Qed.
+
+Theorem too_large_step_destabilizes_the_culture (eta v : R)
+    (Htoo : 2 < margin_inst eta v) :
+  1 < Rabs (1 - margin_inst eta v).
+Proof. rewrite Rabs_left1 by lra. lra. Qed.
+
+(* Observacion 24 as the paper now states it: above the frontier and with a
+   small step, more effort lowers gamma and raises Proposicion 4's margin. *)
+Theorem effort_buys_goal_freedom_and_prop4_margin (eta v w : R)
+    (Heta : 0 < eta) (Hv : 0 < v) (Hw : v < w) (Hfront : mu / lam < v)
+    (Hsmall : margin_inst eta w <= 1) :
+  gamma_above w < gamma_above v /\
+  1 - Rabs (1 - margin_inst eta v) < 1 - Rabs (1 - margin_inst eta w).
+Proof.
+  destruct (effort_buys_goal_freedom_and_margin eta v w Heta Hv Hw) as [Hg Hm].
+  split; [exact Hg|].
+  assert (HR : 1 < R0_inst v) by (apply (proj1 (frontier_is_R0_one v Hv)); exact Hfront).
+  assert (Hpos : 0 <= margin_inst eta v).
+  { unfold margin_inst. apply Rmult_le_pos; [apply Rmult_le_pos|]; lra. }
+  rewrite (rate_is_the_margin_for_a_small_step eta v Hpos) by lra.
+  rewrite (rate_is_the_margin_for_a_small_step eta w) by lra.
+  exact Hm.
+Qed.
+
 End TwoFreedomsJointLaw.
 
 (* The linear case's margin 1 - sqrt(gamma) is decreasing in gamma too. *)

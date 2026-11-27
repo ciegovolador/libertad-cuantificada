@@ -26,12 +26,43 @@
 (* Usa Libertad.ScaleRayNoMyopicNash (sr_Z, sr_M1, sr_Var, la derivada  *)
 (* de ln Z y la positividad de la varianza de Gibbs).                   *)
 (*                                                                      *)
-(* 11 Qed, 0 Admitted, 0 Axiom.                                          *)
+(* 13 Qed, 0 Admitted, 0 Axiom. ray_degree_law_not_a_local_min turns the  *)
+(* negative curvature into «not a local minimum» for every k and m.    *)
 (* ==================================================================== *)
 
 Require Import Reals Lra Lia Arith.
 Require Import Libertad.ScaleRayNoMyopicNash.
 Open Scope R_scope.
+
+(* A stationary point with negative second derivative is not a local minimum: just to its right
+   the function is strictly lower.  Generic in f; the ray below is one instance. *)
+Lemma rdl_negative_curvature_not_a_local_min (f f' : R -> R) (L : R) :
+  (forall x, derivable_pt_lim f x (f' x)) -> f' 1 = 0 -> derivable_pt_lim f' 1 L -> L < 0 ->
+  forall del, 0 < del -> exists s, 1 < s < 1 + del /\ f s < f 1.
+Proof.
+  intros Hd Hst H2 HL del Hdel.
+  destruct (H2 (- L / 2) ltac:(lra)) as [d0 Hd0].
+  assert (Hd0p : 0 < d0) by apply cond_pos.
+  set (h := Rmin del d0 / 2).
+  assert (Hh : 0 < h) by (unfold h; unfold Rmin; destruct (Rle_dec del d0); lra).
+  assert (Hhdel : h < del) by (unfold h; unfold Rmin; destruct (Rle_dec del d0); lra).
+  assert (Hhd0 : h < d0) by (unfold h; unfold Rmin; destruct (Rle_dec del d0); lra).
+  assert (Hneg : forall u, 0 < u -> u < d0 -> f' (1 + u) < 0).
+  { intros u Hu Hud.
+    assert (Hun : u <> 0) by lra.
+    assert (Hua : Rabs u < d0) by (rewrite Rabs_right by lra; exact Hud).
+    specialize (Hd0 u Hun Hua). rewrite Hst in Hd0.
+    apply Rabs_def2 in Hd0. destruct Hd0 as [Hup _].
+    assert (Hq : (f' (1 + u) - 0) / u < L / 2) by lra.
+    unfold Rdiv in Hq. rewrite Rminus_0_r in Hq.
+    assert (Hlt : f' (1 + u) * / u * u < L / 2 * u) by (apply Rmult_lt_compat_r; lra).
+    replace (f' (1 + u) * / u * u) with (f' (1 + u)) in Hlt by (field; exact Hun).
+    assert (L / 2 * u < 0) by nra. lra. }
+  destruct (MVT_cor2 f f' 1 (1 + h) ltac:(lra) (fun x _ => Hd x)) as [xi [Hmvt [Hx1 Hx2]]].
+  exists (1 + h). split; [lra |].
+  assert (Hfx : f' xi < 0) by (replace xi with (1 + (xi - 1)) by ring; apply Hneg; lra).
+  assert (f' xi * (1 + h - 1) < 0) by nra. lra.
+Qed.
 
 Section Law.
 
@@ -163,6 +194,23 @@ Proof.
   split; intro H.
   - assert (0 < D) by nra. unfold D in *. lra.
   - apply Rmult_lt_0_compat; [exact Hk | unfold D; lra].
+Qed.
+
+(* the forced saddle, as the game statement: with m <= k and valences not all equal, a stationary
+   point of the ray is not a local minimum, for every k and m *)
+Theorem ray_degree_law_not_a_local_min :
+  (m' <= k')%nat -> 0 < c -> rdl_fprime 1 = 0 ->
+  (exists i j, (i <= n)%nat /\ (j <= n)%nat /\ b i <> b j) ->
+  forall del, 0 < del -> exists s, 1 < s < 1 + del /\ rdl_f s < rdl_f 1.
+Proof.
+  intros Hmk Hc Hst Hnc.
+  apply (rdl_negative_curvature_not_a_local_min rdl_f rdl_fprime
+           (INR (S k') * (INR (S m') - INR (S k')) * sr_M1 n b 1
+            - INR (S k') * INR (S k') * sr_Var n b 1)).
+  - exact rdl_first_derivative.
+  - exact Hst.
+  - exact (ray_degree_law Hst).
+  - exact (ray_degree_law_forces_the_saddle Hmk Hc Hst Hnc).
 Qed.
 
 End Law.

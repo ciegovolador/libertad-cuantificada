@@ -7,23 +7,27 @@
 (* -- independent by non-specification.  In the satiated two-player    *)
 (* game both are computable, and they are tied by the step:            *)
 (*                                                                    *)
-(*     gamma_max * (1 - |lambda|_slow) = eta.                          *)
+(*     gamma_max * (1 - (1 - eta mu)) <= eta.                          *)
 (*                                                                    *)
 (* gamma_max is the susceptibility of the joint equilibrium to a       *)
 (* constant push f on one player's field (the measured reaction        *)
-(* curve of §3.2: perturb and read the response); |lambda|_slow is     *)
-(* the multiplier of the slowest continuation mode of D_xF = I-eta DG. *)
+(* curve of §3.2: perturb and read the response).  1 - eta mu is the   *)
+(* one-step contraction of D_xF = I - eta DG to first order, and its   *)
+(* slowest multiplier only when the rotation spares a slow mode: in    *)
+(* general the asymptotic product can exceed eta                       *)
+(* (OneStepContractionTiesTheFreedoms.v, which proves both sides).     *)
 (* Measured on the 24 instances: over random pushes sup |dx*|/|f| =   *)
 (* 0.994/mu (below the bound); along the slow mode chi*mu = 1 +- 0.5%. *)
 (*                                                                    *)
 (* This file proves the two inequalities that make the relation a     *)
-(* theorem rather than a coincidence (the equality along the slow mode *)
-(* is the spectral theorem, measured, not mechanized):                 *)
+(* theorem rather than a coincidence (when the equality holds is      *)
+(* SusceptibilityRotationBracket.v: iff the rotation fixes a slow mode):*)
 (*   susceptibility_bounded_by_monotonicity : if G is mu-monotone and  *)
 (*     x1, x2 are zeros of G and of G - f, then mu^2 |x1 - x2|^2 <= |f|^2 *)
 (*     (fixed_point_lipschitz_in_parameter with G2 := G - f);           *)
-(*   freedom_product_is_the_step : with rho := 1 - eta mu the slow     *)
-(*     multiplier, (1 - rho)^2 |x1 - x2|^2 <= eta^2 |f|^2.               *)
+(*   freedom_product_is_the_step : with rho := 1 - eta mu,             *)
+(*     (1 - rho)^2 |x1 - x2|^2 <= eta^2 |f|^2.  rho is DEFINED here, not *)
+(*     shown to be the slowest multiplier of the step.                  *)
 (* Near the frontier |lambda| -> 1 the world becomes infinitely        *)
 (* movable; at T_c the transverse mu vanishes and the pair is          *)
 (* infinitely susceptible to asymmetric pushes -- differentiation is   *)
@@ -67,7 +71,7 @@ Proof.
   exact (fixed_point_lipschitz_in_parameter n G pushed mu mu_pos x1 x2 Hmono H1 H2).
 Qed.
 
-(* THE RELATION: with the slow multiplier rho = 1 - eta mu,
+(* THE RELATION: with rho := 1 - eta mu (a definition, not a spectral fact),
    (1 - rho)^2 |dx|^2 <= eta^2 |f|^2  --  goal-freedom times continuation margin is the step *)
 Theorem freedom_product_is_the_step (x1 x2 : nat -> R) (eta rho : R) :
   0 < eta -> rho = 1 - eta * mu ->

@@ -633,6 +633,58 @@ Proof.
   rewrite (ip_delta_diff i j n Hij), (ip_delta_self i n Hi). lra.
 Qed.
 
+(* Proposicion 1, the fixed-temperature clause: at any T0 > 0 every softmax weight is
+   positive, so for a binary rule that is not constant (some neighbourhood gives 0, some 1)
+   the soft output lies strictly between 0 and 1 and equals the hard output nowhere. *)
+Lemma p1_sum_nonneg (f : nat -> R) (n : nat) :
+  (forall i, (i <= n)%nat -> 0 <= f i) -> 0 <= sum_f_R0 f n.
+Proof.
+  induction n as [|n IH]; intro Hnn; simpl.
+  - apply Hnn; lia.
+  - assert (0 <= f (S n)) by (apply Hnn; lia).
+    assert (0 <= sum_f_R0 f n) by (apply IH; intros i Hi; apply Hnn; lia). lra.
+Qed.
+
+Lemma p1_sum_pos_term (f : nat -> R) (n k : nat) :
+  (forall i, (i <= n)%nat -> 0 <= f i) -> (k <= n)%nat -> 0 < f k -> 0 < sum_f_R0 f n.
+Proof.
+  induction n as [|n IH]; intros Hnn Hk Hfk.
+  - simpl. assert (k = 0%nat) by lia. subst k. exact Hfk.
+  - simpl. destruct (Nat.eq_dec k (S n)) as [E | E].
+    + subst k.
+      assert (0 <= sum_f_R0 f n) by (apply p1_sum_nonneg; intros i Hi; apply Hnn; lia).
+      lra.
+    + assert (0 < sum_f_R0 f n) by (apply IH; [intros i Hi; apply Hnn; lia | lia | exact Hfk]).
+      assert (0 <= f (S n)) by (apply Hnn; lia). lra.
+Qed.
+
+Theorem proposicion1_no_fixed_temperature (n : nat) (s : nat) (V : nat -> R) (T : R) (j k : nat) :
+  (j <= n)%nat -> (k <= n)%nat -> V j = 0 -> V k = 1 ->
+  (forall i, (i <= n)%nat -> V i = 0 \/ V i = 1) ->
+  0 < p16b n n delta s V T < 1.
+Proof.
+  intros Hj Hk Vj Vk H01. unfold p16b.
+  set (w := smw (p16a n delta s) T n).
+  assert (Hw : forall i, 0 < w i) by (intro i; apply smw_pos).
+  assert (HV : forall i, (i <= n)%nat -> 0 <= V i <= 1)
+    by (intros i Hi; destruct (H01 i Hi) as [-> | ->]; lra).
+  split.
+  - apply (p1_sum_pos_term _ n k).
+    + intros i Hi. specialize (HV i Hi). specialize (Hw i). nra.
+    + exact Hk.
+    + rewrite Vk. specialize (Hw k). lra.
+  - assert (Hs1 : sum_f_R0 w n = 1) by apply smw_sum.
+    assert (Hpos : 0 < sum_f_R0 (fun i => w i * (1 - V i)) n).
+    { apply (p1_sum_pos_term _ n j).
+      + intros i Hi. specialize (HV i Hi). specialize (Hw i). nra.
+      + exact Hj.
+      + rewrite Vj. specialize (Hw j). lra. }
+    assert (Hsplit : sum_f_R0 (fun i => w i * (1 - V i)) n
+                     = sum_f_R0 w n - sum_f_R0 (fun i => w i * V i) n).
+    { rewrite <- sm_sum_sub. apply sum_eq. intros i _. ring. }
+    lra.
+Qed.
+
 (* (i), the quantifier is load-bearing: for ONE fixed rule the "only if" is false.
    Two equal keys (no self-dominance) and a constant rule: b(T) = V_s at every T,
    because the weights sum to 1 *)

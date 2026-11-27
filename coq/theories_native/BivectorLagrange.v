@@ -35,9 +35,9 @@
  *     structure.
  *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
  *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
- *     bivector coefficient B_A = -(2+c0-a0)/(2D) (corolario2_LQ_bivector,
- *     corolario2_LQ_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
- *     standing hypothesis |a0*c0| < 1 (corolario2_A_zero_iff). This
+ *     bivector coefficient B_A = -(2+c0-a0)/(2D) (lq_antisym_is_iota_bivector,
+ *     lq_bivector_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
+ *     standing hypothesis |a0*c0| < 1 (lq_bivector_zero_iff). This
  *     connects to SlowRuleGameLQ.v's existing A12/A21 definitions rather than
  *     redefining them.
  *
@@ -572,23 +572,23 @@ Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
 Definition B_A : R := A12.
 
 (* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
-Theorem corolario2_LQ_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
+Theorem lq_bivector_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
 Proof. reflexivity. Qed.
 
 (* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
    from SlowRuleGameLQ.v's A12/A21, is exactly the image of the bivector
    coefficient under Lema 3's m=2 isomorphism. *)
-Theorem corolario2_LQ_bivector :
+Theorem lq_antisym_is_iota_bivector :
   mkMat2 0 A12 A21 0 = iota B_A.
 Proof.
   unfold iota, B_A, A12, A21, Rdiv. f_equal. ring.
 Qed.
 
 (* A != 0 iff B_A != 0, instantiated on the LQ matrix *)
-Theorem corolario2_A_nonzero_iff :
+Theorem lq_antisym_nonzero_iff :
   mkMat2 0 A12 A21 0 <> mzero <-> B_A <> 0.
 Proof.
-  rewrite corolario2_LQ_bivector.
+  rewrite lq_antisym_is_iota_bivector.
   split; intros H Hz; apply H.
   - rewrite Hz. apply (proj2 (iota_zero_iff 0)). reflexivity.
   - exact (proj1 (iota_zero_iff B_A) Hz).
@@ -597,7 +597,7 @@ Qed.
 (* under the standing LQ hypothesis |a0*c0| < 1 (so D > 0):
    B_A = 0 iff c0 - a0 = -2 -- the interior point of the convergent
    regime singled out by Corolario 3. *)
-Theorem corolario2_A_zero_iff (Hac : Rabs (a0 * c0) < 1) :
+Theorem lq_bivector_zero_iff (Hac : Rabs (a0 * c0) < 1) :
   B_A = 0 <-> c0 - a0 = -2.
 Proof.
   assert (Hd : Dlq > 0) by (exact (Dlq_pos Hac)).

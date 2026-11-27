@@ -26,8 +26,8 @@
  *   bound (1 - c eta/2)^k d0 + (2 Lxs Gg / c)(eta_s/eta).
  *
  * Hypotheses: the fast map contracts toward x*(theta) at rate c on the r-ball,
- * uniformly in theta in K, and the fast iterates stay in that ball; x*, g (in x) and gbar are
- * Lipschitz on K, g and gbar are bounded there; the ODE solution exists on [0, tf] from theta_0.
+ * uniformly in theta in K, and the fast iterates stay in that ball up to the horizon tf;
+ * x*, g (in x) and gbar are Lipschitz on K, g and gbar are bounded there; the ODE solution exists on [0, tf] from theta_0.
  * Added and named: K contains the r_th-tube, and the bound fits in it (Hsmall), which the
  * separation of scales gives.
  *
@@ -282,10 +282,11 @@ Hypothesis HLgb : 0 < Lgb.
    and the fast iterates stay in that ball *)
 Hypothesis Hcontr : forall x t, Kset t -> nrm nx (vsub x (xs t)) <= r ->
   nrm nx (vsub (Fx x t) (xs t)) <= (1 - c * eta) * nrm nx (vsub x (xs t)).
-Hypothesis Hball : forall k, nrm nx (vsub (ksv_x k) (xs (ksv_th k))) <= r.
 (* the slow iterates up to N are in K, where the Lipschitz constants hold. This is not a
    hypothesis of the final theorem: ksv_iterates_stay_in_K derives it, by induction on N. *)
 Variable N : nat.
+(* the fast error is in the r-ball up to the horizon N only, not at every step *)
+Hypothesis Hball : forall k, (k <= N)%nat -> nrm nx (vsub (ksv_x k) (xs (ksv_th k))) <= r.
 Hypothesis Hiter_K : forall k, (k <= N)%nat -> Kset (ksv_th k).
 (* la Lipschitz uniforme en K *)
 Hypothesis Hxs_lip : forall t t', Kset t -> Kset t' ->
@@ -312,7 +313,7 @@ Proof.
   intros HkN. rewrite ksv_th_S.
   rewrite (ksv_nrm_ext n _ (ksv_scal eta_s (g (ksv_x k) (ksv_th k)))).
   - rewrite ksv_nrm_scal, Rabs_pos_eq by lra.
-    apply Rmult_le_compat_l; [lra |]. apply Hg_bound; [apply Hiter_K; exact HkN | apply Hball].
+    apply Rmult_le_compat_l; [lra |]. apply Hg_bound; [apply Hiter_K; exact HkN | apply Hball; exact HkN].
   - intros i Hi. unfold vsub, ksv_scal. ring.
 Qed.
 
@@ -320,7 +321,7 @@ Lemma ksv_Gg_nonneg : 0 <= Gg.
 Proof.
   apply Rle_trans with (nrm n (g (ksv_x 0) (ksv_th 0))).
   - apply nrm_nonneg.
-  - apply Hg_bound; [apply Hiter_K; lia | apply Hball].
+  - apply Hg_bound; [apply Hiter_K; lia | apply Hball; lia].
 Qed.
 
 (* Step (i)'s recursion, derived: delta_(k+1) <= (1 - c eta/2) delta_k + eta_s B *)
@@ -330,7 +331,7 @@ Proof.
   intros HkN. split; [apply nrm_nonneg |].
   unfold ksv_delta. rewrite ksv_x_S.
   eapply Rle_trans; [apply (nrm_triangle3 nx _ (xs (ksv_th k))) |].
-  assert (H1 := Hcontr (ksv_x k) (ksv_th k) (Hiter_K k ltac:(lia)) (Hball k)).
+  assert (H1 := Hcontr (ksv_x k) (ksv_th k) (Hiter_K k ltac:(lia)) (Hball k ltac:(lia))).
   assert (H2 := Hxs_lip (ksv_th k) (ksv_th (S k)) (Hiter_K k ltac:(lia)) (Hiter_K (S k) HkN)).
   assert (H3 := ksv_slow_step_norm k ltac:(lia)).
   pose proof (nrm_nonneg nx (vsub (ksv_x k) (xs (ksv_th k)))).
@@ -408,7 +409,7 @@ Proof.
     intros i Hi. rewrite ksv_th_S. unfold vsub, ksv_scal. fold gk. ring. }
   rewrite !ksv_nrm_scal, !Rabs_pos_eq by lra.
   assert (H1 : nrm n (vsub gk (ksv_gbar (ksv_th j))) <= Lg * ksv_delta j)
-    by (apply Hg_lip; [apply Hiter_K; exact HjN | apply Hball]).
+    by (apply Hg_lip; [apply Hiter_K; exact HjN | apply Hball; exact HjN]).
   assert (H2 := ksv_delta_bound j HjN).
   assert (H3 : nrm n (vsub (ksv_gbar (ksv_th j)) (ksv_gbar (th tj)))
                <= Lgb * nrm n (vsub (ksv_th j) (th tj)))
@@ -506,7 +507,8 @@ Hypothesis HLgb : 0 < Lgb.
 Hypothesis Hr_th : 0 <= r_th.
 Hypothesis Hcontr : forall x t, Kset t -> nrm nx (vsub x (xs t)) <= r ->
   nrm nx (vsub (Fx x t) (xs t)) <= (1 - c * eta) * nrm nx (vsub x (xs t)).
-Hypothesis Hball : forall k,
+(* the fast error is in the r-ball on the horizon [0, tf] only *)
+Hypothesis Hball : forall k, INR k * eta_s <= tf ->
   nrm nx (vsub (ksv_x Fx g eta_s x0 th0 k) (xs (ksv_th Fx g eta_s x0 th0 k))) <= r.
 Hypothesis Hxs_lip : forall t t', Kset t -> Kset t' ->
   nrm nx (vsub (xs t) (xs t')) <= Lxs * nrm n (vsub t t').
@@ -547,7 +549,9 @@ Proof.
     assert (He : ksv_e n Fx g th eta_s x0 th0 (S k)
                  <= ksv_bound nx Fx g xs c eta eta_s Lxs Lg Lgb Gg Gb tf x0 th0).
     { apply (ksv_slow_tracking nx n Fx g xs Kset th c eta eta_s r Lxs Lg Lgb Gg Gb tf x0 th0)
-        with (N := k); try assumption; try exact ksv_traj_in_K; lia. }
+        with (N := k); try assumption; try exact ksv_traj_in_K; try lia.
+      intros i Hi. apply Hball. apply Rle_trans with (INR (S k) * eta_s); [| exact Hk].
+      apply Rmult_le_compat_r; [lra | apply le_INR; lia]. }
     apply (Htube (INR (S k) * eta_s)).
     + split; [apply Rmult_le_pos; [apply pos_INR | lra] | exact Hk].
     + unfold ksv_e in He. lra.
@@ -563,10 +567,14 @@ Theorem k14_tracking_vector (k : nat) : INR k * eta_s <= tf ->
 Proof.
   intros Hk.
   assert (Hin := ksv_iterates_stay_in_K k Hk).
+  assert (Hball_k : forall j, (j <= k)%nat ->
+    nrm nx (vsub (ksv_x Fx g eta_s x0 th0 j) (xs (ksv_th Fx g eta_s x0 th0 j))) <= r).
+  { intros j Hj. apply Hball. apply Rle_trans with (INR k * eta_s); [| exact Hk].
+    apply Rmult_le_compat_r; [lra | apply le_INR; exact Hj]. }
   split.
   - apply (ksv_slow_tracking nx n Fx g xs Kset th c eta eta_s r Lxs Lg Lgb Gg Gb tf x0 th0)
-      with (N := k); try assumption; try exact ksv_traj_in_K; lia.
+      with (N := k); try assumption; try exact ksv_traj_in_K; try lia; exact Hball_k.
   - apply (ksv_fast_bound nx n Fx g xs Kset c eta eta_s r Lxs Gg x0 th0) with (N := k);
-      try assumption; lia.
+      try assumption; try lia; exact Hball_k.
 Qed.
 End TubeK.

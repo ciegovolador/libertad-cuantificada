@@ -31,6 +31,9 @@
 -theories/ZeroDiagonalGammaLambda.v
 -theories/RowStochasticSpectralBound.v
 -theories/GibbsVariationalKL.v
+-theories/GibbsVariationalGeneralR.v
+-theories/TweediePosteriorIsAttention.v
+-theories/VectorGiniIdentity.v
 -theories/PotentialRotationalSplit.v
 -theories/LQPotentialRotational.v
 -theories/RelaxationContraction.v
@@ -44,6 +47,7 @@
 -theories/CongruenceForcesSingular.v
 -theories/AntisymmetricFD_Bivector.v
 -theories/BendixsonGeneralDim.v
+-theories/Proposicion11SigmaBound.v
 -theories/CliffordActionGeneralM.v
 -theories/CubicRealRootExists.v
 -theories/BivectorE2GeneralDim.v
@@ -126,7 +130,9 @@
 -theories/SatiatedCocoercivityDischarge.v
 -theories/AggregateWedgeNormObservacion12.v
 -theories/Proposicion16GramSelfDominance.v
+-theories/Observacion12KantorovichSandwich.v
 -theories/AutomatonBridgeSampledChain.v
+-theories/Proposicion1TrajectoryLimit.v
 -theories/RoundedOrbitExact.v
 -theories/PlanarLinearNoBoundedChaos.v
 -theories/RuleSensitivityProbe.v
@@ -134,6 +140,7 @@
 -theories/EmpowermentDeterministicChannel.v
 -theories/ContinuationAndRedQueenDefinitions.v
 -theories/Proposicion9FromTheFastFixedPoint.v
+-theories/LinearAttentionValueBiasGame.v
 -theories/Observacion5GradWvZero.v
 -theories/Observacion14GenericIndependence.v
 -theories/CouplingNonMyopicLQ.v
@@ -149,6 +156,7 @@
 -theories/DelayLyapunovGeneralKPlumbing.v
 -theories/DelayLyapunovGeneralKClosed.v
 -theories/Observacion7GlobalStability.v
+-theories/TanhResidualMapConvergence.v
 -theories/GaugeInvarianceOfTheTwoAxes.v
 -theories/HolonomyIsTheGaugeInvariant.v
 -theories/HolonomyCompletenessGeneralN.v
@@ -187,10 +195,14 @@
 -theories/JacobianBoundsOnBallGiveMonotoneCocoercive.v
 -theories/SegmentAverageFromJacobian.v
 -theories/GoalFreedomMeetsContinuation.v
+-theories/SusceptibilityRotationBracket.v
+-theories/OneStepContractionTiesTheFreedoms.v
 -theories/Prop3iiBilateralFixedPoint.v
 -theories/AlignedGapInTheInterior.v
 -theories/EulerTruncationFromLipschitz.v
 -theories/ConstantStepTrackingVector.v
+-theories/ConstantStepTrackingSharp.v
+-theories/CycleBranchLyapunovTracking.v
 -theories/TwoFreedomsJointLaw.v
 -theories/GoalFreedomIsDegenerate.v
 -theories/FrontierIsADiscontinuityOfGamma.v
@@ -233,6 +245,7 @@
 -theories/SoftmaxAttentionNonExpansive.v
 -theories/WeightDecayObservableDynamics.v
 -theories/ReducedObjectiveUniqueBelowThreshold.v
+-theories/Proposicion23viExistence.v
 -theories/Observacion11GeometricConvergence.v
 -theories/Observacion19RealDynamics.v
 -theories/Observacion11SpectralRadius.v
@@ -244,3 +257,4 @@
 -theories/Proposicion2NoisyProbe.v
 -theories/RepeatedProbeChebyshev.v
 -theories/Proposicion24StateSpace.v
+-theories/LewinCycleMoveIsFinite.v

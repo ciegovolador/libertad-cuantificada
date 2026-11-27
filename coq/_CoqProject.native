@@ -45,7 +45,9 @@
 -theories_native/OrthogonalComplementInvariant.v
 -theories_native/SlowGameStability.v
 -theories_native/SymmetricRankOneSpan.v
+-theories_native/Observacion10Rectangular.v
 -theories_native/SymmetricRealEigenvalues.v
+-theories_native/SymmetricSlowModeExists.v
 -theories_native/TwoTimescaleTracking.v
 -theories_native/DelayFlipBlocks.v
 -theories_native/DelaySymmetricBlocksSafe.v
@@ -93,3 +95,4 @@
 # 2026-10-26: ReducedObservableLawGeneralDim, la ley reducida del observable en dimensión general
 # (◐ → ⊢): el desbalance W_qW_q^T - W_k^TW_k decae como e^{-2μt} (24 Qed).
 -theories_native/ReducedObservableLawGeneralDim.v
+-theories_native/NormalSigmaMinSpectral.v

@@ -202,3 +202,56 @@ split.
   have := congr1 re Ea; rewrite reM Him mulr0 subr0 /= => Er.
   by have := sqr_ge0 (re a); rewrite expr2 Er; lra.
 Qed.
+
+(* El reciproco de (b) es falso: A distinta de 0 no basta. Un autovector REAL con autovalor real
+   a <= 0 excluye el regimen (real_nonpositive_eigen_excludes), y J = rotacion (+) diag(-2, 3) en
+   m = 4 tiene A distinta de 0 y el autovalor real -2 (converse_fails_m4). *)
+Lemma real_nonpositive_eigen_excludes (n : nat) (J : 'M[R]_n.+1) (x : 'rV[R]_n.+1) (a : R) :
+  x != 0 -> x *m J = a *: x -> a <= 0 -> ~ red_queen_rotational n J.
+Proof.
+move=> Hx Hxa Ha [_ _ H3].
+have Hv : map_mx toC x *m map_mx toC J = toC a *: map_mx toC x.
+  by rewrite -map_mxM Hxa map_mxZ.
+have Hv0 : map_mx toC x != 0.
+  apply/negP => /eqP /matrixP H0; move/negP: Hx; apply; apply/eqP/matrixP => i j.
+  by have := H0 i j; rewrite !mxE => /(congr1 (@complex.Re R)).
+have Heig : eigenvalue (map_mx toC J) (toC a) by apply/eigenvalueP; exists (map_mx toC x).
+have Hre : re (toC a) <= 0 by [].
+by have := H3 _ Heig Hre; rewrite /= eqxx.
+Qed.
+
+Section Converse4.
+Variable w : R.
+Hypothesis w0 : w != 0.
+Local Notation i0 := (@Ordinal 4 0 isT).
+Local Notation i1 := (@Ordinal 4 1 isT).
+Local Notation i2 := (@Ordinal 4 2 isT).
+
+(* J = [[-1, -w], [w, -1]] (+) diag(-2, 3): espectro {-1 +- i w, -2, 3} *)
+Definition J4 : 'M[R]_4 :=
+  \matrix_(i, j) (if i == j then
+                    (if (i : nat) == 2%N then -2 else if (i : nat) == 3%N then 3 else -1)
+                  else if ((i : nat) == 0%N) && ((j : nat) == 1%N) then - w
+                  else if ((i : nat) == 1%N) && ((j : nat) == 0%N) then w else 0).
+
+Lemma J4_not_symmetric : J4^T != J4.
+Proof.
+apply/negP => /eqP /matrixP /(_ i0 i1); rewrite !mxE /= => /eqP.
+rewrite -subr_eq0 opprK -mulr2n mulrn_eq0 /= (negbTE w0); by [].
+Qed.
+
+Lemma J4_real_eigen : (delta_mx 0 i2 : 'rV[R]_4) *m J4 = (-2) *: delta_mx 0 i2.
+Proof.
+rewrite -rowE; apply/rowP => k; rewrite !mxE.
+by case: k => [[|[|[|[|k]]]] Hk] //=; rewrite ?mulr0 ?mulr1.
+Qed.
+
+Theorem converse_fails_m4 : J4^T != J4 /\ ~ red_queen_rotational 3 J4.
+Proof.
+split; first exact: J4_not_symmetric.
+apply: (@real_nonpositive_eigen_excludes 3 J4 (delta_mx 0 i2) (-2)).
+- by apply/negP => /eqP /rowP /(_ i2); rewrite !mxE eqxx /= => /eqP; rewrite oner_eq0.
+- exact: J4_real_eigen.
+- by rewrite oppr_le0 (@ler0n R 2).
+Qed.
+End Converse4.
