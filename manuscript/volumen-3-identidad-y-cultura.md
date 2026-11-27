@@ -8,17 +8,15 @@ lang: es
 ## Resumen
 
 Una persona que vive en un grupo cambia al grupo, y el grupo la cambia a ella. Cuando gana la persona
-se habla de liderazgo; cuando gana el grupo, de socialización. Este volumen lo convierte en un número.
+se habla de liderazgo; cuando gana el grupo, de socialización.
 Cada persona resiste el cambio contra una copia lenta de sí misma. Lo que transmite al grupo se compara
 con lo que el grupo disuelve, y el cociente decide. El umbral está en uno, como en la segunda libertad. Es un cociente,
 así que no depende de la unidad de tiempo. Y en esta cuenta no tiene memoria.
 
 ## De dónde viene
 
-El volumen 2 midió la segunda libertad, seguir siendo uno mismo: un desplazamiento se multiplica en
-cada paso por un factor, y con un factor de tamaño uno ni se apaga ni crece. Allí dos personas se
-respondían con esfuerzos. Este volumen mira qué parte de una persona queda en su grupo, y reencuentra
-el mismo umbral en uno. Se puede leer solo.
+El volumen 2 midió la segunda libertad, seguir siendo uno mismo, con un factor cuyo umbral está en
+uno; este reencuentra ese umbral en lo que una persona deja en su grupo. Se puede leer solo.
 
 ## 1. La pregunta
 
@@ -35,7 +33,8 @@ qué proporción, y pone a prueba una parte del ciclo de Lewin.
 
 Una persona no cambia de un paso al otro sin resistencia. Lleva consigo una **copia lenta** de sí
 misma, un promedio de lo que fue en los pasos anteriores, y en cada paso tira un poco hacia ella.
-Cuánto tira es la **rigidez** de su identidad. Un grupo hace lo mismo con la suya.
+Cuánto tira es la **rigidez** de su identidad. Un grupo hace lo mismo con la suya; esa rigidez del grupo
+no es la norma de la sección 3.
 
 La copia lenta no retiene un pasado fijo. Si la persona y su copia se separan, la diferencia se achica
 en cada paso. Pero cuando las dos coinciden, nada las mueve de ahí: la copia lenta sostiene a la persona
@@ -73,11 +72,11 @@ que hubiera se apaga.
 
 Un punto de asiento es **estable** si una pequeña desviación de él se apaga, como en el volumen 2.
 
-**Resultado 2 (la cultura dura mientras la transmisión supere a la disolución).** El estado sin
-cultura adoptada deja de ser estable exactamente cuando el cociente $R_0=a/d$ supera 1, y entonces, y
-sólo entonces, existe una cultura adoptada positiva.
+**Resultado 2 (la cultura dura mientras la transmisión supere a la disolución).** En la ecuación
+continua, el estado sin cultura adoptada deja de ser estable exactamente cuando el cociente $R_0=a/d$
+supera 1. Entonces, y sólo entonces, existe una cultura adoptada positiva.
 
-Con pasos chicos (que $h\,(a-d)$ quede por debajo de 2), esa cultura adoptada es la que queda: una
+Medida por pasos de duración $h$, esa cultura adoptada es la que queda mientras $h\,(a-d)<2$: una
 desviación de $c^*$ se apaga. El cociente
 $R_0$ se llama así por la epidemiología, donde decide si una enfermedad se propaga (Diekmann,
 Heesterbeek y Metz, 1990). Acá decide si algo de una persona se propaga en su grupo.
@@ -87,19 +86,21 @@ Heesterbeek y Metz, 1990). Acá decide si algo de una persona se propaga en su g
 ## 4. Un cociente, no una diferencia
 
 Medido paso a paso, el estado sin cultura multiplica una pequeña cultura adoptada por un factor
-$1+h\,(a-d)$, con $h$ la duración del paso. Ese factor cruza 1 en $a=d$, que es $R_0=1$: el umbral
-en uno de la segunda libertad, ahora en la cultura.
+$1+h\,(a-d)$. Ese factor cruza 1 en $a=d$, que es $R_0=1$: el umbral
+en uno de la segunda libertad, ahora en la cultura. Con $R_0<1$ el factor queda por debajo de 1, y la
+cultura se apaga mientras el paso cumpla $h\,(d-a)<2$; con un paso mayor, oscila y crece.
 
-Una cuenta apresurada compararía la diferencia $a-d$ con 1. El ejemplo muestra por qué no sirve.
+La diferencia $a-d$ da el lado de la frontera, pero su tamaño no significa nada fijo.
 Con $a=3$ y $d=2$ la diferencia vale 1 y el cociente $1{,}5$. Si el mismo proceso se mide con un
 reloj que cuenta en pasos dobles, cada tasa por unidad de tiempo se duplica: $a=6$ y $d=4$. La
-diferencia pasa a valer 2, y el cociente sigue en $1{,}5$. Una frontera que se mueve con el reloj
-habla del reloj, no del grupo.
+diferencia pasa a valer 2, y el cociente sigue en $1{,}5$. Un umbral escrito sobre el tamaño de la
+diferencia, como «$a-d$ mayor que 1», se mueve con el reloj: habla del reloj, no del grupo.
 
 **Resultado 3 (el reloj no mueve la frontera).** Si se cambia la unidad de tiempo y cada paso dura lo
 mismo que antes, el factor de cada paso y el cociente $R_0$ no cambian, y la diferencia $a-d$ sí.
 
-**Lo que cambia para el lector:** para comparar transmisión y disolución hay que dividir, no restar.
+**Lo que cambia para el lector:** para saber cuánto supera la transmisión a la disolución, se divide;
+restar sólo dice de qué lado se está.
 
 ## 5. Descongelar, mover, recongelar
 
@@ -116,21 +117,23 @@ disuelve y no tiene contenido propio, así que la cuenta no puede representar es
 es más estrecho: mientras la norma sea sólo una fuerza que disuelve, un cambio dura lo que dura la
 ventaja de quien lo transmite.
 
+En el paper hay otro sistema donde recongelar sí tiene forma: un aprendizaje que se detiene cuando el
+estado está en equilibrio. Ahí descongelar es sacar el estado de su equilibrio. Mover es lo que se aprende
+mientras el estado vuelve. Si vuelve con una contracción uniforme, y el aprendizaje es lento frente a esa
+vuelta, mover es una cantidad finita y acotada por un múltiplo de ese empujón. Recongelar es el reposo, al que se llega geométricamente.
+
 **Lo que cambia para el lector:** para que un cambio dure, o el cociente sigue arriba de 1, o lo nuevo
 tiene que volverse norma, cosa que esta cuenta no mide.
 
 ## 6. Cómo se mide
 
 En el paper hay un sistema construido para poner esta cuenta a prueba: una persona y un grupo que
-aprenden uno del otro, cada uno con su copia lenta. En ese sistema las tasas $a$ y $d$ son parámetros
-del montaje. El factor del estado sin cultura se mide como en el volumen 2: se lo desplaza un poco y se
+aprenden uno del otro, cada uno con su copia lenta. En ese sistema la disolución $d$ y la fuerza de transmisión
+son parámetros del montaje; cuánto actúa la persona se mide, y con eso $a$. El factor del estado sin cultura se mide como en el volumen 2: se lo desplaza un poco y se
 mira si el desplazamiento crece o se apaga.
 
 El cruce medido cae donde $R_0=1$, con un corrimiento sistemático hacia el mismo lado: la frontera
 medida pide un poco más de transmisión. Es una medición en un sistema propio, no un teorema.
-
-**Lo que cambia para el lector:** el umbral se mide donde la cuenta dice, en un sistema hecho para
-ponerla a prueba.
 
 ## 7. Trabajo previo
 
@@ -163,6 +166,7 @@ medición de la sección 6 no es un teorema y lleva su nombre:
 | 2, la cultura dura mientras la transmisión supere a la disolución, y es la que queda | [Observación 21][0472834f] ⊢ |
 | 3, el reloj no mueve la frontera | [Observación 21][0472834f] ⊢ |
 | sin memoria: subir la norma de nuevo no fija lo adoptado (sección 5) | [Observación 21][0472834f] ⊢ |
+| el ciclo entero, en un aprendizaje que se detiene en el equilibrio (sección 5) | [Observación 26][5bcdd859] ⊢ |
 | el cruce medido cae donde $R_0=1$ (sección 6) | [§4.6][492e28a6] medición |
 
 ## Lo que sigue
@@ -174,4 +178,5 @@ se asienta, gira o se aleja sin cota.
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [0472834f]: paper.md#46-la-instancia-softmax-leída "ref:0472834f-84d0-40ca-a852-442e17dd64fd"
 [492e28a6]: paper.md#46-la-instancia-softmax-leída "ref:492e28a6-c2ba-49ea-8110-9f4a94250178"
+[5bcdd859]: paper.md#46-la-instancia-softmax-leída "ref:5bcdd859-111d-4808-935f-4704017cc6b0"
 [e3b30f34]: paper.md#k4-el-sistema-a-dos-escalas "ref:e3b30f34-da5e-4bfd-bcf8-5529f4fd118b"

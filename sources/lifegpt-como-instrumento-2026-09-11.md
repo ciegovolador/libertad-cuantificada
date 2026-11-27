@@ -118,7 +118,7 @@ redundantemente**; la atención sola (sin MLP) no computa la regla — coherente
 (`coq/theories/NearHardHeadCovarianceBound.v`, 8 `Qed`).** Por cabeza, en consultas de
 salida: $\mathrm{Cov}_w(v,k)$ ($64\times64$). Cota mecanizada
 $|\mathrm{Cov}|\le(1-w_t)(2-w_t)D_vD_k\le2(1-w_t)D_vD_k$ (exacta en $w_t=1$: masa
-puntual); medida: cociente máximo 0.34 sobre las 96 cabezas; las de recolección más duras
+puntual); medida: cociente máximo 0.347 sobre las 96 cabezas; las de recolección más duras
 ($1-w_{\max}\approx0.02$–$0.04$) tienen $|\mathrm{Cov}|_F\approx1.5$ contra 7–20 las
 blandas; parte simétrica **indefinida** (autovalores $+3.4$ / $-3.5$ en promedio). **Versión vectorial ⊢** (`NearHardHeadCovarianceBoundVec.v`): toda contracción
 $x^\top\mathrm{Cov}\,y$ con $\|x\|,\|y\|\le1$ obedece la cota escalar (bilinealidad +

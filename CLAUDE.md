@@ -176,8 +176,8 @@ stdlib: **el mismo archivo, el mismo script de prueba, otro objeto matematico se
 toolchain**. Cuando un nombre puede colisionar, importar el modulo que lo define
 **despues** de `Reals`, para que la definicion del proyecto sea la que sombrea.
 
-**Guarda mecanica**: `tests/test_coq_native_build.py` compila las <!--#wasm_theories-->245<!--/#--> teorias de
-`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las <!--#native_theories-->45<!--/#--> de
+**Guarda mecanica**: `tests/test_coq_native_build.py` compila las <!--#wasm_theories-->259<!--/#--> teorias de
+`coq/theories/` con `coqc` nativo en el orden de `_CoqProject` (y las <!--#native_theories-->48<!--/#--> de
 `coq/theories_native/` por `_CoqProject.native`) y falla si alguna no es autocontenida. Se saltea sola
 si `coqc` no esta disponible (es herramienta de tiempo de autor; el bundle WASM sigue
 siendo el artefacto canonico). `test_coq_check.py` pregunta *"¿demuestra?"*; esta pregunta
@@ -358,6 +358,14 @@ with bare `setsid`/`nohup` + `$!`; use the script.
     sends `no-cache`, the SW fetches with `cache: 'no-cache'`, and every PDF link carries
     `?v=<content hash>` (`lab_theme.asset_href`).
   Guard: `test_every_pdf_link_on_the_site_points_to_a_file` fails on a dead link or a stale hash.
+  Third cause (2026-11-14): sources edited after the last PDF build. Each site PDF now stores the
+  hash of the source it was built from (`<name>.srchash`). `test_site_pdfs_are_built_from_the_current_source`
+  fails locally when a source changed and its PDF did not, and the link reads «(desactualizado)».
+  After editing `paper.md` or a volume, rebuild with `build_all.sh`, not `--html-only`.
+  Fourth cause (2026-11-19): nothing was stale. The PDF was built that day, but its footer named only the last
+  commit, five days old, because the work was uncommitted. The footer now reads «build <hash> · <date> <time> ·
+  git <sha> del <commit date>, con cambios sin commit» (`test_the_footer_says_when_the_pdf_was_built_…`). Read
+  the build time first; if it is today and the PDF still looks old, the reader's viewer holds an old copy.
 - **Regenerate the SW last**, after any change to a cached asset:
   `python3 analysis/build_sw.py`. `SW_VERSION` is a content hash of the
   `STATIC_ASSETS`; the guard `test_sw_version_matches_current_assets` fails the

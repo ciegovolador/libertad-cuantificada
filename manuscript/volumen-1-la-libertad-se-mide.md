@@ -7,8 +7,7 @@ lang: es
 
 ## Resumen
 
-Ser libre no es que nada lo frene a uno: es que el propio esfuerzo cambie algo. Este volumen
-convierte esa idea en un número. Alguien persigue una meta que también se mueve, y la meta
+Ser libre no es que nada lo frene a uno: es que el propio esfuerzo cambie algo. Alguien persigue una meta que también se mueve, y la meta
 responde a su esfuerzo. Lo que decide si correr más acerca o aleja es la pendiente de esa
 respuesta, el acoplamiento $\gamma$. La libertad de alcanzar la meta es lo que queda de cada
 unidad extra de esfuerzo después de que la meta reacciona: $1-\gamma$. A esfuerzo
@@ -51,9 +50,6 @@ $$u(v)=c+\gamma\,v ,$$
 donde $c$ es lo que la meta hace sola y $\gamma$ es cuánto más se aleja por cada metro por
 segundo extra de esfuerzo. Las curvas del ejemplo valen cerca de los ritmos que se usan, entre 3
 y 6 m/s, donde todas las velocidades son positivas.
-
-**Lo que cambia para el lector:** una persecución queda descrita por una sola curva, cuánto se
-aleja la meta según cuánto se esfuerza quien la persigue.
 
 ## 3. Tres regímenes
 
@@ -126,16 +122,16 @@ En el ejemplo, a 4 y a 6 m/s, la meta de Zenón da $\dot s_1=-1$ y $\dot s_2=-2$
 $\hat\gamma=\tfrac12$. La de la Reina Roja da $\dot s_1=-1$ y $\dot s_2=+1$, y la cuenta da
 $\hat\gamma=2$. Las dos metas que eran iguales a ritmo constante quedan separadas.
 
-La cuenta dice también qué hacer. Con $\hat\gamma<1$, correr más mejora la brecha. Con
-$\hat\gamma>1$, la empeora, y lo que conviene es dejar de empujar y cambiar el juego: otra manera de
-perseguir la meta, no más esfuerzo.
+La cuenta dice también qué hacer. Con $\gamma<1$, correr más mejora la brecha. Con
+$\gamma>1$, la empeora, y lo que conviene es dejar de empujar y cambiar el juego: otra manera de
+perseguir la meta, no más esfuerzo. En el ejemplo las curvas son rectas y las tasas no traen error, así
+que $\hat\gamma$ es $\gamma$.
 
-Las mediciones reales tienen errores. Si cada tasa medida trae un error que en promedio es cero,
-la cuenta sigue siendo útil en promedio.
+Las mediciones reales tienen errores.
 
-**Resultado 2 (el test de dos niveles).** Si la curva de reacción no tiene quiebres y los errores
-de medición tienen promedio cero, el promedio de $\hat\gamma$ es la pendiente de la curva en algún ritmo $\xi$
-entre $v_1$ y $v_2$, $\gamma(\xi)$. La pendiente puede cambiar de un ritmo a otro. Si además la pendiente cambia a lo sumo $M$ por cada
+**Resultado 2 (el test de dos niveles).** Supóngase que la curva de reacción no tiene quiebres ni cambia durante el sondeo, y que los
+errores de medición tienen promedio cero. Con eso, el promedio de $\hat\gamma$ es la pendiente de la curva en algún ritmo $\xi$
+entre $v_1$ y $v_2$, $\gamma(\xi)$. Si además la pendiente cambia a lo sumo $M$ por cada
 metro por segundo, esa pendiente difiere de la pendiente en $v_1$ en a lo sumo $M\,(v_2-v_1)$.
 
 Con curvas rectas, $M=0$ y la cuenta da la pendiente exacta. Con curvas que se doblan, la
@@ -143,11 +139,8 @@ diferencia queda acotada por la curvatura y por la distancia entre los dos ritmo
 además el esfuerzo del ritmo que la persona quería; cuándo eso cuesta y cuánto es el tema del
 control dual, que estudia el costo de aprender mientras se actúa.
 
-Repetir la medición achica el error. Con $k+1$ repeticiones independientes, la probabilidad de quedar del lado
-equivocado del filo baja como $1/(k+1)$, mientras la persecución esté más lejos del filo que esa diferencia, $M\,(v_2-v_1)$.
-
-**Lo que cambia para el lector:** dos ritmos de esfuerzo bien elegidos alcanzan, repitiendo la medición,
-para saber de qué lado del filo está una persecución que no esté más cerca del filo que esa diferencia.
+Repetir la medición achica el error. Con $k+1$ repeticiones de errores no correlacionados y varianza acotada, la
+probabilidad de quedar del lado equivocado del filo queda bajo una cota que baja como $1/(k+1)$, mientras la persecución esté más lejos del filo que esa diferencia, $M\,(v_2-v_1)$.
 
 ## 6. Por qué el filo está en 1
 
@@ -215,7 +208,7 @@ demostración está verificada por completo, con un programa que revisa demostra
 | 2, el test de dos niveles, con errores de promedio cero | [Proposición 2][b207168f] ⊢ |
 | 2, la cota por la curvatura | [Proposición 2][b207168f] ⊢ |
 | 2, sin errores | [Proposición 2][b207168f] ⊢ |
-| 2, repetir la medición decide el lado | [Corolario 8][ad11491d] ⊢ |
+| 2, repetir la medición acota el lado equivocado | [Corolario 8][ad11491d] ⊢ |
 | 3, una sola unidad, si y sólo si | [§3.1][feebe5cc] ⊢ |
 | 3, el signo se da vuelta sin ella | [§3.1][feebe5cc] ⊢ |
 | 3, la resta obliga a la misma unidad | [§3.1][feebe5cc] ⊢ |

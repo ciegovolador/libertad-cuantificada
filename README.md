@@ -23,15 +23,15 @@ nada».
    1. [volumen 1, *La libertad no se siente; se mide*][v:dee69cb0]: la primera libertad es una pendiente, y se mide empujando.
    2. [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]: la segunda es un factor, y se mide perturbando una vez y esperando.
    3. [volumen 3, *Identidad y cultura*][v:7c108629]: cuánto de una persona adopta su grupo, y cuánto dura.
-   4. [volumen 4, *La carrera de las reglas*][v:90e04893]: dos jugadores corrigen sus reglas; tres destinos posibles.
+   4. [volumen 4, *La carrera de las reglas*][v:90e04893]: dos jugadores corrigen sus reglas; en el límite de correcciones chicas, tres destinos posibles.
    5. [volumen 5, *La Reina Roja de las reglas*][v:ef502799]: el giro de esas reglas, su causa, su velocidad y su medida.
    6. [volumen 6, *La atención tiene energía libre*][v:e4265d85]: una persona cuya conducta es una atención, y cuándo llega.
    7. [volumen 7, *Empujar una regla*][v:8b1b0f28]: la atención leyendo la regla de un autómata, y su respuesta a un empujón.
    8. [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25]: cuánta temperatura aguanta esa lectura redondeada.
    9. [volumen 9, *El peso de la clave correcta*][v:94a8b2bf]: el peso que pierde la clave correcta, al sortear y en una red entrenada.
 
-   Falta un volumen, *Dos jugadores, una energía libre*: una parte de su resultado central todavía
-   no está demostrada. La [guía de lectura](manuscript/GUIA_DE_LECTURA.md) da la tabla que
+   Falta un volumen, *Dos jugadores, una energía libre*: su resultado central está demostrado en el
+   paper y espera a estar verificado en Coq entero; hoy lo está en parte. La [guía de lectura](manuscript/GUIA_DE_LECTURA.md) da la tabla que
    traduce los nombres de la serie a los del paper.
 2. **El paper** ([`manuscript/paper.md`](manuscript/paper.md), el texto fuente en Markdown): la
    referencia completa, con todas las demostraciones, el registro de verificación resultado por
@@ -70,9 +70,9 @@ inmediatamente debajo, y nunca a una de arriba. Así, la serie remite al paper, 
 código, y ninguna capa inferior nombra a una superior: el paper no nombra la serie. Quien quiere
 refutar una afirmación baja una capa por vez, hasta la demostración.
 
-En la serie, los volúmenes que llevan la tesis van primero: las dos libertades, con el campo de Lewin
-del que nacen. Los que siguen son el segundo hilo, las reglas y los autómatas: cada uno se apoya en una
-de las dos libertades y ninguno es la tesis. Qué volumen lleva cada idea de origen lo dice la estrategia editorial, en «Las raíces y el
+En la serie van primero los volúmenes de las dos libertades, que son las dos lecturas de esa derivada
+que el paper mide, con el campo de Lewin del que nacen. Los que siguen son el segundo hilo: las reglas,
+que dan las imágenes de la tesis (el paisaje y el giro), y los autómatas, que la muestran a escala. Qué volumen lleva cada idea de origen lo dice la estrategia editorial, en «Las raíces y el
 peso».
 
 Cada laboratorio pertenece a una capa (`layer` en `analysis/nav_map.py`). Los hechos hasta hoy son
@@ -89,14 +89,15 @@ medibles, cada una con su umbral:
 - la **libertad-de-meta** `1-γ` (¿puede el jugador cambiar el mundo?), donde `γ` es cuánto más
   se aleja la meta por cada empujón extra suyo: no se ve a esfuerzo constante, sólo sondeando;
 - la **libertad-de-continuación** (¿puede seguir siendo uno mismo mientras lo intenta?): si su
-  estado se preserva, se disuelve o explota, con el umbral en el círculo unidad del radio
-  espectral (la tasa a la que una perturbación crece o se apaga).
+  estado se preserva, se disuelve o explota. Alrededor de una identidad ya formada se decide con el
+  radio espectral, la tasa a la que una perturbación crece o se apaga: por debajo de 1 la identidad
+  resiste, y lo que le falta para llegar a 1 es su margen de continuación.
 
-Cada pieza declara su estatus —demostrado, condicional, conjetura o vacío— donde se usa. Cuando además cambian
+Cuando además cambian
 las reglas aparece un "juego lento" de reglas con su propio criterio local de estabilidad,
 condicional a que la dinámica rápida —la de los estados, con las
 reglas quietas— se estabilice cerca del equilibrio: es el aparato que mide las dos
-libertades en ese régimen, no una tercera. El problema abierto que motivó el marco —esa
+libertades en ese régimen, no una tercera. El problema abierto central —esa
 estabilidad rápida para la atención *softmax* sin restricciones, con los dos jugadores
 acoplados— queda nombrado como tal.
 
@@ -109,11 +110,11 @@ y esa diferencia fija a qué velocidad la atención se endurece. Lo que el autó
 el cuerpo es la lectura de la atención, no la actualización, así que lo que pasa de un lado al
 otro es lo que depende sólo de esa lectura. Con claves en los vértices de un cubo, la
 temperatura actúa como el operador de ruido de Boole. Con eso se leen desde la atención dos
-resultados de Weinberger y Shayevitz (2018/19): las reglas lineales se recuperan a toda
-temperatura; las separables por coordenada, con el factor restante no balanceado ni constante,
-fallan en algún vecindario a temperatura alta; y la respuesta de la conducta a un empujón de la
-consulta es la derivada discreta de la regla, suavizada, que voltear un bit determina
-(verificado en Coq). La clasificación general sigue abierta.
+resultados de Weinberger y Shayevitz (2018/19): las reglas que son un carácter con signo se
+recuperan a toda temperatura, y las separables por coordenada, con el factor restante no
+balanceado ni constante, fallan en algún vecindario a temperatura alta. Además, la respuesta de la
+conducta a un empujón de la consulta es la derivada discreta de la regla, suavizada, que voltear
+un bit determina (verificado en Coq). La clasificación general sigue abierta.
 
 La serie es la capa introductoria; `manuscript/paper.md`, la académica, es la referencia completa de
 la que sale; `coq/` y `analysis/` son los datos duros. `sources/`, `NUCLEO.md` y
@@ -130,9 +131,9 @@ la que sale; `coq/` y `analysis/` son los datos duros. `sources/`, `NUCLEO.md` y
 | `node`/`npm` | KaTeX (fórmulas renderizadas del lado del servidor), jsCoq (páginas Coq interactivas) | sistema u `nvm` |
 | `pandoc`, `typst` | pipeline del PDF (`paper.pdf`) | binarios standalone (ver `analysis/README.md`) / Homebrew |
 | jsCoq (`cd wasm && npm install`) | **opcional**: `--verify-coq` (corre `coq/check.sh` en WASM) | ver `coq/README.md` |
-| `coqc` (opam) | **opcional**: las <!--#native_theories-->45<!--/#--> teorías nativas y la guarda de autocontención (`LIBERTAD_REQUIRE_COQ=1 pytest tests/test_coq_native_build.py`) | ver `coq/README.md` |
+| `coqc` (opam) | **opcional**: las <!--#native_theories-->48<!--/#--> teorías nativas y la guarda de autocontención (`LIBERTAD_REQUIRE_COQ=1 pytest tests/test_coq_native_build.py`) | ver `coq/README.md` |
 
-`analysis/build_all.sh` corta con un mensaje claro si falta `uv`, `pandoc` o `typst`;
+`analysis/build_all.sh` corta con un mensaje claro si falta `uv`, o `pandoc` o `typst` cuando se construye el PDF;
 la primera corrida descarga lo demás (jsCoq, ~140 MB, una sola vez, salvo con `--skip-coq-web`).
 
 ### Ver el sitio en 1 minuto
@@ -166,6 +167,8 @@ todo queda en `artifacts/`:
 |---|---|
 | `artifacts/paper.pdf` | El paper, listo para imprimir o leer sin conexión (se genera; no está versionado). |
 | `artifacts/web/index.html` | Portada: el punto de entrada único del sitio, con la ruta de laboratorios. |
+| `artifacts/web/serie.html`, `artifacts/web/volumen-*.html` | La serie: la portada de los volúmenes y cada volumen en la web. |
+| `artifacts/volumenes/*.pdf`, `artifacts/monografias/*.pdf` | Los volúmenes y las monografías cortadas del paper, en PDF (se generan; no están versionados). |
 | `artifacts/web/paper.html` | El paper en la web: tabla de contenidos, referencias cruzadas clicables, búsqueda, modo oscuro. |
 | `artifacts/web/campo-lab.html` | Laboratorio del campo: la persona y las regiones se arrastran, y los pesos de atención y la conducta *b* se recalculan en vivo. |
 | `artifacts/web/sc-lab.html` | Laboratorio de S/C: las dos libertades contadas por escenas, y el puente al autómata (regla = `S`, forma = `C`). |
@@ -256,8 +259,8 @@ sitio, registro histórico).
 
 ## Verificación matemática (Coq)
 
-<!--#wasm_theories-->245<!--/#--> teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + <!--#native_theories-->45<!--/#--> en mathcomp nativo, cero
-`Admitted`, verificadas con un checker real vía jsCoq/WASM (las <!--#native_theories-->45<!--/#--> nativas requieren
+<!--#wasm_theories-->259<!--/#--> teorías en `Coq.Reals` puro (sin MathComp/Coquelicot) + <!--#native_theories-->48<!--/#--> en mathcomp nativo, cero
+`Admitted`, verificadas con un checker real vía jsCoq/WASM (las <!--#native_theories-->48<!--/#--> nativas requieren
 `coqc` de opam y no compilan bajo el bundle jsCoq/WASM). El showroom web
 (`artifacts/web/coq/`) expone hoy una curaduría de <!--#bundle_theories-->38<!--/#--> (`ALL_THEORIES` en `analysis/build_coq_web.py`); todas las teorías son
 autocontenidas y las que faltan se agregan a `ALL_THEORIES` al instante (ver `coq/README.md`):

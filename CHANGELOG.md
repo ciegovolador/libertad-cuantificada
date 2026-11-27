@@ -10,6 +10,80 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
 
 ## HEAD (sin versionar)
 
+### Mecanizado (2026-11-19, los huecos que dejaron las lecturas)
+
+Seis afirmaciones que el paper hacía con más fuerza que su Coq, ahora probadas en las dos toolchains:
+- **Observación 7**: con paso $\eta L<2$, toda órbita del mapa converge a ritmo geométrico
+  (`TanhResidualMapConvergence.v`), sin compacidad.
+- **Apéndice C**:
+  - el principio de Gibbs con $R$ general, borde del símplex incluido (`GibbsVariationalGeneralR.v`);
+  - la posterior del denoiser como atención en cualquier dimensión (`TweediePosteriorIsAttention.v`);
+  - la identidad de Gini para vectores (`VectorGiniIdentity.v`).
+
+  Las dos filas del Apéndice O pasan de ◐ a ⊢.
+- **Proposición 7(iii-bis)**: la cota de Bendixson es exacta con $bc>0$ de cualquier signo.
+- **Proposición 23(v)**: «no es mínimo local» a $k$ y $m$ generales.
+
+La reducción de K.2 a la Proposición 9, como estaba escrita, era falsa: con la regla multiplicando
+al estado, el campo lento no es lineal. K.2 la limita ahora a la instancia de la Proposición 9. Una guarda nueva,
+`test_result_pointers_name_where_the_result_lives`, comprueba que cada «Resultado N (Apéndice X)» nombre el
+lugar correcto, y encontró dos punteros equivocados. Una relectura de los cambios dejó cinco medios, arreglados.
+
+### Corregido (2026-11-19, los 67 hallazgos medios de las lecturas, y el PDF que parecía viejo)
+
+- **El PDF**, por cuarta vez. No había nada desactualizado: el pie nombraba sólo el último commit, de cinco
+  días antes, porque el trabajo no estaba commiteado. Ahora el pie dice la hora de construcción y la fecha
+  del commit, y «con cambios sin commit» cuando los hay (`test_the_footer_says_when_the_pdf_was_built_…`).
+- **Las lecturas**:
+  - 47 hallazgos medios de los tramos 03–13 arreglados, 2 rechazados con razón y 2 que ya estaban arreglados;
+  - los 12 de 01 y 02 arreglados aquí, entre ellos la Observación 25, que acota el margen por la
+    susceptibilidad y no «el producto de las dos libertades»;
+  - el estado de cada uno, en `reviews/division/lecturas-edicion-1-2026-11-14/SINTESIS.md`.
+- **Las monografías**:
+  - el artículo traía dos portadas y ninguna referencia;
+  - «Lo que usa» no traía las definiciones que cita cada enunciado;
+  - el extractor no veía enunciados en cita anidada;
+  - las piezas chicas sólo repetían lo citado dos veces.
+
+  Cada caso tiene su guarda en `tests/test_monographs.py`.
+- **Scripts nuevos**: `analysis/delay_sign_axis_sweep.py`, para el barrido de retardo y signo. El censo de reglas
+  balanceadas queda certificado para todo $T>0$ con una cuenta de Sturm exacta.
+
+### Cortado (2026-11-19, séptima pasada de esencia)
+
+El origen (`af11d5a`, `2ab3148`) contra el paper de hoy: las siete raíces y las 51 ideas siguen
+(`reviews/division/esencia-septima-2026-11-19.md`). Se cortaron 629 palabras:
+- en el resumen, el autómata y la tesis dichos dos veces;
+- en §1, la lista de monografías, que contaba mal;
+- en §6.1, dos recapitulaciones sin literatura;
+- en §6.2, RSI y DPO, que viven en `sources/`, con las ocho referencias que sólo ellos citaban.
+
+Se arreglaron dos copias de defectos de las lecturas (§6.1 ítem 6, el delta de §6.2). El resumen pasó de
+438 a 409 palabras y la autodescripción de 7,8 a 7,2 %, con los techos bajados.
+
+### Corregido (2026-11-19, las lecturas de la edición 1)
+
+Trece lectores leyeron entero el artículo, sus cuatro monografías, el aparato y la serie, en dos papeles:
+recién llegado y árbitro hostil (`reviews/division/lecturas-edicion-1-2026-11-14/`). Con la suite en verde
+encontraron 11 defectos altos. Los 11 se verificaron contra el texto y se arreglaron:
+- **Observación 24**: el margen de continuación es $\eta\mu(R_0-1)$ sólo con paso chico. Con paso mayor es
+  $2-\eta\mu(R_0-1)$, y pasado 2 la cultura es inestable. Hay cuatro lemas nuevos en `TwoFreedomsJointLaw.v`.
+- **Observación 7**: el criterio exacto es el local del mapa; la estabilidad global vale para la ecuación
+  diferencial. La global del mapa queda abierta.
+- **Observación 4 y §2.1**: la transmisión es cero sólo con regiones fijas y sin *weight decay*. En el juego
+  acoplado las regiones las mueve el otro jugador.
+- **K.1**: sólo 5 de los 12 estacionarios medidos son instancias del Teorema 1(ii).
+- **Resto**:
+  - F.4 nombra las 8 reglas lineales y cuenta 16 afines;
+  - el corolario de H.7 queda limitado a conjugaciones que llevan virtudes a virtudes;
+  - B.4 declara el orden de coordenadas;
+  - la Proposición 25 nombra sus cláusulas no mecanizadas;
+  - la apertura de L no ata dos bivectores de espacios distintos;
+  - la constante de monotonía es $m_G$;
+  - el juego lento repite §2.2 en «Lo que usa del artículo», con guarda.
+
+Quedan unos cincuenta hallazgos medios, listados en la síntesis.
+
 ### Agregado (2026-11-13, tarde, las tres preguntas sobre las monografías)
 
 - **Cada monografía se lee sola en lo que usa.** El PDF de cada una trae «Lo que usa del artículo»: los
@@ -19,6 +93,15 @@ El paper, los `.v` y los laboratorios viven en `manuscript/`, `coq/` y
   hay cinco, entre ellos la última corrida de CI en `main`, que falló.
 - Los borradores de las puertas de K, E, J y H, para la firma del autor, están en
   `reviews/division/editorial-monografias-2026-11-13.md`, §5.
+
+### Corregido (2026-11-14, el PDF viejo, tercera vez)
+
+- **Causa:** las fuentes cambiaron después de la última construcción del PDF (las puertas de las
+  monografías, los volúmenes 7 y 9), y nada lo notaba.
+- **Arreglo:** cada PDF del sitio guarda el hash de la fuente con la que se construyó
+  (`<nombre>.srchash`). `test_site_pdfs_are_built_from_the_current_source` falla cuando una fuente cambió
+  y su PDF no, y el enlace dice «(desactualizado)».
+- Los 16 PDF (paper, nueve volúmenes, seis piezas de la capa académica) se reconstruyeron.
 
 ### Corregido (2026-11-13, tarde, el PDF viejo otra vez)
 

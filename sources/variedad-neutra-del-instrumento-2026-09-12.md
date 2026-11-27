@@ -7,6 +7,8 @@ title: El Lewin-former tiene d−1 autovalores a ~1e-7 de 1 (las componentes de 
        él (no es monótono ni normal). Un artefacto de MI propio chequeo, registrado.
 o/: Claude Code (sesión 2026-09-12)
 
+> **Corrección (2026-11-25, lectura lineal en relevo).** La igualdad $\gamma_{\max}(1-|\lambda|_{\text{lenta}})=\eta$ llama «multiplicador del modo más lento» a $1-\eta\mu$, y eso vale sólo si la rotación anula un modo lento. En general el producto con la tasa asintótica puede pasar del paso: con $DG=\begin{pmatrix}1&3/2\\0&1\end{pmatrix}$ es $\mu=1/4$, todo autovalor del paso vale $1-\eta$ y, con $0<\eta\le1$, el producto es $\ge\tfrac{\sqrt{13}}{2}\eta$. Lo que vale siempre es el lazo con la contracción de un paso $c$: $c\ge1-\eta\mu$ y $\gamma_{\max}(1-c)\le\eta$ (`OneStepContractionTiesTheFreedoms.v`). La Observación 25 del paper ya lo dice así. Lo que sigue es el registro de la sesión del 2026-09-12, sin reescribir.
+
 ## 1. Qué se buscaba
 
 `sources/libertad-de-meta-encuentra-a-la-continuacion-2026-09-12.md` predice

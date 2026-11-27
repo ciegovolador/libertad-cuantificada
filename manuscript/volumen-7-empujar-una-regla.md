@@ -10,18 +10,16 @@ lang: es
 ¿Qué queda de una regla cuando se la lee con duda? Leída con la fórmula de atención de los modelos de
 lenguaje, la regla de un autómata celular como el Juego de la Vida sale borrosa. Este volumen mide esa
 versión y la empuja: mueve lo que la regla lee, con la regla fija, y mide cuánto cambia lo que
-devuelve. La temperatura agrega a la regla un ruido con nombre propio, el
-operador de ruido; a temperatura cero, la regla vuelve intacta. La
+devuelve. Con cada vecindario como una esquina de un cubo, la temperatura agrega a la regla un ruido con
+nombre propio, el operador de ruido; a temperatura cero, la regla vuelve intacta. En las esquinas, la
 respuesta a un empujón es la derivada discreta de la regla, cuánto cambia al dar vuelta un bit,
 vista a través de ese ruido. Y, conocida la temperatura,
 fijar un solo bit en sus dos valores alcanza para conocer esa respuesta.
 
 ## De dónde viene
 
-El volumen 6 siguió la atención en el tiempo: lo que devuelve, sumado al estado una y otra vez, y
-cuándo esa repetición llega a un punto de asiento. Este volumen se queda con lo que la atención
-devuelve una sola vez y lo aplica a otra cosa, la regla de un autómata. La sección 2 repite todo lo que hace falta del
-volumen 6, así que este volumen se puede leer solo.
+El volumen 6 siguió la atención en el tiempo; este toma lo que devuelve una sola vez y lo aplica a la
+regla de un autómata. La sección 2 repite lo que hace falta: se puede leer solo.
 
 ## 1. La pregunta
 
@@ -37,10 +35,10 @@ nada de la pendiente. Este volumen aplica ese principio a una regla.
 
 En general, empujar con dos intensidades da la pendiente promedio entre ellas, que coincide con la
 verdadera en algún punto intermedio que nadie observa (es el teorema del valor medio). El error depende de
-una curvatura desconocida. Acá ese error desaparece, porque el empujón más chico posible es
-cambiar un bit, y la forma en que la respuesta depende de ese bit es conocida.
+una curvatura desconocida. Acá ese error desaparece, porque la lectura depende de cada bit de la
+consulta a través de una forma conocida, y dos valores del bit la fijan entera.
 
-**Lo que cambia para el lector:** «qué permite una regla» pasa a ser una cuenta sobre la
+**Lo que cambia para el lector:** «cuánto responde una regla» pasa a ser una cuenta sobre la
 respuesta a un empujón.
 
 ## 2. La lectura
@@ -48,8 +46,7 @@ respuesta a un empujón.
 La atención de un modelo de lenguaje funciona así. Una **consulta** describe lo que se busca. Cada
 candidato tiene una **clave**, que dice cómo se lo reconoce, y un **valor**, que dice qué aporta si
 se lo elige. La atención compara la consulta con cada clave, da más peso a las claves que más se
-parecen, y devuelve el promedio de los valores con esos pesos. Este volumen usa esos tres nombres,
-consulta, clave y valor.
+parecen, y devuelve el promedio de los valores con esos pesos.
 
 En fórmulas, con consulta $N$ (el volumen 6 la escribía $W_q\,p$), claves $C_i$, valores $V_i$ y una **temperatura** $T>0$:
 
@@ -57,16 +54,12 @@ $$w_i := \frac{e^{\langle N,C_i\rangle/T}}{\sum_j e^{\langle N,C_j\rangle/T}},\q
 
 $\langle N,C_i\rangle$ es el producto escalar: mide cuánto se parecen la consulta y la clave. La
 temperatura fija cuán marcada es la elección, o cuánta **duda** tiene: a temperatura baja casi todo el peso va a la clave
-que más se parece; a temperatura alta los pesos se emparejan. Es el modelo de elección logit de la
-economía y la distribución de Boltzmann de la física. $b$ es la **lectura**; el volumen 6 la
-llamó conducta, porque allí movía a una persona. Acá también hay una: la celda es la persona, y su
-vecindario es el entorno que lee.
+que más se parece; a temperatura alta los pesos se emparejan. $b$ es la **lectura**; el volumen 6 la
+llamó conducta, porque allí movía a una persona. Acá la celda lee su vecindario como una persona lee
+su entorno, y la persona del autómata es un patrón de celdas, como el *glider* del volumen 2.
 
 Un modelo de lenguaje suma $b$ al estado con un paso $\eta$, $p\leftarrow p+\eta\,b$; un autómata
 reemplaza el valor de la celda, $p\leftarrow b$.
-
-**Lo que cambia para el lector:** la atención es un promedio pesado por parecido, y la
-temperatura regula cuánto se reparte el peso.
 
 ## 3. Una regla de tres celdas
 
@@ -151,7 +144,7 @@ $$\frac{\partial b}{\partial a_l}=\tau\,(1-\sigma^2)\,\big(\mathsf R_\sigma D_l\
 Los caracteres que no contienen al bit $l$ no varían con él, así que sólo cuenta la parte de la
 regla que lo contiene, y esa parte es la derivada discreta.
 
-**Lo que cambia para el lector:** lo que una regla deja hacer en la dirección de un bit es su
+**Lo que cambia para el lector:** lo que una regla responde en la dirección de un bit es su
 derivada discreta en ese bit, vista a través del mismo ruido.
 
 ## 5. Fijar un bit en sus dos valores
@@ -165,9 +158,7 @@ $$\tanh\tau\;\cdot\;\frac{\partial b}{\partial a_l}\;=\;\tau\,\big(1-\tanh^2(\ta
 \frac{b(a_l=1)-b(a_l=-1)}{2}.$$
 
 Cuando $a$ es una esquina, el factor que relaciona las dos cosas es $\tau(1-\sigma^2)/\sigma$, el
-mismo para todos los bits. Acá no hace falta el teorema del valor medio: la lectura depende del bit
-$l$ a través de una función conocida, $\tanh(\tau\,a_l)$, y esa función fija la relación exacta entre
-la diferencia y la derivada.
+mismo para todos los bits.
 
 Un ejemplo con números: la paridad de dos bits, $\varphi=x_1x_2$, en la esquina $a=(1,-1)$. Su
 derivada discreta en el bit 1 es $x_2$, que en esa esquina vale $-1$, y la respuesta es
@@ -194,8 +185,9 @@ discreta con ruido, determinada por fijar un bit en sus dos valores.
 
 ## 7. Alcance
 
-El volumen trata una sola lectura, no una dinámica en el tiempo, y no dice todavía cuándo
-redondear la lectura devuelve la regla; eso, también a lo largo del tiempo, es el tema del volumen 8.
+El volumen trata una sola lectura, no una dinámica en el tiempo, y una sola elección de claves, las
+esquinas del cubo; con otras claves, la cuenta del operador de ruido no se traslada sola. No dice
+todavía cuándo redondear la lectura devuelve la regla; eso, también a lo largo del tiempo, es el tema del volumen 8.
 
 ## 8. En el paper
 
@@ -220,5 +212,5 @@ redondeada, deje de devolver la regla, en un paso y en todos los que siguen. Pre
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [4cc3f233]: paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:4cc3f233-fedc-4cde-8247-31c484c1f32f"
-[63d1f692]: paper.md#l4-robustez-incondicional-para-reglas-lineales "ref:63d1f692-786f-4cd6-8873-cb2f79a4a405"
+[63d1f692]: paper.md#l4-robustez-incondicional-para-reglas-afines "ref:63d1f692-786f-4cd6-8873-cb2f79a4a405"
 [d69b169c]: paper.md#k13-verificación-de-las-cuatro-hipótesis-del-puente-para-la-atención-softmax "ref:d69b169c-9f5c-4d56-9a0a-14b19b4c7e3a"

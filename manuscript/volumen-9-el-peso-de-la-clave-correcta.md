@@ -10,8 +10,7 @@ lang: es
 ¿Cuánto se equivoca una regla calculada con atención, si casi siempre acierta? Esa atención reparte
 peso entre todos los vecindarios posibles, y casi todo va al correcto. Este volumen mira el resto: el peso que la clave correcta pierde cuando
 sube la temperatura. Si en lugar de redondear cada celda sortea su valor con esos pesos, se
-equivoca a lo sumo con ese peso perdido. Tres resultados dicen cuánto es en un paso, cuánto se acumula en un recorrido entero y
-cuándo la clave correcta conserva la mitad del peso.
+equivoca a lo sumo con ese peso perdido.
 
 Una red entrenada para jugar a la Vida pone la misma pregunta frente a una medición. Una cota
 calculada celda por celda dice hasta qué temperatura la clave correcta conserva la mitad del peso. La medición muestra dónde la pierde de verdad: más arriba, en la misma ventana en que la red deja
@@ -19,10 +18,8 @@ de acertar.
 
 ## De dónde viene
 
-El volumen 8 redondeó a su signo la lectura de una regla por atención y calculó cuánto calor
-aguanta. Este volumen deja el redondeo y
-mira los pesos mismos, como probabilidades. La sección 2 repite lo que hace falta, así que este
-volumen se puede leer solo.
+El volumen 8 redondeó la lectura; este mira los pesos mismos, como probabilidades. La sección 2
+repite lo que hace falta: se puede leer solo.
 
 ## 1. La pregunta
 
@@ -37,20 +34,15 @@ directa, el peso que no va a la clave correcta.
 
 ## 2. Lo que hace falta
 
-La atención compara una **consulta** con cada **clave**, da más peso a las claves que más se
-parecen y devuelve el promedio de los **valores** con esos pesos:
+Como en el volumen 8, la atención da a cada **clave** $C_i$ un peso según su parecido con la
+**consulta** $N$, el producto escalar $\langle N,C_i\rangle$, y devuelve la **lectura** $b$, el
+promedio de los **valores** $V_i$ con esos pesos:
 
 $$w_i=\frac{e^{\langle N,C_i\rangle/T}}{\sum_j e^{\langle N,C_j\rangle/T}},\qquad b=\sum_i w_i\,V_i .$$
 
-$\langle N,C_i\rangle$ es el producto escalar, la suma de los productos coordenada a coordenada:
-mide cuánto se parecen dos vectores. Para calcular
-una regla, cada vecindario posible tiene su clave $C_i$; el valor $V_i$ es lo que la regla devuelve
-en ese vecindario; y la consulta es la clave del vecindario actual. La temperatura $T$ fija cuán
-marcada es la elección: a temperatura baja casi todo el peso va a la clave correcta. $b$ es la
-**lectura**, lo que la atención devuelve.
-
-Cada clave se parece a sí misma y algo a las demás. La **separación** $g$ es lo que, en el peor
-caso, una clave se parece más a sí misma que a cualquier otra:
+Cada vecindario posible tiene su clave, su valor es lo que la regla devuelve ahí, y la consulta es la
+clave del vecindario actual. A temperatura $T$ baja casi todo el peso va a la clave correcta. La
+**separación** $g$ es lo que, en el peor caso, una clave se parece más a sí misma que a cualquier otra:
 
 $$g=\min_i\Big(\langle C_i,C_i\rangle-\max_{j\ne i}\langle C_i,C_j\rangle\Big).$$
 
@@ -58,9 +50,6 @@ El ejemplo es el del volumen 8: tres celdas, con viva $=+1$ y muerta $=-1$, así
 vecindarios, las ocho esquinas de un cubo. Con cada esquina dividida por $\sqrt3$ como clave, cada
 clave se parece 1 a sí misma; dos esquinas que difieren en una celda se parecen $(1+1-1)/3=\tfrac13$,
 y las demás, menos. Por lo tanto $g=1-\tfrac13=\tfrac23$.
-
-**Lo que cambia para el lector:** dos números, la separación $g$ y la cantidad $m$ de vecindarios,
-alcanzan para acotar el peso perdido.
 
 ## 3. Sortear un paso
 
@@ -76,10 +65,6 @@ $d_{\max}$ es la mayor distancia posible.
 
 En el ejemplo, a $T=0{,}1$, la probabilidad de que una celda sorteada se equivoque es a lo sumo
 $7\,e^{-20/3}\approx0{,}009$.
-
-**Lo que cambia para el lector:** la versión sorteada de un paso está a una distancia calculable de
-la regla dura, y esa distancia queda bajo una cota que decae como una exponencial de la separación sobre la
-temperatura.
 
 ## 4. Un recorrido sorteado
 
@@ -146,8 +131,7 @@ temperatura de todas sus cabezas:
 | 3 o más | entre 0,65 y 0,67 |
 
 La cota es suficiente: en ninguna celda supera la temperatura medida, y queda por debajo de la
-ventana. Dice dónde la red está segura, no dónde se rompe. Enfriar no la daña; calentarla baja la
-exactitud en la misma ventana en que las cabezas pierden la mitad de su peso.
+ventana. Dice dónde la red está segura, no dónde se rompe. Enfriar no la daña.
 
 **Lo que cambia para el lector:** la ventaja de cada celda da una zona segura, y la medición ubica
 el borde real más arriba.
@@ -157,9 +141,9 @@ el borde real más arriba.
 Que la atención blanda simule atención dura con una temperatura atada a la menor diferencia entre
 puntajes es de Yang, Strobl, Chiang y Angluin (2024, arXiv:2412.09925). Las cotas de este volumen
 dependen de esa misma diferencia, $g$ o $h$. Las métricas de bisimulación, distancias entre los
-estados de un proceso de decisión de Markov que descuentan los pasos futuros como el Resultado 2, son
+estados de un proceso de decisión de Markov que descuentan los pasos futuros, son
 de Ferns, Panangaden y Precup (2004, *Proceedings of UAI*, 162–169, arXiv:1207.4114). Son una versión cuantitativa de la bisimulación probabilística de Larsen y Skou (1991, *Information and Computation* 94(1), 1–28,
-doi:10.1016/0890-5401(91)90030-6). LifeGPT es de J. A. Berkovich y M. J. Buehler (2025, *npj
+doi:10.1016/0890-5401(91)90030-6). El Resultado 2 se inspira en ellas, sin equivalencia probada. LifeGPT es de J. A. Berkovich y M. J. Buehler (2025, *npj
 Artificial Intelligence* 1, 23, doi:10.1038/s44387-025-00014-w).
 
 Lo que este volumen agrega: la cota sobre un recorrido sorteado entero, y la medición de la ventana
@@ -167,9 +151,9 @@ en que se rompe una red entrenada, junto a la temperatura que la cota garantiza 
 
 ## 7. Alcance
 
-Las cotas valen para toda regla y por eso son conservadoras para una regla dada. El recorrido
-sorteado supone que las celdas sortean por separado, un supuesto agregado al modelo y no una
-consecuencia de él. La medición de LifeGPT usa un solo conjunto de parámetros públicos; se reproduce
+Las cotas valen para toda regla y por eso son conservadoras para una regla dada. El sorteo es una lectura
+agregada al modelo, cuya lectura es el promedio $b$; y el recorrido sorteado supone además que las
+celdas sortean por separado, otro supuesto y no una consecuencia. La medición de LifeGPT usa un solo conjunto de parámetros públicos; se reproduce
 con ellos, y no dice cómo se comportarían otras redes entrenadas.
 
 ## 8. En el paper
@@ -184,16 +168,10 @@ demostración está verificada por completo, con un programa que revisa demostra
 | 3, una cota para cada celda | [Observación 20][55de28b0] ⊢ |
 | la medición de LifeGPT | [Apéndice F.6][46027b36] medición |
 
-La medición de LifeGPT no es un teorema: el paper la da junto a la temperatura que la cota
-garantiza en cada celda, y la garantía nunca supera la medición.
-
 ## Lo que sigue
 
-El volumen 10, *Dos jugadores, una energía libre*, junta los dos hilos de la serie. Uno es la carrera de
-reglas de los volúmenes 4 y 5. El otro es la atención del volumen 6, ahora en dos personas que se
-leen una a la otra y ajustan sus matrices. Una parte de su resultado central todavía no está demostrada.
-Su pregunta es cuándo las dos comparten una sola energía libre, una cantidad que la atención misma
-define y que, si sólo baja, no deja girar.
+El volumen 10, *Dos jugadores, una energía libre*, no está en esta edición: pregunta cuándo dos
+personas que se leen con atención comparten una sola energía libre.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [46027b36]: paper.md#f6-el-puente-verificado-una-instancia-numérica-completa "ref:46027b36-5c2d-4296-a9e7-24d62fa085bc"

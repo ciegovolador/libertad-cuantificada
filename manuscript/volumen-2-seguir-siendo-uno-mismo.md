@@ -7,22 +7,19 @@ lang: es
 
 ## Resumen
 
-Cambiar el mundo no alcanza: también importa seguir siendo uno mismo mientras se lo intenta. Este
-volumen mide esa segunda libertad. Algo desplaza a una persona de donde estaba, y la pregunta es
+Cambiar el mundo no alcanza: también importa seguir siendo uno mismo mientras se lo intenta. Algo desplaza a una persona de donde estaba, y la pregunta es
 qué pasa después: si el desplazamiento se apaga, si se queda, o si crece hasta romperla. La
 respuesta es un factor: cuánto se multiplica el desplazamiento en cada paso. En el caso ideal, con un factor
 menor que uno el desplazamiento se apaga, con uno se conserva y con más de uno crece. Cuando dos
-personas se responden, ese factor sale del acoplamiento, el mismo número que mide la libertad de
-cambiar el mundo, y las dos libertades van juntas en un tramo y opuestas en otro. En ese juego,
+personas se responden con respuestas rectas, una de ellas con pendiente 1, ese factor sale del acoplamiento, el mismo número que mide la libertad de
+cambiar el mundo. Las dos libertades van juntas en un tramo y opuestas en otro. En ese juego,
 medir el factor pide un solo desplazamiento
 y esperar. Y con muchas direcciones manda la que más amplifica.
 
 ## De dónde viene
 
-El volumen 1 midió la libertad de cambiar el mundo, que allí se llamó libertad-de-meta. El
-**acoplamiento** $\gamma$ es cuánto más se aleja una meta por cada unidad extra de esfuerzo de quien
-la persigue, y esa libertad es $1-\gamma$: cero en $\gamma=1$, donde empujar más no cambia nada.
-Este volumen mide la otra libertad y termina reencontrando ese mismo $\gamma$. Se puede leer solo.
+El volumen 1 midió la libertad de cambiar el mundo, allí llamada libertad-de-meta: $1-\gamma$, con
+$\gamma$ el **acoplamiento**. Este termina reencontrando ese mismo $\gamma$. Se puede leer solo.
 
 ## 1. La pregunta
 
@@ -53,18 +50,22 @@ disolverse.
 - Con $\lvert\lambda\rvert>1$ **explota**: con $\lambda=1{,}1$, a los diez pasos es 2,6 veces más
   grande.
 
+Disolverse y explotar son las dos maneras de terminar; en este caso sólo el filo sigue jugando.
+
 **Resultado 1 (el caso ideal).** Si el entorno multiplica el estado de la persona por $\lambda$ en
 cada paso, la persona se disuelve si $\lvert\lambda\rvert<1$, conserva su tamaño si
 $\lvert\lambda\rvert=1$, y, si su estado no es nulo, explota si $\lvert\lambda\rvert>1$.
 
-Este caso es raro: casi nadie es devuelto por su entorno exactamente en la misma dirección. Sirve
+Este caso es raro: casi nadie es devuelto por su entorno exactamente en la misma dirección. Fuera de
+ese caso la identidad no está dada: se defiende, y las secciones 3 y 6 miden esa defensa. El caso sirve
 para fijar el umbral: $\lvert\lambda\rvert=1$. Es un 1 como el $\gamma=1$ del volumen 1, pero
 acá cuenta el tamaño del factor y no su signo, así que el umbral tiene dos lados, $1$ y $-1$.
 
-Kurt Lewin llamó cuasi-equilibrio estacionario a un estado así, en el que las fuerzas que mueven a
-una persona y las que la sostienen se compensan y el campo se mantiene (Lewin, 1947, *Human
-Relations* 1(1), 5–41, doi:10.1177/001872674700100103). Leído así, el umbral $\lvert\lambda\rvert=1$ es
-ese cuasi-equilibrio.
+Kurt Lewin llamó cuasi-equilibrio estacionario a un nivel en el que las fuerzas que mueven a una
+persona y las que la sostienen se compensan, y al que vuelven si algo la aparta (Lewin, 1947, *Human
+Relations* 1(1), 5–41, doi:10.1177/001872674700100103). Ese nivel no es el umbral $\lvert\lambda\rvert=1$,
+que ni devuelve ni aparta: es un punto de asiento al que las desviaciones vuelven, la primera interpretación
+de la sección 7.
 
 **Lo que cambia para el lector:** la segunda libertad tiene un umbral, y está en 1.
 
@@ -99,7 +100,7 @@ asiento desde cualquier arranque si y sólo si $\lvert\gamma\rvert<1$. Después 
 tamaño de la desviación queda multiplicado por $\lvert\gamma\rvert^m$. Con $\gamma=0$ desaparece en
 dos pasos.
 
-**Lo que cambia para el lector:** cuando dos se responden, el mismo número decide si una puede
+**Lo que cambia para el lector:** cuando dos se responden así, el mismo número decide si una puede
 cambiar a la otra y si las dos siguen siendo quienes eran.
 
 ## 4. Las dos libertades, juntas y opuestas
@@ -117,6 +118,11 @@ la misma manera.
 Con $\gamma$ negativo, más ayuda es más libertad de cambiar el mundo y menos de seguir siendo uno
 mismo.
 
+Una interpretación, no un resultado: las dos libertades se leen sobre las dos rutas con que la
+inferencia activa cierra el error entre lo que se espera y lo que llega (Friston, 2010,
+doi:10.1038/nrn2787). La acción cambia el mundo y es la ruta de la primera; la percepción revisa a qué
+se atiende y es la ruta de la segunda.
+
 Ser libre pide las dos. Libre no es quien no tiene barreras, sino aquel cuyo esfuerzo no es cancelado
 por el entorno, y que puede seguir jugando sin disolverse ni explotar. Como nada de eso se siente desde
 adentro, saberlo exige perturbarse y mirar la respuesta.
@@ -131,15 +137,14 @@ segunda se mide con uno solo: desplazar el esfuerzo una vez desde el punto de as
 queda después. El desplazamiento también es un sondeo; lo que cambia es que alcanza con uno,
 porque la respuesta del otro se ve en el tiempo.
 
-En el ejemplo, la desviación dos pasos después es exactamente $\gamma$ veces la inicial, con su
-signo. Hace falta conocer el punto de asiento, para medir la
+Hace falta conocer el punto de asiento, para medir la
 desviación desde ahí.
 
 **Resultado 3 (la espera mide el acoplamiento).** En el juego de dos personas, con $\gamma\ne1$,
 la desviación respecto del punto de asiento, dos pasos después, es $\gamma$ veces la actual, desde
 cualquier arranque.
 
-**Lo que cambia para el lector:** en un juego de dos, un solo desplazamiento y una espera bastan
+**Lo que cambia para el lector:** en este juego de dos, un solo desplazamiento y una espera bastan
 para conocer las dos libertades.
 
 ## 6. Muchas direcciones
@@ -159,9 +164,6 @@ si $\rho<1$ todo desplazamiento se apaga, por lo menos tan rápido como $K\,q^t$
 Con $\rho<1$, $1-\rho$ es el margen de continuación en general. En el juego de dos personas
 $\rho=\sqrt{\lvert\gamma\rvert}$, y se recupera el margen de la sección 4.
 
-**Lo que cambia para el lector:** con muchas direcciones, seguir siendo uno mismo depende de la
-dirección en la que el entorno más amplifica.
-
 ## 7. Dos interpretaciones del mismo umbral
 
 El punto al que se vuelve importa, y nombrarlo es una interpretación, no un cálculo. En el ejemplo, las
@@ -175,16 +177,15 @@ punto de asiento es conservarse o apagarse. Con $\gamma=1$ no hay margen que med
 punto de asiento.
 
 Con finitos estados posibles, como un tablero de celdas vivas o muertas que cambia siempre de la
-misma manera, explotar es imposible: todo recorrido termina repitiéndose. Ahí seguir siendo uno mismo es
-quedar en un estado no vacío que no cambia, o en un ciclo, y disolverse es terminar en el estado
-vacío.
+misma manera, explotar es imposible: todo recorrido termina repitiéndose. Ahí disolverse es terminar en el estado vacío, y seguir siendo uno mismo es volver al mismo patrón,
+quieto o en un ciclo. Terminar en otro patrón no vacío no es ninguna de las dos.
 
 El *glider* del Juego de la Vida de Conway lo muestra; ahí el tablero es el entorno, y el patrón, la persona. En ese juego cada celda vive o muere según
 cuántas de sus ocho vecinas están vivas, y el *glider* es un patrón de cinco celdas que cada cuatro
 pasos recupera su forma, una celda más allá en diagonal. En un tablero cerrado sobre sí mismo y
 bastante grande vuelve al estado de partida: un ciclo. Se mueve y sigue siendo el
-mismo patrón, pero sin margen: si se cambia una sola celda de las que lo tocan, no vuelve. Es una
-imagen de esta libertad en su filo, no una medida de su factor.
+mismo patrón mientras nada lo toca; si se cambia una sola celda de las que lo tocan, no vuelve. Es una
+imagen de esta libertad sin margen, no una medida de su factor.
 
 **Resultado 5 (tablero finito).** Si los estados posibles son finitos y el cambio es siempre el mismo, todo
 recorrido termina repitiéndose.
@@ -205,9 +206,6 @@ estabilidad por lo que tarda un sistema en volver después de un desplazamiento 
 retorno de la ecología (Pimm, 1984, *Nature* 307, 321–326, doi:10.1038/307321a0). Ese tiempo
 crece cerca de un cambio de régimen (Scheffer y otros, 2009, *Nature* 461, 53–59,
 doi:10.1038/nature08227).
-
-Lo que este volumen agrega es una interpretación: el mismo acoplamiento que mide la primera libertad mide
-la segunda, y las dos se separan cuando el entorno ayuda.
 
 ## 9. Alcance
 

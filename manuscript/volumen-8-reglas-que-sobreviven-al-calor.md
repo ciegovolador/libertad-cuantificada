@@ -18,17 +18,15 @@ el error de un paso queda bajo una cota que decae como una exponencial de la sep
 la temperatura, y por debajo de
 una temperatura explícita el redondeo devuelve la regla exacta, en todos los pasos.
 
-Algunas reglas
+Con claves en las esquinas del cubo, algunas reglas
 aguantan cualquier temperatura y otras no; en tres familias la forma de la regla lo decide, y en
 general la pregunta sigue abierta.
 
 ## De dónde viene
 
-El volumen 7 leyó la regla de un autómata con atención: claves en las esquinas de un cubo, la regla
-como valor, y la temperatura como lo que ablanda la elección. Este volumen pregunta cuándo esa lectura, redondeada,
-devuelve la regla: cuánta temperatura aguanta cualquier regla,
-con cualquier elección de claves, en un paso y en todos los que siguen. La sección 2 repite lo que
-hace falta, así que este volumen se puede leer solo.
+El volumen 7 leyó la regla de un autómata con atención; este pregunta cuándo esa lectura, redondeada,
+la devuelve, con cualquier elección de claves. La sección 2 repite lo que hace falta: se puede leer
+solo.
 
 ## 1. La pregunta
 
@@ -39,8 +37,8 @@ la calcula borrosa. La pregunta es cuánta temperatura aguanta la lectura redond
 equivocarse, en un paso y cuando el autómata corre muchos. Es la pregunta del volumen 2 hecha a una regla: si, empujada
 por el calor, sigue siendo ella misma.
 
-**Lo que cambia para el lector:** la temperatura deja de ser un sí o un no y pasa a tener un precio
-que se puede calcular.
+**Lo que cambia para el lector:** cuánta temperatura aguanta una regla pasa a ser un número que se
+calcula.
 
 ## 2. La lectura
 
@@ -50,7 +48,7 @@ parecen y devuelve el promedio de los **valores** con esos pesos:
 $$w_i=\frac{e^{\langle N,C_i\rangle/T}}{\sum_j e^{\langle N,C_j\rangle/T}},\qquad b=\sum_i w_i\,V_i .$$
 
 $b$ es la **lectura**, lo que la atención devuelve. $\langle N,C_i\rangle$ es el producto escalar,
-la suma de los productos coordenada a coordenada: mide cuánto se parecen dos vectores. Para calcular una regla, cada vecindario posible tiene su
+mide cuánto se parecen dos vectores. Para calcular una regla, cada vecindario posible tiene su
 clave $C_i$; el valor $V_i$ es lo que la regla devuelve en ese vecindario; y la consulta es la clave
 del vecindario actual. La temperatura $T$ fija cuán marcada es la elección: a temperatura baja casi
 todo el peso va a la clave correcta. Con viva $=+1$ y muerta $=-1$, **redondear** es quedarse con el
@@ -59,9 +57,6 @@ $-1$ y $+1$.
 
 El ejemplo es el del volumen 7: tres celdas, ocho vecindarios, las ocho esquinas de un cubo, y la
 regla de la **mayoría**, que devuelve el valor que tienen al menos dos de las tres.
-
-**Lo que cambia para el lector:** calcular una regla con atención es elegir, entre todos los
-vecindarios, el que coincide con el actual.
 
 ## 3. La separación entre claves
 
@@ -107,11 +102,9 @@ En el ejemplo, con valores $\pm1$, $\delta=2$ y $m=8$: $T^\star=\tfrac23/\ln 14\
 $T=0{,}25$ la cota del error es 0,97, menor que 1, y el redondeo acierta.
 
 Toda regla de celdas $\pm1$ es, de una sola manera, una suma de términos, cada uno un producto de
-celdas con un coeficiente: los caracteres del volumen 7. Con estas claves el parecido $\langle N,C_i\rangle$ es una suma sobre celdas, así que el peso de
-cada vecindario es un producto de un factor por celda. Las celdas se sortean como monedas
-independientes, y cada una coincide con la actual con probabilidad $(1+\sigma)/2$, donde
-$\sigma=\tanh\tau$ y $\tau=1/(3T)$ es la inversa de la temperatura por celda. Cada término de la
-regla que lee $k$ celdas queda multiplicado por $\sigma^k$: es el operador de ruido del volumen 7. La mayoría es
+celdas con un coeficiente: los caracteres del volumen 7. Con estas claves la lectura es el operador
+de ruido del volumen 7: las celdas se sortean como monedas independientes, y cada término que lee $k$
+celdas queda multiplicado por $\sigma^k$, con $\sigma=\tanh\tau$ y $\tau=1/(3T)$. La mayoría es
 $\tfrac12(x_1+x_2+x_3)-\tfrac12x_1x_2x_3$, así que su lectura es
 
 $$b=\tfrac12\sigma\,(x_1+x_2+x_3)-\tfrac12\sigma^3x_1x_2x_3 .$$
@@ -121,22 +114,22 @@ vale para toda regla y es conservadora: en ese vecindario $b=\tfrac12(\sigma+\si
 toda temperatura, y la mayoría acierta siempre.
 
 Como cada paso redondeado es exacto por debajo de $T^\star$, el recorrido redondeado coincide con el
-del autómata en todos los pasos. El tablero redondeado de hoy es el del autómata, y lo que lee
-mañana es lo mismo que lee el autómata.
+del autómata en todos los pasos.
 
-**Lo que cambia para el lector:** por debajo de una temperatura que se calcula con la separación, la
-lectura redondeada de cualquier regla es exacta, hoy y en todos los pasos que siguen.
+En la Vida, las 512 claves son las esquinas divididas por 3, y dos vecindarios que difieren en una
+celda se parecen $\tfrac79$; así que $g=\tfrac29$ y $T^\star=\tfrac29/\ln 1022\approx0{,}032$. Por debajo de
+esa temperatura, un *glider*, el patrón de cinco celdas que el volumen 2 leía como una persona, sigue
+siendo un *glider* en todos los pasos del tablero redondeado: el calor no le quita la identidad.
 
 ## 5. Qué reglas aguantan cualquier temperatura
 
-La lectura del ejemplo, término por término, dice para tres familias qué reglas aguantan
-cualquier temperatura y cuáles no. Una regla está **balanceada** si devuelve $+1$ y $-1$ en el mismo
+Una regla está **balanceada** si devuelve $+1$ y $-1$ en el mismo
 número de vecindarios.
 
 **Resultado 4 (tres familias).** Con claves en las esquinas del cubo:
-- una regla que es un solo término, un producto de $k$ celdas con su signo, como la **regla 90**,
-  viva si exactamente una de las dos vecinas está viva, $-x_1x_3$, tiene lectura $\sigma^k$ veces la regla: el redondeo
-  acierta a toda temperatura;
+- una regla que es un solo término, un producto de $k$ celdas con su signo, tiene lectura $\sigma^k$
+  veces la regla, y el redondeo acierta a toda temperatura. Así la **regla 90**, viva si exactamente
+  una de las dos vecinas está viva, $-x_1x_3$;
 - una regla no balanceada y no constante falla a temperatura alta en algún vecindario cuyo valor
   es el minoritario;
 - una regla **separable**, una celda por una función $\psi$ de las otras, falla a temperatura alta
@@ -167,13 +160,14 @@ toda temperatura es su Proposición 3.4. Que una regla no balanceada ni constant
 resultado sobre funciones balanceadas o constantes. La falla de las separables es un corolario de su
 Proposición 3.9.
 
-Lo que este volumen agrega es la separación entre claves como condición necesaria y suficiente para leer toda regla, y una temperatura explícita bajo la cual el recorrido redondeado es exacto. Para las tres familias agrega el puente que las hace visibles desde la atención y un umbral explícito donde el resultado
-original es existencial.
+Lo que este volumen agrega es la separación entre claves como condición necesaria y suficiente para leer toda regla, y una temperatura explícita bajo la cual el recorrido redondeado es exacto. Para las tres familias agrega el puente que las hace visibles desde la atención. Para las no balanceadas
+agrega además un umbral explícito donde el resultado original es existencial.
 
 ## 7. Alcance
 
 Las cotas valen para toda regla y por eso son conservadoras para una regla dada. Qué reglas sobreviven a toda
-temperatura, en general, sigue abierto: la clasificación completa no existe.
+temperatura, en general, sigue abierto: la clasificación completa no existe. Los Resultados 1 a 3
+valen con cualquier familia de claves; el 4, con las esquinas del cubo.
 
 ## 8. En el paper
 
@@ -187,6 +181,7 @@ demostración está verificada por completo, con un programa que revisa demostra
 | 2, el error de un paso | [Proposición 16][4cc3f233] ⊢ |
 | 3, la temperatura que garantiza la regla | [Proposición 16][4cc3f233] ⊢ |
 | 3, el recorrido redondeado es exacto en todos los pasos | [Proposición 16][4cc3f233] ⊢ |
+| 3, un *glider* de la Vida sigue siendo un *glider* por debajo de $T^\star$ | [Proposición 16][4cc3f233] ⊢ |
 | 4, un solo término | [Proposición 21][63d1f692] ⊢ |
 | 4, reglas no balanceadas | [Proposición 21][63d1f692] ⊢ |
 | 4, reglas separables | [Corolario 6][681b8a02] ⊢ |
@@ -198,5 +193,5 @@ y dónde pierde ese peso una red entrenada para jugar a la Vida.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [4cc3f233]: paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:4cc3f233-fedc-4cde-8247-31c484c1f32f"
-[63d1f692]: paper.md#l4-robustez-incondicional-para-reglas-lineales "ref:63d1f692-786f-4cd6-8873-cb2f79a4a405"
-[681b8a02]: paper.md#l4-robustez-incondicional-para-reglas-lineales "ref:681b8a02-2594-4f0e-8d5b-c8ba59ca020c"
+[63d1f692]: paper.md#l4-robustez-incondicional-para-reglas-afines "ref:63d1f692-786f-4cd6-8873-cb2f79a4a405"
+[681b8a02]: paper.md#l4-robustez-incondicional-para-reglas-afines "ref:681b8a02-2594-4f0e-8d5b-c8ba59ca020c"

@@ -9,25 +9,25 @@ lang: es
 
 Dos jugadores se afectan mutuamente, y cada uno corrige despacio su propia regla para equivocarse
 menos. Este volumen pregunta adónde lleva esa carrera de correcciones. En el caso más chico que la
-contiene, todo se calcula a mano, y la respuesta es una de tres: las reglas se asientan, giran para
-siempre o se alejan sin cota. Cada jugador, mirado solo, está en su mejor regla; la carrera puede
+contiene, con la corrección tratada como un movimiento continuo, todo se calcula a mano. La respuesta
+es una de tres: las reglas se asientan, giran en una órbita cerrada en el borde exacto o se alejan sin cota. Cada jugador, mirado solo, está en su mejor regla; la carrera puede
 igual no llegar nunca a ella. Una sola resta entre dos pendientes decide cuál de los tres destinos
 toca.
 
 ## De dónde viene
 
-El volumen 3 siguió a la persona y a su entorno por el lado de la identidad y la cultura. Este vuelve
-al juego de dos personas del volumen 2, $v_{t+1}=u_t+1$ y $u_{t+1}=\gamma v_t+1$, donde las pendientes y
-las constantes estaban fijas. Acá cada constante pasa a ser la **regla** de un jugador: un número que
-suma a su respuesta al otro y puede corregir. La sección 2 repite lo que hace falta, así que este
-volumen se puede leer solo.
+El volumen 3 siguió la identidad y la cultura. Este vuelve al juego de dos personas del volumen 2,
+$v_{t+1}=u_t+1$ y $u_{t+1}=\gamma v_t+1$, con pendientes y constantes fijas. Acá cada constante pasa a
+ser la **regla** de un jugador, que la puede corregir. La sección 2 repite lo que hace falta: se puede
+leer solo.
 
 ## 1. La pregunta
 
 Un perseguidor $P$ y un evasor $E$, la persona y el entorno que le responde, se mueven en una recta. Cada uno tiene una regla: un número que
 suma, en cada paso, a su respuesta a la posición del otro. Las posiciones cambian rápido; las reglas, despacio. Después de
 cada ronda, cada jugador mira cuánto falló y corrige un poco su regla para fallar menos la próxima
-vez. La pregunta es qué hacen las reglas a la larga.
+vez. Leído con Lewin, el evasor es el entorno hecho jugador: reorganiza su respuesta según cómo se
+mueve la persona. La pregunta es qué hacen las reglas a la larga.
 
 **Lo que cambia para el lector:** las reglas pasan de ser datos fijos a ser lo que se mueve, con su
 propio destino.
@@ -53,9 +53,6 @@ error es $\tfrac12(x_E^{+}+x_P)^2$.
 La **parte lenta** es la corrección de las reglas. Entre una corrección y la siguiente, las
 posiciones tienen tiempo de asentarse. Cada jugador corre su regla en la dirección que más baja su
 error, con las posiciones asentadas y la regla del otro tal como está.
-
-**Lo que cambia para el lector:** hay un juego de dos escalas con todo explícito: dos pendientes,
-dos reglas y dos errores.
 
 ## 3. Lo que cada jugador ve
 
@@ -117,6 +114,9 @@ al evasor.
   con frecuencia angular $\omega=\sqrt{2/\Delta}$, sin llegar;
 - si $\beta-\alpha>2$, las reglas se alejan sin cota.
 
+Converger y alejarse ocupan regiones de pendientes; la órbita cerrada es la frontera entre las dos, una
+sola recta. Cualquier cambio de $\beta-\alpha$, por chico que sea, la vuelve espiral hacia adentro o hacia afuera.
+
 El ejemplo fija $\alpha=-\tfrac12$: la posición del perseguidor se mueve medio paso en contra de la
 del evasor. El dial es $\beta$, y el borde está en $\beta=1{,}5$. La tabla da, desde $\theta=(1,0)$,
 la distancia de las reglas a $\theta=0$ en el tiempo lento $s=20$, un horizonte
@@ -133,9 +133,6 @@ En los cuatro casos $|\alpha\beta|<1$: la parte rápida se asienta siempre. La q
 lenta. El juego del volumen 2 con $\gamma=\tfrac12$, es decir $\alpha=1$ y $\beta=\tfrac12$, tiene
 $\beta-\alpha=-\tfrac12$ y $\operatorname{tr}J=5$: si sus constantes se volvieran reglas, convergerían.
 
-**Lo que cambia para el lector:** dos jugadores cuyo único estacionario es la mejor regla de cada uno
-pueden girar alrededor de él para siempre o escaparse, y una sola resta, $\beta-\alpha$, dice cuál.
-
 ## 6. Trabajo previo
 
 La caracterización de los Nash locales en juegos continuos por condiciones de segundo orden es de
@@ -145,22 +142,24 @@ estricto, o converger a puntos que no lo son, es de Mazumdar, Ratliff y Sastry (
 on Mathematics of Data Science* 2(1), 103–131, doi:10.1137/18M1231298). El Resultado 3 es un caso
 en forma cerrada.
 
-Lo que este volumen agrega: un juego de reglas de dos escalas resuelto entero en forma cerrada, con
-sus tres destinos decididos por una sola resta.
-
 ## 7. Alcance
 
 Los Resultados 2 y 3 son del juego de este volumen: estados y reglas de una dimensión, errores
-cuadráticos. Que la corrección real, con pasos chicos y constantes, siga la ecuación
-$\dot\theta=-J\theta$ es un teorema aparte, con sus propias condiciones. Para un juego general vale
-una versión local con los autovalores de $J$, los números $\lambda$ con $Jz=\lambda z$ para algún $z\neq0$,
-como en el volumen 2 pero en tiempo continuo. Las reglas se asientan cuando su parte real es positiva. Ese teorema general tiene partes
-todavía sin demostrar.
+cuadráticos. Que la corrección real, con pasos chicos y constantes, siga
+$\dot\theta=-J\theta$ es un teorema aparte, y sólo en un horizonte fijo. La órbita cerrada no sobrevive
+a pasos de duración fija $h$: en el borde, cada autovalor del paso tiene módulo
+$\sqrt{1+h^2\omega^2}>1$, y la distancia a $\theta=0$ crece a esa tasa.
+
+Para un juego general vale una versión local con los autovalores de $J$, los números $\lambda$ con
+$Jz=\lambda z$ para algún $z\neq0$. Cerca de un estacionario
+donde la parte rápida se asienta, las reglas se asientan si todos tienen parte real positiva, y se alejan
+si alguno la tiene negativa.
 
 ## 8. En el paper
 
 Cada resultado tiene su enunciado en el paper, con su demostración. La marca ⊢ dice que esa
-demostración está verificada por completo, con un programa que revisa demostraciones paso a paso:
+demostración está verificada por completo, con un programa que revisa demostraciones paso a paso; ◐,
+que esa verificación cubre sólo una parte:
 
 | Resultado | En el paper |
 |---|---|
@@ -173,15 +172,15 @@ demostración está verificada por completo, con un programa que revisa demostra
 | 3, convergen | [Proposición 9][fd9648e7] ⊢ |
 | 3, giran | [Proposición 9][fd9648e7] ⊢ |
 | 3, se alejan | [Proposición 9][fd9648e7] ⊢ |
+| alcance, la versión local | [Teorema 1][d3eedbcc] ◐ |
 
 Los números de los ejemplos salen de la matriz $J$ y de integrar $\dot\theta=-J\theta$.
 
 ## Lo que sigue
 
-El volumen 5 se queda con este mismo juego y pregunta por el giro. Pregunta qué parte de $J$ lo produce, por
-qué no es la Reina Roja del volumen 1, cómo depende de la parte rápida, qué cambia si los jugadores
-anticipan, y cómo se mide sin esperar a que empiece.
+El volumen 5 pregunta qué parte de $J$ produce el giro y cómo se lo mide sin esperar a que empiece.
 
 <!-- Referencias al paper: las genera analysis/doc_refs.py desde manuscript/result-ids.json; no editar a mano. -->
 [187a887c]: paper.md#k6-estacionariedad-necesaria-para-nash-no-suficiente "ref:187a887c-180d-49e7-8fdb-640275124ece"
+[d3eedbcc]: paper.md#k7-el-teorema-de-estabilidad-local "ref:d3eedbcc-131e-4d62-8af1-cc5caa667c09"
 [fd9648e7]: paper.md#k9-el-caso-lineal-cuadrático-resuelto-por-completo "ref:fd9648e7-6f62-40a1-921b-3c7b501027ff"
