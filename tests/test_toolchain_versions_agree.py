@@ -111,7 +111,7 @@ def test_ci_coq_job_installs_what_the_readme_documents():
 def test_ci_runs_wasm_coq_guard_with_jscoq_required():
     workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     lint_job = workflow[workflow.index("  lint-and-test:") : workflow.index("\n  build:")]
-    build_job = workflow[workflow.index("  build:") : workflow.index("\n  deploy-preview:")]
+    build_job = workflow[workflow.index("  build:") : workflow.index("\n  deploy-production:")]
 
     for module in (
         "test_coq_check.py",

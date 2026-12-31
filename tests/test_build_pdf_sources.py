@@ -189,17 +189,39 @@ def test_the_deploy_job_can_write():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     job = ci[ci.index("  deploy-production:") :]
     job = job[: job.index("\n  canary:")] if "\n  canary:" in job else job
-    assert "contents: write" in job
+    assert "pages: write" in job
+    assert "id-token: write" in job
+    assert "actions/deploy-pages@v4" in job
 
 
-def test_the_edition_tag_is_passed_to_deploy_through_the_environment():
+def test_pages_deploy_is_limited_to_main_and_edition_tags():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     job = ci[ci.index("  deploy-production:") :]
-    step = job[job.index("- name: Deploy to GitHub Pages") :]
-    run = step[step.index("        run: |") : step.index("        env:")]
-    assert '--message "deploy: ${TAG_NAME} ${GITHUB_SHA}"' in run
-    assert "${{ github.ref_name }}" not in run
-    assert "TAG_NAME: ${{ github.ref_name }}" in step
+    assert (
+        "if: github.event_name == 'push' && (github.ref == 'refs/heads/main' "
+        "|| startsWith(github.ref, 'refs/tags/edicion-'))"
+    ) in job
+    assert "page_url: ${{ steps.deployment.outputs.page_url }}" in job
+    assert "uses: actions/deploy-pages@v4" in job
+
+
+def test_pages_canary_uses_the_deployed_url():
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    canary = ci[ci.index("  canary:") : ci.index("\n  coq-guards:")]
+    assert "PAGES_URL: ${{ needs.deploy-production.outputs.page_url }}" in canary
+    assert 'BASE="${PAGES_URL%/}"' in canary
+    assert "libertadcuantificada.com" not in canary
+
+
+def test_pages_artifact_uses_the_configured_url_and_keeps_nojekyll():
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    build = ci[ci.index("  build:") : ci.index("\n  deploy-production:")]
+    assert "actions/configure-pages@v5" in build
+    assert "id: pages" in build
+    assert "LIBERTAD_BASE_URL: ${{ steps.pages.outputs.base_url }}" in build
+    assert "touch ../artifacts/web/.nojekyll" in build
+    assert "actions/upload-pages-artifact@v3" in build
+    assert "path: artifacts/web" in build
 
 
 def test_site_pdfs_are_built_from_the_current_source():
