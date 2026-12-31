@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 import null_rule_fast_stability as null_rule  # noqa: E402
@@ -22,6 +24,17 @@ STORED = json.loads(
 
 def test_the_artifact_is_the_census():
     assert null_rule.as_record(null_rule.census()) == STORED
+
+
+def test_near_boundary_eigenvalue_is_refined(monkeypatch):
+    matrix = np.diag([1 - 1e-12, 0.5])
+    monkeypatch.setattr(
+        null_rule.np.linalg,
+        "eigvals",
+        lambda _: np.array([1 + 1e-15, 0.5]),
+    )
+
+    assert null_rule.is_fast_stable(matrix)
 
 
 def _fmt(n: int) -> str:
