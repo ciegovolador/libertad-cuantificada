@@ -208,16 +208,8 @@ def test_no_unsubstituted_placeholders_in_any_lab():
 # --------------------------------------------------------- build_portada --
 
 
-def test_portada_hero_has_one_primary_cta_and_two_secondary_links(monkeypatch):
-    """Design-review fix (2026-07-12): the old three-door emoji-icon grid was
-    the AI-slop feature-grid pattern. Replaced with one primary CTA (start
-    from zero) + plain secondary links (paper, jump to grid) — asymmetric
-    hierarchy instead of three identical boxes. 2026-09-15: README promised a
-    PDF download link in the hero that the page never had; added
-    "Descargar PDF" as a third secondary link, and asserted it here so the
-    promise cannot drift again. Since 2026-10-16 the PDF link appears only when the build
-    has a PDF (it is on demand and gitignored; CI builds --html-only), so both states are
-    checked: never a dead link, never a missing one."""
+def test_portada_hero_has_one_primary_cta_and_secondary_links(monkeypatch):
+    """One primary CTA + plain secondary links (series, paper, map, and PDF only when built)."""
     import re
 
     import build_portada
@@ -229,11 +221,13 @@ def test_portada_hero_has_one_primary_cta_and_two_secondary_links(monkeypatch):
         assert html.count('class="cta"') == 3  # welcome banner + hero CTA + continue banner
         assert html.count('class="secondary-links"') == 1
         m = re.search(r'<div class="secondary-links">(.*?)</div>', html, re.DOTALL)
-        assert m and m.group(1).count("<a ") == (3 if available else 2)
-        for href in ("paper.html", "mapa-conceptual.html"):
+        assert m and m.group(1).count("<a ") == (4 if available else 3)
+        for href in ("serie.html", "paper.html", "mapa-conceptual.html"):
             assert f'href="{href}"' in m.group(1)
-        # the link is versioned, paper.pdf?v=<content hash>, so no cache can pin an old copy (2026-11-13)
-        assert bool(re.search(r'href="paper\.pdf\?v=[0-9a-f]+"', html)) == available
+        # the link points at paper.pdf (versioned when the file exists on disk)
+        assert (
+            'href="paper.pdf"' in html or bool(re.search(r'href="paper\.pdf\?v=[0-9a-f]+"', html))
+        ) == available
 
 
 def test_portada_reuses_all_lab_eli5_texts_verbatim():

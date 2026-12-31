@@ -209,7 +209,7 @@ def tag_theorem_blocks(html: str) -> tuple[str, dict[str, str]]:
     label_ids: dict[str, str] = {}
 
     pattern = re.compile(
-        r"(<blockquote>\s*<p>\s*<strong>)(" + "|".join(LABEL_PREFIX) + r")\s+(\d+)\b"
+        r"(<blockquote>\s*<p>\s*(?:<!--[^>]*-->\s*)?<strong>)(" + "|".join(LABEL_PREFIX) + r")\s+(\d+)\b"
     )
 
     def repl(m: re.Match) -> str:

@@ -2,7 +2,7 @@
 
 Dos licencias, por tipo de material (decisión del autor, 2026-11-06):
 
-- **El texto y las figuras** —el paper, los ocho volúmenes de la serie, la guía de lectura, los
+- **El texto y las figuras** —el paper, los nueve volúmenes de la serie, la guía de lectura, los
   textos del sitio— están bajo **Creative Commons Attribution 4.0 International (CC BY 4.0)**,
   abajo.
 - **El código** —`analysis/`, `coq/`, `tests/`, `wasm/`, `.github/` y los scripts del sitio— está

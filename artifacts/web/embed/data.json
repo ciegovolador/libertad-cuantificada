@@ -2,8 +2,8 @@
   {
     "slug": "campo-lab",
     "title": "Laboratorio del campo",
-    "url": "https://ciegovolador.github.io/libertad/campo-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/campo-lab.html\" width=\"700\" height=\"550\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/campo-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/campo-lab.html\" width=\"700\" height=\"550\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 700,
     "height": 550,
     "presets": [
@@ -30,8 +30,8 @@
   {
     "slug": "sc-lab",
     "title": "Laboratorio de S/C — cuánto querés, cuánto podés",
-    "url": "https://ciegovolador.github.io/libertad/sc-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/sc-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/sc-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/sc-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 700,
     "height": 600,
     "presets": []
@@ -39,8 +39,8 @@
   {
     "slug": "meta-lab",
     "title": "Laboratorio de persecución",
-    "url": "https://ciegovolador.github.io/libertad/meta-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/meta-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/meta-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/meta-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 700,
     "height": 600,
     "presets": [
@@ -67,8 +67,8 @@
   {
     "slug": "continuacion-lab",
     "title": "Laboratorio de continuación",
-    "url": "https://ciegovolador.github.io/libertad/continuacion-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/continuacion-lab.html\" width=\"750\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/continuacion-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/continuacion-lab.html\" width=\"750\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 750,
     "height": 600,
     "presets": [
@@ -90,8 +90,8 @@
   {
     "slug": "reglas-lab",
     "title": "Laboratorio del juego lento",
-    "url": "https://ciegovolador.github.io/libertad/reglas-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/reglas-lab.html\" width=\"750\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/reglas-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/reglas-lab.html\" width=\"750\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 750,
     "height": 650,
     "presets": []
@@ -99,8 +99,8 @@
   {
     "slug": "ac-lab",
     "title": "Laboratorio de autómatas celulares",
-    "url": "https://ciegovolador.github.io/libertad/ac-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/ac-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/ac-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/ac-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 800,
     "height": 650,
     "presets": [
@@ -132,36 +132,36 @@
   },
   {
     "slug": "ac-blando-lab",
-    "title": "Laboratorio del AC blando",
-    "url": "https://ciegovolador.github.io/libertad/ac-blando-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/ac-blando-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "title": "Laboratorio del autómata blando",
+    "url": "https://libertadcuantificada.com/ac-blando-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/ac-blando-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 800,
     "height": 600,
     "presets": []
   },
   {
     "slug": "levenshtein-lab",
-    "title": "Laboratorio de Levenshtein + ECI",
-    "url": "https://ciegovolador.github.io/libertad/levenshtein-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/levenshtein-lab.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "title": "Laboratorio de Levenshtein y complejidad económica",
+    "url": "https://libertadcuantificada.com/levenshtein-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/levenshtein-lab.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 850,
     "height": 700,
     "presets": []
   },
   {
     "slug": "attention-lab",
-    "title": "Laboratorio de Atención Encoder-Decoder",
-    "url": "https://ciegovolador.github.io/libertad/attention-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/attention-lab.html\" width=\"900\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "title": "Laboratorio de atención codificador-decodificador",
+    "url": "https://libertadcuantificada.com/attention-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/attention-lab.html\" width=\"900\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 900,
     "height": 700,
     "presets": []
   },
   {
     "slug": "lewin-lab",
-    "title": "Laboratorio del juego lento — la identidad que se transmite",
-    "url": "https://ciegovolador.github.io/libertad/lewin-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/lewin-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "title": "Laboratorio de la instancia softmax — la identidad que se transmite",
+    "url": "https://libertadcuantificada.com/lewin-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/lewin-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 800,
     "height": 600,
     "presets": []
@@ -169,8 +169,8 @@
   {
     "slug": "shannon-lab",
     "title": "Laboratorio de Shannon — capacidad de canal",
-    "url": "https://ciegovolador.github.io/libertad/shannon-lab.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/shannon-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/shannon-lab.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/shannon-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 800,
     "height": 650,
     "presets": [
@@ -193,8 +193,8 @@
   {
     "slug": "tabla-periodica",
     "title": "Tabla periódica de sistemas acoplados por reglas",
-    "url": "https://ciegovolador.github.io/libertad/tabla-periodica.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/tabla-periodica.html\" width=\"900\" height=\"750\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/tabla-periodica.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/tabla-periodica.html\" width=\"900\" height=\"750\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 900,
     "height": 750,
     "presets": []
@@ -202,8 +202,8 @@
   {
     "slug": "mapa-conceptual",
     "title": "Mapa conceptual",
-    "url": "https://ciegovolador.github.io/libertad/mapa-conceptual.html",
-    "iframe": "<iframe src=\"https://ciegovolador.github.io/libertad/mapa-conceptual.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "url": "https://libertadcuantificada.com/mapa-conceptual.html",
+    "iframe": "<iframe src=\"https://libertadcuantificada.com/mapa-conceptual.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
     "width": 850,
     "height": 700,
     "presets": []

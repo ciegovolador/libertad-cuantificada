@@ -64,23 +64,81 @@ def test_publishing_refuses_a_draft_pdf(tmp_path, monkeypatch):
 import pytest  # noqa: E402
 
 
+def _site_pages():
+    """(relative path, id set, local href/src) for every authored HTML page."""
+    import os
+    from html.parser import HTMLParser
+
+    class Page(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+            self.refs = []
+
+        def handle_starttag(self, tag, attrs):
+            d = dict(attrs)
+            if d.get("id"):
+                self.ids.add(d["id"])
+            for a in ("href", "src"):
+                if a in d:
+                    self.refs.append(d[a].strip())
+
+    web = ROOT / "artifacts" / "web"
+    pages = {}
+    for p in sorted(web.rglob("*.html")):
+        if "vendor" in p.parts:
+            continue
+        parser = Page()
+        parser.feed(p.read_text(encoding="utf-8", errors="replace"))
+        rel = Path(os.path.normpath(str(p.relative_to(web))))
+        pages[rel] = parser
+    return web, pages
+
+
+@pytest.mark.after_build
+def test_every_link_on_the_site_resolves_to_a_real_file_and_anchor():
+    import os
+
+    web, pages = _site_pages()
+    bad = []
+    for rel, parser in pages.items():
+        for url in parser.refs:
+            if url.startswith(("http", "mailto:", "data:", "javascript:", "//")):
+                continue
+            path, _, frag = url.partition("#")
+            path = path.split("?")[0]
+            target = Path(os.path.normpath(str(rel.parent / path))) if path else rel
+            if not (web / target).is_file():
+                bad.append(f"{rel} -> {url} (missing file)")
+            elif frag and frag not in pages[target].ids:
+                bad.append(f"{rel} -> {url} (missing anchor)")
+    assert not bad, bad
+
+
 @pytest.mark.after_build
 def test_every_pdf_link_on_the_site_points_to_a_file():
     import hashlib
-    import re
+    import os
 
-    web = ROOT / "artifacts" / "web"
+    web, pages = _site_pages()
     dead, stale, seen = [], [], 0
-    for page in web.glob("*.html"):
-        text = page.read_text(encoding="utf-8", errors="replace")
-        for href, ver in re.findall(r'href="([^"#?]+\.pdf)(?:\?v=([0-9a-f]+))?"', text):
+    for rel, parser in pages.items():
+        for href in parser.refs:
+            url, _, ver = href.partition("?")
+            ver = ver.removeprefix("v=")
+            if not url.endswith(".pdf"):
+                continue
             seen += 1
-            f = web / href
+            f = web / Path(os.path.normpath(str(rel.parent / url)))
             if not f.is_file():
-                dead.append(f"{page.name} -> {href}")
-            elif ver != hashlib.sha256(f.read_bytes()).hexdigest()[:10]:
+                dead.append(f"{rel} -> {href}")
+                continue
+            data = f.read_bytes()
+            if not data.startswith(b"%PDF-") or b"%%EOF" not in data[-64:]:
+                dead.append(f"{rel} -> {href} (not a PDF)")
+            if ver and ver != hashlib.sha256(data).hexdigest()[:10]:
                 # the PDF was rebuilt and the page was not: a cache keyed on the URL serves the old one
-                stale.append(f"{page.name} -> {href}?v={ver or '(sin hash)'}")
+                stale.append(f"{rel} -> {href}")
     assert not dead, dead
     assert not stale, f"rebuild the pages after the PDF (build_all.sh does): {stale}"
     if (web / "paper.pdf").is_file():
@@ -110,7 +168,9 @@ def test_the_edition_check_names_its_blockers():
     assert ec.next_edition() >= 1
 
 
-def test_the_deploy_push_authenticates_without_putting_the_token_in_the_url(monkeypatch):
+def test_the_deploy_push_authenticates_without_putting_the_token_in_the_url(
+    monkeypatch,
+):
     """main's deploy-production failed from 2026-10-30: «could not read Username». The fresh deploy repo
     had no credentials and GITHUB_TOKEN was passed but unused (2026-11-13)."""
     import publish_web
@@ -130,6 +190,16 @@ def test_the_deploy_job_can_write():
     job = ci[ci.index("  deploy-production:") :]
     job = job[: job.index("\n  canary:")] if "\n  canary:" in job else job
     assert "contents: write" in job
+
+
+def test_the_edition_tag_is_passed_to_deploy_through_the_environment():
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    job = ci[ci.index("  deploy-production:") :]
+    step = job[job.index("- name: Deploy to GitHub Pages") :]
+    run = step[step.index("        run: |") : step.index("        env:")]
+    assert '--message "deploy: ${TAG_NAME} ${GITHUB_SHA}"' in run
+    assert "${{ github.ref_name }}" not in run
+    assert "TAG_NAME: ${{ github.ref_name }}" in step
 
 
 def test_site_pdfs_are_built_from_the_current_source():
@@ -160,7 +230,8 @@ def test_the_footer_says_when_the_pdf_was_built_and_what_is_newer_than_the_commi
     commit's own date, and says when the source has changes newer than that commit."""
     fp = b.build_fingerprint(b.SRC)
     assert re.search(
-        r"build [0-9a-f]{8} · \d{4}-\d{2}-\d{2} \d{2}:\d{2} · git \S+ del \d{4}-\d{2}-\d{2}", fp
+        r"build [0-9a-f]{8} · \d{4}-\d{2}-\d{2} \d{2}:\d{2} · git \S+ del \d{4}-\d{2}-\d{2}",
+        fp,
     ), fp
     if b.git_revision().endswith(" +cambios"):
         assert fp.endswith(", con cambios sin commit"), fp

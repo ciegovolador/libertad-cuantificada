@@ -331,6 +331,8 @@ def unwrap_table_figures(typ_src: str) -> str:
         depth = 1
         k = align_start + len(inner_marker)
         while depth > 0:
+            if k >= len(typ_src):
+                raise RuntimeError("unterminated align(center)[...] table block in typst output")
             if typ_src[k] == "[":
                 depth += 1
             elif typ_src[k] == "]":
@@ -343,13 +345,14 @@ def unwrap_table_figures(typ_src: str) -> str:
         # before every table (a content block `[...]` is valid bare markup,
         # so Typst didn't error — it just silently mis-rendered).
         out.append("#" + typ_src[align_start:k])
-        # Now skip forward past #figure(...)'s own matching ")" — discarding
-        # the ", kind: table" (or any other figure-only argument) in between
-        # — by resuming the outer paren-depth count from right after
-        # "#figure(" itself.
+        # Skip the rest of #figure(...)'s args (e.g. ", kind: table") from the
+        # end of the align block. Starting at k avoids rescanning content blocks,
+        # where parens in text can desync a naive counter.
         depth = 1
-        m = j + len("#figure(")
+        m = k
         while depth > 0:
+            if m >= len(typ_src):
+                raise RuntimeError("unterminated #figure(...) table wrapper in typst output")
             if typ_src[m] == "(":
                 depth += 1
             elif typ_src[m] == ")":
