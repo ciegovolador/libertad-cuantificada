@@ -1,4 +1,4 @@
-src: reviews/revision-conceptual-publicacion-2026-10-08.md, ítems C2 (arte previo) y C3 (encuadre de
+src: reviews/division/revision-conceptual-publicacion-2026-10-08.md, ítems C2 (arte previo) y C3 (encuadre de
      «libertad»); pedido del usuario 2026-10-08: «dig deeper in 4 and 3».
 title: Arte previo de la Proposición 23 y del par γ/identificabilidad — identificadores verificados, delta
        por resultado, y qué queda del encuadre «libertad»
@@ -31,7 +31,7 @@ gana una ley de conservación explícita. **Comprobar antes de escribirlo en nin
 conservación de $B=W_qW_q^\top-W_kW_k^\top$ con $\mu=0$ es la identidad $\dot B=-2\mu B$ que el paper
 ya tiene (⊢). Lo nuevo: con $\mu>0$ todo estacionario es **balanceado** y el cociente es el juego en
 $A$ con penalización **nuclear**, donde la silla del rayo sobrevive. Ver
-`reviews/revision-conceptual-publicacion-2026-10-08.md` C7–C9 y `analysis/gauge_quotient_check.py`.
+`reviews/division/revision-conceptual-publicacion-2026-10-08.md` C7–C9 y `analysis/gauge_quotient_check.py`.
 
 # 2. Encuadre de «libertad» (C3), cavado
 

@@ -17,24 +17,33 @@ eta predicts that a complex pair destabilizes, so only second-order damping can 
 Run: python3 analysis/null_rule_fast_stability.py
 """
 
+import json
+from pathlib import Path
+
+import mpmath as mp
 import numpy as np
+
+ARTIFACT = Path(__file__).resolve().parent.parent / "artifacts" / "null_rule_fast_stability.json"
 
 SEED = 3
 N_DRAWS = 20_000
 ETA_MAX = 0.05
+EIGENVALUE_REFINEMENT_TOL = 1e-10
 
 
 def linearization(d, R, lam, mu, beta_p, beta_e, eta, Wv_p, Wv_e):
-    I = np.eye(d)
+    identity = np.eye(d)
     Z = np.zeros((d, d))
     Cp = eta * Wv_p / R
     Ce = eta * Wv_e / R
-    return np.block([
-        [(1 - lam) * I, lam * I, Cp, Z],
-        [beta_p * I, (1 - beta_p) * I, Z, Z],
-        [Ce, Z, (1 - mu) * I, mu * I],
-        [Z, Z, beta_e * I, (1 - beta_e) * I],
-    ])
+    return np.block(
+        [
+            [(1 - lam) * identity, lam * identity, Cp, Z],
+            [beta_p * identity, (1 - beta_p) * identity, Z, Z],
+            [Ce, Z, (1 - mu) * identity, mu * identity],
+            [Z, Z, beta_e * identity, (1 - beta_e) * identity],
+        ]
+    )
 
 
 CLASSES = ("some Re>=0", "left, complex", "left, real")
@@ -49,6 +58,16 @@ def loop_class(A, tol=1e-9):
     return "left, complex"
 
 
+def is_fast_stable(A):
+    eigenvalues = np.linalg.eigvals(A)
+    if np.any(np.abs(np.abs(eigenvalues) - 1) < EIGENVALUE_REFINEMENT_TOL):
+        with mp.workdps(80):
+            precise_A = mp.matrix([[mp.mpf(float(value)) for value in row] for row in A])
+            precise_eigenvalues = mp.eig(precise_A, left=False, right=False)
+            return max(abs(value) for value in precise_eigenvalues) < 1
+    return max(abs(eigenvalues)) < 1
+
+
 def census(n_draws=N_DRAWS, seed=SEED):
     """Counts of (class of the cross value loop's spectrum, fast-stable) over random draws."""
     rng = np.random.default_rng(seed)
@@ -61,9 +80,21 @@ def census(n_draws=N_DRAWS, seed=SEED):
         Wv_p = rng.normal(size=(d, d))
         Wv_e = rng.normal(size=(d, d))
         cls = loop_class(Wv_p @ Wv_e)
-        rho = max(abs(np.linalg.eigvals(linearization(d, R, lam, mu, beta_p, beta_e, eta, Wv_p, Wv_e))))
-        counts[(cls, bool(rho < 1))] += 1
+        A = linearization(d, R, lam, mu, beta_p, beta_e, eta, Wv_p, Wv_e)
+        counts[(cls, is_fast_stable(A))] += 1
     return counts
+
+
+def as_record(c, n_draws=N_DRAWS, seed=SEED):
+    return {
+        "draws": n_draws,
+        "seed": seed,
+        "eta_max": ETA_MAX,
+        "classes": {
+            cls: {"fast_stable": c[(cls, True)], "total": c[(cls, True)] + c[(cls, False)]}
+            for cls in CLASSES
+        },
+    }
 
 
 def main():
@@ -72,6 +103,8 @@ def main():
     for cls in CLASSES:
         tot = c[(cls, True)] + c[(cls, False)]
         print(f"spec(W_v^P W_v^E) {cls:14s}: fast-stable in {c[(cls, True)]} of {tot}")
+    text = json.dumps(as_record(c), indent=2, ensure_ascii=False) + "\n"
+    ARTIFACT.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

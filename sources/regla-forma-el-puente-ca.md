@@ -52,7 +52,9 @@ la regla): la alineación de las **cuatro clases** de Wolfram con los regímenes
 `Λ` sigue siendo **heurística** (`automatas-celulares.md` §3).
 
 ⚠ Dos precisiones que la identidad necesita. (i) En el AC la regla **reemplaza** el estado
-(`p_{t+1}=b`, sin residual); la conexión residual `p_{t+1}=p_t+η b` (§0) es la versión suave.
+(`p_{t+1}=b`, sin residual); la conexión residual `p_{t+1}=p_t+η b` (§0) **no** es su versión suave:
+son dos cableados de la misma lectura `b(T)`, con puntos fijos distintos (`b=p` y `b=0`). El que sí contiene
+al reemplazo es el amortiguado `p_{t+1}=p_t+α(b_t−p_t)` en `α=1` (paper, Apéndice K.3); corregido 2026-10-30.
 (ii) Con una codificación de vecindarios **no** ortonormal (p. ej. binaria cruda) el `argmax`
 no recupera la regla (hay empates): la identidad **depende** de la codificación one-hot.
 

@@ -1,6 +1,6 @@
 (** * A Bendixson margin for observation delay.
 
-    Proposicion 7 splits a game Jacobian into a symmetric part S_J (real
+    The Bendixson split of a game Jacobian: a symmetric part S_J (real
     spectrum, flip crossings) and an antisymmetric part A (rotation, Hopf),
     and bounds Re lambda by S_J and |Im lambda| by |A|_2 (Bendixson 1902).
     DelaySymmetricBlocksSafe.v shows that with NO antisymmetric part an

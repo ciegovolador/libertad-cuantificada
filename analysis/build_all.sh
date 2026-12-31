@@ -96,6 +96,16 @@ if [ ! -d analysis/node_modules/katex ]; then
   (cd analysis && npm install)
 fi
 
+# --- 2b. Counts and generated citations, burned in before anything renders ---
+# Every count that describes the tree (theories, lines, Apéndice O rows) is a template value
+# (analysis/counts.py), and each volume's «En el paper» column is generated
+# (analysis/donde_refutarlo.py); both run first so no build ships a stale number (2026-11-06).
+log "Counts and the «Dónde refutarlo» column"
+"$PY" analysis/counts.py
+"$PY" analysis/donde_refutarlo.py
+"$PY" analysis/doc_refs.py
+ok "counts, refutation column and paper citations current"
+
 # --- 3. Figures --------------------------------------------------------------
 log "Figure 1: tricotomía del acoplamiento"
 "$PY" analysis/fig_tricotomia.py
@@ -110,10 +120,20 @@ if [ "$HTML_ONLY" -eq 1 ]; then
   log "Paper: manuscript/paper.md -> artifacts/paper.html (HTML only, no PDF)"
   "$PY" analysis/build_pdf.py --html
   ok "artifacts/paper.html"
+  # no PDF on the site in this mode, not even an older one: a page would link a PDF older than itself
+  rm -f artifacts/web/paper.pdf artifacts/web/volumenes/*.pdf
+  warn "--html-only: el sitio queda sin PDF (ni uno viejo)"
 else
   log "Paper: manuscript/paper.md -> artifacts/paper.{html,pdf}"
   "$PY" analysis/build_pdf.py
   ok "artifacts/paper.pdf"
+  log "Serie: manuscript/volumen-*.md -> artifacts/volumenes/*.pdf (ERRATA.md: cada edición los incluye)"
+  "$PY" analysis/build_pdf_typst.py manuscript/volumen-*.md
+  ok "artifacts/volumenes/"
+  log "Monografías: cortadas de manuscript/paper.md -> artifacts/monografias/*.pdf"
+  "$PY" analysis/monographs.py --write
+  "$PY" analysis/build_pdf_typst.py artifacts/monografias/*.md
+  ok "artifacts/monografias/"
 fi
 
 # --- 5. Web site (orchestrator: paper, shared components, 11 labs, 
@@ -127,13 +147,10 @@ ORCH_ARGS=()
 "$PY" analysis/build_orchestrator.py ${ORCH_ARGS[@]+"${ORCH_ARGS[@]}"}
 ok "artifacts/web/ (papel + 11 laboratorios + sync + embed + portada + páginas de referencia)"
 
-# Copy PDF into web root so the nav rail links work from both artifacts/ and artifacts/web/
-if [ -f artifacts/paper.pdf ]; then
-  cp artifacts/paper.pdf artifacts/web/paper.pdf
-  ok "artifacts/web/paper.pdf (copiado para la barra de navegación)"
-else
-  warn "artifacts/paper.pdf not found (skipping copy to web/)"
-fi
+# The PDFs reach the site from build_pdf_typst.py itself (paper and volumes), marked «Borrador» unless
+# HEAD is an edition tag. The edition rule (ERRATA.md) is enforced by publish_web.py, which refuses to
+# publish a draft PDF. Until 2026-11-13 this step copied only for a tagged clean tree, so the local site
+# kept an untracked 2026-10-30 build forever: no edition had ever been tagged.
 
 # --- 6. Coq interactive web: built by the orchestrator (Phase 5) above, unless
 # --skip-coq-web passed --skip build_coq_web.py. It used to be re-run here as well,

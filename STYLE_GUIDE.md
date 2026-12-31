@@ -53,7 +53,7 @@ Antes de dar por cerrada una sección narrativa (resumen, introducción, motivac
 *   **Turing (1950), "Computing Machinery and Intelligence":** Texto fundacional de la IA, planteado como una pregunta simple ("¿Pueden pensar las máquinas?"). Evita el manual de ingeniería denso a favor de una prosa conversacional y un experimento mental accesible —el "Imitation Game" (hoy Test de Turing)— para explicar conceptos computacionales abstractos a un lector no especializado.
 *   **Vaswani et al. (2017), "Attention Is All You Need":** Introdujo la arquitectura Transformer, motor de los LLM modernos. Tiene un título memorable (poco común en ciencias de la computación) y, sobre todo, propone una arquitectura radicalmente simplificada: descarta sistemas legacy complejos y enredados a favor de un diseño modular fácil de escalar y extender por otros desarrolladores.
 *   **Por qué funcionan — ganchos conceptuales, brevedad y reusabilidad:** Anclan ideas complejas a algo intuitivo (una escalera de doble hélice, un juego de imitación, una palabra pegadiza como "attention"); no ahogan al lector en jerga —plantean el problema, proponen la solución y se apartan—; y entregan una herramienta, modelo o marco que otros pueden tomar y aplicar de inmediato a su propio trabajo.
-*   **Cómo replicar el estilo:** Tratar el borrador como un plano arquitectónico por capas —separar lo conceptual/estructural de lo técnico/metodológico, de modo que el lector vea la "planta" de la idea antes de que se le exija mirar el cableado—; que el abstract y la introducción no solo resuman sino que vendan la visión, indicando en lenguaje llano qué está roto y cómo se arregla; y empaquetar el resultado (flujo de trabajo, filosofía o código) de forma modular y "plug-and-play", de manera que el lector pueda extraerlo y aplicarlo directamente a su propio proyecto.
+*   **Cómo replicar el estilo:** Tratar el borrador como un plano arquitectónico por capas —separar lo conceptual/estructural de lo técnico/metodológico, de modo que el lector vea la "planta" de la idea antes de que se le exija mirar el cableado—; que el abstract y la introducción no solo resuman sino que digan la visión (§XXIV: describir, no convencer), indicando en lenguaje llano qué está roto y cómo se arregla; y empaquetar el resultado (flujo de trabajo, filosofía o código) de forma modular y "plug-and-play", de manera que el lector pueda extraerlo y aplicarlo directamente a su propio proyecto.
 
 ## VII. Protocolo de Doble Audiencia (Máximo Rigor + Máxima Accesibilidad)
 
@@ -65,11 +65,11 @@ un mismo lector puede o no atravesar —igual que el §III del Apéndice ya sepa
 (cuerpo) de demostración (apéndice); esta es la misma idea aplicada un nivel más arriba, a
 la audiencia en vez de a la prueba.
 
-*   **Regla de capas, no de dilución:** Cada nivel de rigor vive en su propia capa textual, nunca mezclado en el mismo párrafo. El cuerpo riguroso (definiciones, notación, teoremas) **no se reescribe** para simplificarlo — se le antepone una capa de acceso, igual que el apéndice de demostraciones contiene lo que el cuerpo sólo referencia.
-*   **Capa 0 — apertura accesible (obligatoria, tejida en el Resumen, no una sección aparte):** El Resumen técnico abre con 2-4 frases sin fórmulas ni jerga sin explicar, en prosa llana, antes de que aparezca el primer símbolo — no como una segunda sección rotulada "Resumen accesible" con las 5 W (§V) explícitas, sino como el punto de entrada natural del mismo párrafo. Las 5 W se responden **implícitas** en esa apertura y en el resto del Resumen (qué se cuantifica, por qué importaba que estuviera abierto), nunca como una lista rotulada Qué/Quién/Dónde/Cuándo/Por qué. Es el equivalente al *significance statement* de PNAS o al *lay summary* de *Nature*, fusionado con el resumen técnico en vez de duplicado junto a él. Prueba de aceptación: si un lector de bachillerato lee sólo esas primeras frases, entiende *qué se afirma* y *por qué importa*, aunque no pueda verificar *cómo* — y no hay una segunda sección que repita esa misma promesa con otras palabras.
-*   **Capa 1 — Ancla intuitiva por sección mayor:** Cada sección `##` que introduce un objeto formal nuevo (una Definición, un Teorema) abre con **una o dos frases de anclaje** en prosa, sin símbolos, antes de la notación — al estilo del "Imitation Game" de Turing (§VI): una analogía o pregunta concreta que el lector no técnico puede sostener en la cabeza mientras cruza el bloque formal que sigue. No sustituye a la definición formal; la antecede.
-*   **Capa 2 — Cuerpo riguroso (intacto):** Definiciones, notación, enunciados de Proposición/Teorema y su empaquetado lógico se mantienen exactamente al nivel de rigor que exigiría una revista como *Nature* o *Science*: sin recortes, sin "para simplificar". Esta capa es la que ya rige el resto de la guía (§I–§IV).
-*   **Capa 3 — Demostraciones (ya resuelto, §IV):** Vive en el apéndice de demostraciones dedicado; no cambia con este protocolo.
+*   **Regla de niveles, no de dilución** (niveles de lectura dentro de un texto; las capas de la obra son las de §XXV): Cada nivel de rigor vive en su propia capa textual, nunca mezclado en el mismo párrafo. El cuerpo riguroso (definiciones, notación, teoremas) **no se reescribe** para simplificarlo — se le antepone una capa de acceso, igual que el apéndice de demostraciones contiene lo que el cuerpo sólo referencia.
+*   **Nivel 0 — apertura accesible (obligatoria, tejida en el Resumen, no una sección aparte):** El Resumen técnico abre con 2-4 frases sin fórmulas ni jerga sin explicar, en prosa llana, antes de que aparezca el primer símbolo — no como una segunda sección rotulada "Resumen accesible" con las 5 W (§V) explícitas, sino como el punto de entrada natural del mismo párrafo. Las 5 W se responden **implícitas** en esa apertura y en el resto del Resumen (qué se cuantifica, por qué importaba que estuviera abierto), nunca como una lista rotulada Qué/Quién/Dónde/Cuándo/Por qué. Es el equivalente al *significance statement* de PNAS o al *lay summary* de *Nature*, fusionado con el resumen técnico en vez de duplicado junto a él. Prueba de aceptación: si un lector de bachillerato lee sólo esas primeras frases, entiende *qué se afirma* y *por qué importa*, aunque no pueda verificar *cómo* — y no hay una segunda sección que repita esa misma promesa con otras palabras.
+*   **Nivel 1 — Ancla intuitiva por sección mayor:** Cada sección `##` que introduce un objeto formal nuevo (una Definición, un Teorema) abre con **una o dos frases de anclaje** en prosa, sin símbolos, antes de la notación — al estilo del "Imitation Game" de Turing (§VI): una analogía o pregunta concreta que el lector no técnico puede sostener en la cabeza mientras cruza el bloque formal que sigue. No sustituye a la definición formal; la antecede.
+*   **Nivel 2 — Cuerpo riguroso (intacto):** Definiciones, notación, enunciados de Proposición/Teorema y su empaquetado lógico se mantienen exactamente al nivel de rigor que exigiría una revista como *Nature* o *Science*: sin recortes, sin "para simplificar". Esta capa es la que ya rige el resto de la guía (§I–§IV).
+*   **Nivel 3 — Demostraciones (ya resuelto, §IV):** Vive en el apéndice de demostraciones dedicado; no cambia con este protocolo.
 *   **Glosario de notación de una pasada:** Todo símbolo nuevo se explica en su primer uso con una glosa entre paréntesis en español llano (p. ej. "$\gamma$ (cuánto responde el entorno a mi esfuerzo)"), además de figurar en la tabla canónica de símbolos (Apéndice A / `NUCLEO.md`). Esto cuesta una frase y evita que la Capa 2 excluya al lector que sí quiere intentar seguir la notación sin ser especialista.
 *   **Prueba de coherencia (aplicar en cada auditoría):** (a) ¿Existe Capa 0 y pasa la prueba de aceptación de secundaria? (b) ¿Cada sección mayor tiene su ancla de Capa 1 antes del primer símbolo? (c) ¿La Capa 2 no fue recortada para "ayudar" al lector no técnico (el rigor se protege ahí, no se sacrifica)? (d) ¿Todo símbolo nuevo tiene su glosa en la primera aparición? Si una capa falta, se agrega esa capa — nunca se reescribe otra capa para compensar.
 
@@ -91,7 +91,7 @@ hubiera escrito de una sola vez, por alguien que ya sabía adónde iba.
 
 *   **Sin citas a archivos internos de trabajo.** Nunca citar, en el texto final, un archivo que el lector del documento terminado no puede abrir: notas de sesión, auditorías, planes, `sources/*.md`, `NUCLEO.md`, `STYLE_GUIDE.md` (este mismo archivo), `reviews/MATH_AUDIT.md`, `reviews/MANUSCRIPT_REVIEW.md`, o cualquier `.md`/`.py`/`.sh` del repositorio de desarrollo. Si el contenido citado es sustantivo y falta en el documento, **se incorpora** (nueva sección/apéndice, o se resume inline); si es prescindible, se borra la cita entera, no se deja el nombre del archivo. Detector: `grep -n '\.md\|`sources/\|`NUCLEO\|`analysis/\|`coq/' <documento>` — cualquier resultado fuera de un "Material suplementario" declarado al final es sospechoso.
 *   **Sin numeración fantasma.** Nunca referenciar una sección, ítem o número que existió en una versión anterior del documento pero ya no existe en la actual ("§2.3 original", "la antigua Proposición 1", "el ítem que era X"). Si el lector busca esa sección y no la encuentra, el documento parece roto aunque esté completo. Si renombrar/renumerar dejó una nota de compatibilidad tipo "esto se llamaba X, ahora es Y", esa nota se borra en cuanto ya no queda ningún rastro de X en el documento — no tiene destinatario. Detector: buscar "original", "antigu[ao]", "ahora es", "ya no es" cerca de un número de sección o de resultado.
-*   **Sin narrar el proceso de edición.** Nunca describir, en el texto final, qué se movió, qué se reescribió, qué "se queda aquí en el lugar que ya tenía", o "en el sitio donde antes iba" algo. Esas frases hablan del archivo, no del tema. La convención editorial (p. ej. "el cuerpo afirma, el apéndice prueba") se explica en presente, como una regla del documento tal como es — nunca como el resultado de una reorganización que el lector debería reconstruir. Detector: "reubicad", "se movió", "reescrito/a", "en el lugar que ya tenía", "donde antes iba", "versión anterior/previa del documento".
+*   **Sin narrar el proceso de edición.** Nunca describir, en el texto final, qué se movió, qué se reescribió, qué "se queda aquí en el lugar que ya tenía", o "en el sitio donde antes iba" algo. Esas frases hablan del archivo, no del tema. La convención editorial (p. ej. "el cuerpo afirma, el apéndice prueba") se explica en presente, como una regla del documento tal como es — nunca como el resultado de una reorganización que el lector debería reconstruir. Detector: "reubicad", "se movió", "reescrito/a", "en el lugar que ya tenía", "donde antes iba", "versión anterior/previa del documento". Vale también para los volúmenes, que son texto terminado: uno anunciaba el siguiente con «Se escribe cuando su resultado central esté demostrado entero». Se dice el hecho («una parte de su resultado central todavía no está demostrada»), no el plan de escritura. Guarda: `self_references` en `tests/test_paper_readability.py`, sobre el paper y cada volumen (2026-11-07).
 *   **Sin comparar con un borrador fantasma.** Nunca escribir como si el lector ya hubiera leído una versión previa del mismo párrafo ("hasta aquí, cierto y trivial", "el contenido nuevo está en...", "esto ya señalaba que..."). Si una idea es simple, se afirma como simple, sin el "hasta aquí" que presupone una comparación que el lector nunca vio. Detector: "hasta aquí", "el contenido nuevo", "ya señalaba", "como ya se dijo antes" — cualquiera de estos exige leer el párrafo completo para confirmar si describe matemática (válido) o versiones del texto (bug).
 *   **Sin metadatos de sesión.** Nunca dejar fechas de revisión, nombres de modelo/agente ("revisión fable", "referee 2026-07-07", "Claude Code"), ni checkpoints de auditoría dentro del texto final — esos viven en el control de versiones (`git log`), no en el documento. Detector: `grep -niE '2026-[0-9]{2}-[0-9]{2}|revisión (fable|opus)|referee|checkpoint|claude|sonnet|opus\b'`.
 *   **Regla del diagnóstico: si el arreglo necesita una nota que lo explique, el arreglo
@@ -332,10 +332,11 @@ matemática/import formal sin nombre.
 *   **Narrar la cobertura interna de Coq (qué incisos, qué falta, "compila sin
     `Admitted` para X pero no Y") es una cita a un archivo interno aunque no se nombre el
     archivo** — viola §VIII igual que citar `coq/theories/Archivo.v` por su nombre. La
-    cobertura de verificación mecánica tiene un solo lugar en el documento final (§6.4,
-    la tabla ⊢/◐/∅) — el mismo principio de "un símbolo, una nota, un lugar" de §IX,
-    generalizado a estatus de verificación. Un enunciado en el cuerpo señala esa tabla
-    con `*(Verificación mecánica: §6.4.)*`, sin narrar el desglose ahí mismo.
+    cobertura de verificación mecánica tiene un solo lugar en el documento final (el
+    Apéndice O: su cobertura en O.1, la tabla ⊢/◐/∅ en O.2; fue §6.4 hasta el 2026-11-07) — el
+    mismo principio de "un símbolo, una nota, un lugar" de §IX, generalizado a estatus de
+    verificación. Un enunciado en el cuerpo señala esa tabla con `*(Verificación mecánica:
+    Apéndice O.)*`, sin narrar el desglose ahí mismo.
 *   **Un renombre de símbolo se propaga a todo el documento o no se hace.** Renombrar un
     símbolo colisionante (p. ej. por §IX) sólo en el enunciado principal de un Teorema o
     Proposición, dejando el nombre viejo en los apéndices de demostración que lo citan,
@@ -376,10 +377,14 @@ matemática/import formal sin nombre.
     numeración global dejó de ser abierto a la extensión sin modificación (violación de
     OCP) — cuando eso pase, es momento de considerar una renumeración dedicada, no de
     agregar el siguiente sufijo.
-*   **Si el texto tiene que explicarle al lector cómo está numerado, la numeración ya
-    falló.** Una nota como "los enunciados se numeran por contador global, no por orden
-    de aparición" es narrar el proceso de construcción del documento al lector (mismo
-    principio que §VIII) en vez de resolver el problema que esa nota describe.
+*   **Si el texto tiene que excusar su numeración, la numeración ya falló.** Una nota como
+    "los enunciados se numeran por contador global, no por orden de aparición" excusa un
+    artefacto de la escritura —huecos, sufijos, inserciones donde convenía— y narra el proceso
+    de construcción del documento al lector (mismo principio que §VIII) en vez de resolver el
+    problema. Declarar que los números son **identificadores estables** no es una excusa: es
+    la clave de lectura que corresponde cuando renumerar cuesta más de lo que gana el lector,
+    según la regla que sigue. Las dos reglas no chocan; la primera dice qué nota delata una
+    numeración fallida, la segunda cuándo arreglarla renumerando.
 *   **Renumerar no es gratis aunque exista la tabla de redirecciones: crea ambigüedad.**
     Desde 2026-09-03 cada resultado y subsección lleva un UUID anclado y las etiquetas
     viejas se resuelven por `manuscript/result-aliases.json`, así que renumerar dejó de
@@ -400,7 +405,13 @@ matemática/import formal sin nombre.
       dependen de él). Rotarlo dejaría ambiguas K.1–K.4 con **147** citas externas —K.3
       sola tiene 101— a cambio de borrar una nota de tres líneas. No se hace: es
       exactamente el caso donde el número es un identificador con dependientes y la nota
-      declara una clave.
+      declara una clave. *Re-medido el 2026-11-06*, cuando una revisión volvió a pedirlo:
+      unas 130 citas en el paper y unas 270 en unos 60 archivos vivos, más los registros
+      fechados que no se reescriben; y el lector no pierde nada, porque K.4 ya está
+      **físicamente** primero, donde K.1–K.3 lo necesitan (enuncia la Definición 7 y la
+      estabilidad rápida). Se mantiene. Lo que sí se arregló es el lado del lector: toda cita
+      de un resultado antes de su enunciado lleva puntero
+      (`test_appendix_forward_citations_carry_a_pointer`).
     - *Corolarios, NO renumerados (2026-10-25).* Tampoco tienen huecos (1–7, únicos);
       el orden de lectura es 1, 2, 7, 3, 4, 6, 5, porque cada uno vive junto al resultado
       del que sale (el 7, ex «2bis», tomó el siguiente número libre). Ordenarlos cambiaría
@@ -753,6 +764,37 @@ lo nombran en una frase llana y apuntan ahí. La apertura (Resumen, §1) dice qu
 sin el vocabulario técnico; la tabla de verificación vive en un apéndice (Apéndice O) y §6.4
 lleva sólo sus conteos, derivados por un test.
 
+**Un resumen nunca es el único hogar de un resultado (2026-11-06).** La revisión editorial del
+2026-10-31 pidió colapsar las autodescripciones de §5 y §6.1, y no se podía. Debajo había una
+causa: un resultado mecanizado (la libertad-de-meta sola es degenerada) estaba enunciado **sólo**
+en §6.1, su fila del Apéndice O se rotulaba «§6.1», y dos frases del cuerpo citaban
+«§6.1, ítem N» en vez del resultado. Acortar un resumen así borra la afirmación, y por eso el
+resumen crecía. Regla: cada sección de resumen tiene **un** trabajo. §5 es el alcance y el
+problema abierto, y §6.1 sitúa cada contribución frente a la literatura. (El mapa de §1.1 se
+cortó el 2026-11-07: repetía §2–§4 y el Apéndice O, y sus dos frases propias pasaron a §2 y a §5;
+`reviews/division/plan-esencia-2026-11-07.md`, ítem 7.) Todo lo
+que un resumen enuncia vive antes en su resultado, y las citas apuntan al resultado. La guarda
+es `test_no_result_lives_only_in_a_summary_section` en `tests/test_paper_readability.py`: falla
+con «§6.1, ítem N» y con una fila del Apéndice O rotulada por §1.1, §5, §6.1, §7 o el Resumen.
+Arreglado así: la degeneración pasó al Apéndice J, el ítem de §6.1 que repetía la primera capa
+de §1.1 (Observación 1) se borró, y el estado del puente quedó sólo en §5.
+
+**Un conteo se calcula, no se escribe (2026-11-06).** El bloque nativo pasó de 46 a 45 teorías,
+y el «46» escrito a mano estaba en siete lugares. El día anterior el README decía 237 teorías WASM
+cuando había 242. Una guarda por número encuentra el desvío después; una plantilla lo impide. Todo
+conteo que describe el árbol es un marcador `<!--#nombre-->N<!--/#-->` que `analysis/counts.py`
+reescribe desde los archivos, y la construcción lo corre primero. Fuera de un marcador, una frase de
+conteo hace fallar `tests/test_counts.py`.
+
+**La plantilla cubre sólo los archivos que conoce (2026-11-12).** Con todos los marcadores al día, la
+página de la serie decía «ocho volúmenes» y una prueba esperaba 8, porque un generador en Python y una
+prueba quedan fuera de `DOCS`. ERRATA y esta guía también lo decían. Tres reglas:
+- un generador o una prueba lee el conteo de `counts.VALUES` o de los archivos, nunca lo escribe;
+- un formato sin comentarios (YAML, JSON) va en `PLAIN`, donde `counts.py` reescribe la frase;
+- un texto que no necesita el número no lo dice: «cada volumen», no «los nueve volúmenes».
+
+Al agregar un volumen, buscar el número viejo en cifras y en palabras en `tests/` y `analysis/`.
+
 **Las páginas generadas citan el paper por identificador, también las secciones.** La
 portada, el sitio y el mapa conceptual citaban «§5.4», «Ap. I» o «Proposición 8 (LQ)» a mano,
 y cada renumeración los dejaba apuntando a otra cosa —el laboratorio de autómatas llevaba al
@@ -798,6 +840,15 @@ per-archivo y puede cubrir parte de un resultado); lo contrario es el sobre-anun
 guarda se verificó no vacua inyectando el defecto, y en su primera corrida encontró un caso
 que **ninguno de los dos revisores independientes había reportado** (la Proposición 5, ⊢ en
 la tabla y ◐ en el paper porque su parte (a) no está mecanizada).
+
+**Un renombre de notación es una retractación, y además tiene que compilar (2026-11-06).** El
+paso de notación del día renombró $\rho$, $\kappa$, $A$, $B$ y $t$ en el paper con guiones y
+guardas. El comité de la misma tarde encontró dos defectos de ese trabajo. Cinco fórmulas tenían
+el comando pegado a la letra nueva ($\le$+$c_G$ dio `\lec_G`, una macro que no existe). Y los
+nombres viejos seguían en la tabla suplementaria, en `TEST_SUMMARY.md` y en NUCLEO. Regla: un
+script de renombre deja un espacio después de todo comando que reemplaza. El barrido cubre las
+mismas superficies que una retractación. Las guardas son `test_every_latex_command_in_the_paper_exists`
+y `RETIRED_DOCS`, que escanea las dos tablas.
 
 ## XX. Una Fila Que Se Contradice a Sí Misma, y un Conteo Que Mezcla Protocolos
 
@@ -970,6 +1021,18 @@ definición equivocada*: «la Definición 8 pide $0\notin\mathrm{spec}\,J$» (es
     $\beta$» chocaba con la atención $\alpha$ y la inversa de la temperatura $\beta$, y
     «$N\to\infty$» con la consulta $N$; el ejemplo dice ahora «razón de escala $c$» y «cada vez
     más muestras».
+*   **Una letra con dueño se vigila por contexto, no por grafía.** La regla de arriba ya
+    existía y, aun así, una lectura en orden (2026-10-31) encontró $\rho$ con siete
+    significados —radio espectral, parámetro de $T_\rho$, radio de admisibilidad, margen de
+    retardo, una ganancia «en este párrafo», una métrica y un residuo— y $\kappa$ con ocho.
+    Cada uso nuevo nació local, en una demostración o un párrafo, con la letra a mano, y
+    `RETIRED` sólo detiene una grafía que ya ocurrió. Por eso las letras con dueño están en
+    `OWNED` (`tests/test_paper_notation.py`): aparecen sueltas sólo en un párrafo que nombra a
+    uno de sus dueños declarados, y un tercer significado llega como test rojo. Los
+    reemplazos siguen un patrón visible —$r_\bullet$ para radios ($r_C$, $r_S$, $r_A$),
+    $c_\bullet$ para constantes locales ($c_{qv}$, $c_G$)—, y la sobrecarga que se conserva
+    ($\rho$ radio espectral y $T_\rho$) es la de la literatura citada, declarada una vez.
+    Antes de usar una letra griega suelta en una prueba, buscar si tiene dueño.
 *   **Un documento operativo no escribe un conteo que el código decide.** «24 `STATIC_ASSETS`»
     (eran 26), «Labs (10)» (son 11), y un paso de Chromium que descargaba 180 MB para un PDF que
     hace Typst sobrevivieron porque nadie relee la documentación cuando el código cambia. Se
@@ -1062,3 +1125,146 @@ para cada sobrecarga declarada), y `tests/test_lab_html.py::test_every_mapa_edge
 no todas; una reformulación nueva de otro resultado sigue siendo trabajo de lectura, y la
 atribución a la definición equivocada (mecanismo 4) no tiene guarda —la cubre la cita por
 número **y** nombre—.
+
+**Lo que dice un volumen, el paper lo enuncia igual (2026-11-06).** La serie es la puerta para el
+público y el paper es adonde se va a refutarla. El comité de ese día encontró el desvío en las dos
+direcciones. La Observación 6 había perdido «al menos dos coordenadas de regla», que el volumen y el
+Coq tenían. Los volúmenes 6, 7 y 8 afirmaban resultados que el paper no enunciaba como numerados.
+Regla: cada fila de «Verificación» de un volumen nombra su resultado del paper y su marca, en una
+columna generada por `analysis/donde_refutarlo.py`. Si la serie corrigió algo, el paper lo sigue en
+el mismo cambio. Si el paper no enuncia lo que el volumen afirma, se enuncia, mecanizando, nunca
+debilitando el volumen. Guarda: `tests/test_series_refutation.py`.
+
+## XXIII. Cadencia y Flujo (Contra la Pared de Texto)
+
+**El defecto, medido el 2026-10-30.** El primer borrador (`af11d5a`) nunca encadenó más de tres
+párrafos de prosa sin un respiro, su párrafo mediano tenía 60 palabras y su oración media 19. El
+cuerpo del paper ese día: corridas de hasta seis párrafos seguidos, 25 párrafos de más de 120
+palabras, 78 oraciones de más de 40 y una media de 31; el Apéndice K solo, 68 paredes. Ninguna oración era falsa. El lector se
+cansaba antes de llegar a la que importaba. Eso es una pared de texto: no un párrafo largo, sino
+una **cadencia** que no deja descansar el ojo ni dice qué hacer con lo que se acaba de leer.
+
+**El modelo.** Pascal Finette, *Built for Turbulence* (vol. 1, *OUTLEARN*, 2026): una serie de
+manuales de campo cortos, donde «cada capítulo termina con acciones concretas para cuando volvés
+al escritorio» (rdcl.is/outlearn). De ahí la regla de cierre: una sección termina en lo que el
+lector puede hacer o creer ahora, no en la última salvedad.
+
+*   **Una afirmación por oración.** Unas veinte palabras de media; ninguna de más de 40 en el
+    resumen, la introducción y la conclusión. La salvedad va en la oración siguiente, no entre
+    rayas dentro de la primera.
+*   **El párrafo abre con su afirmación.** La primera oración dice lo que el párrafo sostiene, en
+    menos de 30 palabras; el resto la apoya. Un párrafo de más de 120 palabras son dos (el
+    resumen, que por convención es uno, puede llegar a 160).
+*   **Respiro cada cuatro párrafos como mucho.** Un encabezado, una lista, una fórmula destacada,
+    una tabla o un enunciado. El respiro se gana: una lista sólo para cosas de verdad paralelas,
+    una fórmula destacada sólo para la que el lector va a usar. Partir un argumento en viñetas
+    para "airearlo" rompe la ilación y es otra forma del mismo defecto.
+*   **Flujo por lógica, no por acumulación.** Cada párrafo responde a la pregunta que dejó el
+    anterior. «Además», «por otro lado» y «cabe señalar» son síntomas de párrafos apilados; «por
+    lo tanto», «pero» y «eso exige» son de párrafos encadenados. Y «por lo tanto» o «luego» para la
+    implicación; «entonces» sólo para una secuencia en el tiempo.
+*   **Cierre de campo.** Cada sección termina en una oración que dice qué cambió para el lector:
+    qué puede medir, qué ya no tiene que suponer, qué sigue. La última salvedad va antes de ese
+    cierre o en el «Alcance», no al final.
+*   **Los informes de revisión también.** Una revisión, un plan o un informe editorial que es una
+    pared de texto esconde su hallazgo principal igual que el paper. Las mismas reglas valen para
+    todo lo que vive en `reviews/`.
+
+**Guardas.** `tests/test_paper_readability.py`: `test_series_texts_keep_the_first_draft_cadence`
+exige estas reglas a la guía de lectura y a todo `manuscript/volumen-*.md` (ningún párrafo de
+más de 120 palabras, salvo un resumen de hasta 160; ninguna corrida de más de cuatro; oración
+media de 25 palabras como máximo). `test_paper_body_cadence_does_not_get_worse` pone un techo al
+cuerpo del paper con los valores del 2026-10-30: baja cuando el texto mejora y no sube nunca.
+El detector se validó contra el texto: el primer borrador pasa, el tercero (`ae06e4f`) falla por
+paredes y por largo de oración, y un ancla de resultado (`<!-- id -->`) encima de un encabezado ya no oculta el
+encabezado, que fue el primer falso positivo encontrado al leer la corrida más larga a mano.
+La revisión de todo el proyecto, ese mismo día, encontró dos más al leer las corridas a mano: el
+código entre ``` contaba como prosa, y las entradas de glosario «**Término.** definición» como
+una pared de 27 párrafos. Ahora las dos cuentan como respiro.
+**Lo que no cubren, dicho por §XXI:** el flujo por lógica y el cierre de campo son trabajo de
+lectura; la guarda mide la forma, no si cada párrafo responde al anterior.
+
+## XXIV. La Voz: Tercera Persona, Describir, Verbos y Sustantivos
+
+**La regla, del autor (2026-10-30).** El paper habla en tercera persona, nunca en segunda. Para los volúmenes, se confirmó el 2026-11-06 contra una voz de divulgación: lo que los hace leíbles es la cuenta hecha frente al lector, no el pronombre. Describe;
+no convence. Usa verbos y sustantivos; no adjetiva. Los laboratorios son otro caso de uso: le
+hablan al lector y la segunda persona está permitida ahí. La frontera es el propósito del texto,
+no su formato.
+
+*   **Dónde rige.** El paper, cada volumen de la serie (`manuscript/volumen-*.md`) y los textos que
+    presentan el trabajo: `README.md`, la guía de lectura, `CITATION.cff`. No rige en los
+    laboratorios ni en la interfaz del sitio, donde «arrastrá la bolita» es una instrucción.
+*   **Tercera persona.** Ni «vos», «te», «tu», «podés», «arrastrá», ni «yo», «mi», «puedo». La pregunta
+    que el lector se haría se escribe con su sujeto: «¿puede el jugador cambiar el mundo?», no
+    «¿puedo cambiar el mundo?». El impersonal «uno» y el «se» son tercera persona.
+*   **Describir, no convencer.** Una oración dice qué es, qué hace o qué se demostró. «Este trabajo
+    convierte esas dos ideas en cantidades medibles» describe; «una contribución fundamental»
+    convence. Una aplicación grande se nombra con su alcance, no con su tamaño.
+*   **Verbos y sustantivos.** Un adjetivo que clasifica es contenido: «lineal», «convexa»,
+    «admisible», «balanceada». Un adjetivo o adverbio que valora no lo es: «crucial», «profundo»,
+    «notable», «elegante», «realmente», «genuinamente», «simplemente». Se borra, y si la oración
+    pierde algo, lo perdido era un dato que hay que escribir como sustantivo («la recíproca
+    exacta» → «la recíproca, que vale salvo el borde semidefinido»).
+*   **«Exactamente» sólo frente a una aproximación.** «Se anula exactamente» dice que no es
+    aproximado y es contenido; «es exactamente lo que» es énfasis. En el resumen, «el autómata es
+    exactamente la atención a temperatura cero» decía más que la Proposición 1, que es un límite.
+*   **Una sola glosa por concepto.** La libertad-de-continuación es «seguir siendo uno mismo» en
+    todas partes; la guía de lectura decía «cambiarse uno mismo sin disolverse», que es otra idea.
+
+**Guardas.** `tests/test_paper_voice.py`: ninguna forma de segunda o primera persona en el paper
+fuera de las fórmulas y del código, ni en los textos que presentan el trabajo; los adjetivos y
+adverbios valorativos tienen un techo en el paper que sólo baja y son cero en los volúmenes y en
+la portada del repositorio. El detector se validó leyendo sus coincidencias: las primeras
+«tu» y «ti» del paper estaban dentro de fórmulas, y las palabras francesas de la bibliografía
+terminan en «-és»; las dos se excluyen.
+
+## XXV. Las Capas: Cada Una Cita Sólo a la de Abajo
+
+**La regla, del autor (2026-11-06).** El trabajo tiene cuatro capas, como un curso con niveles:
+
+| Capa | Textos | Laboratorios |
+|---|---|---|
+| 1. Divulgación | notas para el público general (por escribir) | de divulgación |
+| 2. Introductoria | los volúmenes de la serie | introductorios |
+| 3. Académica | el paper | académicos |
+| 4. Datos duros | Coq y el código | demostraciones y software real |
+
+La guía es la arquitectura de software en capas. Una capa conoce sólo a la que tiene
+inmediatamente debajo. Una capa inferior no sabe que existe una superior.
+
+*   **Hacia abajo, un solo escalón.** Un volumen cita el paper, por id, y no cita teoremas ni
+    archivos de Coq: eso es bajar dos capas. El paper cita Coq y el código.
+*   **Nunca hacia arriba.** El paper no nombra la serie ni sus volúmenes. Un `.v` no nombra un
+    volumen ni un resultado del paper. Que el paper nombre la serie fue una pregunta abierta hasta
+    esta regla, que la contesta: no.
+*   **Los laboratorios no son una capa.** Cada laboratorio pertenece a una capa y obedece su regla.
+    Uno introductorio puede citar los volúmenes de su misma capa y el paper; uno académico, el
+    paper y el código.
+*   **La voz sigue a la capa.** La capa introductoria y la académica hablan en tercera persona
+    (§XXIV). La voz de la divulgación se elige cuando se escriba esa capa. La segunda persona es la
+    de los laboratorios.
+*   **La refutación baja de a una capa.** Desde un volumen se llega al enunciado del paper, y desde
+    el paper, por el Apéndice O, al teorema de Coq. Las tablas que unen dos capas viven en la de
+    arriba.
+
+*   **Cada página tiene su capa** (`layer` en `analysis/nav_map.py`). Los laboratorios hechos hasta
+    hoy son académicos: cada uno está anclado a una sección del paper. Por eso la página de un
+    volumen enlaza el laboratorio que corre su ejemplo (`VOLUME_LABS`), y el laboratorio no nombra
+    el volumen. La página del paper enlaza sólo laboratorios de su capa o de abajo.
+*   **Las tablas puente viven arriba.** Un volumen termina en «En el paper», que cita cada resultado
+    por id; el teorema de Coq de ese resultado está en el Apéndice O. `coq/TEST_SUMMARY.md` y
+    `coq/README.md` viven en la carpeta de Coq pero son documentos puente de la capa 3: pueden
+    nombrar el paper y sus resultados, nunca un volumen. Un `.v` es capa 4 y no nombra ninguno de
+    los dos (comité, ronda 3, 2026-11-07).
+*   **Una frase que cruza capas usa cada palabra en el sentido de la capa de abajo.** La tesis del
+    README decía «la derivada del acoplamiento», y en los volúmenes 1–2 «acoplamiento» es $\gamma$,
+    así que la frase leía una derivada segunda. Toda palabra registrada en `TERMS`
+    (`tests/test_series_symbols.py`) que aparezca en la tesis declara su sentido en
+    `tests/test_thesis.py`, y ese sentido tiene que ser uno de los registrados. Una palabra que una
+    capa define en negrita se registra en `TERMS`, aunque aparezca en un solo volumen.
+*   **Un comentario de Coq describe la matemática**, no el paper. Los archivos que todavía nombran
+    un resultado del paper están bajo un techo que sólo baja.
+
+**Guarda.** `tests/test_layers.py`: una dirección por prueba, y cada una verificada sobre el árbol
+anterior a la corrección (91 líneas de Coq en los volúmenes). Las violaciones del 2026-11-06 y cómo
+se corrigieron están en `reviews/division/estrategia-editorial-2026-11-06.md`, §8.

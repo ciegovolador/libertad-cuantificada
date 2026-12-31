@@ -164,7 +164,7 @@ comportamiento de $b$ en el infinito de $p$, lo que esta nota no hace.
 
 ## 3. El teorema local propuesto, con su cadena lógica completa
 
-Notación del paper: $F$ el mapa acoplado (Definición 6), $h(x,\theta):=F(x;\theta)-x$
+Notación del paper: $F$ el mapa acoplado (Definición 7), $h(x,\theta):=F(x;\theta)-x$
 el campo rápido, $x^*(\theta)$ un punto fijo (no necesariamente único),
 $J(\theta)$ el Jacobiano del juego (Lema 1(ii)), $\bar g(\theta)=g(x^*(\theta),\theta)$.
 

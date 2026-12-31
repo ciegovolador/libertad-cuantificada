@@ -1,10 +1,14 @@
-# Licencia — Creative Commons Attribution 4.0 International (CC BY 4.0)
+# Licencia
 
-*Selección por defecto (2026-09-16): esta es una decisión de una puerta
-(cambiar de licencia después es incómodo), así que queda explícita y es
-trivial de reemplazar — cambiá este archivo y avisá en un issue. Es el estándar
-de facto para contenido académico; no cubre *per se* los scripts de `analysis/`
-ni el código Coq si un día querés otra cosa para ellos.*
+Dos licencias, por tipo de material (decisión del autor, 2026-11-06):
+
+- **El texto y las figuras** —el paper, los nueve volúmenes de la serie, la guía de lectura, los
+  textos del sitio— están bajo **Creative Commons Attribution 4.0 International (CC BY 4.0)**,
+  abajo.
+- **El código** —`analysis/`, `coq/`, `tests/`, `wasm/`, `.github/` y los scripts del sitio— está
+  bajo la **licencia MIT**, en `LICENSE-CODE`.
+
+## Texto y figuras: CC BY 4.0
 
 https://creativecommons.org/licenses/by/4.0/legalcode
 
@@ -29,4 +33,4 @@ tipo, y el licenciante no queda obligado por causas relacionadas con el uso.
 Eres libre de compartir y adaptar este trabajo con la atribución correspondiente.
 
 Referencia canónica de la obra: **Libertad cuantificada y reglas de autómatas**,
-M. (manuscrito en preparación, 2026).
+Proyecto libertad (2026).

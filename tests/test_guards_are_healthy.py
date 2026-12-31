@@ -172,6 +172,17 @@ THEORIES_NATIVE = COQ_DIR / "theories_native"
 _SPANISH_NUMBER = {0: "cero", 1: "un", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco"}
 
 
+def _visible(text: str) -> str:
+    import sys as _sys
+
+    # the repository's analysis/, not ROOT's: the non-vacuity tests point ROOT at a small temp tree with no
+    # counts.py, and the import only worked when an earlier test had already loaded the module (2026-11-13)
+    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analysis"))
+    import counts
+
+    return counts.strip(text)
+
+
 def _count_lines(directory: Path) -> int:
     return sum(
         len(p.read_text(encoding="utf-8").splitlines()) for p in sorted(directory.glob("*.v"))
@@ -234,7 +245,7 @@ def _real_axioms() -> list[str]:
 def test_paper_coq_counts_match_the_tree():
     import re as _re
 
-    paper = PAPER.read_text(encoding="utf-8")
+    paper = _visible(PAPER.read_text(encoding="utf-8"))
 
     m = _re.search(r"Coq \(WASM\):\s*(\d+)\s*teorías,\s*([\d]+)\s*líneas", paper)
     assert m, "§6.4's WASM count sentence not found; did its wording change?"
@@ -291,7 +302,9 @@ def test_paper_axiom_count_matches_the_tree():
     # the moment someone rewords the prose -- demonstrated 2026-09-05 by
     # changing "contiene" to "incluye" and watching this test pass. Fail loudly
     # instead: an unparseable claim is a broken guard, not a satisfied one.
-    m = _re.search(r"el bundle (?:contiene|incluye|tiene) \*\*(\w+)\*\*", paper)
+    m = _re.search(
+        r"[Ee]l bundle (?:contiene|incluye|tiene) \*\*(\w+)\*\*", paper
+    )  # sentence-initial too (2026-11-13)
     assert m, (
         "could not locate §6.4's axiom-count sentence. If the wording changed, update "
         "this pattern -- do NOT let the check vanish silently, which is exactly how "
@@ -343,8 +356,9 @@ def test_axiom_bearing_files_disclose_it_in_test_summary():
 
 _LIBRARY_AXIOM_IMPORT = re.compile(
     r"^\s*(?:From\s+\S+\s+)?Require\s+(?:Import\s+|Export\s+)?[^\n]*?\b"
+    # 2026-11-06: `Classical` (excluded middle, `classic`) was missing; ten WASM files import it
     r"(ClassicalChoice|ChoiceFacts|ClassicalEpsilon|IndefiniteDescription|ClassicalDescription|"
-    r"ClassicalUniqueChoice|RelationalChoice)\b",
+    r"ClassicalUniqueChoice|RelationalChoice|Classical_Prop|Classical)\b",
     re.M,
 )
 
@@ -435,7 +449,7 @@ def test_paper_coq_preamble_side_counts_match_the_tree():
 
     root = Path(__file__).resolve().parent.parent
     theories = sorted((root / "coq" / "theories").glob("*.v"))
-    text = (root / "manuscript" / "paper.md").read_text(encoding="utf-8")
+    text = _visible((root / "manuscript" / "paper.md").read_text(encoding="utf-8"))
 
     with_hypothesis = sum(
         1 for f in theories if re.search(r"^Hypothesis ", f.read_text(encoding="utf-8"), re.M)
@@ -458,3 +472,59 @@ def test_paper_coq_preamble_side_counts_match_the_tree():
     # 2 -> 1 on 2026-10-29: Opial left the bundle when Observación 11's convergence was
     # proved without it (Observacion11FixedPointExists.v). Only non_identifiability remains.
     assert len(axioms) == 1, f"expected exactly one content Axiom, found {len(axioms)}: {axioms}"
+
+
+_BUILTIN_MARKS = {"parametrize", "skip", "skipif", "xfail", "usefixtures", "filterwarnings"}
+
+
+def test_every_marker_used_is_registered():
+    """A custom mark used in tests/ must be in analysis/pyproject.toml's `markers`.
+
+    An unregistered mark is only a warning, and CI splits the suite with `-m after_build` /
+    `-m "not after_build"`: a typo'd or unregistered mark moves a test to the wrong job, or to
+    none, without failing anything. From the repository root the pyproject is not read at all;
+    `tests/conftest.py` registers its list there (2026-11-06, 32 unknown-mark warnings in the
+    authoritative run).
+    """
+    sys.path.insert(0, str(TESTS_DIR))
+    from conftest import registered_markers
+
+    registered = {line.split(":", 1)[0].strip() for line in registered_markers()}
+    assert registered, (
+        "no markers parsed from analysis/pyproject.toml: the parser in conftest broke"
+    )
+    used = set()
+    for path in TESTS_DIR.glob("*.py"):
+        used |= set(re.findall(r"pytest\.mark\.([a-z_]+)", path.read_text(encoding="utf-8")))
+    missing = sorted(used - _BUILTIN_MARKS - registered)
+    assert not missing, (
+        f"marks used in tests/ but not registered in analysis/pyproject.toml: {missing}"
+    )
+
+
+def test_every_registered_theory_is_tracked_by_git():
+    """A theory in _CoqProject that git does not track passes here and fails from a clean clone
+    (2026-11-26: twelve registered theories, three artifacts and two tests the suite reads were
+    untracked; a reader starts from a clone). Staging is enough; committing is the author's call."""
+    import subprocess
+
+    try:
+        tracked = set(
+            subprocess.run(
+                ["git", "ls-files", "coq"], cwd=ROOT, capture_output=True, text=True, check=True
+            ).stdout.split()
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return  # not a git checkout: nothing to compare
+    missing = []
+    for proj, prefix in (
+        ("_CoqProject", "-theories/"),
+        ("_CoqProject.native", "-theories_native/"),
+    ):
+        path = ROOT / "coq" / proj
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith(prefix) and f"coq/{line[1:].strip()}" not in tracked:
+                missing.append(line[1:].strip())
+    assert not missing, f"registered but untracked (git add them): {missing}"

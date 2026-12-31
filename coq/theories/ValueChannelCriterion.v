@@ -9,9 +9,10 @@
 (* EL INTENTO OBVIO, Y POR QUE FALLA                                   *)
 (*                                                                    *)
 (* AttentionNonExpansivePaperThreshold.v ya tiene, sin condiciones,    *)
-(*   ||(1/T) Cov_w(V,C) Wq||_op <= (1/T^2) * bv*RE2 * bk*RE2 * bq,     *)
-(* que por la identidad de fluctuacion-disipacion D_p b = (1/T)Cov Wq  *)
-(* es una cota de Jacobiano de la softmax, y DECAE COMO 1/T^2. Tienta  *)
+(*   ||(1/T) Cov_w(V,C) Wq||_op^2 <= (1/T^2) * bv*RE2 * bk*RE2 * bq,   *)
+(* (opnorm2_le acota el CUADRADO de la norma), que por la identidad de *)
+(* fluctuacion-disipacion D_p b = (1/T)Cov Wq es una cota de Jacobiano *)
+(* de la softmax: la norma DECAE COMO 1/T. Tienta                      *)
 (* concluir "subiendo T las sensibilidades se van a cero, luego la     *)
 (* region small-gain es no vacia". Es FALSO, y lo dice la Observacion  *)
 (* 17 del propio paper: el acoplamiento tiene DOS canales            *)
@@ -21,7 +22,7 @@
 (* 1/R: el canal de enrutamiento se apaga sin apagar el de valor".     *)
 (*                                                                    *)
 (* Luego la sensibilidad total es                                     *)
-(*     Ltot(T) = K/T^2   (enrutamiento, se apaga)                      *)
+(*     Ltot(T) = K/T     (enrutamiento, se apaga)                      *)
 (*             + cV      (valor, NO se apaga),                         *)
 (* y la temperatura solo puede eliminar el primer sumando.             *)
 (*                                                                    *)
@@ -45,7 +46,7 @@
 (*                                                                    *)
 (* ALCANCE HONESTO                                                     *)
 (*                                                                    *)
-(* - Ltot es una FORMA SUPUESTA (K/T^2 + cV), justificada por la cota  *)
+(* - Ltot es una FORMA SUPUESTA (K/T + cV), justificada por la cota    *)
 (*   mecanizada del canal de enrutamiento y por la Observacion 17    *)
 (*   para el de valor, pero la identidad de fluctuacion-disipacion en  *)
 (*   la direccion CRUZADA -D_E b^P, no D_p b^P- no esta mecanizada.    *)
@@ -71,9 +72,9 @@ Hypothesis Heta : 0 <= eta.
 Hypothesis HcV  : 0 <= cV.
 Hypothesis HK   : 0 <= K.
 
-(* Sensibilidad total = canal de ENRUTAMIENTO (decae como K/T^2, es la
+(* Sensibilidad total = canal de ENRUTAMIENTO (decae como K/T, es la raiz de la
    cota de Jacobiano softmax) + canal de VALOR (constante cV, Obs. 17) *)
-Definition Ltot (T : R) : R := K / (T * T) + cV.
+Definition Ltot (T : R) : R := K / T + cV.
 
 (* La condicion small-gain, en la forma exacta que consume CoupledSmallGain *)
 Definition sg_holds (T : R) : Prop := Rabs (1 - lam) + eta * Ltot T < 1.
@@ -98,25 +99,19 @@ Proof.
   intros T HT.
   assert (HT1 : 1 < T) by lra.
   assert (HTpos : 0 < T) by lra.
-  assert (HTT : 0 < T * T) by (apply Rmult_lt_0_compat; lra).
   (* eta*K < eps*T *)
   assert (Hstep1 : eta * K / eps < T) by lra.
   assert (Hstep2 : eps * (eta * K / eps) < eps * T)
     by (apply Rmult_lt_compat_l; lra).
   assert (Hid : eps * (eta * K / eps) = eta * K) by (field; lra).
   rewrite Hid in Hstep2.
-  (* eps*T <= eps*(T*T) *)
-  assert (Hstep3 : eps * T <= eps * (T * T)).
-  { apply Rmult_le_compat_l; [lra | nra]. }
-  assert (Hkey : eta * K < eps * (T * T)) by lra.
-  (* dividir por T*T *)
-  assert (Hinv : 0 < / (T * T)) by (apply Rinv_0_lt_compat; exact HTT).
-  assert (Hdiv : (eta * K) * / (T * T) < (eps * (T * T)) * / (T * T))
+  assert (Hinv : 0 < / T) by (apply Rinv_0_lt_compat; exact HTpos).
+  assert (Hdiv : (eta * K) * / T < (eps * T) * / T)
     by (apply Rmult_lt_compat_r; lra).
-  assert (Hid2 : (eps * (T * T)) * / (T * T) = eps) by (field; lra).
+  assert (Hid2 : (eps * T) * / T = eps) by (field; lra).
   rewrite Hid2 in Hdiv.
   unfold sg_holds, Ltot.
-  assert (Hexp : eta * (K / (T * T) + cV) = (eta * K) * / (T * T) + eta * cV)
+  assert (Hexp : eta * (K / T + cV) = (eta * K) * / T + eta * cV)
     by (unfold Rdiv; ring).
   rewrite Hexp. unfold eps in Hdiv. lra.
 Qed.
@@ -128,11 +123,10 @@ Theorem temperature_cannot_rescue :
 Proof.
   intros Hbad T HT. unfold value_channel_ok in Hbad.
   unfold sg_holds, Ltot.
-  assert (HTT : 0 < T * T) by (apply Rmult_lt_0_compat; lra).
-  assert (Hroute : 0 <= K / (T * T)).
+  assert (Hroute : 0 <= K / T).
   { unfold Rdiv. apply Rmult_le_pos; [lra|].
-    left. apply Rinv_0_lt_compat. exact HTT. }
-  assert (Hmono : eta * cV <= eta * (K / (T * T) + cV))
+    left. apply Rinv_0_lt_compat. exact HT. }
+  assert (Hmono : eta * cV <= eta * (K / T + cV))
     by (apply Rmult_le_compat_l; lra).
   lra.
 Qed.
@@ -142,11 +136,10 @@ Theorem sg_limit_is_value_criterion (T : R) (HT : 0 < T) :
   sg_holds T -> value_channel_ok.
 Proof.
   unfold sg_holds, Ltot, value_channel_ok. intro H.
-  assert (HTT : 0 < T * T) by (apply Rmult_lt_0_compat; lra).
-  assert (Hroute : 0 <= K / (T * T)).
+  assert (Hroute : 0 <= K / T).
   { unfold Rdiv. apply Rmult_le_pos; [lra|].
-    left. apply Rinv_0_lt_compat. exact HTT. }
-  assert (Hmono : eta * cV <= eta * (K / (T * T) + cV))
+    left. apply Rinv_0_lt_compat. exact HT. }
+  assert (Hmono : eta * cV <= eta * (K / T + cV))
     by (apply Rmult_le_compat_l; lra).
   lra.
 Qed.

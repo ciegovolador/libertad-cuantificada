@@ -1,6 +1,6 @@
 src: reviews/ruthless-referee-review-2026-09-13.md (revisión de árbitro, solo lectura) leída y
      verificada contra el repo vivo en la sesión 2026-09-14, tras el cierre de Proposición
-     3(ii) (`Prop3iiBilateralFixedPoint.v`, ver `sources/series-plan.md` §3.1 y `TODOS.md`
+     3(ii) (`Prop3iiBilateralFixedPoint.v`, ver `reviews/division/series-plan.md` §3.1 y `TODOS.md`
      2026-09-14).
 title: Acción sobre la revisión de árbitro — Fase 2 (P0 prosa) ejecutada 2026-09-14;
        checklist F (K.1, C15, K.12) y C4 cerrados 2026-09-17 (§5); A3 CERRADA entera
@@ -13,7 +13,7 @@ o/: Claude Code (sesiones 2026-09-14 y 2026-09-17)
 La revisión propone un plan Fase 0–5. Esto es la **Fase 2 — arreglos P0 a nivel de frase**,
 los «condiciones de reenvío» A1–A4, B1–B4 (partición), más C2 (rama + protocolo) y C3
 (flecha ↔). El gate Coq del plan —Proposición 3(ii), que mantenía a Corolario 1 en ◐— ya
-estaba cerrado el 2026-09-14 y quedó registrado en `sources/series-plan.md` (§3.1, P1 gate
+estaba cerrado el 2026-09-14 y quedó registrado en `reviews/division/series-plan.md` (§3.1, P1 gate
 CERRADO). Esta pasada verifica cada cita contra el árbol vivo (la disciplina de línea-a-árbol
 de la propia revisión), corrige lo que estaba mal, y **no** toca Fase 3/4 (estilo) ni Fase 5
 (guardas de estilo) porque están gateadas por las decisiones D1–D4.
@@ -80,7 +80,7 @@ como estaba.
    separado, desplazamiento medido a $2\times10^{-4}$ del presupuesto $O(\eta\mu')$ sobre
    18 configuraciones). Los residuos previos (`sources/gamma-cae-sobre-el-espectro-2026-09-11.md`,
    §2) quedan como contexto: interior alineado ~$10^{-3}$ a γ̂∈{0.877, 1.120, 1.364}. El gate
-   P1 de la serie (`sources/series-plan.md` §4, «A3 (residuo F.6.1)») ya no espera esto.
+   P1 de la serie (`reviews/division/series-plan.md` §4, «A3 (residuo F.6.1)») ya no espera esto.
 2. ~~**C4** (20/17/9)~~ **CERRADO 2026-09-17** (§5). La premisa de esta fila era falsa:
    el reparto sí es derivable, de `artifacts/lifegpt_probe.json`.
 3. ~~**Verificaciones pendientes de la propia revisión**~~ **CERRADAS 2026-09-17** (§5):
@@ -128,7 +128,7 @@ de la revisión, más C4, que estaba mal diferida.
   cuesta nada (exactitud $1.00$ en `per_offset_knockout`)—. §2.3 llamaba «cabezas» a las
   lecturas; F.6.1 metía las veinte dentro de Moore. Corregido en las **tres** superficies que
   cargaban el número: `manuscript/paper.md` §2.3 y F.6.1, `sources/lifegpt-como-instrumento-2026-09-11.md`
-  §(a), y `sources/series-plan.md`. **Ejecutado.**
+  §(a), y `reviews/division/series-plan.md`. **Ejecutado.**
 
 **Causa raíz atacada, no sólo el síntoma.** `tests/test_paper_numbers_match_artifacts.py`
 existía desde el 2026-09-11 para exactamente esta clase de fallo —«el paper declara un número

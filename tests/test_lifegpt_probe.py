@@ -152,6 +152,9 @@ def test_melting_temperatures_bracket_the_accuracy_collapse(probe):
     tms = [m["melting_T_median"] for m in melt]
     assert tms and min(tms) > 1.0 and max(tms) < 3.0
     assert min(tms) < 1.6  # the weakest head melts where the collapse begins
+    # the theorem's guarantee is sufficient: cell by cell it never exceeds the measured crossing
+    assert all(m["guarantee_never_exceeds_melting"] for m in melt)
+    assert all(m["guaranteed_T_median"] < m["melting_T_median"] for m in melt)
 
 
 def test_rule_lives_in_the_mlps_collectively(probe):

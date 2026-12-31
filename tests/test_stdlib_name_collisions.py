@@ -68,8 +68,12 @@ DUPLICATES_REGISTRY = ROOT / "coq" / "known-duplicate-names.txt"
 # Was Definition|Fixpoint|Record|Inductive, which left 85 duplicated
 # Lemma/Theorem names completely unguarded -- in the same commit that broadened
 # the OTHER scanner. Two scanners that disagree is how a gap hides.
+# 2026-11-06: Axiom (and the other assumption and theorem keywords) were missing too.
+# `non_identifiability` is a Theorem in Pursuit.v and an Axiom in ZeroKnowledgeProofSystem.v,
+# so a file importing both could silently prove from the axiom. The committee read found it.
 _TOPLEVEL = re.compile(
-    r"^(?:Definition|Fixpoint|Record|Inductive|Lemma|Theorem|Corollary)"
+    r"^(?:Definition|Fixpoint|Record|Inductive|Lemma|Theorem|Corollary"
+    r"|Axiom|Parameter|Conjecture|Proposition|Fact|Remark|Example)"
     r"\s+([A-Za-z_][A-Za-z0-9_']*)",
     re.M,
 )

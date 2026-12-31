@@ -173,6 +173,9 @@ mv: BendixsonGeneralDim, FluctuationDissipationGeneralDim
 mv_along: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
 mv_along0: FluctuationDissipationGeneralDim, FluctuationDissipationGeneralDirection
 mytanh: HopfieldResidualInstability, CubeNoiseOperatorGeneralN
+# 2026-11-06: an Axiom in ZeroKnowledgeProofSystem.v (the file's own declared assumption) and a
+# Theorem in Pursuit.v (Observación 2). No file imports both; the homonym is declared in the .v header.
+non_identifiability: Pursuit, ZeroKnowledgeProofSystem
 nonexpansive: BaillonHaddadSatiatedConvergence, DampedWiringKMConvergence, KrasnoselskiiMannConvergence
 nrm: BanachContractionDecay, CoupledSmallGainVector
 nrm_nonneg: BanachContractionDecay, CoupledSmallGainVector

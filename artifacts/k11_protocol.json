@@ -1,0 +1,10 @@
+{
+  "pairs": 447,
+  "regime_agree": 447,
+  "max_A_error": 9.018386037951132e-11,
+  "regimes": {
+    "ciclo": 2,
+    "convergente": 441,
+    "escape": 4
+  }
+}

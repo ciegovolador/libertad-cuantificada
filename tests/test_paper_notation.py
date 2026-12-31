@@ -53,6 +53,24 @@ RETIRED = {
     r"(?:Observaci(?:ón|ones)|Obs\.|Proposici(?:ón|ones)|Corolarios?|Lemas?|Teoremas?|Definici(?:ón|ones))"
     r"\s+(?:\d+\s*(?:,|/|y)\s*)*\d+(?:bis|ter)\b|(?<=/)\d+(?:bis|ter)\b": "a result takes the next free number, not a bis/ter suffix",
     r"la Definición 1 la\s+sostiene": "bits/atoms is a READING of Definición 2 (V_i also reads a region), not a consequence of Definición 1",
+    # 2026-11-06 notation pass: ρ had seven meanings and κ eight (see OWNED below)
+    r"\\rho\s*\+\s*\\kappa": "the delay margin is r_S + r_A (numerical radii); ρ is the spectral radius, κ the Clifford coupling",
+    r"bola de radio \$\\rho": "the admissibility radius is r_C (R_C bounds the keys from outside)",
+    r"d_\\rho|\\rho_\{\\text\{tab\}\}|\\rho\(V_": "the codebook metric is d_V, its Kantorovich distance \\mathcal K, the table distance d_tab",
+    r"\\rho_k\b|M_\\rho\b": "the Euler residual is \\Delta g_k",
+    r"en este párrafo \$": "a notation that needs a warning gets its own symbol instead",
+    r"\[0,T\]|C\(T\)|T_\{\\theta,\\eta\}": "K.14's horizon is t_f; T is the temperature",
+    # 2026-11-06, A/B/t catalogue: A is the antisymmetric part of J, B a bivector (or Lewin's)
+    r"(?<!mathsf )A\^\{2r\+1\}|\\delta_A\b|\|A\|\^": "the automaton's alphabet is \\mathsf A",
+    r"V_i:=AC_i|(?<![\w{])A=cW_q": "Observación 10's transport matrix is W_{cv}",
+    r"\\dot B\b|(?<![\w\\{])B\(t\)=B\(0\)": "the K.4 imbalance is \\Delta_{qk}, its band bound c_{qk}",
+    r"(?<![\w\\])w_t\s*(?:=\\tfrac12|\\ge)": "the target region's weight is w_{i^\\star}",
+    # 2026-11-06 committee read: the measured melting crossing was called a guarantee in §2.3,
+    # and §4.5 counted «tres obstrucciones» and then named «la cuarta»
+    r"temperatura de fusión[^.;]{0,60}garantiz": "the melting temperature is measured; the guarantee is T ln m ≤ Δ",
+    r"(?s)\b(?:dos|tres) (?:obstrucciones|obstáculos)\b.{0,250}?\b[Ll]a\s+(?:tercera|cuarta)\b": "the slow game on F has four obstructions",
+    # «margen» is 1−ρ (continuation) in the paper and the series; 1−γ is libertad-de-meta
+    r"(?:es|como) (?:el|un) margen\s*\n?>?\s*\$\$?\\mathcal\{L\}|\\mathcal\{L\}[^.]{0,30}(?:es|como) (?:el|un) margen\b|1-\\gamma\$?,? (?:el|su) margen\b": "1−γ is libertad-de-meta; «margen» (unqualified) is 1−ρ",
 }
 
 DECLARED = [
@@ -130,8 +148,75 @@ def test_retired_notation_detector_is_not_vacuous():
         "Si $u^\\top Ku>0$ para algún $u$",
         "semejante a $(1/T)KH^*$",
         "(Corolario 2bis, más abajo)",
+        # 2026-11-06, verbatim from the paper before the notation pass
+        "salvo dentro del margen $\\rho+\\kappa<1$",
+        "una bola de radio $\\rho>0$ alrededor del origen",
+        "$\\rho_{\\text{tab}}(c,c'):=",
+        "Descomponiendo $g(x_k,\\theta_k)=\\bar g(\\theta_k)+\\rho_k$ con",
+        "$b=-\\nabla\\varphi$; en este párrafo $\\rho$ es la ganancia escalar del",
+        "contiene la trayectoria de la ecuación lenta\nen $[0,T]$ desde $\\theta_0$",
+        "> $\\varphi: A^{2r+1} \\to A$ la regla local",
+        "$A\\in\\mathbb{R}^{d\\times d}$ y $V_i:=AC_i$ para todo $i$",
+        "el desbalance $B$ cumple $\\dot B=-2\\mu B$",
+        "medidas como el cruce $w_t=\\tfrac12$ por bisección",
+        "con su temperatura de fusión —hasta ella la atención pone, garantizado,",
+        "aparecen tres obstrucciones\n—congelamiento, hoja conservada y silla—: la primera se esquiva y las otras dos se reparan. La\ncuarta, la dirección neutra",
+        "en un punto de operación $v$, es el margen\n> $$\\mathcal{L}(v) := r'(v)",
+        "definimos la **libertad-de-meta** como el margen $\\mathcal{L} = 1-\\gamma$ con",
     ):
         assert retired_hits(old), old
+
+
+# --- one owner per letter (2026-11-06) --------------------------------------------------
+# A relay read found ρ with seven meanings (spectral radius, the noise parameter of T_ρ, the
+# admissibility radius, a delay margin, a scalar gain «en este párrafo», a codebook metric, an
+# Euler residual) and κ with eight (Clifford coupling, a dissipation constant, Teorema 1's
+# rate, a delay radius, contraction and cocoercivity constants, a tanh ratio). RETIRED can only
+# stop a spelling that already happened; the next reuse is a NEW spelling. So each owned letter
+# may appear bare only in a paragraph that names one of its declared owners (Apéndice A), and
+# a third meaning arrives as a red test instead of as a reader's double take. ρ keeps two
+# owners because both are the cited literature's notation (spectral radius; O'Donnell's T_ρ).
+OWNED = {
+    "rho": (
+        r"\\rho(?![a-zA-Z_(]|\\big\(|\\bigl\()",
+        r"radio espectral|\\rho\s*(?:\(|\\big|\\bigl)|T_\\rho|ruido|\\tanh|Proposici[oó]n (?:4|21)\b"
+        r"|\bSP\b|USP|self-predicting|Weinberger|margen de\s+continuaci|Lyapunov|\\Lambda|filo|hiperb"
+        r"|D_xF|D_pF|umbral \$\\rho=1|1-\\rho\^2\)\^\{-1/2\}|\\rho\^2=\\alpha_",
+    ),
+    "kappa": (
+        r"\\kappa(?!_\d|_\{\d)",
+        r"Clifford|\\kappa\(P,E\)|\\langle\\kappa\\rangle|Proposici[oó]n (?:19|20)\b|Observaci[oó]n 14\b"
+        r"|Apéndice M|b\^Pb\^E|acoplamiento|B_\{\\text\{game\}\}",
+    ),
+}
+
+
+def owner_hits(text: str) -> list[str]:
+    out = []
+    for name, (sym, owner) in OWNED.items():
+        for para in re.split(r"\n\s*\n|\n(?=\|)|\n(?=#)", text):
+            m = re.search(sym, para)
+            if m and not re.search(owner, para):
+                out.append(
+                    f"{name} without its owner: …{para[max(0, m.start() - 60) : m.end() + 40]}"
+                )
+    return out
+
+
+def test_owned_letters_appear_only_next_to_their_owner():
+    hits = owner_hits(_paper())
+    assert not hits, "\n".join(hits)
+
+
+def test_owner_detector_is_not_vacuous():
+    # verbatim paragraphs (shortened) from before the 2026-11-06 pass
+    for old in (
+        "y sea $\\rho$ **cualquier** métrica sobre el codebook",
+        "$\\dot\\varphi\\le-(\\kappa/T)\\Vert\\langle C\\rangle_w\\Vert^2$, y con la cota del subnivel",
+        "existen $\\delta, c, \\kappa > 0$ tales que",
+        "i.e. $\\tanh(p^*/T)=\\kappa:=-(V_++V_-)/(V_+-V_-)$,",
+    ):
+        assert owner_hits(old), old
 
 
 # --- one name per idea (2026-10-15) ---------------------------------------------------
@@ -209,8 +294,18 @@ def test_lab_detector_is_not_vacuous():
 RETIRED_DOCS = {
     r"empuja\s+de\s+vuelta": "γ is how much the goal moves away per extra push (Definición 3)",
     r"(?<![L_\w])`E p\s*[=≠]": "Definición 5's linear action is `L_E` in plain text too",
-    r"\*teachers?\*": "the slow copy is «copia lenta»",
+    # 2026-11-06: plain «teacher» escaped the italic-only pattern; backticked Coq names are fine
+    r"(?<![`\w])\*?teachers?\*?(?![\w`])": "the slow copy is «copia lenta»",
     r"ρ\(J\)(?![^«]*»)": "the state Jacobian is D_xF",
+    # 2026-11-06: the paper's renames reached the paper only; the committee read found them in the
+    # supplementary table, TEST_SUMMARY and NUCLEO (STYLE_GUIDE §XIX: a change reaches every table)
+    r"\\rho\+\\kappa<1|ρ\+κ<1": "the delay margin is r_S+r_A<1",
+    r"\\delta_A\b|δ_A\b": "the alphabet is 𝖠, its gap δ_𝖠",
+    r"M_\\rho\b|\\rho_k:=": "the Euler residual is Δg_k, its bound M_{Δg}",
+    r"\\dot B=-2\\mu B": "the K.4 imbalance is Δ_{qk}",
+    r"(?<![\w\\])w_t\s*(?:\\ge|≥|=\\tfrac12|=1\b)": "the target region's weight is w_{i⋆}",
+    r"(?:ES|es) el margen \$?1-(?:\\gamma|γ)|margen[^|.$]{0,30}por unidad de esfuerzo": "1−γ is libertad-de-meta; «margen» is 1−ρ",
+    r"e\^\{L ?T\}": "the K.14 horizon is t_f",
 }
 
 
@@ -224,7 +319,14 @@ def _live_docs() -> dict[str, str]:
     table = nucleo[nucleo.index("## Tabla de símbolos (canónica)") :]
     table = table[: table.find("\n## ", 5) if table.find("\n## ", 5) > 0 else len(table)]
     out = {"NUCLEO.md §0–11": doc_refs.live_part(nucleo), "NUCLEO.md tabla de símbolos": table}
-    for name in ("README.md", "CITATION.cff", "CONTRIBUTING.md", "MAPA_CONCEPTUAL.md"):
+    for name in (
+        "README.md",
+        "CITATION.cff",
+        "CONTRIBUTING.md",
+        "MAPA_CONCEPTUAL.md",
+        "sources/coq-verification-table.md",
+        "coq/TEST_SUMMARY.md",
+    ):
         out[name] = (ROOT / name).read_text(encoding="utf-8")
     return out
 
@@ -282,3 +384,42 @@ def test_map_status_column_uses_its_own_glyphs():
 def test_glyph_detector_is_not_vacuous():
     assert epistemic_turnstiles("| **F1** 1 autómata fijo | ⊢ | ⊢ |")
     assert not epistemic_turnstiles("allí ⊢/◐/∅ dicen si un resultado está **mecanizado** en Coq")
+
+
+# --- a rename is an edit to formulas: every command must exist (2026-11-06) --------------------
+# The κ/ρ renames of 2026-11-06 replaced a command by a plain letter with no separator and left
+# `\lec_G`, `\led_{\max}` (three times) and `\etac_{qv}`: undefined macros that the PDF build would
+# reject and no test saw. The series had this guard (tests/test_series_symbols.py); the paper
+# did not. The paper's extra commands are the registry below; a new one is added on purpose.
+PAPER_EXTRA_COMMANDS = set(
+    """
+Bigl Bigr Gamma Lambda Leftrightarrow Longrightarrow Omega Phi Pi Psi Re Rightarrow Sigma Theta
+Upsilon Vert Xi arg bigl bigr binom blacksquare boxed cap cdots circ cong cos cup dfrac dim ell
+emptyset equiv gtrless iff inf infty int iota ker land ldots leftrightarrow lessgtr lim limsup ll
+longmapsto lor mapsto mathfrak mid mp nabla ni not notin nu oplus otimes overline parallel perp
+phi pi prec preceq quad setminus sim sin sinh square subset subseteq succ succeq sup supseteq
+textstyle tilde times triangle underbrace upsilon uparrow varepsilon varsigma vartheta vec vert wedge
+widehat xrightarrow zeta
+""".split()
+)
+
+
+def unknown_paper_commands(text: str) -> set[str]:
+    from test_series_symbols import KNOWN_COMMANDS
+
+    src = re.sub(r"`[^`]*`", "", text.replace("\\\\", " "))
+    math = " ".join(re.findall(r"\$\$.*?\$\$|\$[^$]*\$", src, re.S))
+    return set(re.findall(r"\\([A-Za-z]+)", math)) - KNOWN_COMMANDS - PAPER_EXTRA_COMMANDS
+
+
+def test_every_latex_command_in_the_paper_exists():
+    bad = unknown_paper_commands(PAPER.read_text(encoding="utf-8"))
+    assert not bad, sorted(bad)
+
+
+def test_paper_glued_command_detector_is_not_vacuous():
+    doc = r"$\Vert DG\,v\Vert^2\lec_G\langle v\rangle$ y $\etac_{qv}\Vert g\Vert^2$ y $0\led_{\text{tab}}\le N$"
+    assert unknown_paper_commands(doc) == {"lec", "etac", "led"}
+    assert not unknown_paper_commands(
+        doc.replace(r"\lec_G", r"\le c_G").replace(r"\etac", r"\eta c").replace(r"\led", r"\le d")
+    )

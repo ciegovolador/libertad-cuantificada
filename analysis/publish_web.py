@@ -45,6 +45,30 @@ def _git_head() -> str:
 BUILD_SCRIPT = ROOT / "analysis" / "build_all.sh"
 
 
+def draft_pdfs() -> list[Path]:
+    """PDFs on the site when HEAD is not an edition tag: they would publish a draft as the edition."""
+    pdfs = sorted(ARTIFACTS_WEB.glob("*.pdf")) + sorted(ARTIFACTS_WEB.glob("volumenes/*.pdf"))
+    tag = subprocess.run(["git", "describe", "--tags", "--exact-match"], cwd=ROOT, capture_output=True,
+                         text=True).stdout.strip()
+    return [] if tag.startswith("edicion-") else pdfs
+
+
+def auth_config(remote_url: str) -> list[str]:
+    """git -c options that authenticate a push from CI (2026-11-13: main's deploy had failed since
+    2026-10-30 with «could not read Username»). The deploy dir is a fresh repo, so it never had the
+    credentials actions/checkout writes into the original clone; the workflow passes GITHUB_TOKEN and
+    nothing used it. Same mechanism as actions/checkout: an extra Authorization header, never the token
+    in the URL, which git may echo in an error."""
+    import base64
+    import os
+
+    token = os.environ.get("GITHUB_TOKEN", "")
+    if not token or not remote_url.startswith("https://github.com/"):
+        return []
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    return ["-c", f"http.https://github.com/.extraheader=AUTHORIZATION: basic {basic}"]
+
+
 def run(cmd, cwd=None, check=True, capture=False):
     """Run shell command. Accepts string or list."""
     if isinstance(cmd, str):
@@ -61,6 +85,8 @@ def main():
     ap.add_argument("--message", default="chore: deploy web artifacts to gh-pages")
     ap.add_argument("--allow-dirty", action="store_true", help="Allow uncommitted changes")
     ap.add_argument("--skip-build", action="store_true", help="Use existing artifacts/web/")
+    ap.add_argument("--full-build", action="store_true", help="Run build_all.sh without --html-only (includes PDFs)")
+    ap.add_argument("--allow-draft-pdfs", action="store_true", help="Allow deploying site PDFs from a non-edition HEAD (CI main previews)")
     ap.add_argument(
         "--version",
         action="version",
@@ -82,8 +108,9 @@ def main():
 
     # 3. Build artifacts if needed
     if not args.skip_build:
+        cmd = str(BUILD_SCRIPT) if args.full_build else f"{BUILD_SCRIPT} --html-only"
         print("Building artifacts...")
-        result = run(f"{BUILD_SCRIPT} --html-only", check=False)
+        result = run(cmd, check=False)
         if result.returncode != 0:
             print("Build failed:")
             print(result.stdout)
@@ -95,6 +122,18 @@ def main():
     if not ARTIFACTS_WEB.exists():
         print(f"Error: {ARTIFACTS_WEB} not found. Run build first.")
         return 1
+
+    # 4b. The downloadable PDF is always an edition's (ERRATA.md). A draft PDF on the site is fine for
+    # the author's preview and must not be published: refuse, do not strip (stripping would leave links).
+    drafts = draft_pdfs()
+    if drafts and not args.allow_draft_pdfs:
+        print("Error: the site holds draft PDFs, not an edition (ERRATA.md):")
+        for d in drafts:
+            print(f"  {d.relative_to(ROOT)}")
+        print("Tag an edition (edicion-N on a clean main), or rebuild with ./build_all.sh --html-only.")
+        return 1
+    if drafts and args.allow_draft_pdfs:
+        print(f"Warning: deploying {len(drafts)} draft PDF(s) from non-edition HEAD (--allow-draft-pdfs).")
 
     # 5. Deploy
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -117,6 +156,8 @@ def main():
 
         # .nojekyll: required for GitHub Pages to serve jsCoq's _coq* paths
         (deploy_dir / ".nojekyll").touch()
+        # CNAME: custom domain for GitHub Pages.
+        (deploy_dir / "CNAME").write_text("libertadcuantificada.com\n", encoding="utf-8")
 
         # Add all files
         run("git add -A", cwd=deploy_dir)
@@ -137,7 +178,8 @@ def main():
             return 0
 
         print("Pushing to gh-pages...")
-        result = run(f"git push --force {remote_url} HEAD:gh-pages", cwd=deploy_dir, check=False)
+        result = run(["git", *auth_config(remote_url), "push", "--force", remote_url, "HEAD:gh-pages"],
+                     cwd=deploy_dir, check=False)
         if result.returncode != 0:
             print("Push failed:")
             print(result.stderr)

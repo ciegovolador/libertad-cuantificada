@@ -186,7 +186,7 @@ def test_malecns_threshold_exact_and_f_indexed_amplitude():
 
 @pytest.mark.skipif(not MALECNS_BLOCK_ART.exists(), reason="malecns block artifact not generated")
 def test_sixteen_threshold_runs_across_connectome_artifacts():
-    """The paper's '16 corridos': every connectome threshold run, all files."""
+    """The paper's '16 corridas': every connectome threshold run, all files."""
     files = [SUPERSEDED_ART, BLOCK_ART, FULL_D4_ART, FULL_ART, MALECNS_BLOCK_ART]
     total, exact = 0, 0
     for f in files:

@@ -29,6 +29,17 @@ from typing import Final
 import nav_map
 
 
+def asset_href(rel: str) -> str:
+    """A site file's href with its content hash (rel?v=<sha>), so a rebuilt file has a URL no cache has
+    seen. Used for the PDFs (2026-11-13): the same reason as site.css, a cached old copy could not be
+    told from the new one."""
+    f = Path(__file__).resolve().parent.parent / "artifacts" / "web" / rel
+    try:
+        return f"{rel}?v={sha256(f.read_bytes()).hexdigest()[:10]}"
+    except OSError:
+        return rel
+
+
 def site_css_href() -> str:
     """site.css href carrying a content hash (site.css?v=<sha>). The service
     worker matches cache keys on the full URL, so a stale SW's cached copy of

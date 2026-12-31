@@ -18,6 +18,16 @@ const STATIC_ASSETS = [
   './index.html',
   './404.html',
   './paper.html',
+  './serie.html',
+  './volumen-1-la-libertad-se-mide.html',
+  './volumen-2-seguir-siendo-uno-mismo.html',
+  './volumen-3-identidad-y-cultura.html',
+  './volumen-4-la-carrera-de-las-reglas.html',
+  './volumen-5-la-reina-roja-de-las-reglas.html',
+  './volumen-6-la-atencion-tiene-energia-libre.html',
+  './volumen-7-empujar-una-regla.html',
+  './volumen-8-reglas-que-sobreviven-al-calor.html',
+  './volumen-9-el-peso-de-la-clave-correcta.html',
   './campo-lab.html',
   './sc-lab.html',
   './meta-lab.html',
@@ -73,7 +83,9 @@ self.addEventListener('activate', (event) => {
 });
 
 // Fetch: network-first for HTML (pages get regenerated) and for css/js
-// (themed assets must never be pinned old from a stale cache).
+// (themed assets must never be pinned old from a stale cache). «no-cache» makes the network
+// fetch revalidate: a plain fetch() would answer from the browser's HTTP cache, which kept a
+// two-week-old PDF «fresh» by heuristic on 2026-11-13.
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
@@ -89,7 +101,7 @@ self.addEventListener('fetch', (event) => {
     // Network-first: regenerated pages should reach users fresh; fall back
     // to cache (then portada) when offline.
     event.respondWith(
-      fetch(event.request).then((networkResponse) => {
+      fetch(event.request, { cache: 'no-cache' }).then((networkResponse) => {
         if (networkResponse.ok) {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -111,7 +123,7 @@ self.addEventListener('fetch', (event) => {
   // Cache successful network responses for offline; when offline, fall back
   // to the cache (the request URL, then the same path without query params).
   event.respondWith(
-    fetch(event.request).then((networkResponse) => {
+    fetch(event.request, { cache: 'no-cache' }).then((networkResponse) => {
       if (networkResponse.ok) {
         const responseClone = networkResponse.clone();
         caches.open(CACHE_NAME).then((cache) => {

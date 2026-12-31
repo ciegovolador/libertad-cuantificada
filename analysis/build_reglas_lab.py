@@ -269,7 +269,7 @@ capa rápida fija θ, capa lenta ve θ̇ = −Jθ. Sliders a₀, c₀ (|a₀c₀
 la frontera c₀−a₀=2 es exacta (no aproximada).</p>
 <p class="note" style="background:var(--code-bg); padding:.6em .8em; border-radius:6px; margin:.6rem 0 .8rem;">Imaginá dos amigos que copian lo que hace el otro. Si uno copia poco y el otro mucho, se calman y llegan a un acuerdo. Si los dos copian demasiado, giran en ronda sin parar. Eso es <code>a₀</code> y <code>c₀</code>: cuánto copia cada uno.</p>
 
-<div class="card">
+<div class="card" id="juego-lento">
   <div class="controls">
     <label>a₀ — cuánto copia el jugador P <input type="range" id="a0-slider" min="-0.99" max="0.99" step="0.01" value="0.2" aria-label="a0, cuánto copia P" aria-valuetext="0.2"></label>
     <span id="a0-val" class="note" style="margin:0"></span>

@@ -98,3 +98,17 @@ def test_generated_links_open_the_paper_at_a_real_heading():
         doc_refs.gh_slug("1.1 Qué se demuestra, y qué queda abierto")
         == "11-qué-se-demuestra-y-qué-queda-abierto"
     )
+
+
+def test_the_symbol_table_is_read_as_live():
+    """A hand-typed result number in NUCLEO's symbol table fails too (2026-11-25: it held
+    «Observación 5ter» and «Prop. 7», stale numbers, because only §0–11 were read)."""
+    import doc_refs
+
+    text = (doc_refs.ROOT / "NUCLEO.md").read_text(encoding="utf-8")
+    planted = text.replace(
+        "## Tabla de símbolos (canónica)",
+        "## Tabla de símbolos (canónica)\n\n| x | Observación 18 |",
+        1,
+    )
+    assert doc_refs.hand_written(doc_refs.live_part(planted))

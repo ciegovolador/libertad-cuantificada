@@ -70,7 +70,7 @@ $k\le6$, sólo instancias estables en $k=0$):
 
 | signo de $b_1b_2$ | desestabilizadas por algún retardo |
 |---|---|
-| $>0$ (mismo signo) | **0 / 11 884** |
+| $>0$ (mismo signo) | **0 / 11 871** (re-corrido con semilla fija, `analysis/delay_sign_axis_sweep.py`, 2026-11-19; esta nota decía 11 884) |
 | $<0$ (signo opuesto) | 5 836 / 19 286 (30 %) |
 
 Es exactamente el eje de signo de la Proposición 7/8: $bc>0$ = sin rotación; $bc<0$ =
@@ -108,7 +108,7 @@ tiene la raíz $\tfrac9{10}+\tfrac6{10}i$ ($|\lambda|^2=1.17$), verificada con `
   cuerda ⇒ $\ge\min P(\pm1)$; convexa con $a_i\ge0$ ⇒ decreciente en $[-1,1]$ (vértice en
   $c^*=(a_1+a_2)(1+a_1a_2)/(4a_1a_2)\ge1$ por AM–GM) ⇒ $\ge P(1)$; simétrico para $a_i\le0$;
   y $P(\pm1)=((1\mp a_1)(1\mp a_2))^2>b^4$ es la condición de Schur al cuadrado. El barrido
-  aleatorio (0/11 884) era la evidencia; ahora es teorema.
+  aleatorio (0/11 871) era la evidencia; ahora es teorema.
 - **Lo que NO cierra**: bloques matriciales ($d>1$): sólo medidos (24 instancias); el caso
   no lineal.
 

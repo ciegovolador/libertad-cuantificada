@@ -73,10 +73,11 @@ def resolve(text: str) -> str:
 
 @lru_cache(maxsize=1)
 def front_matter() -> dict[str, str]:
-    """`title`/`subtitle`/… of manuscript/paper.md, the one place the title lives.
+    """`title`/`date`/… of manuscript/paper.md, the one place the title lives.
 
     The project had carried three subtitles at once (paper, CITATION.cff + README, living
-    paper), each typed by hand; pages read it from here instead.
+    paper), each typed by hand; pages read it from here instead. Since 2026-10-30 the work
+    has a title and nothing else: no subtitle and no author line (author's decision).
     """
     text = (ROOT / "manuscript" / "paper.md").read_text(encoding="utf-8")
     block = text.split("---", 2)[1]

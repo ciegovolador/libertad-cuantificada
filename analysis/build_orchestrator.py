@@ -28,6 +28,7 @@ PHASES: Final = [
             "build_buildinfo.py",     # build.json revision — FIRST so portada can read it
             "build_manifest.py",      # site.webmanifest (installable-app metadata)
             "build_web.py",           # generates paper.html + paper_anchors
+            "build_volumes_web.py",   # the series: serie.html + one page per volume (reads paper.html ids)
             "build_portada.py",       # generates index.html (needs nav_map)
             "build_404.py",           # themed error page for the dev server
         ],

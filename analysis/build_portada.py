@@ -6,9 +6,11 @@ via file:// or served. Uses the same DESIGN.md palette/fonts as the labs,
 and the same localStorage keys for theme + visited tracking.
 """
 
+import re
 from pathlib import Path
 
 import build_mapa
+import lab_theme
 import nav_map
 import paper_refs
 import template_base
@@ -107,6 +109,21 @@ def render() -> str:
             nums,
         )
     }
+
+    def _volumes() -> list[tuple[str, str, str]]:
+        vols = []
+        for p in sorted((ROOT / "manuscript").glob("volumen-*.md")):
+            n = int(re.match(r"volumen-(\d+)-", p.name).group(1))
+            m = re.search(r'^title:\s*"(.+)"', p.read_text(encoding="utf-8"), re.M)
+            vols.append((str(n), p.stem, m.group(1) if m else p.stem))
+        return sorted(vols, key=lambda x: int(x[0]))
+
+    def _monografias() -> list[tuple[str, str]]:
+        out = []
+        for p in sorted((ROOT / "artifacts" / "web" / "monografias").glob("*.pdf")):
+            name = p.stem.replace("-", " ").capitalize()
+            out.append((p.name, name))
+        return out
     for entry in template_base.nav_map.ROUTE:
         slug = entry["slug"]
         if slug == "portada":
@@ -169,26 +186,42 @@ def render() -> str:
         stops_items.append(f"    {{slug: '{k}', title: '{v}', num: '{n}'}}")
     stops_str = ",\n".join(stops_items)
 
-    # Primary CTA + two secondary links in secondary-links div
-    pdf = '\n        <a href="paper.pdf">Descargar PDF</a>' if nav_map.paper_pdf_available() else ""
+    # Primary CTA + secondary links
+    pdf = f'\n        <a href="{lab_theme.asset_href("paper.pdf")}">Descargar PDF' + (" (desactualizado)" if nav_map.paper_pdf_stale() else "") + '</a>' if nav_map.paper_pdf_available() else ""
     doors = f"""
       <a class="cta" href="campo-lab.html">Empezar de cero →</a>
       <div class="secondary-links">
+        <a href="serie.html">Leer la serie</a>
         <a href="paper.html">Leer el paper</a>{pdf}
         <a href="mapa-conceptual.html">Ir al mapa</a>
       </div>"""
 
+    vols = _volumes()
+    monografias = _monografias()
+    vol_items = "".join(
+        f'<a class="deliverable" href="{stem}.html"><span class="deliverable-n">{n}</span><span>{title}</span></a>'
+        for n, stem, title in vols
+    )
+    downloads = "".join(
+        x
+        for x in [
+            f'<a class="deliverable deliverable-main" href="{lab_theme.asset_href("paper.pdf")}"><span>Paper (PDF)</span></a>' if nav_map.paper_pdf_available() else "",
+            *(f'<a class="deliverable" href="{lab_theme.asset_href(f"volumenes/{stem}.pdf")}"><span>Volumen {n} (PDF)</span></a>' for n, stem, _ in vols if (ROOT / "artifacts/web/volumenes" / f"{stem}.pdf").exists()),
+            *(f'<a class="deliverable" href="{lab_theme.asset_href(f"monografias/{name}")}"><span>{label} (PDF)</span></a>' for name, label in monografias),
+        ]
+    )
+
     return template_base.render_portada_page(
         title=f"{FM['title']} — portada",
-        description=f"{FM['title']}: {FM['subtitle'][0].lower()}{FM['subtitle'][1:]}. Laboratorios interactivos, el paper completo y una tabla periódica de sistemas.",
+        description=f"{FM['title']}. Paper, serie de volúmenes, monografías, laboratorios interactivos y verificación en Coq.",
         body_html=f"""
 <main id="contenido" tabindex="-1">
 <div class="wrap">
   <div class="welcome-banner" id="welcome-banner">
     <button class="close-welcome" id="close-welcome" aria-label="Cerrar bienvenida">Entendido</button>
     <h2>Bienvenido</h2>
-    <p>Esta es una exploración interactiva — podés seguir la ruta guiada de laboratorios o ir directo al mapa completo.</p>
-    <a href="campo-lab.html" class="cta">Empezar la ruta &rarr;</a>
+    <p>Podés entrar por la serie (texto corto), por el paper (referencia completa), por un laboratorio o por las demostraciones.</p>
+    <a href="serie.html" class="cta">Empezar por la serie &rarr;</a>
   </div>
   <p class="kicker">{FM["title"]}</p>
   <div class="masthead">
@@ -200,12 +233,40 @@ def render() -> str:
     </div>
   </div>
   {continue_banner}
+  <div class="hero-actions">{doors}</div>
+
   <hr class="rule">
-  <p class="index-title">{len(template_base.nav_map.RAIL_STOPS)} paradas y las demostraciones · índice</p>
+  <div class="deliverables">
+    <section class="deliverable-block">
+      <p class="index-title">La serie · {len(vols)} volúmenes</p>
+      <p class="block-lead">Textos cortos, en orden. Cada uno se lee solo y remite al paper.</p>
+      <div class="deliverable-list">{vol_items}</div>
+      <p class="block-more"><a href="serie.html">Ver la serie completa →</a></p>
+    </section>
+    <section class="deliverable-block">
+      <p class="index-title">Paper y monografías</p>
+      <p class="block-lead">La referencia completa y los cortes autocontenidos por tema.</p>
+      <div class="deliverable-list">
+        <a class="deliverable deliverable-main" href="paper.html"><span>Paper completo</span></a>
+        {''.join(f'<a class="deliverable" href="{lab_theme.asset_href(f"monografias/{name}")}"><span>{label}</span></a>' for name, label in monografias)}
+        <a class="deliverable" href="mapa-conceptual.html"><span>Mapa conceptual</span></a>
+        <a class="deliverable" href="tabla-periodica.html"><span>Tabla periódica</span></a>
+      </div>
+    </section>
+  </div>
+
+  <hr class="rule">
+  <p class="index-title">Laboratorios y demostraciones · {len(template_base.nav_map.RAIL_STOPS)} paradas</p>
+  <p class="block-lead">Cada laboratorio corre una idea del paper. La última parada abre las demostraciones en Coq.</p>
   <div class="index">
     {''.join(cards)}
   </div>
-  <div class="hero-actions">{doors}</div>
+
+  <details class="downloads">
+    <summary>Descargas (PDF)</summary>
+    <div class="deliverable-list">{downloads or '<span class="muted">Los PDF se generan con <code>./analysis/build_all.sh</code>.</span>'}</div>
+  </details>
+
   <footer class="site-footer">
     {_revision()}
     <span>¿Encontraste un error o una prueba que no cierra?</span>
@@ -255,7 +316,23 @@ def render() -> str:
   .card.visited .card-num::after { content: " · visto"; color: var(--ochre-text); font-weight: 400; }
 
   .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem;
-    margin-top: 2.8rem; }
+    margin-top: 1.8rem; }
+  .block-lead { color: var(--muted); font-size: .95rem; margin: -.8rem 0 1rem; max-width: 52rem; }
+  .deliverables { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; align-items: start; }
+  .deliverable-block { min-width: 0; }
+  .deliverable-list { display: flex; flex-direction: column; }
+  .deliverable { display: flex; gap: .8rem; align-items: baseline; padding: .55rem 0;
+    border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-size: .94rem; }
+  .deliverable:hover { color: var(--tertiary); }
+  .deliverable-main { font-family: var(--font-display); font-size: 1.06rem; font-weight: 500; }
+  .deliverable-n { font-family: var(--font-mono); font-size: .72rem; color: var(--primary); min-width: 1.2rem; }
+  .block-more { margin: .9rem 0 0; font-size: .9rem; }
+  .block-more a { color: var(--secondary); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .downloads { margin-top: 2.2rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .downloads summary { cursor: pointer; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .downloads .deliverable-list { margin-top: .8rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
   .site-footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
     font-size: .88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .6rem 1rem;
     align-items: baseline; }
@@ -291,6 +368,7 @@ def render() -> str:
     .masthead { flex-direction: column; gap: 1rem; }
     .plate { flex: none; border-left: 0; padding-left: 0; }
     .index { grid-template-columns: 1fr; }
+    .deliverables { grid-template-columns: 1fr; gap: 1.6rem; }
     .card { grid-template-columns: 2.6rem 1fr auto; }
   }
 """,

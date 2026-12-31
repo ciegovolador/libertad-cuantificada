@@ -10,7 +10,7 @@
 (*                                                                    *)
 (*     Re(lambda)  <=  lambda_max(S_J)                                 *)
 (*                                                                    *)
-(* -- Proposicion 7(i) -- se puede MINIMIZAR sobre el gauge, y todas   *)
+(* -- la cota de Bendixson -- se puede MINIMIZAR sobre el gauge, y todas *)
 (* las versiones son validas a la vez porque el lado izquierdo es      *)
 (* invariante. Una cota que se puede optimizar gratis es una cota      *)
 (* mejor. Esto es lo que el resultado de gauge HABILITA, no lo que     *)
@@ -26,6 +26,8 @@
 (* minimizar m(t)^2. Y ahi:                                           *)
 (*                                                                    *)
 (*  `gauge_cross_term_at_least_bc` -- para todo t>0 con b,c>0 se tiene *)
+(*    (y `_any_sign`: para todo t>0 y b,c reales; el minimo, con     *)
+(*    b*c > 0 de cualquier signo, en `_same_sign`, 2026-11-19)        *)
 (*     m(t)^2 >= b*c   (es AM-GM, via (t*b - c/t)^2 >= 0);            *)
 (*                                                                    *)
 (*  `optimal_gauge_attains_bc` -- y el minimo se ALCANZA, en           *)
@@ -141,3 +143,54 @@ Proof.
     by (field; lra).
   rewrite Hsq. field. lra.
 Qed.
+
+(* THE SAME FOR BOTH SIGNS (2026-11-19). AM-GM needs no sign: the bound m(t)^2 >= b*c holds for
+   every t > 0 and all real b, c, and the minimum is attained at t = sqrt(c/b) whenever b*c > 0,
+   so with b, c < 0 too. *)
+Lemma gauge_cross_term_at_least_bc_any_sign (t b c : R) :
+  0 < t -> b * c <= cross_sym t b c * cross_sym t b c.
+Proof.
+  intro Ht. unfold cross_sym.
+  assert (Hcancel : (t * b) * (c / t) = b * c) by (field; lra).
+  rewrite <- Hcancel. apply amgm_half.
+Qed.
+
+Lemma optimal_gauge_attains_bc_same_sign (b c : R) (Hbc : 0 < b * c) :
+  cross_sym (sqrt (c / b)) b c * cross_sym (sqrt (c / b)) b c = b * c.
+Proof.
+  assert (Hb : b <> 0) by (intro E; rewrite E in Hbc; lra).
+  assert (Hcb : 0 < c / b).
+  { replace (c / b) with (b * c * (/ b * / b)) by (field; exact Hb).
+    apply Rmult_lt_0_compat; [exact Hbc|].
+    assert (0 < / b * / b).
+    { destruct (Rlt_dec 0 b) as [Hp | Hn].
+      - assert (0 < / b) by (apply Rinv_0_lt_compat; exact Hp). nra.
+      - assert (b < 0) by lra. assert (/ b < 0) by (apply Rinv_lt_0_compat; lra). nra. }
+    exact H. }
+  assert (Hs : 0 < sqrt (c / b)) by (apply sqrt_lt_R0; exact Hcb).
+  assert (Hsq : sqrt (c / b) * sqrt (c / b) = c / b) by (apply sqrt_sqrt; lra).
+  unfold cross_sym.
+  assert (Hbal : sqrt (c / b) * b = c / sqrt (c / b)).
+  { apply (Rmult_eq_reg_r (sqrt (c / b))); [| lra].
+    replace (sqrt (c / b) * b * sqrt (c / b)) with ((sqrt (c / b) * sqrt (c / b)) * b) by ring.
+    rewrite Hsq. field. split; lra. }
+  rewrite <- Hbal.
+  replace ((sqrt (c / b) * b + sqrt (c / b) * b) / 2) with (sqrt (c / b) * b) by field.
+  replace (sqrt (c / b) * b * (sqrt (c / b) * b)) with ((sqrt (c / b) * sqrt (c / b)) * (b * b)) by ring.
+  rewrite Hsq. field. exact Hb.
+Qed.
+
+Theorem bendixson_is_exact_at_optimal_gauge_same_sign (a d b c : R) (Hbc : 0 < b * c) :
+  (a + d) / 2
+    + sqrt (((a - d) / 2) * ((a - d) / 2)
+            + cross_sym (sqrt (c / b)) b c * cross_sym (sqrt (c / b)) b c)
+  = (a + d) / 2 + sqrt (((a - d) / 2) * ((a - d) / 2) + b * c).
+Proof. rewrite (optimal_gauge_attains_bc_same_sign b c Hbc). reflexivity. Qed.
+
+(* the case the earlier lemmas left out: both entries negative *)
+Corollary bendixson_exact_with_both_negative (a d b c : R) (Hb : b < 0) (Hc : c < 0) :
+  (a + d) / 2
+    + sqrt (((a - d) / 2) * ((a - d) / 2)
+            + cross_sym (sqrt (c / b)) b c * cross_sym (sqrt (c / b)) b c)
+  = (a + d) / 2 + sqrt (((a - d) / 2) * ((a - d) / 2) + b * c).
+Proof. apply bendixson_is_exact_at_optimal_gauge_same_sign. nra. Qed.

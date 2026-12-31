@@ -118,7 +118,7 @@ LAB_BODY = r"""
   donde el multiplicador <var>|λ₀|</var> se mide como autovalor del Jacobiano acoplado y su frontera cae donde <var>R₀ = 1</var> ([[ref:492e28a6-c2ba-49ea-8110-9f4a94250178]]);
   <var>γ = u′(v)</var> no se mide en este laboratorio.
 
-  <div class="controls card">
+  <div class="controls card" id="r0">
     <div class="sl">
       <label for="lam-slider"><b>Identidad <var>λ<sub>cult</sub></var> — fuerza con que tu identidad se transmite al entorno</b></label>
       <input type="range" id="lam-slider" min="0.2" max="4.0" step="0.05" value="3.0" aria-label="Identidad λ_cult" aria-valuetext="3.0">

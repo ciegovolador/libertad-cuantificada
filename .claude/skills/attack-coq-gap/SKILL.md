@@ -231,6 +231,108 @@ description: Close a real, well-scoped Coq gap — use when the user says some v
    The Satiated chain and the Banach chain shared `dotp`/`vsub` and four helpers; renaming the
    Satiated side (`sdotp`/`svsub`, `sgm_`, `sdl_`, `shp_`) was the fix (step 6l). Put lemmas
    that both chains need in a file that imports neither (`SoftmaxQueryBounds.v`).
+2m. **A composition "joined in prose" usually needs the half of a hypothesis that the file left out,
+   and the composition belongs to the same pass that finds it.** 2026-10-30, two cases:
+   - **Proposición 24 + existence** (`Proposicion24Closed.v`). The recursion took the equilibrium
+     as a premise (⟨C⟩_w = 0). The existence file proved ∇φ = W_qᵀ⟨C⟩_w/T = 0. Going from one to
+     the other needs W_qᵀ injective, and the files carried only a left inverse of W_q. «W_q
+     invertible» has two halves: state both. Also, the existence file's quantitative side
+     conditions (an operator bound on W_q, a bound on every key index) are derivable. Get the
+     first from `rc_frobenius`. For the second, truncate the keys past n: indices past n never
+     enter the behavior. Don't add them as hypotheses.
+   - **Observación 9 + Observación 16** (`CubePushResponse.v`). The two lived in different
+     representations: softmax over nat-indexed regions vs Fourier lists on the cube. No bridge
+     between them was needed. On cube keys E_a[χ_U] = ∏_{l∈U} tanh(t·a_l) for **any** real query,
+     so a derivative in the query is a one-variable tanh derivative (`mytanh_derivable`), and the
+     covariance, the flip difference and the derivative all factor through the same "other
+     coordinates" product. **Before importing multivariate calculus, check whether the
+     representation already reduces the derivative to one variable.**
+   - **Read the definition, not the earlier plan.** The relation between two parts of the theory
+     is a claim. «The residual update is the soft version of replacement» was false: they are two
+     wirings of one read b(T), with fixed points b = p and b = 0. A result that depends only on
+     b(T) transfers between the wirings; one about the dynamics does not.
+
+2n. **A ⊢ on a stochastic statement needs a stochastic proof.** 2026-10-30: Proposición 2 says
+   E[γ̂] = γ(ξ) with zero-mean measurement errors, and `Pursuit.v` proved only the noiseless
+   mean-value step. The fix needed no probability library: take the expectation as an abstract
+   linear operator (E of a sum, E of a scalar multiple, E of a constant) on a sample type, and
+   zero-mean errors as two hypotheses; linearity does the rest (`Proposicion2NoisyProbe.v`). The
+   same file turns the paper's «sesgo O(Δv) fijado por u''» into a theorem with the mean-value
+   theorem applied to u'. Before trusting a ⊢, compare the objects of the paper's statement with
+   those of the Coq statement, one by one.
+   **Probability, the same way (2026-11-07, Corolario 8):** add monotonicity to the abstract E and
+   a probability is the expectation of an indicator (`if Rle_dec … then 1 else 0`), so Chebyshev is
+   one `HE_mono` step and the variance of an average is an induction with one cross term
+   (`RepeatedProbeChebyshev.v`). `E` of equal functions needs no functional extensionality: it
+   follows from monotonicity both ways. Run `About <theorem>` after the proof: a Section hypothesis
+   the proof never used is dropped there, and it should be dropped from the header too (`HE_const`
+   was). **And localize a global hypothesis**: Coq asked `derivable_pt_lim u x` for every `x`
+   while the statement says $C^1$ on $[v_1,v_2]$. `MVT_cor2` takes the derivative only on the
+   closed interval, so the local version is the same proof (`proposicion2_noisy_local`).
+2o. **«Conditional on the existence of the structure» can be vacuous: test the one-point model.**
+   2026-11-06, Lema 3 and Definición 11 (`CliffordModelGeneralM.v`). `CliffordActionGeneralM.v`
+   postulated $\mathrm{Cl}(m,0)$ by 19 `Hypothesis` lines, and the rows read «◐, conditional on
+   existence». But `Cl = unit` satisfies all 19, and there the identity says $0=0$. So existence
+   was never the content. Independence of the basis is: then $\tfrac12(Bv-vB)$ *determines*
+   $\iota(B)v$. Before closing a «postulated structure» gap, plug in the trivial model and see what
+   the theorem still says. Then prove the missing content with a **linear coordinate functional**
+   that gives a Kronecker delta on the basis (`cm_coef`, `cm_bcoef`), which needs no basis theorem
+   and no quotient. The construction that kept Leibniz equality, so no functional extensionality:
+   a type by `Fixpoint` on the dimension, $A_0=\mathbb R$, $A_{n+1}$ = a record of four $A_n$ (2×2
+   matrices), generators $f_0=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$,
+   $f_{j+1}=\mathrm{diag}(e_j,-e_j)$. Each law is one induction whose step is `simpl; f_equal`
+   plus the laws below it. Traps:
+   - `simpl` reduces through a Section `Let N := S m`, and expands every model operation into its
+     record. Use `cbn [Clsum sum_f_R0 pred]`, or rewrite with the generic `Clsum_S`, and
+     `unfold N` before rewriting with a lemma stated for `S m`.
+   - Unfold a definition that sits inside a `Fixpoint`'s body (`cm_opp` inside `cm_gen`) **after**
+     `simpl`, then `simpl` again. Before, there is nothing to unfold.
+   - `Let N` is a top-level name for the stdlib-collision guard, and `N` is the stdlib's binary
+     naturals. Name Section abbreviations with the file's prefix (`cmN`).
+   - `andb_true_r` needs `Require Import Bool`; `lift_restore` takes its Section's `m` explicitly.
+   - Raising a row to ⊢ moves every copy of its mark (2p adds the ledger's own copies): Apéndice O (the §1.1 map of contents was cut on 2026-11-07)
+     («(Definición 11, Apéndice M.1, ◐)»), the verification table, `TEST_SUMMARY.md` and
+     NUCLEO. `test_inline_body_marks_match_apendice_o` catches the body copies; run
+     `tests/test_coq_table_drift.py` right after the edit.
+
+2p. **«The chain is scalar, the statement is in $\mathbb R^n$»: check what the scalar chain takes as
+   hypotheses.** 2026-11-06, Apéndice K.14 (`ConstantStepTrackingVector.v`). The scalar files took
+   the two error recursions ($\delta_{k+1}\le(1-\tfrac c2\eta)\delta_k+\eta_sB$, and the one for
+   $e_k$) as hypotheses. So the vector case was not a new proof: derive those recursions from the
+   iteration in $\mathbb R^n$ (triangle inequality), and feed them to the scalar chain unchanged. The
+   one analytic step, Euler truncation in $\mathbb R^n$, goes by **projection onto the error**:
+   $\varphi(u)=\langle w,\theta(u)\rangle+u\langle w,\bar g(\theta(t))\rangle-A(u-t)^2/2$ with
+   $w=\tau$, so a scalar mean value theorem and Cauchy–Schwarz give $\|w\|^2\le\|w\|M_2h^2/2$ with
+   the same constant. Writing the recursion out found **a hypothesis the paper used without stating
+   it**: $L_{x^*}$ is applied at the iterates $\theta_k$, so they must be in $K$. Derive it, don't add
+   it: take $K$ as the tube of radius $r_\theta$ around the trajectory, and induct. Assume the iterates
+   in $K$ **only up to $N$** in the Section, and make the bound reach $N+1$ (the bound for
+   $\theta_{k+1}$ uses only iterates up to $k$). Then a closing induction removes the hypothesis.
+   Traps:
+   - Every mean value theorem of the stdlib (`MVT`, `MVT_cor1`, `MVT_cor2`, `Rolle`,
+     `derive_increasing_interv`) uses `classic`. Name the result in Apéndice O.1's disclosure (§6.4 until 2026-11-07).
+   - After a Section closes, each definition takes only the variables it uses (`ksv_bound` lost
+     `n`). Do not write positional argument lists. Use `apply (lemma explicit-vars) with (N := k);
+     try assumption`, and print `About lemma.` from a truncated copy of the file when unsure.
+   - `set (tj := …) in *` does not fold a hypothesis written in another form
+     ($(\mathrm{INR}\,j+1)\eta_s$). Assert the folded form before the `set`.
+   - `replace (Nat.leb j k) with true` leaves `if true then … else …`, which `apply` does not
+     reduce. Add `cbv iota`. And `unfold f at 1` hit the wrong occurrence again; unfold
+     everything, then `destruct (Nat.leb_spec …)`.
+   - Radii in the paper are $r_\bullet$, never a bare $\rho$ (`OWNED` in
+     `tests/test_paper_notation.py`).
+   - **Ledger rows quote each other.** Teorema 1's row said «(K.14, ◐: …)» after K.14's row
+     went ⊢. The inline-mark guard reads the body only, so
+     `test_ledger_rows_quote_each_other_correctly` now reads the ledger.
+2q. **A premise of the form `x = expr` can define the claim's own object.** 2026-11-25, Observación
+   25: `freedom_product_is_the_step` took `rho = 1 - eta*mu` as a hypothesis, and its header and the
+   paper called that rho «the multiplier of the slowest mode». The ⊢ covered algebra. The claim
+   «γ(1−|λ|)≤η in every monotone game» was false: DG=[[1,3/2],[0,1]] has every step eigenvalue 1−η
+   and margin 1/4. The fix was to prove what rho IS, by Cauchy–Schwarz on a slow mode
+   (`one_step_tie_sharp`: every one-step contraction is ≥1−ημ for every η), and to say when the
+   eigenvalue equals it (`asymptotic_tie_when_rotation_spares_a_slow_mode`). The counterexample went
+   into the same file. Before marking ⊢, read every premise that names an object of the statement
+   («the multiplier», «the margin», «the rate»), and prove it is that object.
 3. **"Bold" does not mean "unverifiable."** If the honest route to closing something needs a
    multi-page symbolic computation with no Coq/CAS way to check it (this project's own
    example: the Hopf cubic coefficient, needing third-order Taylor terms of an unknown
@@ -449,7 +551,7 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
     - `Rmult_le_0_r` **no existe** en este stdlib (dos veces el 2026-10-25). Para `x <= 0` y `0 < y` ⟹
       `x * y <= 0`: `assert (x * y <= 0 * y) by (apply Rmult_le_compat_r; lra)` y después `lra`.
       Y en una fila de tabla para un resultado que queda ◐, abrir con ◐ aunque la parte nueva sea ⊢:
-      `test_coq_table_drift.py` compara la marca inicial con §6.4.
+      `test_coq_table_drift.py` compara la marca inicial con el Apéndice O.
     - `exp_ineq1` cambió de firma entre stdlibs: `0 < x -> 1 + x < exp x` en el jsCoq del
       bundle, `x <> 0 -> …` en el de opam. Un `exact Hp` compila en uno y no en el otro.
       Portable: `apply exp_ineq1; (lra || (apply Rgt_not_eq; lra))`. (2026-10-25.)
@@ -457,8 +559,20 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
       `n + E`), y una condición lateral sin la forma exacta falla con «Cannot find witness».
       Tener a mano todas las formas como hipótesis y cerrar con `field; repeat split;
       assumption`. (2026-10-25, `eps_times`.)
+5b. **A `.v` file is hard data: its comments describe the mathematics, never the paper**
+   (STYLE_GUIDE §XXV, author 2026-11-06). Write «the action identity», not «Lema 3»; «the
+   two-timescale iteration», not «Definición 7»; and never «the paper says». Which paper result a
+   file backs is recorded one layer up, in Apéndice O, `sources/coq-verification-table.md` and
+   `coq/TEST_SUMMARY.md`. `tests/test_layers.py` holds the files that still name the paper under a
+   ceiling that only goes down; a new file adds none. Theorem identifiers that carry a paper label
+   (`proposicion24_ii_state`, and 2026-11-06's own `lema3_action_model`, `k14_tracking_vector`) are
+   an accepted residue: the paper and the tables cite them, so renaming breaks those citations. Prefer
+   a mathematical name for a new theorem.
 6. **Register everything once it compiles — this project has independently rediscovered a
-   missed registration as a gap three times**: `coq/_CoqProject`, `coq/TEST_SUMMARY.md`,
+   missed registration as a gap three times**: `git add` the new file (staging only; committing is
+   the author's call), since on 2026-11-26 twelve registered theories were untracked and a clean clone
+   would not build (`test_every_registered_theory_is_tracked_by_git`); `coq/_CoqProject` (or
+   `coq/_CoqProject.native` for a file in `coq/theories_native/`), `coq/TEST_SUMMARY.md`,
    `sources/coq-verification-table.md` (new row or updated existing row — check whether the
    gap already has a row before adding a duplicate), and — if the file ships in the browser
    bundle — `analysis/build_coq_web.py`'s `ALL_THEORIES` list, plus `HAS_DEPS` when it has a
@@ -597,7 +711,11 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    `tests/test_acronyms_spelled_out.py`, because a new Apéndice O row said «una EDO»: add
    that guard and `tests/test_paper_readability.py` to the cheap list whenever paper prose
    changed, and write «ecuación diferencial», never the acronym.
-   Add `tests/test_coq_header_qed_counts.py` whenever a `.v` gained or lost a `Qed`. On
+   Add `tests/test_coq_header_qed_counts.py` whenever a `.v` gained or lost a `Qed`, and
+   `tests/test_result_registry.py` whenever a `.v` or a row of the verification table changed: on
+   2026-10-30 it was left out, and two mapping errors waited for a later full run (a scope remark
+   in a row's first column mapped a file to the wrong result; a file named in a row's prose, not
+   its Coq column, was mapped to nothing). Better still, run the whole non-Coq suite once. On
    2026-10-30 the authoritative run failed on it: moving 7 lemmas from
    `Observacion11FixedPointExists.v` to `SoftmaxQueryBounds.v` left its header at «28 Qed»
    (it has 21), and adding `o19_cov_explicit` left `Observacion19RealDynamics.v` at 68 (it has 69).
@@ -617,8 +735,8 @@ aparte —`destruct (Rle_lt_dec 0 (a-d)) as [Hp|Hn]; nra`— y después usar `lr
    with each importer's names and its other imports. The prefix rename (`fdg_`, `jsb_vsub`) is safe
    when the importers take the names only from the renamed module. Then remove the module from
    the owner lists in `coq/known-duplicate-names.txt`; the guard now fails on a lost owner too.
-   A new file moves more than the theory count: the total line count in §6.4, the count of
-   files that declare `Hypothesis` (§6.4, guarded by `test_guards_are_healthy.py`), and, if it
+   A new file moves more than the theory count: the total line count in Apéndice O.1, the count of
+   files that declare `Hypothesis` (Apéndice O.1, guarded by `test_guards_are_healthy.py`), and, if it
    ships, the README's showcase count (`curaduría de N`). All four are guarded; run the list above.
    Edit those counts by PATTERN (`sed -E 's/\b218( \+ 39)? teorías/219\1 teorías/g'`), never by line
    number: an earlier edit in the same pass shifts the lines, and `sed '186s/…/'` silently misses

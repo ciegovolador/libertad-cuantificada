@@ -45,7 +45,9 @@
 -theories_native/OrthogonalComplementInvariant.v
 -theories_native/SlowGameStability.v
 -theories_native/SymmetricRankOneSpan.v
+-theories_native/Observacion10Rectangular.v
 -theories_native/SymmetricRealEigenvalues.v
+-theories_native/SymmetricSlowModeExists.v
 -theories_native/TwoTimescaleTracking.v
 -theories_native/DelayFlipBlocks.v
 -theories_native/DelaySymmetricBlocksSafe.v
@@ -53,10 +55,9 @@
 -theories_native/EmaSymmetricBlocksSafe.v
 # 2026-09-14: Proposicion14ivClosed cierra la Proposición 14(iv) en forma cerrada
 # (det(S+A) = det S * prod (1+m^2)) sobre el bloque espectral de arriba;
-# CliffordGeneralMDerivation es una derivacion a mano para la construcción Cl(m) de m general (compila
-# vacío; papel: 1 de las teorías del bloque nativo).
+# 2026-11-06: CliffordGeneralMDerivation (plan del modelo Cl(m,0), sin definiciones) pasó a
+# coq/drafts/: un archivo que compila vacío no es una teoría y se contaba entre las nativas.
 -theories_native/Proposicion14ivClosed.v
--theories_native/CliffordGeneralMDerivation.v
 # 2026-09-24: CubeNoiseOperatorGeneralN cierra la Proposición 21(i) en GENERAL n bajo la
 # convención NATIVA (primitivos re-derivados, sin imports WASM): 10 lemmas de soporte
 # (atomo_par/atomo_impar/atomo_factor, denom_nz, marginal, fubini_cubo, big_mkcond_S,
@@ -94,3 +95,4 @@
 # 2026-10-26: ReducedObservableLawGeneralDim, la ley reducida del observable en dimensión general
 # (◐ → ⊢): el desbalance W_qW_q^T - W_k^TW_k decae como e^{-2μt} (24 Qed).
 -theories_native/ReducedObservableLawGeneralDim.v
+-theories_native/NormalSigmaMinSpectral.v

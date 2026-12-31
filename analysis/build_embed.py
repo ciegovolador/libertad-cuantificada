@@ -20,6 +20,11 @@ from pathlib import Path
 import lab_theme
 import nav_map
 
+FONT_LINKS = lab_theme.FONT_LINKS.replace(
+    '<link rel="icon" type="image/svg+xml" href="favicon.svg">',
+    '<link rel="icon" type="image/svg+xml" href="../favicon.svg">',
+)
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "artifacts" / "web" / "embed"
 SHARED_COMPONENTS = ROOT / "analysis" / "shared" / "components"
@@ -46,10 +51,8 @@ def _origin_remote() -> str | None:
 
 
 # Canonical embed base URL — the site publishes to GitHub Pages behind a
-# custom domain. Overridable with LIBERTAD_BASE_URL; falls back to the
-# repo's GitHub Pages origin. (The previous hardcoded https://libertad.lat
-# 404'd on every lab page.)
-BASE_URL = os.environ.get("LIBERTAD_BASE_URL") or _origin_remote() or "https://libertad.lat"
+# custom domain. Overridable with LIBERTAD_BASE_URL.
+BASE_URL = os.environ.get("LIBERTAD_BASE_URL") or "https://libertadcuantificada.com"
 if BASE_URL.endswith("/"):
     BASE_URL = BASE_URL.rstrip("/")
 
@@ -130,7 +133,7 @@ def preview_src(slug: str) -> str:
     """Same-origin URL for the gallery's live preview pane — works served from
     any origin (localhost dev, GitHub Pages, custom domain) regardless of the
     canonical BASE_URL, and never depends on the deploy target being alive."""
-    return f"{slug}.html"
+    return f"../{slug}.html"
 
 
 def markdown_block(slug: str, title: str, w: int, h: int) -> str:
@@ -253,7 +256,7 @@ def build_embed():
  <meta property="og:locale" content="es_ES">
  {lab_theme.NAV_HEAD_JS}
 <title>Libertad — Embeds</title>
-{lab_theme.FONT_LINKS}
+{FONT_LINKS}
 <link rel="stylesheet" href="../site.css">
 <style>
 {lab_theme.CSS_THEME}

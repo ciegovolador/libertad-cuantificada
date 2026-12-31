@@ -44,7 +44,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 | `E` | entorno | ★ | Segundo jugador: reacciona con su propia conducta `b^E`; misma forma que `P`. | [§2.2][71c3ff50] |
 | `b` | `b = S/C` | ✓ | La conducta realizada como atención: `softmax(QKᵀ/T)·V` (en un *transformer* estándar, `T = √d`). `S` suma virtudes (bits: lo que la regla hace); cada `Cᵢ = W_k eᵢ` es una región reconocida (átomos: en un autómata, la forma). | [Definición 1][66f7e1ad]–[Definición 2][35dbd699], [Observación 1][4190e4b7] |
 | `γ` | `γ = du/dv` | ✓ | Pendiente de la curva de reacción del entorno. | [Definición 3][d3826d50] |
-| `𝓛` | `𝓛 = 1−γ` | ✓ | Libertad-de-meta: margen neto por unidad de esfuerzo. | [Definición 4][ecba2324] |
+| `𝓛` | `𝓛 = 1−γ` | ✓ | Libertad-de-meta: cuánto se acorta la brecha por unidad de esfuerzo. | [Definición 4][ecba2324] |
 | cont | libertad-de-continuación `\|λ\|` | ✓ | En el caso ideal `L_E p = λ p` la persona continúa syss `\|λ\|=1`; fuera de él, `ρ(D_xF)` (y alrededor de una identidad, `ρ<1`). No es `λ'`, la rigidez de la identidad. | [Definición 5][a63e28d0], [Proposición 4][3dcb503c] |
 | `Λ` | Lyapunov | ✓ | Exponente de Lyapunov del flujo no lineal; generaliza `\|λ\|` más allá del punto fijo. | [Apéndice B][c619d486] |
 | filo | `γ=1 · \|λ\|=1 · Λ=0` | ✓ | Mismo umbral abstracto a tres escalas (ni contrae ni expande); identidad **exacta** entre $\gamma$ y $\|\lambda\|$ sólo en el caso lineal bilateral, $\|\lambda_\pm\|=\sqrt{\|\gamma\|}$ ([Proposición 3][08e54d89](iv)/[Corolario 1][35871d6b]) — es la frontera de ganancia-de-lazo unitaria (Nyquist 1932; Black 1934; generalización multivariable MacFarlane–Postlethwaite 1977). **Refutado explícitamente fuera de $\|a\|=1$**: contraejemplo $a=2,\gamma=\tfrac12$ da $\gamma<1$ pero $\rho(M)=1$ — los umbrales se separan por un factor de $a$. No generaliza a [Proposición 4][3dcb503c] ($s$ no es coordenada de su Jacobiano). Ver `sources/coherence-fixes-staged.md` Prioridad 0. | [Proposición 3][08e54d89](iv), [Corolario 1][35871d6b]; Nyquist 1932; MacFarlane–Postlethwaite 1977 |
@@ -124,7 +124,7 @@ Racimos: **Núcleo** · **Etapa 4** (`J=S_J+A`) · **Clifford / bivector** · **
 |---|---|---|---|---|
 | Gödel | indecidibilidad | ~ | ¿Dónde cae el marco entero como sistema formal? — pregunta abierta, no paso de carga. | `sources/godel-lagrange-wittgenstein.md` |
 | Lagr | interpolación de Lagrange | ✓ | Existencia de una regla que ajusta finitos pares — no implica alcanzabilidad como atractor. | `sources/godel-lagrange-wittgenstein.md` |
-| Coq | formalización Coq | ✓ | las teorías de `coq/theories/` compilan en jsCoq/WASM y con `coqc` nativo, y las de `coq/theories_native/` con `coqc`, sin `Admitted` (conteos al día en el [§6.4][b6bb104b] del paper) — `coq/tests/` es andamiaje viejo, no evidencia. | `coq/README.md` |
+| Coq | formalización Coq | ✓ | las teorías de `coq/theories/` compilan en jsCoq/WASM y con `coqc` nativo, y las de `coq/theories_native/` con `coqc`, sin `Admitted` (conteos al día en el [O.1][b6bb104b] del paper) — `coq/tests/` es andamiaje viejo, no evidencia. | `coq/README.md` |
 | NFL | No Free Lunch | ✓ | Sin subjetividad universalmente mejor a priori — pero en coevolución sí hay ganadores, fijados por `γ/\|λ\|`. | `sources/no-free-lunch.md` |
 | Witt | significado = uso | ≈ | Los pesos `w` cuantifican el uso-en-contexto — puente conceptual, no identidad con el significado. | `NUCLEO.md` §0 |
 
@@ -296,13 +296,13 @@ la nota conceptual.
 [b08088d1]: manuscript/paper.md#k9-el-caso-lineal-cuadrático-resuelto-por-completo "ref:b08088d1-4d2d-4a3b-ab91-8ff7811608bb"
 [b425b9a3]: manuscript/paper.md#m2-estructura-elemental "ref:b425b9a3-cea7-4785-894e-04899b7e6c6d"
 [b4d563a4]: manuscript/paper.md#23-un-caso-trabajado-conway-y-las-máquinas-celulares "ref:b4d563a4-f4b6-4e96-a42d-92019cee816d"
-[b6bb104b]: manuscript/paper.md#64-cobertura-de-verificación-mecánica-coq "ref:b6bb104b-d67c-4610-8e8c-160c254100ff"
+[b6bb104b]: manuscript/paper.md#o1-cobertura-de-verificación-mecánica-coq "ref:b6bb104b-d67c-4610-8e8c-160c254100ff"
 [be4dfbf1]: manuscript/paper.md#l2-el-bivector-es-la-parte-antisimétrica-del-jacobiano-del-juego "ref:be4dfbf1-86c1-4624-a84b-5ae31f88e44c"
 [c619d486]: manuscript/paper.md#apéndice-b-lambda-rho-y-los-límites-de-la-linealización "ref:c619d486-e34b-46c7-a0f2-6c39104510a3"
 [c73609a9]: manuscript/paper.md#k7-el-teorema-de-estabilidad-local "ref:c73609a9-0bef-46a3-bbb4-838a22f3b944"
 [c875b005]: manuscript/paper.md#l3-el-grado-2-se-anula-en-el-límite-de-autómata-celular "ref:c875b005-c80f-447e-af11-9aa3e63306be"
 [c8ccb8bd]: manuscript/paper.md#apéndice-n-problemas-abiertos-con-su-prescripción "ref:c8ccb8bd-bf4e-441d-8e03-260b16e452a7"
-[cbb42061]: manuscript/paper.md#k5-la-reducción-el-iterado-lento-sigue-una-ecuación-diferencial-importado "ref:cbb42061-1c65-48b7-8e04-17d59b94f5f3"
+[cbb42061]: manuscript/paper.md#k5-la-reducción-el-iterado-lento-sigue-una-ecuación-diferencial-la-ruta-de-la-literatura "ref:cbb42061-1c65-48b7-8e04-17d59b94f5f3"
 [cffa5935]: manuscript/paper.md#apéndice-l-el-bivector-de-la-valencia-al-juego-de-reglas "ref:cffa5935-21b0-432b-b69d-1b68d2b5ebc8"
 [d3826d50]: manuscript/paper.md#31-persecución-y-acoplamiento "ref:d3826d50-5363-4b67-8da6-008ff5eee5ce"
 [d3eedbcc]: manuscript/paper.md#k7-el-teorema-de-estabilidad-local "ref:d3eedbcc-131e-4d62-8af1-cc5caa667c09"

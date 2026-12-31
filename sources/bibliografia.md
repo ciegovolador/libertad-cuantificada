@@ -22,12 +22,13 @@ qué aporta.
 ## 1. Teoría de campo (Lewin)
 
 ### `[P]` Lewin 1936 — Principles of Topological Psychology
-- Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill.
+- Lewin, K. (1936). *Principles of Topological Psychology*. Nueva York: McGraw-Hill. doi:10.1037/10019-000
 - id: doi:10.1037/10019-000
 - aporta: el espacio vital y su topología; la persona-en-entorno como campo.
 
 ### `[P]` Lewin 1943 — Defining the "field at a given time"
-- Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310.
+- Lewin, K. (1943). Defining the "field at a given time". *Psychological Review*, 50(3), 292–310. doi:10.1037/h0062738
+- Lewin, K. (1947). Frontiers in group dynamics: concept, method and reality in social science; social equilibria and social change. *Human Relations*, 1(1), 5–41. doi:10.1177/001872674700100103
 - id: doi:10.1037/h0062738
 - aporta: el **principio de contemporaneidad** (solo el campo presente determina la conducta presente).
 
@@ -63,13 +64,50 @@ qué aporta.
 
 ### `[P]` Van Valen 1973 — A new evolutionary law
 - Van Valen, L. (1973). A new evolutionary law. *Evolutionary Theory*, 1, 1–30.
-- id: (revista sin DOI)
+- id: (revista sin DOI) · mn.uio.no/cees/english/services/van-valen/evolutionary-theory/volume-1/vol-1-no-1-pages-1-30-l-van-valen-a-new-evolutionary-law.pdf
 - aporta: hipótesis de la **Reina Roja** — coevolución que exige "correr para quedarse en el mismo lugar" (γ ≥ 1).
 
 ### `[P]` Dawkins & Krebs 1979 — Arms races between and within species
 - Dawkins, R. y Krebs, J. R. (1979). Arms races between and within species. *Proceedings of the Royal Society B*, 205(1161), 489–511.
 - id: doi:10.1098/rspb.1979.0081
 - aporta: escalada recíproca inestable; la lectura biológica del mundo γ ≥ 1.
+
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Nyquist 1932 — Regeneration theory
+- Nyquist, H. (1932). Regeneration theory. *Bell System Technical Journal*, 11(1), 126–147.
+- id: doi:10.1002/j.1538-7305.1932.tb02344.x
+- aporta: el punto de ganancia-de-lazo unitaria; el cruce $|\lambda|=1$ de la rama $\gamma\ge0$ es ese punto.
+
+### `[P]` Black 1934 — Stabilized feed-back amplifiers
+- Black, H. S. (1934). Stabilized feed-back amplifiers. *Bell System Technical Journal*, 13(1), 1–18.
+- id: doi:10.1002/j.1538-7305.1934.tb00652.x
+- aporta: realimentación negativa como estabilizador (precedente del umbral de lazo). ⚠ en la lista de Referencias pero sin cita en el cuerpo del paper.
+
+### `[P]` MacFarlane y Postlethwaite 1977 — Nyquist generalizado
+- MacFarlane, A. G. J. y Postlethwaite, I. (1977). The generalized Nyquist stability criterion and multivariable root loci. *International Journal of Control*, 25(1), 81–127.
+- id: doi:10.1080/00207177708922217
+- aporta: criterio de Nyquist multivariable (radio espectral del lazo). ⚠ en la lista de Referencias pero sin cita en el cuerpo del paper.
+
+### `[P]` Diekmann, Heesterbeek y Metz 1990 — R0 como radio espectral
+- Diekmann, O., Heesterbeek, J. A. P. y Metz, J. A. J. (1990). On the definition and the computation of the basic reproduction ratio $R_0$ in models for infectious diseases in heterogeneous populations. *Journal of Mathematical Biology*, 28(4), 365–382.
+- id: doi:10.1007/BF00178324
+- aporta: precedente epidemiológico del umbral $\rho=1$: $R_0$ es el radio espectral de la matriz de próxima generación.
+
+### `[P]` Diekmann, Heesterbeek y Roberts 2010 — matrices de próxima generación
+- Diekmann, O., Heesterbeek, J. A. P. y Roberts, M. G. (2010). The construction of next-generation matrices for compartmental epidemic models. *Journal of the Royal Society Interface*, 7(47), 873–885.
+- id: doi:10.1098/rsif.2009.0386
+- aporta: construcción práctica de la matriz cuyo radio espectral decide el umbral (mismo papel que $\rho(D_xF)$).
+
+### `[P]` Rosen 1965 — Equilibrio en juegos cóncavos de N personas
+- Rosen, J. B. (1965). Existence and uniqueness of equilibrium points for concave N-person games. *Econometrica*, 33(3), 520–534.
+- id: doi:10.2307/1911749
+- aporta: convexidad diagonal estricta ⇒ equilibrio único y globalmente estable; la atención de suma cero converge por monotonía.
+
+### `[P]` Fruchart, Hanai, Littlewood y Vitelli 2021 — Transiciones de fase no recíprocas
+- Fruchart, M., Hanai, R., Littlewood, P. B. y Vitelli, V. (2021). Non-reciprocal phase transitions. *Nature*, 592, 363–369.
+- id: doi:10.1038/s41586-021-03375-9
+- aporta: lo no recíproco convierte orden estático en fases dependientes del tiempo; el espectro complejo de (v) es su germen.
 
 ## 4. Estimación en lazo cerrado y control dual
 
@@ -86,8 +124,58 @@ qué aporta.
 
 ### `[P]` Feldbaum 1960–1961 — Theory of dual control
 - Feldbaum, A. A. (1960–1961). Theory of dual control, I–IV. *Automation and Remote Control (Avtomatika i Telemekhanika)*, vols. 21–22.
-- id: (serie de 4 partes; sin DOI unificado)
+- id: (serie de 4 partes; sin DOI unificado) · Math-Net.Ru: at12624, at12665, at12149, at12179
 - aporta: **control dual** — la tensión sondear-vs-actuar; el costo de saber (medir γ gasta progreso).
+
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Bresnahan 1981 — Variación conjetural consistente
+- Bresnahan, T. F. (1981). Duopoly models with consistent conjectures. *American Economic Review*, 71(5), 934–945.
+- id: (sin DOI) RePEc:aea:aecrev:v:71:y:1981:i:5:p:934-45 · JSTOR SICI 0002-8282(198112)71:5<934:DMWCC>2.0.CO;2-E
+- aporta: la variación conjetural cuando coincide con la reacción efectiva = $\gamma$, la reacción del entorno al esfuerzo propio.
+
+### `[P]` Bresnahan 1982 — El concepto de solución es identificable
+- Bresnahan, T. F. (1982). The oligopoly solution concept is identified. *Economics Letters*, 10(1–2), 87–92.
+- id: doi:10.1016/0165-1765(82)90121-5
+- aporta: el concepto de solución de un oligopolio sólo se identifica con cambios de demanda que la rotan (protocolo de dos niveles de esfuerzo).
+
+### `[P]` Lau 1982 — Identificar el grado de competencia
+- Lau, L. J. (1982). On identifying the degree of competitiveness from industry price and output data. *Economics Letters*, 10(1–2), 93–99.
+- id: doi:10.1016/0165-1765(82)90122-7
+- aporta: misma condición de identificación que Bresnahan 1982, de forma independiente.
+
+### `[P]` Forssell y Ljung 1999 — Identificación en lazo cerrado
+- Forssell, U. y Ljung, L. (1999). Closed-loop identification revisited. *Automatica*, 35(7), 1215–1241.
+- id: doi:10.1016/S0005-1098(99)00022-9
+- aporta: un lazo cerrado sin excitación externa no revela su planta = $\gamma$ no identificable a esfuerzo constante.
+
+### `[P]` Kiefer y Wolfowitz 1952 — Aproximación estocástica por diferencias finitas
+- Kiefer, J. y Wolfowitz, J. (1952). Stochastic estimation of the maximum of a regression function. *Annals of Mathematical Statistics*, 23(3), 462–466.
+- id: doi:10.1214/aoms/1177729392
+- aporta: encontrar la pendiente sondeando, la idea detrás de medir $\gamma$ por perturbación.
+
+### `[P]` Krstić y Wang 2000 — Control por búsqueda de extremos
+- Krstić, M. y Wang, H.-H. (2000). Stability of extremum seeking feedback for general nonlinear dynamic systems. *Automatica*, 36(4), 595–601.
+- id: doi:10.1016/S0005-1098(99)00183-1
+- aporta: sondeo con perturbación como lazo de control estable (contraparte de control de Kiefer–Wolfowitz).
+
+### `[P]` Kalman 1960 — Teoría general de sistemas de control
+- Kalman, R. E. (1960). On the general theory of control systems. *Proceedings of the First International Congress of the IFAC*, Moscú; *IFAC Proceedings Volumes*, 1(1), 491–502.
+- id: doi:10.1016/S1474-6670(17)70094-8
+- aporta: criterio de rango de alcanzabilidad; H.7 lo aplica al autoespacio de continuación $E_\lambda$. ⚠ páginas: el paper dice 481–492, Crossref 491–502.
+
+### `[P]` Kalman 1963 — Descripción matemática de sistemas lineales
+- Kalman, R. E. (1963). Mathematical description of linear dynamical systems. *SIAM Journal on Control*, 1(2), 152–192.
+- id: doi:10.1137/0301010
+- aporta: segunda fuente del criterio de rango (H.7, codimensión de generación).
+
+### `[P]` Hautus 1969 — Test PBH
+- Hautus, M. L. J. (1969). Controllability and observability conditions of linear autonomous systems. *Indagationes Mathematicae*, 72, 443–448.
+- id: (sin DOI confirmado; Crossref no lo registra)
+- aporta: criterio equivalente (autovectores) al de rango de Kalman, señalado como lo que falta para la cota ajustada de H.7.
+
+Also upgrade the existing **Feldbaum 1960–1961** entry:
+- id: Math-Net.Ru at12624 (I, 21:9, 1240–1249) · at12665 (II, 21:11, 1453–1464) · at12149 (III, 22:1, 3–16) · at12179 (IV, 22:2, 129–142); originales rusos, sin DOI
 
 ## 5. Mapeo a redes neuronales (procedencia de la forma)
 
@@ -117,6 +205,93 @@ qué aporta.
 - id: arXiv:1706.03762
 - aporta: QKᵀ / softmax / agregación por valores / conexión residual = la forma matemática de §2.
 
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Bridle 1990 — Interpretación probabilística (softmax)
+- Bridle, J. S. (1990). Probabilistic interpretation of feedforward classification network outputs, with relationships to statistical pattern recognition. En *Neurocomputing* (F. Fogelman Soulié y J. Hérault, eds.), NATO ASI Series F68, 227–236. Springer.
+- id: doi:10.1007/978-3-642-76153-9_28
+- aporta: el softmax y su Jacobiano en la literatura de redes, el mismo Jacobiano de la familia exponencial.
+
+### `[P]` Hopfield 1984 — Neuronas de respuesta graduada
+- Hopfield, J. J. (1984). Neurons with graded response have collective computational properties like those of two-state neurons. *PNAS*, 81(10), 3088–3092.
+- id: doi:10.1073/pnas.81.10.3088
+- aporta: energía para acoplamientos simétricos; precedente de la energía libre de dos jugadores recíprocos.
+
+### `[P]` Cohen y Grossberg 1983 — Estabilidad absoluta
+- Cohen, M. A. y Grossberg, S. (1983). Absolute stability of global pattern formation and parallel memory storage by competitive neural networks. *IEEE Trans. SMC*, SMC-13(5), 815–826.
+- id: doi:10.1109/TSMC.1983.6313075
+- aporta: Lyapunov para acoplamiento simétrico con amplificación positiva; aquí la amplificación es $Z/Z_P$.
+
+### `[P]` Ramsauer et al. 2020 — Hopfield networks is all you need
+- Ramsauer, H., Schäfl, B., Lehner, J., Seidl, P., Widrich, M., Gruber, L. et al. (2020). Hopfield networks is all you need. *arXiv preprint*.
+- id: arXiv:2008.02217
+- aporta: la regla de actualización de Hopfield moderna = atención = fórmula de Tweedie (equivalencia ya publicada).
+
+### `[P]` Efron 2011 — Fórmula de Tweedie
+- Efron, B. (2011). Tweedie's formula and selection bias. *Journal of the American Statistical Association*, 106(496), 1602–1614.
+- id: doi:10.1198/jasa.2011.tm11181
+- aporta: $\hat x_t(x)=\sum_iw_i(x)\mu_i$ es Tweedie estándar; el score exacto es atención. ⚠ páginas: el paper dice 1602–1613.
+
+### `[P]` Chen 2026 — Efecto de interpolación del suavizado del score
+- Chen, Z. (2026). On the interpolation effect of score smoothing in diffusion models. *ICLR 2026*.
+- id: arXiv:2502.19499
+- aporta: el "efecto de interpolación" lo mide $H(w)$; su $\delta$ de suavizado no es nuestra $T$.
+
+### `[P]` Katharopoulos et al. 2020 — Transformers are RNNs (atención lineal)
+- Katharopoulos, A., Vyas, A., Pappas, N. y Fleuret, F. (2020). Transformers are RNNs: fast autoregressive transformers with linear attention. *ICML 2020*, PMLR 119, 5156–5165.
+- id: arXiv:2006.16236
+- aporta: el mapa de rasgos que motiva relajar el núcleo; su energía libre real no es cuadrática.
+
+### `[P]` Bai, Kolter y Koltun 2019 — Deep equilibrium models
+- Bai, S., Kolter, J. Z. y Koltun, V. (2019). Deep equilibrium models. *NeurIPS 32*.
+- id: arXiv:1909.01377
+- aporta: iteración de punto fijo en transformers sin garantía de convergencia.
+
+### `[P]` Winston y Kolter 2020 — Monotone operator equilibrium networks
+- Winston, E. y Kolter, J. Z. (2020). Monotone operator equilibrium networks. *NeurIPS 33*.
+- id: arXiv:2006.08591
+- aporta: garantizan convergencia con parte simétrica definida negativa y antisimétrica libre, la forma del cono disipativo.
+
+### `[P]` Geshkovski et al. 2023a — Emergencia de clusters en autoatención
+- Geshkovski, B., Letrouit, C., Polyanskiy, Y. y Rigollet, P. (2023). The emergence of clusters in self-attention dynamics. *NeurIPS 36*, 57026–57037.
+- id: doi:10.52202/075280-2493 · arXiv:2305.05465
+- aporta: la autoatención como sistema de partículas (antecedente).
+
+### `[P]` Geshkovski et al. 2025 (2023b) — Perspectiva matemática sobre Transformers
+- Geshkovski, B., Letrouit, C., Polyanskiy, Y. y Rigollet, P. (2025). A mathematical perspective on Transformers. *Bulletin of the American Mathematical Society*, 62(3), 427–479.
+- id: doi:10.1090/bull/1863 · arXiv:2312.10794
+- aporta: la autoatención como sistema de partículas (tratamiento extenso). ⚠ el paper la cita como preprint de 2023.
+
+### `[P]` Kobayashi, Akram y von Oswald 2024 — Weight decay y atención de rango bajo
+- Kobayashi, S., Akram, Y. y von Oswald, J. (2024). Weight decay induces low-rank attention layers. *NeurIPS 37*, 4481–4510.
+- id: doi:10.52202/079017-0146 · arXiv:2410.23819
+- aporta: balance y la identidad con la norma nuclear en rango general (Proposición 23(iv)).
+
+### `[P]` Srebro, Rennie y Jaakkola 2005 — Maximum-margin matrix factorization
+- Srebro, N., Rennie, J. D. M. y Jaakkola, T. S. (2005). Maximum-margin matrix factorization. *NIPS 17*, 1329–1336.
+- id: (sin DOI) papers.nips.cc/paper_files/paper/2004/hash/e0688d13958a19e087e123148555e4b4-Abstract.html
+- aporta: $\|\overline W\|_*=\min\tfrac12(\|U\|_F^2+\|V\|_F^2)$ (Lema 1), el mínimo que alcanza el balanceado.
+
+### `[P]` Ziyin 2024 — Symmetry induces structure and constraint of learning
+- Ziyin, L. (2024). Symmetry induces structure and constraint of learning. *ICML 2024*, PMLR 235, 62847–62866.
+- id: arXiv:2309.16932
+- aporta: simetría de rotación + weight decay ⇒ soluciones de rango bajo (resultado general).
+
+### `[P]` Du, Hu y Lee 2018 — Capas automáticamente balanceadas
+- Du, S. S., Hu, W. y Lee, J. D. (2018). Algorithmic regularization in learning deep homogeneous models: layers are automatically balanced. *NeurIPS 31*.
+- id: arXiv:1806.00900
+- aporta: simetría de parametrización ⇒ ley de conservación del flujo de gradiente.
+
+### `[P]` Kunin et al. 2021 — Neural mechanics
+- Kunin, D., Sagastuy-Brena, J., Ganguli, S., Yamins, D. L. K. y Tanaka, H. (2021). Neural mechanics: symmetry and broken conservation laws in deep learning dynamics. *ICLR 2021*.
+- id: arXiv:2012.04728
+- aporta: leyes de conservación por simetría y su ruptura (weight decay, paso finito).
+
+### `[P]` Marcotte, Gribonval y Peyré 2025 — Leyes de conservación en ResNets y Transformers
+- Marcotte, S., Gribonval, R. y Peyré, G. (2025). Transformative or Conservative? Conservation laws for ResNets and Transformers. *ICML 2025* (PMLR 267).
+- id: arXiv:2506.06194 · doi:10.48550/arXiv.2506.06194
+- aporta: la lista completa de conservaciones de una capa de atención; aquí se agrega la consecuencia de juego.
+
 ## 6. Trasfondo del problema estático (distancia desconocida, recurso agotable)
 
 ### `[bg]` Fine 1947 — The Jeep Problem
@@ -145,7 +320,7 @@ qué aporta.
 
 ### `[bg]` Conway / Gardner 1970 — Game of Life
 - Gardner, M. (1970). Mathematical Games: The fantastic combinations of John Conway's new solitaire game "life". *Scientific American*, 223(4), 120–123.
-- id: (sin DOI confirmado)
+- id: (sin DOI confirmado) · doi:10.1038/scientificamerican1070-120
 - aporta: el ejemplo canónico — tablero = entorno, patrón = persona, reglas = interacción; gliders (locomoción), still lifes (punto fijo), cañones (juego infinito).
 - notación: nuestro nacimiento/muerte `<s>`/`</s>` ≡ las reglas *birth/death* de Life.
 
@@ -161,7 +336,7 @@ qué aporta.
 
 ### `[bg]` Cook 2004 — Universality in Elementary Cellular Automata
 - Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
-- id: (Complex Systems; sin DOI — ver complex-systems.com/abstracts/v15_i01_a01)
+- id: (Complex Systems; sin DOI — ver complex-systems.com/abstracts/v15_i01_a01) · doi:10.25088/ComplexSystems.15.1.1
 - aporta: prueba que la **regla 110 es Turing-completa** (Clase 4): computación universal desde reglas mínimas.
 
 ### `[bg]` Langton 1990 — Computation at the edge of chaos
@@ -222,6 +397,42 @@ qué aporta.
 - id: doi:10.2307/2944326
 - aporta: **teorema** — para un conjunto de parámetros de medida positiva, el mapa de Hénon tiene un **atractor extraño** (caos acotado en dimensión 2, disipativo). Extiende el ⊢ de caos en mapas suaves de 1-D (Jakobson) a 2-D. (Verificado 2026-07-05.)
 
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Wolfram 1983 — Statistical mechanics of cellular automata
+- Wolfram, S. (1983). Statistical mechanics of cellular automata. *Reviews of Modern Physics*, 55(3), 601–644.
+- id: doi:10.1103/RevModPhys.55.601
+- aporta: el autómata celular elemental (vecindario $n=3$, tabla de 8 entradas) usado como instancia.
+
+### `[P]` Gilpin 2019 — Autómatas celulares como redes convolucionales
+- Gilpin, W. (2019). Cellular automata as convolutional neural networks. *Physical Review E*, 100(3), 032402.
+- id: doi:10.1103/PhysRevE.100.032402 · arXiv:1809.02942
+- aporta: representación exacta no aprendida de cualquier AC como CNN; lo nuevo aquí es hacerlo con atención.
+
+### `[P]` Mordvintsev et al. 2020 — Growing neural cellular automata
+- Mordvintsev, A., Randazzo, E., Niklasson, E. y Levin, M. (2020). Growing neural cellular automata. *Distill*, 5(2), e23.
+- id: doi:10.23915/distill.00023
+- aporta: AC neuronales que construyen un autómata diferenciable, la dirección contraria a reducir uno clásico.
+
+### `[P]` Grattarola, Livi y Alippi 2021 — Learning graph cellular automata
+- Grattarola, D., Livi, L. y Alippi, C. (2021). Learning graph cellular automata. *NeurIPS 34*, 20983–20994.
+- id: arXiv:2110.14237
+- aporta: AC neuronales sobre grafos (misma dirección "construir", no reducir).
+
+### `[P]` Tesfaldet, Nowrouzezahrai y Pal 2022 — Attention-based neural cellular automata
+- Tesfaldet, M., Nowrouzezahrai, D. y Pal, C. (2022). Attention-based neural cellular automata. *NeurIPS 35*, 8174–8186.
+- id: doi:10.52202/068431-0593 · arXiv:2211.01233
+- aporta: autoatención como regla de actualización de un AC aprendido.
+
+### `[P]` O'Donnell 2014 — Analysis of Boolean Functions
+- O'Donnell, R. (2014). *Analysis of Boolean Functions*. Cambridge University Press.
+- id: doi:10.1017/CBO9781139814782
+- aporta: el operador de ruido $T_\rho$ estándar, que actúa diagonalmente sobre el espectro de $\varphi$ (claves de cubo).
+
+Also upgrade these existing §8 entries:
+- **Conway / Gardner 1970**: id: doi:10.1038/scientificamerican1070-120 (*Scientific American* 223(4), 120–123)
+- **Cook 2004**: id: doi:10.25088/ComplexSystems.15.1.1
+
 ## 9. Implementación en la práctica (cómo se representa esto)
 
 Cómo el modelo elegante (atención, secuencias, embeddings) se **representa y corre** en
@@ -280,6 +491,13 @@ sistemas reales. Complementa §5 (Vaswani) y `../NUCLEO.md` §2–§5; ver tambi
 - Orban, D. (2025). Jolting technologies: superexponential acceleration in AI capabilities and implications for AGI. arXiv:2507.06398.
 - aporta: hipótesis de aceleración **super-exponencial** (tercera derivada, "jolt") de las capacidades de IA = `C` acelerando su propia aceleración.
 
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Hidalgo, Klinger, Barabási y Hausmann 2007 — The product space
+- Hidalgo, C. A., Klinger, B., Barabási, A.-L. y Hausmann, R. (2007). The product space conditions the development of nations. *Science*, 317(5837), 482–487.
+- id: doi:10.1126/science.1144581
+- aporta: las capacidades como estructura de red que condiciona qué se puede alcanzar (la condición material $C$).
+
 ## 11. Ciencia de redes (propiedades de `p` y `E`)
 
 Herramientas para estudiar las **matrices** del modelo: propiedades *psicológicas* como
@@ -319,6 +537,23 @@ propiedades del **vector `p`**, y propiedades *socio-culturales* como propiedade
 - Granovetter, M. (1978). Threshold models of collective behavior. *American Journal of Sociology*, 83(6), 1420–1443.
 - id: doi:10.1086/226707
 - aporta: **umbrales** individuales → cascadas colectivas; un elemento marginal dispara un **tipping point**. El análogo social de la percolación del lado de `C` (acción/entorno); del lado de `S`, el **insight** (reorganización súbita del modelo).
+
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Winding et al. 2023 — Conectoma de un cerebro de insecto
+- Winding, M. y col. (2023). The connectome of an insect brain. *Science*, 379(6636), eadd9330.
+- id: doi:10.1126/science.add9330
+- aporta: el conectoma de la larva de *Drosophila* como banco externo de regiones que nadie diseñó para el marco.
+
+### `[P]` Berg et al. 2026 — MaleCNS
+- Berg, S. y col. (2026). Sexual dimorphism in the complete *Drosophila* male central nervous system connectome. *Cell*, 189(18), 5504–5526.e15.
+- id: doi:10.1016/j.cell.2026.08.015 (datos: MaleCNS v1.0, `gs://flyem-male-cns/v1.0/`)
+- aporta: sistema nervioso central del macho adulto como segundo sustrato externo. ⚠ el título de Crossref difiere levemente del de la lista del paper.
+
+### `[P]` Cook et al. 2019 — Conectomas de ambos sexos de *C. elegans*
+- Cook, S. J., Jarrell, T. A., Brittin, C. A. y col. (2019). Whole-animal connectomes of both *Caenorhabditis elegans* sexes. *Nature*, 571, 63–71.
+- id: doi:10.1038/s41586-019-1352-7
+- aporta: banco de regiones para el ajuste del umbral.
 
 ## 12. Cálculo lambda (identidad, reducción, no-terminación)
 
@@ -376,6 +611,33 @@ y todo se mide en bits (Shannon). Ver `procesamiento-predictivo.md`.
 - id: doi:10.1007/BF02584795 (Ruelle) · doi:10.1070/RM1977v032n04ABEH001639 (Pesin) — confirmados 2026-08-08, reemplaza "sin confirmar"
 - aporta: el **puente entropía↔dinámica**: la tasa de entropía de Kolmogorov–Sinai `h_KS ≤ Σ λ⁺` (**desigualdad de Ruelle**), con **igualdad** para medidas suaves/SRB (**fórmula de Pesin**). Conecta el `Λ` de §8 (autómatas, borde del caos) con la entropía de Shannon: el exponente de Lyapunov **es** (esencialmente) una tasa de producción de entropía.
 
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Amari 2016 — Information Geometry and Its Applications
+- Amari, S. (2016). *Information Geometry and Its Applications*. Applied Mathematical Sciences 194. Tokio: Springer.
+- id: doi:10.1007/978-4-431-55978-8
+- aporta: familia exponencial con parámetro natural $\alpha/T$; la desigualdad de Gibbs/Donsker–Varadhan detrás de $\mathcal F[w]=T\,\mathrm{KL}(q\Vert w)$.
+
+### `[P]` Csiszár 1975 — Geometría de la I-divergencia
+- Csiszár, I. (1975). I-divergence geometry of probability distributions and minimization problems. *The Annals of Probability*, 3(1), 146–158.
+- id: doi:10.1214/aop/1176996454
+- aporta: el equilibrio rápido inyectivo es la proyección-I del prior sobre las distribuciones de centroide cero.
+
+### `[P]` Kubo 1957 — Respuesta lineal
+- Kubo, R. (1957). Statistical-mechanical theory of irreversible processes. I. *Journal of the Physical Society of Japan*, 12(6), 570–586.
+- id: doi:10.1143/JPSJ.12.570
+- aporta: fluctuación-disipación: $\mathrm{Cov}_w(V,C)$ se deriva del propio softmax, una medición sin sondeo.
+
+### `[P]` Salge, Glackin y Polani 2014 — Empowerment
+- Salge, C., Glackin, C. y Polani, D. (2014). Empowerment — an introduction. En M. Prokopenko (ed.), *Guided Self-Organization: Inception*, 67–114. Springer.
+- id: doi:10.1007/978-3-642-53734-9_4 · arXiv:1310.1863
+- aporta: tratamiento canónico del empowerment (canal acción→sensor), medida de control propio.
+
+### `[P]` Price 1970 — Selection and covariance
+- Price, G. R. (1970). Selection and covariance. *Nature*, 227, 520–521.
+- id: doi:10.1038/227520a0
+- aporta: Observación 3: la conducta $b$ es el término de selección de Price, $\mathrm{Cov}(w,V)$.
+
 ## 14. Bisimulación y equivalencia de sistemas
 
 El estatus formal del puente CA↔atención (`bisimulacion.md`): semi-conjugación exacta a
@@ -408,14 +670,38 @@ El estatus formal del puente CA↔atención (`bisimulacion.md`): semi-conjugaci�
 
 ### `[bg]` Ferns, Panangaden & Precup 2004 — Metrics for finite Markov decision processes
 - Ferns, N., Panangaden, P. y Precup, D. (2004). Metrics for finite Markov decision processes. *Proceedings of the 20th Conference on Uncertainty in Artificial Intelligence (UAI 2004)*, pp. 162–169.
-- id: (actas UAI; sin DOI — ACM id 10.5555/1036843.1036863; auai.org)
+- id: (actas UAI; sin DOI — ACM id 10.5555/1036843.1036863; auai.org) · arXiv:1207.4114
 - aporta: **métricas de bisimulación** sobre la distancia de Kantorovich/Wasserstein — la "distancia principista al AC congelado" como función de la temperatura.
+
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Levenshtein 1966 — Distancia de edición
+- Levenshtein, V. I. (1966). Binary codes capable of correcting deletions, insertions, and reversals. *Soviet Physics Doklady*, 10(8), 707–710. Original ruso: *Dokl. Akad. Nauk SSSR*, 163(4) (1965), 845–848.
+- id: (sin DOI) Math-Net.Ru dan31411 (original ruso)
+- aporta: distancia de edición para la alcanzabilidad abierta de F.4 (H.6), sin forma "deseada" externa.
+
+### `[P]` Wagner y Fischer 1974 — The string-to-string correction problem
+- Wagner, R. A. y Fischer, M. J. (1974). The string-to-string correction problem. *Journal of the ACM*, 21(1), 168–173.
+- id: doi:10.1145/321796.321811
+- aporta: distancia de edición con costo ponderado (Lema H.6', costo por embedding $\phi$).
 
 ## 15. Computabilidad: límites y expresividad
 
 La escalera de memoria y el ancla de la no-introspección (`bisimulacion.md` §2–§3).
 (Todas verificadas 2026-07-05.)
 
+
+### `[bg]` Yang, Strobl, Chiang & Angluin 2024 — Simulating hard attention using soft attention
+- Yang, A., Strobl, L., Chiang, D. y Angluin, D. (2024). Simulating Hard Attention Using Soft Attention. *arXiv preprint*.
+- id: arXiv:2412.09925 (v1 2024-12-13, v2 2025-06-26; resumen leído 2026-10-30)
+- aporta: la atención blanda simula la dura con una temperatura que depende de la menor brecha entre el puntaje máximo y los demás; el umbral $T^\star$ de la Proposición 16(iii) depende de la misma cantidad. El resumen no da la forma funcional: no afirmar que coinciden.
+- estado: [P] citada en el paper y en el [volumen 8, *Reglas que sobreviven al calor*][v:46cbea25]
+
+### `[bg]` Berkovich & Buehler 2025 — LifeGPT
+- Berkovich, J. A. y Buehler, M. J. (2025). LifeGPT. *npj Artificial Intelligence*, 1, 23.
+- id: doi:10.1038/s44387-025-00014-w (resuelve a npj Artificial Intelligence; verificado 2026-10-30)
+- aporta: el transformador entrenado sobre la Vida cuyos parámetros públicos mide `analysis/lifegpt_probe.py` (Apéndice F.6.1, [volumen 9, *El peso de la clave correcta*][v:94a8b2bf], §5).
+- estado: [P] citada en el paper y en el [volumen 9, *El peso de la clave correcta*][v:94a8b2bf]
 ### `[bg]` Turing 1936 — On computable numbers
 - Turing, A. M. (1936/37). On computable numbers, with an application to the Entscheidungsproblem. *Proceedings of the London Mathematical Society*, s2-42(1), 230–265.
 - id: doi:10.1112/plms/s2-42.1.230
@@ -536,7 +822,7 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 
 ### `[bg]` Benaïm 1999 — Dynamics of stochastic approximation algorithms
 - Benaïm, M. (1999). Dynamics of stochastic approximation algorithms. En *Séminaire de Probabilités XXXIII* (J. Azéma, M. Émery, M. Ledoux y M. Yor, eds.), Lecture Notes in Mathematics 1709, pp. 1–68. Berlín: Springer.
-- id: (Séminaire; sin DOI unificado — numdam.org/item/?id=SPS_1999__33__1_0)
+- id: (Séminaire; sin DOI unificado — numdam.org/item/?id=SPS_1999__33__1_0) · doi:10.1007/BFb0096509
 - aporta: el marco de **pseudo-trayectorias asintóticas** — el mecanismo por el cual un iterado con paso decreciente "rastrea" una EDO y su conjunto límite es, bajo acotación, un conjunto invariante internamente encadenado-transitivo del flujo (no necesariamente un punto). Es el fundamento general que hace correcta la conclusión del Hecho 5 sin exigir estabilidad de la EDO lenta.
 
 ### `[bg]` Borkar & Meyn 2000 — El método de la EDO
@@ -573,7 +859,7 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 
 ### `[P]` Balduzzi et al. 2018 — Mecánica de juegos diferenciables
 - Balduzzi, D., Racanière, S., Martens, J., Foerster, J., Tuyls, K. y Graepel, T. (2018). The mechanics of n-player differentiable games. *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 354–363.
-- id: PMLR 80:354–363 (proceedings.mlr.press/v80/balduzzi18a)
+- id: PMLR 80:354–363 (proceedings.mlr.press/v80/balduzzi18a) · arXiv:1802.05642
 - aporta: descomposición del campo del juego en parte **potencial** y **hamiltoniana** — no un análogo, sino **la misma descomposición** que $J = S_J + A$ (Proposición 7): $S_J$ = parte potencial, $A$ = parte hamiltoniana. Consecuencia no explotada aún (ver `sources/juego-lento-literatura-externa.md §1-2`): Balduzzi define el **Symplectic Gradient Adjustment**, un algoritmo que estabiliza justo el régimen rotacional $A\neq0$ que este proyecto identifica como la Reina Roja de reglas — una cura ya publicada, candidata a probarse sobre el caso LQ de la Proposición 8.
 
 ### `[P]` Bendixson 1902 — cota espectral de la parte simétrica
@@ -590,6 +876,86 @@ El sustento técnico del juego lento/rápido de `regla-forma-el-puente-ca.md` §
 - Horn, R. A. y Johnson, C. R. (1991). *Topics in Matrix Analysis*. Cambridge: Cambridge University Press.
 - id: doi:10.1017/CBO9780511840371 (1ª ed. 1991; rústica 1994; cap. 2 «Stable matrices and inertia», §2.2 «Lyapunov's theorem», p. 95 — verificado contra el índice editorial 2026-09-23)
 - aporta: el teorema clásico de Lyapunov — $J$ positivo-estable + $Q\succ0$ simétrica $\Rightarrow$ existe única $P\succ0$ simétrica con $J^\top P+PJ=Q$ — la existencia que el Teorema 1 empaqueta como hipótesis dentro de `lyap_certificate` (`Teorema1LocalStabilityAssembled.v`). Importación deliberada: las dos rutas de prueba (integral impropia, operador de Sylvester) topan con infraestructura que este build no tiene (sin Coquelicot, sin autovalores complejos) — ver fila Teorema 1 de `sources/coq-verification-table.md`.
+
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Borkar 2002 — Probabilidad de lock-in
+- Borkar, V. S. (2002). On the lock-in probability of stochastic approximation. *Combinatorics, Probability and Computing*, 11(1), 11–20.
+- id: doi:10.1017/S0963548301004953
+- aporta: aproximación estocástica con hipótesis locales; relocaliza el problema a la permanencia en la cuenca.
+
+### `[P]` Sarkar y Aggarwal 2026 — Dos escalas no lineal: transición de fase
+- Sarkar, D. y Aggarwal, V. (2026). Nonlinear two-time-scale stochastic approximation: a sharp phase transition and how to beat it. *arXiv preprint*.
+- id: arXiv:2606.14488
+- aporta: transferencia local a dos escalas no lineal; tampoco cierra la estabilidad rápida global.
+
+### `[P]` Fiez, Chasnov y Ratliff 2020 — Dinámica en juegos de Stackelberg
+- Fiez, T., Chasnov, B. y Ratliff, L. J. (2020). Implicit learning dynamics in Stackelberg games: equilibria characterization, convergence analysis, and empirical study. *ICML 2020*, PMLR 119, 3133–3144.
+- id: (sin DOI) proceedings.mlr.press/v119/fiez20a.html
+- aporta: juegos diferenciables jerárquicos con convergencia local y comportamiento rotacional en GANs.
+
+### `[P]` Mertikopoulos, Papadimitriou y Piliouras 2018 — Ciclos en aprendizaje regularizado adversarial
+- Mertikopoulos, P., Papadimitriou, C. H. y Piliouras, G. (2018). Cycles in adversarial regularized learning. *SODA 2018*, 2703–2717.
+- id: doi:10.1137/1.9781611975031.172 · arXiv:1709.02738
+- aporta: recurrencia de Poincaré en suma cero, la contrapartida global de la parte antisimétrica (Proposición 7).
+
+### `[P]` Absil, Mahony y Andrews 2005 — Convergencia de iterados en costos analíticos
+- Absil, P.-A., Mahony, R. y Andrews, B. (2005). Convergence of the iterates of descent methods for analytic cost functions. *SIAM Journal on Optimization*, 16(2), 531–547.
+- id: doi:10.1137/040605266
+- aporta: Łojasiewicz con descenso fuerte eleva (ii) a convergencia de cada órbita a un equilibrio (paso no mecanizado).
+
+### `[P]` Fenichel 1972 — Variedades normalmente hiperbólicas
+- Fenichel, N. (1972). Persistence and smoothness of invariant manifolds for flows. *Indiana University Mathematics Journal*, 21(3), 193–226.
+- id: doi:10.1512/iumj.1972.21.21017
+- aporta: persistencia de la órbita de estacionarios si es normalmente hiperbólica (lo que se mide en K.1).
+
+### `[P]` Ambrosetti y Rabinowitz 1973 — Paso de montaña
+- Ambrosetti, A. y Rabinowitz, P. H. (1973). Dual variational methods in critical point theory and applications. *Journal of Functional Analysis*, 14(4), 349–381.
+- id: doi:10.1016/0022-1236(73)90051-7
+- aporta: el teorema del paso de montaña da el tercer punto crítico (silla) de $\Phi$.
+
+### `[P]` Kuznetsov 2004 — Elements of Applied Bifurcation Theory
+- Kuznetsov, Yu. A. (2004). *Elements of Applied Bifurcation Theory* (3.ª ed.). Applied Mathematical Sciences 112. Springer.
+- id: doi:10.1007/978-1-4757-3978-7
+- aporta: procedimiento de cálculo del primer coeficiente de Lyapunov (Hopf sub/supercrítico, §3.4).
+
+### `[P]` Elaydi 2005 — An Introduction to Difference Equations
+- Elaydi, S. (2005). *An Introduction to Difference Equations* (3.ª ed.). Springer.
+- id: doi:10.1007/0-387-27602-5
+- aporta: método indirecto de Lyapunov para sistemas discretos (cap. 1).
+
+### `[P]` Mann 1953 — Métodos de valor medio en iteración
+- Mann, W. R. (1953). Mean value methods in iteration. *Proceedings of the American Mathematical Society*, 4(3), 506–510.
+- id: doi:10.1090/S0002-9939-1953-0054846-3
+- aporta: la iteración amortiguada (Krasnoselskii–Mann), el "segundo eje" del umbral rápido (K.3).
+
+### `[P]` Krasnosel'skii 1955 — Dos observaciones sobre aproximaciones sucesivas
+- Krasnosel'skii, M. A. (1955). Two remarks on the method of successive approximations. *Uspekhi Matematicheskikh Nauk*, 10(1), 123–127.
+- id: (sin DOI) Math-Net.Ru rm7954
+- aporta: el promedio que hace converger la iteración de un no-expansivo (cableado amortiguado de K.3).
+
+### `[P]` Opial 1967 — Convergencia débil de aproximaciones sucesivas
+- Opial, Z. (1967). Weak convergence of the sequence of successive approximations for nonexpansive mappings. *Bulletin of the AMS*, 73(4), 591–597.
+- id: doi:10.1090/S0002-9904-1967-11761-0
+- aporta: hecho externo importado en el régimen no estricto de K.3 (convergencia del iterado KM).
+
+### `[P]` Brouwer 1911 — Punto fijo
+- Brouwer, L. E. J. (1911). Über Abbildung von Mannigfaltigkeiten. *Mathematische Annalen*, 71(1), 97–115.
+- id: doi:10.1007/BF01456931
+- aporta: existencia del punto fijo, hecho externo importado en el régimen no estricto de K.3.
+
+### `[P]` Baillon y Haddad 1977 — Operadores angle-bornés
+- Baillon, J.-B. y Haddad, G. (1977). Quelques propriétés des opérateurs angle-bornés et n-cycliquement monotones. *Israel Journal of Mathematics*, 26(2), 137–150.
+- id: doi:10.1007/BF03007664
+- aporta: cociercividad desde el Jacobiano (Baillon–Haddad perturbado), que acota $\varsigma$ y fija $\eta_0=2/L$ en K.13.
+
+### `[P]` Popoviciu 1935 — Desigualdad de varianzas
+- Popoviciu, T. (1935). Sur les équations algébriques ayant toutes leurs racines réelles. *Mathematica (Cluj)*, 9, 129–145.
+- id: (sin DOI) ictp.acad.ro/on-algebraic-equations-having-all-their-roots-real/
+- aporta: varianza acotada por el rango, que da la cota uniforme del Jacobiano $\|Db\|\le\|W_q\|\|W_k\|\|W_v\|R_E^2/T$.
+
+Also upgrade the existing **Benaïm 1999** entry:
+- id: doi:10.1007/BFb0096509 (Lecture Notes in Mathematics 1709, 1–68)
 
 ## 20. Ideas del usuario, 2026-07-09 (disonancia, opcionalidad, observabilidad)
 
@@ -643,6 +1009,18 @@ caminos como percolación (§7 ítem 7), y observabilidad de $p,E,S,C$ (§7 íte
 - id: transformer-circuits.pub/2026/workspace/index.html
 - aporta: el "lente de Jacobiano" (*J-lens*) localiza, por token de vocabulario, el patrón de activación que más eleva su probabilidad; ese patrón coincide con el que el modelo usa para razonar en silencio y puede verbalizar ("espacio-J"). Candidato instrumental para §7 ítem 8. ⚠ **homónimo fuerte y verificado**: este "espacio-J"/Jacobiano (sobre activaciones y vocabulario) **no** es el Jacobiano del juego $J=S_J+A$ del paper (sobre reglas, §4.5/Apéndice D); comparten letra y la noción genérica de derivada linealizada, no referente.
 
+<!-- agregadas 2026-11-06: identificador verificado en la fuente (Crossref, arXiv, Math-Net.Ru, RePEc, Open Library) -->
+
+### `[P]` Luft e Ingham 1955 — La ventana de Johari
+- Luft, J. y Ingham, H. (1955). The Johari window, a graphic model of interpersonal awareness. *Proceedings of the Western Training Laboratory in Group Development*. Los Ángeles: UCLA.
+- id: (sin DOI; actas no digitalizadas)
+- aporta: la matriz de Johari, hoy sólo una taxonomía (la Definición 1 no da un $C$ único que particionar).
+
+### `[P]` Rumsfeld 2002 — "known unknowns"
+- Rumsfeld, D. (2002). DoD news briefing, 12 de febrero de 2002. Departamento de Defensa de EE. UU., transcripción oficial.
+- id: (sin DOI) espejo: globalsecurity.org/military/library/news/2002/02/mil-020212-usia01.htm (defense.gov no accesible al verificar)
+- aporta: origen de la frase popular; el objeto formal es de Luft e Ingham (1955).
+
 ## 21. Exploración 2026-07-10 (conexiones perdidas e importaciones cruzadas)
 
 Checkpoint de citas verificadas para el lote de conexiones/ideas de `sources/juego-lento-literatura-externa.md`, `sources/algebra-clifford.md §6`, `sources/complejidad-combinatoria.md §4c`, `sources/shannon-entropia-informacion.md` y `sources/bisimulacion.md §2b`
@@ -667,7 +1045,7 @@ exploración para el razonamiento completo detrás de cada una.
 
 ### `[P]` Dahlquist 1958 / Lozinskii 1958–59 — abscisa numérica / norma logarítmica
 - Dahlquist, G. (1958). Stability and error bounds in the numerical integration of ordinary differential equations. Tesis doctoral, Uppsala. · Lozinskii, S. M. (1958–59). Error estimate for numerical integration of ordinary differential equations. *Izv. Vyssh. Uchebn. Zaved. Matematika*.
-- id: (pre-DOI; ver Söderlind 2006, "The logarithmic norm. History and modern theory", *BIT Numerical Mathematics* 46, 631–652, doi:10.1007/s10543-006-0069-9, para la genealogía completa)
+- id: (pre-DOI; ver Söderlind 2006, "The logarithmic norm. History and modern theory", *BIT Numerical Mathematics* 46, 631–652, doi:10.1007/s10543-006-0069-9, para la genealogía completa) · Math-Net.Ru: ivm2980 (1958, n.º 5, 52–90), ivm2837 (carta, 1959) · Open Library: OL5962678W
 - aporta: el mismo objeto que Neubert–Caswell (`λ_max` de la parte simétrica de un Jacobiano) es ~40 años **anterior** bajo el nombre de **abscisa numérica** / **norma logarítmica** (medida matricial) en análisis numérico/teoría de control, usado para acotar el crecimiento transitorio de sistemas lineales no-normales. Enriquece —no reemplaza— la cita ecológica ya usada; hallazgo de la auditoría de literatura de 2026-08-07.
 - estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice B, referencia 32 (Dahlquist) y 77 (Lozinskii)), aplicado vía source-integration.
 
@@ -704,7 +1082,7 @@ exploración para el razonamiento completo detrás de cada una.
 
 ### `[bg]` Mescheder, Geiger & Nowozin 2018 — Dirac-GAN
 - Mescheder, L., Geiger, A. y Nowozin, S. (2018). Which training methods for GANs do actually converge? *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 3481–3490.
-- id: PMLR 80:3481–3490 (proceedings.mlr.press/v80/mescheder18a)
+- id: PMLR 80:3481–3490 (proceedings.mlr.press/v80/mescheder18a) · arXiv:1801.04406
 - aporta: el modelo mínimo Dirac-GAN tiene, término a término, la misma estructura de no-convergencia por autovalores imaginarios puros que el juego LQ de la Proposición 8 — instancia empírica ya estudiada del mismo ciclo. Ver `sources/juego-lento-literatura-externa.md §8`.
 
 ### `[bg]` Zhai et al. 2023 — Colapso de entropía de atención
@@ -776,7 +1154,7 @@ orden de bibliografía al final — ver TODOS.md.
 
 ### `[bg]` Sugden 1993 — Reseña crítica de Inequality Reexamined
 - Sugden, R. (1993). Welfare, resources, and capabilities: a review of *Inequality Reexamined* by Amartya Sen. *Journal of Economic Literature*, 31(4), 1947–1962.
-- id: (sin DOI confirmado; JSTOR 2728383)
+- id: (sin DOI confirmado; JSTOR 2728383) · RePEc:aea:jeclit:v:31:y:1993:i:4:p:1947-62 (el «JSTOR 2728383» no pudo verificarse)
 - aporta: crítica influyente de que el enfoque de capacidades de Sen no ofrece un marco operacional coherente para comparar bienestar interpersonalmente — el contrapunto necesario si el proyecto se compara con Sen, no solo lo cita.
 
 ### `[bg]` Van Hees 1998 — Análisis de la libertad negativa
@@ -970,7 +1348,7 @@ auditoría (Yudkowsky 2013, Azar et al. 2023) que sí son huecos reales.
 
 ### `[P]` Omohundro 2008 — The Basic AI Drives
 - Omohundro, S. M. (2008). The basic AI drives. En *Proceedings of the First Conference on Artificial General Intelligence*, Frontiers in Artificial Intelligence and Applications, vol. 171. Ámsterdam: IOS Press.
-- id: (sin DOI; proceedings AGI 2008)
+- id: (sin DOI; proceedings AGI 2008) · volumen ISBN 978-1-58603-833-5
 - aporta: discute cualitativamente el *drift* oscilatorio de valores bajo auto-mejora, sin condición de borde exacta — lo que Teorema 1/Proposición 7 del paper sí dan en el caso LQ. Citado en `manuscript/paper.md` referencia 90, Apéndice H.12 (§6.2).
 
 ### `[P]` Bostrom 2014 — Superintelligence
@@ -980,12 +1358,12 @@ auditoría (Yudkowsky 2013, Azar et al. 2023) que sí son huecos reales.
 
 ### `[P]` Chalmers 2010 — The Singularity: A Philosophical Analysis
 - Chalmers, D. J. (2010). The singularity: a philosophical analysis. *Journal of Consciousness Studies*, 17(9-10), 7–65.
-- id: (sin DOI confirmado)
+- id: (sin DOI confirmado) · hdl:1885/28040 (la reimpresión de 2016, doi:10.1002/9781118922590.ch16, no es el artículo de 2010)
 - aporta: formula la pregunta de si una explosión de inteligencia converge, cicla o escapa — exactamente la tricotomía que Teorema 1 resuelve en forma cerrada para el caso LQ. Citado en `manuscript/paper.md` referencia 28, Apéndice H.12 (§6.2).
 
 ### `[P]` Yudkowsky 2013 — Intelligence Explosion Microeconomics
 - Yudkowsky, E. (2013). Intelligence explosion microeconomics. Machine Intelligence Research Institute (MIRI).
-- id: https://intelligence.org/2013/04/29/intelligence-explosion-microeconomics-released/ (sin DOI; informe técnico MIRI)
+- id: https://intelligence.org/2013/04/29/intelligence-explosion-microeconomics-released/ (sin DOI; informe técnico MIRI) · intelligence.org/files/IEM.pdf
 - aporta: a diferencia de Schmidhuber/Omohundro/Bostrom/Chalmers (discusión cualitativa), este sí formaliza dinámica de auto-mejora — retornos sobre reinversión cognitiva vía `ẏ=my` (explosivo) vs. `y=mt` (lineal). Es el precedente formal más cercano al Teorema 1/trilema LQ del paper, y no está citado. **No** tiene el régimen de "ciclo" (es un modelo de una sola variable, no un juego de dos jugadores acoplados) — el trilema converge/cicla/escapa del paper sigue siendo más fino. Hallazgo de la auditoría de literatura de 2026-08-07.
 - estado: **[P] citada en `manuscript/paper.md` desde 2026-08-08** (Apéndice H.12 (§6.2), referencia 140), aplicado vía source-integration.
 
@@ -1060,3 +1438,20 @@ Verificá el identificador (Crossref/DOI, arXiv, ISBN) antes de pegar. Plantilla
 - notación: <cómo llama la fuente a nuestros símbolos; ⚠ homónimos> (agregar fila en § Concordancia)
 - estado: [P] citada en el paper | [bg] trasfondo | por decidir
 ```
+
+### `[P]` Pimm 1984 — The complexity and stability of ecosystems
+- Pimm, S. L. (1984). The complexity and stability of ecosystems. *Nature*, 307, 321–326.
+- id: doi:10.1038/307321a0 (título, autor, revista y páginas verificados en Crossref, 2026-11-07)
+- aporta: el tiempo de retorno, medir la estabilidad por lo que tarda un sistema en volver tras un desplazamiento; es la medición de la libertad-de-continuación (Definición 5)
+- estado: [P] citada en el paper, tras la Definición 5, y en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]
+
+### `[P]` Scheffer et al. 2009 — Early-warning signals for critical transitions
+- Scheffer, M., Bascompte, J., Brock, W. A., Brovkin, V., Carpenter, S. R., Dakos, V., Held, H., van Nes, E. H., Rietkerk, M. y Sugihara, G. (2009). Early-warning signals for critical transitions. *Nature*, 461, 53–59.
+- id: doi:10.1038/nature08227 (título, autores, revista y páginas verificados en Crossref, 2026-11-07)
+- aporta: el tiempo de retorno crece cerca de un cambio de régimen
+- estado: [P] citada en el paper, tras la Definición 5, y en el [volumen 2, *Seguir siendo uno mismo*][v:5e21a45c]
+
+<!-- Referencias a los volúmenes: las genera analysis/volume_refs.py desde el `id:` de cada manuscript/volumen-*.md; no editar a mano. -->
+[v:46cbea25]: ../manuscript/volumen-8-reglas-que-sobreviven-al-calor.md "vol:46cbea25-a588-482f-a0d4-3013e5c1bd88"
+[v:5e21a45c]: ../manuscript/volumen-2-seguir-siendo-uno-mismo.md "vol:5e21a45c-953d-4366-b592-3ab269b1ec3d"
+[v:94a8b2bf]: ../manuscript/volumen-9-el-peso-de-la-clave-correcta.md "vol:94a8b2bf-80f7-40c4-8608-5332b817a790"

@@ -94,7 +94,8 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    alone — verify the shared hypothesis is real (same technique, not just same source
    cited for different reasons) before proposing a merge.
 5. **Verify with Coq if the source ships a `.v` file.** Run
-   `./coq/check.sh theories/<File>.v` — do not trust a source's own "proved"/"Qed" table
+   `./coq/check.sh theories/<File>.v` and native `coqc` (`tests/test_coq_native_build.py`): the
+   two toolchains disagree on self-containment and on old jsCoq stdlib names — do not trust a source's own "proved"/"Qed" table
    without running it. A `Qed` in the file's prose is a claim, not a result, until the
    checker confirms it. If it fails, fix the proof (common jsCoq failure modes: a tactic
    chain where the first tactic already closes the goal and the next has nothing to act
@@ -161,3 +162,19 @@ Order matters — earlier steps gate later ones; don't skip ahead.
    review findings themselves too: verify a review's claim against the live file before
    applying its suggested fix — a review can be built on numbering or line references
    that already drifted by the time you read it.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

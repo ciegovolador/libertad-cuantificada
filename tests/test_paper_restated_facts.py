@@ -11,6 +11,7 @@ hand-counted from two tables. Each test below recomputes the fact from its sourc
 
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -204,11 +205,13 @@ def e3_census(text: str):
     }
 
 
-def test_e3_census_in_section_6_1_matches_tables():
-    t = _paper()
-    c = e3_census(t)
+def test_e3_census_matches_tables():
+    """The census lived in §6.1 until 2026-11-07 and moved to E.3, next to the tables it counts;
+    the sentence is found wherever it is, and its numbers must still be the tables'."""
+    t = re.sub(r"\s+", " ", _paper())
+    c = e3_census(_paper())
     m = re.search(
-        r"De las\s+(\d+) celdas de las dos tablas \((?:Apéndice )?E\.3\): (\d+) llevan al menos una marca \*\*✓\*\*, "
+        r"De las\s+(\d+) celdas(?: de las dos tablas \((?:Apéndice )?E\.3\))?[:,] (\d+) llevan al menos una marca \*\*✓\*\*, "
         r"(\d+) son \*\*∅\*\* puro y (\d+)\s+son \*\*—\*\*.*?Las \*\*(\d+)\*\* restantes se reparten en "
         r"(\d+) de sólo\s+\*\*~\*\*.*?(\d+) de sólo \*\*≈\*\*.*?y (\d+) que llevan ambas\.\s+"
         r"Contadas como marcas y no como celdas, \*\*~\*\* aparece (\d+) veces y \*\*≈\*\* (\d+)",
@@ -377,6 +380,59 @@ RESTATEMENTS = {
     "oscillation": (
         r"(?i)(?:el lazo|el bucle|la prescripci[oó]n)[^.;]{0,160}\boscil|\boscila\b[^.;]{0,40}(?:mecanizad|Apéndice O)",
         r"(?i)no está probad|∅|no se prueba|no está mecanizad",
+    ),  # --- 2026-10-31, a sequential (relay) read of the whole paper: the same mechanism again ---
+    # Observación 8's instability lives on the slice of centred virtues, sum_i V_i = 0
+    "obs8_slice": (
+        r"(?i)Observaci[oó]n 8[^.;|]{0,200}(?:un abierto|bola abierta|entorno abierto|codimensi)"
+        r"|(?:un abierto de par[aá]metros|bola abierta|entorno abierto|bola de par[aá]metros)"
+        r"[^.;|]{0,200}Observaci[oó]n 8",
+        r"(?i)centrad|\\sum_i ?V_i ?= ?0|ΣV",
+    ),
+    # Proposición 25's global convergence needs BOTH loops dissipative
+    "prop25_dissipative": (
+        r"(?i)(?:convergencia global|converge globalmente)[^.;|]{0,220}(?:Proposici[oó]n 25|rec[ií]proc)"
+        r"|(?:Proposici[oó]n 25|rec[ií]proc)[^.;|]{0,220}(?:convergencia global|converge globalmente)",
+        r"(?i)disipativ|\\prec ?0|≺ ?0",
+    ),
+    # the slow flow leaves W_v untouched only without weight decay
+    "obs5_decay": (
+        r"(?i)(?:deja|dejan) \$?W_v\$? intact|\$?W_v\$? (?:queda|quedan) intact"
+        # 2026-11-06: the same claim as «no toca / no mueve / no puede mover» escaped the first pattern
+        r"|W_v[^.;]{0,60}(?:(?:no|nunca) (?:toca|mueve)|no puede mover)|(?:(?:no|nunca) (?:toca|mueve)|no puede mover)[^.;]{0,60}W_v",
+        r"(?i)weight decay|sin penalizaci|\\mu ?= ?0|sorpresa|\\mathcal F|no aprende de",
+    ),
+    # Corolario 6's failure is at high temperature, in some neighbourhood
+    "cor6_hot": (
+        r"(?i)(?:Corolario 6|familia de reglas separables|separable por coordenada,? con el resto)"
+        r"[^.;|]{0,200}\bfall",
+        r"(?i)temperatura alta|alta temperatura|T suficientemente grande",
+    ),
+    # --- 2026-11-25, linear relay read: Observación 25's tie with the ASYMPTOTIC margin holds only
+    # when the rotation spares a slow mode (M=[[1,3/2],[0,1]] breaks it); the abstract, §3.1, §6.1, N.10
+    # and NUCLEO said «en todo juego monótono» because the .v took rho = 1 - eta mu as a hypothesis
+    # and its header named that rho «the slowest multiplier».
+    "obs25_asymptotic": (
+        r"\(1-(?:\|\\lambda\||\\vert\\lambda\\vert)(?:_\{\\text\{lenta\}\})?\)\s*(?:\\le|=)\s*\\eta",
+        r"(?i)modo (?:m[aá]s )?lento|rotaci[oó]n|un paso|A_G ?w ?= ?0",
+    ),
+    # --- 2026-11-06: «obstrucciones» counted four different lists (relay read, 2026-10-31) ---
+    # The slow game has four named obstructions (congelamiento, hoja conservada, silla,
+    # dirección neutra); each passage groups them differently, so a count must name its
+    # members. «cabeza» is the unrelated cellular-automaton list (why a rule cannot live in
+    # one head), which names its members by number.
+    "obstruction_count": (
+        r"(?i)\b(?:dos|tres|cuatro) (?:obstrucciones|obstáculos)\b",
+        r"(?i)congela|hoja conservada|silla|direcci[oó]n neutra|\bcabeza\b",
+    ),
+    # --- 2026-11-07, committee round 3: the appendix tables restated Proposición 24 without
+    # «W_q invertible». A dissipative W_qW_v only makes W_q surjective; the strict convexity of
+    # φ(p)=ln Z(W_qp/T), hence the unique minimum, needs it injective. Proposición 25 has no
+    # entry on purpose: «los dos lazos disipativos» already implies M, W_P, W_E invertible
+    # (sym(MᵀW_P)≺0 makes the square product nonsingular), so its restatements lose nothing.
+    "prop24_wq": (
+        r"(?i)syss[^.;|]{0,80}(?:lazo|disipativ)|(?:lazo|disipativ)[^.;|]{0,60}\bsyss\b"
+        r"|cualesquiera regiones admisibles[^.;|]{0,80}disipativ",
+        r"W_q\$? invertible",
     ),
 }
 
@@ -406,9 +462,28 @@ def test_restatement_detectors_are_not_vacuous():
         "oscillation": "el lazo manda aumentar de un lado y reducirlo del otro, y oscila (mecanizado, Apéndice O).",
         "no_nash_old": "ningún punto estacionario no-cero es un equilibrio de Nash.",
         "oscillation_bucle": "el bucle de §3.2 oscila a través de la frontera (Apéndice O).",
+        # 2026-10-31, verbatim from the paper before the relay-read fix
+        "obs8_slice": "lo sigue siendo en toda una bola de parámetros (Observación 8, ⊢)",
+        "prop25_dissipative": "la convergencia global la da una log-partición conjunta (Proposición 25, fila propia)",
+        "obs5_decay": "prueba que el flujo de reglas del agente **deja $W_v$ intacta**.",
+        "obs5_decay_nunca": "a escala lenta porque el flujo de reglas nunca toca $W_v$\n(Observación 5, Apéndice K)—: la tasa",
+        "obs5_decay_toca": "no qué valoro,\n$W_v$, que su propio aprendizaje no toca—) o lo **tangible**",
+        "cor6_hot": "una familia de reglas separables por coordenada falla necesariamente (Corolario 6, Apéndice L.4)",
+        # 2026-11-06, verbatim from the paper before the naming pass
+        "obstruction_count": "**Una sola convexidad detrás de dos obstrucciones.**",
+        "obstruction_count_old": "cuadrática en $\\overline W$** quita las dos obstrucciones, y la parte de estabilidad del Teorema 1 pasa a tener una instancia",
+        # 2026-11-25, verbatim from the abstract before the linear relay read
+        "obs25_asymptotic": "En todo juego monótono, con paso chico, la pendiente de la reacción por el margen de continuación no pasa del paso, $\\gamma(1-|\\lambda|)\\le\\eta$.",
+        # 2026-11-07, verbatim from the K.10 table before round 3
+        "prop24_wq": "atracción global con cualesquiera regiones admisibles si el lazo es disipativo, y sobre toda configuración admisible syss lo es, salvo el borde semidefinido (Proposición 24)",
     }
     for k, sentence in old.items():
-        trig, scope = RESTATEMENTS[k.removesuffix("_old").removesuffix("_bucle")]
+        trig, scope = RESTATEMENTS[
+            k.removesuffix("_old")
+            .removesuffix("_bucle")
+            .removesuffix("_toca")
+            .removesuffix("_nunca")
+        ]
         assert unscoped(sentence, trig, scope), k
 
 
@@ -432,7 +507,10 @@ def test_coq_line_count_in_paper_matches_theories():
         len(f.read_text(encoding="utf-8").splitlines())
         for f in (ROOT / "coq" / "theories").glob("*.v")
     )
-    m = re.search(r"\d{3} teorías, (\d+) líneas", _paper())
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import counts
+
+    m = re.search(r"\d{3} teorías, (\d+) líneas", counts.strip(_paper()))
     assert m, "the §6.4 headline must state the line count"
     assert int(m.group(1)) == n, (int(m.group(1)), n)
 
@@ -471,7 +549,31 @@ def test_web_showcase_count_in_readme_matches_build_list():
     m = re.search(r"ALL_THEORIES\s*=\s*(\[.*?\])", src, re.S)
     assert m, "ALL_THEORIES not found in analysis/build_coq_web.py"
     n = len(ast.literal_eval(m.group(1)))
-    t = (ROOT / "README.md").read_text(encoding="utf-8")
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import counts
+
+    t = counts.strip((ROOT / "README.md").read_text(encoding="utf-8"))
     got = [int(x) for x in re.findall(r"curaduría de (\d+)", t)]
     assert got, "README.md no longer states the showcase size; update this guard"
     assert all(g == n for g in got), (got, n)
+
+
+FRONT_DOCS = (
+    "README.md",
+    "NUCLEO.md",
+    "manuscript/GUIA_DE_LECTURA.md",
+    "sources/coq-verification-table.md",
+    "coq/TEST_SUMMARY.md",
+)
+
+
+def test_the_asymptotic_tie_carries_its_condition_outside_the_paper_too():
+    """The same restatement in the series, the doors and the tables (2026-11-25)."""
+    trig, scope = RESTATEMENTS["obs25_asymptotic"]
+    files = [ROOT / r for r in FRONT_DOCS] + sorted((ROOT / "manuscript").glob("volumen-*.md"))
+    bad = [
+        f"{p.relative_to(ROOT)}: {s}"
+        for p in files
+        for s in unscoped(p.read_text(encoding="utf-8"), trig, scope)
+    ]
+    assert not bad, "\n".join(bad)

@@ -20,8 +20,9 @@ cambios. Todo: issues, PRs, correcciones, lo que sea.
    `coq/known-stdlib-collisions.txt`) debe importar su módulo **después** de
    `Reals` para sombrear, o renombrarse.
 4. **`_CoqProject` y `TEST_SUMMARY.md` dicen qué existe.** Todo `.v` que agregues
-   entra en el orden de dependencias de `_CoqProject` y gana su fila en
-   `TEST_SUMMARY.md`. Los chequeos de `tests/test_guards_are_healthy.py`
+   entra en el orden de dependencias de `_CoqProject`, y si está en `coq/theories/` gana su fila en
+   `TEST_SUMMARY.md` (el bloque nativo no tiene fila para todos sus archivos, y la guarda mira sólo
+   `coq/theories/`). Los chequeos de `tests/test_guards_are_healthy.py`
    son baratos a propósito y **no son vacíos**; no los saltes.
 5. **`AGENTS.md` == `CLAUDE.md`.** Si tocaste uno, tocá el otro (mismo
    contenido).
@@ -65,7 +66,8 @@ pasó.
 - **Teorema nuevo / mecanización** → hablá primero de la afirmación (¿está en
   el paper y en `sources/coq-verification-table.md`?). Después: `.v`
   autocontenido + entrada en `_CoqProject` + fila en `TEST_SUMMARY.md` +
-  `LIBERTAD_REQUIRE_COQ=1 pytest tests/`.
+  la corrida autoritativa de «Cómo correr la suite»,
+  `LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/`.
 - **Estilo** → `STYLE_GUIDE.md` manda; no dejes que el texto final hable de su
   propio proceso de edición. Caminos internos de archivos no van en prosa
   terminada.
@@ -80,4 +82,4 @@ por favor).
 
 ## Licencia
 
-CC BY 4.0 — ver `LICENSE`. Atribución requerida; sin restricciones adicionales.
+El texto y las figuras, CC BY 4.0 (`LICENSE`): atribución requerida, sin restricciones adicionales. El código (`analysis/`, `coq/`, `tests/`, `wasm/`, `.github/`), MIT (`LICENSE-CODE`). Una contribución entra bajo la licencia de la parte que toca.

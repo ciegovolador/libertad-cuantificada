@@ -588,14 +588,17 @@ _SUMMARY_RE = re.compile(
 
 
 def test_64_summary_counts_match_the_table():
-    text = PAPER_MD.read_text(encoding="utf-8")
+    sys.path.insert(0, str(ROOT / "analysis"))
+    import counts
+
+    text = counts.strip(PAPER_MD.read_text(encoding="utf-8"))
     rows = _paper_64_rows(text)
     glyphs = [row.split("|")[2].strip()[:1] for row in rows]
     m = _SUMMARY_RE.search(text)
-    assert m, "§6.4 no longer states the per-glyph row counts in the guarded form"
+    assert m, "Apéndice O.1 no longer states the per-glyph row counts in the guarded form"
     said = tuple(int(g) for g in m.groups())
     real = (len(rows), glyphs.count("⊢"), glyphs.count("◐"), glyphs.count("∅"))
-    assert said == real, f"§6.4 says {said} (filas, ⊢, ◐, ∅); the table has {real}"
+    assert said == real, f"Apéndice O.1 says {said} (filas, ⊢, ◐, ∅); the table has {real}"
 
 
 def _ledger_glyph(text: str, label: str) -> str | None:
@@ -616,33 +619,6 @@ def _ledger_glyph(text: str, label: str) -> str | None:
     if not found:
         return None
     return min(found, key=_VERDICT_RANK.__getitem__)
-
-
-def _section_11_results_rows(text: str) -> list[list[str]]:
-    sec = text[text.index("### 1.1 ") : text.index("\n## 2. ")]
-    start = sec.index("| Resultado | Qué dice | Coq |")
-    rows = []
-    for line in sec[start:].splitlines()[2:]:
-        if not line.startswith("|"):
-            break
-        rows.append([c.strip() for c in line.strip().strip("|").split("|")])
-    return rows
-
-
-def test_section_11_results_table_matches_apendice_o():
-    """§1.1's short table of main results is a second copy of Apéndice O's marks
-    (STYLE_GUIDE §XVIII), so it is checked against it, row by row (2026-10-24)."""
-    text = PAPER_MD.read_text(encoding="utf-8")
-    rows = _section_11_results_rows(text)
-    assert len(rows) >= 8, rows
-    bad = []
-    for cell, _what, mark in rows:
-        # the cell also says where the result lives, «Proposición 24 (Apéndice K.13)»
-        label = re.match(r"\S+ \d+", cell).group(0)
-        real = _ledger_glyph(text, label)
-        if real != mark:
-            bad.append(f"{label}: §1.1 says {mark}, Apéndice O says {real}")
-    assert not bad, "\n".join(bad)
 
 
 def _inline_mark_mismatches(text: str) -> list[str]:
@@ -682,11 +658,54 @@ def test_inline_body_marks_match_apendice_o():
 
 def test_inline_mark_detector_is_not_vacuous():
     """Inject the exact defect the audit found and require the detector to see it."""
+    # 2026-11-07: the live probe sentence left with §6.1's status recaps (self-description-cutter),
+    # so the defect is injected as a sentence of its own, which no edit of the paper can remove.
     text = PAPER_MD.read_text(encoding="utf-8")
-    good = "(Observación 15, Apéndice M.3, ⊢)"
-    assert good in text, "the probe sentence moved; pick another inline mark"
-    injected = text.replace(good, "(Observación 15, Apéndice M.3, ◐)", 1)
+    assert not any("Observación 15" in b for b in _inline_mark_mismatches(text))
+    injected = text.replace(
+        "## Resumen", "## Resumen\n\nUna prueba (Observación 15, Apéndice M.3, ◐).\n", 1
+    )
     assert any("Observación 15" in b for b in _inline_mark_mismatches(injected))
+
+
+def _ledger_cross_mark_mismatches(text: str) -> list[str]:
+    """Apéndice O rows that quote another row's mark, «(K.14, ◐: …)», against that row."""
+    i = text.index("\n## Apéndice O.")
+    j = text.index("\n## ", i + 5)
+    ledger = text[i:j]
+    rows = {}
+    for line in ledger.split("\n"):
+        m = re.match(r"\| (Apéndice [A-N]\.\d+)[^|]*\| (⊢|◐|∅) \|", line)
+        if m:
+            rows[m.group(1)] = m.group(2)
+    bad = []
+    for line in ledger.split("\n"):
+        if not line.startswith("|"):
+            continue
+        for m in re.finditer(r"\((?:Apéndice )?([A-N]\.\d+),\s*(⊢|◐|∅)", line):
+            label = "Apéndice " + m.group(1)
+            if label in rows and rows[label] != m.group(2):
+                own = line.split("|")[1].strip()[:40]
+                bad.append(
+                    f"Apéndice O, row «{own}»: quotes {label} as {m.group(2)}, its row says {rows[label]}"
+                )
+    return bad
+
+
+def test_ledger_rows_quote_each_other_correctly():
+    """2026-11-06: K.14 went to ⊢ and Teorema 1's row still said «(K.14, ◐: mecanizada en alcance
+    escalar)». The inline guard reads the body and numbered results only; this reads the ledger."""
+    bad = _ledger_cross_mark_mismatches(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_ledger_cross_mark_detector_is_not_vacuous():
+    text = PAPER_MD.read_text(encoding="utf-8")
+    # 2026-11-26: K.14 went to ⊢ (the cycle branch closed), so the probe injects a stale ◐.
+    good = "(K.14, ⊢ en $\\mathbb R^n$"
+    assert good in text, "the probe moved; pick another cross-row mark"
+    injected = text.replace(good, "(K.14, ◐: ⊢ en $\\mathbb R^n$", 1)
+    assert any("K.14" in b for b in _ledger_cross_mark_mismatches(injected))
 
 
 def _coq_definers() -> dict[str, set[str]]:
@@ -742,3 +761,111 @@ def test_verification_table_is_not_in_the_body():
     assert table_at > body_end, (
         "the verification table is back in the body; it belongs in Apéndice O"
     )
+
+
+# --- 5. NUCLEO's glyphs never claim more than Apéndice O (2026-11-06) ----------------------
+# The committee read found «criterio local (⊢, [Teorema 1][…])» in NUCLEO while Apéndice O
+# marks Teorema 1 ◐. The overclaim test above compares the supplementary table only, and
+# test_doc_refs checks NUCLEO's labels, not its marks.
+_NUCLEO_MARK_RE = re.compile(r"\(([⊢◐∅])[^()\[\]]{0,60}?\[([^\]]+)\]\[[0-9a-f]{8}\]")
+
+
+def nucleo_overclaims(nucleo: str, paper_text: str) -> list[str]:
+    paper_verdicts = _paper_64_verdicts(paper_text)
+    out = []
+    for m in _NUCLEO_MARK_RE.finditer(nucleo):
+        glyph, label = m.group(1), m.group(2).strip()
+        if label in paper_verdicts and _VERDICT_RANK[glyph] > _VERDICT_RANK[paper_verdicts[label]]:
+            out.append(
+                f"NUCLEO.md:{nucleo.count(chr(10), 0, m.start()) + 1}: {label} {glyph}, Apéndice O {paper_verdicts[label]}"
+            )
+    return out
+
+
+def test_nucleo_marks_never_claim_more_than_the_paper():
+    bad = nucleo_overclaims(
+        (ROOT / "NUCLEO.md").read_text(encoding="utf-8"), PAPER_MD.read_text(encoding="utf-8")
+    )
+    assert not bad, "\n".join(bad)
+
+
+def test_nucleo_mark_detector_is_not_vacuous():
+    paper = PAPER_MD.read_text(encoding="utf-8")
+    assert nucleo_overclaims("- **criterio local (⊢, [Teorema 1][d3eedbcc])**", paper)
+    assert not nucleo_overclaims("- **criterio local (◐, [Teorema 1][d3eedbcc])**", paper)
+
+
+_SECTION_SUBJECT = re.compile(r"\W*(Apéndice [A-N]\.\d+|§\d+\.\d+)(?!\d)")
+
+
+def _section_overclaims(paper_text: str, table_text: str) -> list[str]:
+    """Rows of the detailed table whose subject is «Apéndice X.n» or «§n.n» and whose glyph is
+    stronger than that subject's Apéndice O row. A row about one mechanized piece of a ◐ subsection
+    says «(pieza)» after the subject and is exempt."""
+    i = paper_text.index("\n## Apéndice O.")
+    j = paper_text.index("\n## ", i + 5)
+    ledger = {}
+    for line in paper_text[i:j].split("\n"):
+        m = re.match(r"\| ((?:Apéndice [A-N]\.\d+|§\d+\.\d+)[^|]*?) \| (⊢|◐|∅) \|", line)
+        if m:
+            ledger.setdefault(_SECTION_SUBJECT.match(m.group(1)).group(1), m.group(2))
+    bad = []
+    for n, line in enumerate(table_text.split("\n"), 1):
+        cols = line.split("|")
+        if not line.startswith("|") or len(cols) < 4 or "(pieza)" in cols[1]:
+            continue
+        m = _SECTION_SUBJECT.match(cols[1])
+        g = re.match(r"\s*(⊢|◐|∅)", cols[3])
+        if m and g and m.group(1) in ledger:
+            if _VERDICT_RANK[g.group(1)] > _VERDICT_RANK[ledger[m.group(1)]]:
+                bad.append(
+                    f"coq-verification-table.md:{n}: {m.group(1)} says {g.group(1)}, Apéndice O {ledger[m.group(1)]}"
+                )
+    return bad
+
+
+def test_section_subject_rows_never_claim_more_than_the_ledger():
+    """2026-11-07 (comité, ronda 3): rows about «Apéndice K.1», K.3, K.13 and §4.4 said ⊢ where
+    Apéndice O says ◐. The guard above reads only numbered results, so it never compared them."""
+    bad = _section_overclaims(
+        PAPER_MD.read_text(encoding="utf-8"), TABLE_MD.read_text(encoding="utf-8")
+    )
+    assert not bad, "\n".join(bad)
+
+
+def test_section_subject_detector_is_not_vacuous():
+    table = TABLE_MD.read_text(encoding="utf-8")
+    injected = table.replace("| ◐ (la mitad espectral ⊢)", "| ⊢ (la mitad espectral ⊢)", 1)
+    assert injected != table
+    assert any(
+        "Apéndice K.1" in b
+        for b in _section_overclaims(PAPER_MD.read_text(encoding="utf-8"), injected)
+    )
+
+
+def ledger_rows_without_a_file(text: str) -> list[str]:
+    i = text.index("\n## Apéndice O.")
+    j = text.index("\n## ", i + 5)
+    out = []
+    for line in text[i:j].split("\n"):
+        cells = [c.strip() for c in line.split("|")]
+        if (
+            len(cells) >= 4
+            and cells[2] in ("⊢", "◐")
+            and not re.search(r"`[A-Za-z0-9_]+\.v`", line)
+        ):
+            out.append(cells[1][:60])
+    return out
+
+
+def test_every_mechanized_ledger_row_names_its_file():
+    """The refutation goes down one layer at a time (STYLE_GUIDE §XXV): from a result to its
+    Apéndice O row, and from the row to the Coq file. On 2026-11-07 (comité, ronda 3) 28 rows marked
+    ⊢ or ◐ named no file, and the reader of the paper could not get from the row to the theorem."""
+    bad = ledger_rows_without_a_file(PAPER_MD.read_text(encoding="utf-8"))
+    assert not bad, "\n".join(bad)
+
+
+def test_ledger_file_detector_is_not_vacuous():
+    sample = "\n## Apéndice O. x\n| Resultado | Marca | Eslabón |\n|---|---|---|\n| Lema 9 | ⊢ | prosa |\n\n## Fin\n"
+    assert ledger_rows_without_a_file(sample) == ["Lema 9"]

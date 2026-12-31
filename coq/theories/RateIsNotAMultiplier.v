@@ -37,6 +37,9 @@
 (*    dynamics in half the time unit (s = 2) reads a - m = 2.  So    *)
 (*    "the reading crosses 1" is a statement about the clock, not the *)
 (*    game, while a/m = 2 both times.                                 *)
+(* 3b. culture_multiplier_stable: with a > m and 0 < eta (a - m) < 2   *)
+(*    the multiplier at u_star is inside (-1, 1): the established       *)
+(*    culture is the state that stays.                                *)
 (* 5. additive_frontier_moves_with_the_norm: a - m = 1 iff             *)
 (*    a/m = 1 + 1/m — the additive frontier is a different ratio for  *)
 (*    every norm.  This is why Apendice J's "frontera en g lambda' = *)
@@ -124,6 +127,18 @@ Proof.
     apply Rmult_lt_compat_r; [apply Rinv_0_lt_compat; exact Hm | exact H].
   - apply Rmult_lt_reg_r with (/ m); [apply Rinv_0_lt_compat; exact Hm |].
     rewrite Rinv_r; [| lra]. unfold Rdiv in H. exact H.
+Qed.
+
+(* 3b. past the frontier the established culture is the state that stays: with a > m and
+   0 < eta (a - m) < 2 its Euler multiplier lies strictly inside the unit interval *)
+Theorem culture_multiplier_stable (a m eta : R) :
+  0 < a -> 0 < m -> a > m -> 0 < eta -> eta * (a - m) < 2 ->
+  Rabs (euler_multiplier eta (logistic_decay_slope a m (culture_fixed_point a m))) < 1.
+Proof.
+  intros Ha Hm Ham He Hs.
+  unfold euler_multiplier. rewrite (slope_at_culture a m) by lra.
+  assert (Hp : 0 < eta * (a - m)) by (apply Rmult_lt_0_compat; lra).
+  unfold Rabs; destruct (Rcase_abs _); nra.
 Qed.
 
 (* 4. time rescaling: multipliers and the ratio are invariant, the

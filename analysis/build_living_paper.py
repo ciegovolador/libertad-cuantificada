@@ -52,7 +52,7 @@ def build() -> int:
         body_content=body_html,
         current_slug="paper",
         extra_head=loading_state,
-        description=f"El paper completo. {FM['subtitle']}.",
+        description=f"El paper completo: {FM['title']}.",
     )
     # Remove the loading indicator once the page has painted.
     html = html.replace(

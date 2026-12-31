@@ -38,8 +38,10 @@
 (*    The engine is the strict triangle bound root_inside_triangle:   *)
 (*    |a| + |c| < 1 -> every root of l^(k+1) = a l^k + c has |l| < 1. *)
 (*                                                                    *)
-(* 3. Opposite-sign coupling (b1 b2 < 0: pursuit-flight, the          *)
-(*    rotational Red Queen of Definicion 9) CAN be destabilized by    *)
+(* 3. Opposite-sign coupling (b1 b2 < 0: pursuit-flight; the sign is  *)
+(*    necessary for rotation, not sufficient, so this is not by       *)
+(*    itself the rotational Red Queen of Definicion 9) CAN be         *)
+(*    destabilized by                                                 *)
 (*    delay, and the counterexample is inside the file so that        *)
 (*    pruning the sign condition breaks the build:                    *)
 (*    a = 1/2, b1 = 39/50, b2 = -39/50.  k = 0: modes 1/2 +- (39/50)i, *)
@@ -54,6 +56,15 @@
 (*    Engine: radial monotonicity of |l - a| plus the fact that the   *)
 (*    circle product (1-2a1c+a1^2)(1-2a2c+a2^2) is minimized at c=+-1, *)
 (*    where it equals the k = 0 Schur data squared.                    *)
+(*                                                                    *)
+(* 5. Everything above delays the reading of the OTHER player.  A     *)
+(*    player that reads ITSELF late can be destabilized even with no  *)
+(*    coupling, and the counterexample is inside the file:            *)
+(*    x' = x - a x_{-1}.  Undelayed, x' = (1 - a) x contracts for      *)
+(*    0 < a < 2.  Delayed, the form Q = x^2 - x y + a y^2 (positive    *)
+(*    definite for a > 1/4) is multiplied by exactly a at each step   *)
+(*    (own_delay_scales_the_form), so for 1 < a < 2 every nonzero     *)
+(*    orbit grows (own_delay_destabilizes).                           *)
 (*                                                                    *)
 (* Honest scope: (i) 2x2 blocks with scalar players; the d x d case  *)
 (* is closed natively (coq/theories_native/): DelayFlipBlocks.v (flip *)
@@ -661,4 +672,43 @@ Proof.
   unfold Rabs in *.
   destruct (Rcase_abs (a + b)); destruct (Rcase_abs (a - b));
   unfold schur_k0_same_sign; repeat split; nra.
+Qed.
+
+(* ---- 5. delaying one's own reading can destabilize ---- *)
+
+(* x_{t+1} = x_t - a x_{t-1}, state (x, y) = (x_t, x_{t-1}) *)
+Definition own_delay_form (a x y : R) : R := x * x - x * y + a * (y * y).
+
+Lemma own_delay_scales_the_form (a x y : R) :
+  own_delay_form a (x - a * y) x = a * own_delay_form a x y.
+Proof. unfold own_delay_form. ring. Qed.
+
+Lemma own_delay_form_positive (a x y : R) :
+  1/4 < a -> (x <> 0 \/ y <> 0) -> 0 < own_delay_form a x y.
+Proof.
+  intros Ha Hxy. unfold own_delay_form.
+  assert (H : x * x - x * y + a * (y * y)
+              = (x - y / 2) * (x - y / 2) + (a - 1/4) * (y * y)) by field.
+  rewrite H.
+  destruct (Req_dec y 0) as [Hy | Hy].
+  - subst y. destruct Hxy as [Hx | Hx]; [| contradiction].
+    assert (0 < x * x) by (apply Rsqr_pos_lt; exact Hx). nra.
+  - assert (0 < y * y) by (apply Rsqr_pos_lt; exact Hy).
+    pose proof (Rle_0_sqr (x - y / 2)) as Hsq. unfold Rsqr in Hsq.
+    assert (0 < (a - 1/4) * (y * y)) by (apply Rmult_lt_0_compat; lra). lra.
+Qed.
+
+Theorem own_delay_destabilizes (a : R) (xs : nat -> R) :
+  1 < a < 2 ->
+  (* undelayed, the same gain contracts *)
+  (Rabs (1 - a) < 1) /\
+  (* delayed, the form grows exactly as a^k along every orbit *)
+  ((forall k, xs (S (S k)) = xs (S k) - a * xs k) ->
+   forall k, own_delay_form a (xs (S k)) (xs k) = a ^ k * own_delay_form a (xs 1%nat) (xs 0%nat)).
+Proof.
+  intros [H1 H2]. split.
+  - unfold Rabs. destruct (Rcase_abs (1 - a)); lra.
+  - intros Hrec k. induction k as [| k IH].
+    + simpl. ring.
+    + rewrite (Hrec k), own_delay_scales_the_form, IH. simpl. ring.
 Qed.

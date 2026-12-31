@@ -1,6 +1,6 @@
 {
   "_comment": "ID estable por resultado. 'id' NUNCA cambia; 'display'/'number' sí. Citar por 'id' desde sources/, coq/ y herramientas; el número es sólo presentación. 'coq' se deriva de sources/coq-verification-table.md. Regenerar: analysis/build_result_registry.py",
-  "count": 66,
+  "count": 74,
   "results": [
     {
       "id": "66f7e1ad-36b7-4dce-a70b-c32e2e96a7a8",
@@ -10,6 +10,7 @@
       "title": "campo y conducta",
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
+        "CubePushResponse.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v",
@@ -23,6 +24,7 @@
       "number": "2",
       "title": "convención notacional del eslogan",
       "coq": [
+        "CubePushResponse.v",
         "FieldTheory.v",
         "PriceAttention.v",
         "Pursuit.v"
@@ -50,6 +52,7 @@
         "AutomatonBridgeSampledChain.v",
         "ContentBlindHeadCannotComputeLife.v",
         "Proposicion16GramSelfDominance.v",
+        "Proposicion1TrajectoryLimit.v",
         "SingleSoftmaxHeadCannotComputeLife.v",
         "SoftmaxGatherMargin.v"
       ]
@@ -89,6 +92,7 @@
         "PerturbationMeasurementAxisProbe.v",
         "PerturbationMeasurementSegmentTFC.v",
         "PerturbationMeasurementVectorGamma.v",
+        "Proposicion2NoisyProbe.v",
         "Pursuit.v",
         "RuleSensitivityProbe.v"
       ]
@@ -103,8 +107,19 @@
         "PerturbationMeasurementAxisProbe.v",
         "PerturbationMeasurementSegmentTFC.v",
         "PerturbationMeasurementVectorGamma.v",
+        "Proposicion2NoisyProbe.v",
         "Pursuit.v",
         "RuleSensitivityProbe.v"
+      ]
+    },
+    {
+      "id": "ad11491d-e6e5-49a2-a62b-124064b179c4",
+      "kind": "Corolario",
+      "display": "Corolario 8",
+      "number": "8",
+      "title": "repetir el test decide el lado",
+      "coq": [
+        "RepeatedProbeChebyshev.v"
       ]
     },
     {
@@ -148,6 +163,70 @@
       "coq": [
         "Proposicion4SpectralRadiusCriterion.v",
         "SelfDistillationNeutralMode.v"
+      ]
+    },
+    {
+      "id": "60a2e0d5-7048-4093-8977-4212a7958520",
+      "kind": "Observación",
+      "display": "Observación 22",
+      "number": "22",
+      "title": "las tres lecturas de la frontera coinciden en signo",
+      "coq": [
+        "QuantitativeFrontier.v"
+      ]
+    },
+    {
+      "id": "999d5d64-f2ce-4299-82e2-26af2d1a737f",
+      "kind": "Observación",
+      "display": "Observación 25",
+      "number": "25",
+      "title": "el paso ata las dos libertades",
+      "coq": [
+        "GoalFreedomMeetsContinuation.v",
+        "OneStepContractionTiesTheFreedoms.v",
+        "SusceptibilityRotationBracket.v",
+        "SymmetricSlowModeExists.v"
+      ]
+    },
+    {
+      "id": "0472834f-84d0-40ca-a852-442e17dd64fd",
+      "kind": "Observación",
+      "display": "Observación 21",
+      "number": "21",
+      "title": "la cultura dura mientras la identidad transmitida supere a la norma",
+      "coq": [
+        "RateIsNotAMultiplier.v"
+      ]
+    },
+    {
+      "id": "5bcdd859-111d-4808-935f-4704017cc6b0",
+      "kind": "Observación",
+      "display": "Observación 26",
+      "number": "26",
+      "title": "mover cuesta lo que costó descongelar",
+      "coq": [
+        "LewinCycleMoveIsFinite.v"
+      ]
+    },
+    {
+      "id": "a92ecf10-256f-40c8-9983-0fa8d2663b89",
+      "kind": "Observación",
+      "display": "Observación 23",
+      "number": "23",
+      "title": "la libertad-de-meta sola es degenerada",
+      "coq": [
+        "DegeneracyNeedsNoClosedForm.v",
+        "GoalFreedomIsDegenerate.v"
+      ]
+    },
+    {
+      "id": "d3e366f4-5ce6-4af5-92cb-04bfc8293d05",
+      "kind": "Observación",
+      "display": "Observación 24",
+      "number": "24",
+      "title": "más libertad-de-meta va con más margen de continuación",
+      "coq": [
+        "TwoFreedomsJointLaw.v"
       ]
     },
     {
@@ -199,9 +278,19 @@
       "kind": "Lema",
       "display": "Lema 1",
       "number": "1",
-      "title": "acotado implica eventualmente periódico",
+      "title": "finito implica eventualmente periódico",
       "coq": [
         "Bisimulation.v"
+      ]
+    },
+    {
+      "id": "55de28b0-1eae-40b7-b69a-e5fb6d4885cf",
+      "kind": "Observación",
+      "display": "Observación 20",
+      "number": "20",
+      "title": "margen de una cabeza de recolección",
+      "coq": [
+        "SoftmaxGatherMargin.v"
       ]
     },
     {
@@ -212,7 +301,10 @@
       "title": "juego lento de reglas",
       "coq": [
         "ConstantStepTrackingLemma.v",
+        "ConstantStepTrackingSharp.v",
+        "ConstantStepTrackingVector.v",
         "CoupledSmallGainGlobalDecay.v",
+        "CycleBranchLyapunovTracking.v",
         "EulerTruncationFromLipschitz.v",
         "FastEquilibriumNeedsOriginInHull.v",
         "SlowRuleGameFrozenAtFastEquilibrium.v",
@@ -289,6 +381,7 @@
       "title": "el rayo de escala: el juego de $-\\ln Z$ no tiene Nash miope no trivial",
       "coq": [
         "GaugeQuotientBalanced.v",
+        "Proposicion23viExistence.v",
         "RayDegreeLaw.v",
         "ReducedObjectiveUniqueBelowThreshold.v",
         "ReducedSlowObjectiveIsConvex.v",
@@ -367,6 +460,7 @@
       "number": "9",
       "title": "persecución–evasión de reglas, forma cerrada",
       "coq": [
+        "LinearAttentionValueBiasGame.v",
         "MyopicNashFirstOrder.v",
         "PlanarLinearNoBoundedChaos.v",
         "Proposicion9FromTheFastFixedPoint.v",
@@ -429,7 +523,9 @@
         "FreeEnergyFlowConverges.v",
         "FreeEnergyIsFastLyapunov.v",
         "FreeEnergyPairFlowConverges.v",
-        "FreeEnergyRecursionConverges.v"
+        "FreeEnergyRecursionConverges.v",
+        "Proposicion24Closed.v",
+        "Proposicion24StateSpace.v"
       ]
     },
     {
@@ -448,6 +544,8 @@
         "FreeEnergyIsFastLyapunov.v",
         "FreeEnergyPairFlowConverges.v",
         "FreeEnergyRecursionConverges.v",
+        "Proposicion24Closed.v",
+        "Proposicion24StateSpace.v",
         "SharedRepertoireSwapSymmetry.v"
       ]
     },
@@ -460,6 +558,7 @@
       "coq": [
         "CharacterCovarianceUnderAttention.v",
         "CubeExpectationIsLinear.v",
+        "CubePushResponse.v",
         "DiscreteDerivativeFromCovariance.v",
         "Observacion16ClosedForm.v"
       ]
@@ -480,7 +579,8 @@
         "Observacion7GlobalStability.v",
         "OperatorNormAttention.v",
         "PopoviciuVarianceBound.v",
-        "PsdRepeller.v"
+        "PsdRepeller.v",
+        "TanhResidualMapConvergence.v"
       ]
     },
     {
@@ -488,7 +588,7 @@
       "kind": "Observación",
       "display": "Observación 8",
       "number": "8",
-      "title": "la inestabilidad de Observación 7 es un hecho abierto, no un punto aislado",
+      "title": "la inestabilidad de Observación 7 persiste en un abierto de virtudes centradas, no es un punto aislado",
       "coq": [
         "ExplicitRepellerRadius.v",
         "FluctuationDissipationGeneralDim.v",
@@ -520,6 +620,7 @@
       "coq": [
         "BaillonHaddadSatiatedConvergence.v",
         "GradientTiedReadUniqueness.v",
+        "Observacion10Rectangular.v",
         "RankOnePrimitives.v",
         "SatiatedConvexity.v",
         "SymmetricRankOneSpan.v"
@@ -575,7 +676,8 @@
       "title": "valencia multivector",
       "coq": [
         "BivectorLagrange.v",
-        "CliffordActionGeneralM.v"
+        "CliffordActionGeneralM.v",
+        "CliffordModelGeneralM.v"
       ]
     },
     {
@@ -589,6 +691,7 @@
         "BivectorLagrange.v",
         "CliffordActionGeneralM.v",
         "CliffordModelCl20.v",
+        "CliffordModelGeneralM.v",
         "Proposicion9FromTheFastFixedPoint.v"
       ]
     },
@@ -597,7 +700,7 @@
       "kind": "Corolario",
       "display": "Corolario 3",
       "number": "3",
-      "title": "el bivector de la Reina Roja rotacional",
+      "title": "la parte antisimétrica del Jacobiano es un bivector",
       "coq": [
         "BivectorLagrange.v"
       ]
@@ -607,9 +710,11 @@
       "kind": "Proposición",
       "display": "Proposición 11",
       "number": "11",
-      "title": "el bivector de la Reina Roja es retroalimentación pura",
+      "title": "la parte antisimétrica del Jacobiano del juego es retroalimentación pura",
       "coq": [
-        "BendixsonGeneralDim.v"
+        "BendixsonGeneralDim.v",
+        "NormalSigmaMinSpectral.v",
+        "Proposicion11SigmaBound.v"
       ]
     },
     {
@@ -641,7 +746,7 @@
       "kind": "Proposición",
       "display": "Proposición 13",
       "number": "13",
-      "title": "a $m=2$, el caos acotado es imposible; Poincaré–Bendixson",
+      "title": "a $m=2$, la ecuación lenta no tiene caos acotado; Poincaré–Bendixson",
       "coq": [
         "CoupledFreeEnergyIsLyapunov.v",
         "PlanarLinearNoBoundedChaos.v"
@@ -675,11 +780,12 @@
       "kind": "Proposición",
       "display": "Proposición 16",
       "number": "16",
-      "title": "la ortonormalidad no es necesaria; el bivector fija la tasa",
+      "title": "la ortonormalidad no es necesaria; la brecha de Gram fija la tasa",
       "coq": [
         "Proposicion16GramSelfDominance.v",
         "Proposicion21RuidoPositividad.v",
-        "Proposicion21iInstanciaRegla30.v"
+        "Proposicion21iInstanciaRegla30.v",
+        "RoundedOrbitExact.v"
       ]
     },
     {
@@ -687,7 +793,7 @@
       "kind": "Proposición",
       "display": "Proposición 17",
       "number": "17",
-      "title": "la métrica de bisimulación a $T>0$, sin redondear",
+      "title": "la distancia de Kantorovich de un paso a $T>0$, sin redondear",
       "coq": [
         "Proposicion16GramSelfDominance.v"
       ]
@@ -710,7 +816,8 @@
       "number": "12",
       "title": "el grado 2 agregado y la entropía de la conducta miden la misma masa fuera de blanco, sin ser la misma cantidad",
       "coq": [
-        "AggregateWedgeNormObservacion12.v"
+        "AggregateWedgeNormObservacion12.v",
+        "Observacion12KantorovichSandwich.v"
       ]
     },
     {
@@ -728,7 +835,7 @@
       "kind": "Proposición",
       "display": "Proposición 21",
       "number": "21",
-      "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador de ruido de Boole; robustez incondicional para reglas lineales",
+      "title": "el kernel de la Proposición 16, sobre claves de cubo, es el operador de ruido de Boole; robustez incondicional para reglas afines",
       "coq": [
         "CubeExpectationIsLinear.v",
         "FourierWalshGeneralN.v",
@@ -743,7 +850,7 @@
       "kind": "Corolario",
       "display": "Corolario 6",
       "number": "6",
-      "title": "las reglas separables por coordenada fallan necesariamente; corolario de Weinberger y Shayevitz, 2018/19, Proposición 3.9",
+      "title": "una regla separable por coordenada con el resto no balanceado ni constante falla el redondeo a temperatura alta; corolario de Weinberger y Shayevitz, 2018/19, Proposición 3.9",
       "coq": [
         "Corolario6InstanciaRegla30.v",
         "MinorityNeighbourhoodFails.v"
@@ -756,7 +863,8 @@
       "number": "11",
       "title": "acoplamiento de Clifford",
       "coq": [
-        "CliffordModelCl20.v"
+        "CliffordModelCl20.v",
+        "CliffordModelGeneralM.v"
       ]
     },
     {
@@ -811,14 +919,42 @@
       ]
     }
   ],
-  "sections_count": 64,
+  "sections_count": 72,
   "sections": [
+    {
+      "id": "9f94b1d1-dec7-4a4c-b487-d9c49808f37b",
+      "kind": "subsección",
+      "display": "B.1",
+      "number": "B.1",
+      "title": "El objeto de cada nivel"
+    },
+    {
+      "id": "1409664b-d0e8-4829-88f7-9a6734eeeedf",
+      "kind": "subsección",
+      "display": "B.2",
+      "number": "B.2",
+      "title": "La correspondencia, y dónde se rompe"
+    },
+    {
+      "id": "55fe1f04-dd58-4179-9b82-619fc990ccf5",
+      "kind": "subsección",
+      "display": "B.3",
+      "number": "B.3",
+      "title": "Cuatro umbrales, una frontera"
+    },
     {
       "id": "a7d06025-c873-4899-bb0a-258f4afb6e8b",
       "kind": "subsección",
       "display": "B.4",
       "number": "B.4",
       "title": "La brecha como observable del espectro — sólo si alineada"
+    },
+    {
+      "id": "75e7e57d-9b38-4f70-b92f-087feb409e38",
+      "kind": "subsección",
+      "display": "B.5",
+      "number": "B.5",
+      "title": "Qué reemplaza a $\\lambda$ cuando un autovalor real no basta"
     },
     {
       "id": "e6b97a10-1dbd-4782-931c-105661bbea16",
@@ -958,7 +1094,7 @@
       "kind": "subsección",
       "display": "G.10",
       "number": "G.10",
-      "title": "Lema 1 (acotado implica eventualmente periódico)"
+      "title": "Lema 1 (finito implica eventualmente periódico)"
     },
     {
       "id": "fc06f734-9c52-401d-8fb8-a8f5a9cb6b85",
@@ -975,6 +1111,13 @@
       "title": "Observación 10, paso de realizabilidad (las covarianzas realizables abarcan $\\mathrm{Sym}(d)$)"
     },
     {
+      "id": "26defa72-320d-429d-9e5c-7c60cd8ef44b",
+      "kind": "subsección",
+      "display": "G.13",
+      "number": "G.13",
+      "title": "Observación 25 (el paso ata las dos libertades)"
+    },
+    {
       "id": "5c7455bb-d94e-4228-a756-ed2883b8b757",
       "kind": "subsección",
       "display": "H.1",
@@ -986,7 +1129,7 @@
       "kind": "subsección",
       "display": "H.2",
       "number": "H.2",
-      "title": "El juego lento de reglas es la ecuación canónica de la dinámica adaptativa"
+      "title": "El juego lento de reglas y la ecuación canónica de la dinámica adaptativa"
     },
     {
       "id": "f2bad8be-4f5b-443b-a837-eb18ee4eaebb",
@@ -1042,7 +1185,7 @@
       "kind": "subsección",
       "display": "K.1",
       "number": "K.1",
-      "title": "Forma normal de Hopf en el cruce $\\min\\Re\\lambda=0$ — espectro mecanizado, coeficiente cúbico no instanciado"
+      "title": "El juego lento sobre $F$: congelado o con una hoja, y el cruce de Hopf, con $l_1$ sin calcular"
     },
     {
       "id": "6845e707-e221-4608-8902-71893b2f9014",
@@ -1063,7 +1206,7 @@
       "kind": "subsección",
       "display": "K.5",
       "number": "K.5",
-      "title": "La reducción: el iterado lento sigue una ecuación diferencial (importado)"
+      "title": "La reducción: el iterado lento sigue una ecuación diferencial (la ruta de la literatura)"
     },
     {
       "id": "f290ddd5-d003-4b68-b810-1a221c4c549e",
@@ -1112,7 +1255,7 @@
       "kind": "subsección",
       "display": "K.12",
       "number": "K.12",
-      "title": "Qué prueba este apéndice, y qué no"
+      "title": "Una función, dos escalas, tres fallos"
     },
     {
       "id": "d3f44503-e8a3-4e51-82aa-44daca37d41d",
@@ -1206,6 +1349,13 @@
       "title": "Observación 9 (estabilidad local, covarianza negativa)"
     },
     {
+      "id": "607fd264-2cc8-47a1-802a-3abea7c4669c",
+      "kind": "subsección",
+      "display": "K.26",
+      "number": "K.26",
+      "title": "Proposición 23 (el rayo de escala)"
+    },
+    {
       "id": "470ae95c-cdc6-4dee-a2f7-73c4d48f2962",
       "kind": "subsección",
       "display": "L.1",
@@ -1231,7 +1381,7 @@
       "kind": "subsección",
       "display": "L.4",
       "number": "L.4",
-      "title": "Robustez incondicional para reglas lineales"
+      "title": "Robustez incondicional para reglas afines"
     },
     {
       "id": "5dd91e70-7b81-4211-a495-d982bd70a964",
@@ -1260,9 +1410,23 @@
       "display": "M.4",
       "number": "M.4",
       "title": "Instancia en autómatas celulares: regla compartida vs. reglas distintas"
+    },
+    {
+      "id": "b6bb104b-d67c-4610-8e8c-160c254100ff",
+      "kind": "subsección",
+      "display": "O.1",
+      "number": "O.1",
+      "title": "Cobertura de verificación mecánica (Coq)"
+    },
+    {
+      "id": "7e88810c-9973-44ca-b707-06e06c7e19f4",
+      "kind": "subsección",
+      "display": "O.2",
+      "number": "O.2",
+      "title": "Resultado por resultado"
     }
   ],
-  "headings_count": 38,
+  "headings_count": 36,
   "headings": [
     {
       "id": "927c002a-30bf-48f6-8ce2-79bf659ecf36",
@@ -1270,13 +1434,6 @@
       "display": "§1",
       "number": "1",
       "title": "Introducción"
-    },
-    {
-      "id": "9e4aa38f-ec28-4cdf-9798-a4772bbc25b0",
-      "kind": "sección",
-      "display": "§1.1",
-      "number": "1.1",
-      "title": "Qué se demuestra, y qué queda abierto"
     },
     {
       "id": "603d8e61-c6a6-4e3f-ad64-59b56a1a0ca0",
@@ -1367,7 +1524,7 @@
       "kind": "sección",
       "display": "§4.5",
       "number": "4.5",
-      "title": "El juego lento de las reglas: un teorema local, en el Apéndice K"
+      "title": "El juego lento de las reglas: un teorema local"
     },
     {
       "id": "492e28a6-c2ba-49ea-8110-9f4a94250178",
@@ -1384,18 +1541,25 @@
       "title": "Alcance, limitaciones y problemas abiertos"
     },
     {
+      "id": "36aca5de-24d1-4e4d-8bfd-610e27764422",
+      "kind": "sección",
+      "display": "§5.1",
+      "number": "5.1",
+      "title": "El problema abierto que motivó el marco"
+    },
+    {
       "id": "65d0a545-9a94-4cc3-b233-2759019ee806",
       "kind": "sección",
       "display": "§6",
       "number": "6",
-      "title": "Contribuciones, trabajo relacionado y mapa del texto"
+      "title": "Contribuciones y trabajo relacionado"
     },
     {
       "id": "45613028-db02-4781-aa67-5769f9ceac3e",
       "kind": "sección",
       "display": "§6.1",
       "number": "6.1",
-      "title": "Contribuciones, con su estatus"
+      "title": "Contribuciones, frente a la literatura"
     },
     {
       "id": "20bc003a-67dd-474f-bd5f-9b9023070ae7",
@@ -1403,20 +1567,6 @@
       "display": "§6.2",
       "number": "6.2",
       "title": "Trabajo relacionado"
-    },
-    {
-      "id": "2c7006f9-821b-4968-91bf-bf2a4ff353a8",
-      "kind": "sección",
-      "display": "§6.3",
-      "number": "6.3",
-      "title": "Orden de los apéndices"
-    },
-    {
-      "id": "b6bb104b-d67c-4610-8e8c-160c254100ff",
-      "kind": "sección",
-      "display": "§6.4",
-      "number": "6.4",
-      "title": "Cobertura de verificación mecánica (Coq)"
     },
     {
       "id": "0034c80c-84e9-44a9-8e5a-d632061388fb",
@@ -1531,7 +1681,7 @@
       "title": "Verificación mecánica, resultado por resultado"
     }
   ],
-  "items_count": 11,
+  "items_count": 13,
   "items": [
     {
       "id": "07d376e4-8cd7-4f27-9100-d4c7a4a0be4f",
@@ -1594,14 +1744,14 @@
       "kind": "ítem",
       "display": "Apéndice N, ítem 9",
       "number": "9",
-      "title": "La Reina Roja rotacional ya tiene maquinaria externa, no explotada"
+      "title": "La Reina Roja rotacional ya tiene maquinaria externa, no explotada:"
     },
     {
       "id": "6b9fb453-3eba-4c65-b6a2-01f4ed0d9f0e",
       "kind": "ítem",
       "display": "Apéndice N, ítem 10",
       "number": "10",
-      "title": "La región factible de $(1-\\gamma, |\\lambda|)$: resuelta en el caso lineal, abierta en general."
+      "title": "La región factible de $(1-\\gamma, |\\lambda|)$: resuelta en el caso bilateral, abierta en general."
     },
     {
       "id": "33c2c64c-d8cf-4259-85da-aeeeed73315a",
@@ -1609,6 +1759,20 @@
       "display": "Apéndice N, ítem 11",
       "number": "11",
       "title": "Qué reglas de autómata celular sobreviven el redondeo, en general."
+    },
+    {
+      "id": "f2f59b6a-a71f-4a06-be94-11d34c7d32d3",
+      "kind": "ítem",
+      "display": "Apéndice N, ítem 12",
+      "number": "12",
+      "title": "Dos constantes abiertas en su apéndice."
+    },
+    {
+      "id": "e9d916e4-dbbc-4f00-9cdf-b7bab1052672",
+      "kind": "ítem",
+      "display": "Apéndice N, ítem 13",
+      "number": "13",
+      "title": "Recongelar."
     }
   ]
 }

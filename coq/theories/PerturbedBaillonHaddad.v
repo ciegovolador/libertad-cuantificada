@@ -24,8 +24,9 @@
 (*                                                                    *)
 (* Consequence (with monotone_cocoercive_step_contracts): the step    *)
 (* threshold eta < 2 beta of the game is at least 2/(sqrt L +          *)
-(* kappa/sqrt mu)^2 -- and the measured eta_0 = 2 beta of K.13 is the  *)
-(* kappa -> 0 limit 2/L.  Coq.Reals + BendixsonGeneralDim's vectors.   *)
+(* kappa/sqrt mu)^2 -- and the eta_0 = 2 beta measured on the        *)
+(* satiated game is the kappa -> 0 limit 2/L.  Coq.Reals +            *)
+(* BendixsonGeneralDim's vectors.                                     *)
 (**********************************************************************)
 
 Require Import Reals Lra Lia.

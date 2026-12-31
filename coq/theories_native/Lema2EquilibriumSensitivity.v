@@ -750,6 +750,33 @@ rewrite eqxx (negbTE Hab) mulr1 mulr0 subr0.
 by rewrite mulf_neq0 // invr_eq0 pnatr_eq0.
 Qed.
 
+(* Y con G de rango m (una inversa a derecha H, G H = 1) no se identifica nada de Sigma: cada matriz
+   m x m es Sigma para algun K, porque S = (H T)^T da G S^T = T y K = S (1 - Dx) - B la realiza. Asi la
+   parte antisimetrica, y con ella el regimen, puede ser cualquiera con la misma observacion. Sin el
+   rango no vale: si G anula una direccion, Sigma no la alcanza (el contraejemplo triangular). *)
+Theorem obs6_sigma_surjective (R : realType) m n (Dx : 'M[R]_n) (B G : 'M[R]_(m, n))
+    (H : 'M[R]_(n, m)) :
+  (1 - Dx) \in unitmx -> G *m H = 1%:M ->
+  forall T : 'M[R]_m, exists K : 'M[R]_(m, n), G *m ((B + K) *m invmx (1 - Dx))^T = T.
+Proof.
+move=> Hu HG T.
+exists ((H *m T)^T *m (1 - Dx) - B).
+by rewrite addrC subrK mulmxK // trmxK mulmxA HG mul1mx.
+Qed.
+
+Corollary obs6_any_rotation (R : realType) m n (Dx : 'M[R]_n) (B G : 'M[R]_(m, n))
+    (H : 'M[R]_(n, m)) (Astar : 'M[R]_m) :
+  (1 - Dx) \in unitmx -> G *m H = 1%:M -> Astar^T = - Astar ->
+  exists K : 'M[R]_(m, n), obsA G ((B + K) *m invmx (1 - Dx)) = Astar.
+Proof.
+move=> Hu HG HA.
+have [K HK] := @obs6_sigma_surjective R m n Dx B G H Hu HG Astar.
+exists K; rewrite /obsA HK HA opprK; apply/matrixP=> i j; rewrite !mxE.
+have h2 : (2%:R : R) != 0 by rewrite pnatr_eq0.
+have E : Astar i j + Astar i j = 2%:R * Astar i j by rewrite mulr_natl mulr2n.
+by rewrite E mulKf.
+Qed.
+
 (* La Observacion 6 entera, en un solo nucleo: con G_aj distinto de 0 y dos coordenadas de regla
    a, b, hay K1 y K2 tales que cualquier rama C^1 de Ftil_K1 y de Ftil_K2 por el mismo equilibrio
    x0 tiene A = 0 en un caso y A_ab distinto de 0 en el otro, con la misma observacion en theta0. *)

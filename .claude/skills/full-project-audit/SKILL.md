@@ -38,10 +38,25 @@ whatever just changed (a Coq closure, a paper edit, a session's worth of work).
    not "more work." Distinguish three cases explicitly, because they call for different
    responses: (a) a bounded, well-scoped gap with a known technique (name it, offer to do
    it); (b) genuinely open research with no finite target (say so plainly — don't dress it
-   up as a to-do item; the free-field fast-stability problem and the Hopf cubic coefficient are this
+   up as a to-do item; the free-field fast-stability problem —false in general, open as the characterization of where it
+   holds (paper §5)— and the Hopf cubic coefficient are this
    project's own standing examples); (c) already closed, and the question is stale (see
    step 1). Never answer this with a vague "needs more investigation" — that's a non-answer
    dressed as one.
+6a. **A "whole project" or "coherence" request reads the paper in order, and the report says
+   what was read how.** 2026-10-31: five parallel readers checked the project by grep and line
+   ranges, the report called itself whole-project, and the user asked «did you read the paper
+   sequentially?» — it had not. The fix that worked: a relay of seven readers over consecutive
+   ~15k-word chunks of `paper.md`, each inheriting a running notes file (definitions with line
+   numbers, symbols, statements with hypotheses, open promises) and returning findings in its
+   reply (subagents cannot create report files). It found ~170 findings the sampled read missed,
+   most of them one mechanism: a restatement far from its statement that drops a hypothesis.
+   Every report opens with a coverage line: what was read fully and in order, by sample, by script.
+   **The notes file and every reader's findings live in the repository** (`reviews/<topic>/`),
+   never only in the session scratchpad: on 2026-11-06 the «~60 low findings» the 10-31 report
+   deferred had no other copy, and the scratchpad was gone. They were recovered from the
+   readers' transcripts into `reviews/division/relevo-2026-10-31/`. Have each reader write its
+   findings through the coordinator into that directory before the next reader starts.
 6. **"Do a full project research"** means grep/read the actual current files across the
    whole repo (`NUCLEO.md`, `sources/*.md`, `manuscript/paper.md`, `coq/theories*/`) —
    not a summary from memory of what this project generally contains. Spawn a fork for the
@@ -55,6 +70,23 @@ whatever just changed (a Coq closure, a paper edit, a session's worth of work).
    plan."** This project asks for this after essentially every audit/review, regardless of
    which skill produced the findings — treat it as the expected next step, not a new
    request to figure out from scratch. Group findings into a short prioritized list (this
-   project's own recurring format: P0 = coherence blockers, P1 = high leverage, P2 = polish)
-   and get explicit sign-off on the plan before executing anything that touches
+   project's own recurring format: high priority = coherence blockers, medium = high leverage,
+   low = polish, written in words, never as bare codes like P0)
+   and get explicit sign-off on the plan (CLAUDE.md, «Conventions») before executing anything that touches
    `manuscript/paper.md`.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

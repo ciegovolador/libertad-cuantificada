@@ -39,11 +39,13 @@ no LaTeX/TeXLive install needed — see README for where to fetch them).
 """
 
 import datetime
+import functools
 import hashlib
 import re
 import subprocess
 import tempfile
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,7 +68,7 @@ BIG_CMD_RE = re.compile(r"\\[Bb]ig{1,2}[lr]?(?=[(){}\[\]|.])")
 SPACING_CMD_RE = re.compile(r"\\[,;!](?=[^a-zA-Z]|$)")
 
 
-def parse_front_matter(text: str) -> tuple[dict, str]:
+def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
     meta: dict[str, str] = {}
     if text.startswith("---"):
         end = text.find("\n---", 3)
@@ -232,12 +234,12 @@ def _split(tok: str) -> str | None:
 
 def split_glued_scripts(typ_src: str) -> str:
     def fix_math(seg: str) -> str:
-        def sub(m: re.Match) -> str:
+        def sub(m: re.Match[str]) -> str:
             tok = m.group(2)
             if typst_knows(tok):
-                return m.group(0)
+                return str(m.group(0))
             fixed = _split(tok)
-            return m.group(1) + fixed if fixed else m.group(0)
+            return str(m.group(1)) + fixed if fixed else str(m.group(0))
 
         return _SCRIPT_GLUE.sub(sub, seg)
 
@@ -329,6 +331,8 @@ def unwrap_table_figures(typ_src: str) -> str:
         depth = 1
         k = align_start + len(inner_marker)
         while depth > 0:
+            if k >= len(typ_src):
+                raise RuntimeError("unterminated align(center)[...] table block in typst output")
             if typ_src[k] == "[":
                 depth += 1
             elif typ_src[k] == "]":
@@ -341,13 +345,14 @@ def unwrap_table_figures(typ_src: str) -> str:
         # before every table (a content block `[...]` is valid bare markup,
         # so Typst didn't error — it just silently mis-rendered).
         out.append("#" + typ_src[align_start:k])
-        # Now skip forward past #figure(...)'s own matching ")" — discarding
-        # the ", kind: table" (or any other figure-only argument) in between
-        # — by resuming the outer paren-depth count from right after
-        # "#figure(" itself.
+        # Skip the rest of #figure(...)'s args (e.g. ", kind: table") from the
+        # end of the align block. Starting at k avoids rescanning content blocks,
+        # where parens in text can desync a naive counter.
         depth = 1
-        m = j + len("#figure(")
+        m = k
         while depth > 0:
+            if m >= len(typ_src):
+                raise RuntimeError("unterminated #figure(...) table wrapper in typst output")
             if typ_src[m] == "(":
                 depth += 1
             elif typ_src[m] == ")":
@@ -355,7 +360,9 @@ def unwrap_table_figures(typ_src: str) -> str:
             m += 1
         n_unwrapped += 1
         i = m
-    if n_unwrapped == 0:
+    # A source with no tables (Apéndices H and M, cut as one monograph on 2026-11-13) legitimately has
+    # nothing to unwrap; the shape-change alarm is for output that HAS tables in an unknown wrapping.
+    if n_unwrapped == 0 and re.search(r"\btable\(", typ_src):  # any table call, with or without «#»
         raise RuntimeError(
             "No table figure()s found to unwrap — Pandoc's table-wrapping "
             "output shape changed; update the markers above."
@@ -363,17 +370,18 @@ def unwrap_table_figures(typ_src: str) -> str:
     return "".join(out)
 
 
-def title_block(meta: dict) -> str:
+def title_block(meta: dict[str, str]) -> str:
     title = meta.get("title", "").replace('"', '\\"')
     author = meta.get("author", "")
     date = meta.get("date", "")
+    byline = " · ".join(x for x in (author, date) if x)
     return f"""
 #align(center)[
   #text(size: 17pt, weight: "bold")[{title}]
   #v(0.6em)
   #line(length: 3.2em, stroke: 0.8pt)
   #v(0.6em)
-  #text(size: 10.5pt, fill: rgb("#555555"))[{author} · {date}]
+  #text(size: 10.5pt, fill: rgb("#555555"))[{byline}]
 ]
 #v(1.2em)
 """
@@ -390,21 +398,76 @@ def title_block(meta: dict) -> str:
 # session: multiple rounds of "still broken" that were actually stale
 # browser/server caches showing an old build, indistinguishable from a
 # real bug without a way to check at a glance.
-def build_fingerprint() -> str:
+def git_revision() -> str:
+    """The commit a printed edition comes from (estrategia editorial 2026-11-06, §2): a reader who
+    refutes a PDF must be able to say which version. Tag if one points at HEAD, else the short sha;
+    «+cambios» when the tree has uncommitted edits."""
+    def run(*args: str) -> str:
+        r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+
+    rev = run("describe", "--tags", "--exact-match") or run("rev-parse", "--short", "HEAD")
+    dirty = bool(run("status", "--porcelain", "--untracked-files=no"))
+    return (rev or "sin git") + (" +cambios" if dirty else "")
+
+
+def edition_tag() -> str | None:
+    """The edition this tree is, if any: an `edicion-N` tag on HEAD with a clean tree (ERRATA.md).
+    Only an edition is published on the site; any other build keeps the last edition's PDF there."""
+    rev = git_revision()
+    return rev if re.fullmatch(r"edicion-\d+", rev) else None
+
+
+def build_fingerprint(src: Path = SRC) -> str:
     h = hashlib.sha256()
-    h.update(SRC.read_bytes())
+    h.update(src.read_bytes())
     h.update(Path(__file__).read_bytes())
     short = h.hexdigest()[:8]
-    today = datetime.date.today().isoformat()
-    return f"build {short} · {today}"
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    edition = edition_tag()
+    # a draft says so on every page: the local site shows it, and publish_web.py refuses to ship it
+    head = f"Edición {edition.split('-')[1]} · " if edition else "Borrador, no es una edición · "
+    return f"{head}build {short} · {now} · git {_revision_with_date()}"
 
 
-def build() -> int:
-    """Run the full pipeline. Called directly by build_pdf.py's main()."""
-    meta, body = parse_front_matter(SRC.read_text(encoding="utf-8"))
+def _revision_with_date() -> str:
+    """«010e810 del 2026-11-14, con cambios sin commit»: the commit alone made a PDF built today read as
+    five days old (2026-11-19, «pdf seems outdated», the fourth time), because nothing had been committed
+    since; the footer now says which part is the commit and which part is newer."""
+    rev = git_revision()
+    base = rev.removesuffix(" +cambios")
+    r = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=ROOT, capture_output=True, text=True)
+    out = f"{base} del {r.stdout.strip()}" if r.returncode == 0 and r.stdout.strip() else base
+    return out + (", con cambios sin commit" if rev.endswith(" +cambios") else "")
+
+
+def outputs_for(src: Path) -> tuple[Path, Path, Path | None]:
+    """(typst, pdf, web copy) for a source. The paper keeps its historical paths; a volume of the
+    series gets artifacts/volumenes/<name>.pdf, from the same pipeline and the same source tree."""
+    if src.resolve() == SRC.resolve():
+        return OUT_TYP, OUT_PDF, WEB_COPY
+    mono = ROOT / "artifacts" / "monografias"
+    if src.resolve().parent == mono.resolve():  # a piece cut from paper.md by analysis/monographs.py
+        base = mono / src.stem
+        return base.with_suffix(".typ"), base.with_suffix(".pdf"), ROOT / "artifacts" / "web" / "monografias" / f"{src.stem}.pdf"
+    base = ROOT / "artifacts" / "volumenes" / src.stem
+    return base.with_suffix(".typ"), base.with_suffix(".pdf"), ROOT / "artifacts" / "web" / "volumenes" / f"{src.stem}.pdf"
+
+
+def build(src: Path = SRC) -> int:
+    """Run the full pipeline. Called directly by build_pdf.py's main(); `src` may be a volume."""
+    out_typ, out_pdf, web_copy = outputs_for(src)
+    import counts  # template values computed from the tree, so a PDF never ships a stale count
+
+    text, unknown = counts.render(src.read_text(encoding="utf-8"))
+    if unknown:
+        print(f"unknown count markers: {unknown}", file=sys.stderr)
+        return 1
+    meta, body = parse_front_matter(counts.strip(text))
     body = preprocess(body)
 
-    tmp_md = OUT_TYP.with_suffix(".pp.md")
+    tmp_md = out_typ.with_suffix(".pp.md")
+    out_typ.parent.mkdir(parents=True, exist_ok=True)
     tmp_md.write_text(body, encoding="utf-8")
 
     r = subprocess.run(
@@ -418,14 +481,13 @@ def build() -> int:
     body_typ = fix_known_glue_bugs(split_glued_scripts(r.stdout))
     body_typ = unwrap_table_figures(body_typ)
 
-    OUT_TYP.parent.mkdir(exist_ok=True)
-    preamble = PREAMBLE.replace("__BUILD_FINGERPRINT__", build_fingerprint())
-    OUT_TYP.write_text(preamble + title_block(meta) + body_typ, encoding="utf-8")
+    preamble = PREAMBLE.replace("__BUILD_FINGERPRINT__", build_fingerprint(src))
+    out_typ.write_text(preamble + title_block(meta) + body_typ, encoding="utf-8")
     tmp_md.unlink()
-    print(f"wrote {OUT_TYP}")
+    print(f"wrote {out_typ}")
 
     r = subprocess.run(
-        ["typst", "compile", "--root", str(ROOT), str(OUT_TYP), str(OUT_PDF)],
+        ["typst", "compile", "--root", str(ROOT), str(out_typ), str(out_pdf)],
         capture_output=True,
         text=True,
     )
@@ -435,13 +497,63 @@ def build() -> int:
         return r.returncode
     if r.stderr.strip():
         print(r.stderr, file=sys.stderr)  # warnings only, non-fatal
-    print(f"wrote {OUT_PDF}")
+    print(f"wrote {out_pdf}")
 
-    if WEB_COPY.parent.is_dir():
-        WEB_COPY.write_bytes(OUT_PDF.read_bytes())
-        print(f"wrote {WEB_COPY} (copy, kept in sync automatically)")
+    # The local site always shows the PDF just built (2026-11-13: it kept an untracked 2026-10-30 build,
+    # «the last edition's», although no edition had ever been tagged). The edition rule (ERRATA.md) is
+    # enforced where it matters, at publishing: publish_web.py refuses a draft PDF.
+    if web_copy is not None:
+        web_copy.parent.mkdir(parents=True, exist_ok=True)
+        web_copy.write_bytes(out_pdf.read_bytes())
+        # which source this PDF was built from: a PDF older than its source is detectable (2026-11-14)
+        web_copy.with_suffix(".srchash").write_text(source_hash(src.read_text(encoding="utf-8")) + "\n")
+        tag = edition_tag()
+        print(f"wrote {web_copy} ({'edition ' + tag if tag else 'draft, not an edition'})")
+    for stale in stale_volume_pdfs():
+        stale.unlink()
+        print(f"removed {stale} (its volume no longer exists)")
     return 0
 
 
+def source_hash(text: str) -> str:
+    """The hash of a PDF's source text and of this script. A site PDF is current when the hash stored
+    beside it (`<name>.srchash`) equals the hash of its source today."""
+    h = hashlib.sha256()
+    h.update(text.encode("utf-8"))
+    h.update(Path(__file__).read_bytes())
+    return h.hexdigest()[:16]
+
+
+def stale_site_pdfs() -> list[str]:
+    """Site PDFs built from a source that has changed since: «the PDF seems outdated» (2026-11-13 and
+    2026-11-14, after edits to paper.md and to volumes 7 and 9 with no rebuild)."""
+    import monographs
+
+    web = ROOT / "artifacts" / "web"
+    paper = SRC.read_text(encoding="utf-8")
+    sources: dict[Path, Callable[[], str]] = {web / "paper.pdf": lambda: paper}
+    for v in (ROOT / "manuscript").glob("volumen-*.md"):
+        sources[web / "volumenes" / f"{v.stem}.pdf"] = functools.partial(v.read_text, encoding="utf-8")
+    for name in monographs.PIECES:
+        sources[web / "monografias" / f"{name}.pdf"] = functools.partial(monographs.source_text, name, paper)
+    out = []
+    for pdf, text in sources.items():
+        if not pdf.is_file():  # only a PDF that exists can be stale; its source is computed only then
+            continue
+        stamp = pdf.with_suffix(".srchash")
+        if not stamp.is_file() or stamp.read_text().strip() != source_hash(text()):
+            out.append(str(pdf.relative_to(ROOT)))
+    return out
+
+
+def stale_volume_pdfs() -> list[Path]:
+    """Volume PDFs, local or on the site, whose source volume no longer exists (renumbered series)."""
+    current = {p.stem for p in (ROOT / "manuscript").glob("volumen-*.md")}
+    dirs = [ROOT / "artifacts" / "volumenes", ROOT / "artifacts" / "web" / "volumenes"]
+    return sorted(p for d in dirs if d.is_dir() for p in d.glob("volumen-*.pdf") if p.stem not in current)
+
+
 if __name__ == "__main__":
-    raise SystemExit(build())
+    # python3 analysis/build_pdf_typst.py [manuscript/volumen-N-....md ...]: no argument builds the paper
+    sources = [ROOT / a if not Path(a).is_absolute() else Path(a) for a in sys.argv[1:]] or [SRC]
+    raise SystemExit(max(build(s) for s in sources))

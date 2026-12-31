@@ -185,6 +185,22 @@ def insert_heading_anchors(paper_text, headings):
     return HEADING.sub(sub, paper_text)
 
 
+def insert_section_anchors(paper_text, sections):
+    """Escribe el ancla de cada subsección de apéndice que todavía no la tiene (idempotente).
+
+    2026-11-07: al mover §6.4 al Apéndice O nació «### O.2», y el builder le daba un uuid nuevo en
+    cada corrida sin escribirlo, la misma falla que los resultados tenían hasta la ronda 3 del
+    comité: los encabezados del cuerpo ya escribían su ancla, las subsecciones no.
+    """
+    ids = iter(x["id"] for x in sections)
+
+    def sub(m):
+        uid = next(ids)
+        return m.group(0) if m.group(1) else f"<!-- id: {uid} -->\n{m.group(0)}"
+
+    return SECTION.sub(sub, paper_text)
+
+
 # Apéndices whose top-level numbered items are cited from outside the paper. Apéndice N is
 # the list of open problems "en orden de importancia": reordering it is expected, and
 # NUCLEO.md's "§5 ítem 9" pointers already broke once when the list moved out of §5.
@@ -233,6 +249,26 @@ def insert_item_anchors(paper_text, items):
     return paper_text
 
 
+def insert_result_anchors(paper_text, entries):
+    """Escribe el ancla de cada resultado numerado que todavía no la tiene (idempotente).
+
+    2026-11-07 (comité, ronda 3): las secciones y los ítems del Apéndice N recibían su ancla, los
+    resultados no. Un resultado nuevo sin ancla tomaba un uuid nuevo en cada corrida, y una cita a su
+    id desde un volumen se rompía en la siguiente sin aviso. El ancla va en la línea anterior a la
+    declaración, como las existentes.
+    """
+    ids = iter(e["id"] for e in entries)
+
+    def sub(m):
+        uid = next(ids)
+        if m.group(1):
+            return m.group(0)
+        start = m.group(0)
+        return f"<!-- id: {uid} -->\n{start}"
+
+    return DECL.sub(sub, paper_text)
+
+
 def parse(paper_text):
     out = []
     for m in DECL.finditer(paper_text):
@@ -269,12 +305,47 @@ def main():
     # see the same text (a concurrent edit between two reads would misattach ids).
     paper_text = PAPER.read_text(encoding="utf-8")
     entries = dedupe(parse(paper_text))
+    unanchored = [e for e, m in zip(entries, DECL.finditer(paper_text), strict=True) if not m.group(1)]
+    if unanchored:
+        if "--check" in sys.argv:
+            print("resultados sin ancla en paper.md: " + ", ".join(e["display"] for e in unanchored)
+                  + " — correr analysis/build_result_registry.py (sin --check) para escribirlas")
+            return 1
+        # keep the id the registry already gave this result, so a citation made in between survives
+        previous = {}
+        if REGISTRY.exists():
+            previous = {r["display"]: r["id"] for r in json.loads(REGISTRY.read_text(encoding="utf-8"))["results"]}
+        anchored_ids = {e["id"] for e in entries if e not in unanchored}
+        for e in unanchored:
+            old = previous.get(e["display"])
+            if old and old not in anchored_ids:
+                e["id"] = old
+        paper_text = insert_result_anchors(paper_text, entries)
+        PAPER.write_text(paper_text, encoding="utf-8")
+        print("anclas escritas en paper.md: " + ", ".join(e["display"] for e in unanchored))
     coq = coq_files_by_display()
     for e in entries:
         e["coq"] = coq.get(e["display"], [])
     sections = parse_sections(paper_text)
+    unanchored_sections = [x for x, m in zip(sections, SECTION.finditer(paper_text), strict=True) if not m.group(1)]
+    if unanchored_sections:
+        if "--check" in sys.argv:
+            print("subsecciones sin ancla en paper.md: " + ", ".join(x["display"] for x in unanchored_sections)
+                  + " — correr analysis/build_result_registry.py (sin --check) para escribirlas")
+            return 1
+        previous = {}
+        if REGISTRY.exists():
+            previous = {x["display"]: x["id"] for x in json.loads(REGISTRY.read_text(encoding="utf-8"))["sections"]}
+        anchored_ids = {x["id"] for x in sections if x not in unanchored_sections}
+        for x in unanchored_sections:
+            old = previous.get(x["display"])
+            if old and old not in anchored_ids:
+                x["id"] = old
+        paper_text = insert_section_anchors(paper_text, sections)
+        PAPER.write_text(paper_text, encoding="utf-8")
+        print("anclas escritas en paper.md: " + ", ".join(x["display"] for x in unanchored_sections))
     headings = parse_headings(paper_text)
-    missing = [h["display"] for h, m in zip(headings, HEADING.finditer(paper_text)) if not m.group(1)]
+    missing = [h["display"] for h, m in zip(headings, HEADING.finditer(paper_text), strict=True) if not m.group(1)]
     if missing:
         if "--check" in sys.argv:
             print("secciones sin ancla en paper.md: " + ", ".join(missing)

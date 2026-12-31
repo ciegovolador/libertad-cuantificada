@@ -7,6 +7,7 @@ name: CI
 on:
   push:
     branches: ['**']
+    tags: ['edicion-*']
   pull_request:
 
 jobs:
@@ -155,10 +156,9 @@ jobs:
         # shared theme moved to external site.css) — un-excluded, confirmed passing
         # locally from this same working directory before removing them.
         #
-        # LIBERTAD_REQUIRE_COQ is deliberately NOT set here: this job installs
-        # pip/npm, not opam, so the two Coq guards legitimately skip. What must
-        # never happen is a skip being READ as a pass -- so the step below makes
-        # that explicit in the log rather than leaving 144 silent "s" characters.
+        # This job has neither Coq toolchain. The WASM guard runs in build after
+        # jsCoq is installed; native guards run in coq-guards. Exclude all three
+        # toolchain-specific modules here instead of counting their skips.
         #
         # 2026-10-30: the four `-k` exclusions above became a marker, `after_build`
         # (registered in analysis/pyproject.toml), once eleven more tests that read the
@@ -166,6 +166,9 @@ jobs:
         # paper.html, KaTeX. They run in the `build` job, right after build_all.sh.
         run: >
           .venv/bin/pytest -v ../tests --ignore=../tests/test_lab_bdd.py
+          --ignore=../tests/test_coq_check.py
+          --ignore=../tests/test_coq_native_build.py
+          --ignore=../tests/test_stdlib_name_collisions.py
           --junitxml=/tmp/pytest.xml -m "not after_build"
 
       # Green reached partly by turning failures into skips, and by making the
@@ -177,18 +180,13 @@ jobs:
           python3 ../tests/check_ci_budgets.py --junit /tmp/pytest.xml
           --ruff "${RUFF_COUNT:-0}" --mypy "${MYPY_COUNT:-0}"
 
-      # Cheap and toolchain-free? No -- needs coqc, so it skips in CI like the
-      # others. Listed explicitly so the authoritative local run covers it.
-      - name: Stdlib name-collision registry (skips without coqc)
-        run: .venv/bin/pytest -v ../tests/test_stdlib_name_collisions.py
-
       - name: Report which guards did NOT run here
         if: always()
         run: |
-          echo "::warning title=Coq guards skipped::test_coq_check.py and"\
-               "test_coq_native_build.py need opam/jsCoq and are SKIPPED in CI."\
-               "They are not evidence of anything here. Before release or merge run"\
-               "  LIBERTAD_REQUIRE_COQ=1 pytest tests/"\
+          echo "::notice title=Coq guard coverage::test_coq_check.py (jsCoq/WASM) runs in build;"\
+               "native guards run in coq-guards. This job excludes them."\
+               "A skip is not evidence of anything. Before release or merge run"\
+               "  LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/"\
                "locally, where a missing toolchain becomes a FAILURE instead of a skip." 
 
   build:
@@ -240,14 +238,21 @@ jobs:
           pandoc --version | head -1
           typst --version
 
-      # `--html-only`: CLAUDE.md states the PDF is an ON-DEMAND artifact and that
-      # build_pdf.py should not be run unless explicitly asked, so CI has no
-      # business regenerating it. Building it also failed on a real
-      # incompatibility -- Ubuntu's pandoc emits a different table-wrapping shape
-      # than the author's, which build_pdf_typst.py detects and refuses. Fixing
-      # that is a decision about the PDF pipeline, not about CI.
-      - name: Build all artifacts (web; PDF is on-demand per CLAUDE.md)
-        run: ./build_all.sh --html-only
+      # PDFs are on-demand in day-to-day work, but an edition tag must publish the
+      # paper/volumes/monographs. Build full artifacts on edition tags; keep the
+      # faster html-only path for normal pushes/PRs.
+      - name: Build all artifacts
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/edicion-* ]]; then
+            ./build_all.sh
+          else
+            ./build_all.sh --html-only
+          fi
+
+      - name: Verify every Coq theory with jsCoq
+        env:
+          LIBERTAD_REQUIRE_COQ: "1"
+        run: ../.venv/bin/pytest -v ../tests/test_coq_check.py
 
       # Every test marked `after_build` (the service-worker drift guards, the labs, the
       # 404 page, paper.html) is excluded from lint-and-test, where the site is not
@@ -288,7 +293,11 @@ jobs:
   deploy-production:
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/edicion-'))
+    # publish_web.py pushes gh-pages with GITHUB_TOKEN: the token needs write access. Without this the
+    # default may be read-only; main's deploy failed from 2026-10-30 on «could not read Username».
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: analysis
@@ -310,35 +319,41 @@ jobs:
       # virtud-satiation merge: "line 62: uv: command not found").
       - name: Deploy to GitHub Pages
         run: |
-          python publish_web.py --skip-build --allow-dirty --message "deploy: ${{ github.sha }}"
+          if [[ "${GITHUB_REF}" == refs/tags/edicion-* ]]; then
+            python publish_web.py --skip-build --allow-dirty --message "deploy: ${TAG_NAME} ${GITHUB_SHA}"
+          else
+            python publish_web.py --skip-build --allow-dirty --allow-draft-pdfs --message "deploy: ${{ github.sha }}"
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
 
   # Canary: the fact that a deploy job says "pushed gh-pages" is not the same as
-  # the read-only URL actually answering. This job probes the live site (the
-  # embed URL, same as data/web.json) and asserts the surface the authored pages
-  # depend on: themed 404 keeps its status, and the core assets 200. It SKIPS
-  # (with a note) while the site has never been published - running "canary OK"
-  # against a 404 host would be exactly the vacuous-guard failure this repo
-  # penalizes elsewhere - and enforces from the first publish_web.py deploy on.
+  # the read-only URL actually answering. This job probes the live site and
+  # asserts the surface the authored pages depend on: themed 404 keeps its
+  # status, and the core assets 200. It SKIPS (with a note) while the site has
+  # never been published - running "canary OK" against a 404 host would be
+  # exactly the vacuous-guard failure this repo penalizes elsewhere - and
+  # enforces from the first publish_web.py deploy on.
   canary:
     runs-on: ubuntu-latest
     needs: deploy-production
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/edicion-'))
     steps:
       - name: Probe live site
         id: probe
         run: |
-          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
-          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$URL" || true)
+          URL="https://libertadcuantificada.com/"
+          CODE=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 20 "$URL" || true)
           echo "root=$CODE"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
       - name: Assert live surface
         if: steps.probe.outputs.code == '200'
         shell: bash
         run: |
           set -euo pipefail
-          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          BASE="https://libertadcuantificada.com"
           CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE/pagina-no-existe")
           [ "$CODE" = "404" ] || { echo "404 check failed (got $CODE)"; exit 1; }
           BODY=$(curl -s --max-time 20 "$BASE/pagina-no-existe")

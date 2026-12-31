@@ -20,16 +20,18 @@ description: Respond to a review document that already exists (someone else prod
    not because reviews are unreliable in general but because this project's own state moves
    fast enough that a review is stale by the time it's acted on.
 3. **Convert survivors into a prioritized action plan**, this project's established
-   P0 (coherence blockers) / P1 (high leverage) / P2 (polish) shape, plus explicit
-   D1/D2/... **decision points** for anything that needs the user's judgment rather than
+   high priority (coherence blockers) / medium (high leverage) / low (polish) shape, written out
+   in words (persisted docs carry no bare codes like P0 or D1), plus explicit numbered **decision
+   points** for anything that needs the user's judgment rather than
    just execution (scope calls, "is this worth the Coq effort," structural rewrites).
-   Write the plan as its own `sources/*.md` document — this project's own convention is a
-   named "acción sobre `reviews/<name>.md`" file, not a chat-only plan — so the corrections
+   Write the plan as its own document in `reviews/<topic>/` (indexed in that folder's README;
+   editorial reports go to `reviews/division/`), not a chat-only plan — the older convention was a
+   named "acción sobre `reviews/<name>.md`" file in `sources/` — so the corrections
    found in step 2 are preserved as a permanent record, not lost to context.
 4. **Respect scope filters exactly** when given ("address points not related to X") — a
    partial-scope ask is a real constraint, not a suggestion to triage everything and
    silently include the excluded part anyway.
-5. **P0 items execute after explicit approval**, one coherent pass; D-level (structural,
+5. **High-priority items execute after explicit approval**, one coherent pass; decision points (structural,
    `manuscript/paper.md`-touching) decisions wait for the user even when the fix seems
    obvious — never let "the review said so" substitute for the standing "ask before editing
    paper.md" rule.
@@ -38,3 +40,19 @@ description: Respond to a review document that already exists (someone else prod
    is worth recording explicitly, not silently dropped), and what's deferred pending a
    decision — matching `deep-review-pass`'s own step 6 in spirit, applied here to a review
    someone else produced rather than one you just ran.
+
+## Cadence: no wall of text (STYLE_GUIDE §XXIII)
+
+Whatever this skill writes, whether paper prose, a source note, a review or a report, keeps the
+first draft's cadence:
+- one claim per sentence, about twenty words;
+- each paragraph opens with its claim and stays under 120 words;
+- at most four prose paragraphs before a break (a heading, a list, a displayed formula, a table
+  or a statement);
+- each section closes on what changed for the reader, not on its last caveat.
+
+When the text under review breaks these, report it as a finding with the numbers from `cadence()`
+in `tests/test_paper_readability.py`. Never fix it by chopping an argument into bullets: a break
+has to be earned. The paper's body has a ceiling that only goes down
+(`test_paper_body_cadence_does_not_get_worse`). A rewrite that lowers a number lowers the ceiling
+in the same change.

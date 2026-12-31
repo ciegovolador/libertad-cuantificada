@@ -1,0 +1,19 @@
+{
+  "draws": 20000,
+  "seed": 3,
+  "eta_max": 0.05,
+  "classes": {
+    "some Re>=0": {
+      "fast_stable": 0,
+      "total": 14249
+    },
+    "left, complex": {
+      "fast_stable": 2,
+      "total": 1295
+    },
+    "left, real": {
+      "fast_stable": 3885,
+      "total": 4456
+    }
+  }
+}

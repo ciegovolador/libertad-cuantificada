@@ -3,9 +3,9 @@
  *
  * What is formalized here:
  *   1. Two Red Queens independence (Gap 3).
- *      We define predicates RR1 (γ > 1, from §3.1) and RR2
- *      (slow-rule-game rotational regime, Definition 9 from §4.5.5,
- *      restricted to the 2×2 LQ case of Proposicion 8), then prove:
+ *      We define predicates RR1 (γ > 1, the scalar Red Queen) and RR2
+ *      (the slow rule game's rotational regime: complex eigenvalues,
+ *      restricted to the 2×2 linear-quadratic pursuit game), then prove:
  *        (a) ∃ admissible LQ params where RR1 holds and RR2 does not.
  *        (b) ∃ admissible LQ params where RR2 holds and RR1 does not.
  *      This demonstrates the two Red Queen regimes are formally
@@ -37,18 +37,18 @@ Open Scope R_scope.
 (* 1. Two Red Queens: formal independence                       *)
 (* ============================================================ *)
 
-(* --- 1.1 Red Queen 1 (§3.1): γ > 1 --- *)
+(* --- 1.1 Red Queen 1: γ > 1 --- *)
 
-(* In the pursuit model (Definicion 3-4), the coupling is γ = u'(v).
-   With the normalisation a = 1 (Corolario 1), γ = c (the slope of
-   the opponent's reaction curve).  We define RR1 as c > 1. *)
+(* In the pursuit model the coupling is γ = u'(v); for a linear
+   reaction curve γ = c, its slope, whatever a is (a = 1 is needed
+   only to read |λ| = sqrt|γ|).  RR1 is c > 1. *)
 
 Definition RR1 (gamma : R) : Prop := gamma > 1.
 
-(* --- 1.2 Red Queen 2 (Definicion 9, §4.5.5): slow-game rotational
-       regime, restricted to the 2×2 LQ case of Proposicion 8. --- *)
+(* --- 1.2 Red Queen 2: the slow game's rotational regime,
+       restricted to the 2×2 linear-quadratic pursuit game. --- *)
 
-(* In the LQ case (Proposicion 8), the slow-layer Jacobian J has:
+(* In the linear-quadratic case the slow-layer Jacobian J has:
      det J = 2/D > 0  (always true under |a0*c0| < 1, D := 1 - a0*c0)
      tr J = (2+a0-c0)/D
 
@@ -146,100 +146,12 @@ Proof.
 Qed.
 
 (* Witness B: RR2 ∧ ¬RR1.
-
-   Need trJ ≤ 0 ∧ discJ < 0 (RR2) but c0 ≤ 1 (not RR1).
-
-   trJ ≤ 0 ⟺ 2 + a0 - c0 ≤ 0 ⟺ c0 ≥ 2 + a0.
-   discJ < 0: with trJ = t and detJ = 2/D > 0:
-     discJ = t^2 - 8/D < 0 ⟺ t^2 < 8/D.
-
-   Take a0 = 0, c0 = 2.
-   Then c0 = 2 > 1 → RR1 holds.  We need ¬RR1 (c0 ≤ 1).
-
-   Try a0 = 0.5, c0 = 2.5.
-   |0.5*2.5| = 1.25 > 1 → NOT admissible.
-
-   Try a0 = 0, c0 = 1.  Then trJ = (2+0-1)/1 = 1 > 0 → not RR2.
-
-   Hmm.  We need both conditions simultaneously.
-   For RR2: trJ ≤ 0, so c0 ≥ 2 + a0.
-   Since |a0*c0| < 1, with c0 ≥ 2 + a0 we need |a0*(2+a0)| < 1.
-
-   Try a0 = -0.5.  Then c0 = 2 + (-0.5) = 1.5.
-   Check: c0 = 1.5 > 1 → RR1 still holds.
-
-   For ¬RR1 we need c0 ≤ 1.
-   c0 = 2 + a0 ≤ 1 → a0 ≤ -1.
-   But then |a0*c0| = |a0*(2+a0)|.  With a0 = -1: c0 = 1, |(-1)*1| = 1
-   → not < 1, boundary excluded.
-
-   Try a0 = -0.9.  c0 = 2 + (-0.9) = 1.1.  |(-0.9)*1.1| = 0.99 < 1 ✓.
-   But c0 = 1.1 > 1 → RR1 holds.
-
-   We need a0 ≤ -1 for c0 ≤ 1, but that violates admissibility.
-   So in the LQ model, it may be that whenever RR2 holds in the
-   admissible domain, c0 > 1 automatically, meaning RR1 also holds.
-
-   Let's check: with trJ ≤ 0 (c0 ≥ 2 + a0) and |a0*c0| < 1:
-   c0 ≥ 2 + a0 > 1 when a0 > -1.  If a0 < -1, then 2+a0 < 1,
-   but |a0*c0| ≥ |a0|*|2+a0| ≥ 1 (since |a0| > 1 and |2+a0| may
-   be small but their product...).
-
-   This suggests RR2 ⇒ RR1 within the LQ model — they are NOT
-   independent in this restricted parameter space!
-
-   This contradicts the claim that there should exist RR2 ∧ ¬RR1
-   instances (that RR1 and RR2 are independent in the LQ model).
-   Let me re-examine.
-
-   The workbench claim relied on Observación 4 (Apéndice E.3),
-   which says γ and the slow-game Jacobian are "free and independent"
-   because they come from different model layers (γ from the pursuit
-   curve u(·), and J from the attention weights W_q,W_k,W_v).  The
-   Observación 4 argument uses R = 1 (single region) to decouple
-   them: you can set γ to any value by choosing u(·), and independently
-   set the slow-game J by choosing W_q,W_k,W_v.
-
-   In the LQ model of Proposicion 8, both layers ARE coupled:
-   a0, c0 appear in both the fast-layer pursuit slopes AND in the
-   slow-layer Jacobian J.  So the LQ model is a special case where
-   the independence of Observación 4 does NOT hold — the layers
-   are not independent because both share the same parameters.
-
-   Therefore the claim that there exists an LQ instance with
-   RR2 ∧ ¬RR1 is FALSE.  The LQ model couples the two layers.
-   The independence claim of Observación 4
-   requires constructing separate u(·) and W matrices, which
-   Proposicion 8 does not do (it uses a specific u, the linear
-   reaction a0*x_E + θ_P).
-
-   This is a genuine finding: the workbench's claim was too strong.
-   The two Red Queens ARE independent in the full framework
-   (Observación 4), but NOT in the LQ model of Proposicion 8 —
-   there, mutual independence fails because the fast and slow layers
-   share parameters.
-
-   Let me check the admissible domain for a0 where c0 ≤ 1 while
-   trJ ≤ 0 and |a0*c0| < 1.
-
-   trJ ≤ 0 ⟺ c0 ≥ 2 + a0.
-   ¬RR1 ⟺ c0 ≤ 1.
-   So we need 2 + a0 ≤ c0 ≤ 1, hence a0 ≤ -1.
-   |a0*c0| < 1.
-   With a0 = -1, c0 = 2 + (-1) = 1: |(-1)*1| = 1, not < 1 (boundary).
-   With a0 < -1, e.g., a0 = -1.1, then c0 = 2 + (-1.1) = 0.9.
-   |(-1.1)*0.9| = 0.99 < 1.
-   Is c0 ≥ 2 + a0?  0.9 ≥ 2 - 1.1 = 0.9 ✓.
-   c0 ≤ 1?  0.9 ≤ 1 ✓.
-   trJ = (2 + a0 - c0)/D = (2 - 1.1 - 0.9)/(1 - (-1.1*0.9)) = 0/(1 + 0.99) = 0.
-   detJ = 2/(1+0.99) = 2/1.99 > 0.
-   discJ = 0 - 4*detJ < 0.
-   So trJ = 0 ≤ 0, discJ < 0 → RR2 holds.
-   c0 = 0.9 ≤ 1 → ¬RR1 holds.
-
-   So RR2 ∧ ¬RR1 IS possible in the LQ model — I just didn't look
-   at the a0 < -1 region.  The earlier reasoning incorrectly assumed
-   a0 > -1.
+   RR2 needs tr J ≤ 0, i.e. c0 ≥ 2 + a0, and ¬RR1 needs c0 ≤ 1, so
+   a0 ≤ -1 is forced; admissibility |a0 c0| < 1 still leaves room
+   below a0 = -1.  At a0 = -11/10, c0 = 9/10: |a0 c0| = 99/100 < 1,
+   tr J = 0, det J = 2/(199/100) > 0, so disc J < 0 (rotation) while
+   c0 < 1 (no scalar Red Queen).  The region a0 > -1 has no such
+   witness, which is why a search restricted to it misses it.
 *)
 
 Lemma RR2_and_not_RR1 :
@@ -351,6 +263,5 @@ End SoftmaxJacobianBound.
    Culik & Yu (1988) prove is undecidable.
 
    The honest conclusion: the epistemic table is a research
-   management tool, not a theorem.  The paper already says this
-   (Apéndice H: "Esta sección no usa nada del cuerpo").
+   management tool, not a theorem.
 *)
