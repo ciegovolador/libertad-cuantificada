@@ -107,6 +107,8 @@ def test_the_symbol_table_is_read_as_live():
 
     text = (doc_refs.ROOT / "NUCLEO.md").read_text(encoding="utf-8")
     planted = text.replace(
-        "## Tabla de símbolos (canónica)", "## Tabla de símbolos (canónica)\n\n| x | Observación 18 |", 1
+        "## Tabla de símbolos (canónica)",
+        "## Tabla de símbolos (canónica)\n\n| x | Observación 18 |",
+        1,
     )
     assert doc_refs.hand_written(doc_refs.live_part(planted))

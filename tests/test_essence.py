@@ -216,8 +216,14 @@ def test_origin_idea_patterns_miss_their_decoys():
 # Every layer, not only the body (2026-11-13, fifth pass). The appendices, 80 % of the paper, were at
 # 40.6 words per sentence and 41.6 % over 40 words while the body's ceilings held; the series at 24.6
 # and 10.6 %. After the split: below the first draft (23.4 and 7.9 %) in all three layers.
-APPENDIX_NOISE_CEILING = {"frase_media": 21.9, "frases_largas_pct": 3.4}  # 21.9 after the linear relay read (2026-11-26); 22.3 after the octava A–J cuts, 3.4 after K first half, 22.1 after K second half (2026-11-25)
-SERIES_NOISE_CEILING = {"frase_media": 19.6, "frases_largas_pct": 0.0}  # 19.6 after the octava series cuts (2026-11-25)
+APPENDIX_NOISE_CEILING = {
+    "frase_media": 21.9,
+    "frases_largas_pct": 3.4,
+}  # 21.9 after the linear relay read (2026-11-26); 22.3 after the octava A–J cuts, 3.4 after K first half, 22.1 after K second half (2026-11-25)
+SERIES_NOISE_CEILING = {
+    "frase_media": 19.6,
+    "frases_largas_pct": 0.0,
+}  # 19.6 after the octava series cuts (2026-11-25)
 
 
 def test_every_layer_gets_no_noisier():

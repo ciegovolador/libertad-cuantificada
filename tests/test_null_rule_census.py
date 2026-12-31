@@ -13,13 +13,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
-import null_rule_fast_stability as N  # noqa: E402
+import null_rule_fast_stability as null_rule  # noqa: E402
 
-STORED = json.loads((ROOT / "artifacts" / "null_rule_fast_stability.json").read_text(encoding="utf-8"))
+STORED = json.loads(
+    (ROOT / "artifacts" / "null_rule_fast_stability.json").read_text(encoding="utf-8")
+)
 
 
 def test_the_artifact_is_the_census():
-    assert N.as_record(N.census()) == STORED
+    assert null_rule.as_record(null_rule.census()) == STORED
 
 
 def _fmt(n: int) -> str:
@@ -38,6 +40,6 @@ def test_the_paper_quotes_the_artifact():
 
 
 def test_the_zero_holds_with_another_seed():
-    c = N.census(n_draws=5_000, seed=7)
+    c = null_rule.census(n_draws=5_000, seed=7)
     assert c[("some Re>=0", True)] == 0
     assert c[("some Re>=0", False)] > 0

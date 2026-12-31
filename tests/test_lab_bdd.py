@@ -112,9 +112,9 @@ class BaseLabTest:
         # so every request that is not the local server is aborted (the fonts fall back).
         page.route(
             "**/*",
-            lambda route: route.continue_()
-            if route.request.url.startswith(http_server)
-            else route.abort(),
+            lambda route: (
+                route.continue_() if route.request.url.startswith(http_server) else route.abort()
+            ),
         )
         page.goto(http_server + self.BASE)
         page.wait_for_load_state("networkidle")

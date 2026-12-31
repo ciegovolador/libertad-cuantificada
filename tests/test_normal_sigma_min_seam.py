@@ -24,7 +24,9 @@ def _norm(s: str) -> str:
     s = re.sub(r"\bp11s_(\w+) d\b", r"\1", s)
     s = re.sub(r"\b(dotp|nsq|mv) [nkd]\b", r"\1", s)
     s = re.sub(r"\b[nkd]\)\.?$", "DIM)", s)
-    s = re.sub(r"\bmv ([MD])\b", "mv MAT", s)  # the matrix binder is named M in one file, D in the other
+    s = re.sub(
+        r"\bmv ([MD])\b", "mv MAT", s
+    )  # the matrix binder is named M in one file, D in the other
     return " ".join(s.split())
 
 
@@ -38,9 +40,13 @@ def test_native_vectors_are_the_wasm_vectors():
     wasm = WASM_VEC.read_text(encoding="utf-8")
     native = NATIVE.read_text(encoding="utf-8")
     p11 = P11.read_text(encoding="utf-8")
-    assert _norm(_body(native, "nsm_dotp")).replace(" k", "") == _norm(_body(wasm, "dotp")).replace(" n", "")
+    assert _norm(_body(native, "nsm_dotp")).replace(" k", "") == _norm(_body(wasm, "dotp")).replace(
+        " n", ""
+    )
     assert _norm(_body(native, "nsm_nsq")) == _norm(_body(wasm, "nsq"))
-    assert _norm(_body(native, "nsm_mv")).replace(" k", "") == _norm(_body(wasm, "mv")).replace(" n", "")
+    assert _norm(_body(native, "nsm_mv")).replace(" k", "") == _norm(_body(wasm, "mv")).replace(
+        " n", ""
+    )
     # (I - D) y: Rminus (y i) (mv ...) is y i - mv ...
     assert _norm(_body(native, "nsm_imv")) == _norm(_body(p11, "p11s_imv"))
 

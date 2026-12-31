@@ -517,7 +517,10 @@ def test_every_registered_theory_is_tracked_by_git():
     except (subprocess.CalledProcessError, FileNotFoundError):
         return  # not a git checkout: nothing to compare
     missing = []
-    for proj, prefix in (("_CoqProject", "-theories/"), ("_CoqProject.native", "-theories_native/")):
+    for proj, prefix in (
+        ("_CoqProject", "-theories/"),
+        ("_CoqProject.native", "-theories_native/"),
+    ):
         path = ROOT / "coq" / proj
         if not path.is_file():
             continue
