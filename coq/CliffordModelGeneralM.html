@@ -1,0 +1,2833 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — CliffordModelGeneralM — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — CliffordModelGeneralM — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/CliffordModelGeneralM.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip current" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">Require Import Reals Lra Lia Arith Bool.
+Require Import Reals Lra Lia Arith.
+Require Import Reals Lra Lia.
+
+(*
+ * CliffordModelGeneralM.v -- a model of Cl(d,0) for every dimension d &gt;= 1 (2026-11-06).
+ *
+ * CliffordActionGeneralM.v proves the action identity iota(B)v = (1/2)(Bv - vB) inside a
+ * Section that postulates the algebra: a type Cl, its operations, generators e and nineteen
+ * Hypotheses. Every result there was conditional on such an algebra existing, and
+ * CliffordModelCl20.v exhibited one only for d = 2.
+ *
+ * Existence alone would not have been enough: a one-point type satisfies all nineteen
+ * Hypotheses, and there the identity reads 0 = 0. What gives it content is that the generators,
+ * and the products e_i e_j with i &lt; j, are linearly independent. So this file proves three things.
+ *
+ * 1. The model. A_0 = R and A_(n+1) = 2x2 matrices over A_n, as nested records, so equality is
+ *    structural and no functional extensionality is needed. The generators are
+ *      f_0 = [[0, 1], [1, 0]],   f_(j+1) = [[e_j, 0], [0, -e_j]],
+ *    where e_j are those of A_n. Every ring and module law is an induction on n
+ *    (cm_add_assoc ... cm_mul_assoc), and so are f_i^2 = 1 and f_i f_j = -f_j f_i for i &lt;&gt; j
+ *    (cm_gen_sq, cm_gen_anticomm). lema3_action_model instantiates lema3_action_general:
+ *    the action identity holds with no hypothesis on the algebra, for every m.
+ *
+ * 2. The content. cm_coef reads the coefficient of e_i and cm_bcoef that of e_i e_j (i &lt; j).
+ *    Both are linear, and cm_coef_gen / cm_bcoef_pair give Kronecker deltas on the basis. Hence:
+ *      - cm_vec_inj: the generators are independent;
+ *      - lema3_commutator_coordinates: the coordinates of (1/2)(Bv - vB) are those of iota(B)v;
+ *      - lema3_iota_iso: bivec B = bivec B' iff lift B = lift B', so iota := lift is well
+ *        defined and injective on the bivectors of Cl(m+1,0); lema3_iota_onto gives
+ *        surjectivity onto the antisymmetric matrices (lift_restore).
+ *
+ * 3. The geometric product. definicion11_geometric_product: for vectors u, w,
+ *      u w = &lt;u, w&gt; 1 + sum_(i&lt;j) (u_i w_j - u_j w_i) e_i e_j,
+ *    by induction on the bound (the new generator e_s contributes the column
+ *    (u_k w_s - u_s w_k) e_k e_s and the scalar u_s w_s), and definicion11_wedge_coef reads the
+ *    wedge back from the bivector part, so the decomposition is unique.
+ *
+ * Index convention, as in CliffordActionGeneralM.v: the Section's m indexes e_0..e_m, so the
+ * model at m is Cl(m+1,0). Names carry the prefix cm_ (the WASM checker flattens every import
+ * into one namespace). Print Assumptions on the main theorems lists only the two axioms of the
+ * stdlib's construction of R (sig_forall_dec, functional_extensionality_dep), no classic.
+ *
+ * 61 Qed, 0 Admitted.
+ *)
+(*
+ * Bivector algebra for the Clifford coupling kappa and the Red Queen bivector.
+ * Corresponds to Apendice L (Lema 3 at m=2, Corolario 3) and Apendice M
+ * (Proposicion 19, Proposicion 20) of the paper (numbering current as of the
+ * 2026-08-07 renumbering; this file predates it, hence the internal names below).
+ *
+ * What is formalized here, honestly:
+ *   - Proposicion 19, "16" pre-renumeración (simetria de kappa), in GENERAL dimension d:
+ *     (i) symmetry of the inner product (ip_sym), (ii) antisymmetry of the
+ *     wedge coefficients (wcoef_antisym), (iii) the wedge norm-squared
+ *     vanishes iff the two vectors are linearly dependent, both directions
+ *     (wedge_sq_zero_iff_collinear). Vectors are functions nat -&gt; R restricted to indices
+ *     0..n (dimension d = n+1), inner products are sum_f_R0 finite sums,
+ *     and the wedge norm-squared is defined directly by its component
+ *     formula ||a /\ b||^2 = sum_{i&lt;j} (a_i b_j - a_j b_i)^2 -- no
+ *     Clifford-algebra structure is needed to state or prove any of this.
+ *   - Proposicion 20, "17" pre-renumeración (identidad de Lagrange), in GENERAL dimension d:
+ *     &lt;a,b&gt;^2 + ||a /\ b||^2 = ||a||^2 ||b||^2 (lagrange_identity), proved
+ *     by induction on the dimension with a from-scratch cross-term lemma.
+ *   - Lema 3 restricted to m=2 ONLY: the isomorphism iota between
+ *     Lambda^2(R^2) (one real coefficient, beta e1e2) and 2x2 antisymmetric
+ *     matrices, done concretely with a 4-field record (iota_antisym,
+ *     iota_inj, iota_surj, iota_add, iota_scale, iota_zero_iff), plus the
+ *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
+ *     (iota_action) as plain matrix-vector algebra.
+ *   - Lema 3 in GENERAL dimension m, coefficient side (Part 2.5): the
+ *     bijection Lambda^2(R^m) ~ so(m) -- strict-upper-triangle coefficient
+ *     functions B_ij (i&lt;j) &lt;-&gt; antisymmetric matrices on indices 0..m,
+ *     mechanized as lift/lift_restore/lift_restrict (antisymM for the
+ *     matrix side, lift for the antisymmetric extension of strict-pair
+ *     data, so every antisymmetric matrix is lift of its own strict
+ *     triangle and the strict triangle of a lift is the original data:
+ *     m(m-1)/2 free coefficients = dim Lambda^2(R^m)), plus the pure-wedge
+ *     instance (wcoef_antisymM, wcoef_diag, wcoef_lift). This is the
+ *     linear-algebra half of Lema 3, valid at any m without any Clifford
+ *     structure.
+ *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
+ *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
+ *     bivector coefficient B_A = -(2+c0-a0)/(2D) (lq_antisym_is_iota_bivector,
+ *     lq_bivector_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
+ *     standing hypothesis |a0*c0| &lt; 1 (lq_bivector_zero_iff). This
+ *     connects to SlowRuleGameLQ.v's existing A12/A21 definitions rather than
+ *     redefining them.
+ *
+ * What is NOT formalized here, and why:
+ *   - Lema 3 in general dimension m, ACTION side: the commutator-product
+ *     identity iota(B)v = (Bv-vB)/2 in the Clifford algebra Cl(m,0)
+ *     genuinely needs a Clifford-algebra structure (graded products, grade
+ *     projections) that would have to be built from scratch on top of
+ *     Coq.Reals; out of scope for this pass. At m=2 the "Clifford
+ *     commutator" side is replaced by its concrete matrix action
+ *     (iota_action). At general m, the coefficient bijection is fully
+ *     mechanized (Part 2.5 above); what remains is the action identity.
+ *   - Proposicion 10, 16 and the general-m parts of Corolario 3 stay with
+ *     the general-dimension linear algebra listed as out of scope in
+ *     SlowRuleGameLQ.v's header.
+ *   - Proposicion 14 (el conflicto en el puente AC&lt;-&gt;atencion: nulo en el
+ *     acierto, unitario en todo error), in GENERAL dimension d: with
+ *     one-hot keys C_i = delta_i (Kronecker delta, as a function nat -&gt;
+ *     R matching Part 1's vector representation) and query N = delta_i*,
+ *     (i) the wedge norm-squared vanishes on the hit (wedge_sq_zero_at_self_hit, a direct
+ *     instance of wsq_self_zero) and (ii) equals exactly 1 on any miss
+ *     i &lt;&gt; i* (wedge_sq_unit_at_miss), independent of which pair (i*, i) is compared
+ *     -- proved directly from lagrange_identity plus &lt;delta_i*, delta_i&gt;
+ *     = 0, &lt;delta_i*, delta_i*&gt; = &lt;delta_i, delta_i&gt; = 1, no new
+ *     machinery beyond Part 1.
+ *)
+
+Open Scope R_scope.
+
+(* ============================================================ *)
+(* Part 1. Apendice E: the Clifford coupling kappa(P,E) = &lt;bP,bE&gt;
+   + bP /\ bE, componentwise over R^d, d = n+1, no library.       *)
+(* ============================================================ *)
+
+(* inner product &lt;a,b&gt; over indices 0..n *)
+Definition ip (a b : nat -&gt; R) (n : nat) : R :=
+  sum_f_R0 (fun k =&gt; a k * b k) n.
+
+(* the (i,j) coefficient of the wedge a /\ b in the basis e_i /\ e_j *)
+Definition wcoef (a b : nat -&gt; R) (i j : nat) : R :=
+  a i * b j - a j * b i.
+
+(* ||a /\ b||^2 = sum_{i&lt;j&lt;=n} wcoef(i,j)^2. The inner sum runs over
+   i &lt;= pred j; for j = 0 the only term is wcoef(0,0)^2 = 0, so this is
+   exactly the sum over strict pairs i &lt; j &lt;= n. *)
+Definition wsq (a b : nat -&gt; R) (n : nat) : R :=
+  sum_f_R0
+    (fun j =&gt; sum_f_R0 (fun i =&gt; wcoef a b i j * wcoef a b i j) (pred j))
+    n.
+
+(* unfolding lemmas, kept explicit so the induction steps below are
+   single rewrites *)
+Lemma ip_S (a b : nat -&gt; R) (n : nat) :
+  ip a b (S n) = ip a b n + a (S n) * b (S n).
+Proof. reflexivity. Qed.
+
+Lemma wsq_S (a b : nat -&gt; R) (n : nat) :
+  wsq a b (S n)
+  = wsq a b n
+    + sum_f_R0 (fun i =&gt; wcoef a b i (S n) * wcoef a b i (S n)) n.
+Proof. reflexivity. Qed.
+
+(* --- Proposicion 16(i): &lt;kappa(P,E)&gt;_0 = &lt;kappa(E,P)&gt;_0 --- *)
+Theorem ip_sym (a b : nat -&gt; R) (n : nat) : ip a b n = ip b a n.
+Proof.
+  unfold ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 16(ii): &lt;kappa(P,E)&gt;_2 = - &lt;kappa(E,P)&gt;_2, at the
+   level of every wedge coefficient --- *)
+Theorem wcoef_antisym (a b : nat -&gt; R) (i j : nat) :
+  wcoef a b i j = - wcoef b a i j.
+Proof. unfold wcoef. ring. Qed.
+
+(* swapping the two indices also flips the sign *)
+Lemma wcoef_swap (a b : nat -&gt; R) (i j : nat) :
+  wcoef a b i j = - wcoef a b j i.
+Proof. unfold wcoef. ring. Qed.
+
+(* consequence of (ii) at the norm level: ||a /\ b||^2 = ||b /\ a||^2 *)
+Lemma wsq_sym (a b : nat -&gt; R) (n : nat) : wsq a b n = wsq b a n.
+Proof.
+  unfold wsq. apply sum_eq. intros j _.
+  apply sum_eq. intros i _.
+  rewrite (wcoef_antisym a b i j). ring.
+Qed.
+
+(* --- the cross-term engine: sum_{i&lt;=n} wcoef(i,m)^2 in closed form --- *)
+Lemma cross_sum (a b : nat -&gt; R) (m n : nat) :
+  sum_f_R0 (fun i =&gt; wcoef a b i m * wcoef a b i m) n
+  = b m * b m * ip a a n + a m * a m * ip b b n
+    - 2 * a m * b m * ip a b n.
+Proof.
+  unfold wcoef, ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 17 (identidad de Lagrange):
+   &lt;a,b&gt;^2 + ||a /\ b||^2 = ||a||^2 ||b||^2, general dimension --- *)
+Theorem lagrange_identity (a b : nat -&gt; R) (n : nat) :
+  ip a b n * ip a b n + wsq a b n = ip a a n * ip b b n.
+Proof.
+  induction n as [| n IH].
+  - unfold ip, wsq, wcoef. simpl. ring.
+  - rewrite ip_S, ip_S, ip_S, wsq_S.
+    rewrite (cross_sum a b (S n) n).
+    assert (Hw : wsq a b n = ip a a n * ip b b n - ip a b n * ip a b n)
+      by lra.
+    rewrite Hw. ring.
+Qed.
+
+(* ------------------------------------------------------------ *)
+(* Proposicion 16(iii): ||a /\ b||^2 = 0 iff a, b are linearly
+   dependent (as vectors over indices 0..n). Both directions.    *)
+(* ------------------------------------------------------------ *)
+
+(* helper: a sum of terms that all vanish is zero *)
+Lemma sum_all_zero (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; f i = 0) -&gt; sum_f_R0 f n = 0.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - rewrite IH, H; [ring | lia | intros; apply H; lia].
+Qed.
+
+(* helper: a finite sum of nonnegative terms is nonnegative *)
+Lemma sum_nonneg (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - assert (0 &lt;= sum_f_R0 f n) by (apply IH; intros; apply H; lia).
+    assert (0 &lt;= f (S n)) by (apply H; lia).
+    lra.
+Qed.
+
+(* helper: if a sum of nonnegative terms is zero, every term is zero *)
+Lemma sum_nonneg_all_zero (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt;
+  sum_f_R0 f n = 0 -&gt;
+  forall i : nat, (i &lt;= n)%nat -&gt; f i = 0.
+Proof.
+  induction n as [| n IH]; intros Hpos Hsum i Hi.
+  - simpl in Hsum. assert (i = 0)%nat by lia. subst. exact Hsum.
+  - simpl in Hsum.
+    assert (Hs : 0 &lt;= sum_f_R0 f n)
+      by (apply sum_nonneg; intros; apply Hpos; lia).
+    assert (Hl : 0 &lt;= f (S n)) by (apply Hpos; lia).
+    destruct (Nat.eq_dec i (S n)) as [-&gt; | Hne].
+    + lra.
+    + apply IH; [intros; apply Hpos; lia | lra | lia].
+Qed.
+
+(* if ||a /\ b||^2 = 0 then every wedge coefficient over 0..n vanishes *)
+Lemma wsq_zero_coef (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0 -&gt;
+  forall i j : nat, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; wcoef a b i j = 0.
+Proof.
+  intros H i j Hi Hj.
+  (* every inner sum vanishes *)
+  assert (Hinner : forall j', (j' &lt;= n)%nat -&gt;
+    sum_f_R0 (fun i' =&gt; wcoef a b i' j' * wcoef a b i' j') (pred j') = 0).
+  { intros j' Hj'.
+    apply (sum_nonneg_all_zero
+      (fun j0 =&gt; sum_f_R0
+        (fun i0 =&gt; wcoef a b i0 j0 * wcoef a b i0 j0) (pred j0)) n);
+      [| exact H | exact Hj'].
+    intros k _. apply sum_nonneg. intros l _. nra. }
+  (* hence every square vanishes, for i' &lt;= pred j' *)
+  assert (Hsq : forall i' j', (j' &lt;= n)%nat -&gt; (i' &lt;= pred j')%nat -&gt;
+    wcoef a b i' j' = 0).
+  { intros i' j' Hj' Hi'.
+    assert (Hz : wcoef a b i' j' * wcoef a b i' j' = 0).
+    { apply (sum_nonneg_all_zero
+        (fun i0 =&gt; wcoef a b i0 j' * wcoef a b i0 j') (pred j'));
+        [intros l _; nra | apply Hinner; exact Hj' | exact Hi']. }
+    destruct (Rmult_integral _ _ Hz); assumption. }
+  destruct (lt_eq_lt_dec i j) as [[Hlt | Heq] | Hgt].
+  - apply Hsq; lia.
+  - subst. unfold wcoef. ring.
+  - rewrite (wcoef_swap a b i j), (Hsq j i); [ring | lia | lia].
+Qed.
+
+(* either a vanishes on 0..n, or it has a nonzero coordinate there *)
+Lemma find_nonzero (a : nat -&gt; R) (n : nat) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; a k = 0)
+  \/ (exists k : nat, (k &lt;= n)%nat /\ a k &lt;&gt; 0).
+Proof.
+  induction n as [| n IH].
+  - destruct (Req_dec (a 0%nat) 0) as [H | H].
+    + left. intros k Hk. assert (k = 0)%nat by lia. subst. exact H.
+    + right. exists 0%nat. split; [lia | exact H].
+  - destruct (Req_dec (a (S n)) 0) as [H | H].
+    + destruct IH as [Hall | [k [Hk Hne]]].
+      * left. intros k Hk.
+        destruct (Nat.eq_dec k (S n)) as [-&gt; | Hne];
+          [exact H | apply Hall; lia].
+      * right. exists k. split; [lia | exact Hne].
+    + right. exists (S n). split; [lia | exact H].
+Qed.
+
+(* forward direction: linear dependence kills the wedge *)
+Lemma dep_wsq_zero (a b : nat -&gt; R) (n : nat) (t : R) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k) -&gt; wsq a b n = 0.
+Proof.
+  intros H. unfold wsq.
+  apply sum_all_zero. intros j Hj.
+  apply sum_all_zero. intros i Hi.
+  unfold wcoef. rewrite (H i), (H j); [ring | lia | lia].
+Qed.
+
+(* backward direction: zero wedge forces proportionality *)
+Lemma wsq_zero_dep (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0 -&gt;
+  (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k)
+  \/ (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; a k = t * b k).
+Proof.
+  intros H.
+  destruct (find_nonzero a n) as [Hall | [k0 [Hk0 Hne]]].
+  - (* a = 0 on 0..n: then a = 0 * b *)
+    right. exists 0. intros k Hk. rewrite (Hall k Hk). ring.
+  - left. exists (b k0 / a k0). intros k Hk.
+    assert (Hc := wsq_zero_coef a b n H k0 k Hk0 Hk).
+    unfold wcoef in Hc.
+    apply Rmult_eq_reg_l with (r := a k0); [| exact Hne].
+    replace (a k0 * (b k0 / a k0 * a k)) with (a k * b k0)
+      by (field; exact Hne).
+    lra.
+Qed.
+
+(* --- Proposicion 16(iii), both directions --- *)
+Theorem wedge_sq_zero_iff_collinear (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0
+  &lt;-&gt; ((exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k)
+       \/ (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; a k = t * b k)).
+Proof.
+  split.
+  - apply wsq_zero_dep.
+  - intros [[t Ht] | [t Ht]].
+    + apply (dep_wsq_zero a b n t Ht).
+    + rewrite wsq_sym. apply (dep_wsq_zero b a n t Ht).
+Qed.
+
+(* the "in particular" cases of Proposicion 16(iii) *)
+Corollary wsq_self_zero (a : nat -&gt; R) (n : nat) : wsq a a n = 0.
+Proof. apply (dep_wsq_zero a a n 1). intros. ring. Qed.
+
+Corollary wsq_left_zero (a b : nat -&gt; R) (n : nat) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; a k = 0) -&gt; wsq a b n = 0.
+Proof.
+  intros H. rewrite wsq_sym. apply (dep_wsq_zero b a n 0).
+  intros k Hk. rewrite (H k Hk). ring.
+Qed.
+
+(* ============================================================ *)
+(* Part 1b. Proposicion 14: one-hot keys, general dimension.       *)
+(* Kronecker delta as a vector nat -&gt; R, matching ip/wsq's        *)
+(* representation (indices 0..n).                                 *)
+(* ============================================================ *)
+
+Definition delta (i k : nat) : R := if Nat.eq_dec k i then 1 else 0.
+
+Lemma delta_diag (i : nat) : delta i i = 1.
+Proof. unfold delta. destruct (Nat.eq_dec i i); [reflexivity | contradiction]. Qed.
+
+Lemma delta_offdiag (i k : nat) : k &lt;&gt; i -&gt; delta i k = 0.
+Proof. unfold delta. intros H. destruct (Nat.eq_dec k i); [contradiction | reflexivity]. Qed.
+
+(* &lt;delta_i, delta_i&gt; = 1 as soon as the dimension n reaches i *)
+Lemma ip_delta_self (i n : nat) : (i &lt;= n)%nat -&gt; ip (delta i) (delta i) n = 1.
+Proof.
+  unfold ip. induction n as [| n IH]; intros Hi.
+  - assert (Hi0 : i = 0%nat) by lia. subst. simpl. rewrite delta_diag. ring.
+  - simpl. destruct (Nat.eq_dec i (S n)) as [-&gt; | Hne].
+    + assert (Hz : sum_f_R0 (fun k =&gt; delta (S n) k * delta (S n) k) n = 0).
+      { apply sum_all_zero. intros k Hk. rewrite (delta_offdiag (S n) k); [ring | lia]. }
+      rewrite Hz, delta_diag. ring.
+    + assert (Hile : (i &lt;= n)%nat) by lia.
+      rewrite (IH Hile). rewrite (delta_offdiag i (S n)); [ring | lia].
+Qed.
+
+(* distinct one-hot vectors are orthogonal, at every dimension n *)
+Lemma ip_delta_diff (i j n : nat) : i &lt;&gt; j -&gt; ip (delta i) (delta j) n = 0.
+Proof.
+  intros Hij. unfold ip. apply sum_all_zero. intros k _.
+  destruct (Nat.eq_dec k i) as [-&gt; | Hki].
+  - rewrite delta_diag, (delta_offdiag j i); [ring | intros -&gt;; apply Hij; reflexivity].
+  - rewrite (delta_offdiag i k); [ring | exact Hki].
+Qed.
+
+(* --- Proposicion 14(i): the bivector vanishes exactly on the hit --- *)
+Theorem wedge_sq_zero_at_self_hit (istar n : nat) : wsq (delta istar) (delta istar) n = 0.
+Proof. apply wsq_self_zero. Qed.
+
+(* --- Proposicion 14(ii): on any miss, the bivector norm-squared is
+   exactly 1 -- independent of n, of istar, and of which miss i is
+   compared, as soon as both indices are within the dimension 0..n --- *)
+Theorem wedge_sq_unit_at_miss (istar i n : nat) (Hdiff : i &lt;&gt; istar)
+    (Histar : (istar &lt;= n)%nat) (Hi : (i &lt;= n)%nat) :
+  wsq (delta istar) (delta i) n = 1.
+Proof.
+  assert (Hlag := lagrange_identity (delta istar) (delta i) n).
+  rewrite (ip_delta_diff istar i n (not_eq_sym Hdiff)) in Hlag.
+  rewrite (ip_delta_self istar n Histar) in Hlag.
+  rewrite (ip_delta_self i n Hi) in Hlag.
+  lra.
+Qed.
+
+(* ============================================================ *)
+(* Part 2. Apendice D: Lema 3 at m = 2 and Corolario 3 (LQ case). *)
+(* A 2x2 antisymmetric matrix has one free parameter; the bivector *)
+(* B = beta e1e2 is that parameter relabeled.                      *)
+(* ============================================================ *)
+
+Record Mat2 : Type := mkMat2 { m11 : R; m12 : R; m21 : R; m22 : R }.
+
+Definition antisym (A : Mat2) : Prop :=
+  m11 A = 0 /\ m22 A = 0 /\ m12 A = - m21 A.
+
+Definition madd (A B : Mat2) : Mat2 :=
+  mkMat2 (m11 A + m11 B) (m12 A + m12 B) (m21 A + m21 B) (m22 A + m22 B).
+
+Definition mscale (s : R) (A : Mat2) : Mat2 :=
+  mkMat2 (s * m11 A) (s * m12 A) (s * m21 A) (s * m22 A).
+
+Definition mzero : Mat2 := mkMat2 0 0 0 0.
+
+(* Lema 3's map iota at m=2: iota(e1 /\ e2) = E12 - E21, so
+   iota(beta e1e2) = [[0, beta], [-beta, 0]]. *)
+Definition iota (beta : R) : Mat2 := mkMat2 0 beta (- beta) 0.
+
+Theorem iota_antisym (beta : R) : antisym (iota beta).
+Proof. unfold antisym, iota; simpl. repeat split; ring. Qed.
+
+(* iota is injective ... *)
+Theorem iota_inj (b1 b2 : R) : iota b1 = iota b2 -&gt; b1 = b2.
+Proof.
+  intros H. apply (f_equal m12) in H. exact H.
+Qed.
+
+(* ... and surjective onto the antisymmetric matrices: every 2x2
+   antisymmetric A is iota of its single free coefficient m12 A. With
+   iota_inj this is the m=2 case of Lema 3's linear isomorphism
+   Lambda^2(R^2) ~ so(2). *)
+Theorem iota_surj (A : Mat2) : antisym A -&gt; A = iota (m12 A).
+Proof.
+  destruct A as [a11 a12 a21 a22].
+  unfold antisym, iota; simpl.
+  intros (H11 &amp; H22 &amp; H12). subst. f_equal; lra.
+Qed.
+
+(* linearity of iota *)
+Theorem iota_add (b1 b2 : R) : iota (b1 + b2) = madd (iota b1) (iota b2).
+Proof. unfold iota, madd; simpl. f_equal; ring. Qed.
+
+Theorem iota_scale (s beta : R) : iota (s * beta) = mscale s (iota beta).
+Proof. unfold iota, mscale; simpl. f_equal; ring. Qed.
+
+(* A != 0 iff B_A != 0, at m=2 *)
+Theorem iota_zero_iff (beta : R) : iota beta = mzero &lt;-&gt; beta = 0.
+Proof.
+  split.
+  - intros H. apply (f_equal m12) in H. exact H.
+  - intros -&gt;. unfold iota, mzero. f_equal; ring.
+Qed.
+
+(* the m=2 instance of Lema 3's action formula: for B = beta e1e2 and
+   v = v1 e1 + v2 e2, iota(B) v = beta (v2 e1 - v1 e2). (In Lema 3 this
+   equals the Clifford commutator (Bv - vB)/2; here, without a Clifford
+   structure, only the matrix side is stated.) *)
+Definition matvec (A : Mat2) (v1 v2 : R) : R * R :=
+  (m11 A * v1 + m12 A * v2, m21 A * v1 + m22 A * v2).
+
+Theorem iota_action (beta v1 v2 : R) :
+  matvec (iota beta) v1 v2 = (beta * v2, - (beta * v1)).
+Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
+
+(* ============================================================ *)
+(* Part 2.5. Lema 3 in GENERAL dimension m: the coefficient      *)
+(* bijection Lambda^2(R^m) ~ so(m)                              *)
+(*                                                              *)
+(* The part of Lema 3 that needs no Clifford algebra is the      *)
+(* linear isomorphism between bivector coefficients and          *)
+(* antisymmetric matrices: a bivector is determined by its       *)
+(* strict-upper-triangle coefficient function B_ij (i&lt;j), and    *)
+(* the matrix side is the antisymmetric extension                *)
+(*   A_ij = B_ij (i&lt;j), A_ij = -B_ji (i&gt;j), A_ii = 0,           *)
+(* which is exactly so(m). The two directions below:             *)
+(*   - lift extends strict-pair data to an antisymmetric         *)
+(*     matrix, pointwise for all indices;                        *)
+(*   - every antisymmetric matrix (on 0..m) is lift of its own   *)
+(*     strict triangle (antisym =&gt; lift A = A pointwise),        *)
+(*     so the strict triangle is a bijective parametrization     *)
+(*     of so(m): m(m-1)/2 free coefficients, the dimension of    *)
+(*     Lambda^2(R^m).                                            *)
+(* The pure wedge a /\ b is an instance: wcoef a b is           *)
+(* antisymmetric (wcoef_swap below) and coincides with its       *)
+(* own lift (wcoef_lift), so every pure wedge embeds into       *)
+(* so(m) by this map.                                           *)
+(* What stays m=2 ONLY is the action formula iota(B)v =          *)
+(* (Bv-vB)/2 (needs the Clifford commutator) -- see the file     *)
+(* header; at general m the matrix action of the antisymmetric  *)
+(* extension is the plain matrix-vector product, which is just  *)
+(* linear algebra and could be added on the matrix side without *)
+(* any Clifford structure.                                       *)
+(* ============================================================ *)
+
+Section GeneralMBivectorCoef.
+
+Variable m : nat.  (* dimension d = m+1, indices 0..m *)
+
+(* an antisymmetric matrix on indices 0..m *)
+Definition antisymM (A : nat -&gt; nat -&gt; R) : Prop :=
+  forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; A i j = - A j i.
+
+Lemma antisymM_diag (A : nat -&gt; nat -&gt; R) :
+  antisymM A -&gt; forall i, (i &lt;= m)%nat -&gt; A i i = 0.
+Proof.
+  intros HA i Hi.
+  specialize (HA i i Hi Hi).
+  lra.
+Qed.
+
+(* strict-upper-triangle coefficient data (bivector coefficients) *)
+Definition TriCoef := nat -&gt; nat -&gt; R.  (* meaningful on i &lt; j *)
+
+(* extend strict-pair data to the antisymmetric matrix on all pairs *)
+Definition lift (B : TriCoef) (i j : nat) : R :=
+  if Nat.ltb i j then B i j
+  else if Nat.ltb j i then - B j i
+  else 0.
+
+Lemma lift_antisym (B : TriCoef) : antisymM (lift B).
+Proof.
+  intros i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - simpl.
+    destruct (Nat.ltb j i) eqn:Hji.
+    + exfalso. apply (Nat.lt_asymm i j). apply Nat.ltb_lt. exact Hij. apply Nat.ltb_lt. exact Hji.
+    + simpl. ring.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + simpl. ring.
+    + simpl. ring.
+Qed.
+
+Lemma lift_diag (B : TriCoef) (i : nat) : lift B i i = 0.
+Proof.
+  unfold lift.
+  destruct (Nat.ltb i i) eqn:E.
+  - apply Nat.ltb_lt in E. lia.
+  - destruct (Nat.ltb i i) eqn:E'.
+    + apply Nat.ltb_lt in E'. lia.
+    + reflexivity.
+Qed.
+
+(* every antisymmetric matrix is the lift of its own strict triangle *)
+Theorem lift_restore (A : nat -&gt; nat -&gt; R) :
+  antisymM A -&gt; forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt;
+    A i j = lift A i j.
+Proof.
+  intros HA i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - reflexivity.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + rewrite (HA i j Hi Hj). reflexivity.
+    + apply Nat.ltb_ge in Hij. apply Nat.ltb_ge in Hji.
+      assert (Hi': i = j) by lia. subst j.
+      rewrite (antisymM_diag A HA i Hi). reflexivity.
+Qed.
+
+(* and the strict triangle of a lift is the original data: the strict
+   triangle is a bijective parametrization of so(m) (m(m-1)/2 free
+   coefficients = dim Lambda^2(R^m)). *)
+Theorem lift_restrict (B : TriCoef) :
+  forall i j, (i &lt; j)%nat -&gt; lift B i j = B i j.
+Proof.
+  intros i j Hij.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:E.
+  - reflexivity.
+  - exfalso. apply Nat.ltb_ge in E. lia.
+Qed.
+
+(* the pure wedge is an antisymmetric matrix under this map
+   (wcoef_swap is proved in Part 1) *)
+Lemma wcoef_antisymM (a b : nat -&gt; R) : antisymM (wcoef a b).
+Proof.
+  intros i j Hi Hj. apply wcoef_swap.
+Qed.
+
+Lemma wcoef_diag (a b : nat -&gt; R) (i : nat) : wcoef a b i i = 0.
+Proof. unfold wcoef. ring. Qed.
+
+(* and the strict triangle of the wedge is its own data *)
+Theorem wcoef_lift (a b : nat -&gt; R) :
+  forall i j, (i &lt; j)%nat -&gt; wcoef a b i j = lift (wcoef a b) i j.
+Proof.
+  intros i j Hij. rewrite (lift_restrict (wcoef a b) i j Hij). reflexivity.
+Qed.
+
+End GeneralMBivectorCoef.
+
+(* ------------------------------------------------------------ *)
+(* Corolario 3, LQ case (m=2): the antisymmetric part A of the LQ
+   Jacobiano (SlowRuleGameLQ.v, Proposicion 7(v)) is iota of the single
+   bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
+(* ------------------------------------------------------------ *)
+
+Section LQAntisymmetricBivector.
+
+Variables a0 c0 : R.
+
+(* replicated from SlowRuleGameLQ.v:238-241 for jsCoq standalone *)
+Let Dlq : R := 1 - a0 * c0.
+Lemma Dlq_pos (Hac : Rabs (a0 * c0) &lt; 1) : Dlq &gt; 0.
+Proof.
+  unfold Dlq.
+  destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hlow _].
+  lra.
+Qed.
+Let A12 : R := - (2 + c0 - a0) / (2 * Dlq).
+Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
+
+(* B_A := sum_{i&lt;j} A_ij e_i e_j has, at m=2, the single coefficient
+   A_12 -- exactly SlowRuleGameLQ.v's A12. *)
+Definition B_A : R := A12.
+
+(* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
+Theorem lq_bivector_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
+Proof. reflexivity. Qed.
+
+(* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
+   from SlowRuleGameLQ.v's A12/A21, is exactly the image of the bivector
+   coefficient under Lema 3's m=2 isomorphism. *)
+Theorem lq_antisym_is_iota_bivector :
+  mkMat2 0 A12 A21 0 = iota B_A.
+Proof.
+  unfold iota, B_A, A12, A21, Rdiv. f_equal. ring.
+Qed.
+
+(* A != 0 iff B_A != 0, instantiated on the LQ matrix *)
+Theorem lq_antisym_nonzero_iff :
+  mkMat2 0 A12 A21 0 &lt;&gt; mzero &lt;-&gt; B_A &lt;&gt; 0.
+Proof.
+  rewrite lq_antisym_is_iota_bivector.
+  split; intros H Hz; apply H.
+  - rewrite Hz. apply (proj2 (iota_zero_iff 0)). reflexivity.
+  - exact (proj1 (iota_zero_iff B_A) Hz).
+Qed.
+
+(* under the standing LQ hypothesis |a0*c0| &lt; 1 (so D &gt; 0):
+   B_A = 0 iff c0 - a0 = -2 -- the interior point of the convergent
+   regime singled out by Corolario 3. *)
+Theorem lq_bivector_zero_iff (Hac : Rabs (a0 * c0) &lt; 1) :
+  B_A = 0 &lt;-&gt; c0 - a0 = -2.
+Proof.
+  assert (Hd : Dlq &gt; 0) by (exact (Dlq_pos Hac)).
+  unfold B_A, A12. split.
+  - intros H.
+    assert (Hinv : / (2 * Dlq) &lt;&gt; 0)
+      by (apply Rinv_neq_0_compat; lra).
+    unfold Rdiv in H.
+    destruct (Rmult_integral _ _ H) as [Hnum | Habs];
+      [lra | exact (False_ind _ (Hinv Habs))].
+  - intros H. replace (- (2 + c0 - a0)) with 0 by lra.
+    unfold Rdiv. ring.
+Qed.
+
+End LQAntisymmetricBivector.
+
+(* ================================================================= *)
+(* Part 4: Proposicion 12, "11" pre-renumeracion (exact m=2 criterion, bivector vocabulary). *)
+(* J = S_J + A with S_J = (s1,s2;s2,s3) symmetric and                *)
+(* A = (0,-omega;omega,0) antisymmetric (omega = A_21 = -A_12,       *)
+(* so ||B_A|| = |omega|, matching LQAntisymmetricBivector's convention above).  *)
+(* Pure 2x2 algebra: det(S_J+A) = det S_J + omega^2, tr(S_J+A) =     *)
+(* tr S_J -- and the gyroscopic-stabilization corollary (b): a saddle *)
+(* S_J (det S_J &lt; 0) with tr S_J &gt; 0 is stabilized by the coupling   *)
+(* exactly when omega^2 &gt; -det S_J.                                 *)
+(* ================================================================= *)
+
+Section BivectorDeterminantTraceSplit.
+
+Variables s1 s2 s3 omega : R.
+
+Definition detSJ : R := s1 * s3 - s2 * s2.
+Definition trSJ : R := s1 + s3.
+
+(* J = S_J + A entrywise: (s1, s2-omega; s2+omega, s3) *)
+Definition detJ : R := s1 * s3 - (s2 - omega) * (s2 + omega).
+Definition trJ : R := s1 + s3.
+
+Theorem det_splits_symmetric_plus_omega_sq : detJ = detSJ + omega * omega.
+Proof. unfold detJ, detSJ. ring. Qed.
+
+Theorem trace_equals_symmetric_trace : trJ = trSJ.
+Proof. reflexivity. Qed.
+
+(* (a) the rotational part never destabilizes at m=2: at fixed S_J,
+   increasing |omega| only increases det J. *)
+(* NAME SCOPE, m = 2 ONLY. The slogan "the rotational part never
+   destabilizes" is FALSE in general -- this same project refutes it at
+   m &gt;= 3 (refutation_example1_decreasing). What is true, and all that is
+   claimed here, is the m=2 determinant inequality det J &gt;= det S_J. The
+   dimension is in the name so a reader scanning names is not misled. *)
+Theorem rotational_part_never_lowers_det_m2 (Hge : omega * omega &gt;= 0) : detJ &gt;= detSJ.
+Proof. rewrite det_splits_symmetric_plus_omega_sq. lra. Qed.
+
+(* (b) gyroscopic stabilization: a saddle (det S_J &lt; 0) with
+   tr S_J &gt; 0 is stabilized (positive-stable J, Routh-Hurwitz deg 2)
+   exactly when omega^2 &gt; -det S_J. *)
+Theorem gyroscopic_stabilization_threshold (Hsaddle : detSJ &lt; 0) (Htr : trSJ &gt; 0) :
+  (trJ &gt; 0 /\ detJ &gt; 0) &lt;-&gt; omega * omega &gt; - detSJ.
+Proof.
+  unfold trJ, detJ, detSJ, trSJ in *.
+  split.
+  - intros [_ Hd]. nra.
+  - intros Hw. split; [nra | nra].
+Qed.
+
+End BivectorDeterminantTraceSplit.
+(**********************************************************************)
+(* Bendixson's inequality and a Weyl-style positive-definiteness       *)
+(* certificate, in general dimension, for real square matrices.        *)
+(*                                                                      *)
+(* Closes two gaps at once: (a) Proposicion 7's own general-dimension   *)
+(* Bendixson bound -- sources/coq-verification-table.md marked it       *)
+(* PARTIAL [SlowRuleGameLQ.v: solo 2x2; cotas Rayleigh cociente         *)
+(* ausentes]; (b) Proposicion 11(ii)/(iii) (BivectorLagrange.v),        *)
+(* which cite exactly this bound for general m and were previously      *)
+(* flat EMPTY -- BivectorLagrange.v's own header explicitly excludes    *)
+(* general-dimension linear algebra as out of scope.                    *)
+(*                                                                      *)
+(* Deliberately avoids mathcomp's spectral.v (Schur decomposition over  *)
+(* numClosedFieldType): this project has never bridged its real-only    *)
+(* Rstruct approach to mathcomp's complex-number layer, and building    *)
+(* that bridge is a much bigger undertaking than the actual math         *)
+(* requires. Bendixson's inequality has an elementary real-arithmetic   *)
+(* proof: given J = S + A (S symmetric, A antisymmetric) and AN          *)
+(* EIGENPAIR lambda = a + b*i, v = x + y*i -- taken as a HYPOTHESIS      *)
+(* (Jv = lambda*v), not proven to exist from scratch, matching this      *)
+(* project's established pattern of importing existence facts (e.g.     *)
+(* SlowGameStability.v's Lyapunov-P-exists hypothesis, Hecho 5/Borkar)   *)
+(* -- splitting Jv=lambda*v into real/imaginary parts gives two real     *)
+(* vector equations in x,y, and pure real algebra on those two           *)
+(* equations (no complex arithmetic, no spectral decomposition, no       *)
+(* square roots) yields both bounds.                                    *)
+(*                                                                      *)
+(* Proposicion 11(iii)'s Weyl-style certificate needs even less: it      *)
+(* only claims positive-definiteness, not an eigenvalue location, so     *)
+(* it is proved directly via quadratic forms, reusing the same           *)
+(* Cauchy-Schwarz core as the Bendixson bound.                          *)
+(*                                                                      *)
+(* Proposicion 11 itself (H symmetric, Sigma general, J:=H+Sigma) is     *)
+(* instantiated directly at the end (section Proposicion10): S:=H+       *)
+(* sym(Sigma), A:=(1/2)(Sigma-Sigma^T) -- exactly (i)'s claim, the        *)
+(* definitional choice of A, not a separate theorem. Part (ii) needs     *)
+(* one more ingredient the Bendixson section alone doesn't supply:       *)
+(* ||A||_2 &lt;= ||Sigma||_2, closed here via opnorm2_le_antisym_half (a    *)
+(* sqrt-free self-referential Cauchy-Schwarz squeeze, same technique as  *)
+(* the rest of this file). Part (iii) is prop10_iii_stable, a literal    *)
+(* instantiation of weyl_positive_definite -- self-contained.            *)
+(*                                                                      *)
+(* Vectors/matrices are plain nat -&gt; R / nat -&gt; nat -&gt; R functions,      *)
+(* restricted to indices 0..n (dimension n+1) -- same convention as      *)
+(* BivectorLagrange.v/PopoviciuVarianceBound.v. No matrix library,       *)
+(* checkable via jsCoq/check.sh.                                        *)
+(*                                                                      *)
+(* Verified numerically first (random matrices, n up to 8) before this   *)
+(* file was written, per this project's standing discipline.            *)
+(**********************************************************************)
+
+Open Scope R_scope.
+
+Section VectorAlgebra.
+
+Variable n : nat.
+
+(* ---- finite-sum helpers (standard pattern, same as this project's    *)
+(*      other sum_f_R0 files, e.g. PopoviciuVarianceBound.v) ---- *)
+
+Lemma sum_f_R0_scal (f : nat -&gt; R) (c : R) (k : nat) :
+  sum_f_R0 (fun i =&gt; c * f i) k = c * sum_f_R0 f k.
+Proof. induction k as [|k IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma sum_f_R0_plus (f g : nat -&gt; R) (k : nat) :
+  sum_f_R0 (fun i =&gt; f i + g i) k = sum_f_R0 f k + sum_f_R0 g k.
+Proof. induction k as [|k IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma sum_f_R0_minus (f g : nat -&gt; R) (k : nat) :
+  sum_f_R0 (fun i =&gt; f i - g i) k = sum_f_R0 f k - sum_f_R0 g k.
+Proof. induction k as [|k IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma sum_f_R0_opp (f : nat -&gt; R) (k : nat) :
+  sum_f_R0 (fun i =&gt; - f i) k = - sum_f_R0 f k.
+Proof. induction k as [|k IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma sum_f_R0_ext (f g : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; f i = g i) -&gt; sum_f_R0 f k = sum_f_R0 g k.
+Proof.
+  induction k as [|k IH]; intro Hext; simpl.
+  - apply Hext; lia.
+  - rewrite (IH ltac:(intros; apply Hext; lia)). rewrite (Hext (S k) ltac:(lia)). ring.
+Qed.
+
+(* double-sum index swap: sum_i sum_j f i j = sum_j sum_i f i j -- the
+   algebraic core of every "M vs M^T" identity below. *)
+Lemma sum_f_R0_swap (f : nat -&gt; nat -&gt; R) (k m : nat) :
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; f i j) m) k
+  = sum_f_R0 (fun j =&gt; sum_f_R0 (fun i =&gt; f i j) k) m.
+Proof.
+  induction k as [|k IH]; simpl.
+  - apply sum_f_R0_ext. intros j _. reflexivity.
+  - rewrite IH. rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros j _. reflexivity.
+Qed.
+
+(* ---- vectors and matrices as functions on 0..n ---- *)
+
+Definition dotp (x y : nat -&gt; R) : R := sum_f_R0 (fun i =&gt; x i * y i) n.
+Definition nsq (x : nat -&gt; R) : R := dotp x x.
+Definition mv (M : nat -&gt; nat -&gt; R) (x : nat -&gt; R) (i : nat) : R :=
+  sum_f_R0 (fun j =&gt; M i j * x j) n.
+Definition qform (M : nat -&gt; nat -&gt; R) (x : nat -&gt; R) : R := dotp x (mv M x).
+Definition transp (M : nat -&gt; nat -&gt; R) (i j : nat) : R := M j i.
+Definition opnorm2_le (M : nat -&gt; nat -&gt; R) (B : R) : Prop :=
+  forall x, nsq (mv M x) &lt;= B * nsq x.
+
+Lemma dotp_sym (x y : nat -&gt; R) : dotp x y = dotp y x.
+Proof. unfold dotp. apply sum_f_R0_ext. intros i _. ring. Qed.
+
+Lemma nsq_nonneg (x : nat -&gt; R) : 0 &lt;= nsq x.
+Proof.
+  unfold nsq, dotp.
+  induction n as [|k IH]; simpl.
+  - apply Rle_0_sqr.
+  - apply Rplus_le_le_0_compat; [apply IH | apply Rle_0_sqr].
+Qed.
+
+Lemma sum_f_R0_nonneg (f : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f k.
+Proof.
+  induction k as [|k IH]; intro Hnn; simpl.
+  - apply Hnn; lia.
+  - apply Rplus_le_le_0_compat; [apply IH; intros; apply Hnn; lia | apply Hnn; lia].
+Qed.
+
+(* a sum of nonnegative terms is zero only if every term is zero --
+   used for Cauchy-Schwarz's degenerate case (nsq y = 0). *)
+Lemma sum_f_R0_nonneg_zero (f : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; 0 &lt;= f i) -&gt; sum_f_R0 f k = 0 -&gt;
+  forall i, (i &lt;= k)%nat -&gt; f i = 0.
+Proof.
+  induction k as [|k IH]; intros Hnn Hsum i Hi; simpl in Hsum.
+  - assert (i = 0)%nat by lia. subst. exact Hsum.
+  - assert (Hk_nn : 0 &lt;= sum_f_R0 f k) by (apply sum_f_R0_nonneg; intros; apply Hnn; lia).
+    assert (HSk_nn : 0 &lt;= f (S k)) by (apply Hnn; lia).
+    assert (Hz1 : sum_f_R0 f k = 0) by lra.
+    assert (Hz2 : f (S k) = 0) by lra.
+    destruct (Nat.eq_dec i (S k)) as [Heq | Hneq].
+    + subst. exact Hz2.
+    + apply IH; [intros; apply Hnn; lia | exact Hz1 | lia].
+Qed.
+
+Lemma sum_f_R0_zero_const (k : nat) : sum_f_R0 (fun _ : nat =&gt; 0) k = 0.
+Proof. induction k as [|k IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma nsq_zero_dotp_zero (x y : nat -&gt; R) : nsq y = 0 -&gt; dotp x y = 0.
+Proof.
+  intro Hy0. unfold dotp.
+  assert (Hyi : forall i, (i &lt;= n)%nat -&gt; y i = 0).
+  { intros i Hi.
+    assert (Hsq : y i * y i = 0).
+    { apply (sum_f_R0_nonneg_zero (fun j =&gt; y j * y j) n);
+        [intros; apply Rle_0_sqr | exact Hy0 | exact Hi]. }
+    nra. }
+  rewrite (sum_f_R0_ext (fun i =&gt; x i * y i) (fun _ =&gt; 0) n).
+  - apply sum_f_R0_zero_const.
+  - intros i Hi. rewrite (Hyi i Hi). ring.
+Qed.
+
+(* the general bilinear transpose identity: x . (M y) = y . (M^T x).
+   Specializing x=y gives "x^T M x = x^T M^T x"; this is the one fact
+   every symmetric/antisymmetric argument below reduces to. *)
+Lemma dotp_mv_transp (M : nat -&gt; nat -&gt; R) (x y : nat -&gt; R) :
+  dotp x (mv M y) = dotp y (mv (transp M) x).
+Proof.
+  unfold dotp, mv, transp.
+  transitivity (sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; x i * M i j * y j) n) n).
+  - apply sum_f_R0_ext. intros i _.
+    rewrite &lt;- sum_f_R0_scal. apply sum_f_R0_ext. intros j _. ring.
+  - rewrite sum_f_R0_swap.
+    apply sum_f_R0_ext. intros j _.
+    rewrite &lt;- sum_f_R0_scal. apply sum_f_R0_ext. intros i _. ring.
+Qed.
+
+Lemma qform_transp (M : nat -&gt; nat -&gt; R) (x : nat -&gt; R) :
+  qform (transp M) x = qform M x.
+Proof. unfold qform. rewrite &lt;- (dotp_mv_transp M x x). reflexivity. Qed.
+
+(* ---- unweighted discrete Cauchy-Schwarz ---- *)
+
+Lemma quad_in_t_nonneg (x y : nat -&gt; R) (t : R) :
+  0 &lt;= nsq x - 2 * t * dotp x y + t * t * nsq y.
+Proof.
+  unfold nsq, dotp.
+  replace (sum_f_R0 (fun i =&gt; x i * x i) n - 2 * t * sum_f_R0 (fun i =&gt; x i * y i) n
+           + t * t * sum_f_R0 (fun i =&gt; y i * y i) n)
+    with (sum_f_R0 (fun i =&gt; (x i - t * y i) * (x i - t * y i)) n).
+  - induction n as [|k IH]; simpl.
+    + apply Rle_0_sqr.
+    + apply Rplus_le_le_0_compat; [apply IH | apply Rle_0_sqr].
+  - rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_minus.
+    rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _. nra.
+Qed.
+
+Theorem cauchy_schwarz (x y : nat -&gt; R) : dotp x y * dotp x y &lt;= nsq x * nsq y.
+Proof.
+  destruct (Req_dec (nsq y) 0) as [Hy0 | Hy0].
+  - rewrite (nsq_zero_dotp_zero x y Hy0), Hy0. nra.
+  - assert (Hypos : 0 &lt; nsq y) by (pose proof (nsq_nonneg y); lra).
+    pose proof (quad_in_t_nonneg x y (dotp x y / nsq y)) as H.
+    apply (Rmult_le_compat_r (nsq y)) in H; [ | lra].
+    field_simplify in H; nra.
+Qed.
+
+(* ---- opnorm2_le corollary: bound on the (possibly asymmetric)
+   quadratic form x . (M x) via the operator-norm bound on M ---- *)
+
+Lemma qform_bound_from_opnorm (M : nat -&gt; nat -&gt; R) (b : R)
+  (Hb : 0 &lt;= b) (HM : opnorm2_le M (b * b)) (x : nat -&gt; R) :
+  - (b * nsq x) &lt;= qform M x &lt;= b * nsq x.
+Proof.
+  unfold qform.
+  pose proof (cauchy_schwarz x (mv M x)) as HCS.
+  pose proof (HM x) as Hop.
+  assert (Hsq : dotp x (mv M x) * dotp x (mv M x) &lt;= (b * nsq x) * (b * nsq x)).
+  { apply (Rle_trans _ (nsq x * nsq (mv M x))); [exact HCS |].
+    apply (Rle_trans _ (nsq x * (b * b * nsq x))).
+    - apply Rmult_le_compat_l; [apply nsq_nonneg | exact Hop].
+    - nra. }
+  assert (Hbx : 0 &lt;= b * nsq x) by (apply Rmult_le_pos; [exact Hb | apply nsq_nonneg]).
+  nra.
+Qed.
+
+(* cross-term bound: |x . (M y)| &lt;= opA * (nsq x + nsq y) / 2, squared
+   form (sqrt-free), used for Bendixson's imaginary-part bound below. *)
+Lemma cross_bound_from_opnorm (M : nat -&gt; nat -&gt; R) (opM : R)
+  (Hop : 0 &lt;= opM) (HM : opnorm2_le M (opM * opM)) (x y : nat -&gt; R) :
+  4 * (dotp y (mv M x)) * (dotp y (mv M x)) &lt;= opM * opM * (nsq x + nsq y) * (nsq x + nsq y).
+Proof.
+  pose proof (cauchy_schwarz y (mv M x)) as HCS.
+  pose proof (HM x) as Hop_x.
+  assert (H1 : dotp y (mv M x) * dotp y (mv M x) &lt;= nsq y * (opM * opM * nsq x)).
+  { apply (Rle_trans _ (nsq y * nsq (mv M x))); [exact HCS |].
+    apply Rmult_le_compat_l; [apply nsq_nonneg | exact Hop_x]. }
+  assert (H2 : 4 * (nsq x * nsq y) &lt;= (nsq x + nsq y) * (nsq x + nsq y))
+    by (pose proof (Rle_0_sqr (nsq x - nsq y)); unfold Rsqr in *; nra).
+  nra.
+Qed.
+
+(* helper: mv/dotp are pointwise-extensional in the matrix argument *)
+Lemma mv_ext_matrix (M1 M2 : nat -&gt; nat -&gt; R) (x : nat -&gt; R) (i : nat) :
+  (forall j, M1 i j = M2 i j) -&gt; mv M1 x i = mv M2 x i.
+Proof. intros H. unfold mv. apply sum_f_R0_ext. intros j _. rewrite H. reflexivity. Qed.
+
+Lemma dotp_ext_matrix (x y : nat -&gt; R) (M1 M2 : nat -&gt; nat -&gt; R) :
+  (forall i, forall j, M1 i j = M2 i j) -&gt; dotp y (mv M1 x) = dotp y (mv M2 x).
+Proof.
+  intros H. unfold dotp. apply sum_f_R0_ext. intros i _.
+  rewrite (mv_ext_matrix M1 M2 x i (H i)). reflexivity.
+Qed.
+
+(* ---- general qform linearity in the matrix argument, and the
+   symmetrization identity x.(Mx) = x.(sym(M)x) -- needed to split a
+   quadratic form across a matrix sum without assuming any symmetry. ---- *)
+
+Lemma qform_add (M1 M2 : nat -&gt; nat -&gt; R) (x : nat -&gt; R) :
+  qform (fun i j =&gt; M1 i j + M2 i j) x = qform M1 x + qform M2 x.
+Proof.
+  unfold qform, dotp, mv.
+  rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _.
+  rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_plus.
+  apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+Lemma qform_scal (c : R) (M : nat -&gt; nat -&gt; R) (x : nat -&gt; R) :
+  qform (fun i j =&gt; c * M i j) x = c * qform M x.
+Proof.
+  unfold qform, dotp, mv.
+  rewrite &lt;- sum_f_R0_scal. apply sum_f_R0_ext. intros i _.
+  rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal.
+  apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+Lemma qform_ext_matrix (M1 M2 : nat -&gt; nat -&gt; R) (x : nat -&gt; R) :
+  (forall i j, M1 i j = M2 i j) -&gt; qform M1 x = qform M2 x.
+Proof. intros H. unfold qform. apply dotp_ext_matrix. exact H. Qed.
+
+Lemma qform_symmetrize (M : nat -&gt; nat -&gt; R) (x : nat -&gt; R) :
+  qform (fun i j =&gt; (M i j + M j i) / 2) x = qform M x.
+Proof.
+  rewrite (qform_ext_matrix (fun i j =&gt; (M i j + M j i) / 2)
+             (fun i j =&gt; (1/2) * (M i j + transp M i j)) x).
+  - rewrite (qform_scal (1/2) (fun i j =&gt; M i j + transp M i j) x).
+    rewrite (qform_add M (transp M) x).
+    rewrite (qform_transp M x). lra.
+  - intros i j. unfold transp. nra.
+Qed.
+
+(* the operator-norm bound "survives" taking the antisymmetric half:
+   ||(1/2)(M - M^T)||_2 &lt;= ||M||_2. Needed to instantiate Bendixson's
+   imaginary-part bound at Proposicion 11's A := (1/2)(Sigma-Sigma^T)
+   without a separate general "||M^T||=||M||" lemma -- proved directly
+   via a self-referential Cauchy-Schwarz squeeze (sqrt-free, same style
+   as qform_bound_from_opnorm above). *)
+Lemma opnorm2_le_antisym_half (M : nat -&gt; nat -&gt; R) (B : R)
+  (Hb : 0 &lt;= B) (HM : opnorm2_le M B) (x : nat -&gt; R) :
+  nsq (mv (fun i j =&gt; (M i j - M j i) / 2) x) &lt;= B * nsq x.
+Proof.
+  set (w := mv (fun i j =&gt; (M i j - M j i) / 2) x).
+  assert (Hw_split : dotp w w = (dotp w (mv M x) - dotp x (mv M w)) / 2).
+  { assert (Hw_eq : forall i, w i = (mv M x i - mv (transp M) x i) / 2).
+    { intro i. unfold w, mv, transp.
+      induction n as [|k IH]; simpl; nra. }
+    assert (Hstep : dotp w w = dotp w (mv M x) / 2 - dotp w (mv (transp M) x) / 2).
+    { unfold dotp at 1.
+      rewrite (sum_f_R0_ext (fun i =&gt; w i * w i)
+        (fun i =&gt; w i * ((mv M x i - mv (transp M) x i) / 2)) n)
+        by (intros i _; rewrite (Hw_eq i); ring).
+      unfold dotp. induction n as [|k IH]; simpl; nra. }
+    rewrite Hstep. rewrite (dotp_mv_transp M x w). lra. }
+  assert (HL_nonneg : 0 &lt;= dotp w w) by (apply nsq_nonneg).
+  assert (Hp2 : (dotp w (mv M x)) * (dotp w (mv M x)) &lt;= dotp w w * (B * nsq x)).
+  { apply (Rle_trans _ (nsq w * nsq (mv M x))); [apply cauchy_schwarz |].
+    apply Rmult_le_compat_l; [apply nsq_nonneg | apply HM]. }
+  assert (Hq2 : (dotp x (mv M w)) * (dotp x (mv M w)) &lt;= nsq x * (B * dotp w w)).
+  { apply (Rle_trans _ (nsq x * nsq (mv M w))); [apply cauchy_schwarz |].
+    apply Rmult_le_compat_l; [apply nsq_nonneg | apply HM]. }
+  unfold nsq at 1.
+  destruct (Req_dec (dotp w w) 0) as [HL0 | HLpos].
+  - rewrite HL0. apply Rmult_le_pos; [exact Hb | apply nsq_nonneg].
+  - assert (HLstrict : 0 &lt; dotp w w) by lra.
+    assert (Hw_sq : 4 * (dotp w w) * (dotp w w)
+                   = (dotp w (mv M x)) * (dotp w (mv M x))
+                     - 2 * (dotp w (mv M x)) * (dotp x (mv M w))
+                     + (dotp x (mv M w)) * (dotp x (mv M w)))
+      by (rewrite Hw_split; field).
+    assert (Hsq : dotp w w * dotp w w &lt;= dotp w w * (B * nsq x)) by nra.
+    apply (Rmult_le_reg_l (dotp w w)); [exact HLstrict | exact Hsq].
+Qed.
+
+End VectorAlgebra.
+
+(* ==================================================================== *)
+(* Bendixson's inequality, general dimension: for J = S + A (S           *)
+(* symmetric, A antisymmetric) and an eigenpair lambda = a+bi,           *)
+(* v = x+yi (Jv = lambda v, taken as hypothesis), a is bounded by S's     *)
+(* quadratic-form range and b by A's operator norm.                      *)
+(* ==================================================================== *)
+
+Section Bendixson.
+
+Variable n : nat.
+Variable S A : nat -&gt; nat -&gt; R.
+Hypothesis HS_sym : forall i j, S i j = S j i.
+Hypothesis HA_antisym : forall i j, A i j = - A j i.
+
+Definition J (i j : nat) : R := S i j + A i j.
+
+Lemma transp_S_eq : forall i j, transp S i j = S i j.
+Proof. intros i j. unfold transp. symmetry. apply HS_sym. Qed.
+
+Lemma transp_A_eq : forall i j, transp A i j = - A i j.
+Proof. intros i j. unfold transp. apply HA_antisym. Qed.
+
+Lemma mv_neg (M : nat -&gt; nat -&gt; R) (x : nat -&gt; R) (i : nat) :
+  mv n (fun a b =&gt; - M a b) x i = - mv n M x i.
+Proof.
+  unfold mv. rewrite &lt;- (sum_f_R0_opp (fun j =&gt; M i j * x j) n).
+  apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+Lemma dotp_mv_neg (M : nat -&gt; nat -&gt; R) (x y : nat -&gt; R) :
+  dotp n x (mv n (fun a b =&gt; - M a b) y) = - dotp n x (mv n M y).
+Proof.
+  unfold dotp. rewrite &lt;- (sum_f_R0_opp (fun i =&gt; x i * mv n M y i) n).
+  apply sum_f_R0_ext. intros i _. rewrite mv_neg. ring.
+Qed.
+
+(* x . (A x) = 0 for any antisymmetric A -- the algebraic reason A never
+   contributes to a quadratic form. *)
+Lemma qform_antisym_zero (x : nat -&gt; R) : qform n A x = 0.
+Proof.
+  assert (H1 : qform n (transp A) x = qform n A x) by apply qform_transp.
+  assert (Heq : forall i j, transp A i j = (fun a b =&gt; - A a b) i j)
+    by (intros i j; apply transp_A_eq).
+  assert (H2 : qform n (transp A) x = - qform n A x).
+  { unfold qform. rewrite (dotp_ext_matrix n x x (transp A) (fun a b =&gt; - A a b) Heq).
+    apply dotp_mv_neg. }
+  lra.
+Qed.
+
+Variables a b : R.
+Variables x y : nat -&gt; R.
+
+Hypothesis Hre : forall i, mv n J x i = a * x i - b * y i.
+Hypothesis Him : forall i, mv n J y i = b * x i + a * y i.
+Hypothesis Hxy_pos : 0 &lt; nsq n x + nsq n y.
+
+Variables lam_min_S lam_max_S : R.
+Hypothesis HS_lb : forall v, lam_min_S * nsq n v &lt;= qform n S v.
+Hypothesis HS_ub : forall v, qform n S v &lt;= lam_max_S * nsq n v.
+
+Variable opA : R.
+Hypothesis HopA_nonneg : 0 &lt;= opA.
+Hypothesis HA_opnorm : opnorm2_le n A (opA * opA).
+
+Lemma qform_J_split (v : nat -&gt; R) : qform n J v = qform n S v + qform n A v.
+Proof.
+  unfold qform, J, dotp, mv.
+  rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _.
+  rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_plus.
+  apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+Theorem bendixson_real_part :
+  lam_min_S * (nsq n x + nsq n y) &lt;= a * (nsq n x + nsq n y) &lt;= lam_max_S * (nsq n x + nsq n y).
+Proof.
+  assert (Hqx : qform n J x = a * nsq n x - b * dotp n x y).
+  { unfold qform, dotp. rewrite (sum_f_R0_ext (fun i =&gt; x i * mv n J x i)
+      (fun i =&gt; x i * (a * x i - b * y i))).
+    - unfold nsq, dotp. rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_minus.
+      apply sum_f_R0_ext. intros i _. ring.
+    - intros i _. rewrite Hre. ring. }
+  assert (Hqy : qform n J y = a * nsq n y + b * dotp n y x).
+  { unfold qform, dotp. rewrite (sum_f_R0_ext (fun i =&gt; y i * mv n J y i)
+      (fun i =&gt; y i * (b * x i + a * y i))).
+    - unfold nsq, dotp. rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_plus.
+      apply sum_f_R0_ext. intros i _. ring.
+    - intros i _. rewrite Him. ring. }
+  assert (Hdotp_sym : dotp n y x = dotp n x y) by apply dotp_sym.
+  assert (Hqxy_sum : qform n J x + qform n J y = a * (nsq n x + nsq n y))
+    by (rewrite Hqx, Hqy, Hdotp_sym; ring).
+  assert (Hsplit_x := qform_J_split x).
+  assert (Hsplit_y := qform_J_split y).
+  assert (HAx0 := qform_antisym_zero x).
+  assert (HAy0 := qform_antisym_zero y).
+  assert (Hsum : a * (nsq n x + nsq n y) = qform n S x + qform n S y) by lra.
+  assert (Hmin : lam_min_S * (nsq n x + nsq n y) = lam_min_S * nsq n x + lam_min_S * nsq n y)
+    by ring.
+  assert (Hmax : lam_max_S * (nsq n x + nsq n y) = lam_max_S * nsq n x + lam_max_S * nsq n y)
+    by ring.
+  pose proof (HS_lb x). pose proof (HS_lb y). pose proof (HS_ub x). pose proof (HS_ub y).
+  lra.
+Qed.
+
+Theorem bendixson_imag_part : - opA &lt;= b &lt;= opA.
+Proof.
+  (* compute x.(Jy) - y.(Jx) two ways: directly from Hre/Him, and via the
+     S+A split (S-terms cancel by symmetry, A-terms give the cross bound) *)
+  assert (HxJy : dotp n x (mv n J y) = b * nsq n x + a * dotp n x y).
+  { unfold dotp. rewrite (sum_f_R0_ext (fun i =&gt; x i * mv n J y i)
+      (fun i =&gt; x i * (b * x i + a * y i))).
+    - unfold nsq, dotp.
+      rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_plus.
+      apply sum_f_R0_ext. intros i _. ring.
+    - intros i _. rewrite Him. ring. }
+  assert (HyJx : dotp n y (mv n J x) = a * dotp n y x - b * nsq n y).
+  { unfold dotp. rewrite (sum_f_R0_ext (fun i =&gt; y i * mv n J x i)
+      (fun i =&gt; y i * (a * x i - b * y i))).
+    - unfold nsq, dotp.
+      rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_minus.
+      apply sum_f_R0_ext. intros i _. ring.
+    - intros i _. rewrite Hre. ring. }
+  assert (Hdotp_sym2 : dotp n y x = dotp n x y) by apply dotp_sym.
+  assert (Hcross2 : dotp n x (mv n J y) - dotp n y (mv n J x) = b * (nsq n x + nsq n y))
+    by (rewrite HxJy, HyJx, Hdotp_sym2; ring).
+  assert (HeqS : forall i j, transp S i j = S i j) by (intros i j; apply transp_S_eq).
+  assert (HSzero : dotp n x (mv n S y) = dotp n y (mv n S x)).
+  { rewrite (dotp_mv_transp n S x y). rewrite (dotp_ext_matrix n x y (transp S) S HeqS).
+    reflexivity. }
+  assert (HJ_as_SA_x : dotp n x (mv n J y) = dotp n x (mv n S y) + dotp n x (mv n A y)).
+  { unfold J, dotp, mv. rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _.
+    rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_plus.
+    apply sum_f_R0_ext. intros j _. ring. }
+  assert (HJ_as_SA_y : dotp n y (mv n J x) = dotp n y (mv n S x) + dotp n y (mv n A x)).
+  { unfold J, dotp, mv. rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _.
+    rewrite &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_scal, &lt;- sum_f_R0_plus.
+    apply sum_f_R0_ext. intros j _. ring. }
+  assert (HeqA : forall i j, transp A i j = (fun a b =&gt; - A a b) i j)
+    by (intros i j; apply transp_A_eq).
+  assert (HAcross : dotp n x (mv n A y) = - dotp n y (mv n A x)).
+  { rewrite (dotp_mv_transp n A x y).
+    rewrite (dotp_ext_matrix n x y (transp A) (fun a b =&gt; - A a b) HeqA).
+    apply dotp_mv_neg. }
+  assert (Hb2 : b * (nsq n x + nsq n y) = -2 * dotp n y (mv n A x)) by lra.
+  pose proof (cross_bound_from_opnorm n A opA HopA_nonneg HA_opnorm x y) as Hcb.
+  assert (Hb_sq : b * b * ((nsq n x + nsq n y) * (nsq n x + nsq n y))
+                  &lt;= opA * opA * ((nsq n x + nsq n y) * (nsq n x + nsq n y))) by nra.
+  assert (Hpos2 : 0 &lt; (nsq n x + nsq n y) * (nsq n x + nsq n y)) by nra.
+  assert (Hb_sq2 : b * b &lt;= opA * opA).
+  { apply (Rmult_le_reg_r ((nsq n x + nsq n y) * (nsq n x + nsq n y))); [exact Hpos2 | nra]. }
+  nra.
+Qed.
+
+End Bendixson.
+
+(* ==================================================================== *)
+(* Weyl-style positive-definiteness certificate (Proposicion 11(iii)):   *)
+(* lambda_min(H) &gt; ||Sigma||_2 ==&gt; H + (Sigma+Sigma^T)/2 is positive     *)
+(* definite. Needs only quadratic forms, no eigenvalues.                *)
+(* ==================================================================== *)
+
+Section Weyl.
+
+Variable n : nat.
+Variable H Sig : nat -&gt; nat -&gt; R.
+Variable c b : R.
+Hypothesis Hc_lb : forall x, c * nsq n x &lt;= qform n H x.
+Hypothesis Hb_nonneg : 0 &lt;= b.
+Hypothesis HSig_opnorm : opnorm2_le n Sig (b * b).
+Hypothesis Hcb : b &lt; c.
+
+Definition Ssym (i j : nat) : R := H i j + (Sig i j + Sig j i) / 2.
+
+Theorem weyl_positive_definite (x : nat -&gt; R) (Hx : nsq n x &lt;&gt; 0) :
+  0 &lt; qform n Ssym x.
+Proof.
+  assert (Hnsq_pos : 0 &lt; nsq n x) by (pose proof (nsq_nonneg n x); lra).
+  assert (Hsplit : qform n Ssym x = qform n H x + dotp n x (mv n Sig x)).
+  { unfold Ssym.
+    rewrite (qform_add n H (fun i j =&gt; (Sig i j + Sig j i) / 2) x).
+    rewrite (qform_symmetrize n Sig x).
+    unfold qform. reflexivity. }
+  pose proof (qform_bound_from_opnorm n Sig b Hb_nonneg HSig_opnorm x) as Hbnd.
+  unfold qform in Hbnd.
+  pose proof (Hc_lb x) as Hclb.
+  nra.
+Qed.
+
+End Weyl.
+
+(* ==================================================================== *)
+(* Direct instantiation for Proposicion 11 (H symmetric, Sigma general,  *)
+(* J := H + Sigma): the connecting tissue that lets bendixson_imag_part  *)
+(* and weyl_positive_definite above be invoked AS (ii)/(iii), without    *)
+(* redundantly re-deriving Bendixson/Weyl's own general statements.      *)
+(* (i) (A := (1/2)(Sigma-Sigma^T), H contributes nothing) is exactly the *)
+(* definitional choice of prop10_A below -- not a separate theorem,      *)
+(* since that IS what "A :=" means; prop10_J_eq records that J = S + A   *)
+(* for this choice, closing the loop back to Bendixson's own J = S + A.  *)
+(* ==================================================================== *)
+
+Section RetroalimentacionPura.
+
+Variable n : nat.
+Variable H Sig : nat -&gt; nat -&gt; R.
+Hypothesis HH_sym : forall i j, H i j = H j i.
+
+Definition prop10_S (i j : nat) : R := H i j + (Sig i j + Sig j i) / 2.
+Definition prop10_A (i j : nat) : R := (Sig i j - Sig j i) / 2.
+Definition prop10_J (i j : nat) : R := H i j + Sig i j.
+
+Lemma prop10_S_sym : forall i j, prop10_S i j = prop10_S j i.
+Proof. intros i j. unfold prop10_S. rewrite HH_sym. lra. Qed.
+
+Lemma prop10_A_antisym : forall i j, prop10_A i j = - prop10_A j i.
+Proof. intros i j. unfold prop10_A. lra. Qed.
+
+Lemma prop10_J_eq : forall i j, prop10_J i j = prop10_S i j + prop10_A i j.
+Proof. intros i j. unfold prop10_J, prop10_S, prop10_A. lra. Qed.
+
+Variable opSig : R.
+Hypothesis HopSig_nonneg : 0 &lt;= opSig.
+Hypothesis HSig_opnorm : opnorm2_le n Sig (opSig * opSig).
+
+(* the last remaining gap this project's own coq-verification-table.md
+   flagged for Proposicion 11(ii): ||A||_2 &lt;= ||Sigma||_2 for
+   A := (1/2)(Sigma - Sigma^T), now closed via opnorm2_le_antisym_half. *)
+Lemma prop10_A_opnorm : opnorm2_le n prop10_A (opSig * opSig).
+Proof.
+  exact (opnorm2_le_antisym_half n Sig (opSig * opSig)
+           (Rmult_le_pos _ _ HopSig_nonneg HopSig_nonneg) HSig_opnorm).
+Qed.
+
+(* Proposicion 11(iii)'s stability certificate, with H's own quadratic-form
+   lower bound c and Sigma's operator-norm bound opSig playing exactly the
+   roles the paper's statement gives them ("lambda_min(H) &gt; ||Sigma||_2"). *)
+Variable c : R.
+Hypothesis Hc_lb : forall x, c * nsq n x &lt;= qform n H x.
+Hypothesis Hcb : opSig &lt; c.
+
+Theorem prop10_iii_stable (x : nat -&gt; R) (Hx : nsq n x &lt;&gt; 0) :
+  0 &lt; qform n prop10_S x.
+Proof. exact (weyl_positive_definite n H Sig c opSig Hc_lb HopSig_nonneg HSig_opnorm Hcb x Hx). Qed.
+
+End RetroalimentacionPura.
+(*
+ * Lema 3, action side, general dimension m -- CLOSED (2026-08-20):
+ * iota(B) v = (1/2)(Bv - vB), the Clifford commutator in Cl(m,0), for
+ * EVERY bivector B = sum_{i&lt;j} B_ij e_ie_j and every vector v, general m.
+ * See lema3_action_general at the end of this file for the headline
+ * statement; comm_basis_vec (single basis pair) is the mathematically
+ * substantive step (the paper's own case-split proof, Apendice L.2) that
+ * lema3_action_general assembles by induction into full generality.
+ *
+ * What was previously out of scope (BivectorLagrange.v's own header:
+ * "needs a Clifford-algebra structure... built from scratch") and what
+ * this file actually needs, honestly:
+ *
+ *   The paper's own proof of Lema 3 computes the commutator of a SINGLE
+ *   basis bivector e_i e_j (i&lt;j fixed) against each basis vector e_k, by
+ *   a 3-way case split (k not in {i,j}; k=i; k=j), using nothing but the
+ *   two defining Clifford relations (e_i^2=1, e_i e_j = -e_j e_i for
+ *   i&lt;&gt;j) and associativity -- never abstract grade projections or a
+ *   full graded-algebra library. So Cl(m,0) is axiomatized here as
+ *   exactly that: a real unital associative algebra (Cladd/Clmul/Clscal/
+ *   Clopp/Clzero/Clone with the expected module/ring compatibility
+ *   hypotheses) with generators e : nat -&gt; Cl satisfying the two
+ *   Clifford relations. Existence of such an algebra is a standard fact
+ *   (Cl(m,0) can be built as a matrix algebra, or as a quotient of the
+ *   tensor algebra) -- taken as a hypothesis here, in the same spirit as
+ *   this project's existing "existence taken as hypothesis" convention
+ *   (Hecho 5/Borkar, SlowGameStability.v's P,Q-as-hypothesis pattern),
+ *   not re-derived from scratch. Nothing about the *proof* below is
+ *   weakened by this -- every hypothesis listed is one of Cl(m,0)'s
+ *   actual defining properties, not an ad-hoc shortcut.
+ *
+ * What is proved, precisely:
+ *   - comm_basis_notin/eq_i/eq_j: the 3-case commutator computation
+ *     against a single basis vector e_k, matching the paper's proof
+ *     exactly, for any i&lt;&gt;j, i,j,k&lt;=m.
+ *   - comm_add_l/r, comm_scal_l/r, comm_Clsum_l/r: comm is R-bilinear
+ *     and additive over finite Cl-sums -- the algebraic primitives the
+ *     paper's own "by linearity" step invokes.
+ *   - comm_basis_vec: the single-basis-bivector action formula against a
+ *     GENERAL vector v (general m) -- the direct generalization of
+ *     BivectorLagrange.v's m=2-only `iota_action` to arbitrary
+ *     dimension. This is the mathematically substantive content of
+ *     Lema 3's proof (what the paper computes by hand); it is what
+ *     Corolario 3/13 actually consume in the m=2 and axis-aligned m=3
+ *     cases.
+ *
+ * How the general-B assembly works (bivec_gen/vec_gen/mv_gen,
+ * lema3_action_general_aux, lema3_action_general): rather than a direct
+ * Fubini/swap on the triangular double sum, it's proved by induction on
+ * an explicit bound parameter (mirroring the technique already used for
+ * Proposicion 13(i)'s full_sq_antisym_aux in
+ * BivectorE2GeneralDim.v). Growing the bound by one adds a new
+ * "row+column" of pairs (i, S bd) for i&lt;=bd; by the 3-case commutator
+ * computation, each such pair contributes +B_i,Sbd * v_i to every OLD row
+ * i (comm_basis_eq_j) and -sum_i B_i,Sbd * v_i to the NEW row S bd
+ * (comm_basis_eq_i, collapsed via lift's antisymmetry), while every pair
+ * with j&lt;=bd contributes nothing against the brand-new generator e_(S bd)
+ * (comm_basis_notin) -- exactly matching mv's own row-by-row growth
+ * termwise, with no swap/reindexing lemma needed. One definitional
+ * subtlety made this work cleanly: bivec_gen's coefficient at a pair
+ * (i,j) is read through `lift B i j`, not raw `B i j`, so the spurious
+ * i=j term at bivec_gen's own j=0 edge case -- present in
+ * BivectorLagrange.v's `wsq` pattern too, but harmless there because
+ * wcoef a b i i is algebraically 0 -- is forced to Clzero by lift_diag
+ * rather than resting on an unproven assumption about B's value off its
+ * meaningful i&lt;j domain.
+ *)
+
+
+
+Open Scope R_scope.
+
+Section CliffordAction.
+
+Variable m : nat. (* dimension d = m+1, indices 0..m, matching lift/mv *)
+
+(* ---- the axiomatized algebra Cl(m,0) ---- *)
+
+Variable Cl : Type.
+Variable Cladd : Cl -&gt; Cl -&gt; Cl.
+Variable Clmul : Cl -&gt; Cl -&gt; Cl.
+Variable Clscal : R -&gt; Cl -&gt; Cl.
+Variable Clzero Clone : Cl.
+Variable e : nat -&gt; Cl.
+
+Infix "+c" := Cladd (at level 50, left associativity).
+Infix "*c" := Clmul (at level 40, left associativity).
+
+Definition Clopp (x : Cl) : Cl := Clscal (-1) x.
+
+Hypothesis Cladd_assoc : forall x y z, x +c (y +c z) = (x +c y) +c z.
+Hypothesis Cladd_comm : forall x y, x +c y = y +c x.
+Hypothesis Cladd_0_l : forall x, Clzero +c x = x.
+Hypothesis Cladd_opp_r : forall x, x +c Clopp x = Clzero.
+Hypothesis Clmul_assoc : forall x y z, x *c (y *c z) = (x *c y) *c z.
+Hypothesis Clmul_distr_l : forall x y z, x *c (y +c z) = x *c y +c x *c z.
+Hypothesis Clmul_distr_r : forall x y z, (x +c y) *c z = x *c z +c y *c z.
+Hypothesis Clmul_one_l : forall x, Clone *c x = x.
+Hypothesis Clmul_one_r : forall x, x *c Clone = x.
+Hypothesis Clscal_distr_add : forall a x y, Clscal a (x +c y) = Clscal a x +c Clscal a y.
+Hypothesis Clscal_distr_scal : forall a b x, Clscal (a + b) x = Clscal a x +c Clscal b x.
+Hypothesis Clscal_assoc : forall a b x, Clscal a (Clscal b x) = Clscal (a * b) x.
+Hypothesis Clscal_1 : forall x, Clscal 1 x = x.
+Hypothesis Clscal_mul_l : forall a x y, Clscal a (x *c y) = (Clscal a x) *c y.
+Hypothesis Clscal_mul_r : forall a x y, Clscal a (x *c y) = x *c (Clscal a y).
+Hypothesis Clscal_zero : forall x, Clscal 0 x = Clzero.
+Hypothesis Cladd_zero_r : forall x, x +c Clzero = x.
+
+Hypothesis e_sq : forall i, (i &lt;= m)%nat -&gt; e i *c e i = Clone.
+Hypothesis e_anticomm : forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; i &lt;&gt; j -&gt;
+  e i *c e j = Clopp (e j *c e i).
+
+(* ---- derived algebra lemmas ---- *)
+
+Lemma Clopp_invol (x : Cl) : Clopp (Clopp x) = x.
+Proof. unfold Clopp. rewrite Clscal_assoc. replace (-1 * -1) with 1 by ring. apply Clscal_1. Qed.
+
+Lemma Clmul_opp_l (x y : Cl) : (Clopp x) *c y = Clopp (x *c y).
+Proof. unfold Clopp. rewrite Clscal_mul_l. reflexivity. Qed.
+
+Lemma Clmul_opp_r (x y : Cl) : x *c (Clopp y) = Clopp (x *c y).
+Proof. unfold Clopp. rewrite &lt;- Clscal_mul_r. reflexivity. Qed.
+
+Lemma Clscal_add_opp_cancel (x : Cl) : x +c Clopp x = Clzero.
+Proof. apply Cladd_opp_r. Qed.
+
+Lemma Cl_double_add_scal2 (x : Cl) : x +c x = Clscal 2 x.
+Proof.
+  replace 2 with (1 + 1) by ring.
+  rewrite Clscal_distr_scal, Clscal_1.
+  reflexivity.
+Qed.
+
+Lemma Clscal_half_double (x : Cl) : Clscal (/2) (x +c x) = x.
+Proof.
+  rewrite Cl_double_add_scal2, Clscal_assoc.
+  replace (/2 * 2) with 1 by lra. apply Clscal_1.
+Qed.
+
+Lemma Clscal_zero_vec (a : R) : Clscal a Clzero = Clzero.
+Proof.
+  set (X := Clscal a Clzero).
+  assert (HXX : X +c X = X).
+  { unfold X. rewrite &lt;- Clscal_distr_add, Cladd_0_l. reflexivity. }
+  assert (Hopp : Clopp X +c X = Clzero) by (rewrite Cladd_comm; apply Cladd_opp_r).
+  assert (H2 : Clopp X +c (X +c X) = Clopp X +c X) by (f_equal; exact HXX).
+  rewrite Cladd_assoc, Hopp, Cladd_0_l in H2.
+  exact H2.
+Qed.
+
+(* ---- commutator, general and single-basis-pair cases ---- *)
+
+Definition comm (x y : Cl) : Cl := Clscal (/2) (x *c y +c Clopp (y *c x)).
+
+(* --- Case k not in {i,j}: B and e_k commute outright, so the
+   commutator vanishes -- the degree-3 part cancels exactly, matching
+   the paper's remark. --- *)
+Lemma Be_eq_eB_notin (i j k : nat) (Hi : (i &lt;= m)%nat) (Hj : (j &lt;= m)%nat)
+    (Hk : (k &lt;= m)%nat) (Hij : i &lt;&gt; j) (Hki : k &lt;&gt; i) (Hkj : k &lt;&gt; j) :
+  (e i *c e j) *c e k = e k *c (e i *c e j).
+Proof.
+  rewrite &lt;- Clmul_assoc.
+  rewrite (e_anticomm j k Hj Hk (not_eq_sym Hkj)).
+  rewrite Clmul_opp_r.
+  rewrite Clmul_assoc.
+  rewrite (e_anticomm i k Hi Hk (not_eq_sym Hki)).
+  rewrite Clmul_opp_l.
+  rewrite Clopp_invol.
+  rewrite &lt;- Clmul_assoc.
+  reflexivity.
+Qed.
+
+Theorem comm_basis_notin (i j k : nat) (Hi : (i &lt;= m)%nat) (Hj : (j &lt;= m)%nat)
+    (Hk : (k &lt;= m)%nat) (Hij : i &lt;&gt; j) (Hki : k &lt;&gt; i) (Hkj : k &lt;&gt; j) :
+  comm (e i *c e j) (e k) = Clzero.
+Proof.
+  unfold comm.
+  rewrite (Be_eq_eB_notin i j k Hi Hj Hk Hij Hki Hkj).
+  rewrite Cladd_opp_r. apply Clscal_zero_vec.
+Qed.
+
+(* --- Case k = i: commutator is -2 e_j / 2 = - e_j. --- *)
+Theorem comm_basis_eq_i (i j : nat) (Hi : (i &lt;= m)%nat) (Hj : (j &lt;= m)%nat)
+    (Hij : i &lt;&gt; j) :
+  comm (e i *c e j) (e i) = Clopp (e j).
+Proof.
+  unfold comm.
+  assert (HBei : (e i *c e j) *c e i = Clopp (e j)).
+  { rewrite &lt;- Clmul_assoc.
+    rewrite (e_anticomm j i Hj Hi (not_eq_sym Hij)).
+    rewrite Clmul_opp_r.
+    rewrite Clmul_assoc.
+    rewrite (e_sq i Hi).
+    rewrite Clmul_one_l.
+    reflexivity. }
+  assert (HeiB : e i *c (e i *c e j) = e j).
+  { rewrite Clmul_assoc, (e_sq i Hi), Clmul_one_l. reflexivity. }
+  rewrite HBei, HeiB.
+  apply Clscal_half_double.
+Qed.
+
+(* --- Case k = j: commutator is 2 e_i / 2 = e_i. --- *)
+Theorem comm_basis_eq_j (i j : nat) (Hi : (i &lt;= m)%nat) (Hj : (j &lt;= m)%nat)
+    (Hij : i &lt;&gt; j) :
+  comm (e i *c e j) (e j) = e i.
+Proof.
+  unfold comm.
+  assert (HBej : (e i *c e j) *c e j = e i).
+  { rewrite &lt;- Clmul_assoc, (e_sq j Hj), Clmul_one_r. reflexivity. }
+  assert (HejB : e j *c (e i *c e j) = Clopp (e i)).
+  { rewrite Clmul_assoc.
+    rewrite (e_anticomm j i Hj Hi (not_eq_sym Hij)).
+    rewrite Clmul_opp_l.
+    rewrite &lt;- Clmul_assoc.
+    rewrite (e_sq j Hj).
+    rewrite Clmul_one_r.
+    reflexivity. }
+  rewrite HBej, HejB.
+  rewrite (Clopp_invol (e i)).
+  rewrite Cl_double_add_scal2, Clscal_assoc.
+  replace (/2 * 2) with 1 by lra. apply Clscal_1.
+Qed.
+
+(* ---- general vector: comm against a fixed basis bivector,          *)
+(* extended from a single basis vector e_k (three cases above) to a   *)
+(* general v = sum_k v_k e_k by additivity/linearity of comm. This is *)
+(* exactly the "by linearity" step the paper's own proof invokes once *)
+(* the basis case is settled. ---- *)
+
+Lemma Clopp_add (x y : Cl) : Clopp (x +c y) = Clopp x +c Clopp y.
+Proof. unfold Clopp. apply Clscal_distr_add. Qed.
+
+Lemma Clscal_comm (a b : R) (x : Cl) : Clscal a (Clscal b x) = Clscal b (Clscal a x).
+Proof. rewrite Clscal_assoc, Clscal_assoc. f_equal. ring. Qed.
+
+Lemma Clopp_scal_comm (a : R) (x : Cl) : Clopp (Clscal a x) = Clscal a (Clopp x).
+Proof. unfold Clopp. apply Clscal_comm. Qed.
+
+Lemma Cladd_middle4 (A B C D : Cl) : (A +c B) +c (C +c D) = (A +c C) +c (B +c D).
+Proof.
+  rewrite Cladd_assoc.
+  rewrite &lt;- (Cladd_assoc A B C).
+  rewrite (Cladd_comm B C).
+  rewrite (Cladd_assoc A C B).
+  rewrite &lt;- Cladd_assoc.
+  reflexivity.
+Qed.
+
+Lemma comm_add_l (x1 x2 y : Cl) : comm (x1 +c x2) y = comm x1 y +c comm x2 y.
+Proof.
+  unfold comm.
+  rewrite Clmul_distr_r, Clmul_distr_l, Clopp_add, Cladd_middle4, Clscal_distr_add.
+  reflexivity.
+Qed.
+
+Lemma comm_add_r (x y1 y2 : Cl) : comm x (y1 +c y2) = comm x y1 +c comm x y2.
+Proof.
+  unfold comm.
+  rewrite Clmul_distr_l, Clmul_distr_r, Clopp_add, Cladd_middle4, Clscal_distr_add.
+  reflexivity.
+Qed.
+
+Lemma comm_scal_l (a : R) (x y : Cl) : comm (Clscal a x) y = Clscal a (comm x y).
+Proof.
+  unfold comm.
+  rewrite &lt;- Clscal_mul_l.
+  rewrite &lt;- (Clscal_mul_r a y x).
+  rewrite Clopp_scal_comm.
+  rewrite &lt;- Clscal_distr_add.
+  apply Clscal_comm.
+Qed.
+
+Lemma comm_scal_r (a : R) (x y : Cl) : comm x (Clscal a y) = Clscal a (comm x y).
+Proof.
+  unfold comm.
+  rewrite &lt;- (Clscal_mul_r a x y).
+  rewrite &lt;- (Clscal_mul_l a y x).
+  rewrite Clopp_scal_comm.
+  rewrite &lt;- Clscal_distr_add.
+  apply Clscal_comm.
+Qed.
+
+(* ---- Cl-valued finite sums, mirroring sum_f_R0's own algebra ---- *)
+
+Fixpoint Clsum (f : nat -&gt; Cl) (n : nat) : Cl :=
+  match n with
+  | O =&gt; f O
+  | S n' =&gt; Clsum f n' +c f (S n')
+  end.
+
+Lemma Clsum_S (f : nat -&gt; Cl) (n : nat) : Clsum f (S n) = Clsum f n +c f (S n).
+Proof. reflexivity. Qed.
+
+Lemma Clsum_zero_ext (f : nat -&gt; Cl) (n : nat) :
+  (forall k, (k &lt;= n)%nat -&gt; f k = Clzero) -&gt; Clsum f n = Clzero.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - assert (Hn : Clsum f n = Clzero) by (apply IH; intros; apply H; lia).
+    rewrite Hn, (H (S n) (le_n (S n))).
+    apply Cladd_0_l.
+Qed.
+
+Lemma Clsum_one_nonzero (f : nat -&gt; Cl) (p : nat) :
+  forall n, (p &lt;= n)%nat -&gt;
+  (forall k, (k &lt;= n)%nat -&gt; k &lt;&gt; p -&gt; f k = Clzero) -&gt;
+  Clsum f n = f p.
+Proof.
+  induction n as [| n IH]; intros Hp Hz.
+  - assert (p = 0)%nat by lia. subst. reflexivity.
+  - destruct (Nat.eq_dec p (S n)) as [-&gt; | Hne].
+    + assert (Hz' : Clsum f n = Clzero).
+      { apply Clsum_zero_ext. intros k Hk. apply Hz; lia. }
+      simpl. rewrite Hz'. apply Cladd_0_l.
+    + assert (Hple : (p &lt;= n)%nat) by lia.
+      simpl. rewrite (IH Hple); [ | intros; apply Hz; lia ].
+      rewrite (Hz (S n) (le_n (S n)) (not_eq_sym Hne)).
+      apply Cladd_zero_r.
+Qed.
+
+Lemma Clsum_two_nonzero (f : nat -&gt; Cl) (p q : nat) (Hpq : p &lt;&gt; q) :
+  forall n, (p &lt;= n)%nat -&gt; (q &lt;= n)%nat -&gt;
+  (forall k, (k &lt;= n)%nat -&gt; k &lt;&gt; p -&gt; k &lt;&gt; q -&gt; f k = Clzero) -&gt;
+  Clsum f n = f p +c f q.
+Proof.
+  induction n as [| n IH]; intros Hp Hq Hz.
+  - exfalso. apply Hpq. lia.
+  - destruct (Nat.eq_dec q (S n)) as [-&gt; | Hqne].
+    + assert (Hple : (p &lt;= n)%nat) by lia.
+      assert (Hone : Clsum f n = f p).
+      { apply (Clsum_one_nonzero f p n Hple). intros k Hk Hkp. apply Hz; lia. }
+      simpl. rewrite Hone. reflexivity.
+    + destruct (Nat.eq_dec p (S n)) as [-&gt; | Hpne].
+      * assert (Hqle : (q &lt;= n)%nat) by lia.
+        assert (Hone : Clsum f n = f q).
+        { apply (Clsum_one_nonzero f q n Hqle). intros k Hk Hkq. apply Hz; lia. }
+        simpl. rewrite Hone. apply Cladd_comm.
+      * assert (Hple : (p &lt;= n)%nat) by lia.
+        assert (Hqle : (q &lt;= n)%nat) by lia.
+        simpl. rewrite (IH Hple Hqle); [ | intros; apply Hz; lia ].
+        rewrite (Hz (S n) (le_n (S n)) (not_eq_sym Hpne) (not_eq_sym Hqne)).
+        apply Cladd_zero_r.
+Qed.
+
+(* comm distributes over a Clsum in either argument *)
+Lemma comm_Clsum_r (x : Cl) (f : nat -&gt; Cl) (n : nat) :
+  comm x (Clsum f n) = Clsum (fun k =&gt; comm x (f k)) n.
+Proof.
+  induction n as [| n IH]; simpl.
+  - reflexivity.
+  - rewrite comm_add_r, IH. reflexivity.
+Qed.
+
+Lemma comm_Clsum_l (f : nat -&gt; Cl) (y : Cl) (n : nat) :
+  comm (Clsum f n) y = Clsum (fun k =&gt; comm (f k) y) n.
+Proof.
+  induction n as [| n IH]; simpl.
+  - reflexivity.
+  - rewrite comm_add_l, IH. reflexivity.
+Qed.
+
+(* ---- the general-vector instance: iota(e_i /\ e_j) acting on a      *)
+(* general vector v = sum_k v_k e_k, general m -- the direct           *)
+(* generalization of BivectorLagrange.v's m=2 iota_action.             *)
+(* ---- *)
+
+Definition vec (v : nat -&gt; R) : Cl := Clsum (fun k =&gt; Clscal (v k) (e k)) m.
+
+Theorem comm_basis_vec (i j : nat) (Hi : (i &lt;= m)%nat) (Hj : (j &lt;= m)%nat)
+    (Hij : i &lt;&gt; j) (v : nat -&gt; R) :
+  comm (e i *c e j) (vec v) = Clscal (v i) (Clopp (e j)) +c Clscal (v j) (e i).
+Proof.
+  unfold vec.
+  rewrite comm_Clsum_r.
+  rewrite (Clsum_two_nonzero (fun k =&gt; comm (e i *c e j) (Clscal (v k) (e k))) i j Hij m Hi Hj).
+  - rewrite (comm_scal_r (v i) (e i *c e j) (e i)).
+    rewrite (comm_scal_r (v j) (e i *c e j) (e j)).
+    rewrite (comm_basis_eq_i i j Hi Hj Hij).
+    rewrite (comm_basis_eq_j i j Hi Hj Hij).
+    reflexivity.
+  - intros k Hk Hki Hkj.
+    rewrite (comm_scal_r (v k) (e i *c e j) (e k)).
+    rewrite (comm_basis_notin i j k Hi Hj Hk Hij Hki Hkj).
+    apply Clscal_zero_vec.
+Qed.
+
+(* ============================================================ *)
+(* General multi-coefficient bivector B = sum_{i&lt;j&lt;=m} B_ij e_ie_j     *)
+(* against a general vector v, closing the remaining gap noted in     *)
+(* the file header: comm(bivec B, vec v) = vec (mv m (lift B) v),      *)
+(* i.e. Lema 3's action formula holds for ANY bivector, not just a    *)
+(* single basis pair. Proved by induction on an explicit bound         *)
+(* parameter (mirroring the technique already used for Proposicion    *)
+(* 13(i)'s full_sq_antisym_aux in BivectorE2GeneralDim.v):  *)
+(* growing the bound by one adds a new "row+column" of pairs (i,S bd) *)
+(* for i&lt;=bd, which by the 3-case commutator contributes +B_i,Sbd v_i *)
+(* to every old row i and -sum_i B_i,Sbd v_i to the new row S bd --   *)
+(* exactly matching mv's own row-by-row growth. *)
+(* ============================================================ *)
+
+Lemma Clsum_ext (f g : nat -&gt; Cl) (n : nat) :
+  (forall k, (k &lt;= n)%nat -&gt; f k = g k) -&gt; Clsum f n = Clsum g n.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - rewrite (IH (fun k Hk =&gt; H k (le_S _ _ Hk))), (H (S n) (le_n (S n))). reflexivity.
+Qed.
+
+Lemma Clsum_add (f g : nat -&gt; Cl) (n : nat) :
+  Clsum f n +c Clsum g n = Clsum (fun k =&gt; f k +c g k) n.
+Proof.
+  induction n as [| n IH]; simpl.
+  - reflexivity.
+  - rewrite &lt;- IH. apply Cladd_middle4.
+Qed.
+
+Lemma Clsum_scal (a : R) (f : nat -&gt; Cl) (n : nat) :
+  Clscal a (Clsum f n) = Clsum (fun k =&gt; Clscal a (f k)) n.
+Proof.
+  induction n as [| n IH]; simpl.
+  - reflexivity.
+  - rewrite Clscal_distr_add, IH. reflexivity.
+Qed.
+
+Lemma Clsum_scal_const_gen (c : nat -&gt; R) (x : Cl) (bd : nat) :
+  Clsum (fun k =&gt; Clscal (c k) x) bd = Clscal (sum_f_R0 c bd) x.
+Proof.
+  induction bd as [| bd IH]; simpl.
+  - reflexivity.
+  - rewrite IH. rewrite &lt;- Clscal_distr_scal. reflexivity.
+Qed.
+
+Definition mv_gen (M : nat -&gt; nat -&gt; R) (v : nat -&gt; R) (l bd : nat) : R :=
+  sum_f_R0 (fun k =&gt; M l k * v k) bd.
+
+Definition vec_gen (v : nat -&gt; R) (bd : nat) : Cl :=
+  Clsum (fun k =&gt; Clscal (v k) (e k)) bd.
+
+Definition bivec_gen (B : TriCoef) (bd : nat) : Cl :=
+  Clsum (fun j =&gt; Clsum (fun i =&gt; Clscal (lift B i j) (e i *c e j)) (pred j)) bd.
+
+Lemma vec_gen_S (v : nat -&gt; R) (bd : nat) :
+  vec_gen v (S bd) = vec_gen v bd +c Clscal (v (S bd)) (e (S bd)).
+Proof. reflexivity. Qed.
+
+Lemma bivec_gen_S (B : TriCoef) (bd : nat) :
+  bivec_gen B (S bd) = bivec_gen B bd
+    +c Clsum (fun i =&gt; Clscal (lift B i (S bd)) (e i *c e (S bd))) bd.
+Proof. reflexivity. Qed.
+
+Lemma vec_gen_add (f g : nat -&gt; R) (bd : nat) :
+  vec_gen f bd +c vec_gen g bd = vec_gen (fun k =&gt; f k + g k) bd.
+Proof.
+  unfold vec_gen. rewrite Clsum_add. apply Clsum_ext.
+  intros k _. symmetry. apply Clscal_distr_scal.
+Qed.
+
+Lemma vec_gen_scal (a : R) (f : nat -&gt; R) (bd : nat) :
+  Clscal a (vec_gen f bd) = vec_gen (fun k =&gt; a * f k) bd.
+Proof.
+  unfold vec_gen. rewrite Clsum_scal. apply Clsum_ext.
+  intros k _. apply Clscal_assoc.
+Qed.
+
+Lemma vec_gen_ext (f g : nat -&gt; R) (bd : nat) :
+  (forall k, (k &lt;= bd)%nat -&gt; f k = g k) -&gt; vec_gen f bd = vec_gen g bd.
+Proof.
+  intros H. unfold vec_gen. apply Clsum_ext. intros k Hk. rewrite (H k Hk). reflexivity.
+Qed.
+
+(* the basis-pair action formula when the vector's range stops short of j *)
+Lemma comm_basis_vec_gen_j_absent (i j bd : nat) (Hi : (i &lt;= m)%nat) (Hj : (j &lt;= m)%nat)
+    (Hij : i &lt;&gt; j) (Hibd : (i &lt;= bd)%nat) (Hjbd : (bd &lt; j)%nat) (v : nat -&gt; R) :
+  comm (e i *c e j) (vec_gen v bd) = Clscal (v i) (Clopp (e j)).
+Proof.
+  unfold vec_gen.
+  rewrite comm_Clsum_r.
+  rewrite (Clsum_one_nonzero (fun k =&gt; comm (e i *c e j) (Clscal (v k) (e k))) i bd Hibd).
+  - rewrite (comm_scal_r (v i) (e i *c e j) (e i)).
+    rewrite (comm_basis_eq_i i j Hi Hj Hij). reflexivity.
+  - intros k Hk Hki.
+    rewrite (comm_scal_r (v k) (e i *c e j) (e k)).
+    assert (Hkm : (k &lt;= m)%nat) by lia.
+    assert (Hkj : k &lt;&gt; j) by lia.
+    rewrite (comm_basis_notin i j k Hi Hj Hkm Hij Hki Hkj).
+    apply Clscal_zero_vec.
+Qed.
+
+Theorem lema3_action_general_aux (B : TriCoef) (v : nat -&gt; R) :
+  forall bd, (bd &lt;= m)%nat -&gt;
+  comm (bivec_gen B bd) (vec_gen v bd) = vec_gen (fun l =&gt; mv_gen (lift B) v l bd) bd.
+Proof.
+  induction bd as [| bd IH]; intros Hbd.
+  - unfold bivec_gen, mv_gen. simpl.
+    rewrite (comm_scal_l (lift B 0%nat 0%nat) (e 0%nat *c e 0%nat) (vec_gen v 0)).
+    rewrite (lift_diag B 0%nat), Clscal_zero.
+    unfold vec_gen. simpl.
+    replace (lift B 0%nat 0%nat * v 0%nat) with 0 by (rewrite (lift_diag B 0%nat); ring).
+    rewrite Clscal_zero. reflexivity.
+  - assert (Hbd' : (bd &lt;= m)%nat) by lia.
+    assert (IHbd := IH Hbd').
+    rewrite bivec_gen_S, vec_gen_S.
+    rewrite comm_add_l.
+    rewrite (comm_add_r (bivec_gen B bd) (vec_gen v bd) (Clscal (v (S bd)) (e (S bd)))).
+    rewrite (comm_add_r (Clsum (fun i =&gt; Clscal (lift B i (S bd)) (e i *c e (S bd))) bd)
+               (vec_gen v bd) (Clscal (v (S bd)) (e (S bd)))).
+    (* Term 2: old bivec against the new vector coordinate -- vanishes,
+       every old pair (i,j&lt;=bd) is untouched by the new generator e(S bd) *)
+    assert (HT2 : comm (bivec_gen B bd) (Clscal (v (S bd)) (e (S bd))) = Clzero).
+    { rewrite (comm_scal_r (v (S bd)) (bivec_gen B bd) (e (S bd))).
+      unfold bivec_gen.
+      rewrite comm_Clsum_l.
+      assert (Hz : Clsum (fun j =&gt; comm (Clsum (fun i =&gt; Clscal (lift B i j) (e i *c e j)) (pred j)) (e (S bd))) bd = Clzero).
+      { apply Clsum_zero_ext. intros j Hj.
+        rewrite comm_Clsum_l.
+        apply Clsum_zero_ext. intros i Hi.
+        rewrite comm_scal_l.
+        destruct (Nat.eq_dec i j) as [Heq | Hneq].
+        - subst. rewrite (lift_diag B j). apply Clscal_zero.
+        - assert (Hjm : (j &lt;= m)%nat) by lia.
+          assert (Him : (i &lt;= m)%nat) by lia.
+          assert (HSbdm : (S bd &lt;= m)%nat) by lia.
+          assert (HSj : S bd &lt;&gt; j) by lia.
+          assert (HSi : S bd &lt;&gt; i) by lia.
+          rewrite (comm_basis_notin i j (S bd) Him Hjm HSbdm Hneq HSi HSj).
+          apply Clscal_zero_vec. }
+      rewrite Hz. apply Clscal_zero_vec. }
+    (* Term 3: new row against the old vector -- collapses onto e(S bd) *)
+    assert (HT3 : comm (Clsum (fun i =&gt; Clscal (lift B i (S bd)) (e i *c e (S bd))) bd) (vec_gen v bd)
+                = Clscal (sum_f_R0 (fun i =&gt; - (lift B i (S bd) * v i)) bd) (e (S bd))).
+    { rewrite comm_Clsum_l.
+      assert (Heach : forall i, (i &lt;= bd)%nat -&gt;
+        comm (Clscal (lift B i (S bd)) (e i *c e (S bd))) (vec_gen v bd)
+        = Clscal (- (lift B i (S bd) * v i)) (e (S bd))).
+      { intros i Hi.
+        assert (Hibd : (i &lt;= bd)%nat) by exact Hi.
+        assert (Him : (i &lt;= m)%nat) by lia.
+        assert (HSbdm : (S bd &lt;= m)%nat) by lia.
+        assert (Hij : i &lt;&gt; S bd) by lia.
+        assert (Hbdlt : (bd &lt; S bd)%nat) by lia.
+        rewrite (comm_scal_l (lift B i (S bd)) (e i *c e (S bd)) (vec_gen v bd)).
+        rewrite (comm_basis_vec_gen_j_absent i (S bd) bd Him HSbdm Hij Hibd Hbdlt v).
+        unfold Clopp.
+        rewrite Clscal_assoc, Clscal_assoc.
+        f_equal. ring. }
+      rewrite (Clsum_ext _ _ bd Heach).
+      apply Clsum_scal_const_gen. }
+    (* Term 4: new row against the new vector coordinate -- a vec_gen shape *)
+    assert (HT4 : comm (Clsum (fun i =&gt; Clscal (lift B i (S bd)) (e i *c e (S bd))) bd)
+                    (Clscal (v (S bd)) (e (S bd)))
+                = vec_gen (fun i =&gt; v (S bd) * lift B i (S bd)) bd).
+    { rewrite (comm_scal_r (v (S bd))
+                 (Clsum (fun i =&gt; Clscal (lift B i (S bd)) (e i *c e (S bd))) bd) (e (S bd))).
+      rewrite comm_Clsum_l.
+      assert (Heach : forall i, (i &lt;= bd)%nat -&gt;
+        comm (Clscal (lift B i (S bd)) (e i *c e (S bd))) (e (S bd))
+        = Clscal (lift B i (S bd)) (e i)).
+      { intros i Hi.
+        assert (Him : (i &lt;= m)%nat) by lia.
+        assert (HSbdm : (S bd &lt;= m)%nat) by lia.
+        assert (Hij : i &lt;&gt; S bd) by lia.
+        rewrite (comm_scal_l (lift B i (S bd)) (e i *c e (S bd)) (e (S bd))).
+        rewrite (comm_basis_eq_j i (S bd) Him HSbdm Hij). reflexivity. }
+      rewrite (Clsum_ext _ _ bd Heach).
+      rewrite &lt;- vec_gen_scal.
+      unfold vec_gen. reflexivity. }
+    rewrite HT2, HT3, HT4, IHbd.
+    rewrite Cladd_zero_r.
+    rewrite (Cladd_comm (Clscal (sum_f_R0 (fun i =&gt; - (lift B i (S bd) * v i)) bd) (e (S bd)))
+               (vec_gen (fun i =&gt; v (S bd) * lift B i (S bd)) bd)).
+    rewrite Cladd_assoc.
+    rewrite (vec_gen_add (fun l =&gt; mv_gen (lift B) v l bd) (fun i =&gt; v (S bd) * lift B i (S bd)) bd).
+    assert (Hrows : forall l, (l &lt;= bd)%nat -&gt;
+      mv_gen (lift B) v l bd + v (S bd) * lift B l (S bd) = mv_gen (lift B) v l (S bd)).
+    { intros l Hl. unfold mv_gen. simpl. ring. }
+    rewrite (vec_gen_ext (fun l =&gt; mv_gen (lift B) v l bd + v (S bd) * lift B l (S bd))
+               (fun l =&gt; mv_gen (lift B) v l (S bd)) bd Hrows).
+    assert (Hlast : sum_f_R0 (fun i =&gt; - (lift B i (S bd) * v i)) bd = mv_gen (lift B) v (S bd) (S bd)).
+    { unfold mv_gen. simpl.
+      replace (lift B (S bd) (S bd) * v (S bd)) with 0
+        by (rewrite (lift_diag B (S bd)); ring).
+      rewrite Rplus_0_r.
+      apply sum_f_R0_ext. intros k Hk.
+      assert (HSm : (S bd &lt;= m)%nat) by lia.
+      assert (Hkm : (k &lt;= m)%nat) by lia.
+      rewrite (lift_antisym m B (S bd) k HSm Hkm).
+      ring. }
+    rewrite Hlast.
+    symmetry.
+    exact (vec_gen_S (fun l =&gt; mv_gen (lift B) v l (S bd)) bd).
+Qed.
+
+(* the headline result: Lema 3's action formula for a GENERAL bivector B
+   against a general vector v, general dimension m -- closes the gap the
+   file header flagged as remaining. Connects vec_gen/bivec_gen/mv_gen
+   (this file's induction machinery) to `vec` (already defined above) and
+   `mv` (BendixsonGeneralDim.v's matrix-vector product), so the statement
+   reads exactly as documented: the Clifford commutator of the bivector B
+   against v equals the vector corresponding to the matrix action of
+   lift(B) on v. *)
+Theorem lema3_action_general (B : TriCoef) (v : nat -&gt; R) :
+  comm (bivec_gen B m) (vec v) = vec (mv m (lift B) v).
+Proof.
+  assert (H := lema3_action_general_aux B v m (le_n m)).
+  unfold vec. fold (vec_gen v m).
+  rewrite H.
+  apply vec_gen_ext.
+  intros l Hl. unfold mv_gen, mv. reflexivity.
+Qed.
+
+End CliffordAction.
+
+Open Scope R_scope.
+
+(* ---- the type: A_0 = R, A_(n+1) = 2x2 matrices over A_n ---- *)
+Record cm_M2 (A : Type) : Type := cm_mk { cm11 : A; cm12 : A; cm21 : A; cm22 : A }.
+Arguments cm_mk {A} _ _ _ _.
+Arguments cm11 {A} _.
+Arguments cm12 {A} _.
+Arguments cm21 {A} _.
+Arguments cm22 {A} _.
+
+Fixpoint cm_T (n : nat) : Type :=
+  match n with
+  | O =&gt; R
+  | S k =&gt; cm_M2 (cm_T k)
+  end.
+
+Fixpoint cm_add (n : nat) : cm_T n -&gt; cm_T n -&gt; cm_T n :=
+  match n as n0 return cm_T n0 -&gt; cm_T n0 -&gt; cm_T n0 with
+  | O =&gt; fun x y =&gt; Rplus x y
+  | S k =&gt; fun x y =&gt;
+      cm_mk (cm_add k (cm11 x) (cm11 y)) (cm_add k (cm12 x) (cm12 y))
+            (cm_add k (cm21 x) (cm21 y)) (cm_add k (cm22 x) (cm22 y))
+  end.
+
+Fixpoint cm_scal (n : nat) : R -&gt; cm_T n -&gt; cm_T n :=
+  match n as n0 return R -&gt; cm_T n0 -&gt; cm_T n0 with
+  | O =&gt; fun a x =&gt; Rmult a x
+  | S k =&gt; fun a x =&gt;
+      cm_mk (cm_scal k a (cm11 x)) (cm_scal k a (cm12 x))
+            (cm_scal k a (cm21 x)) (cm_scal k a (cm22 x))
+  end.
+
+Fixpoint cm_zero (n : nat) : cm_T n :=
+  match n as n0 return cm_T n0 with
+  | O =&gt; 0
+  | S k =&gt; cm_mk (cm_zero k) (cm_zero k) (cm_zero k) (cm_zero k)
+  end.
+
+Fixpoint cm_one (n : nat) : cm_T n :=
+  match n as n0 return cm_T n0 with
+  | O =&gt; 1
+  | S k =&gt; cm_mk (cm_one k) (cm_zero k) (cm_zero k) (cm_one k)
+  end.
+
+Fixpoint cm_mul (n : nat) : cm_T n -&gt; cm_T n -&gt; cm_T n :=
+  match n as n0 return cm_T n0 -&gt; cm_T n0 -&gt; cm_T n0 with
+  | O =&gt; fun x y =&gt; Rmult x y
+  | S k =&gt; fun x y =&gt;
+      cm_mk (cm_add k (cm_mul k (cm11 x) (cm11 y)) (cm_mul k (cm12 x) (cm21 y)))
+            (cm_add k (cm_mul k (cm11 x) (cm12 y)) (cm_mul k (cm12 x) (cm22 y)))
+            (cm_add k (cm_mul k (cm21 x) (cm11 y)) (cm_mul k (cm22 x) (cm21 y)))
+            (cm_add k (cm_mul k (cm21 x) (cm12 y)) (cm_mul k (cm22 x) (cm22 y)))
+  end.
+
+Definition cm_opp (n : nat) (x : cm_T n) : cm_T n := cm_scal n (-1) x.
+
+Lemma cm_eta (n : nat) (x : cm_T (S n)) :
+  x = cm_mk (cm11 x) (cm12 x) (cm21 x) (cm22 x).
+Proof. destruct x; reflexivity. Qed.
+
+(* ---- additive and scalar laws ---- *)
+Lemma cm_add_assoc (n : nat) : forall x y z : cm_T n,
+  cm_add n x (cm_add n y z) = cm_add n (cm_add n x y) z.
+Proof. induction n; intros x y z; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_add_comm (n : nat) : forall x y : cm_T n, cm_add n x y = cm_add n y x.
+Proof. induction n; intros x y; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_add_0_l (n : nat) : forall x : cm_T n, cm_add n (cm_zero n) x = x.
+Proof.
+  induction n; intros x; simpl; [ring |].
+  rewrite (cm_eta n x) at 5. f_equal; apply IHn.
+Qed.
+
+Lemma cm_add_zero_r (n : nat) : forall x : cm_T n, cm_add n x (cm_zero n) = x.
+Proof. intros x. rewrite cm_add_comm. apply cm_add_0_l. Qed.
+
+Lemma cm_scal_distr_add (n : nat) : forall a (x y : cm_T n),
+  cm_scal n a (cm_add n x y) = cm_add n (cm_scal n a x) (cm_scal n a y).
+Proof. induction n; intros a x y; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_scal_distr_scal (n : nat) : forall a b (x : cm_T n),
+  cm_scal n (a + b) x = cm_add n (cm_scal n a x) (cm_scal n b x).
+Proof. induction n; intros a b x; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_scal_assoc (n : nat) : forall a b (x : cm_T n),
+  cm_scal n a (cm_scal n b x) = cm_scal n (a * b) x.
+Proof. induction n; intros a b x; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_scal_1 (n : nat) : forall x : cm_T n, cm_scal n 1 x = x.
+Proof.
+  induction n; intros x; simpl; [ring |].
+  rewrite (cm_eta n x) at 5. f_equal; apply IHn.
+Qed.
+
+Lemma cm_scal_zero (n : nat) : forall x : cm_T n, cm_scal n 0 x = cm_zero n.
+Proof. induction n; intros x; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_scal_zero_vec (n : nat) : forall a, cm_scal n a (cm_zero n) = cm_zero n.
+Proof. induction n; intros a; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_add_opp_r (n : nat) : forall x : cm_T n, cm_add n x (cm_opp n x) = cm_zero n.
+Proof. unfold cm_opp. induction n; intros x; simpl; [ring | f_equal; apply IHn]. Qed.
+
+Lemma cm_add_middle4 (n : nat) (a b c d : cm_T n) :
+  cm_add n (cm_add n a b) (cm_add n c d) = cm_add n (cm_add n a c) (cm_add n b d).
+Proof.
+  rewrite &lt;- !cm_add_assoc. f_equal.
+  rewrite !cm_add_assoc. f_equal. apply cm_add_comm.
+Qed.
+
+(* ---- multiplicative laws, each by induction on the level ---- *)
+Lemma cm_mul_zero_l (n : nat) : forall x : cm_T n, cm_mul n (cm_zero n) x = cm_zero n.
+Proof.
+  induction n; intros x; simpl; [ring |].
+  f_equal; rewrite !IHn; apply cm_add_0_l.
+Qed.
+
+Lemma cm_mul_zero_r (n : nat) : forall x : cm_T n, cm_mul n x (cm_zero n) = cm_zero n.
+Proof.
+  induction n; intros x; simpl; [ring |].
+  f_equal; rewrite !IHn; apply cm_add_0_l.
+Qed.
+
+Lemma cm_mul_distr_l (n : nat) : forall x y z : cm_T n,
+  cm_mul n x (cm_add n y z) = cm_add n (cm_mul n x y) (cm_mul n x z).
+Proof.
+  induction n; intros x y z; simpl; [ring |].
+  f_equal; rewrite !IHn; apply cm_add_middle4.
+Qed.
+
+Lemma cm_mul_distr_r (n : nat) : forall x y z : cm_T n,
+  cm_mul n (cm_add n x y) z = cm_add n (cm_mul n x z) (cm_mul n y z).
+Proof.
+  induction n; intros x y z; simpl; [ring |].
+  f_equal; rewrite !IHn; apply cm_add_middle4.
+Qed.
+
+Lemma cm_scal_mul_l (n : nat) : forall a (x y : cm_T n),
+  cm_scal n a (cm_mul n x y) = cm_mul n (cm_scal n a x) y.
+Proof.
+  induction n; intros a x y; simpl; [ring |].
+  f_equal; rewrite cm_scal_distr_add, !IHn; reflexivity.
+Qed.
+
+Lemma cm_scal_mul_r (n : nat) : forall a (x y : cm_T n),
+  cm_scal n a (cm_mul n x y) = cm_mul n x (cm_scal n a y).
+Proof.
+  induction n; intros a x y; simpl; [ring |].
+  f_equal; rewrite cm_scal_distr_add, !IHn; reflexivity.
+Qed.
+
+Lemma cm_mul_one_l (n : nat) : forall x : cm_T n, cm_mul n (cm_one n) x = x.
+Proof.
+  induction n; intros x; simpl; [ring |].
+  rewrite (cm_eta n x) at 9. f_equal;
+    rewrite IHn, cm_mul_zero_l; [apply cm_add_zero_r | apply cm_add_zero_r
+                                | apply cm_add_0_l | apply cm_add_0_l].
+Qed.
+
+Lemma cm_mul_one_r (n : nat) : forall x : cm_T n, cm_mul n x (cm_one n) = x.
+Proof.
+  induction n; intros x; simpl; [ring |].
+  rewrite (cm_eta n x) at 9. f_equal;
+    rewrite IHn, cm_mul_zero_r; [apply cm_add_zero_r | apply cm_add_0_l
+                                | apply cm_add_zero_r | apply cm_add_0_l].
+Qed.
+
+Lemma cm_mul_assoc (n : nat) : forall x y z : cm_T n,
+  cm_mul n x (cm_mul n y z) = cm_mul n (cm_mul n x y) z.
+Proof.
+  induction n; intros x y z; simpl; [ring |].
+  f_equal; rewrite !cm_mul_distr_l, !cm_mul_distr_r, !IHn; apply cm_add_middle4.
+Qed.
+
+(* ---- sign helpers ---- *)
+Lemma cm_scal_m1m1 (n : nat) (x : cm_T n) : cm_scal n (-1 * -1) x = x.
+Proof. replace (-1 * -1) with 1 by ring. apply cm_scal_1. Qed.
+
+Lemma cm_mulm1m1 (n : nat) (x y : cm_T n) :
+  cm_mul n (cm_scal n (-1) x) (cm_scal n (-1) y) = cm_mul n x y.
+Proof.
+  rewrite &lt;- cm_scal_mul_l, &lt;- cm_scal_mul_r, cm_scal_assoc. apply cm_scal_m1m1.
+Qed.
+
+Ltac cm_simp :=
+  do 3 (rewrite ?cm_mul_zero_l, ?cm_mul_zero_r, ?cm_mul_one_l, ?cm_mul_one_r,
+          ?cm_add_0_l, ?cm_add_zero_r, ?cm_scal_zero_vec, ?cm_mulm1m1,
+          ?cm_scal_assoc, ?cm_scal_m1m1).
+
+(* ---- the generators: f_0 = [[0,1],[1,0]], f_(j+1) = diag(e_j, -e_j) ---- *)
+Fixpoint cm_gen (n : nat) : nat -&gt; cm_T n :=
+  match n as n0 return nat -&gt; cm_T n0 with
+  | O =&gt; fun _ =&gt; 0
+  | S k =&gt; fun i =&gt;
+      match i with
+      | O =&gt; cm_mk (cm_zero k) (cm_one k) (cm_one k) (cm_zero k)
+      | S j =&gt; cm_mk (cm_gen k j) (cm_zero k) (cm_zero k) (cm_opp k (cm_gen k j))
+      end
+  end.
+
+Theorem cm_gen_sq (n : nat) : forall i, (i &lt; n)%nat -&gt;
+  cm_mul n (cm_gen n i) (cm_gen n i) = cm_one n.
+Proof.
+  induction n; intros i Hi; [lia |].
+  destruct i as [| j]; simpl; unfold cm_opp; f_equal; cm_simp; try reflexivity;
+    apply IHn; lia.
+Qed.
+
+Theorem cm_gen_anticomm (n : nat) : forall i j, (i &lt; n)%nat -&gt; (j &lt; n)%nat -&gt; i &lt;&gt; j -&gt;
+  cm_mul n (cm_gen n i) (cm_gen n j) = cm_opp n (cm_mul n (cm_gen n j) (cm_gen n i)).
+Proof.
+  induction n; intros i j Hi Hj Hij; [lia |].
+  destruct i as [| i]; destruct j as [| j]; [lia | | |];
+    simpl; unfold cm_opp; simpl; f_equal; cm_simp; try reflexivity.
+  all: specialize (IHn i j ltac:(lia) ltac:(lia) ltac:(lia)); unfold cm_opp in IHn;
+       exact IHn.
+Qed.
+
+(* ---- the instantiation: the action identity, for every m ---- *)
+Section Instance.
+Variable m : nat.
+Let cmN := S m.
+
+Lemma cm_e_sq : forall i, (i &lt;= m)%nat -&gt; cm_mul cmN (cm_gen cmN i) (cm_gen cmN i) = cm_one cmN.
+Proof. intros i Hi. apply cm_gen_sq. unfold cmN; lia. Qed.
+
+Lemma cm_e_anticomm : forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; i &lt;&gt; j -&gt;
+  cm_mul cmN (cm_gen cmN i) (cm_gen cmN j) = cm_opp cmN (cm_mul cmN (cm_gen cmN j) (cm_gen cmN i)).
+Proof. intros i j Hi Hj Hij. apply cm_gen_anticomm; unfold cmN; lia. Qed.
+
+Theorem lema3_action_model (B : TriCoef) (v : nat -&gt; R) :
+  comm (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN)
+       (bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B m)
+       (vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) v)
+  = vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) (mv m (lift B) v).
+Proof.
+  exact (lema3_action_general m (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN)
+           (cm_zero cmN) (cm_one cmN) (cm_gen cmN)
+           (cm_add_assoc cmN) (cm_add_comm cmN) (cm_add_0_l cmN) (cm_add_opp_r cmN)
+           (cm_mul_assoc cmN) (cm_mul_distr_l cmN) (cm_mul_distr_r cmN)
+           (cm_mul_one_l cmN) (cm_mul_one_r cmN) (cm_scal_distr_add cmN)
+           (cm_scal_distr_scal cmN) (cm_scal_assoc cmN) (cm_scal_1 cmN)
+           (cm_scal_mul_l cmN) (cm_scal_mul_r cmN) (cm_scal_zero cmN) (cm_add_zero_r cmN)
+           cm_e_sq cm_e_anticomm B v).
+Qed.
+End Instance.
+
+(* ---- coordinates: the model is not degenerate ---- *)
+(* A one-point type satisfies every Hypothesis of CliffordActionGeneralM.v, and there the
+   identity reads 0 = 0. What gives it content is that the generators are linearly
+   independent, so that Bv - vB determines the vector iota(B)v. cm_coef n i reads the
+   coefficient of e_i. *)
+Fixpoint cm_c0 (n : nat) : cm_T n -&gt; R :=
+  match n as n0 return cm_T n0 -&gt; R with
+  | O =&gt; fun x =&gt; x
+  | S k =&gt; fun x =&gt; cm_c0 k (cm11 x)
+  end.
+
+Fixpoint cm_coef (n : nat) : nat -&gt; cm_T n -&gt; R :=
+  match n as n0 return nat -&gt; cm_T n0 -&gt; R with
+  | O =&gt; fun _ _ =&gt; 0
+  | S k =&gt; fun i x =&gt;
+      match i with
+      | O =&gt; cm_c0 k (cm12 x)
+      | S j =&gt; cm_coef k j (cm11 x)
+      end
+  end.
+
+Lemma cm_c0_add (n : nat) : forall x y, cm_c0 n (cm_add n x y) = cm_c0 n x + cm_c0 n y.
+Proof. induction n; intros x y; simpl; [reflexivity | apply IHn]. Qed.
+
+Lemma cm_c0_scal (n : nat) : forall a x, cm_c0 n (cm_scal n a x) = a * cm_c0 n x.
+Proof. induction n; intros a x; simpl; [reflexivity | apply IHn]. Qed.
+
+Lemma cm_c0_zero (n : nat) : cm_c0 n (cm_zero n) = 0.
+Proof. induction n; simpl; [reflexivity | apply IHn]. Qed.
+
+Lemma cm_c0_one (n : nat) : cm_c0 n (cm_one n) = 1.
+Proof. induction n; simpl; [reflexivity | apply IHn]. Qed.
+
+Lemma cm_coef_add (n : nat) : forall i x y,
+  cm_coef n i (cm_add n x y) = cm_coef n i x + cm_coef n i y.
+Proof.
+  induction n; intros i x y; simpl; [ring |].
+  destruct i; [apply cm_c0_add | apply IHn].
+Qed.
+
+Lemma cm_coef_scal (n : nat) : forall i a x, cm_coef n i (cm_scal n a x) = a * cm_coef n i x.
+Proof.
+  induction n; intros i a x; simpl; [ring |].
+  destruct i; [apply cm_c0_scal | apply IHn].
+Qed.
+
+Lemma cm_coef_zero (n : nat) : forall i, cm_coef n i (cm_zero n) = 0.
+Proof.
+  induction n; intros i; simpl; [reflexivity |].
+  destruct i; [apply cm_c0_zero | apply IHn].
+Qed.
+
+Theorem cm_coef_gen (n : nat) : forall i j, (i &lt; n)%nat -&gt; (j &lt; n)%nat -&gt;
+  cm_coef n i (cm_gen n j) = if Nat.eqb i j then 1 else 0.
+Proof.
+  induction n; intros i j Hi Hj; [lia |].
+  destruct i as [| i]; destruct j as [| j]; simpl.
+  - apply cm_c0_one.
+  - apply cm_c0_zero.
+  - apply cm_coef_zero.
+  - apply IHn; lia.
+Qed.
+
+Lemma cm_coef_Clsum (n : nat) (i : nat) (f : nat -&gt; cm_T n) (b : nat) :
+  cm_coef n i (Clsum (cm_T n) (cm_add n) f b) = sum_f_R0 (fun k =&gt; cm_coef n i (f k)) b.
+Proof.
+  induction b; simpl; [reflexivity |].
+  rewrite cm_coef_add, IHb. reflexivity.
+Qed.
+
+Lemma cm_sum_delta (c : nat -&gt; R) (l b : nat) :
+  sum_f_R0 (fun k =&gt; c k * (if Nat.eqb l k then 1 else 0)) b
+  = if Nat.leb l b then c l else 0.
+Proof.
+  induction b; simpl.
+  - destruct (Nat.eqb_spec l 0), (Nat.leb_spec l 0); subst; try lia; ring.
+  - rewrite IHb.
+    destruct (Nat.leb_spec l b), (Nat.eqb_spec l (S b)), (Nat.leb_spec l (S b));
+      subst; try lia; ring.
+Qed.
+
+Section Coordinates.
+Variable m : nat.
+Let cmN := S m.
+
+Theorem cm_vec_coef (v : nat -&gt; R) (l : nat) : (l &lt;= m)%nat -&gt;
+  cm_coef cmN l (vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) v) = v l.
+Proof.
+  intros Hl. unfold vec. rewrite cm_coef_Clsum.
+  rewrite (sum_eq _ (fun k =&gt; v k * (if Nat.eqb l k then 1 else 0))).
+  - rewrite cm_sum_delta. destruct (Nat.leb_spec l m); [reflexivity | lia].
+  - intros k Hk. rewrite cm_coef_scal, cm_coef_gen; unfold cmN; [reflexivity | lia | lia].
+Qed.
+
+(* the generators are linearly independent: a vector of the algebra fixes its coefficients *)
+Theorem cm_vec_inj (v w : nat -&gt; R) :
+  vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) v
+  = vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) w -&gt;
+  forall l, (l &lt;= m)%nat -&gt; v l = w l.
+Proof.
+  intros H l Hl. rewrite &lt;- (cm_vec_coef v l Hl), &lt;- (cm_vec_coef w l Hl), H. reflexivity.
+Qed.
+
+(* with content: the coordinates of (1/2)(Bv - vB) are those of iota(B)v *)
+Theorem lema3_commutator_coordinates (B : TriCoef) (v : nat -&gt; R) (l : nat) :
+  (l &lt;= m)%nat -&gt;
+  cm_coef cmN l
+    (comm (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN)
+          (bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B m)
+          (vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) v))
+  = mv m (lift B) v l.
+Proof.
+  intros Hl. unfold cmN. rewrite lema3_action_model. apply cm_vec_coef; exact Hl.
+Qed.
+End Coordinates.
+
+(* ---- bivectors: e_i e_j (i&lt;j) are independent, so iota is defined on Lambda^2 in Cl ---- *)
+(* cm_bcoef n i j reads the coefficient of e_i e_j, for i &lt; j. At level k+1,
+   e_0 e_(j+1) = [[0, -e_j], [e_j, 0]] and e_(i+1) e_(j+1) = diag(e_i e_j, e_i e_j). *)
+Fixpoint cm_bcoef (n : nat) : nat -&gt; nat -&gt; cm_T n -&gt; R :=
+  match n as n0 return nat -&gt; nat -&gt; cm_T n0 -&gt; R with
+  | O =&gt; fun _ _ _ =&gt; 0
+  | S k =&gt; fun i j x =&gt;
+      match i, j with
+      | O, S j' =&gt; cm_coef k j' (cm21 x)
+      | S i', S j' =&gt; cm_bcoef k i' j' (cm11 x)
+      | _, O =&gt; 0
+      end
+  end.
+
+Lemma cm_bcoef_add (n : nat) : forall i j x y,
+  cm_bcoef n i j (cm_add n x y) = cm_bcoef n i j x + cm_bcoef n i j y.
+Proof.
+  induction n; intros i j x y; simpl; [ring |].
+  destruct i, j; [ring | apply cm_coef_add | ring | apply IHn].
+Qed.
+
+Lemma cm_bcoef_scal (n : nat) : forall i j a x,
+  cm_bcoef n i j (cm_scal n a x) = a * cm_bcoef n i j x.
+Proof.
+  induction n; intros i j a x; simpl; [ring |].
+  destruct i, j; [ring | apply cm_coef_scal | ring | apply IHn].
+Qed.
+
+Lemma cm_bcoef_zero (n : nat) : forall i j, cm_bcoef n i j (cm_zero n) = 0.
+Proof.
+  induction n; intros i j; simpl; [reflexivity |].
+  destruct i, j; [reflexivity | apply cm_coef_zero | reflexivity | apply IHn].
+Qed.
+
+Theorem cm_bcoef_pair (n : nat) : forall i j a b,
+  (i &lt; j)%nat -&gt; (j &lt; n)%nat -&gt; (a &lt; b)%nat -&gt; (b &lt; n)%nat -&gt;
+  cm_bcoef n i j (cm_mul n (cm_gen n a) (cm_gen n b))
+  = if andb (Nat.eqb i a) (Nat.eqb j b) then 1 else 0.
+Proof.
+  induction n; intros i j a b Hij Hj Hab Hb; [lia |].
+  destruct j as [| j]; [lia |]; destruct b as [| b]; [lia |].
+  destruct i as [| i]; destruct a as [| a]; simpl; unfold cm_opp; cm_simp.
+  - apply cm_coef_gen; lia.
+  - apply cm_coef_zero.
+  - apply cm_bcoef_zero.
+  - apply IHn; lia.
+Qed.
+
+Lemma cm_bcoef_Clsum (n i j : nat) (f : nat -&gt; cm_T n) (b : nat) :
+  cm_bcoef n i j (Clsum (cm_T n) (cm_add n) f b)
+  = sum_f_R0 (fun k =&gt; cm_bcoef n i j (f k)) b.
+Proof.
+  induction b; simpl; [reflexivity |].
+  rewrite cm_bcoef_add, IHb. reflexivity.
+Qed.
+
+Section Bivectors.
+Variable m : nat.
+Let cmN := S m.
+
+Lemma cm_bivec_column (B : TriCoef) (i j b : nat) :
+  (i &lt; j)%nat -&gt; (j &lt;= m)%nat -&gt; (b &lt;= m)%nat -&gt;
+  sum_f_R0 (fun a =&gt; cm_bcoef cmN i j
+              (cm_scal cmN (lift B a b) (cm_mul cmN (cm_gen cmN a) (cm_gen cmN b)))) (pred b)
+  = lift B i b * (if Nat.eqb j b then 1 else 0).
+Proof.
+  intros Hij Hj Hb.
+  destruct b as [| b].
+  - cbn [sum_f_R0 pred]. rewrite cm_bcoef_scal, lift_diag.
+    destruct (Nat.eqb_spec j 0); [lia | ring].
+  - simpl pred.
+    destruct (Nat.eqb_spec j (S b)) as [Ejb | Ejb].
+    + rewrite (sum_eq _ (fun a =&gt; lift B a (S b) * (if Nat.eqb i a then 1 else 0))).
+      * rewrite cm_sum_delta. destruct (Nat.leb_spec i b); [ring | lia].
+      * intros a Ha. rewrite cm_bcoef_scal, cm_bcoef_pair; unfold cmN; try lia.
+        rewrite Ejb, Nat.eqb_refl, andb_true_r. reflexivity.
+    + rewrite (sum_eq _ (fun a =&gt; 0 * (if Nat.eqb i a then 1 else 0))).
+      * rewrite cm_sum_delta. destruct (Nat.leb i b); ring.
+      * intros a Ha. rewrite cm_bcoef_scal, cm_bcoef_pair; unfold cmN; try lia.
+        destruct (Nat.eqb_spec j (S b)); [lia |]. rewrite andb_false_r. ring.
+Qed.
+
+Theorem cm_bivec_coef (B : TriCoef) (i j : nat) : (i &lt; j)%nat -&gt; (j &lt;= m)%nat -&gt;
+  cm_bcoef cmN i j (bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B m)
+  = B i j.
+Proof.
+  intros Hij Hj. unfold bivec_gen. rewrite cm_bcoef_Clsum.
+  rewrite (sum_eq _ (fun b =&gt; lift B i b * (if Nat.eqb j b then 1 else 0))).
+  - rewrite cm_sum_delta. destruct (Nat.leb_spec j m); [| lia].
+    apply lift_restrict; exact Hij.
+  - intros b Hb. rewrite cm_bcoef_Clsum. apply cm_bivec_column; assumption.
+Qed.
+
+Lemma cm_bivec_ext (B B' : TriCoef) :
+  (forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; lift B i j = lift B' i j) -&gt;
+  bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B m
+  = bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B' m.
+Proof.
+  intros H. unfold bivec_gen. apply Clsum_ext. intros b Hb.
+  apply Clsum_ext. intros a Ha. rewrite (H a b); [reflexivity | lia | exact Hb].
+Qed.
+
+(* coefficient side inside the algebra: iota(B) := lift B is well defined on the
+   bivectors of Cl(m,0) and injective there. Surjectivity onto so(m) is lift_restore. *)
+Theorem lema3_iota_iso (B B' : TriCoef) :
+  bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B m
+  = bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN) B' m
+  &lt;-&gt; (forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; lift B i j = lift B' i j).
+Proof.
+  split.
+  - intros H i j Hi Hj. unfold lift.
+    destruct (Nat.ltb_spec i j); [| destruct (Nat.ltb_spec j i)].
+    + rewrite &lt;- (cm_bivec_coef B i j), &lt;- (cm_bivec_coef B' i j), H; auto.
+    + rewrite &lt;- (cm_bivec_coef B j i), &lt;- (cm_bivec_coef B' j i), H; auto.
+    + reflexivity.
+  - apply cm_bivec_ext.
+Qed.
+
+Theorem lema3_iota_onto (A : nat -&gt; nat -&gt; R) : antisymM m A -&gt;
+  forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; lift A i j = A i j.
+Proof. intros HA i j Hi Hj. symmetry. apply (lift_restore m); assumption. Qed.
+End Bivectors.
+
+(* ---- the geometric product of two vectors is scalar + bivector ---- *)
+Lemma cm_Clsum_mul_r (n : nat) (f : nat -&gt; cm_T n) (y : cm_T n) (b : nat) :
+  cm_mul n (Clsum (cm_T n) (cm_add n) f b) y
+  = Clsum (cm_T n) (cm_add n) (fun k =&gt; cm_mul n (f k) y) b.
+Proof. induction b; [reflexivity |]. rewrite !Clsum_S, cm_mul_distr_r, IHb. reflexivity. Qed.
+
+Lemma cm_Clsum_mul_l (n : nat) (y : cm_T n) (f : nat -&gt; cm_T n) (b : nat) :
+  cm_mul n y (Clsum (cm_T n) (cm_add n) f b)
+  = Clsum (cm_T n) (cm_add n) (fun k =&gt; cm_mul n y (f k)) b.
+Proof. induction b; [reflexivity |]. rewrite !Clsum_S, cm_mul_distr_l, IHb. reflexivity. Qed.
+
+Lemma cm_Clsum_add (n : nat) (f g : nat -&gt; cm_T n) (b : nat) :
+  Clsum (cm_T n) (cm_add n) (fun k =&gt; cm_add n (f k) (g k)) b
+  = cm_add n (Clsum (cm_T n) (cm_add n) f b) (Clsum (cm_T n) (cm_add n) g b).
+Proof. induction b; [reflexivity |]. rewrite !Clsum_S, IHb. apply cm_add_middle4. Qed.
+
+Lemma cm_mul_scal_scal (n : nat) (a b : R) (x y : cm_T n) :
+  cm_mul n (cm_scal n a x) (cm_scal n b y) = cm_scal n (a * b) (cm_mul n x y).
+Proof. rewrite &lt;- cm_scal_mul_l, &lt;- cm_scal_mul_r, cm_scal_assoc. reflexivity. Qed.
+
+Lemma cm_add5 (n : nat) (a b c d e : cm_T n) :
+  cm_add n (cm_add n (cm_add n a b) c) (cm_add n d e)
+  = cm_add n (cm_add n a e) (cm_add n b (cm_add n c d)).
+Proof.
+  rewrite &lt;- !cm_add_assoc. f_equal.
+  rewrite (cm_add_comm n e). rewrite &lt;- !cm_add_assoc. reflexivity.
+Qed.
+
+(* the wedge u /\ w, as strict-pair coefficients *)
+Definition cm_wedge (u w : nat -&gt; R) : TriCoef := fun i j =&gt; u i * w j - u j * w i.
+
+Section GeometricProduct.
+Variable m : nat.
+Let cmN := S m.
+
+Lemma cm_column_term (u w : nat -&gt; R) (k s : nat) : (k &lt; s)%nat -&gt; (s &lt;= m)%nat -&gt;
+  cm_add cmN (cm_mul cmN (cm_scal cmN (u k) (cm_gen cmN k)) (cm_scal cmN (w s) (cm_gen cmN s)))
+           (cm_mul cmN (cm_scal cmN (u s) (cm_gen cmN s)) (cm_scal cmN (w k) (cm_gen cmN k)))
+  = cm_scal cmN (lift (cm_wedge u w) k s) (cm_mul cmN (cm_gen cmN k) (cm_gen cmN s)).
+Proof.
+  intros Hks Hs.
+  rewrite !cm_mul_scal_scal.
+  rewrite (cm_gen_anticomm cmN s k); unfold cmN; try lia.
+  unfold cm_opp. rewrite cm_scal_assoc, &lt;- cm_scal_distr_scal.
+  rewrite lift_restrict by exact Hks. unfold cm_wedge.
+  f_equal. ring.
+Qed.
+
+Lemma cm_geometric_product_aux (u w : nat -&gt; R) (bd : nat) : (bd &lt;= m)%nat -&gt;
+  cm_mul cmN (vec_gen (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) u bd)
+           (vec_gen (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) w bd)
+  = cm_add cmN (cm_scal cmN (sum_f_R0 (fun k =&gt; u k * w k) bd) (cm_one cmN))
+             (bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN)
+                        (cm_wedge u w) bd).
+Proof.
+  induction bd as [| bd IH]; intros Hbd.
+  - unfold vec_gen, bivec_gen. cbn [Clsum sum_f_R0 pred].
+    rewrite cm_mul_scal_scal, cm_gen_sq by (unfold cmN; lia).
+    rewrite lift_diag, cm_scal_zero, cm_add_zero_r. reflexivity.
+  - assert (IH' := IH ltac:(lia)).
+    unfold vec_gen, bivec_gen in *. rewrite !Clsum_S.
+    cbn [pred sum_f_R0].
+    rewrite cm_mul_distr_r, !cm_mul_distr_l, IH'.
+    rewrite cm_Clsum_mul_r, cm_Clsum_mul_l.
+    rewrite cm_mul_scal_scal, cm_gen_sq by (unfold cmN; lia).
+    rewrite (Clsum_ext _ _
+               (fun i =&gt; cm_scal cmN (lift (cm_wedge u w) i (S bd))
+                                   (cm_mul cmN (cm_gen cmN i) (cm_gen cmN (S bd))))
+               (fun k =&gt; cm_add cmN
+                  (cm_mul cmN (cm_scal cmN (u k) (cm_gen cmN k))
+                            (cm_scal cmN (w (S bd)) (cm_gen cmN (S bd))))
+                  (cm_mul cmN (cm_scal cmN (u (S bd)) (cm_gen cmN (S bd)))
+                            (cm_scal cmN (w k) (cm_gen cmN k)))) bd).
+    + rewrite cm_Clsum_add, cm_scal_distr_scal. apply cm_add5.
+    + intros k Hk. symmetry. apply cm_column_term; lia.
+Qed.
+
+(* for vectors of Cl(m+1,0): b^P b^E = &lt;b^P, b^E&gt; + b^P /\ b^E *)
+Theorem definicion11_geometric_product (u w : nat -&gt; R) :
+  cm_mul cmN (vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) u)
+           (vec m (cm_T cmN) (cm_add cmN) (cm_scal cmN) (cm_gen cmN) w)
+  = cm_add cmN (cm_scal cmN (sum_f_R0 (fun k =&gt; u k * w k) m) (cm_one cmN))
+             (bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN)
+                        (cm_wedge u w) m).
+Proof. unfold vec. apply cm_geometric_product_aux. lia. Qed.
+
+(* and the decomposition is unique: the bivector part is read back as the wedge *)
+Theorem definicion11_wedge_coef (u w : nat -&gt; R) (i j : nat) :
+  (i &lt; j)%nat -&gt; (j &lt;= m)%nat -&gt;
+  cm_bcoef cmN i j (bivec_gen (cm_T cmN) (cm_add cmN) (cm_mul cmN) (cm_scal cmN) (cm_gen cmN)
+                            (cm_wedge u w) m)
+  = u i * w j - u j * w i.
+Proof. intros Hij Hj. apply cm_bivec_coef; assumption. Qed.
+End GeometricProduct.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

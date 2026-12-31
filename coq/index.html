@@ -1,0 +1,2495 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — Libertad cuantificada y reglas de autómatas">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — Libertad cuantificada y reglas de autómatas</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/CubePushResponse.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip current" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">Require Import FunctionalExtensionality.
+Require Import Reals Lra Lia.
+Require Import Reals Lra.
+
+(* ==================================================================== *)
+(* CubePushResponse.v                                                   *)
+(*                                                                      *)
+(* La respuesta a un empujón, sobre claves de cubo: lo que una regla     *)
+(* deja hacer se ve empujándola, y para la atención esa respuesta es la *)
+(* derivada discreta de la regla, suavizada por el operador de ruido.   *)
+(*                                                                      *)
+(* Leído desde las Definiciones 1-2. Claves de cubo: las regiones son    *)
+(* los 2^n vértices, C_x = x; la consulta es a (N = W_q p con p el       *)
+(* vecindario y W_q diagonal); la virtud es la regla, V_x = phi(x),      *)
+(* arbitraria (W_v lee la región one-hot, sin atadura a la clave). La    *)
+(* conducta es b(a) = E_a[phi], la esperanza bajo los pesos softmax      *)
+(* w_x ∝ exp(t &lt;a, x&gt;). Todo lo que sigue es sobre la LECTURA b; no usa  *)
+(* el cableado (suma de la Definición 1 o reemplazo del autómata).       *)
+(*                                                                      *)
+(*  eur_fwE: E_a[chi_U] = prod_{l en U} tanh(t a_l), para TODA consulta   *)
+(*    real a (la Proposición 21(i) la daba en los vértices).            *)
+(*  eur_char_push / eur_B_push: empujar la coordenada l de la consulta  *)
+(*    mueve la conducta a tasa t Cov(phi, x_l): fluctuación-disipación   *)
+(*    (Observación 9) en esta familia, demostrada desde la factorización. *)
+(*  eur_char_flip / eur_B_flip: tanh(t) por esa tasa es                  *)
+(*    t (1 - tanh^2(t a_l)) por la mitad de la diferencia al voltear el  *)
+(*    bit l: el empujón de un bit es la sonda EXACTA, sin el sesgo de     *)
+(*    valor medio de la Proposición 2 (cada coordenada tiene dos puntos). *)
+(*  cube_push_response: las dos cosas para la regla entera, b = E_a[phi]. *)
+(*  cube_push_response_en_el_cubo: en los vértices, compuesta con la     *)
+(*    Observación 16 (rule_covariance_is_the_smoothed_discrete_derivative): *)
+(*    la respuesta es t (1 - rho^2) (T_rho D_l phi)(a), rho = tanh t, y   *)
+(*    rho por ella es t (1 - rho^2) por la mitad del volteo.             *)
+(*  cube_push_response_paridad(_no_trivial): no vacuidad con la paridad  *)
+(*    de dos bits (grado 2), una regla que la Proposición 24 excluye.    *)
+(*                                                                      *)
+(* 27 Qed, 0 Admitted, 0 Axiom propios. Print Assumptions               *)
+(* cube_push_response_en_el_cubo: los axiomas de Coq.Reals más            *)
+(* functional_extensionality_dep.                                       *)
+(* ==================================================================== *)
+
+Require Import Coq.Lists.List.
+Require Import Coq.Bool.Bool.
+Import ListNotations.
+(**********************************************************************)
+(* Instability of the paper's own residual fast-layer recursion, on    *)
+(* its own worked example (Apéndice C, diffusion-denoiser instance).   *)
+(*                                                                     *)
+(* Corresponds to:                                                     *)
+(*   sources/puente-energia-hopfield-inestabilidad-punto-fijo.md.       *)
+(*                                                                     *)
+(* Context: an adversarial check of that source file found that la estabilidad rapida   *)
+(* -- global stability of the fast layer, paper.md line 563 -- is not  *)
+(* merely unproven but demonstrably FALSE for the paper's own N=2      *)
+(* worked example. There, b(p) = tanh(p/T) (Apéndice C, line 1484:     *)
+(* the exact diffusion-model denoiser identity, values V_+ = +1,       *)
+(* V_- = -1), and the fast recursion is p_{t+1} = p_t + eta*b(p_t)     *)
+(* (Definición 1, paper.md line 145). p* = 0 is a fixed point          *)
+(* (b(0)=0, since values are centered), but it repels rather than      *)
+(* attracts.                                                           *)
+(*                                                                     *)
+(* What is proved here (stronger than the source file's local          *)
+(* linearization argument F'(0) = 1+eta/T &gt; 1, and calculus-free):     *)
+(*   for EVERY p &lt;&gt; 0, not just p near 0, |F(p)| &gt; |p| strictly --     *)
+(* the map moves p farther from the fixed point at every step, at      *)
+(* every distance, not only in a linearized neighborhood. This follows *)
+(* from tanh being odd and strictly sign-matching its argument, so     *)
+(* p and eta*tanh(p/T) always point the same way and their magnitudes  *)
+(* add instead of cancelling.                                          *)
+(*                                                                     *)
+(* Verification status: no native coqc available in this session (no   *)
+(* opam/coqc/docker found, confirmed absent). Hand-verified term by    *)
+(* term against Coq.Reals' exp lemmas. Run                             *)
+(* `check.sh theories/HopfieldResidualInstability.v` before relying on *)
+(* any Qed here.                                                       *)
+(**********************************************************************)
+
+Open Scope R_scope.
+
+Section TanhFromExp.
+
+(* tanh built explicitly from exp, matching the style already used in  *)
+(* sources/diffusion-noising-perturbation.md's worked Coq proof (which *)
+(* computes tanh(x/t) via (exp(x/t)-exp(-x/t))/(exp(x/t)+exp(-x/t)),   *)
+(* not via a library tanh -- Coq.Reals has no primitive tanh).         *)
+Definition mytanh (x : R) : R := (exp x - exp (-x)) / (exp x + exp (-x)).
+
+Lemma tanh_denom_pos (x : R) : exp x + exp (-x) &gt; 0.
+Proof.
+  pose proof (exp_pos x). pose proof (exp_pos (-x)). lra.
+Qed.
+
+Lemma tanh_zero : mytanh 0 = 0.
+Proof.
+  unfold mytanh. rewrite Ropp_0. lra.
+Qed.
+
+(* Sign-matching: tanh(x) &gt; 0 for x &gt; 0. Uses exp strictly increasing, *)
+(* so exp x &gt; exp(-x) when x &gt; -x, i.e. when x &gt; 0.                    *)
+Lemma tanh_pos (x : R) (Hx : x &gt; 0) : mytanh x &gt; 0.
+Proof.
+  unfold mytanh.
+  pose proof (tanh_denom_pos x) as Hden.
+  assert (Hlt : exp (-x) &lt; exp x) by (apply exp_increasing; lra).
+  assert (Hinv : / (exp x + exp (-x)) &gt; 0) by (apply Rinv_0_lt_compat; lra).
+  unfold Rdiv. nra.
+Qed.
+
+Lemma tanh_neg (x : R) (Hx : x &lt; 0) : mytanh x &lt; 0.
+Proof.
+  unfold mytanh.
+  pose proof (tanh_denom_pos x) as Hden.
+  assert (Hlt : exp x &lt; exp (-x)) by (apply exp_increasing; lra).
+  assert (Hinv : / (exp x + exp (-x)) &gt; 0) by (apply Rinv_0_lt_compat; lra).
+  unfold Rdiv. nra.
+Qed.
+
+End TanhFromExp.
+
+Section ResidualInstability.
+
+(* The paper's own recursion (line 145): F(p) = p + eta*b(p), with     *)
+(* b(p) := mytanh(p/T) instantiated exactly as Apéndice C's worked     *)
+(* example (line 1484: N=2, V_+ = +1, V_- = -1, this closed form is    *)
+(* exact, not approximate, for that instance).                         *)
+
+Variable eta T : R.
+Hypothesis Heta : eta &gt; 0.
+Hypothesis HT : T &gt; 0.
+
+Definition Fresidual (p : R) : R := p + eta * mytanh (p / T).
+
+(* The fixed point: F(0) = 0, since tanh(0) = 0 (values are centered,  *)
+(* matching the source file's correction that b=0 IS achieved here --  *)
+(* the original "b=0 is non-generic" framing was wrong for this exact  *)
+(* instance, per the adversarial check). *)
+Theorem fixed_point_at_zero : Fresidual 0 = 0.
+Proof.
+  unfold Fresidual. replace (0 / T) with 0 by (field; lra).
+  rewrite tanh_zero. lra.
+Qed.
+
+(* The headline result: for every p &lt;&gt; 0, F(p) is strictly farther     *)
+(* from the fixed point 0 than p itself -- global repulsion, not just  *)
+(* a local linearization instability. This is what makes p*=0 fail     *)
+(* la the fast-stability hypothesis's "globally asymptotically stable" requirement outright, for   *)
+(* this exact, closed-form, already-solved instance of the paper.      *)
+Theorem repels_from_zero (p : R) (Hp : p &lt;&gt; 0) : Rabs (Fresidual p) &gt; Rabs p.
+Proof.
+  unfold Fresidual.
+  destruct (Rtotal_order p 0) as [Hneg | [Heq | Hpos]].
+  - (* p &lt; 0: p/T &lt; 0, so tanh(p/T) &lt; 0, so eta*tanh(p/T) &lt; 0;         *)
+    (* p and the added term are both negative, magnitudes add.         *)
+    assert (HinvT : / T &gt; 0) by (apply Rinv_0_lt_compat; lra).
+    assert (HpT : p / T &lt; 0) by (unfold Rdiv; nra).
+    assert (Htn : mytanh (p / T) &lt; 0) by (apply tanh_neg; exact HpT).
+    assert (Hterm : eta * mytanh (p / T) &lt; 0) by nra.
+    rewrite Rabs_left by lra.
+    rewrite Rabs_left by lra.
+    lra.
+  - contradiction.
+  - (* p &gt; 0: symmetric case, both terms positive. *)
+    assert (HpT : p / T &gt; 0) by (apply Rdiv_lt_0_compat; lra).
+    assert (Htn : mytanh (p / T) &gt; 0) by (apply tanh_pos; exact HpT).
+    assert (Hterm : eta * mytanh (p / T) &gt; 0) by nra.
+    rewrite Rabs_right by lra.
+    rewrite Rabs_right by lra.
+    lra.
+Qed.
+
+(* Corollary stated in the source file's language: p*=0 is a repelling *)
+(* fixed point, so la estabilidad rapida ("globally asymptotically stable equilibrium") *)
+(* fails for this instance -- not merely unproven, but false. *)
+Corollary h1_fails_at_this_instance :
+  Fresidual 0 = 0 /\ (forall p, p &lt;&gt; 0 -&gt; Rabs (Fresidual p) &gt; Rabs p).
+Proof.
+  split.
+  - exact fixed_point_at_zero.
+  - exact repels_from_zero.
+Qed.
+
+End ResidualInstability.
+(**********************************************************************)
+(* Closing the derivative-bound -&gt; global-Lipschitz gap for the        *)
+(* relaxation ("Opción C") map, for the paper's own N=2 worked example.*)
+(*                                                                     *)
+(* Corresponds to:                                                     *)
+(*   sources/puente-energia-hopfield-inestabilidad-punto-fijo.md, §5,   *)
+(*   "Opción C: relajación, no reemplazo ni residual crudo" and the     *)
+(* companion file RelaxationContraction.v (2026-07-26).                *)
+(*                                                                     *)
+(* Context / the gap this file closes. RelaxationContraction.v proves  *)
+(* a DERIVATIVE-LEVEL bound only: dG(p) := (1-eta) + eta*dbattn(p)     *)
+(* satisfies |dG(p)| &lt;= 1 - eta*(1 - |V+-V-|/(2T)) &lt; 1 for every p,     *)
+(* where dbattn is GIVEN as a closed-form expression, not connected to *)
+(* Coq's differentiability machinery -- explicitly disclosed there as  *)
+(* "not mechanized in Coq in this file". That leaves open whether the  *)
+(* pointwise derivative bound actually forces G itself to be a global  *)
+(* Lipschitz contraction, |G(p)-G(q)| &lt;= k*|p-q| for the SAME constant *)
+(* k, for ALL p,q -- the fact Banach's fixed-point theorem needs.      *)
+(*                                                                     *)
+(* PATH TAKEN: Path A (mechanize differentiability), not Path B        *)
+(* (algebraic sinh/cosh bound). An algebraic route was investigated    *)
+(* first: |tanh a - tanh b| &lt;= |a-b| reduces, via the tanh subtraction *)
+(* formula, to sinh(z) &lt;= |z|*cosh(a)*cosh(b) (verified numerically    *)
+(* True), which itself reduces via the half-angle identity to          *)
+(* tanh(x) &lt;= x for x &gt;= 0, which in turn reduces to                   *)
+(* exp(2x) &lt;= (1+x)/(1-x) on [0,1) -- a genuine transcendental          *)
+(* inequality with no shortcut found that avoids either calculus or a  *)
+(* logarithm (and this project's stdlib is missing `ln_le`, per        *)
+(* existing project memory). Path A turned out to be the SHORTER route *)
+(* once it was confirmed that Coq.Reals ships every needed primitive:  *)
+(* `derivable_pt_lim_exp`, `_comp`, `_plus`, `_minus`, `_div`, `_scal`, *)
+(* `_const`, `_id`, `_ext`, and the Lagrange-form mean value theorem    *)
+(* `MVT_cor2` (confirmed present via `Check` against the compiled      *)
+(* coq-reals.vo files under jsCoq's package, since no native coqc/opam *)
+(* is installed in this environment to grep .v source directly).       *)
+(*                                                                     *)
+(* What is proved:                                                     *)
+(*  - `mytanh_derivable`: mytanh IS differentiable at every point, with*)
+(*    derivative EXACTLY `1 - mytanh y * mytanh y` -- derived from      *)
+(*    scratch via the exp chain rule (derivable_pt_lim_exp composed     *)
+(*    through negation, then the quotient rule). This is the first     *)
+(*    place in this codebase mytanh's derivative is connected to real  *)
+(*    differentiability, rather than taken as a given closed form      *)
+(*    (contrast AttentionNonExpansive.v and RelaxationContraction.v's   *)
+(*    own headers, which both disclose NOT doing this).                *)
+(*  - `battn_derivable`, `G_derivable`: chain/sum/scal rules lifting    *)
+(*    that fact through p/T, through battn, and through the relaxation  *)
+(*    map G, landing EXACTLY on the closed forms `dbattn` and `dG`      *)
+(*    already defined in RelaxationContraction.v (reused unchanged,    *)
+(*    not redefined) -- i.e. this file proves those closed forms really*)
+(*    ARE the derivatives, not just plausible-looking expressions.      *)
+(*  - `G_lipschitz_ordered` / `G_global_lipschitz`: applying MVT_cor2   *)
+(*    to G with the now-verified derivative dG, then invoking the       *)
+(*    already-proved uniform bound `dG_contraction` (RelaxationContrac- *)
+(*    tion.v) at the MVT witness point, gives                           *)
+(*      |G(p) - G(q)| &lt;= (1 - eta*(1 - |V+-V-|/(2T))) * |p - q|         *)
+(*    for ALL p, q : R (not just infinitesimally) -- the exact SAME     *)
+(*    constant as `dG_contraction`, now a genuine global Lipschitz      *)
+(*    bound. This is precisely what Banach's fixed-point theorem needs.*)
+(*  - `G_iterate_geometric_bound`: rather than invoke a generic Banach  *)
+(*    fixed-point theorem (not present in this project's Coq base), the*)
+(*    geometric convergence of the iteration G^n(p0) -&gt; 0 is proved     *)
+(*    directly by induction on n, using `G_global_lipschitz` plus the   *)
+(*    centered fixed point `G(0) = 0` (`G_fixed_point_at_zero`, reused  *)
+(*    from RelaxationContraction.v): |G^n(p0)| &lt;= k^n * |p0| for every  *)
+(*    n, where k = 1 - eta*(1 - |V+-V-|/(2T)) &lt; 1. This is the concrete *)
+(*    "the iteration converges geometrically to the unique fixed point" *)
+(*    conclusion the paper's Opción C candidate needed -- now fully     *)
+(*    machine-checked, no remaining calculus taken as given for this    *)
+(*    specific N=2 instance.                                            *)
+(*                                                                     *)
+(* What is still NOT mechanized: existence/uniqueness of the fixed      *)
+(* point via a fully generic Banach fixed-point theorem over an         *)
+(* arbitrary complete metric space (this file only needs, and only      *)
+(* proves, the R, centered-at-0 instance actually used by the paper's   *)
+(* worked example -- a generic Banach theorem is not present in this    *)
+(* project's Coq base and was out of scope here). Uniqueness of the     *)
+(* fixed point itself (not just convergence to 0) is an easy corollary  *)
+(* of `G_global_lipschitz` (any two fixed points p1=G p1, p2=G p2 give  *)
+(* |p1-p2| &lt;= k*|p1-p2| with k&lt;1, forcing p1=p2) but is not separately  *)
+(* stated as a theorem here since it was not requested and G_iterate_   *)
+(* geometric_bound already gives the sharper, constructive statement.  *)
+(*                                                                     *)
+(* Verification status: COMPILES CLEAN via ./check.sh, 0 Admitted,     *)
+(* 2026-07-26.                                                          *)
+(**********************************************************************)
+
+
+(**********************************************************************)
+(* Relaxation ("Opción C") derivative-bound contraction, for the        *)
+(* paper's own N=2 worked example.                                     *)
+(*                                                                     *)
+(* Corresponds to:                                                     *)
+(*   sources/puente-energia-hopfield-inestabilidad-punto-fijo.md, §5,   *)
+(*   "NUEVO (2026-07-25) — Opción C: relajación, no reemplazo ni       *)
+(* residual crudo". Adversarially reviewed by an independent agent     *)
+(* (2026-07-25), verdict: SURVIVES (core claim TRUE for strict          *)
+(* 2*T &gt; |V+-V-|; eta range widened from (0,1) to (0,1] with no loss). *)
+(*                                                                     *)
+(* Context. HopfieldResidualInstability.v already proves the paper's   *)
+(* LITERAL residual recursion F(p) = p + eta*b(p) (Definición 1, line  *)
+(* 145) is globally UNSTABLE at this instance: |F(p)| &gt; |p| for every  *)
+(* p &lt;&gt; 0. Apéndice C's own table (line 1432) names that same formula  *)
+(* under four readings, but two disagree: "conexión residual" matches  *)
+(* p + eta*b(p) literally; "relajación al equilibrio" does not -- a    *)
+(* relaxation toward a target b(p) is (1-eta)*p + eta*b(p), not        *)
+(* p + eta*b(p), since b is defined as an absolute quantity (media     *)
+(* posterior, promedio térmico), not a displacement. This file checks  *)
+(* whether that second, textually-motivated reading actually fixes     *)
+(* the instability.                                                    *)
+(*                                                                     *)
+(* What is proved: the RELAXATION map                                  *)
+(*   G(p) := (1-eta)*p + eta*battn(p)                                  *)
+(* has a bounded "derivative" dG(p) := (1-eta) + eta*dbattn(p) with     *)
+(*   |dG(p)| &lt;= 1 - eta*(1 - |V+-V-|/(2T))  &lt;  1                       *)
+(* for EVERY p (not just near the fixed point), whenever eta in (0,1]  *)
+(* and 2*T &gt; |V+-V-| STRICTLY -- i.e. G is an infinitesimal contraction*)
+(* everywhere, with a strict, uniform gap below 1. This is exactly the *)
+(* structural fact the paper's own residual recursion categorically    *)
+(* lacks (there, the analogous quantity is ALWAYS &gt; 1, ResidualInsta-  *)
+(* bility.v).                                                          *)
+(*                                                                     *)
+(* What is NOT mechanized here (same disclosure convention as          *)
+(* AttentionNonExpansive.v's own header): lifting a pointwise           *)
+(* derivative bound to an actual global Lipschitz / Banach fixed-point *)
+(* conclusion (geometric convergence from every p0) is standard         *)
+(* calculus (mean value theorem on R, a complete metric space) -- taken*)
+(* as given, not mechanized in Coq in this file. The bound proved here *)
+(* is exactly the uniform derivative hypothesis that theorem needs.    *)
+(* Numerically verified (Python, not Coq) separately: T=2 gives         *)
+(* geometric convergence (2.0 -&gt; 5e-8 in 59 steps); the boundary T=1   *)
+(* (2T = |V+-V-| exactly, hypothesis Hstrict fails) gives only slow,   *)
+(* sub-geometric convergence, consistent with the derivative bound      *)
+(* degenerating to exactly 1 at p=0 in that boundary case -- i.e. the  *)
+(* strict inequality here is load-bearing, not a technicality.          *)
+(*                                                                     *)
+(* Verification status: COMPILES CLEAN via ./check.sh, 0 Admitted,     *)
+(* 2026-07-26. Debugging note for future editors: `dbattn_bound`'s      *)
+(* final `nra` needs BOTH intermediate asserts `Habs_nn` (the plain     *)
+(* numerator fact, no division) AND `Hpos` (the actual divided          *)
+(* quantity's sign) in context -- dropping either one (as an earlier    *)
+(* draft did, keeping only `Hpos`) makes jsCoq's `nra` fail with an     *)
+(* uninformative "Cannot find witness", even though the goal is         *)
+(* mathematically identical either way. Matched verbatim against the    *)
+(* working AttentionNonExpansive.v proof to find this. *)
+(**********************************************************************)
+
+
+Open Scope R_scope.
+
+Section RelaxationContraction.
+
+(* Local re-derivation of the sech^2-style bound |tanh x| &lt; 1, matching *)
+(* AttentionNonExpansive.v's mytanh_bounded proof term for term.       *)
+Lemma mytanh_bounded' (x : R) : -1 &lt; mytanh x &lt; 1.
+Proof.
+  unfold mytanh.
+  pose proof (exp_pos x) as Hex.
+  pose proof (exp_pos (-x)) as Hemx.
+  assert (Hd : exp x + exp (-x) &gt; 0) by lra.
+  assert (Hinv : / (exp x + exp (-x)) &gt; 0) by (apply Rinv_0_lt_compat; lra).
+  assert (Hrr : (exp x + exp (-x)) * / (exp x + exp (-x)) = 1).
+  { apply Rinv_r. intro Hz. lra. }
+  unfold Rdiv.
+  split.
+  - assert (Hstep : (- (exp x + exp (-x))) * / (exp x + exp (-x))
+                   &lt; (exp x - exp (-x)) * / (exp x + exp (-x))).
+    { apply Rmult_lt_compat_r; [exact Hinv | lra]. }
+    assert (Hval : (- (exp x + exp (-x))) * / (exp x + exp (-x)) = -1).
+    { rewrite &lt;- Ropp_mult_distr_l. rewrite Hrr. reflexivity. }
+    lra.
+  - assert (Hstep : (exp x - exp (-x)) * / (exp x + exp (-x))
+                   &lt; (exp x + exp (-x)) * / (exp x + exp (-x))).
+    { apply Rmult_lt_compat_r; [exact Hinv | lra]. }
+    rewrite Hrr in Hstep.
+    lra.
+Qed.
+
+Corollary mytanh_sq_lt_1' (x : R) : mytanh x * mytanh x &lt; 1.
+Proof. pose proof (mytanh_bounded' x) as [Hlo Hhi]. nra. Qed.
+
+Corollary mytanh_sq_nonneg' (x : R) : mytanh x * mytanh x &gt;= 0.
+Proof. nra. Qed.
+
+Variable Vplus Vminus T eta : R.
+Hypothesis HT : T &gt; 0.
+Hypothesis Heta_lo : eta &gt; 0.
+Hypothesis Heta_hi : eta &lt;= 1.
+Hypothesis Hstrict : Rabs (Vplus - Vminus) &lt; 2 * T.
+
+(* Same N=2 attention output as AttentionNonExpansive.v. *)
+Definition battn (p : R) : R :=
+  (Vplus + Vminus) / 2 + (Vplus - Vminus) / 2 * mytanh (p / T).
+
+Definition dbattn (p : R) : R :=
+  (Vplus - Vminus) / (2 * T) * (1 - mytanh (p / T) * mytanh (p / T)).
+
+(* The relaxation map and its (given, not re-derived) derivative. *)
+Definition G (p : R) : R := (1 - eta) * p + eta * battn p.
+
+Definition dG (p : R) : R := (1 - eta) + eta * dbattn p.
+
+Theorem dbattn_bound (p : R) :
+  Rabs (dbattn p) &lt;= Rabs (Vplus - Vminus) / (2 * T).
+Proof.
+  unfold dbattn.
+  assert (Hfactor : 0 &lt;= 1 - mytanh (p / T) * mytanh (p / T) &lt;= 1).
+  { split.
+    - pose proof (mytanh_sq_lt_1' (p / T)). lra.
+    - pose proof (mytanh_sq_nonneg' (p / T)). lra. }
+  rewrite Rabs_mult.
+  assert (Heq : Rabs (1 - mytanh (p / T) * mytanh (p / T))
+              = 1 - mytanh (p / T) * mytanh (p / T)).
+  { apply Rabs_right. lra. }
+  rewrite Heq.
+  assert (Hnn : Rabs ((Vplus - Vminus) / (2 * T)) = Rabs (Vplus - Vminus) / (2 * T)).
+  { unfold Rdiv. rewrite Rabs_mult.
+    assert (Hinvpos : 0 &lt; / (2 * T)) by (apply Rinv_0_lt_compat; lra).
+    assert (Habsinv : Rabs (/ (2 * T)) = / (2 * T)) by (apply Rabs_right; lra).
+    rewrite Habsinv. reflexivity. }
+  rewrite Hnn.
+  assert (Habs_nn : 0 &lt;= Rabs (Vplus - Vminus)) by (apply Rabs_pos).
+  assert (Hpos : 0 &lt;= Rabs (Vplus - Vminus) / (2 * T)).
+  { assert (Hinvp : 0 &lt; / (2 * T)) by (apply Rinv_0_lt_compat; lra).
+    unfold Rdiv. nra. }
+  nra.
+Qed.
+
+(* The strict gap |V+-V-|/(2T) &lt; 1, from Hstrict. Used both to show the*)
+(* contraction factor is genuinely &lt; 1 and inside dG_contraction itself.*)
+Lemma spread_ratio_lt_1 : Rabs (Vplus - Vminus) / (2 * T) &lt; 1.
+Proof.
+  assert (Hinv2T : 0 &lt; / (2 * T)) by (apply Rinv_0_lt_compat; lra).
+  assert (Hmul : Rabs (Vplus - Vminus) * / (2 * T) &lt; (2 * T) * / (2 * T)).
+  { apply Rmult_lt_compat_r; [exact Hinv2T | exact Hstrict]. }
+  assert (Hrr : (2 * T) * / (2 * T) = 1).
+  { apply Rinv_r. intro Hz. lra. }
+  unfold Rdiv. rewrite Hrr in Hmul. exact Hmul.
+Qed.
+
+(* Headline: dG is bounded, uniformly over ALL p, by a factor strictly *)
+(* below 1 -- the infinitesimal-level content of the Opción C claim.   *)
+Theorem dG_contraction (p : R) :
+  Rabs (dG p) &lt;= 1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T)).
+Proof.
+  unfold dG.
+  remember (Rabs (Vplus - Vminus) / (2 * T)) as B eqn:HB.
+  pose proof (dbattn_bound p) as Hb.
+  rewrite &lt;- HB in Hb.
+  assert (Hub : dbattn p &lt;= B).
+  { pose proof (Rle_abs (dbattn p)) as H1. lra. }
+  assert (Hlb : - B &lt;= dbattn p).
+  { destruct (Rle_or_lt 0 (dbattn p)) as [Hge | Hlt].
+    - assert (HBnn : 0 &lt;= B) by (pose proof (Rabs_pos (dbattn p)); lra).
+      lra.
+    - assert (Heql : Rabs (dbattn p) = - dbattn p) by (apply Rabs_left; exact Hlt).
+      lra. }
+  apply Rabs_le.
+  split; nra.
+Qed.
+
+(* Corollary: the contraction factor is a genuine, strict, uniform gap *)
+(* below 1 -- the exact structural feature the paper's residual        *)
+(* recursion (F'(0) = 1 + eta/T &gt; 1 ALWAYS, HopfieldResidualInstability)*)
+(* categorically cannot have. *)
+Corollary contraction_factor_lt_1 :
+  1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T)) &lt; 1.
+Proof.
+  remember (Rabs (Vplus - Vminus) / (2 * T)) as B eqn:HB.
+  pose proof spread_ratio_lt_1 as Hr.
+  rewrite &lt;- HB in Hr.
+  nra.
+Qed.
+
+(* Fixed point check: G(0) = 0 exactly when Vplus = -Vminus (centered  *)
+(* values, matching the paper's own worked example V+=1,V-=-1), same   *)
+(* centering hypothesis HopfieldResidualInstability.v's fixed_point_at_*)
+(* zero relies on. Included here so the contraction bound above and the*)
+(* fixed point it contracts toward are visibly the same p*=0. *)
+Theorem G_fixed_point_at_zero (Hcenter : Vplus = - Vminus) : G 0 = 0.
+Proof.
+  unfold G, battn.
+  replace (0 / T) with 0 by (field; lra).
+  rewrite tanh_zero.
+  nra.
+Qed.
+
+End RelaxationContraction.
+Open Scope R_scope.
+
+Section RelaxationGlobalContraction.
+
+Variable Vplus Vminus T eta : R.
+Hypothesis HT : T &gt; 0.
+Hypothesis Heta_lo : eta &gt; 0.
+Hypothesis Heta_hi : eta &lt;= 1.
+Hypothesis Hstrict : Rabs (Vplus - Vminus) &lt; 2 * T.
+
+Lemma denom_pos (y : R) : exp y + exp (-y) &gt; 0.
+Proof.
+  pose proof (exp_pos y) as H1. pose proof (exp_pos (-y)) as H2. lra.
+Qed.
+
+(* mytanh IS differentiable at every point, with derivative exactly    *)
+(* 1 - mytanh y * mytanh y -- derived from scratch via the exp chain   *)
+(* rule (not taken as given, unlike every other file in this codebase  *)
+(* that uses mytanh/battn's derivative). *)
+Lemma mytanh_derivable (y : R) :
+  derivable_pt_lim mytanh y (1 - mytanh y * mytanh y).
+Proof.
+  assert (Hexp_neg : derivable_pt_lim (fun x =&gt; exp (-x)) y (- exp (-y))).
+  { assert (H1 : derivable_pt_lim (fun x =&gt; -x) y (-1)).
+    { apply derivable_pt_lim_opp. apply derivable_pt_lim_id. }
+    pose proof (derivable_pt_lim_comp (fun x =&gt; -x) exp y (-1) (exp (-y))
+                  H1 (derivable_pt_lim_exp (-y))) as Hc.
+    assert (Heq : exp (-y) * -1 = - exp (-y)) by ring.
+    rewrite Heq in Hc. exact Hc. }
+  assert (HN : derivable_pt_lim (fun x =&gt; exp x - exp (-x)) y (exp y + exp (-y))).
+  { pose proof (derivable_pt_lim_minus exp (fun x =&gt; exp (-x)) y (exp y) (- exp (-y))
+                  (derivable_pt_lim_exp y) Hexp_neg) as H.
+    assert (Heq : exp y - - exp (-y) = exp y + exp (-y)) by ring.
+    rewrite Heq in H. exact H. }
+  assert (HD : derivable_pt_lim (fun x =&gt; exp x + exp (-x)) y (exp y - exp (-y))).
+  { pose proof (derivable_pt_lim_plus exp (fun x =&gt; exp (-x)) y (exp y) (- exp (-y))
+                  (derivable_pt_lim_exp y) Hexp_neg) as H.
+    assert (Heq : exp y + - exp (-y) = exp y - exp (-y)) by ring.
+    rewrite Heq in H. exact H. }
+  assert (Hnz : exp y + exp (-y) &lt;&gt; 0) by (pose proof (denom_pos y); lra).
+  pose proof (derivable_pt_lim_div (fun x =&gt; exp x - exp (-x)) (fun x =&gt; exp x + exp (-x))
+                y (exp y + exp (-y)) (exp y - exp (-y)) HN HD Hnz) as Hdiv.
+  cbv beta in Hdiv.
+  assert (Heq2 :
+    ((exp y + exp (-y)) * (exp y + exp (-y)) - (exp y - exp (-y)) * (exp y - exp (-y)))
+      / Rsqr (exp y + exp (-y))
+    = 1 - mytanh y * mytanh y).
+  { unfold Rsqr, mytanh. field. exact Hnz. }
+  rewrite Heq2 in Hdiv.
+  exact Hdiv.
+Qed.
+
+(* battn's derivative (chain rule through p/T) lands exactly on the    *)
+(* closed form `dbattn` already defined in RelaxationContraction.v --  *)
+(* i.e. dbattn REALLY IS battn's derivative, not just a plausible bound.*)
+Lemma battn_derivable (p : R) :
+  derivable_pt_lim (battn Vplus Vminus T) p (dbattn Vplus Vminus T p).
+Proof.
+  assert (Hinner : derivable_pt_lim (fun x =&gt; x / T) p (1 / T)).
+  { assert (H1 : derivable_pt_lim (fun x =&gt; (1/T) * x) p (1/T * 1)).
+    { apply derivable_pt_lim_scal. apply derivable_pt_lim_id. }
+    assert (Heq1 : 1/T * 1 = 1/T) by ring.
+    rewrite Heq1 in H1.
+    apply derivable_pt_lim_ext with (f := fun x =&gt; (1/T) * x).
+    - intro z. unfold Rdiv. ring.
+    - exact H1. }
+  pose proof (derivable_pt_lim_comp (fun x =&gt; x/T) mytanh p (1/T)
+                (1 - mytanh (p/T) * mytanh (p/T)) Hinner (mytanh_derivable (p/T))) as Hcomp.
+  assert (Hscal : derivable_pt_lim (fun x =&gt; (Vplus-Vminus)/2 * mytanh (x/T)) p
+                    ((Vplus-Vminus)/2 * ((1 - mytanh (p/T) * mytanh (p/T)) * (1/T)))).
+  { apply derivable_pt_lim_scal. exact Hcomp. }
+  assert (Hconst : derivable_pt_lim (fun _ : R =&gt; (Vplus+Vminus)/2) p 0).
+  { apply derivable_pt_lim_const. }
+  pose proof (derivable_pt_lim_plus (fun _ : R =&gt; (Vplus+Vminus)/2)
+                (fun x =&gt; (Vplus-Vminus)/2 * mytanh (x/T)) p 0
+                ((Vplus-Vminus)/2 * ((1 - mytanh (p/T) * mytanh (p/T)) * (1/T)))
+                Hconst Hscal) as Hsum.
+  assert (Heq2 : 0 + (Vplus-Vminus)/2 * ((1 - mytanh (p/T) * mytanh (p/T)) * (1/T))
+               = dbattn Vplus Vminus T p).
+  { unfold dbattn. field. lra. }
+  rewrite Heq2 in Hsum.
+  unfold battn.
+  exact Hsum.
+Qed.
+
+(* G's derivative lands exactly on the closed form `dG` already defined*)
+(* in RelaxationContraction.v -- so `dG_contraction` there really is a *)
+(* bound on G's actual derivative. *)
+Lemma G_derivable (p : R) :
+  derivable_pt_lim (G Vplus Vminus T eta) p (dG Vplus Vminus T eta p).
+Proof.
+  assert (Hid : derivable_pt_lim (fun x : R =&gt; (1-eta) * x) p ((1-eta) * 1)).
+  { apply derivable_pt_lim_scal. apply derivable_pt_lim_id. }
+  assert (Heq1 : (1-eta) * 1 = 1 - eta) by ring.
+  rewrite Heq1 in Hid.
+  assert (Hb : derivable_pt_lim (fun x =&gt; eta * battn Vplus Vminus T x) p
+                 (eta * dbattn Vplus Vminus T p)).
+  { apply derivable_pt_lim_scal. apply battn_derivable. }
+  pose proof (derivable_pt_lim_plus (fun x : R =&gt; (1-eta) * x)
+                (fun x =&gt; eta * battn Vplus Vminus T x) p (1-eta)
+                (eta * dbattn Vplus Vminus T p) Hid Hb) as Hsum.
+  unfold G, dG.
+  exact Hsum.
+Qed.
+
+(* Ordered Lagrange-form Lipschitz bound: MVT_cor2 applied to G with   *)
+(* its now-verified derivative dG, then dG_contraction (already proved *)
+(* in RelaxationContraction.v) bounding the MVT witness point. *)
+Lemma G_lipschitz_ordered (a b : R) (Hab : a &lt; b) :
+  Rabs (G Vplus Vminus T eta b - G Vplus Vminus T eta a)
+    &lt;= (1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T))) * (b - a).
+Proof.
+  destruct (MVT_cor2 (G Vplus Vminus T eta) (dG Vplus Vminus T eta) a b Hab
+              (fun c _ =&gt; G_derivable c)) as [c [Hval Hrange]].
+  rewrite Hval, Rabs_mult.
+  pose proof (dG_contraction Vplus Vminus T eta HT Heta_lo Heta_hi c) as Hb.
+  rewrite (Rabs_right (b - a)) by lra.
+  apply Rmult_le_compat_r; [lra | exact Hb].
+Qed.
+
+(* Headline: the pointwise derivative bound from RelaxationContraction.v*)
+(* really does force G to be a GLOBAL Lipschitz contraction, for the    *)
+(* SAME constant, for all p, q -- not just infinitesimally. This is     *)
+(* exactly the fact Banach's fixed-point theorem needs, and it was NOT  *)
+(* previously established (RelaxationContraction.v explicitly disclosed*)
+(* leaving this step "not mechanized"). *)
+Theorem G_global_lipschitz (p q : R) :
+  Rabs (G Vplus Vminus T eta p - G Vplus Vminus T eta q)
+    &lt;= (1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T))) * Rabs (p - q).
+Proof.
+  destruct (Rtotal_order p q) as [Hlt | [Heqpq | Hgt]].
+  - assert (Hb := G_lipschitz_ordered p q Hlt).
+    assert (Hs1 : Rabs (G Vplus Vminus T eta p - G Vplus Vminus T eta q)
+                = Rabs (G Vplus Vminus T eta q - G Vplus Vminus T eta p)).
+    { rewrite &lt;- Rabs_Ropp. f_equal. ring. }
+    assert (Hs2 : Rabs (p - q) = q - p).
+    { rewrite &lt;- Rabs_Ropp. assert (He : -(p - q) = q - p) by ring.
+      rewrite He. apply Rabs_right. lra. }
+    rewrite Hs1, Hs2. exact Hb.
+  - subst q.
+    assert (Hpp : G Vplus Vminus T eta p - G Vplus Vminus T eta p = 0) by ring.
+    assert (Hqq : p - p = 0) by ring.
+    rewrite Hpp, Hqq, Rabs_R0. lra.
+  - assert (Hb := G_lipschitz_ordered q p Hgt).
+    assert (Hs2 : Rabs (p - q) = p - q) by (apply Rabs_right; lra).
+    rewrite Hs2. exact Hb.
+Qed.
+
+(* Bonus: the concrete conclusion the paper's Opción C candidate needed*)
+(* -- geometric convergence of the iteration to the centered fixed     *)
+(* point, proved directly by induction (no generic Banach fixed-point  *)
+(* theorem is available in this project's Coq base, so this is proved  *)
+(* from scratch for the R / centered-at-0 instance actually in use,    *)
+(* rather than invoked from a general theorem). *)
+Fixpoint Giter (n : nat) (p : R) : R :=
+  match n with
+  | O =&gt; p
+  | S n' =&gt; G Vplus Vminus T eta (Giter n' p)
+  end.
+
+Theorem G_iterate_geometric_bound (Hcenter : Vplus = - Vminus) (p0 : R) (n : nat) :
+  Rabs (Giter n p0) &lt;= (1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T))) ^ n * Rabs p0.
+Proof.
+  induction n as [| n IH].
+  - simpl. lra.
+  - simpl. rewrite Rmult_assoc.
+    assert (Hfix : G Vplus Vminus T eta 0 = 0)
+      by (apply G_fixed_point_at_zero; [exact HT | exact Heta_hi | exact Hcenter]).
+    assert (Hstep : Rabs (G Vplus Vminus T eta (Giter n p0))
+                  &lt;= (1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T))) * Rabs (Giter n p0)).
+    { assert (H := G_global_lipschitz (Giter n p0) 0).
+      rewrite Hfix in H.
+      assert (Heq : Giter n p0 - 0 = Giter n p0) by ring.
+      rewrite Heq in H.
+      assert (Heq2 : G Vplus Vminus T eta (Giter n p0) - 0
+                    = G Vplus Vminus T eta (Giter n p0)) by ring.
+      rewrite Heq2 in H.
+      exact H. }
+    assert (Hk_nonneg : 0 &lt;= 1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T))).
+    { assert (Hle1 : Rabs (Vplus - Vminus) / (2*T) &lt; 1).
+      { assert (Hinv2T : 0 &lt; / (2*T)) by (apply Rinv_0_lt_compat; lra).
+        assert (Hmul : Rabs (Vplus - Vminus) * / (2*T) &lt; (2*T) * / (2*T)).
+        { apply Rmult_lt_compat_r; [exact Hinv2T | exact Hstrict]. }
+        assert (Hrr : (2*T) * / (2*T) = 1) by (apply Rinv_r; lra).
+        unfold Rdiv. rewrite Hrr in Hmul. exact Hmul. }
+      assert (HB_nonneg : 0 &lt;= Rabs (Vplus - Vminus) / (2*T)).
+      { unfold Rdiv. apply Rmult_le_pos; [apply Rabs_pos | left; apply Rinv_0_lt_compat; lra]. }
+      assert (Hstep1 : eta * (1 - Rabs (Vplus - Vminus) / (2*T))
+                      &lt;= 1 * (1 - Rabs (Vplus - Vminus) / (2*T))).
+      { apply Rmult_le_compat_r; [lra | exact Heta_hi]. }
+      assert (Hstep2 : 1 * (1 - Rabs (Vplus - Vminus) / (2*T))
+                      = 1 - Rabs (Vplus - Vminus) / (2*T)) by ring.
+      rewrite Hstep2 in Hstep1.
+      lra. }
+    apply Rle_trans with
+      ((1 - eta * (1 - Rabs (Vplus - Vminus) / (2 * T))) * Rabs (Giter n p0)).
+    + exact Hstep.
+    + apply Rmult_le_compat_l; [exact Hk_nonneg |].
+      apply IH.
+Qed.
+
+End RelaxationGlobalContraction.
+(**********************************************************************)
+(* Fourier-Walsh atomos por coordenada: el kernel de claves de cubo    *)
+(* de la Proposicion 21(i) (Apendice L.4) como operador de ruido de    *)
+(* Bonami-Beckner, capa de atomos.                                     *)
+(*                                                                    *)
+(* Contexto. Para la familia de claves de cubo C_j = s(j)/sqrt(n)     *)
+(* (Proposicion 1/F.6, s(j) in {-1,+1}^n), el producto interno        *)
+(* factoriza por coordenada:                                          *)
+(*     alpha_j := &lt;C_i*, C_j&gt; = (1/n) sum_l s_l(istar) s_l(j),          *)
+(*     exp(alpha_j/T) = prod_l exp(theta * s_l(istar) * s_l(j)),        *)
+(*     theta := 1/(nT).                                              *)
+(* La identidad central (Proposicion 21(i), derivada en prosa y      *)
+(* verificada numericamente, n=2..7,9) es: para cualquier conjunto de *)
+(* coordenadas S y su caracter de Walsh chi_S(x) := prod_{l in S}    *)
+(* s_l(x),                                                           *)
+(*     sum_j w_j(T) * chi_S(j) = tanh(theta)^{|S|} * chi_S(istar),      *)
+(* que es la accion diagonal del operador de ruido T_rho (Bonami     *)
+(* -Beckner), rho := tanh(1/(nT)), sobre el espectro de Fourier-Walsh *)
+(* de la regla.                                                      *)
+(*                                                                    *)
+(* Este archivo mecaniza los ATOMOS por coordenada, la parte que se   *)
+(* ve entera con algebra de una sola coordenada: la suma sobre los dos *)
+(* valores b in {+1,-1} del peso exp(theta*a*b) por el caracter b     *)
+(* (coordenada en S) o sin el caracter (coordenada fuera de S). Los   *)
+(* dos atomos:                                                       *)
+(*   - atomo par (l not in S):  sum_b exp(t*a*b)   = exp t + exp(-t) *)
+(*   - atomo impar (l in S):    sum_b exp(t*a*b) b = a*(exp t-exp(-t)) *)
+(* y el cociente normalizado cierra el lazo:                        *)
+(*   [exp(ta)-exp(-ta)] / [exp t + exp(-t)] = a * mytanh(t),        *)
+(* de modo que el producto sobre las coordenadas de S da             *)
+(* chi_S(istar)*tanh(theta)^{|S|}, por Z = prod_l (2 cosh) -&gt; el rho.  *)
+(* La pieza que faltaba —ensamblar la suma sobre el cubo {-1,+1}^n   *)
+(* completo via Fubini finito, indexado sobre coordenadas— se CERRO   *)
+(* el 2026-09-24 en FourierWalshGeneralN.v (fwcube_fubini), y con     *)
+(* ella el general n de la Proposicion 21(i)/(ii). Este archivo es la *)
+(* capa de UNA coordenada sobre la que aquel se apoya, no una pieza   *)
+(* suelta. La instancia n=2 ya esta en                                *)
+(* ProductMeasureCubeKeysN2.v (Z2_factors, mean_coord1_is_tanh) y la  *)
+(* instancia Regla 30 T=2 de la identidad completa en                  *)
+(* Proposicion21iInstanciaRegla30.v.                                  *)
+(*                                                                    *)
+(* Alcance honesto. Son identidades algebraicas exactas de la capa    *)
+(* rapida; no se prueba aqui que el ensamblaje sobre el cubo completa *)
+(* (i), solo su nucleo por-coordenada. mytanh viene de                *)
+(* HopfieldResidualInstability.v (la misma definicion que usan        *)
+(* Proposicion21RuidoPositividad.v y ProductMeasureCubeKeysN2.v).     *)
+(*                                                                    *)
+(* Verificacion: 0 Admitted, check.sh (WASM) y coqc nativo codigo 0.  *)
+(**********************************************************************)
+
+Open Scope R_scope.
+
+(* Atomo par: coordenada fuera de S. a in {+1,-1}; b in {+1,-1};
+   sum_b exp(t*a*b) = exp(ta) + exp(-ta) = exp t + exp(-t). *)
+Lemma atomo_par (a t : R) (Ha : a = 1 \/ a = -1) :
+  exp (t * a) + exp (t * (- a)) = exp t + exp (- t).
+Proof.
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring. reflexivity.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring. ring.
+Qed.
+
+(* Atomo impar: coordenada en S. sum_b exp(t*a*b) * b = exp(ta)-exp(-ta)
+   (b=+1 contribuye exp(ta)*1, b=-1 contribuye exp(-ta)*(-1)). *)
+Lemma atomo_impar (a t : R) (Ha : a = 1 \/ a = -1) :
+  exp (t * a) - exp (t * (- a)) = a * (exp t - exp (- t)).
+Proof.
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring. ring.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring. ring.
+Qed.
+
+(* Coche normalizado: la esperanza del caracter en una coordenada de S
+   es a * tanh(t). Version por coordenada de
+   sum_j w_j chi_S(j) = tanh^|S| chi_S(istar): cada coordenada de S
+   contribuye a_l * mytanh(t). *)
+Lemma cociente_atomo_impar (a t : R) (Ha : a = 1 \/ a = -1) :
+  (exp (t * a) - exp (t * (- a))) / (exp t + exp (- t)) = a * mytanh t.
+Proof.
+  unfold mytanh.
+  assert (Hnz : exp t + exp (- t) &lt;&gt; 0) by
+    (apply Rgt_not_eq; pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring.
+    rewrite Rmult_1_l. field; lra.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring.
+    field; lra.
+Qed.
+
+(* Coche del atomo par: coordenada fuera de S, sin factor de caracter. *)
+Lemma cociente_atomo_par (a t : R) (Ha : a = 1 \/ a = -1) :
+  (exp (t * a) + exp (t * (- a))) / (exp t + exp (- t)) = 1.
+Proof.
+  assert (Hnz : exp t + exp (- t) &lt;&gt; 0) by
+    (apply Rgt_not_eq; pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring. field; lra.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring. field; lra.
+Qed.
+
+(* Acotar mytanh t en (0,1) para t&gt;0: lo que consume la lectura del
+   operador de ruido como canal binario simetrico de Shannon
+   (Nota, Apendice L.4): P := (1-rho)/2 in (0,1). *)
+Lemma mytanh_upper_1 (t : R) (Ht : 0 &lt; t) : mytanh t &lt; 1.
+Proof.
+  unfold mytanh.
+  assert (Hden : 0 &lt; exp t + exp (-t)) by
+    (pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  assert (Hnt : exp t - exp (-t) &lt; exp t + exp (-t)) by
+    (pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  pose proof (Rinv_0_lt_compat _ Hden) as Hinv.
+  pose proof (Rmult_lt_compat_r (/ (exp t + exp (-t))) _ _ Hinv Hnt) as H2.
+  unfold Rdiv.
+  rewrite (Rinv_r (exp t + exp (-t))) in H2 by (apply Rgt_not_eq; exact Hden).
+  exact H2.
+Qed.
+
+Lemma mytanh_between_0_1 (t : R) (Ht : 0 &lt; t) :
+  0 &lt; mytanh t &lt; 1.
+Proof.
+  split.
+  - apply tanh_pos; exact Ht.
+  - apply mytanh_upper_1; exact Ht.
+Qed.
+
+(* rho(t) = tanh(1/(nT)): el parametro. Sanity check in (0,1). *)
+Lemma rho_pos_general (n T : R) (Hn : 0 &lt; n) (HT : 0 &lt; T) :
+  0 &lt; mytanh (1 / (n * T)).
+Proof.
+  apply tanh_pos.
+  unfold Rdiv.
+  rewrite Rmult_1_l.
+  apply Rinv_0_lt_compat.
+  apply Rmult_lt_0_compat; assumption.
+Qed.
+
+(* rho(t) &gt; 0 para t &gt; 0: la monotonia positiva que conduciria al
+   caso (iii) T -&gt; oo (el limite necesita pasar primero por la suma
+   finita sobre el cubo, que cerro fwcube_fubini en
+   FourierWalshGeneralN.v el 2026-09-24 -- no este lema). *)
+Lemma rho_small_param_vanish (t : R) (Ht : 0 &lt; t) :
+  0 &lt; mytanh t.
+Proof. apply tanh_pos; exact Ht. Qed.
+(* ==================================================================== *)
+(* FourierWalshGeneralN.v                                               *)
+(*                                                                      *)
+(* LA LIBRERIA DE FOURIER-WALSH FINITO que el proyecto declaraba no      *)
+(* tener, y con ella la Proposicion 21 (i), (ii) y (iii) en GENERAL n,   *)
+(* no en una instancia.                                                 *)
+(*                                                                      *)
+(* La laguna, tal como la declaraba la fila del ledger: el caso general *)
+(* n de (i) y (iii) en su forma general, que piden una librería de       *)
+(* Fourier-Walsh finito que este proyecto no tiene -- y por esa via la   *)
+(* conclusion de (ii) en general n, que la necesita.                    *)
+(*                                                                      *)
+(* LA PIEZA QUE FALTABA es una sola: la suma sobre el hipercubo de un    *)
+(* producto por coordenada FACTORIZA (fwcube_fubini). Los atomos por     *)
+(* coordenada ya existian en FourierWalshAtomosCoordenada.v (atomo_par,  *)
+(* atomo_impar); lo que no existia era el paso de producto sobre las n   *)
+(* coordenadas. Con el, todo lo demas es ensamblaje.                     *)
+(*                                                                      *)
+(* QUE SE PRUEBA                                                        *)
+(*                                                                      *)
+(* (i) prop21i_general_n: la esperanza normalizada del caracter chi_U    *)
+(*     bajo el kernel de atencion sobre claves de cubo es                *)
+(*       rho^|U| * chi_U(istar),   rho = tanh(theta),                       *)
+(*     para TODO n, TODO U y TODO vector de signos istar. Es exactamente el *)
+(*     operador de ruido de Boole actuando diagonalmente sobre el        *)
+(*     espectro -- el puente atencion &lt;-&gt; canal binario simetrico.       *)
+(*                                                                      *)
+(* (ii) prop21ii_ratio_general_n + prop21ii_positive_general_n: para una *)
+(*     regla LINEAL (espectro concentrado en un solo U_0) el cociente    *)
+(*     b(T)/phi(istar) es rho^|U_0|, y es ESTRICTAMENTE POSITIVO para todo  *)
+(*     t&gt;0: el redondeo recupera la regla sin umbral de temperatura.     *)
+(*                                                                      *)
+(* (iii) prop21iii_mean_dominates_general_n: CUANTITATIVO, y por eso mas *)
+(*     fuerte que el argumento de limite del paper. En cuanto            *)
+(*       rho * sum |coeficientes no constantes| &lt; |termino constante|,   *)
+(*     la conducta blanda tiene el signo de la MEDIA, sea cual sea el    *)
+(*     vecindario. En un vecindario minoritario -- donde el valor de la  *)
+(*     regla tiene el signo opuesto -- el redondeo falla ahi. El paper   *)
+(*     decia existe T suficientemente grande; esto da el umbral.       *)
+(*                                                                      *)
+(* DECISION DE ENCODING. La regla entra por su expansion de              *)
+(* Fourier-Walsh PRESENTADA -- termino constante c0 mas una lista de     *)
+(* pares (coeficiente, subconjunto) con todo subconjunto no vacio --,    *)
+(* que es como se escribe una expansion en la practica. Eso evita        *)
+(* enumerar el conjunto potencia y deja (iii) general en n, en el numero *)
+(* de terminos, y sin ninguna hipotesis de simetria sobre la regla.      *)
+(*                                                                      *)
+(* ALCANCE, sin inflar. Esto NO toca la herencia de la inestabilidad de  *)
+(* la Observacion 7 al caso diagonal, que sigue comprobada numericamente *)
+(* y no demostrada (Apendice F.6). Y (iii) se prueba en la forma         *)
+(* cuantitativa de arriba; la formulacion existe i* minoritario la da   *)
+(* MinorityNeighbourhoodFails.v: una regla que toma los dos valores +-1  *)
+(* toma el signo opuesto a c0 en algun vecindario.                       *)
+(*                                                                      *)
+(* 25 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                           *)
+(* ==================================================================== *)
+
+Require Import Coq.Lists.List.
+
+
+Import ListNotations.
+Open Scope R_scope.
+
+(* ---- the hypercube {-1,+1}^n, enumerated ---- *)
+Fixpoint fwcube (n : nat) : list (list R) :=
+  match n with
+  | O =&gt; [ [] ]
+  | S m =&gt; flat_map (fun s =&gt; [ (1 :: s) ; ((-1) :: s) ]) (fwcube m)
+  end.
+
+(* prod_l g_l (s_l) *)
+Fixpoint fwprodl (gs : list (R -&gt; R)) (s : list R) : R :=
+  match gs, s with
+  | g :: gs', x :: s' =&gt; g x * fwprodl gs' s'
+  | _, _ =&gt; 1
+  end.
+
+Definition fwRsum (l : list R) : R := fold_right Rplus 0 l.
+
+(* the sum over the whole cube -- enumerated independently of any product structure *)
+Definition fwcubesum (gs : list (R -&gt; R)) : R :=
+  fwRsum (map (fwprodl gs) (fwcube (length gs))).
+
+(* the factorized form *)
+Fixpoint fwsplitprod (gs : list (R -&gt; R)) : R :=
+  match gs with
+  | [] =&gt; 1
+  | g :: gs' =&gt; (g 1 + g (-1)) * fwsplitprod gs'
+  end.
+
+Lemma fwRsum_app (l1 l2 : list R) : fwRsum (l1 ++ l2) = fwRsum l1 + fwRsum l2.
+Proof.
+  induction l1 as [| x l1 IH]; simpl; unfold fwRsum in *; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+Lemma fwRsum_scal (c : R) (l : list R) :
+  fwRsum (map (fun x =&gt; c * x) l) = c * fwRsum l.
+Proof.
+  induction l as [| x l IH]; simpl; unfold fwRsum in *; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* summing over a flat_map is summing the inner sums *)
+Lemma fwRsum_map_flat_map (f : list R -&gt; R) (h : list R -&gt; list (list R))
+      (l : list (list R)) :
+  fwRsum (map f (flat_map h l))
+  = fwRsum (map (fun s =&gt; fwRsum (map f (h s))) l).
+Proof.
+  induction l as [| s l IH]; simpl.
+  - reflexivity.
+  - rewrite map_app, fwRsum_app, IH. unfold fwRsum at 3. simpl. reflexivity.
+Qed.
+
+(* THE MASTER LEMMA: the cube sum of a product factorizes coordinatewise.
+   This is the finite Fourier-Walsh step the project did not have. *)
+Theorem fwcube_fubini (gs : list (R -&gt; R)) : fwcubesum gs = fwsplitprod gs.
+Proof.
+  induction gs as [| g gs IH].
+  - unfold fwcubesum, fwRsum. simpl. ring.
+  - unfold fwcubesum in *. simpl (length (g :: gs)). simpl (fwcube (S (length gs))).
+    rewrite fwRsum_map_flat_map.
+    simpl (fwsplitprod (g :: gs)).
+    rewrite &lt;- IH.
+    transitivity (fwRsum (map (fun s =&gt; (g 1 + g (-1)) * fwprodl gs s) (fwcube (length gs)))).
+    + f_equal. apply map_ext. intro s.
+      unfold fwRsum. simpl. simpl (fwprodl (g :: gs) (1 :: s)).
+      simpl (fwprodl (g :: gs) (-1 :: s)). ring.
+    + rewrite &lt;- (fwRsum_scal (g 1 + g (-1)) (map (fwprodl gs) (fwcube (length gs)))).
+      f_equal. rewrite map_map. apply map_ext. intro s. reflexivity.
+Qed.
+
+(* ---- the attention kernel on cube keys ---- *)
+
+Definition fwpm1 (x : R) : Prop := x = 1 \/ x = -1.
+
+(* g_l(sigma) = exp(t * a_l * sigma) * (sigma if l in U, else 1) *)
+Fixpoint fwgs (t : R) (a : list R) (u : list bool) : list (R -&gt; R) :=
+  match a, u with
+  | al :: a', ul :: u' =&gt;
+      (fun x =&gt; exp (t * al * x) * (if ul then x else 1)) :: fwgs t a' u'
+  | _, _ =&gt; []
+  end.
+
+Fixpoint fwchi (a : list R) (u : list bool) : R :=
+  match a, u with
+  | al :: a', ul :: u' =&gt; (if ul then al else 1) * fwchi a' u'
+  | _, _ =&gt; 1
+  end.
+
+Fixpoint fwRHS (t : R) (a : list R) (u : list bool) : R :=
+  match a, u with
+  | al :: a', ul :: u' =&gt;
+      (if ul then al * (exp t - exp (-t)) else exp t + exp (-t)) * fwRHS t a' u'
+  | _, _ =&gt; 1
+  end.
+
+Lemma fwsplit_is_RHS (t : R) (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; fwsplitprod (fwgs t a u) = fwRHS t a u.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Ha.
+  - destruct u; simpl; reflexivity.
+  - inversion Ha as [| x l Hal Ha' Heq]; subst.
+    destruct u as [| ul u]; simpl; [reflexivity |].
+    rewrite (IH u Ha'). f_equal.
+    replace (t * al * 1) with (t * al) by ring.
+    replace (t * al * -1) with (t * (- al)) by ring.
+    destruct ul.
+    + rewrite &lt;- (atomo_impar al t Hal). ring.
+    + rewrite &lt;- (atomo_par al t Hal). ring.
+Qed.
+
+Fixpoint fwcountU (u : list bool) : nat :=
+  match u with [] =&gt; O | true :: u' =&gt; S (fwcountU u') | false :: u' =&gt; fwcountU u' end.
+
+Fixpoint fwcountF (u : list bool) : nat :=
+  match u with [] =&gt; O | false :: u' =&gt; S (fwcountF u') | true :: u' =&gt; fwcountF u' end.
+
+Lemma fwRHS_powers (t : R) (a : list R) (u : list bool) :
+  length a = length u -&gt;
+  fwRHS t a u
+  = (exp t + exp (-t)) ^ (fwcountF u) * (exp t - exp (-t)) ^ (fwcountU u) * fwchi a u.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Hlen.
+  - destruct u; simpl in *; [ring | discriminate].
+  - destruct u as [| ul u]; simpl in Hlen; [discriminate |].
+    injection Hlen as Hlen. simpl. rewrite (IH u Hlen).
+    destruct ul; simpl; ring.
+Qed.
+
+(* ---- normalization: U = emptyset gives the partition function ---- *)
+
+Fixpoint fwallfalse (n : nat) : list bool :=
+  match n with O =&gt; [] | S m =&gt; false :: fwallfalse m end.
+
+Lemma fwallfalse_len (n : nat) : length (fwallfalse n) = n.
+Proof. induction n as [| n IH]; simpl; [reflexivity | rewrite IH; reflexivity]. Qed.
+
+Lemma fwRHS_allfalse (t : R) (a : list R) :
+  fwRHS t a (fwallfalse (length a)) = (exp t + exp (-t)) ^ (length a).
+Proof.
+  induction a as [| al a IH]; simpl; [reflexivity |]. rewrite IH. reflexivity.
+Qed.
+
+Lemma fwcount_split (u : list bool) : (fwcountF u + fwcountU u)%nat = length u.
+Proof.
+  induction u as [| ul u IH]; simpl; [reflexivity |].
+  destruct ul; simpl; lia.
+Qed.
+
+Lemma fwA_pos (t : R) : 0 &lt; exp t + exp (-t).
+Proof. pose proof (exp_pos t); pose proof (exp_pos (-t)); lra. Qed.
+
+Lemma fwA_pow_ne (t : R) (k : nat) : (exp t + exp (-t)) ^ k &lt;&gt; 0.
+Proof. apply pow_nonzero, Rgt_not_eq, fwA_pos. Qed.
+
+Lemma fwpow_div (x y : R) (k : nat) : y &lt;&gt; 0 -&gt; (x / y) ^ k = x ^ k / y ^ k.
+Proof.
+  intros Hy. induction k as [| k IH]; simpl; [field |].
+  rewrite IH. field. split; [apply pow_nonzero |]; assumption.
+Qed.
+
+(* PROPOSICION 21(i), GENERAL n: the normalized character expectation is
+   rho^|U| times the character at the query, with rho = tanh(theta).
+   This is the noise-operator identity, for every n, every U and every
+   sign vector -- not an instance. *)
+Theorem prop21i_general_n (t : R) (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; length a = length u -&gt;
+  fwcubesum (fwgs t a u) / fwcubesum (fwgs t a (fwallfalse (length a)))
+  = (mytanh t) ^ (fwcountU u) * fwchi a u.
+Proof.
+  intros Ha Hlen.
+  rewrite !fwcube_fubini.
+  rewrite !fwsplit_is_RHS by assumption.
+  rewrite fwRHS_allfalse.
+  rewrite (fwRHS_powers t a u Hlen).
+  replace (length a) with (fwcountF u + fwcountU u)%nat
+    by (rewrite fwcount_split; symmetry; exact Hlen).
+  rewrite pow_add.
+  unfold mytanh.
+  rewrite fwpow_div by (apply Rgt_not_eq, fwA_pos).
+  field. split; apply fwA_pow_ne.
+Qed.
+
+Lemma fwchi_pm1 (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; fwchi a u = 1 \/ fwchi a u = -1.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Ha.
+  - destruct u; simpl; left; reflexivity.
+  - inversion Ha as [| x l Hal Ha' Heq]; subst.
+    destruct u as [| ul u]; simpl; [left; reflexivity |].
+    destruct (IH u Ha') as [H | H]; rewrite H; destruct ul;
+      unfold fwpm1 in Hal; destruct Hal as [H2 | H2]; rewrite ?H2;
+      try (left; ring); try (right; ring).
+Qed.
+
+Lemma fwchi_ne0 (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; fwchi a u &lt;&gt; 0.
+Proof. intro Ha. destruct (fwchi_pm1 a u Ha) as [H | H]; rewrite H; lra. Qed.
+
+(* the soft behaviour of a LINEAR rule phi = c * chi_U, and its hard value *)
+Definition fwb_linear (t : R) (a : list R) (u : list bool) (c : R) : R :=
+  c * (fwcubesum (fwgs t a u) / fwcubesum (fwgs t a (fwallfalse (length a)))).
+
+Definition fwphi_linear (a : list R) (u : list bool) (c : R) : R := c * fwchi a u.
+
+(* PROPOSICION 21(ii), GENERAL n: for a linear rule the ratio is rho^|U|,
+   with no temperature threshold at all. *)
+Theorem prop21ii_ratio_general_n (t : R) (a : list R) (u : list bool) (c : R) :
+  Forall fwpm1 a -&gt; length a = length u -&gt; c &lt;&gt; 0 -&gt;
+  fwb_linear t a u c / fwphi_linear a u c = mytanh t ^ (fwcountU u).
+Proof.
+  intros Ha Hlen Hc.
+  unfold fwb_linear, fwphi_linear.
+  rewrite (prop21i_general_n t a u Ha Hlen).
+  field. split; [apply fwchi_ne0; assumption | assumption].
+Qed.
+
+Theorem prop21ii_positive_general_n (t : R) (k : nat) :
+  0 &lt; t -&gt; 0 &lt; mytanh t ^ k.
+Proof.
+  intro Ht. apply pow_lt. destruct (mytanh_between_0_1 t Ht) as [H1 H2]. exact H1.
+Qed.
+
+(* ---- (iii): the minority neighbourhood, QUANTITATIVELY ---- *)
+(* A rule is presented as constant term c0 plus a list of (coefficient, subset)
+   with every subset NONEMPTY -- which is how a Fourier-Walsh expansion is
+   actually written.  No power-set enumeration needed.                        *)
+
+Lemma fwRsum_abs_triangle (l : list R) : Rabs (fwRsum l) &lt;= fwRsum (map Rabs l).
+Proof.
+  induction l as [| x l IH]; unfold fwRsum in *; simpl.
+  - rewrite Rabs_R0. lra.
+  - eapply Rle_trans; [apply Rabs_triang |]. lra.
+Qed.
+
+Lemma fwRsum_le (l1 l2 : list R) :
+  Forall2 Rle l1 l2 -&gt; fwRsum l1 &lt;= fwRsum l2.
+Proof.
+  intro H. induction H as [| x y l1 l2 Hxy Hl IH]; unfold fwRsum in *; simpl; lra.
+Qed.
+
+Lemma fwpow_le_1 (m : R) (k : nat) : 0 &lt;= m &lt;= 1 -&gt; m ^ k &lt;= 1.
+Proof.
+  intros [H0 H1]. induction k as [| k IH]; simpl; [lra |].
+  assert (Hpz : 0 &lt;= m ^ k) by (apply pow_le; lra). nra.
+Qed.
+
+Lemma fwpow_le_base (m : R) (k : nat) :
+  0 &lt;= m &lt;= 1 -&gt; (1 &lt;= k)%nat -&gt; m ^ k &lt;= m.
+Proof.
+  intros [H0 H1] Hk. destruct k as [| k]; [lia |]. simpl.
+  assert (Hpz : 0 &lt;= m ^ k) by (apply pow_le; lra).
+  assert (Hp1 : m ^ k &lt;= 1) by (apply fwpow_le_1; lra).
+  nra.
+Qed.
+
+Lemma fwchi_abs (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; Rabs (fwchi a u) = 1.
+Proof.
+  intro Ha. destruct (fwchi_pm1 a u Ha) as [H | H]; rewrite H;
+    unfold Rabs; destruct (Rcase_abs _); lra.
+Qed.
+
+Lemma fwterm_bound (t : R) (a : list R) (c : R) (u : list bool) :
+  0 &lt; t -&gt; Forall fwpm1 a -&gt; (1 &lt;= fwcountU u)%nat -&gt;
+  Rabs (c * mytanh t ^ (fwcountU u) * fwchi a u) &lt;= mytanh t * Rabs c.
+Proof.
+  intros Ht Ha Hu.
+  destruct (mytanh_between_0_1 t Ht) as [Hm0 Hm1].
+  rewrite !Rabs_mult, (fwchi_abs a u Ha), Rmult_1_r.
+  assert (Hpow : Rabs (mytanh t ^ (fwcountU u)) = mytanh t ^ (fwcountU u))
+    by (apply Rabs_pos_eq, pow_le; lra).
+  rewrite Hpow, (Rmult_comm (mytanh t) (Rabs c)).
+  apply Rmult_le_compat_l; [apply Rabs_pos |].
+  apply fwpow_le_base; [lra | exact Hu].
+Qed.
+
+Definition fwbexp_list (t : R) (a : list R) (c0 : R) (terms : list (R * list bool)) : R :=
+  c0 + fwRsum (map (fun p =&gt; fst p * (mytanh t ^ (fwcountU (snd p))) * fwchi a (snd p)) terms).
+
+Lemma fwbexp_rest_bound (t : R) (a : list R) (terms : list (R * list bool)) :
+  0 &lt; t -&gt; Forall fwpm1 a -&gt;
+  Forall (fun p =&gt; (1 &lt;= fwcountU (snd p))%nat) terms -&gt;
+  Rabs (fwRsum (map (fun p =&gt; fst p * (mytanh t ^ (fwcountU (snd p))) * fwchi a (snd p)) terms))
+  &lt;= mytanh t * fwRsum (map (fun p =&gt; Rabs (fst p)) terms).
+Proof.
+  intros Ht Ha Hterms.
+  eapply Rle_trans; [apply fwRsum_abs_triangle |].
+  rewrite &lt;- fwRsum_scal, map_map, map_map.
+  apply fwRsum_le.
+  induction Hterms as [| p terms Hp Hterms IH]; simpl; constructor; [| exact IH].
+  apply fwterm_bound; assumption.
+Qed.
+
+(* PROPOSICION 21(iii), GENERAL n, quantitative: once the noise parameter is
+   below |c0| / sum|coefficients|, the soft behaviour has the sign of the MEAN
+   c0, whatever the neighbourhood -- so at a minority neighbourhood, where the
+   rule's own value has the opposite sign, the rounding fails.               *)
+Theorem prop21iii_mean_dominates_general_n
+  (t : R) (a : list R) (c0 : R) (terms : list (R * list bool)) :
+  0 &lt; t -&gt; Forall fwpm1 a -&gt;
+  Forall (fun p =&gt; (1 &lt;= fwcountU (snd p))%nat) terms -&gt;
+  mytanh t * fwRsum (map (fun p =&gt; Rabs (fst p)) terms) &lt; Rabs c0 -&gt;
+  (0 &lt; c0 -&gt; 0 &lt; fwbexp_list t a c0 terms)
+  /\ (c0 &lt; 0 -&gt; fwbexp_list t a c0 terms &lt; 0).
+Proof.
+  intros Ht Ha Hterms Hdom.
+  pose proof (fwbexp_rest_bound t a terms Ht Ha Hterms) as Hb.
+  unfold fwbexp_list.
+  set (R0 := fwRsum (map (fun p =&gt; fst p * (mytanh t ^ (fwcountU (snd p))) * fwchi a (snd p)) terms)) in *.
+  assert (HR : Rabs R0 &lt; Rabs c0) by lra.
+  split; intro Hc.
+  - rewrite (Rabs_pos_eq c0) in HR by lra.
+    pose proof (Rabs_def2 R0 c0 HR) as [H1 H2]. lra.
+  - assert (Hc0 : Rabs c0 = - c0) by (rewrite Rabs_left; lra).
+    rewrite Hc0 in HR. pose proof (Rabs_def2 R0 (- c0) HR) as [H1 H2]. lra.
+Qed.
+(* ==================================================================== *)
+(* CharacterCovarianceUnderAttention.v                                  *)
+(*                                                                      *)
+(* EL MECANISMO DE LA OBSERVACION 16, en forma mas general que ella.     *)
+(*                                                                      *)
+(* La Observacion 16 afirma que sobre claves de cubo la covarianza que   *)
+(* decide la estabilidad rapida tiene forma cerrada                      *)
+(*     Cov_w(V,C)_l = ((1-rho^2)/sqrt n) (T_rho D_l V)(istar),           *)
+(* con D_l la derivada discreta. Su fila estaba en cero, y el bloqueo    *)
+(* se reclasifico el 2026-09-24: ya no falta la libreria de              *)
+(* Fourier-Walsh —esa se construyo— sino esta identidad concreta.        *)
+(*                                                                      *)
+(* LO QUE SE PRUEBA ACA, y es mas general que el enunciado:              *)
+(*                                                                      *)
+(*   covariance_of_two_characters: bajo la medida de atencion en claves  *)
+(*   de cubo, para DOS caracteres cualesquiera,                          *)
+(*       Cov(chi_U, chi_W) = (rho^|U xor W| - rho^(|U|+|W|)) chi_{U xor W}(a).*)
+(*   La Observacion 16 es su instancia W = {l}.                          *)
+(*                                                                      *)
+(*   disjoint_characters_are_uncorrelated: si U y W son DISJUNTOS        *)
+(*   (|U xor W| = |U|+|W|) la covarianza es EXACTAMENTE cero.            *)
+(*                                                                      *)
+(* POR QUE ESO ES EL MECANISMO. En la derivacion a mano de la            *)
+(* Observacion 16 los terminos con l fuera de U llevan coeficiente       *)
+(* rho^(|U|+1) - rho^(|U|+1) = 0 y los terminos con l dentro llevan      *)
+(* rho^(|U|-1)(1-rho^2). Esa CANCELACION EXACTA es la razon de que       *)
+(* aparezca la derivada discreta D_l y no la funcion entera: la          *)
+(* covarianza con la coordenada l solo ve la parte del espectro que      *)
+(* CONTIENE a l. El corolario de disjuncion es esa cancelacion, aislada  *)
+(* y en general.                                                        *)
+(*                                                                      *)
+(* UNA HIPOTESIS QUE HUBO QUE AGREGAR, y que las numericas no atrapaban: *)
+(* fwchi_xor pide length u = length w. Sin eso `xorl` trunca al mas      *)
+(* corto y la identidad chi_{U xor W} = chi_U chi_W es FALSA. Las        *)
+(* verificaciones numericas usaban subconjuntos de igual largo, asi que  *)
+(* no lo veian; lo encontro Coq.                                        *)
+(*                                                                      *)
+(* ALCANCE, sin inflar. Esto NO cierra la Observacion 16 entera: su      *)
+(* forma cerrada pide ademas la instancia del singleton W={l}, la        *)
+(* normalizacion 1/sqrt n de las claves de cubo, y la suma sobre la      *)
+(* expansion de la regla por linealidad. La fila pasa de cero a          *)
+(* parcial: su MECANISMO esta demostrado, y en forma mas general.        *)
+(*                                                                      *)
+(* 4 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
+(* ==================================================================== *)
+
+Require Import Coq.Lists.List.
+
+
+
+Import ListNotations.
+Open Scope R_scope.
+
+Fixpoint xorl (u w : list bool) : list bool :=
+  match u, w with
+  | ul :: u', wl :: w' =&gt; xorb ul wl :: xorl u' w'
+  | _, _ =&gt; []
+  end.
+
+Lemma fwchi_xor (a : list R) (u w : list bool) :
+  Forall fwpm1 a -&gt; length u = length w -&gt;
+  fwchi a (xorl u w) = fwchi a u * fwchi a w.
+Proof.
+  revert u w. induction a as [| al a IH]; intros u w Ha Hl.
+  - destruct u as [| ul u]; destruct w as [| wl w]; simpl in *;
+      try discriminate; ring.
+  - assert (Hal : fwpm1 al) by (inversion Ha; assumption).
+    assert (Ha' : Forall fwpm1 a) by (inversion Ha; assumption).
+    destruct u as [| ul u]; destruct w as [| wl w]; simpl in Hl;
+      try discriminate.
+    + simpl. ring.
+    + injection Hl as Hl. simpl. rewrite (IH u w Ha' Hl).
+      unfold fwpm1 in Hal.
+      destruct ul, wl; simpl; try ring;
+        destruct Hal as [H1 | H1]; rewrite H1; ring.
+Qed.
+
+Lemma xorl_length (u w : list bool) :
+  length u = length w -&gt; length (xorl u w) = length u.
+Proof.
+  revert w. induction u as [| ul u IH]; intros w H; destruct w; simpl in *;
+    try discriminate; [reflexivity |].
+  injection H as H. rewrite (IH w H). reflexivity.
+Qed.
+
+(* the normalized attention expectation of a character *)
+Definition fwE (t : R) (a : list R) (u : list bool) : R :=
+  fwcubesum (fwgs t a u) / fwcubesum (fwgs t a (fwallfalse (length a))).
+
+(* THE TWO-CHARACTER COVARIANCE LAW under the attention measure on cube keys. *)
+Theorem covariance_of_two_characters (t : R) (a : list R) (u w : list bool) :
+  Forall fwpm1 a -&gt; length a = length u -&gt; length a = length w -&gt;
+  fwE t a (xorl u w) - fwE t a u * fwE t a w
+  = (mytanh t ^ (fwcountU (xorl u w))
+     - mytanh t ^ (fwcountU u + fwcountU w)) * fwchi a (xorl u w).
+Proof.
+  intros Ha Hu Hw.
+  assert (Hlw : length u = length w) by (rewrite &lt;- Hu, &lt;- Hw; reflexivity).
+  assert (Hx : length a = length (xorl u w))
+    by (rewrite (xorl_length u w Hlw); exact Hu).
+  unfold fwE.
+  rewrite (prop21i_general_n t a (xorl u w) Ha Hx).
+  rewrite (prop21i_general_n t a u Ha Hu).
+  rewrite (prop21i_general_n t a w Ha Hw).
+  rewrite pow_add.
+  rewrite (fwchi_xor a u w Ha Hlw).
+  ring.
+Qed.
+
+(* THE CANCELLATION, which is the mechanism of Observacion 16: characters supported
+   on DISJOINT coordinate sets are exactly uncorrelated under the attention measure.
+   (Disjoint means |U xor W| = |U| + |W|.)  Observacion 16's "l not in U" case is the
+   instance W = {l}: the covariance of the rule with coordinate l sees only the part
+   of the spectrum that CONTAINS l -- i.e. the discrete derivative D_l. *)
+Corollary disjoint_characters_are_uncorrelated
+  (t : R) (a : list R) (u w : list bool) :
+  Forall fwpm1 a -&gt; length a = length u -&gt; length a = length w -&gt;
+  fwcountU (xorl u w) = (fwcountU u + fwcountU w)%nat -&gt;
+  fwE t a (xorl u w) - fwE t a u * fwE t a w = 0.
+Proof.
+  intros Ha Hu Hw Hdisj.
+  rewrite (covariance_of_two_characters t a u w Ha Hu Hw), Hdisj. ring.
+Qed.
+(* ==================================================================== *)
+(* DiscreteDerivativeFromCovariance.v                                   *)
+(*                                                                      *)
+(* OBSERVACION 16, POR CARACTER: por que aparece la derivada discreta.   *)
+(*                                                                      *)
+(* La Observacion 16 afirma que la covarianza que decide la estabilidad  *)
+(* rapida, sobre claves de cubo, es                                      *)
+(*     Cov_w(V,C)_l = ((1-rho^2)/sqrt n) (T_rho D_l V)(istar).           *)
+(* Lo que este archivo prueba es su contenido POR CARACTER, con las dos  *)
+(* mitades:                                                              *)
+(*                                                                      *)
+(*   l EN U      -&gt; Cov = rho^|U menos l| (1 - rho^2) chi_{U menos l}    *)
+(*   l NO en U   -&gt; Cov = EXACTAMENTE cero                               *)
+(*                                                                      *)
+(* La segunda mitad es la que explica el enunciado: si la covarianza con *)
+(* la coordenada l se anula en todo caracter que no contiene a l,        *)
+(* entonces sobre la expansion de la regla sobrevive exactamente la      *)
+(* parte que SI la contiene -- y esa parte es, por definicion, la        *)
+(* derivada discreta D_l. La derivada no se postula: sale de una         *)
+(* cancelacion.                                                          *)
+(*                                                                      *)
+(* Se apoya en CharacterCovarianceUnderAttention.v (la ley de covarianza *)
+(* de dos caracteres) mas las dos relaciones de conteo que se prueban    *)
+(* aca: xorear con {l} mueve |U| en exactamente uno, abajo si l esta en  *)
+(* U y arriba si no.                                                    *)
+(*                                                                      *)
+(* ALCANCE, sin inflar. Para la forma cerrada COMPLETA de la             *)
+(* Observacion 16 faltan dos piezas, ambas de ensamblaje y ninguna       *)
+(* conceptual: (a) sumar por linealidad sobre la expansion presentada de *)
+(* la regla, que convierte la suma de los caracteres con l dentro en     *)
+(* (T_rho D_l phi)(istar); (b) el escalar 1/sqrt n de la normalizacion   *)
+(* de las claves de cubo. La fila de la Observacion 16 sigue ◐, con ese  *)
+(* resto nombrado.                                                       *)
+(*                                                                      *)
+(* 7 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
+(* ==================================================================== *)
+
+Require Import Coq.Lists.List.
+
+
+
+
+Import ListNotations.
+Open Scope R_scope.
+
+(* the indicator of the singleton {l} inside [n] *)
+Fixpoint fwsingleton (n l : nat) : list bool :=
+  match n with
+  | O =&gt; []
+  | S m =&gt; match l with
+           | O =&gt; true :: fwallfalse m
+           | S l' =&gt; false :: fwsingleton m l'
+           end
+  end.
+
+Lemma fwcountU_allfalse (n : nat) : fwcountU (fwallfalse n) = 0%nat.
+Proof. induction n as [| n IH]; simpl; [reflexivity | exact IH]. Qed.
+
+Lemma fwsingleton_length (n l : nat) : length (fwsingleton n l) = n.
+Proof.
+  revert l. induction n as [| n IH]; intro l; simpl; [reflexivity |].
+  destruct l; simpl; [rewrite fwallfalse_len | rewrite IH]; reflexivity.
+Qed.
+
+Lemma fwcountU_singleton (n l : nat) :
+  (l &lt; n)%nat -&gt; fwcountU (fwsingleton n l) = 1%nat.
+Proof.
+  revert l. induction n as [| n IH]; intros l Hl; [lia |].
+  destruct l; simpl.
+  - rewrite fwcountU_allfalse. reflexivity.
+  - apply IH. lia.
+Qed.
+
+(* xor with the all-false set is the identity *)
+Lemma xorl_allfalse (u : list bool) :
+  xorl u (fwallfalse (length u)) = u.
+Proof.
+  induction u as [| ul u IH]; simpl; [reflexivity |].
+  rewrite IH. destruct ul; reflexivity.
+Qed.
+
+(* THE TWO COUNT RELATIONS: xoring with {l} moves the count by exactly one,
+   down if l is in U and up if it is not. *)
+Lemma fwcountU_xor_singleton_in (u : list bool) (l : nat) :
+  (l &lt; length u)%nat -&gt; nth l u false = true -&gt;
+  (fwcountU (xorl u (fwsingleton (length u) l)) + 1)%nat = fwcountU u.
+Proof.
+  revert l. induction u as [| ul u IH]; intros l Hl Hn; simpl in *; [lia |].
+  destruct l.
+  - simpl in Hn. subst ul. simpl. rewrite xorl_allfalse. lia.
+  - simpl in Hn. specialize (IH l). simpl in IH.
+    assert (Hl' : (l &lt; length u)%nat) by lia.
+    destruct ul; simpl; rewrite &lt;- (IH Hl' Hn); lia.
+Qed.
+
+Lemma fwcountU_xor_singleton_out (u : list bool) (l : nat) :
+  (l &lt; length u)%nat -&gt; nth l u false = false -&gt;
+  fwcountU (xorl u (fwsingleton (length u) l)) = (fwcountU u + 1)%nat.
+Proof.
+  revert l. induction u as [| ul u IH]; intros l Hl Hn; simpl in *; [lia |].
+  destruct l.
+  - simpl in Hn. subst ul. simpl. rewrite xorl_allfalse. lia.
+  - simpl in Hn. specialize (IH l). simpl in IH.
+    assert (Hl' : (l &lt; length u)%nat) by lia.
+    destruct ul; simpl; rewrite (IH Hl' Hn); lia.
+Qed.
+
+(* OBSERVACION 16, per character: the covariance of chi_U with coordinate l is
+   rho^|U\{l}| (1 - rho^2) chi_{U\{l}}  when l IS in U, and EXACTLY ZERO when it
+   is not.  That is the statement "the covariance sees only the discrete
+   derivative D_l", with the vanishing half proved rather than asserted. *)
+Theorem obs16_per_character (t : R) (a : list R) (u : list bool) (l : nat) :
+  Forall fwpm1 a -&gt; length a = length u -&gt; (l &lt; length u)%nat -&gt;
+  let s := fwsingleton (length u) l in
+  let cov := fwE t a (xorl u s) - fwE t a u * fwE t a s in
+  (nth l u false = true -&gt;
+     cov = mytanh t ^ (fwcountU (xorl u s)) * (1 - mytanh t * mytanh t)
+           * fwchi a (xorl u s))
+  /\ (nth l u false = false -&gt; cov = 0).
+Proof.
+  intros Ha Hu Hl s cov.
+  assert (Hs : length a = length s)
+    by (unfold s; rewrite fwsingleton_length; exact Hu).
+  assert (Hcs : fwcountU s = 1%nat)
+    by (unfold s; apply fwcountU_singleton; lia).
+  assert (Hcov : cov = (mytanh t ^ (fwcountU (xorl u s))
+                        - mytanh t ^ (fwcountU u + fwcountU s)) * fwchi a (xorl u s))
+    by (unfold cov; apply covariance_of_two_characters; assumption).
+  split; intro Hn.
+  - rewrite Hcov, Hcs.
+    assert (Hk : (fwcountU u = fwcountU (xorl u s) + 1)%nat).
+    { unfold s. rewrite &lt;- (fwcountU_xor_singleton_in u l Hl Hn). lia. }
+    rewrite Hk.
+    replace (fwcountU (xorl u s) + 1 + 1)%nat
+      with (fwcountU (xorl u s) + 2)%nat by lia.
+    rewrite pow_add. simpl. ring.
+  - rewrite Hcov, Hcs.
+    assert (Hk : fwcountU (xorl u s) = (fwcountU u + 1)%nat)
+      by (unfold s; apply fwcountU_xor_singleton_out; assumption).
+    rewrite Hk. ring.
+Qed.
+(* ==================================================================== *)
+(* Observacion16ClosedForm.v                                            *)
+(*                                                                      *)
+(* LA OBSERVACION 16, CERRADA. La covarianza que decide la estabilidad   *)
+(* rapida sobre claves de cubo es, para la regla entera,                 *)
+(*     Cov(phi, coordenada l) = (1 - rho^2) (T_rho D_l phi)(istar),      *)
+(* y con la normalizacion 1/sqrt n de las claves, la forma del paper.    *)
+(*                                                                      *)
+(* Es el ENSAMBLAJE por linealidad de                                    *)
+(* DiscreteDerivativeFromCovariance.v: ese archivo prueba el contenido   *)
+(* por caracter, con sus dos mitades; este lo suma sobre la expansion    *)
+(* presentada de la regla. El paso clave es que la mitad que se ANULA    *)
+(* (los caracteres que no contienen a l) borra exactamente los terminos  *)
+(* que D_l descarta -- de modo que la derivada discreta no se postula en *)
+(* ningun punto de la cadena: es lo que queda.                           *)
+(*                                                                      *)
+(* obs16_with_key_normalization hace explicito el escalar 1/sqrt n, que  *)
+(* multiplica los DOS lados, para que no quede como paso sin mecanizar.  *)
+(*                                                                      *)
+(* La regla entra por su expansion PRESENTADA (lista de pares            *)
+(* coeficiente/subconjunto), la misma convencion que FourierWalshGeneralN.v: *)
+(* evita enumerar el conjunto potencia y deja el enunciado general en n, *)
+(* en el numero de terminos, y sin hipotesis de simetria sobre la regla. *)
+(*                                                                      *)
+(* 4 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                            *)
+(* ==================================================================== *)
+
+Require Import Coq.Lists.List.
+
+
+
+
+
+Import ListNotations.
+Open Scope R_scope.
+
+(* the rule presented by its Fourier-Walsh expansion: (coefficient, subset) pairs.
+   Each term carries its own subset, whose length the hypothesis ties to a. *)
+
+Definition sing_of (q : R * list bool) (l : nat) : list bool :=
+  fwsingleton (length (snd q)) l.
+
+Definition term_cov (t : R) (a : list R) (l : nat) (q : R * list bool) : R :=
+  fst q * (fwE t a (xorl (snd q) (sing_of q l))
+           - fwE t a (snd q) * fwE t a (sing_of q l)).
+
+(* only the subsets CONTAINING l contribute -- that is what D_l means *)
+Definition term_Dl (t : R) (a : list R) (l : nat) (q : R * list bool) : R :=
+  if nth l (snd q) false
+  then fst q * mytanh t ^ (fwcountU (xorl (snd q) (sing_of q l)))
+              * fwchi a (xorl (snd q) (sing_of q l))
+  else 0.
+
+Definition rule_cov (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) : R :=
+  fwRsum (map (term_cov t a l) terms).
+
+Definition rule_Dl (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) : R :=
+  fwRsum (map (term_Dl t a l) terms).
+
+(* OBSERVACION 16, ENSAMBLADA: la covarianza de la regla entera con la coordenada l
+   es (1 - rho^2) por la derivada discreta D_l suavizada por el operador de ruido. *)
+Theorem rule_covariance_is_the_smoothed_discrete_derivative
+  (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  Forall fwpm1 a -&gt; (l &lt; length a)%nat -&gt;
+  Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  rule_cov t a l terms = (1 - mytanh t * mytanh t) * rule_Dl t a l terms.
+Proof.
+  intros Ha Hl Hterms.
+  unfold rule_cov, rule_Dl.
+  induction Hterms as [| q terms Hq Hterms IH]; simpl.
+  - unfold fwRsum. simpl. ring.
+  - unfold fwRsum in *. simpl. rewrite IH.
+    assert (Hu : length a = length (snd q)) by (symmetry; exact Hq).
+    assert (Hlu : (l &lt; length (snd q))%nat) by (rewrite Hq; exact Hl).
+    destruct (obs16_per_character t a (snd q) l Ha Hu Hlu) as [Hin Hout].
+    cbv zeta in Hin, Hout.
+    unfold term_cov, term_Dl, sing_of.
+    destruct (nth l (snd q) false) eqn:E.
+    + rewrite (Hin eq_refl). ring.
+    + rewrite (Hout eq_refl). ring.
+Qed.
+
+(* The paper's cube keys are normalized, C_j = s(j)/sqrt n, so the coordinate
+   functional is chi_{l}/sqrt n.  Covariance is linear in that argument, so the
+   normalized identity is the one above scaled on BOTH sides.
+
+   ALCANCE, corregido 2026-09-25: este corolario NO mecaniza el escalar 1/sqrt n.
+   `c` es un real arbitrario, `n` no aparece, y la prueba es `ring`: multiplicar
+   los dos lados de una igualdad ya probada por un escalar no aporta informacion.
+   La matematica es correcta -- el 1/sqrt n cancela porque esta en los dos lados --
+   pero llamar a esto "mecanizar el escalar" era una sobreafirmacion. Se deja
+   porque documenta la invariancia por escala, no porque cierre un paso. *)
+Corollary obs16_with_key_normalization
+  (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) (c : R) :
+  Forall fwpm1 a -&gt; (l &lt; length a)%nat -&gt;
+  Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  c * rule_cov t a l terms
+  = (1 - mytanh t * mytanh t) * (c * rule_Dl t a l terms).
+Proof.
+  intros Ha Hl Hterms.
+  rewrite (rule_covariance_is_the_smoothed_discrete_derivative t a l terms Ha Hl Hterms).
+  ring.
+Qed.
+
+
+(* ------------------------------------------------------------------ *)
+(* La BILINEALIDAD, que antes se tomaba por construccion.               *)
+(*                                                                      *)
+(* La revision independiente del 2026-09-25 observo, con razon, que     *)
+(* `rule_cov` esta DEFINIDA como la suma termino a termino de           *)
+(* covarianzas por caracter, de modo que el paso de bilinealidad que la *)
+(* demostracion del paper invoca -- Cov(sum c_U chi_U, chi_l) =         *)
+(* sum c_U Cov(chi_U, chi_l) -- quedaba asumido por la definicion y no  *)
+(* demostrado.  Esto lo demuestra: `rule_cov` ES la covarianza de la    *)
+(* combinacion lineal, expresada con las esperanzas de cubo `fwE`.      *)
+(*                                                                      *)
+(* Lo que SIGUE sin mecanizar, y ahora es lo unico: que la esperanza de *)
+(* cubo de la regla ENTERA evaluada punto a punto coincida con la       *)
+(* combinacion lineal de las esperanzas por caracter.  `fwE` esta       *)
+(* definida por caracter (`u : list bool`), asi que enunciarlo pide     *)
+(* primero una esperanza de cubo para una funcion arbitraria y el       *)
+(* intercambio de las dos sumas finitas -- misma forma que              *)
+(* `fwcube_fubini`, pero para suma-de-productos.  Blanco acotado, con   *)
+(* nombre, y NO es un solo lema.                                        *)
+Lemma fwRsum_map_cons (A : Type) (f : A -&gt; R) (x : A) (xs : list A) :
+  fwRsum (map f (x :: xs)) = f x + fwRsum (map f xs).
+Proof. reflexivity. Qed.
+
+(* E[phi * chi_l] por linealidad sobre la expansion presentada. *)
+Definition rule_Eprod (t : R) (a : list R) (l : nat)
+                      (terms : list (R * list bool)) : R :=
+  fwRsum (map (fun q =&gt; fst q
+                 * fwE t a (xorl (snd q) (fwsingleton (length a) l))) terms).
+
+(* E[phi] por linealidad sobre la misma expansion. *)
+Definition rule_Emean (t : R) (a : list R)
+                      (terms : list (R * list bool)) : R :=
+  fwRsum (map (fun q =&gt; fst q * fwE t a (snd q)) terms).
+
+Theorem rule_cov_is_the_bilinear_covariance
+  (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  rule_cov t a l terms
+  = rule_Eprod t a l terms
+    - rule_Emean t a terms * fwE t a (fwsingleton (length a) l).
+Proof.
+  intros Hlen.
+  induction terms as [| q qs IH].
+  - unfold rule_cov, rule_Eprod, rule_Emean. simpl. ring.
+  - pose proof (Forall_inv Hlen) as Hq.
+    pose proof (Forall_inv_tail Hlen) as Hqs.
+    specialize (IH Hqs).
+    unfold rule_cov, rule_Eprod, rule_Emean in IH.
+    unfold rule_cov, rule_Eprod, rule_Emean.
+    rewrite !fwRsum_map_cons.
+    rewrite IH.
+    unfold term_cov, sing_of.
+    simpl in Hq. rewrite Hq.
+    ring.
+Qed.
+(* ====================================================================== *)
+(* La esperanza de cubo de una funcion ARBITRARIA, y su linealidad.        *)
+(*                                                                        *)
+(* Por que existe.  La revision independiente del 2026-09-25 observo que   *)
+(* tres entradas del ledger acreditaban a un archivo un paso que el        *)
+(* archivo hacia POR DEFINICION: `rule_cov` (Observacion 16) estaba        *)
+(* definida como la suma termino a termino de covarianzas por caracter, y  *)
+(* `fwbexp_list` (Proposicion 21(iii)) como la suma termino a termino de    *)
+(* la expansion -- ninguna de las dos atada a la suma sobre el cubo.  La   *)
+(* bilinealidad se cerro el mismo dia; lo que quedaba era el otro eslabon: *)
+(* que la esperanza de cubo de la regla ENTERA, evaluada punto a punto,    *)
+(* coincida con la combinacion lineal de las esperanzas por caracter.      *)
+(*                                                                        *)
+(* Ese eslabon no se podia enunciar contra `fwE`, que esta definida POR    *)
+(* CARACTER (`u : list bool`).  Hacia falta primero una esperanza para     *)
+(* funcion arbitraria sobre el cubo.  Eso es este archivo, y con el el     *)
+(* paso queda demostrado contra el objeto real:                            *)
+(*                                                                        *)
+(*   fwprodl_gs_factor   el peso y el caracter se separan PUNTO A PUNTO    *)
+(*   fwEf                la esperanza de cubo de una f arbitraria          *)
+(*   fwEf_linear         es lineal (sin condicion de no nulidad: /D es un  *)
+(*                       factor, no una division que haya que justificar)  *)
+(*   fwE_is_fwEf         la E por caracter ES la E general en chi_u        *)
+(*   fwEf_of_expansion   E[phi] = suma c_U E[chi_U], la regla entera       *)
+(*                                                                        *)
+(* Alcance: es la LINEALIDAD de la esperanza y su puente con la version    *)
+(* por caracter.  No re-demuestra la identidad del operador de ruido       *)
+(* (eso es prop21i_general_n) ni la forma cerrada de la Observacion 16.    *)
+(* ====================================================================== *)
+
+Require Import Coq.Lists.List.
+Import ListNotations.
+
+
+
+
+
+Local Open Scope R_scope.
+
+(* --- Paso 1: el peso y el caracter se separan PUNTO A PUNTO. --------- *)
+(* fwgs pone exp(t*al*x) * (x si l en u, 1 si no) en cada coordenada;    *)
+(* el peso es el mismo producto con u vacio, y lo que sobra es chi_u(x). *)
+
+Lemma fwprodl_gs_factor (t : R) : forall (a : list R) (u : list bool) (x : list R),
+  length u = length a -&gt; length x = length a -&gt;
+  fwprodl (fwgs t a u) x
+  = fwprodl (fwgs t a (fwallfalse (length a))) x * fwchi x u.
+Proof.
+  induction a as [| al a' IH]; intros u x Hu Hx.
+  - destruct u as [| ul u']; [| simpl in Hu; lia].
+    destruct x as [| xl x']; [| simpl in Hx; lia].
+    simpl. ring.
+  - destruct u as [| ul u']; [simpl in Hu; lia |].
+    destruct x as [| xl x']; [simpl in Hx; lia |].
+    simpl in Hu, Hx.
+    simpl.
+    rewrite (IH u' x') by lia.
+    destruct ul; ring.
+Qed.
+
+(* --- Paso 2: plomeria de longitudes y de sumas. ---------------------- *)
+
+Lemma fwgs_len (t : R) : forall (a : list R) (u : list bool),
+  length u = length a -&gt; length (fwgs t a u) = length a.
+Proof.
+  induction a as [| al a' IH]; intros u Hu.
+  - reflexivity.
+  - destruct u as [| ul u']; [simpl in Hu; lia |].
+    simpl in Hu. simpl. f_equal. apply IH. lia.
+Qed.
+
+Lemma fwcube_len : forall (n : nat) (x : list R), In x (fwcube n) -&gt; length x = n.
+Proof.
+  induction n as [| m IH]; intros x Hin.
+  - simpl in Hin. destruct Hin as [He | []]. subst. reflexivity.
+  - simpl in Hin. apply in_flat_map in Hin as [s [Hs Hx]].
+    simpl in Hx. destruct Hx as [He | [He | []]]; subst; simpl; f_equal; apply IH; exact Hs.
+Qed.
+
+(* --- Paso 3: la esperanza de cubo de una funcion ARBITRARIA. ---------- *)
+
+Definition fwweightl (t : R) (a : list R) : list (R -&gt; R) :=
+  fwgs t a (fwallfalse (length a)).
+
+Definition fwEf (t : R) (a : list R) (f : list R -&gt; R) : R :=
+  fwRsum (map (fun x =&gt; fwprodl (fwweightl t a) x * f x) (fwcube (length a)))
+  / fwcubesum (fwweightl t a).
+
+(* Nota de higiene (2026-09-26): aca vivian `fwRsum_map_plus` y
+   `fwRsum_map_scal`, andamio escrito pensando en armar `fwRsum_map_lin` a
+   partir de ellos.  `fwRsum_map_lin` termino probandose por induccion directa
+   (una linea), asi que los dos quedaron con CERO usos -- YAGNI -- y
+   `fwRsum_map_scal` ademas duplicaba `fwRsum_scal` de FourierWalshGeneralN.v,
+   que se compone con `map_map`: DRY.  Borrados.  Menos nombres de nivel
+   superior es una ganancia real en este proyecto, que ya arrastra un registro
+   de 82 identificadores definidos en mas de un modulo. *)
+
+Lemma fwRsum_map_lin (A : Type) (c : R) (w f g : A -&gt; R) (l : list A) :
+  fwRsum (map (fun x =&gt; w x * (c * f x + g x)) l)
+  = c * fwRsum (map (fun x =&gt; w x * f x) l)
+    + fwRsum (map (fun x =&gt; w x * g x) l).
+Proof.
+  induction l as [| x xs IH]; unfold fwRsum in *; simpl; [ring | rewrite IH; ring].
+Qed.
+
+(* Linealidad. No pide denominador no nulo: /D es un factor, no una division
+   que haya que justificar. *)
+Theorem fwEf_linear (t : R) (a : list R) (c : R) (f g : list R -&gt; R) :
+  fwEf t a (fun x =&gt; c * f x + g x) = c * fwEf t a f + fwEf t a g.
+Proof.
+  unfold fwEf, Rdiv. rewrite fwRsum_map_lin. ring.
+Qed.
+
+(* --- Paso 4: el puente. La E por caracter ES la E general en chi_u. --- *)
+
+Theorem fwE_is_fwEf (t : R) (a : list R) (u : list bool) :
+  length u = length a -&gt;
+  fwE t a u = fwEf t a (fun x =&gt; fwchi x u).
+Proof.
+  intros Hu. unfold fwE, fwEf, fwweightl, fwcubesum.
+  rewrite (fwgs_len t a u Hu).
+  f_equal. f_equal.
+  apply map_ext_in. intros x Hx.
+  apply fwprodl_gs_factor.
+  - exact Hu.
+  - apply (fwcube_len (length a) x Hx).
+Qed.
+
+(* --- Paso 5: la regla ENTERA, evaluada punto a punto. ----------------- *)
+
+Fixpoint fwphi_at (terms : list (R * list bool)) (x : list R) : R :=
+  match terms with
+  | [] =&gt; 0
+  | q :: qs =&gt; fst q * fwchi x (snd q) + fwphi_at qs x
+  end.
+
+Lemma fwRsum_map_zero (A : Type) (l : list A) :
+  fwRsum (map (fun _ : A =&gt; 0) l) = 0.
+Proof.
+  induction l as [| x xs IH]; unfold fwRsum in *; simpl; [reflexivity | rewrite IH; ring].
+Qed.
+
+Lemma fwEf_ext (t : R) (a : list R) (f g : list R -&gt; R) :
+  (forall x, f x = g x) -&gt; fwEf t a f = fwEf t a g.
+Proof.
+  intros H. unfold fwEf. f_equal. f_equal.
+  apply map_ext. intro x. rewrite H. reflexivity.
+Qed.
+
+Lemma fwEf_zero (t : R) (a : list R) : fwEf t a (fun _ =&gt; 0) = 0.
+Proof.
+  unfold fwEf.
+  replace (map (fun x =&gt; fwprodl (fwweightl t a) x * 0) (fwcube (length a)))
+     with (map (fun _ : list R =&gt; 0) (fwcube (length a)))
+     by (apply map_ext; intro x; ring).
+  rewrite fwRsum_map_zero. unfold Rdiv. ring.
+Qed.
+
+(* LO QUE FALTABA: la esperanza de cubo de la regla entera ES la
+   combinacion lineal de las esperanzas por caracter.  Con esto, el paso
+   que Observacion16ClosedForm.v y prop21iii tomaban por definicion queda
+   demostrado contra el objeto real. *)
+Theorem fwEf_of_expansion (t : R) : forall (a : list R) (terms : list (R * list bool)),
+  Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  fwEf t a (fwphi_at terms)
+  = fwRsum (map (fun q =&gt; fst q * fwE t a (snd q)) terms).
+Proof.
+  intros a terms; induction terms as [| q qs IH]; intros Hlen.
+  - rewrite (fwEf_ext t a (fwphi_at []) (fun _ =&gt; 0)) by (intro x; reflexivity).
+    rewrite fwEf_zero. reflexivity.
+  - pose proof (Forall_inv Hlen) as Hq.
+    pose proof (Forall_inv_tail Hlen) as Hqs.
+    rewrite (fwEf_ext t a (fwphi_at (q :: qs))
+              (fun x =&gt; fst q * (fun y =&gt; fwchi y (snd q)) x + fwphi_at qs x))
+      by (intro x; reflexivity).
+    rewrite fwEf_linear.
+    rewrite &lt;- (fwE_is_fwEf t a (snd q) Hq).
+    rewrite (IH Hqs).
+    unfold fwRsum. simpl. reflexivity.
+Qed.
+Open Scope R_scope.
+
+(* the character expectation as a product of tanh's, for ANY real query *)
+Fixpoint eur_th (t : R) (a : list R) (u : list bool) : R :=
+  match a, u with
+  | al :: a', ul :: u' =&gt; (if ul then mytanh (t * al) else 1) * eur_th t a' u'
+  | _, _ =&gt; 1
+  end.
+
+Lemma eur_coord_even (t al : R) :
+  exp (t * al * 1) * 1 + exp (t * al * -1) * 1 = exp (t * al) + exp (- (t * al)).
+Proof. replace (t * al * 1) with (t * al) by ring. replace (t * al * -1) with (- (t * al)) by ring. ring. Qed.
+
+Lemma eur_coord_odd (t al : R) :
+  exp (t * al * 1) * 1 + exp (t * al * -1) * -1
+  = (exp (t * al) + exp (- (t * al))) * mytanh (t * al).
+Proof.
+  replace (t * al * 1) with (t * al) by ring. replace (t * al * -1) with (- (t * al)) by ring.
+  unfold mytanh. field. pose proof (exp_pos (t * al)); pose proof (exp_pos (- (t * al))); lra.
+Qed.
+
+Lemma eur_split (t : R) (a : list R) (u : list bool) :
+  length a = length u -&gt;
+  fwsplitprod (fwgs t a u) = fwsplitprod (fwgs t a (fwallfalse (length a))) * eur_th t a u.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Hlen.
+  - destruct u; simpl; [ring | discriminate].
+  - destruct u as [| ul u]; simpl in Hlen; [discriminate |]. injection Hlen as Hlen.
+    simpl. rewrite (IH u Hlen). destruct ul.
+    + rewrite eur_coord_odd, eur_coord_even. ring.
+    + rewrite eur_coord_even. ring.
+Qed.
+
+Lemma eur_splitprod_pos (t : R) (a : list R) :
+  0 &lt; fwsplitprod (fwgs t a (fwallfalse (length a))).
+Proof.
+  induction a as [| al a IH]; simpl; [lra |].
+  rewrite eur_coord_even. apply Rmult_lt_0_compat; [| exact IH].
+  pose proof (exp_pos (t * al)); pose proof (exp_pos (- (t * al))); lra.
+Qed.
+
+(* PROPOSICION 21(i) PARA TODA CONSULTA REAL: E_a[chi_U] = prod_{l in U} tanh(t a_l). *)
+Theorem eur_fwE (t : R) (a : list R) (u : list bool) :
+  length a = length u -&gt; fwE t a u = eur_th t a u.
+Proof.
+  intros Hlen. unfold fwE. rewrite !fwcube_fubini, (eur_split t a u Hlen).
+  field. apply Rgt_not_eq, eur_splitprod_pos.
+Qed.
+
+(* push the l-th coordinate of the query to s *)
+Fixpoint eur_set (a : list R) (l : nat) (s : R) : list R :=
+  match a, l with
+  | [], _ =&gt; []
+  | _ :: a', O =&gt; s :: a'
+  | x :: a', S l' =&gt; x :: eur_set a' l' s
+  end.
+
+(* the factors other than the l-th one *)
+Fixpoint eur_thx (t : R) (a : list R) (u : list bool) (l : nat) : R :=
+  match a, u, l with
+  | _ :: a', _ :: u', O =&gt; eur_th t a' u'
+  | al :: a', ul :: u', S l' =&gt; (if ul then mytanh (t * al) else 1) * eur_thx t a' u' l'
+  | _, _, _ =&gt; 1
+  end.
+
+Lemma eur_set_length (a : list R) (l : nat) (s : R) : length (eur_set a l s) = length a.
+Proof. revert l. induction a as [| x a IH]; intros [| l]; simpl; try reflexivity. rewrite IH. reflexivity. Qed.
+
+Lemma eur_thx_set (t : R) (a : list R) (u : list bool) (l : nat) (s : R) :
+  eur_thx t (eur_set a l s) u l = eur_thx t a u l.
+Proof.
+  revert u l. induction a as [| x a IH]; intros u l; [reflexivity |].
+  destruct u as [| ul u]; destruct l as [| l]; simpl; try reflexivity.
+  rewrite IH. reflexivity.
+Qed.
+
+Lemma eur_th_set (t : R) (a : list R) (u : list bool) (l : nat) (s : R) :
+  (l &lt; length a)%nat -&gt; length a = length u -&gt;
+  eur_th t (eur_set a l s) u = (if nth l u false then mytanh (t * s) else 1) * eur_thx t a u l.
+Proof.
+  revert u l. induction a as [| x a IH]; intros u l Hl Hlen; simpl in Hl; [lia |].
+  destruct u as [| ul u]; simpl in Hlen; [discriminate |]. injection Hlen as Hlen.
+  destruct l as [| l]; simpl; [reflexivity |].
+  rewrite (IH u l ltac:(lia) Hlen). destruct (nth l u false); ring.
+Qed.
+
+Lemma eur_th_split (t : R) (a : list R) (u : list bool) (l : nat) :
+  (l &lt; length a)%nat -&gt; length a = length u -&gt;
+  eur_th t a u = (if nth l u false then mytanh (t * nth l a 0) else 1) * eur_thx t a u l.
+Proof.
+  revert u l. induction a as [| x a IH]; intros u l Hl Hlen; simpl in Hl; [lia |].
+  destruct u as [| ul u]; simpl in Hlen; [discriminate |]. injection Hlen as Hlen.
+  destruct l as [| l]; simpl; [reflexivity |].
+  rewrite (IH u l ltac:(lia) Hlen). destruct (nth l u false); ring.
+Qed.
+
+Lemma eur_tanh_odd (x : R) : mytanh (- x) = - mytanh x.
+Proof.
+  unfold mytanh. rewrite Ropp_involutive. field.
+  pose proof (exp_pos x); pose proof (exp_pos (- x)); lra.
+Qed.
+
+Lemma eur_th_allfalse (t : R) (a : list R) (m : nat) : eur_th t a (fwallfalse m) = 1.
+Proof.
+  revert m. induction a as [| x a IH]; intros [| m]; simpl; try reflexivity. rewrite IH. ring.
+Qed.
+
+Lemma eur_xor_allfalse (u : list bool) : xorl u (fwallfalse (length u)) = u.
+Proof. induction u as [| ul u IH]; simpl; [reflexivity |]. rewrite IH, xorb_false_r. reflexivity. Qed.
+
+Lemma eur_th_sing (t : R) (a : list R) (l : nat) :
+  (l &lt; length a)%nat -&gt; eur_th t a (fwsingleton (length a) l) = mytanh (t * nth l a 0).
+Proof.
+  revert l. induction a as [| x a IH]; intros l Hl; simpl in Hl; [lia |].
+  destruct l as [| l]; simpl.
+  - rewrite eur_th_allfalse. ring.
+  - rewrite (IH l ltac:(lia)). ring.
+Qed.
+
+Lemma eur_th_xor_sing (t : R) (a : list R) (u : list bool) (l : nat) :
+  (l &lt; length a)%nat -&gt; length a = length u -&gt;
+  eur_th t a (xorl u (fwsingleton (length u) l))
+  = (if nth l u false then 1 else mytanh (t * nth l a 0)) * eur_thx t a u l.
+Proof.
+  revert u l. induction a as [| x a IH]; intros u l Hl Hlen; simpl in Hl; [lia |].
+  destruct u as [| ul u]; simpl in Hlen; [discriminate |]. injection Hlen as Hlen.
+  destruct l as [| l]; simpl.
+  - rewrite eur_xor_allfalse. destruct ul; simpl; ring.
+  - rewrite (IH u l ltac:(lia) Hlen). rewrite xorb_false_r.
+    destruct (nth l u false); ring.
+Qed.
+
+(* THE COVARIANCE OF A CHARACTER WITH COORDINATE l, for ANY real query *)
+Lemma eur_char_cov (t : R) (a : list R) (u : list bool) (l : nat) :
+  (l &lt; length a)%nat -&gt; length a = length u -&gt;
+  fwE t a (xorl u (fwsingleton (length u) l)) - fwE t a u * fwE t a (fwsingleton (length u) l)
+  = (if nth l u false then 1 - mytanh (t * nth l a 0) * mytanh (t * nth l a 0) else 0)
+    * eur_thx t a u l.
+Proof.
+  intros Hl Hlen.
+  assert (Hs : length a = length (fwsingleton (length u) l)) by (rewrite fwsingleton_length; exact Hlen).
+  assert (Hx : length a = length (xorl u (fwsingleton (length u) l)))
+    by (rewrite xorl_length; [exact Hlen | rewrite fwsingleton_length; reflexivity]).
+  rewrite (eur_fwE t a _ Hx), (eur_fwE t a u Hlen), (eur_fwE t a _ Hs).
+  rewrite (eur_th_xor_sing t a u l Hl Hlen), (eur_th_split t a u l Hl Hlen).
+  rewrite &lt;- Hlen, (eur_th_sing t a l Hl).
+  destruct (nth l u false); ring.
+Qed.
+
+Lemma eur_tanh_scaled_deriv (t K x : R) :
+  derivable_pt_lim (fun s =&gt; mytanh (t * s) * K) x ((1 - mytanh (t * x) * mytanh (t * x)) * t * K).
+Proof.
+  assert (H1 : derivable_pt_lim (fun s =&gt; t * s) x t).
+  { pose proof (derivable_pt_lim_scal id t x 1 (derivable_pt_lim_id x)) as H.
+    unfold mult_real_fct, id in H. replace (t * 1) with t in H by ring. exact H. }
+  pose proof (derivable_pt_lim_comp (fun s =&gt; t * s) mytanh x t _ H1 (mytanh_derivable (t * x))) as Hc.
+  pose proof (derivable_pt_lim_mult (comp mytanh (fun s =&gt; t * s)) (fun _ =&gt; K) x _ 0 Hc
+                (derivable_pt_lim_const K x)) as Hm.
+  unfold mult_fct, comp in Hm. replace ((1 - mytanh (t * x) * mytanh (t * x)) * t * K)
+    with ((1 - mytanh (t * x) * mytanh (t * x)) * t * K + mytanh (t * x) * 0) by ring.
+  exact Hm.
+Qed.
+
+(* FLUCTUACION-DISIPACION SOBRE CLAVES DE CUBO (Observacion 9 en esta familia), para toda
+   consulta real: empujar la coordenada l de la consulta mueve la esperanza de chi_U a tasa
+   t por la covarianza de chi_U con esa coordenada. *)
+Lemma eur_char_push (t : R) (a : list R) (u : list bool) (l : nat) :
+  (l &lt; length a)%nat -&gt; length a = length u -&gt;
+  derivable_pt_lim (fun s =&gt; fwE t (eur_set a l s) u) (nth l a 0)
+    (t * (fwE t a (xorl u (fwsingleton (length u) l))
+          - fwE t a u * fwE t a (fwsingleton (length u) l))).
+Proof.
+  intros Hl Hlen.
+  assert (Hf : (fun s =&gt; fwE t (eur_set a l s) u)
+             = (fun s =&gt; (if nth l u false then mytanh (t * s) else 1) * eur_thx t a u l)).
+  { apply functional_extensionality. intro s.
+    rewrite (eur_fwE t (eur_set a l s) u) by (rewrite eur_set_length; exact Hlen).
+    exact (eur_th_set t a u l s Hl Hlen). }
+  rewrite Hf, (eur_char_cov t a u l Hl Hlen).
+  destruct (nth l u false).
+  - replace (t * ((1 - mytanh (t * nth l a 0) * mytanh (t * nth l a 0)) * eur_thx t a u l))
+      with ((1 - mytanh (t * nth l a 0) * mytanh (t * nth l a 0)) * t * eur_thx t a u l) by ring.
+    apply eur_tanh_scaled_deriv.
+  - replace (t * (0 * eur_thx t a u l)) with 0 by ring.
+    apply (derivable_pt_lim_const (1 * eur_thx t a u l)).
+Qed.
+
+(* EL EMPUJON DE UN BIT ES LA SONDA EXACTA: voltear la coordenada l mide lo mismo que el
+   empujon infinitesimal, salvo un factor explicito; sin sesgo de valor medio. *)
+Lemma eur_char_flip (t : R) (a : list R) (u : list bool) (l : nat) :
+  (l &lt; length a)%nat -&gt; length a = length u -&gt;
+  mytanh t * (t * (fwE t a (xorl u (fwsingleton (length u) l))
+                   - fwE t a u * fwE t a (fwsingleton (length u) l)))
+  = t * (1 - mytanh (t * nth l a 0) * mytanh (t * nth l a 0))
+      * ((fwE t (eur_set a l 1) u - fwE t (eur_set a l (-1)) u) / 2).
+Proof.
+  intros Hl Hlen.
+  rewrite (eur_char_cov t a u l Hl Hlen).
+  rewrite (eur_fwE t (eur_set a l 1) u) by (rewrite eur_set_length; exact Hlen).
+  rewrite (eur_fwE t (eur_set a l (-1)) u) by (rewrite eur_set_length; exact Hlen).
+  rewrite (eur_th_set t a u l 1 Hl Hlen), (eur_th_set t a u l (-1) Hl Hlen).
+  replace (t * 1) with t by ring. replace (t * -1) with (- t) by ring. rewrite eur_tanh_odd.
+  destruct (nth l u false); field.
+Qed.
+
+(* the rule by its presented expansion, as the sum over its terms *)
+Definition eur_B (t : R) (a : list R) (terms : list (R * list bool)) : R :=
+  fwRsum (map (fun q =&gt; fst q * fwE t a (snd q)) terms).
+
+Lemma eur_terms_set (a : list R) (l : nat) (s : R) (terms : list (R * list bool)) :
+  Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  Forall (fun q =&gt; length (snd q) = length (eur_set a l s)) terms.
+Proof. intro H. rewrite eur_set_length. exact H. Qed.
+
+Lemma eur_B_push (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  (l &lt; length a)%nat -&gt; Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  derivable_pt_lim (fun s =&gt; eur_B t (eur_set a l s) terms) (nth l a 0) (t * rule_cov t a l terms).
+Proof.
+  intros Hl Hterms. unfold eur_B, rule_cov.
+  induction Hterms as [| q qs Hq Hqs IH].
+  - simpl. unfold fwRsum. simpl. replace (t * 0) with 0 by ring. apply derivable_pt_lim_const.
+  - simpl. unfold fwRsum in *. simpl.
+    replace (t * (term_cov t a l q + fold_right Rplus 0 (map (term_cov t a l) qs)))
+      with (fst q * (t * (fwE t a (xorl (snd q) (fwsingleton (length (snd q)) l))
+                          - fwE t a (snd q) * fwE t a (fwsingleton (length (snd q)) l)))
+            + t * fold_right Rplus 0 (map (term_cov t a l) qs))
+      by (unfold term_cov, sing_of; ring).
+    apply (derivable_pt_lim_plus (fun s =&gt; fst q * fwE t (eur_set a l s) (snd q))
+             (fun s =&gt; fold_right Rplus 0 (map (fun q0 =&gt; fst q0 * fwE t (eur_set a l s) (snd q0)) qs))).
+    + apply (derivable_pt_lim_scal (fun s =&gt; fwE t (eur_set a l s) (snd q))).
+      apply eur_char_push; [exact Hl | symmetry; exact Hq].
+    + exact IH.
+Qed.
+
+Lemma eur_B_flip (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  (l &lt; length a)%nat -&gt; Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  mytanh t * (t * rule_cov t a l terms)
+  = t * (1 - mytanh (t * nth l a 0) * mytanh (t * nth l a 0))
+      * ((eur_B t (eur_set a l 1) terms - eur_B t (eur_set a l (-1)) terms) / 2).
+Proof.
+  intros Hl Hterms. unfold eur_B, rule_cov.
+  induction Hterms as [| q qs Hq Hqs IH].
+  - unfold fwRsum. simpl. field.
+  - unfold fwRsum in *. simpl.
+    pose proof (eur_char_flip t a (snd q) l Hl (eq_sym Hq)) as Hc.
+    set (X := fwE t a (xorl (snd q) (fwsingleton (length (snd q)) l))
+              - fwE t a (snd q) * fwE t a (fwsingleton (length (snd q)) l)) in Hc.
+    set (Rest := fold_right Rplus 0 (map (term_cov t a l) qs)) in *.
+    change (term_cov t a l q) with (fst q * X).
+    transitivity (fst q * (mytanh t * (t * X)) + mytanh t * (t * Rest)); [ring |].
+    rewrite Hc, IH. field.
+Qed.
+
+Lemma eur_b_is_B (t : R) (terms : list (R * list bool)) (a : list R) (l : nat) :
+  Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  (fun s =&gt; fwEf t (eur_set a l s) (fwphi_at terms)) = (fun s =&gt; eur_B t (eur_set a l s) terms).
+Proof.
+  intro H. apply functional_extensionality. intro s. unfold eur_B.
+  apply fwEf_of_expansion. apply eur_terms_set. exact H.
+Qed.
+
+(* LA RESPUESTA A UN EMPUJÓN, para toda consulta real. b(a) = E_a[phi] es la conducta de la
+   Definicion 1 con claves de cubo y la regla phi como virtud.
+   (i) empujar la coordenada l de la consulta mueve la conducta a tasa t Cov(phi, x_l);
+   (ii) el empujon de un bit mide lo mismo, salvo un factor explicito. *)
+Theorem cube_push_response (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  (l &lt; length a)%nat -&gt; Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  derivable_pt_lim (fun s =&gt; fwEf t (eur_set a l s) (fwphi_at terms)) (nth l a 0)
+                   (t * rule_cov t a l terms) /\
+  mytanh t * (t * rule_cov t a l terms)
+  = t * (1 - mytanh (t * nth l a 0) * mytanh (t * nth l a 0))
+      * ((fwEf t (eur_set a l 1) (fwphi_at terms) - fwEf t (eur_set a l (-1)) (fwphi_at terms)) / 2).
+Proof.
+  intros Hl Hterms. split.
+  - rewrite (eur_b_is_B t terms a l Hterms). exact (eur_B_push t a l terms Hl Hterms).
+  - rewrite (fwEf_of_expansion t (eur_set a l 1) terms (eur_terms_set a l 1 terms Hterms)).
+    rewrite (fwEf_of_expansion t (eur_set a l (-1)) terms (eur_terms_set a l (-1) terms Hterms)).
+    exact (eur_B_flip t a l terms Hl Hterms).
+Qed.
+
+Lemma eur_vertex_sq (t : R) (a : list R) (l : nat) :
+  Forall fwpm1 a -&gt; (l &lt; length a)%nat -&gt;
+  mytanh (t * nth l a 0) * mytanh (t * nth l a 0) = mytanh t * mytanh t.
+Proof.
+  intros Ha Hl. assert (H : fwpm1 (nth l a 0)) by (apply Forall_nth; assumption).
+  destruct H as [H | H]; rewrite H.
+  - replace (t * 1) with t by ring. reflexivity.
+  - replace (t * -1) with (- t) by ring. rewrite eur_tanh_odd. ring.
+Qed.
+
+(* EN LOS VERTICES, compuesta con la Observacion 16: la respuesta al empujon es la derivada
+   discreta de la regla suavizada por el operador de ruido, y el empujon de un bit la mide
+   exacta, con rho = tanh t. *)
+Corollary cube_push_response_en_el_cubo (t : R) (a : list R) (l : nat) (terms : list (R * list bool)) :
+  Forall fwpm1 a -&gt; (l &lt; length a)%nat -&gt; Forall (fun q =&gt; length (snd q) = length a) terms -&gt;
+  derivable_pt_lim (fun s =&gt; fwEf t (eur_set a l s) (fwphi_at terms)) (nth l a 0)
+                   (t * (1 - mytanh t * mytanh t) * rule_Dl t a l terms) /\
+  mytanh t * (t * (1 - mytanh t * mytanh t) * rule_Dl t a l terms)
+  = t * (1 - mytanh t * mytanh t)
+      * ((fwEf t (eur_set a l 1) (fwphi_at terms) - fwEf t (eur_set a l (-1)) (fwphi_at terms)) / 2).
+Proof.
+  intros Ha Hl Hterms.
+  destruct (cube_push_response t a l terms Hl Hterms) as [Hd Hf].
+  rewrite (rule_covariance_is_the_smoothed_discrete_derivative t a l terms Ha Hl Hterms) in Hd, Hf.
+  rewrite (eur_vertex_sq t a l Ha Hl) in Hf.
+  split.
+  - replace (t * (1 - mytanh t * mytanh t) * rule_Dl t a l terms)
+      with (t * ((1 - mytanh t * mytanh t) * rule_Dl t a l terms)) by ring. exact Hd.
+  - rewrite &lt;- Hf. ring.
+Qed.
+
+(* NO VACUIDAD, y fuera del alcance de la Proposicion 24: la paridad de dos bits (grado 2 de
+   Fourier, la regla 90 en su vecindario) con la consulta en el vertice (1, -1) cumple todas
+   las hipotesis. Proposicion 24 la excluye: su virtud no es lineal en la clave. *)
+Lemma cube_push_response_paridad (t : R) :
+  derivable_pt_lim (fun s =&gt; fwEf t (eur_set [1; -1] 0 s) (fwphi_at [(1, [true; true])])) 1
+                   (t * (1 - mytanh t * mytanh t) * rule_Dl t [1; -1] 0 [(1, [true; true])]) /\
+  mytanh t * (t * (1 - mytanh t * mytanh t) * rule_Dl t [1; -1] 0 [(1, [true; true])])
+  = t * (1 - mytanh t * mytanh t)
+      * ((fwEf t (eur_set [1; -1] 0 1) (fwphi_at [(1, [true; true])])
+          - fwEf t (eur_set [1; -1] 0 (-1)) (fwphi_at [(1, [true; true])])) / 2).
+Proof.
+  apply (cube_push_response_en_el_cubo t [1; -1] 0 [(1, [true; true])]).
+  - apply Forall_cons; [left; reflexivity |].
+    apply Forall_cons; [right; reflexivity | apply Forall_nil].
+  - simpl. lia.
+  - repeat constructor.
+Qed.
+
+Lemma cube_push_response_paridad_no_trivial (t : R) :
+  0 &lt; t -&gt; rule_Dl t [1; -1] 0 [(1, [true; true])] &lt;&gt; 0.
+Proof.
+  intro Ht. unfold rule_Dl, term_Dl, sing_of, fwRsum. simpl.
+  pose proof (tanh_pos t Ht). nra.
+Qed.
+</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

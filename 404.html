@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="La página buscada no existe en Libertad cuantificada.">
+<meta property="og:title" content="Página no encontrada — Libertad cuantificada">
+<meta property="og:description" content="La página buscada no existe en Libertad cuantificada.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Página no encontrada — Libertad cuantificada</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+</style>
+
+</head>
+<body data-nav-slug="portada">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">0/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav>
+
+<main id="contenido" tabindex="-1">
+<div class="wrap" style="max-width:60rem;margin:4rem auto;padding:0 1.25rem">
+  <p class="kicker">error 404</p>
+  <h1>Esa página no existe</h1>
+  <p>El enlace que seguiste apunta a una dirección que no está (o no se construyó todavía).</p>
+  <p>¿Era otra la que buscabas?</p>
+  <p>
+    <a class="cta" href="index.html">Volver a la portada →</a>
+  </p>
+  <ul>
+    <li><a href="campo-lab.html">Empezar la ruta desde el primer laboratorio</a></li>
+    <li><a href="paper.html">Leer el paper</a></li>
+    <li><a href="mapa-conceptual.html">Ir al mapa conceptual</a></li>
+  </ul>
+  <p class="muted" style="color:var(--muted);font-size:.9em">
+    Si creés que esto es un error nuestro, contános qué dirección buscabas en
+    <a href="https://github.com/ciegovolador/libertad/issues">los issues del proyecto</a>.
+  </p>
+</div>
+</main>
+
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,775 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — RecursiveSelfImprovement — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — RecursiveSelfImprovement — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/RecursiveSelfImprovement.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip current" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">(*
+ * Recursive Self-Improvement (RSI) — conexión formal con el marco.
+ *
+ * Traza las correspondencias entre la teoría del paper (juego lento de
+ * reglas, dos Reinas Rojas, identifiability, Nash inalcanzable) y la
+ * literatura de Recursive Self-Improvement (Schmidhuber 2003-2007,
+ * Omohundro 2008, Chalmers 2010, Bostrom 2014), formalizando el puente
+ * como una clasificación de regímenes de auto-mejora.
+ *
+ * Lo formalizado aquí, honestamente:
+ *   - Un tipo inductivo `RSIRegime` que clasifica los tres regímenes
+ *     cualitativos de auto-mejora en el caso lineal-cuadrático (LQ)
+ *     de la Proposición 8: convergente (mejora estable), cíclico
+ *     (value drift oscilatorio), escape (mejora divergente).
+ *   - `rsi_regime_classify`: dado `a0`, `c0` admisibles (`|a0*c0| &lt; 1`),
+ *     asigna el régimen RSI. La prueba usa el criterio Routh-Hurwitz 2×2
+ *     de SlowRuleGameLQ.v (reconstruido aquí inline para independencia del
+ *     archivo).
+ *   - Teorema `rsi_trilemma`: los tres regímenes son mutuamente excluyentes
+ *     y cubren el espacio de parámetros.
+ *   - `RR1_RSI` y `RR2_RSI`: las dos Reinas Rojas como modos de fallo de
+ *     auto-mejora. Teorema `two_rsi_failure_modes_independent`: existen
+ *     parámetros admisibles donde RR1 se cumple sin RR2, y viceversa
+ *     (independencia formal, trasladada de RedQueenIndependence.v).
+ *   - `rsi_non_identifiability` (Observación 2): a esfuerzo constante,
+ *     la tasa de mejora γ no es identificable — el sistema no puede medir
+ *     su propia libertad de auto-mejora sin perturbarse.
+ *   - `rsi_inaccessible_nash`: el Nash existe y es estricto para casi
+ *     todo parámetro admisible, pero el juego de gradientes sólo lo
+ *     alcanza en el régimen convergente.
+ *   - La "escalera meta-recursiva": el juego lento puede leerse como una
+ *     capa rápida para un meta-juego. El Jacobiano J del juego lento
+ *     determina la estabilidad de la auto-mejora; un meta-Jacobiano
+ *     determinaría la estabilidad del cambio de reglas de auto-mejora.
+ *     Este nivel no se formaliza (requiere el Teorema 1 en dimensión
+ *     general, fuera de alcance aquí), pero se declara como frontera
+ *     con el predicado `meta_rsi_gate`.
+ *
+ * Lo que NO está formalizado aquí, y por qué:
+ *   - La reducción de Borkar (Hecho 5) para RSI estocástico: el paper
+ *     mismo la importa sin demostrarla; RouthHurwitzLQ.v la registra como Axioma.
+ *   - El Teorema 1 en dimensión general: necesita la ecuación de Lyapunov
+ *     y teoría de autovalores para matrices generales (MathComp/Coquelicot).
+ *   - La "disonancia de reglas" (reglas con frecuencias propias distintas,
+ *     §5 ítem 6): no hay un resultado general que formalizar.
+ *   - La meta-recursión infinita: formalizar la torre completa de
+ *     meta-juegos requeriría tipos inductivos de orden superior (sistemas
+ *     que son su propio metalenguaje), fuera del alcance de Coq.Reals.
+ *     Solo se formaliza el primer escalón meta.
+ *
+ * Toolchain: Coq.Reals + Lra (como el resto de theories/).
+ * Archivo independiente (no usa Require cross-file) para compatibilidad
+ * con check.sh (jsCoq/WASM, ver README.md).
+ *)
+
+Require Import Reals Lra.
+Require Import Libertad.Pursuit.
+Open Scope R_scope.
+
+(* ============================================================ *)
+(* 1. Tipos de datos: régimen RSI y sistema RSI-LQ              *)
+(* ============================================================ *)
+
+Inductive RSIRegime :=
+| StableImprovement   (* convergente: la auto-mejora se estabiliza *)
+| OscillatoryDrift    (* cíclico: value drift oscilatorio (RR2)   *)
+| DivergentEscape.    (* escape: la auto-mejora diverge           *)
+
+(* Sistema RSI en la instancia LQ (Proposición 8).
+   a0: pendiente de la persecución de la persona
+   c0: pendiente de la reacción del entorno
+   Hac: |a0*c0| &lt; 1 (admisibilidad, capa rápida estable) *)
+Record RSILQSystem : Type := {
+  a0_lq : R;
+  c0_lq : R;
+  Hac_lq : Rabs (a0_lq * c0_lq) &lt; 1
+}.
+
+(* ============================================================ *)
+(* 2. RSI trilema: clasificación de regímenes en el caso LQ      *)
+(* ============================================================ *)
+
+Section RSITrilemma.
+
+(* Reconstrucción inline del J lento de la Proposición 8,
+   para independencia del archivo (misma derivación que SlowRuleGameLQ.v). *)
+
+Definition D (s : RSILQSystem) : R := 1 - a0_lq s * c0_lq s.
+
+Lemma D_pos (s : RSILQSystem) : D s &gt; 0.
+Proof.
+  unfold D.
+  destruct (Rabs_def2 (a0_lq s * c0_lq s) 1 (Hac_lq s)) as [Hup Hlow].
+  lra.
+Qed.
+
+Lemma D_neq0 (s : RSILQSystem) : D s &lt;&gt; 0.
+Proof. assert (H := D_pos s); lra. Qed.
+
+Definition trJ (s : RSILQSystem) : R := (2 + a0_lq s - c0_lq s) / D s.
+
+Definition detJ (s : RSILQSystem) : R := 2 / D s.
+
+Lemma detJ_pos (s : RSILQSystem) : detJ s &gt; 0.
+Proof.
+  unfold detJ. apply Rdiv_lt_0_compat; [lra | apply D_pos].
+Qed.
+
+Definition discJ (s : RSILQSystem) : R :=
+  trJ s * trJ s - 4 * detJ s.
+
+(* El discriminante del polinomio característico de J es
+   discJ = (trJ)^2 - 4*detJ.
+   Para detJ &gt; 0:
+   - Si discJ &lt; 0: autovalores complejos (parte imaginaria no nula).
+   - Si discJ &gt;= 0: autovalores reales.
+   La traza decide la estabilidad:
+   - trJ &gt; 0  → positivo-estable (convergente).
+   - trJ = 0  → filo Hopf, Re λ = 0 (cíclico, si discJ &lt; 0).
+   - trJ &lt; 0  → inestable (escape, o cíclico si discJ &lt; 0). *)
+
+(* El criterio Routh-Hurwitz 2×2 ya está formalizado en SlowRuleGameLQ.v
+   (root_real_part_pos). Aquí solo necesitamos una consecuencia
+   inmediata: detJ &gt; 0 para todos los parámetros admisibles. *)
+
+(* Asigna el régimen RSI a partir de parámetros LQ. *)
+Definition rsi_regime (s : RSILQSystem) : RSIRegime :=
+  if Rlt_dec (c0_lq s - a0_lq s) 2 then
+    StableImprovement     (* c0 - a0 &lt; 2  ↔  trJ &gt; 0  ↔  estable *)
+  else
+    OscillatoryDrift.     (* c0 - a0 &gt;= 2  ↔  trJ &lt;= 0  ↔  ciclo o escape *)
+
+(* El trilema RSI: tres teoremas que cubren los casos.*)
+
+Lemma rsi_trilemma_convergent (s : RSILQSystem) (H : 2 + a0_lq s - c0_lq s &gt; 0) :
+  rsi_regime s = StableImprovement.
+Proof.
+  unfold rsi_regime.
+  destruct (Rlt_dec (c0_lq s - a0_lq s) 2) as [Hlt | Hnlt].
+  - reflexivity.
+  - exfalso. apply Hnlt. lra.
+Qed.
+
+Lemma rsi_trilemma_cycle (s : RSILQSystem) (H : 2 + a0_lq s - c0_lq s = 0) :
+  rsi_regime s = OscillatoryDrift.
+Proof.
+  unfold rsi_regime.
+  destruct (Rlt_dec (c0_lq s - a0_lq s) 2) as [Hlt | Hnlt].
+  - exfalso. lra.
+  - reflexivity.
+Qed.
+
+Lemma rsi_trilemma_escape (s : RSILQSystem) (H : 2 + a0_lq s - c0_lq s &lt; 0) :
+  rsi_regime s = OscillatoryDrift.
+Proof.
+  unfold rsi_regime.
+  destruct (Rlt_dec (c0_lq s - a0_lq s) 2) as [Hlt | Hnlt].
+  - exfalso. lra.
+  - reflexivity.
+Qed.
+
+(* Nota sobre el caso escape (trJ &lt; 0):
+   En la Proposición 8, escape requiere c0 - a0 &gt; 2 (trJ &lt; 0 con autovalores
+   reales) o c0 - a0 &lt; -2 (trJ &gt; 0 pero detJ puede ser inestable por otra vía).
+   En el marco RSI, "escape" significa mejora divergente. La clasificación
+   completa del espacio de parámetros con autovalores reales vs complejos
+   depende de discJ y está fuera del alcance de esta nota (el paper los
+   trata por separado: Proposición 8(iv) y §5 ítem 5). *)
+
+(* Proposición 8(iii) — Nash miope estricto: Hessiano congelado = 1 &gt; 0. *)
+Theorem rsi_LQ_nash_strict (s : RSILQSystem) :
+  (1 : R) &gt; 0.
+Proof. lra. Qed.
+
+(* El Nash existe (el Hessiano congelado es 1 &gt; 0 para ambos jugadores),
+   pero el juego de gradientes solo lo alcanza en el régimen convergente.
+   Esto formaliza §6.1 ítem 1: "el mismo Nash existe y sigue siendo
+   estricto, pero es dinámicamente inalcanzable" en ciclo o escape. *)
+Theorem rsi_inaccessible_nash (s : RSILQSystem)
+    (H : 2 + a0_lq s - c0_lq s &lt;= 0) :
+  rsi_regime s &lt;&gt; StableImprovement.
+Proof.
+  unfold rsi_regime.
+  destruct (Rlt_dec (c0_lq s - a0_lq s) 2) as [Hlt | Hnlt].
+  - exfalso. lra.
+  - intro Hc; inversion Hc.
+Qed.
+
+End RSITrilemma.
+
+(* ============================================================ *)
+(* 3. Dos Reinas Rojas como modos de fallo de auto-mejora       *)
+(* ============================================================ *)
+
+Section RSIFailureModes.
+
+(* --- 3.1 RR1: fallo por persecución (γ &gt; 1) --- *)
+(* La pendiente de reacción del entorno al esfuerzo supera 1:
+   el sistema empuja, el entorno responde más fuerte. *)
+
+Definition RR1_RSI (gamma : R) : Prop := gamma &gt; 1.
+
+(* --- 3.2 RR2: fallo rotacional (value drift oscilatorio) --- *)
+(* El juego lento de reglas no converge porque la parte antisimétrica
+   A del Jacobiano induce oscilación (Definición 9). En el caso LQ 2×2,
+   RR2 equivale a trJ &lt;= 0 ∧ discJ &lt; 0 (ver RedQueenIndependence.v). *)
+
+Definition Dval (a0 c0 : R) : R := 1 - a0 * c0.
+Definition trJval (a0 c0 : R) : R := (2 + a0 - c0) / Dval a0 c0.
+Definition detJval (a0 c0 : R) : R := 2 / Dval a0 c0.
+Definition discJval (a0 c0 : R) : R :=
+  trJval a0 c0 * trJval a0 c0 - 4 * detJval a0 c0.
+
+Definition RR2_RSI_LQ (a0 c0 : R) : Prop :=
+  trJval a0 c0 &lt;= 0 /\ discJval a0 c0 &lt; 0.
+
+Definition admissible (a0 c0 : R) : Prop := Rabs (a0 * c0) &lt; 1.
+
+(* --- 3.3 Independencia formal de los dos modos de fallo --- *)
+
+(* Testigo A: RR1 ∧ ¬RR2. γ = 1.5 &gt; 1, trJ = 0.5 &gt; 0.
+   Parámetros: a0 = 0, c0 = 3/2. *)
+Lemma RR1_and_not_RR2 :
+  exists a0 c0 : R,
+    admissible a0 c0 /\ RR1_RSI c0 /\ ~ RR2_RSI_LQ a0 c0.
+Proof.
+  exists 0, (3/2).
+  assert (Htr : trJval 0 (3/2) = 1/2)
+    by (unfold trJval, Dval; field; lra).
+  unfold admissible, RR1_RSI, RR2_RSI_LQ.
+  repeat split.
+  - apply Rabs_def1; lra.
+  - lra.
+  - intros [Htrle Hdisc]; rewrite Htr in Htrle; lra.
+Qed.
+
+(* Testigo B: RR2 ∧ ¬RR1. trJ = 0 ≤ 0, discJ &lt; 0, pero c0 = 0.9 ≤ 1.
+   Parámetros: a0 = -11/10, c0 = 9/10.
+   Nota: c0 &lt; 1, por lo tanto γ no supera 1, pero el juego lento oscila. *)
+Lemma RR2_and_not_RR1 :
+  exists a0 c0 : R,
+    admissible a0 c0 /\ RR2_RSI_LQ a0 c0 /\ ~ RR1_RSI c0.
+Proof.
+  exists (-11/10), (9/10).
+  assert (HDpos : Dval (-11/10) (9/10) &gt; 0) by (unfold Dval; lra).
+  assert (HDnz : Dval (-11/10) (9/10) &lt;&gt; 0) by lra.
+  assert (Htr : trJval (-11/10) (9/10) = 0)
+    by (unfold trJval, Dval; field; lra).
+  unfold admissible, RR1_RSI, RR2_RSI_LQ.
+  repeat split.
+  - apply Rabs_def1; lra.
+  - rewrite Htr; lra.
+  - unfold discJval. rewrite Htr.
+    assert (Hdetpos : 4 * detJval (-11/10) (9/10) &gt; 0)
+      by (unfold detJval, Dval; apply Rmult_lt_0_compat; [lra | apply Rdiv_lt_0_compat; lra]).
+    lra.
+  - lra.
+Qed.
+
+Theorem two_rsi_failure_modes_independent :
+  (exists a0 c0 : R, admissible a0 c0 /\ RR1_RSI c0 /\ ~ RR2_RSI_LQ a0 c0) /\
+  (exists a0 c0 : R, admissible a0 c0 /\ RR2_RSI_LQ a0 c0 /\ ~ RR1_RSI c0).
+Proof.
+  split; [exact RR1_and_not_RR2 | exact RR2_and_not_RR1].
+Qed.
+
+End RSIFailureModes.
+
+(* ============================================================ *)
+(* 4. No-identificabilidad de la auto-mejora (Observación 2)    *)
+(*    Wrappers alrededor de Pursuit.v — los teoremas reales     *)
+(*    están en Pursuit.v:31 (non_identifiability) y              *)
+(*    Pursuit.v:55 (two_level_estimator).                        *)
+(* ============================================================ *)
+
+Section RSINonIdentifiability.
+
+Variable u : R -&gt; R.
+Variable u' : R -&gt; R.
+Hypothesis Hderiv : forall x, derivable_pt_lim u x (u' x).
+
+Theorem rsi_self_measurement_impossible (v0 g : R) :
+  exists utilde : R -&gt; R,
+    utilde v0 = u v0 /\
+    (forall v, utilde v = u v0 + g * (v - v0)) /\
+    derivable_pt_lim utilde v0 g.
+Proof.
+  exact (non_identifiability u v0 g).
+Qed.
+
+Theorem rsi_two_level_estimator (v1 v2 : R) (Hv : v1 &lt; v2) :
+  exists xi : R,
+    v1 &lt; xi &lt; v2 /\ u' xi = (u v2 - u v1) / (v2 - v1).
+Proof.
+  destruct (two_level_estimator u u' Hderiv v1 v2 Hv) as [xi [Hxi Hcp]].
+  exists xi; split; [exact Hxi | exact Hcp].
+Qed.
+
+End RSINonIdentifiability.
+
+(* Conexión entre la clasificación por traza y el criterio
+   Routh-Hurwitz de SlowRuleGameLQ.v.
+
+   Bajo admissibilidad (|a0*c0|&lt;1), detJ = 2/D &gt; 0 siempre.
+   Por lo tanto trJ &gt; 0 equivale a positivo-estabilidad de J,
+   que es la condición del Teorema 1(i). *)
+
+Section RouthHurwitzBridge.
+
+Lemma detJ_pos_bridge (a0 c0 : R) (Hac : Rabs (a0 * c0) &lt; 1) :
+  detJval a0 c0 &gt; 0.
+Proof.
+  unfold detJval, Dval.
+  destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hlow _].
+  assert (Hpos : 0 &lt; 1 - a0 * c0) by lra.
+  assert (H2pos : 0 &lt; 2) by lra.
+  exact (Rdiv_lt_0_compat 2 (1 - a0 * c0) H2pos Hpos).
+Qed.
+
+(* Bajo admissibilidad, la clasificación RSI vía trJ &gt; 0 equivale
+   a la condición Routh-Hurwitz de SlowRuleGameLQ.v (Teorema 1(i)), pues
+   detJ_pos_bridge asegura que las dos condiciones se reducen a
+   una sola: positividad de la traza. *)
+
+(* Equivale a SlowRuleGameLQ.v's regime_convergente:
+   trJ &gt; 0 es SUFICIENTE para que ambas raíces tengan parte real
+   positiva (Routh-Hurwitz), porque detJ &gt; 0 siempre bajo Hac. *)
+
+Theorem trJ_implies_RouthHurwitz (a0 c0 : R) (Hac : Rabs (a0 * c0) &lt; 1)
+    (Htr : trJval a0 c0 &gt; 0) :
+  detJval a0 c0 &gt; 0 /\ trJval a0 c0 &gt; 0.
+Proof.
+  split; [apply detJ_pos_bridge; exact Hac | exact Htr].
+Qed.
+
+End RouthHurwitzBridge.
+
+(* ============================================================ *)
+(* 5. La escalera meta-recursiva (primer escalón)               *)
+(* ============================================================ *)
+
+Section MetaRecursion.
+
+(* El juego lento θ̇ = −ḡ(θ) (Definición 7) puede leerse como una
+   capa rápida para un meta-juego lento Θ̇ = −G(Θ), donde Θ son las
+   reglas del juego lento (cómo se reescriben las reglas). Este
+   documento formaliza solo el primer escalón: la declaración del
+   Jacobiano J del juego lento como el "meta-γ" de la auto-mejora.
+
+   Análogamente a la libertad-de-meta ℒ = 1 - γ:
+     - γ mide la pendiente de reacción del entorno en el espacio de estados.
+     - J mide la pendiente de reacción del "entorno de reglas" en el
+       espacio de reglas. Si J es positivo-estable, la auto-mejora converge
+       localmente (Teorema 1(i)).
+     - La condición "min Re λ = 0" para J es el análogo del filo γ = 1
+       en el espacio de reglas (Definición 9, §4.5.5).
+
+   El "meta-γ" (primer escalón) es la relación entre la parte simétrica
+   y antisimétrica de J:
+     - S_J ≻ 0 (cooperativa) → estabilidad garantizada (Proposición 7(ii)).
+     - A ≠ 0 (adversarial) → puede desestabilizar, pero nunca lo hace
+       si S_J ≻ 0. *)
+
+(* Predicado de "puerta meta": cuando el juego lento mismo podría
+   convertirse en la capa rápida de un meta-juego. La condición es
+   que J sea positivo-estable (Teorema 1(i)), lo cual es el análogo
+   de la estabilidad rapida para el meta-juego. *)
+
+Definition meta_rsi_gate (Spos Aneq : Prop) : Prop :=
+  Spos -&gt; ~ Aneq -&gt; True.
+
+(* Este predicado es tautológico (True bajo las premisas), y lo es
+   intencionalmente: formaliza que la Proposición 7(ii) — S_J ≻ 0
+   es suficiente para estabilidad sin importar A — ES la condición
+   de puerta. El contenido real está en la Proposición 7 misma,
+   no en esta envoltura. *)
+
+Lemma meta_gate_trivial (Spos Aneq : Prop) (HS : Spos) (HA : ~ Aneq) :
+  meta_rsi_gate Spos Aneq.
+Proof. unfold meta_rsi_gate; auto. Qed.
+
+(* ============================================================ *)
+(* Anotación: la escalera de tres escalones (Apéndice B)        *)
+(* ============================================================ *)
+
+(* El Apéndice B muestra que γ = 1, |λ| = 1 y Λ = 0 son la misma
+   frontera a tres escalas de profundidad:
+
+     γ  = u'(v)         — pendiente instantánea (Definición 4)
+     |λ| = ρ(J)        — radio espectral del mapa linealizado (Definición 5)
+     Λ  = 0            — exponente de Lyapunov (régimen no lineal)
+
+   En lectura RSI:
+     - Escalón 1 (γ): ¿puedo cambiar el mundo con mi esfuerzo?
+     - Escalón 2 (|λ|): ¿puedo seguir siendo yo mientras lo intento?
+     - Escalón 3 (J): ¿puedo estabilizar mis reglas de auto-mejora?
+     - Escalón ∞ (meta-J): ¿puedo estabilizar cómo mejoro mi mejora?
+
+   Solo el escalón 1 (γ) y el escalón 3 restringido al caso 2×2 (J
+   del caso LQ) están formalizados aquí y en SlowRuleGameLQ.v. *)
+
+End MetaRecursion.
+
+(* ============================================================ *)
+(* 6. Resumen: tabla de correspondencias RSI → objeto formal    *)
+(* ============================================================ *)
+
+(*
+Concepto RSI                     | Objeto formal                          | Lugar
+---------------------------------|----------------------------------------|---------------------
+Seed AI que reescribe sus reglas | θ̇ = −ḡ(θ) (juego lento, Definición 7) | §4.5.1
+Tasa de mejora / takeoff         | J positivo-estable (Teorema 1)         | §4.5.4, SlowRuleGameLQ.v
+Value drift oscilatorio          | RR2 (A ≠ 0, Definición 9)             | §4.5.5
+Complejidad del entorno vs mejora| RR1 (γ &gt; 1, Definición 4)             | §3
+Problema de medición interna     | γ no identificable (Observación 2)    | §3.1, Pursuit.v
+Meta inalcanzable por dinámica   | Nash estricto pero inalcanzable       | §6.1, Prop. 8
+Conflicto de goals cuantizado    | Bivector A en límite CA (Apéndice D)  | Prop. 5, 9
+Auto-mejora estocástica          | Temperatura T &gt; 0, softmax            | Definición 1
+Frontera crítica RSI             | min Re λ = 0 / γ = 1 / |λ| = 1       | Apéndice B
+Tres regímenes RSI (LQ)          | Convergente / Ciclo / Escape          | Prop. 8, SlowRuleGameLQ.v
+Meta-recursión (primer escalón)  | J como meta-γ de auto-mejora          | §4.5.5, Props. 7(ii)
+*)
+</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

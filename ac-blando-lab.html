@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Laboratorio del autómata blando: el puente entre reglas discretas y temperatura.">
+<meta property="og:title" content="Laboratorio del autómata blando — el puente a temperatura T">
+<meta property="og:description" content="Laboratorio del autómata blando: el puente entre reglas discretas y temperatura.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Laboratorio del autómata blando — el puente a temperatura T</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  body { padding: 1.5rem 1.25rem 4rem; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 76ch; }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  input[type=number] { width: 4.5em; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--bg); color: var(--ink); }
+  input[type=range] { width: 10em; }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent);
+    color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act.secondary { background: var(--code-bg); color: var(--ink); }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
+    color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset:hover { background: var(--accent-soft); }
+  .cols { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .col { flex: 1 1 260px; }
+  .col h3 { font-size: .9rem; margin: 0 0 .4em; color: var(--muted); }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; touch-action: none; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
+  .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
+  .readout b { display: block; font-size: 1.05rem; }
+  a { color: var(--accent); }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="ac-blando-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="ac-lab.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">7/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="current" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="54"><span class="fill" style="width:54%"></span></span></span><a class="arrow" href="levenshtein-lab.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="ac-lab.html"><link rel="prefetch" href="levenshtein-lab.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">07</span> de 13</p>
+  <h1>Laboratorio del autómata blando</h1>
+  <p class="eli5">Una foto puede estar nítida o desenfocada. Este laboratorio muestra cómo
+  una de las reglas de casillas del laboratorio anterior se "desenfoca" con la temperatura —
+  y cómo, al enfocar de nuevo, vuelve a ser exactamente la misma regla de siempre.</p>
+  <p class="sub">Proposición 1 (§2.3) y Proposición 16 (Apéndice L.3): un autómata celular clásico es la misma
+  computación de atención a temperatura cero. Cada celda blanda promedia por softmax sobre
+  los 8 patrones de vecindario posibles (igual mecánica que campo-lab.html, aplicada a un
+  vecindario 3-celdas); bajando T el softmax colapsa al patrón más cercano y, desde una
+  semilla binaria, el autómata blando reproduce el duro exactamente por debajo de un umbral T*.</p>
+
+  <div class="card" id="redondeo">
+    <div class="controls">
+      <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
+      <input type="range" id="rule-slider" min="0" max="255" value="110">
+      <label>T <input type="range" id="t-slider" min="0.01" max="2" step="0.01" value="0.5"></label>
+      <span id="t-val" class="note" style="margin:0"></span>
+      <button class="act secondary" id="t-zero-btn" title="Baja T al mínimo para ver el puente T→0 (duro)">Ver a T→0 (duro)</button>
+      <label><input type="checkbox" id="round-box"> redondear salida (Proposición 21)</label>
+      <button class="act" id="run-btn">Correr</button>
+      <button class="act secondary" id="reset-btn">Reiniciar</button>
+    </div>
+    <div class="controls">
+      <span class="note" style="margin:0">Presets:</span>
+      <button class="preset" data-rule="90">90</button>
+      <button class="preset" data-rule="30">30</button>
+      <button class="preset" data-rule="110">110</button>
+      <button class="preset" data-rule="150">150</button>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <h3>Autómata duro (T=0 exacto)</h3>
+        <canvas id="hard-canvas" width="440" height="360" role="img" aria-label="Autómata celular duro, temperatura exacta T=0"></canvas>
+      </div>
+      <div class="col">
+        <h3>Autómata blando (temperatura T)</h3>
+        <canvas id="soft-canvas" width="440" height="360" role="img" aria-label="Autómata celular blando, con temperatura T que suaviza las transiciones"></canvas>
+      </div>
+    </div>
+    <div class="readout">
+      <div>fila <b id="ro-row">—</b></div>
+      <div>divergencia media |duro−blando| <b id="ro-div">—</b></div>
+      <div>umbral T* aprox. <b id="ro-tstar">—</b></div>
+    </div>
+    <p class="note">La divergencia media entre columnas es una versión casera (L1, no la
+    definición formal) de la métrica de bisimulación a T>0: el paper la da en forma cerrada
+    para un paso (Proposición 17) y para trayectorias de tablero acotado (Proposición 18);
+    el tablero no acotado queda abierto (Apéndice N, ítem 2). Acá: con T bajo debería
+    mantenerse en cero (semi-conjugación exacta); al subir T crece. T* es donde deja de ser
+    exactamente cero en esta corrida.</p>
+  </div>
+
+
+  <div class="card" id="vol8" style="margin-top:1.5rem">
+    <h2 style="margin:0 0 .3em;font-size:1.15rem;">Sortear en vez de redondear</h2>
+    <p class="note" style="max-width:70ch">Un ejemplo para correr: tres
+    celdas, ocho vecindarios (m = 8), separación g = 2/3, la regla 90. En vez de redondear, cada celda
+    sortea su valor con los pesos de la atención. Un tablero de 100 celdas corre sorteado y exacto a la
+    vez, y se cuenta en cuántas celdas difieren. Las cotas son de Proposición 17
+    y Proposición 18; lo medido sale de la corrida.</p>
+    <div class="controls">
+      <label>Temperatura T <input type="range" id="v8-t" min="0.03" max="0.5" step="0.01" value="0.1"></label>
+      <span id="v8-t-val" class="note" style="margin:0"></span>
+      <button class="act" id="v8-run">Correr de nuevo</button>
+    </div>
+    <div class="readout">
+      <div>Una celda se equivoca, a lo sumo, con probabilidad <b id="v8-one">—</b></div>
+      <div>Celdas equivocadas por paso, cota <b id="v8-step">—</b> · medido <b id="v8-step-m">—</b></div>
+      <div>Suma con descuento ½ por paso, cota <b id="v8-sum">—</b> · máximo posible 100 · medido <b id="v8-sum-m">—</b></div>
+    </div>
+    <p class="note" style="max-width:70ch">Las cotas son condiciones suficientes: a T = 0,1 la de la suma
+    vale 178, por encima del máximo posible, y no informa; a T = 0,05 vale 0,23.</p>
+  </div>
+
+  <div class="card" id="empujon" style="margin-top:1.5rem">
+    <h2 style="margin:0 0 .3em;font-size:1.15rem;">Empujar lo que una regla lee</h2>
+    <p class="note" style="max-width:70ch">Tres celdas, y la regla fija: se mueve un poco lo que lee,
+    hacia una celda, y se mide cuánto cambia lo que devuelve. Con claves de cubo, esa derivada es
+    $t(1-\rho^2)$ por la derivada discreta de la regla promediada por el operador de ruido, con
+    $t=1/(3T)$ y $\rho=\tanh t$ (Observación 16). La última columna
+    la mide por diferencias finitas sobre la lectura misma.</p>
+    <div class="controls">
+      <label>Regla <select id="pu-rule"><option value="maj">mayoría</option><option value="par">paridad (izquierda · derecha)</option></select></label>
+      <button class="act secondary" id="pu-c0">izquierda +1</button>
+      <button class="act secondary" id="pu-c1">centro +1</button>
+      <button class="act secondary" id="pu-c2">derecha −1</button>
+      <label>Temperatura T <input type="range" id="pu-t" min="0.05" max="2" step="0.01" value="0.61"></label>
+      <span id="pu-t-val" class="note" style="margin:0"></span>
+    </div>
+    <table class="readout-table">
+      <thead><tr><th>celda</th><th>cambio al darla vuelta</th><th>promediado por el ruido</th><th>derivada, fórmula</th><th>derivada, medida</th></tr></thead>
+      <tbody id="pu-body"></tbody>
+    </table>
+    <p class="note" style="max-width:70ch">Con la mayoría en (+1, +1, −1), la celda de la derecha no
+    cambia la regla, y sin embargo la derivada no es cero: el ruido mezcla vecindarios donde esa celda
+    decide. Con T muy baja la derivada se apaga, porque una lectura sin duda no responde a un empujón chico.</p>
+  </div>
+
+  <p class="sub">Esto es lo que conecta con el resto del sitio: una regla puede ser exacta o
+  "aproximada de a poco" y seguir siendo, en el fondo, la misma regla — la diferencia entre
+  pensar de golpe y pensar con matices es una cuestión de grados, no de dos mundos separados. · v4</p>
+<p class="note"><a href="ac-lab.html">← Laboratorio de autómatas celulares</a> · <a href="levenshtein-lab.html">Siguiente en la ruta → Laboratorio de Levenshtein y complejidad económica</a> · <a href="paper.html#f-f-1">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('libertad-theme', next);
+  });
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
+  var tSlider = document.getElementById('t-slider'), tVal = document.getElementById('t-val');
+  var roundBox = document.getElementById('round-box');
+  var runBtn = document.getElementById('run-btn');
+  var hardCanvas = document.getElementById('hard-canvas'), hctx = hardCanvas.getContext('2d');
+  var softCanvas = document.getElementById('soft-canvas'), sctx = softCanvas.getContext('2d');
+  if (!hctx || !sctx) return;
+
+  var W = 90, cellPx, rowsMax;
+  var hardRow, softRow, y, running = false, timer = null;
+  var minDiverged = null;
+
+  var PATTERNS = [];
+  for (var k = 0; k < 8; k++) PATTERNS.push([(k >> 2) & 1, (k >> 1) & 1, k & 1]);
+
+  function ruleTable(n) {
+    var bits = [];
+    for (var i = 0; i < 8; i++) bits.push((n >> i) & 1);
+    return bits;
+  }
+
+  function reset() {
+    cellPx = Math.max(2, Math.floor(hardCanvas.width / W));
+    rowsMax = Math.floor(hardCanvas.height / cellPx);
+    hardRow = new Float64Array(W);
+    softRow = new Float64Array(W);
+    hardRow[Math.floor(W / 2)] = 1;
+    softRow[Math.floor(W / 2)] = 1;
+    y = 0;
+    minDiverged = null;
+    hctx.fillStyle = cssVar('--code-bg'); hctx.fillRect(0, 0, hardCanvas.width, hardCanvas.height);
+    sctx.fillStyle = cssVar('--code-bg'); sctx.fillRect(0, 0, softCanvas.width, softCanvas.height);
+    drawRow();
+    updateReadout();
+  }
+
+  function drawRow() {
+    for (var i = 0; i < W; i++) {
+      var hv = hardRow[i];
+      hctx.fillStyle = hv > 0.5 ? cssVar('--accent') : cssVar('--code-bg');
+      hctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
+      var sv = softRow[i];
+      var gray = Math.round(255 - sv * 200);
+      sctx.fillStyle = 'rgb(' + gray + ',' + Math.round(gray * 0.85) + ',' + Math.round(gray * 0.8) + ')';
+      sctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
+    }
+  }
+
+  function stepHard(table) {
+    var next = new Float64Array(W);
+    for (var i = 0; i < W; i++) {
+      var l = hardRow[(i - 1 + W) % W], c = hardRow[i], r = hardRow[(i + 1) % W];
+      var idx = (l << 2) | (c << 1) | r;
+      next[i] = table[idx];
+    }
+    return next;
+  }
+
+  function stepSoft(table, T) {
+    var next = new Float64Array(W);
+    for (var i = 0; i < W; i++) {
+      var l = softRow[(i - 1 + W) % W], c = softRow[i], r = softRow[(i + 1) % W];
+      var logits = PATTERNS.map(function (p) {
+        var d2 = (l - p[0]) * (l - p[0]) + (c - p[1]) * (c - p[1]) + (r - p[2]) * (r - p[2]);
+        return -d2 / T;
+      });
+      var m = Math.max.apply(null, logits);
+      var exps = logits.map(function (lg) { return Math.exp(lg - m); });
+      var Z = exps.reduce(function (s, e) { return s + e; }, 0);
+      var val = 0;
+      for (var k = 0; k < 8; k++) val += (exps[k] / Z) * table[k];
+      next[i] = roundBox.checked ? Math.round(val) : val;
+    }
+    return next;
+  }
+
+  function step() {
+    var table = ruleTable(parseInt(ruleNum.value, 10) || 0);
+    var T = parseFloat(tSlider.value);
+    hardRow = stepHard(table);
+    softRow = stepSoft(table, T);
+    y++;
+    if (y >= rowsMax) { running = false; runBtn.textContent = 'Correr'; return; }
+    drawRow();
+    updateReadout();
+  }
+
+  function updateReadout() {
+    tVal.textContent = 'T=' + parseFloat(tSlider.value).toFixed(2);
+    document.getElementById('ro-row').textContent = y + ' / ' + rowsMax;
+    var div = 0;
+    for (var i = 0; i < W; i++) div += Math.abs(hardRow[i] - softRow[i]);
+    div /= W;
+    document.getElementById('ro-div').textContent = div.toFixed(4);
+    if (div > 1e-6 && minDiverged === null) minDiverged = parseFloat(tSlider.value);
+    document.getElementById('ro-tstar').textContent = minDiverged === null ? '(sin divergencia aún)' : ('≤ ' + minDiverged.toFixed(2));
+  }
+
+  function loop() { if (!running) return; step(); timer = setTimeout(loop, 45); }
+
+  runBtn.addEventListener('click', function () {
+    if (reducedMotion) { step(); return; }
+    running = !running; runBtn.textContent = running ? 'Pausar' : 'Correr';
+    if (running) loop(); else clearTimeout(timer);
+  });
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    running = false; runBtn.textContent = 'Correr'; clearTimeout(timer); reset();
+  });
+  ruleSlider.addEventListener('input', function () { ruleNum.value = ruleSlider.value; reset(); });
+  ruleNum.addEventListener('input', function () {
+    var v = Math.max(0, Math.min(255, parseInt(ruleNum.value, 10) || 0));
+    ruleNum.value = v; ruleSlider.value = v; reset();
+  });
+  tSlider.addEventListener('input', updateReadout);
+  roundBox.addEventListener('change', reset);
+  document.getElementById('t-zero-btn').addEventListener('click', function () {
+    tSlider.value = '0.01';
+    updateReadout();
+    reset();
+  });
+  document.querySelectorAll('.preset').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ruleNum.value = btn.dataset.rule; ruleSlider.value = btn.dataset.rule; reset();
+    });
+  });
+
+  reset();
+})();
+</script><script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const L = 100, M = 8, G = 2 / 3, MU = 0.5, STEPS = 30;
+  const fmt = (x) => (x >= 100 ? x.toFixed(0) : x >= 1 ? x.toFixed(2) : x.toPrecision(2)).replace(".", ",");
+  const bits = (j) => [(j >> 2) & 1, (j >> 1) & 1, j & 1];
+  const rule90 = (j) => { const b = bits(j); return b[0] ^ b[2]; };
+  const index = (board, i) => (board[(i - 1 + L) % L] << 2) | (board[i] << 1) | board[(i + 1) % L];
+  function weights(t, star) {
+    const bs = bits(star), w = [];
+    for (let j = 0; j < M; j++) { const h = bits(j).reduce((a, x, k) => a + (x !== bs[k]), 0); w.push(Math.exp((1 - 2 * h / 3) / t)); }
+    const z = w.reduce((a, x) => a + x, 0); return w.map((x) => x / z);
+  }
+  function sample(w) { let u = Math.random(); for (let j = 0; j < M; j++) { u -= w[j]; if (u <= 0) return j; } return M - 1; }
+  function run() {
+    const t = parseFloat($("v8-t").value);
+    $("v8-t-val").textContent = fmt(t);
+    const one = (M - 1) * Math.exp(-G / t);
+    $("v8-one").textContent = fmt(one);
+    $("v8-step").textContent = fmt(L * one);
+    $("v8-sum").textContent = fmt((MU / ((1 - MU) * (1 - MU))) * L * L * one);
+    let exact = Array.from({ length: L }, () => (Math.random() < 0.5 ? 1 : 0)), sampled = exact.slice();
+    let perStep = 0, sum = 0;
+    for (let s = 1; s <= STEPS; s++) {
+      const nextExact = exact.map((_, i) => rule90(index(exact, i)));
+      const nextSampled = sampled.map((_, i) => rule90(sample(weights(t, index(sampled, i)))));
+      // errors this step alone: the sampled step against the exact step from the same board
+      perStep += sampled.reduce((a, _, i) => a + (rule90(sample(weights(t, index(sampled, i)))) !== rule90(index(sampled, i))), 0);
+      exact = nextExact; sampled = nextSampled;
+      sum += Math.pow(MU, s) * exact.reduce((a, x, i) => a + (x !== sampled[i]), 0);
+    }
+    $("v8-step-m").textContent = fmt(perStep / STEPS);
+    $("v8-sum-m").textContent = fmt(sum);
+  }
+  $("v8-t").addEventListener("input", run);
+  $("v8-run").addEventListener("click", run);
+  run();
+})();
+</script><script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const X = [];
+  for (const a of [1, -1]) for (const b of [1, -1]) for (const c of [1, -1]) X.push([a, b, c]);
+  const RULES = { maj: (x) => (x[0] + x[1] + x[2] > 0 ? 1 : -1), par: (x) => x[0] * x[2] };
+  const nb = [1, 1, -1];
+  const D = (f, l, x) => { const u = x.slice(), d = x.slice(); u[l] = 1; d[l] = -1; return (f(u) - f(d)) / 2; };
+  const smooth = (g, rho, a) => X.reduce((s, y) => s + g(y) * y.reduce((p, yi, i) => p * (yi === a[i] ? (1 + rho) / 2 : (1 - rho) / 2), 1), 0);
+  const read = (f, t, a) => { let z = 0, s = 0; for (const x of X) { const w = Math.exp(t * (a[0] * x[0] + a[1] * x[1] + a[2] * x[2])); z += w; s += w * f(x); } return s / z; };
+  const fmt = (v) => (Math.abs(v) < 5e-5 ? "0" : v.toFixed(4)).replace(".", ",");
+  function draw() {
+    const T = parseFloat($("pu-t").value), t = 1 / (3 * T), rho = Math.tanh(t), f = RULES[$("pu-rule").value];
+    $("pu-t-val").textContent = "T = " + T.toFixed(2).replace(".", ",") + " · ρ = " + rho.toFixed(3).replace(".", ",");
+    const names = ["izquierda", "centro", "derecha"], h = 1e-5;
+    $("pu-body").innerHTML = names.map((name, l) => {
+      const sm = smooth((y) => D(f, l, y), rho, nb), formula = t * (1 - rho * rho) * sm;
+      const up = nb.slice(), dn = nb.slice(); up[l] += h; dn[l] -= h;
+      const measured = (read(f, t, up) - read(f, t, dn)) / (2 * h);
+      return "<tr><td>" + name + "</td><td>" + fmt(D(f, l, nb)) + "</td><td>" + fmt(sm) + "</td><td>" + fmt(formula) + "</td><td>" + fmt(measured) + "</td></tr>";
+    }).join("");
+  }
+  [0, 1, 2].forEach((l) => $("pu-c" + l).addEventListener("click", () => {
+    nb[l] = -nb[l];
+    $("pu-c" + l).textContent = ["izquierda", "centro", "derecha"][l] + (nb[l] > 0 ? " +1" : " −1");
+    draw();
+  }));
+  $("pu-rule").addEventListener("change", draw);
+  $("pu-t").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

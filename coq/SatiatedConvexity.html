@@ -1,0 +1,968 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — SatiatedConvexity — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — SatiatedConvexity — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/SatiatedConvexity.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip current" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">Require Import Reals Lra Lia Arith.
+
+(**********************************************************************)
+(* SatiatedConvexity.v                                                *)
+(*                                                                     *)
+(* WASM-portable (no mathcomp) mechanization of the convexity core of  *)
+(* Observacion 6ter                                                     *)
+(* (sources/umbral-rapido-lento-cierre-regimen-saciado.md Lemmas 1      *)
+(* and 3):                                                              *)
+(* a weighted covariance built from nonnegative weights is PSD as a    *)
+(* quadratic form, and strictly so when the weights are all strictly   *)
+(* positive (as softmax weights always are) and the deviations span    *)
+(* the space. This is exactly the fact that makes the "saciado"        *)
+(* potential phi(p) = ln Z(W_q p) convex (Lemma 1) and strictly convex *)
+(* under the affine-span hypothesis (Lemma 3).                         *)
+(*                                                                     *)
+(* Scope decision: this mechanizes the ALGEBRAIC core (PSD-ness,       *)
+(* strict PSD-ness from span) in general dimension nd and region       *)
+(* count nR -- no restriction to d=1 or R=2. NOT mechanized here: the  *)
+(* smoothness bound L (needs the operator-norm-in-Loewner-order        *)
+(* machinery of coq/theories_native/OperatorNormAttention.v, which     *)
+(* bounds a DIFFERENT thing -- opnorm2_le_cov bounds cov(V,C) in       *)
+(* operator norm, not PSD-ness of cov(C,C) as a quadratic form, so it  *)
+(* is a genuinely separate fact, not reused here) and the              *)
+(* Baillon-Haddad/Opial convergence argument itself (real-analysis,    *)
+(* not attempted in this project's WASM Coq.Reals-only toolchain,      *)
+(* matching the precedent already set for Apendice K.3's own general-N *)
+(* convergence, "citado y derivado en sources/, no mecanizado").       *)
+(*                                                                     *)
+(* Verification: run                                                  *)
+(* `./coq/check.sh theories/SatiatedConvexity.v`.                      *)
+(**********************************************************************)
+
+(**********************************************************************)
+(* RankOnePrimitives.v                                                 *)
+(*                                                                     *)
+(* A TARGETED linear-algebra kit for R^d and d x d real matrices, from *)
+(* bare Reals -- no mathcomp, no external package (this project's WASM *)
+(* jsCoq build only ships coq-base / coq-arith / coq-reals /           *)
+(* coq-collections). This is deliberately NOT a general rank / SVD     *)
+(* library: it provides exactly the two extremal rank facts that three *)
+(* stuck results in this project need, in characterizations that avoid *)
+(* dimension theory altogether.                                        *)
+(*                                                                     *)
+(* Scope decisions, stated up front so nothing is over-claimed:        *)
+(*                                                                     *)
+(*  * "rank &lt;= 1" is FORMALIZED AS "is an outer product u v^T".  For   *)
+(*    real matrices this is an exact characterization of rank &lt;= 1     *)
+(*    (a matrix has rank &lt;= 1 iff it factors through a line), so no    *)
+(*    generality is lost -- but it needs no notion of dimension of a   *)
+(*    span, which is what a rank library would have to build.          *)
+(*  * "rank = d" (full rank) is FORMALIZED AS injectivity of the       *)
+(*    transpose map u |-&gt; W^T u on indices 0..n.  Again exact for real *)
+(*    square matrices (rank W = d iff W^T injective), again free of    *)
+(*    dimension theory.                                                *)
+(*  * "the family {u u^T : u in R^d} spans Sym(d)" is proved in its    *)
+(*    DUAL (annihilator) form: any bilinear pairing that kills every   *)
+(*    u u^T kills every symmetric matrix.  In finite dimension this is *)
+(*    equivalent to the spanning statement, and it is the form the     *)
+(*    downstream argument actually consumes.  A constructive witness   *)
+(*    for d = 2 (explicit three-term decomposition of an arbitrary     *)
+(*    symmetric 2x2 matrix into outer squares) is given as well, so    *)
+(*    the primal direction is not left purely abstract.                *)
+(*                                                                     *)
+(* Indices run 0..n throughout, i.e. d = n+1 (the sum_f_R0 convention  *)
+(* used everywhere else in this project: FluctuationDissipation.v,     *)
+(* PopoviciuVarianceBound.v, BivectorLagrange.v).  Everything is       *)
+(* general in n, i.e. general in the dimension d &gt;= 1.                 *)
+(*                                                                     *)
+(* Consumers:                                                          *)
+(*  - GradientTiedReadUniqueness.v  (Observacion 6bis of paper.md;     *)
+(*    sources/virtud-condiciones-como-capacidad.md 1.3 + Etapa 1 audit)*)
+(*  - DisonanciaRankChain.v         (sources/disonancia-rango-ape-     *)
+(*    demostrado.md, the rank(XY) &lt;= rank(X) step left open there)     *)
+(*                                                                     *)
+(* Verification: run `./coq/check.sh theories/RankOnePrimitives.v`.    *)
+(**********************************************************************)
+
+Open Scope R_scope.
+
+(* ================================================================== *)
+(* 0. Generic sum_f_R0 helpers (same idiom as PopoviciuVarianceBound) *)
+(* ================================================================== *)
+
+Lemma sum_f_R0_ext (f g : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; f i = g i) -&gt; sum_f_R0 f k = sum_f_R0 g k.
+Proof.
+  induction k as [| k IH]; intro Hfg.
+  - simpl. apply Hfg, le_n.
+  - simpl. rewrite IH, (Hfg (S k) (le_n _)).
+    + reflexivity.
+    + intros i Hi. apply Hfg, le_S, Hi.
+Qed.
+
+Lemma sum_f_R0_plus (f g : nat -&gt; R) (k : nat) :
+  sum_f_R0 (fun i =&gt; f i + g i) k = sum_f_R0 f k + sum_f_R0 g k.
+Proof.
+  induction k as [|k IH]; simpl; [ring | rewrite IH; ring].
+Qed.
+
+Lemma sum_f_R0_scal_l (f : nat -&gt; R) (c : R) (k : nat) :
+  sum_f_R0 (fun i =&gt; c * f i) k = c * sum_f_R0 f k.
+Proof.
+  induction k as [|k IH]; simpl; [ring | rewrite IH; ring].
+Qed.
+
+Lemma sum_f_R0_scal_r (f : nat -&gt; R) (c : R) (k : nat) :
+  sum_f_R0 (fun i =&gt; f i * c) k = sum_f_R0 f k * c.
+Proof.
+  induction k as [|k IH]; simpl; [ring | rewrite IH; ring].
+Qed.
+
+Lemma sum_f_R0_zero (f : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; f i = 0) -&gt; sum_f_R0 f k = 0.
+Proof.
+  induction k as [|k IH]; intro H.
+  - simpl. apply H, le_n.
+  - simpl.
+    assert (Hs : sum_f_R0 f k = 0) by (apply IH; intros i Hi; apply H, le_S, Hi).
+    rewrite Hs, (H (S k) (le_n _)). ring.
+Qed.
+
+(* Fubini for finite double sums -- needed to transpose a double sum.  *)
+Lemma sum_f_R0_swap (f : nat -&gt; nat -&gt; R) (p q : nat) :
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; f i j) q) p
+  = sum_f_R0 (fun j =&gt; sum_f_R0 (fun i =&gt; f i j) p) q.
+Proof.
+  induction p as [|p IH].
+  - simpl. apply sum_f_R0_ext. intros j _. reflexivity.
+  - simpl. rewrite IH. rewrite &lt;- sum_f_R0_plus.
+    apply sum_f_R0_ext. intros j _. reflexivity.
+Qed.
+
+(* Canonical basis vector e_i, as in BivectorLagrange.v. *)
+Definition delta (i k : nat) : R := if Nat.eq_dec k i then 1 else 0.
+
+Lemma delta_diag (i : nat) : delta i i = 1.
+Proof. unfold delta. destruct (Nat.eq_dec i i) as [_|Hc]; [reflexivity | now elim Hc]. Qed.
+
+Lemma delta_offdiag (i k : nat) : k &lt;&gt; i -&gt; delta i k = 0.
+Proof. intro H. unfold delta. destruct (Nat.eq_dec k i) as [Hc|_]; [now elim H | reflexivity]. Qed.
+
+Lemma sum_delta (g : nat -&gt; R) (i n : nat) :
+  (i &lt;= n)%nat -&gt; sum_f_R0 (fun k =&gt; delta i k * g k) n = g i.
+Proof.
+  revert i. induction n as [|n IH]; intros i Hi.
+  - assert (i = 0%nat) by lia. subst i. simpl. rewrite delta_diag. ring.
+  - simpl. destruct (Nat.eq_dec i (S n)) as [Heq|Hne].
+    + subst i.
+      assert (Hz : sum_f_R0 (fun k =&gt; delta (S n) k * g k) n = 0).
+      { apply sum_f_R0_zero. intros k Hk.
+        rewrite delta_offdiag by lia. ring. }
+      rewrite Hz, delta_diag. ring.
+    + assert (Hi' : (i &lt;= n)%nat) by lia.
+      rewrite (IH i Hi'), (delta_offdiag i (S n)) by lia. ring.
+Qed.
+
+(* ================================================================== *)
+(* 1. Vectors, matrices, and the basic operations                     *)
+(* ================================================================== *)
+
+Definition Vec := nat -&gt; R.
+Definition Mat := nat -&gt; nat -&gt; R.
+
+(* Equality / symmetry only on the live index range 0..n. *)
+Definition Meq (n : nat) (M P : Mat) : Prop :=
+  forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; M i j = P i j.
+
+Definition Msym (n : nat) (M : Mat) : Prop :=
+  forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; M i j = M j i.
+
+Definition outer (u v : Vec) : Mat := fun i j =&gt; u i * v j.
+Definition transp (M : Mat) : Mat := fun i j =&gt; M j i.
+Definition mvec (n : nat) (M : Mat) (u : Vec) : Vec :=
+  fun i =&gt; sum_f_R0 (fun k =&gt; M i k * u k) n.
+Definition mmul (n : nat) (M P : Mat) : Mat :=
+  fun i j =&gt; sum_f_R0 (fun k =&gt; M i k * P k j) n.
+Definition mscale (c : R) (M : Mat) : Mat := fun i j =&gt; c * M i j.
+
+Definition vzero (n : nat) (u : Vec) : Prop := forall k, (k &lt;= n)%nat -&gt; u k = 0.
+Definition vnonzero (n : nat) (u : Vec) : Prop := exists k, (k &lt;= n)%nat /\ u k &lt;&gt; 0.
+Definition Mzero (n : nat) (M : Mat) : Prop :=
+  forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; M i j = 0.
+
+Lemma Meq_refl (n : nat) (M : Mat) : Meq n M M.
+Proof. intros i j _ _. reflexivity. Qed.
+
+Lemma Meq_sym (n : nat) (M P : Mat) : Meq n M P -&gt; Meq n P M.
+Proof. intros H i j Hi Hj. symmetry. now apply H. Qed.
+
+Lemma Meq_trans (n : nat) (M P Q : Mat) : Meq n M P -&gt; Meq n P Q -&gt; Meq n M Q.
+Proof. intros H1 H2 i j Hi Hj. rewrite (H1 i j Hi Hj). now apply H2. Qed.
+
+(* mvec is linear -- used to move between u, v and u + v. *)
+Lemma mvec_add (n : nat) (M : Mat) (u v : Vec) (i : nat) :
+  mvec n M (fun k =&gt; u k + v k) i = mvec n M u i + mvec n M v i.
+Proof.
+  unfold mvec. rewrite &lt;- sum_f_R0_plus.
+  apply sum_f_R0_ext. intros k _. ring.
+Qed.
+
+Lemma mvec_scal (n : nat) (M : Mat) (c : R) (u : Vec) (i : nat) :
+  mvec n M (fun k =&gt; c * u k) i = c * mvec n M u i.
+Proof.
+  unfold mvec. rewrite &lt;- sum_f_R0_scal_l.
+  apply sum_f_R0_ext. intros k _. ring.
+Qed.
+
+Lemma mvec_zero (n : nat) (M : Mat) (u : Vec) :
+  vzero n u -&gt; forall i, mvec n M u i = 0.
+Proof.
+  intros Hu i. unfold mvec. apply sum_f_R0_zero.
+  intros k Hk. rewrite (Hu k Hk). ring.
+Qed.
+
+(* ================================================================== *)
+(* 2. Rank &lt;= 1 = "is an outer product", and its product stability    *)
+(*    (this is the special case of rank(XY) &lt;= min(rank X, rank Y)    *)
+(*    that sources/disonancia-rango-ape-demostrado.md 3 needs)        *)
+(* ================================================================== *)
+
+Definition rank_le_1 (n : nat) (M : Mat) : Prop :=
+  exists u v : Vec, Meq n M (outer u v).
+
+Lemma rank_le_1_outer (n : nat) (u v : Vec) : rank_le_1 n (outer u v).
+Proof. exists u, v. apply Meq_refl. Qed.
+
+Lemma rank_le_1_zero (n : nat) (M : Mat) : Mzero n M -&gt; rank_le_1 n M.
+Proof.
+  intro H. exists (fun _ =&gt; 0), (fun _ =&gt; 0).
+  intros i j Hi Hj. unfold outer. rewrite (H i j Hi Hj). ring.
+Qed.
+
+(* A rank-one factor absorbs a matrix on either side. *)
+Lemma mmul_outer_l (n : nat) (A : Mat) (u v : Vec) :
+  Meq n (mmul n A (outer u v)) (outer (mvec n A u) v).
+Proof.
+  intros i j Hi Hj. unfold mmul, outer, mvec.
+  rewrite &lt;- sum_f_R0_scal_r. apply sum_f_R0_ext. intros k _. ring.
+Qed.
+
+Lemma mmul_outer_r (n : nat) (u v : Vec) (B : Mat) :
+  Meq n (mmul n (outer u v) B) (outer u (mvec n (transp B) v)).
+Proof.
+  intros i j Hi Hj. unfold mmul, outer, mvec, transp.
+  rewrite &lt;- sum_f_R0_scal_l. apply sum_f_R0_ext. intros k _. ring.
+Qed.
+
+Lemma mmul_ext_l (n : nat) (M M' B : Mat) :
+  Meq n M M' -&gt; Meq n (mmul n M B) (mmul n M' B).
+Proof.
+  intros H i j Hi Hj. unfold mmul.
+  apply sum_f_R0_ext. intros k Hk. now rewrite (H i k Hi Hk).
+Qed.
+
+Lemma mmul_ext_r (n : nat) (A M M' : Mat) :
+  Meq n M M' -&gt; Meq n (mmul n A M) (mmul n A M').
+Proof.
+  intros H i j Hi Hj. unfold mmul.
+  apply sum_f_R0_ext. intros k Hk. now rewrite (H k j Hk Hj).
+Qed.
+
+(* rank(M X) &lt;= rank(M) in the only case we need: rank(M) &lt;= 1. *)
+Theorem rank_le_1_mmul_right (n : nat) (M X : Mat) :
+  rank_le_1 n M -&gt; rank_le_1 n (mmul n M X).
+Proof.
+  intros [u [v Huv]]. exists u, (mvec n (transp X) v).
+  apply (Meq_trans n _ (mmul n (outer u v) X)).
+  - now apply mmul_ext_l.
+  - apply mmul_outer_r.
+Qed.
+
+(* rank(X M) &lt;= rank(M), same restriction. *)
+Theorem rank_le_1_mmul_left (n : nat) (X M : Mat) :
+  rank_le_1 n M -&gt; rank_le_1 n (mmul n X M).
+Proof.
+  intros [u [v Huv]]. exists (mvec n X u), v.
+  apply (Meq_trans n _ (mmul n X (outer u v))).
+  - now apply mmul_ext_r.
+  - apply mmul_outer_l.
+Qed.
+
+Lemma rank_le_1_transp (n : nat) (M : Mat) :
+  rank_le_1 n M -&gt; rank_le_1 n (transp M).
+Proof.
+  intros [u [v Huv]]. exists v, u.
+  intros i j Hi Hj. unfold transp, outer.
+  rewrite (Huv j i Hj Hi). unfold outer. ring.
+Qed.
+
+Lemma rank_le_1_scale (n : nat) (c : R) (M : Mat) :
+  rank_le_1 n M -&gt; rank_le_1 n (mscale c M).
+Proof.
+  intros [u [v Huv]]. exists (fun k =&gt; c * u k), v.
+  intros i j Hi Hj. unfold mscale, outer.
+  rewrite (Huv i j Hi Hj). unfold outer. ring.
+Qed.
+
+(* rank(u v^T) = 1 exactly when both factors are nonzero: the matrix
+   is nonzero iff u &lt;&gt; 0 and v &lt;&gt; 0 (with rank &lt;= 1 always). *)
+Lemma outer_zero_l (n : nat) (u v : Vec) : vzero n u -&gt; Mzero n (outer u v).
+Proof. intros H i j Hi _. unfold outer. rewrite (H i Hi). ring. Qed.
+
+Lemma outer_zero_r (n : nat) (u v : Vec) : vzero n v -&gt; Mzero n (outer u v).
+Proof. intros H i j _ Hj. unfold outer. rewrite (H j Hj). ring. Qed.
+
+Theorem outer_nonzero_iff (n : nat) (u v : Vec) :
+  (exists i j, (i &lt;= n)%nat /\ (j &lt;= n)%nat /\ outer u v i j &lt;&gt; 0)
+  &lt;-&gt; (vnonzero n u /\ vnonzero n v).
+Proof.
+  split.
+  - intros [i [j [Hi [Hj Hne]]]]. unfold outer in Hne. split.
+    + exists i. split; [exact Hi|]. intro Hu. apply Hne. rewrite Hu. ring.
+    + exists j. split; [exact Hj|]. intro Hv. apply Hne. rewrite Hv. ring.
+  - intros [[i [Hi Hu]] [j [Hj Hv]]].
+    exists i, j. repeat split; [exact Hi | exact Hj |].
+    unfold outer. now apply Rmult_integral_contrapositive_currified.
+Qed.
+
+(* ================================================================== *)
+(* 3. A symmetric rank-one matrix has parallel factors                *)
+(*    (x y^T = y x^T and y &lt;&gt; 0  ==&gt;  x = c y).                       *)
+(* ================================================================== *)
+
+Theorem outer_sym_parallel (n : nat) (x y : Vec) :
+  Msym n (outer x y) -&gt; vnonzero n y -&gt;
+  exists c : R, forall j, (j &lt;= n)%nat -&gt; x j = c * y j.
+Proof.
+  intros Hsym [k [Hk Hyk]].
+  exists (x k / y k). intros j Hj.
+  (* symmetry at (j,k): x j * y k = x k * y j *)
+  assert (H := Hsym j k Hj Hk). unfold outer in H.
+  field_simplify_eq; [ | exact Hyk ].
+  rewrite H. ring.
+Qed.
+
+(* ================================================================== *)
+(* 4. Polarization, and: {u u^T} spans Sym(d)                         *)
+(*                                                                    *)
+(* bil n K u v is the bilinear pairing sum_{i,j} K i j u_i v_j; the    *)
+(* quadratic form of K is bil n K u u.  The theorem below says: if     *)
+(* that quadratic form vanishes at every u -- i.e. if the linear       *)
+(* functional K annihilates every outer square u u^T -- then K also    *)
+(* annihilates every symmetric matrix.  Dually: span {u u^T} covers    *)
+(* all of Sym(d).                                                     *)
+(* ================================================================== *)
+
+Definition bil (n : nat) (K : Mat) (u v : Vec) : R :=
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; K i j * (u i * v j)) n) n.
+
+Definition pairing (n : nat) (K S : Mat) : R :=
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; K i j * S i j) n) n.
+
+Lemma bil_is_pairing_outer (n : nat) (K : Mat) (u v : Vec) :
+  bil n K u v = pairing n K (outer u v).
+Proof.
+  unfold bil, pairing, outer. apply sum_f_R0_ext. intros i _.
+  apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+Lemma bil_add_l (n : nat) (K : Mat) (u v w : Vec) :
+  bil n K (fun k =&gt; u k + v k) w = bil n K u w + bil n K v w.
+Proof.
+  unfold bil. rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _.
+  rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+Lemma bil_add_r (n : nat) (K : Mat) (u v w : Vec) :
+  bil n K w (fun k =&gt; u k + v k) = bil n K w u + bil n K w v.
+Proof.
+  unfold bil. rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros i _.
+  rewrite &lt;- sum_f_R0_plus. apply sum_f_R0_ext. intros j _. ring.
+Qed.
+
+(* Polarization at the level of matrices: (u+v)(u+v)^T is u u^T,
+   v v^T and the symmetrized cross term.  This is the identity that
+   makes the outer squares reach every symmetric matrix. *)
+Lemma polarization_outer (u v : Vec) (i j : nat) :
+  outer (fun k =&gt; u k + v k) (fun k =&gt; u k + v k) i j
+  = outer u u i j + (outer u v i j + outer v u i j) + outer v v i j.
+Proof. unfold outer. ring. Qed.
+
+Lemma bil_delta (n : nat) (K : Mat) (i j : nat) :
+  (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; bil n K (delta i) (delta j) = K i j.
+Proof.
+  intros Hi Hj. unfold bil.
+  rewrite &lt;- (sum_delta (fun a =&gt; K a j) i n Hi).
+  apply sum_f_R0_ext. intros a Ha.
+  rewrite &lt;- (sum_delta (fun b =&gt; delta i a * K a b) j n Hj).
+  apply sum_f_R0_ext. intros b Hb. ring.
+Qed.
+
+(* If the quadratic form of K vanishes identically, K is antisymmetric. *)
+Theorem quad_zero_forces_antisym (n : nat) (K : Mat) :
+  (forall u : Vec, bil n K u u = 0) -&gt;
+  forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; K i j + K j i = 0.
+Proof.
+  intros Hq i j Hi Hj.
+  assert (Hii : K i i = 0) by (rewrite &lt;- (bil_delta n K i i Hi Hi); apply Hq).
+  assert (Hjj : K j j = 0) by (rewrite &lt;- (bil_delta n K j j Hj Hj); apply Hq).
+  assert (Hsum := Hq (fun k =&gt; delta i k + delta j k)).
+  rewrite bil_add_l, !bil_add_r in Hsum.
+  rewrite (bil_delta n K i i Hi Hi), (bil_delta n K i j Hi Hj),
+          (bil_delta n K j i Hj Hi), (bil_delta n K j j Hj Hj) in Hsum.
+  rewrite Hii, Hjj in Hsum. lra.
+Qed.
+
+Lemma pairing_swap (n : nat) (K S : Mat) :
+  pairing n K S = pairing n (transp K) (transp S).
+Proof.
+  unfold pairing, transp.
+  apply (sum_f_R0_swap (fun i j =&gt; K i j * S i j) n n).
+Qed.
+
+(* THE SPANNING THEOREM (dual form): a pairing killing every outer
+   square kills every symmetric matrix. *)
+Theorem outer_squares_span_sym (n : nat) (K S : Mat) :
+  (forall u : Vec, pairing n K (outer u u) = 0) -&gt;
+  Msym n S -&gt; pairing n K S = 0.
+Proof.
+  intros Hq Hsym.
+  assert (Hanti : forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; K i j + K j i = 0).
+  { apply quad_zero_forces_antisym. intro u.
+    rewrite bil_is_pairing_outer. apply Hq. }
+  assert (Hswap : pairing n K S = pairing n (transp K) (transp S))
+    by apply pairing_swap.
+  assert (Htr : pairing n (transp K) (transp S)
+                = sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; K j i * S i j) n) n).
+  { unfold pairing, transp. apply sum_f_R0_ext. intros i Hi.
+    apply sum_f_R0_ext. intros j Hj. now rewrite (Hsym j i Hj Hi). }
+  assert (Hzero : pairing n K S + pairing n K S = 0).
+  { rewrite Hswap at 2. rewrite Htr. unfold pairing.
+    rewrite &lt;- sum_f_R0_plus.
+    apply sum_f_R0_zero. intros i Hi.
+    rewrite &lt;- sum_f_R0_plus.
+    apply sum_f_R0_zero. intros j Hj.
+    rewrite &lt;- Rmult_plus_distr_r, (Hanti i j Hi Hj). ring. }
+  lra.
+Qed.
+
+(* Constructive witness in d = 2 (n = 1): every symmetric 2x2 matrix is
+   an explicit three-term combination of outer squares, so the spanning
+   statement above is not only an annihilator statement. *)
+Definition e2 (i : nat) : Vec := delta i.
+Definition ones2 : Vec := fun k =&gt; delta 0%nat k + delta 1%nat k.
+
+Theorem sym2_is_span_of_outer_squares (S : Mat) :
+  Msym 1 S -&gt;
+  Meq 1 S (fun i j =&gt;
+             (S 0%nat 0%nat - S 0%nat 1%nat) * outer (e2 0%nat) (e2 0%nat) i j
+           + (S 1%nat 1%nat - S 0%nat 1%nat) * outer (e2 1%nat) (e2 1%nat) i j
+           + S 0%nat 1%nat * outer ones2 ones2 i j).
+Proof.
+  intros Hsym i j Hi Hj.
+  assert (Hi' : (i = 0 \/ i = 1)%nat) by lia.
+  assert (Hj' : (j = 0 \/ j = 1)%nat) by lia.
+  unfold outer, e2, ones2, delta.
+  destruct Hi' as [-&gt; | -&gt;]; destruct Hj' as [-&gt; | -&gt;]; simpl;
+    try (rewrite (Hsym 1%nat 0%nat) by lia); ring.
+Qed.
+Open Scope R_scope.
+
+(* ================================================================== *)
+(* 0. Helpers: dot product, and pairing's linearity in a weighted sum  *)
+(*    of matrices (needed to distribute pairing over the region-sum    *)
+(*    that builds a weighted covariance).                             *)
+(* ================================================================== *)
+
+Definition dot (n : nat) (u v : Vec) : R := sum_f_R0 (fun i =&gt; u i * v i) n.
+
+Lemma sum_f_R0_ge0 (f : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; f i &gt;= 0) -&gt; sum_f_R0 f k &gt;= 0.
+Proof.
+  induction k as [|k IH]; intro H.
+  - simpl. apply H, le_n.
+  - simpl.
+    assert (Hs : sum_f_R0 f k &gt;= 0) by (apply IH; intros i Hi; apply H, le_S, Hi).
+    assert (Hk1 := H (S k) (le_n _)). lra.
+Qed.
+
+Lemma pairing_scale (nd : nat) (c : R) (K S : Mat) :
+  pairing nd (mscale c K) S = c * pairing nd K S.
+Proof.
+  unfold pairing, mscale.
+  assert (E : sum_f_R0 (fun k =&gt; sum_f_R0 (fun l =&gt; c * K k l * S k l) nd) nd
+            = sum_f_R0 (fun k =&gt; c * sum_f_R0 (fun l =&gt; K k l * S k l) nd) nd).
+  { apply sum_f_R0_ext. intros k _.
+    transitivity (sum_f_R0 (fun l =&gt; c * (K k l * S k l)) nd).
+    - apply sum_f_R0_ext. intros l _. ring.
+    - apply sum_f_R0_scal_l. }
+  rewrite E. apply sum_f_R0_scal_l.
+Qed.
+
+Lemma pairing_sum (nd nR : nat) (F : nat -&gt; Mat) (S : Mat) :
+  pairing nd (fun k l =&gt; sum_f_R0 (fun i =&gt; F i k l) nR) S
+  = sum_f_R0 (fun i =&gt; pairing nd (F i) S) nR.
+Proof.
+  unfold pairing.
+  assert (E1 : sum_f_R0 (fun k =&gt; sum_f_R0 (fun l =&gt;
+                  sum_f_R0 (fun i =&gt; F i k l) nR * S k l) nd) nd
+             = sum_f_R0 (fun k =&gt; sum_f_R0 (fun l =&gt;
+                  sum_f_R0 (fun i =&gt; F i k l * S k l) nR) nd) nd).
+  { apply sum_f_R0_ext. intros k _. apply sum_f_R0_ext. intros l _.
+    symmetry. apply sum_f_R0_scal_r. }
+  rewrite E1.
+  assert (E2 : forall k, sum_f_R0 (fun l =&gt; sum_f_R0 (fun i =&gt; F i k l * S k l) nR) nd
+                        = sum_f_R0 (fun i =&gt; sum_f_R0 (fun l =&gt; F i k l * S k l) nd) nR).
+  { intro k. apply sum_f_R0_swap. }
+  transitivity (sum_f_R0 (fun k =&gt; sum_f_R0 (fun i =&gt;
+                  sum_f_R0 (fun l =&gt; F i k l * S k l) nd) nR) nd).
+  { apply sum_f_R0_ext. intros k _. apply E2. }
+  apply sum_f_R0_swap.
+Qed.
+
+Lemma pairing_outer_self (nd : nat) (a u : Vec) :
+  pairing nd (outer a a) (outer u u) = dot nd a u * dot nd a u.
+Proof.
+  unfold pairing, outer, dot.
+  transitivity (sum_f_R0 (fun k =&gt; a k * u k * sum_f_R0 (fun l =&gt; a l * u l) nd) nd).
+  - apply sum_f_R0_ext. intros k _.
+    transitivity (sum_f_R0 (fun l =&gt; (a k * u k) * (a l * u l)) nd).
+    + apply sum_f_R0_ext. intros l _. ring.
+    + apply sum_f_R0_scal_l.
+  - apply sum_f_R0_scal_r.
+Qed.
+
+(* ================================================================== *)
+(* 1. Weighted covariance, PSD and strict-PSD.                         *)
+(* ================================================================== *)
+
+(* dev i : the i-th region's deviation from the weighted mean (given   *)
+(* directly, matching how the source computes it -- callers instantiate*)
+(* dev i := fun k =&gt; C i k - Cbar k). *)
+
+Definition wcov (nR nd : nat) (w : Vec) (dev : nat -&gt; Vec) : Mat :=
+  fun k l =&gt; sum_f_R0 (fun i =&gt; w i * (dev i k * dev i l)) nR.
+
+Theorem wcov_psd (nR nd : nat) (w : Vec) (dev : nat -&gt; Vec)
+    (Hw : forall i, (i &lt;= nR)%nat -&gt; w i &gt;= 0) (u : Vec) :
+  bil nd (wcov nR nd w dev) u u &gt;= 0.
+Proof.
+  rewrite bil_is_pairing_outer.
+  assert (E : pairing nd (wcov nR nd w dev) (outer u u)
+            = sum_f_R0 (fun i =&gt; w i * (dot nd (dev i) u * dot nd (dev i) u)) nR).
+  { unfold wcov.
+    transitivity (sum_f_R0 (fun i =&gt; pairing nd (mscale (w i) (outer (dev i) (dev i)))
+                                                 (outer u u)) nR).
+    - apply pairing_sum.
+    - apply sum_f_R0_ext. intros i _.
+      rewrite pairing_scale, pairing_outer_self. reflexivity. }
+  rewrite E.
+  apply sum_f_R0_ge0. intros i Hi.
+  assert (H1 := Hw i Hi).
+  assert (H2 : dot nd (dev i) u * dot nd (dev i) u &gt;= 0) by nra.
+  apply Rle_ge, Rmult_le_pos; [apply Rge_le, H1 | apply Rge_le, H2].
+Qed.
+
+Lemma not_forall_zero_ex_nonzero (nd nR : nat) (dev : nat -&gt; Vec) (u : Vec) :
+  ~ (forall i, (i &lt;= nR)%nat -&gt; dot nd (dev i) u = 0) -&gt;
+  exists i, (i &lt;= nR)%nat /\ dot nd (dev i) u &lt;&gt; 0.
+Proof.
+  induction nR as [|nR IH]; intro Hnot.
+  - exists 0%nat. split; [lia |]. intro H. apply Hnot.
+    intros i Hi. assert (Hi0 : i = 0%nat) by lia. subst i. exact H.
+  - destruct (Req_dec (dot nd (dev (S nR)) u) 0) as [Heq | Hneq].
+    + assert (Hnot' : ~ (forall i, (i &lt;= nR)%nat -&gt; dot nd (dev i) u = 0)).
+      { intro Hall. apply Hnot. intros i Hi.
+        destruct (Nat.eq_dec i (S nR)) as [-&gt; | Hne]; [exact Heq | apply Hall; lia]. }
+      destruct (IH Hnot') as [i0 [Hi0 Hne0]]. exists i0. split; [lia | exact Hne0].
+    + exists (S nR). split; [lia | exact Hneq].
+Qed.
+
+Lemma sum_f_R0_ge_term (f : nat -&gt; R) (k i0 : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; f i &gt;= 0) -&gt; (i0 &lt;= k)%nat -&gt; sum_f_R0 f k &gt;= f i0.
+Proof.
+  revert i0. induction k as [|k IH]; intros i0 Hnonneg Hi0.
+  - assert (Hi00 : i0 = 0%nat) by lia. subst i0. simpl. lra.
+  - simpl. destruct (Nat.eq_dec i0 (S k)) as [-&gt; | Hne].
+    + assert (Hrest : sum_f_R0 f k &gt;= 0) by (apply sum_f_R0_ge0; intros i Hi; apply Hnonneg; lia).
+      lra.
+    + assert (Hi0' : (i0 &lt;= k)%nat) by lia.
+      assert (Hstep := IH i0 (fun i Hi =&gt; Hnonneg i (le_S _ _ Hi)) Hi0').
+      assert (HSk : f (S k) &gt;= 0) by (apply Hnonneg; lia).
+      lra.
+Qed.
+
+Theorem wcov_pd_of_span (nR nd : nat) (w : Vec) (dev : nat -&gt; Vec)
+    (Hw : forall i, (i &lt;= nR)%nat -&gt; w i &gt; 0)
+    (Hspan : forall u : Vec, (forall i, (i &lt;= nR)%nat -&gt; dot nd (dev i) u = 0) -&gt;
+               forall k, (k &lt;= nd)%nat -&gt; u k = 0)
+    (u : Vec) (Hu : exists k, (k &lt;= nd)%nat /\ u k &lt;&gt; 0) :
+  bil nd (wcov nR nd w dev) u u &gt; 0.
+Proof.
+  rewrite bil_is_pairing_outer.
+  assert (E : pairing nd (wcov nR nd w dev) (outer u u)
+            = sum_f_R0 (fun i =&gt; w i * (dot nd (dev i) u * dot nd (dev i) u)) nR).
+  { unfold wcov.
+    transitivity (sum_f_R0 (fun i =&gt; pairing nd (mscale (w i) (outer (dev i) (dev i)))
+                                                 (outer u u)) nR).
+    - apply pairing_sum.
+    - apply sum_f_R0_ext. intros i _.
+      rewrite pairing_scale, pairing_outer_self. reflexivity. }
+  rewrite E.
+  assert (Hnot : ~ (forall i, (i &lt;= nR)%nat -&gt; dot nd (dev i) u = 0)).
+  { intro Hall. destruct Hu as [k [Hk Huk]]. apply Huk. apply (Hspan u Hall k Hk). }
+  destruct (not_forall_zero_ex_nonzero nd nR dev u Hnot) as [i0 [Hi0 Hne]].
+  assert (Hpos_i0 : w i0 * (dot nd (dev i0) u * dot nd (dev i0) u) &gt; 0).
+  { apply Rmult_gt_0_compat; [apply Hw, Hi0 | nra]. }
+  assert (Hnonneg : forall i, (i &lt;= nR)%nat -&gt;
+            w i * (dot nd (dev i) u * dot nd (dev i) u) &gt;= 0).
+  { intros i Hi. apply Rle_ge, Rmult_le_pos; [apply Rge_le, Rgt_ge, Hw, Hi | nra]. }
+  assert (Hrest := sum_f_R0_ge_term
+                      (fun i =&gt; w i * (dot nd (dev i) u * dot nd (dev i) u))
+                      nR i0 Hnonneg Hi0).
+  lra.
+Qed.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

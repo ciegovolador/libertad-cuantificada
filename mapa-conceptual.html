@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Mapa conceptual interactivo de Libertad cuantificada: cómo se conectan los conceptos del paper.">
+<meta property="og:title" content="Mapa conceptual — Libertad cuantificada y reglas de autómatas">
+<meta property="og:description" content="Mapa conceptual interactivo de Libertad cuantificada: cómo se conectan los conceptos del paper.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Mapa conceptual — Libertad cuantificada y reglas de autómatas</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+/* The map's engine was written against a standalone palette. It reads these
+   custom properties off the root; site.css (the theme) names the same colors
+   differently. Alias them here so the engine and this stylesheet resolve
+   values that keep the map on-theme with the labs. */
+:root {
+  --surface: var(--panel);
+  --ink-dim: var(--muted);
+  --accent-core: var(--accent);
+  --proven: var(--verdict-converge);
+  --conjecture: var(--verdict-cycle);
+  --heuristic: var(--ochre);
+  --open: #6a7280;
+  --refuted: var(--verdict-escape);
+}
+
+h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+
+.stage {
+  display: grid; grid-template-columns: 1fr 300px; gap: 1.1rem;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .stage { grid-template-columns: 1fr; }
+}
+
+.canvas-shell {
+  position: relative; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow);
+  overflow: hidden; height: min(78vh, 760px); min-height: 460px;
+}
+canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+canvas.dragging { cursor: grabbing; }
+
+.hint {
+  position: absolute; left: 12px; bottom: 10px;
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size: 0.68rem;
+  color: var(--ink-dim); letter-spacing: 0.02em; opacity: 0.85;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  padding: 0.3rem 0.55rem; border-radius: 5px; pointer-events: none;
+}
+
+.canvas-toolbar {
+  position: absolute; top: 10px; right: 10px; display: flex; gap: 0.4rem;
+}
+.tbtn {
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size: 0.68rem;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  background: var(--surface); border: 1px solid var(--rule); color: var(--ink-dim);
+  padding: 0.4rem 0.6rem; border-radius: 6px; cursor: pointer; min-height: 44px;
+}
+.tbtn:hover { color: var(--ink); border-color: var(--ink-dim); }
+.tbtn:focus-visible, .chip:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent-core); outline-offset: 2px; }
+
+.tooltip {
+  position: absolute; max-width: 300px; pointer-events: none;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 0.65rem 0.8rem; box-shadow: var(--shadow); font-size: 0.86rem;
+  line-height: 1.42; opacity: 0; transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease; z-index: 20;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.tooltip .t-label {
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-weight: 700;
+  font-size: 0.78rem; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem;
+}
+.tooltip .t-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.3em; height: 1.3em; border-radius: 3px; font-size: 0.85em;
+}
+.tooltip .t-body { color: var(--ink-dim); }
+.tooltip .t-ref {
+  margin-top: 0.35rem; font-family: "Nimbus Mono PS", ui-monospace, monospace;
+  font-size: 0.72rem; color: var(--ink-dim); opacity: 0.85;
+}
+
+aside.panel {
+  display: flex; flex-direction: column; gap: 0.9rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 1rem 1.05rem; box-shadow: var(--shadow); max-height: min(78vh, 760px);
+  overflow-y: auto;
+}
+.panel h2 {
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim);
+  margin: 0 0 0.55rem;
+}
+.legend-row {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.28rem 0.15rem;
+  border-radius: 5px; cursor: pointer; user-select: none; border: none; background: none;
+  width: 100%; text-align: left; font-family: "Nimbus Roman", Georgia, serif;
+  color: var(--ink); font-size: 0.88rem; min-height: 44px;
+}
+.legend-row:hover { background: var(--surface-2); }
+.legend-row[aria-pressed="false"] { opacity: 0.4; }
+.legend-swatch {
+  width: 0.95rem; height: 0.95rem; border-radius: 50%; flex: none;
+  border: 2px solid currentColor; background: color-mix(in srgb, currentColor 22%, transparent);
+}
+.legend-mark {
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-weight: 700; font-size: 0.85em;
+  width: 1.1rem; text-align: center;
+}
+.legend-edge {
+  width: 1.35rem; height: 0; border-top-width: 2px; border-top-style: solid; flex: none;
+}
+
+.divider { height: 1px; background: var(--rule); margin: 0.1rem 0; }
+
+.tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.tab {
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size: 0.68rem;
+  letter-spacing: 0.03em; padding: 0.32rem 0.55rem; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink-dim);
+  cursor: pointer; min-height: 44px;
+}
+.tab[aria-pressed="true"] { color: var(--surface); background: var(--accent-core); border-color: var(--accent-core); }
+
+.detail {
+  font-size: 0.88rem; line-height: 1.5;
+}
+.detail .empty { color: var(--ink-dim); font-style: italic; }
+.detail .d-title {
+  font-family: "URW Bookman Demi", Georgia, serif; font-size: 1.02rem; margin-bottom: 0.15rem;
+}
+.detail .d-status {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size: 0.72rem;
+  padding: 0.12rem 0.5rem; border-radius: 999px; margin-bottom: 0.5rem;
+}
+.detail ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.detail li { margin-bottom: 0.32rem; }
+.detail li b { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-weight: 700; font-size: 0.92em; }
+
+footer {
+  margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--rule);
+  color: var(--ink-dim); font-size: 0.8rem; line-height: 1.6;
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+footer .src { font-family: "Nimbus Mono PS", ui-monospace, monospace; font-size: 0.72rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="mapa-conceptual">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="tabla-periodica.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">13/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="current" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="100"><span class="fill" style="width:100%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="tabla-periodica.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">13</span> de 13</p><div class="wrap">
+  <header class="masthead">
+    <span class="eyebrow">mapa conceptual</span>
+    <h1>Mapa conceptual — Libertad cuantificada y reglas de autómatas</h1>
+    <p class="eli5" style="font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--ink); background: var(--accent-soft); border-radius: 8px; padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch;">Imaginá un mapa donde cada punto es una idea clave del paper y cada línea dice cómo se relacionan. Arrastrá, hacé click, explorá: así se ve la libertad matemática hecha visible.</p>
+    <p class="dek">57 objetos del proyecto y 77 relaciones entre ellos, en el vocabulario epistémico de las tablas del Apéndice E del paper: <code>✓</code> demostrado, <code>~</code> conjetura, <code>≈</code> heurística/analogía, <code>∅</code> abierto, <code>—</code> revisado y refutado. Es el eje de qué está demostrado; la verificación en Coq (⊢, ◐, ∅) es otro eje y está en el Apéndice O, así que un resultado puede ser ✓ acá y ◐ allá. Arrastrá los nodos, pasá el mouse por una arista para ver el enunciado exacto, hacé click en un nodo para aislar su vecindario.</p>
+  </header>
+
+  <div class="stage">
+    <div class="canvas-shell">
+      <canvas id="graph" aria-label="Grafo de conceptos del proyecto libertad"></canvas>
+      <div class="canvas-toolbar">
+        <button class="tbtn" id="btn-reset" type="button">Reiniciar vista</button>
+      </div>
+      <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+      <div class="hint" id="hint">click en un nodo para enfocar · click en el fondo para soltar</div>
+    </div>
+
+    <aside class="panel">
+      <div>
+        <h2>Estado epistémico</h2>
+        <div id="legend-status"></div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <h2>Racimos</h2>
+        <div class="tabs" id="tabs-cluster"></div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <h2 id="detail-heading">Selección</h2>
+        <div class="detail" id="detail"><span class="empty">Ningún nodo seleccionado — tocá cualquier punto del mapa.</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>Fuente de verdad: <code class="src">MAPA_CONCEPTUAL.md</code> (tabla en texto plano) — esta vista es una regeneración manual de esa tabla, no al revés. Cada arista cita la proposición/observación que la sostiene (o que la refuta).</span>
+    <span class="src">libertad · 2026-07-09</span>
+  </footer>
+  <script>
+
+(function () {
+  "use strict";
+
+  // ---------- data ----------
+  var STATUS = {
+    core:       { label: "núcleo (P/E)",          mark: "",  color: "var(--accent-core)" },
+    proven:     { label: "demostrado",             mark: "✓", color: "var(--proven)" },
+    conjecture: { label: "conjetura",              mark: "~", color: "var(--conjecture)" },
+    heuristic:  { label: "heurística / analogía",  mark: "≈", color: "var(--heuristic)" },
+    open:       { label: "abierto",                mark: "∅", color: "var(--open)" },
+    refuted:    { label: "revisado y refutado",    mark: "—", color: "var(--refuted)" }
+  };
+
+  var CLUSTERS = [
+    { id: "nucleo",    label: "Núcleo" },
+    { id: "etapa4",    label: "Etapa 4 (J=S+A)" },
+    { id: "clifford",  label: "Clifford / bivector" },
+    { id: "discreto",  label: "Discreto / AC" },
+    { id: "info",      label: "Información" },
+    { id: "frontera",  label: "Frontera abierta" },
+    { id: "meta",      label: "Meta / formal" }
+  ];
+
+                                                                                            
+  var nodes = [
+    {
+        "id": "P",
+        "label": "persona",
+        "cluster": "nucleo",
+        "status": "core",
+        "note": "Primer jugador: ajusta su esfuerzo `v` según su conducta `b^P = S/C`.",
+        "ref": "Definición 1–Definición 2, §2",
+        "lab_link": "campo-lab"
+    },
+    {
+        "id": "E",
+        "label": "entorno",
+        "cluster": "nucleo",
+        "status": "core",
+        "note": "Segundo jugador: reacciona con su propia conducta `b^E`; misma forma que `P`.",
+        "ref": "§2.2",
+        "lab_link": "campo-lab"
+    },
+    {
+        "id": "b",
+        "label": "b = S/C",
+        "cluster": "nucleo",
+        "status": "proven",
+        "note": "La conducta realizada como atención: `softmax(QKᵀ/T)·V` (en un *transformer* estándar, `T = √d`). `S` suma virtudes (bits: lo que la regla hace); cada `Cᵢ = W_k eᵢ` es una región reconocida (átomos: en un autómata, la forma).",
+        "ref": "Definición 1–Definición 2, Observación 1",
+        "lab_link": "campo-lab"
+    },
+    {
+        "id": "γ",
+        "label": "γ = du/dv",
+        "cluster": "nucleo",
+        "status": "proven",
+        "note": "Pendiente de la curva de reacción del entorno.",
+        "ref": "Definición 3",
+        "lab_link": "meta-lab"
+    },
+    {
+        "id": "𝓛",
+        "label": "𝓛 = 1−γ",
+        "cluster": "nucleo",
+        "status": "proven",
+        "note": "Libertad-de-meta: cuánto se acorta la brecha por unidad de esfuerzo.",
+        "ref": "Definición 4",
+        "lab_link": "meta-lab"
+    },
+    {
+        "id": "cont",
+        "label": "libertad-de-continuación `\\",
+        "cluster": "nucleo",
+        "status": "open",
+        "note": "`",
+        "ref": "✓"
+    },
+    {
+        "id": "Λ",
+        "label": "Lyapunov",
+        "cluster": "nucleo",
+        "status": "proven",
+        "note": "Exponente de Lyapunov del flujo no lineal; generaliza `\\",
+        "ref": "λ\\",
+        "lab_link": "continuacion-lab"
+    },
+    {
+        "id": "filo",
+        "label": "γ=1 · \\",
+        "cluster": "nucleo",
+        "status": "open",
+        "note": "=1 · Λ=0`",
+        "ref": "✓",
+        "lab_link": "meta-lab"
+    },
+    {
+        "id": "no-int",
+        "label": "no-introspección",
+        "cluster": "nucleo",
+        "status": "proven",
+        "note": "A `v` constante se mide `u(v)` pero no `γ`: el régimen no se lee del estado, hay que perturbar.",
+        "ref": "`NUCLEO.md` §6",
+        "lab_link": "meta-lab"
+    },
+    {
+        "id": "J",
+        "label": "J = S_J + A",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "Jacobiano del juego de reglas; descomposición de Bendixson (simétrica + antisimétrica).",
+        "ref": "Lema 2, Proposición 7",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "Teo1",
+        "label": "Teorema 1",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "Estabilidad local, bajo la estabilidad rápida local: `J` positivo-estable ⇒ `θ*` exponencialmente estable; algún `Re λ<0` ⇒ inestable; `min Re λ=0`, inconcluso.",
+        "ref": "Apéndice K.7",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "RR",
+        "label": "Reina Roja de reglas",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "Régimen rotacional: `Re λ≤0` con `Im λ≠0` — exige `A≠0`.",
+        "ref": "Definición 9",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "lq",
+        "label": "Proposición 9 (lineal-cuadrático)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "Caso lineal-cuadrático resuelto en forma cerrada: tres regímenes exactos.",
+        "ref": "Apéndice K.9",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "Hecho5",
+        "label": "Hecho 5 (Borkar)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "Aproximación estocástica a dos escalas — teorema publicado, importado; no se re-prueba aquí.",
+        "ref": "Apéndice K.5",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "retro",
+        "label": "Proposición 11",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "`A = ½(Σ−Σᵀ)`: el bivector de la Reina Roja es retroalimentación pura del equilibrio rápido, nunca los Hessianos congelados.",
+        "ref": "Apéndice L",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "det-m2",
+        "label": "Proposición 12 (`m=2`)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "`det J = det S + ‖B_A‖²`: la parte rotacional nunca desestabiliza sola a `m=2` — a veces estabiliza.",
+        "ref": "Apéndice L, `coq/theories/BivectorLagrange.v`",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "arbol",
+        "label": "Corolario 4 (árbol de decisión)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "A `m=2`, `(tr S, det S, ‖B_A‖)` decide la rama local del Jacobiano: silla / atractor-fijo / Reina Roja / filo (inconcluso para la ecuación no lineal) / degenerado.",
+        "ref": "Apéndice L",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "pb",
+        "label": "Proposición 13 (Poincaré–Bendixson)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "A `m=2`, el caos-acotado es **imposible** para el juego lento de reglas — hace falta `m≥3`.",
+        "ref": "Apéndice L",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "noid-A",
+        "label": "Observación 6",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "`A` (y `B_A`, y la Reina Roja) es **no identificable** a reglas quietas — análogo de la Observación 2 un piso más arriba.",
+        "ref": "Apéndice L",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "sondeo-reglas",
+        "label": "Proposición 10 (test de dos niveles)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "Sondeando eje por eje se estima `Σ̂`, `Â`, `B̂_A`: el destino del juego de reglas es un protocolo de medición, no introspección.",
+        "ref": "Apéndice L",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "escalas",
+        "label": "Corolario 2 (acoplamiento de escalas)",
+        "cluster": "etapa4",
+        "status": "proven",
+        "note": "`ω²(1-sgn(a₀c₀)ρ²)=2` exacto en el caso lineal-cuadrático: la frecuencia del ciclo de reglas y `ρ` de la capa rápida, acoplados en forma cerrada.",
+        "ref": "Apéndice K.9",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "val-mv",
+        "label": "valencia multivector",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "`α_mv = ⟨N,C⟩ + N∧C`: grado 0 de siempre, grado 2 el conflicto que el escalar descarta.",
+        "ref": "Definición 10",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "B_A",
+        "label": "bivector de `A",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "`A` es, salvo isomorfismo `Λ²(ℝᵐ)≅𝔰𝔬(m)`, un bivector de Clifford — no sólo una analogía.",
+        "ref": "Lema 3, Corolario 3",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "κ",
+        "label": "κ(P,E) = b^P b^E",
+        "cluster": "clifford",
+        "status": "conjecture",
+        "note": "Acoplamiento de Clifford entre las dos conductas — capa propuesta, no reemplazo de nada probado.",
+        "ref": "Definición 11",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "conflicto",
+        "label": "Proposición 15",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "El bivector se anula en el acierto, norma exactamente 1 en cualquier error — cuantizado, no gradual.",
+        "ref": "Apéndice L.3, `coq/theories/BivectorLagrange.v`",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "lagrange",
+        "label": "Proposición 20 (Lagrange)",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "`⟨κ⟩₀² + ‖⟨κ⟩₂‖² = ‖b^P‖²‖b^E‖²`: alineamiento y desacuerdo son coseno/seno del mismo ángulo.",
+        "ref": "Apéndice M",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "ortonorm",
+        "label": "Proposición 16",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "La ortonormalidad no era necesaria — basta autodominancia de Gram; da tasa exponencial explícita y redondeo exacto bajo `T*`.",
+        "ref": "Apéndice L.3",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "lecturas-lq",
+        "label": "Observación 15",
+        "cluster": "clifford",
+        "status": "refuted",
+        "note": "`b^P∧b^E` y `B_A` **no** coinciden en el caso lineal-cuadrático bajo ninguna de las dos lecturas canónicas — contraejemplo explícito con `a₀=1`.",
+        "ref": "Apéndice M.3",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "grado2-Hw",
+        "label": "Observación 12",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "El grado 2 agregado y `H(w)` miden la misma masa fuera de blanco `1−w_i*` — funcionales distintos, colapso conjunto.",
+        "ref": "Apéndice L.3",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "muestreo",
+        "label": "Observación 13",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "Si `w` se lee como política de muestreo (lectura propuesta, no consecuencia de ninguna definición del marco —todas heredan la conducta determinista de la Definición 1—; la lectura misma es `~`, lo que sigue de ella es `✓`): la opcionalidad ejercida por paso es `H(w)` exactamente, y el techo `ln#{V_i distintos}` distingue \"certeza sin muerte\" de `</s>` (ambos `H(w)→0`, techo distinto).",
+        "ref": "Apéndice L.3",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "dim-gral",
+        "label": "Proposición 14 (dimensión general)",
+        "cluster": "clifford",
+        "status": "proven",
+        "note": "`e₂(J)=e₂(S)+‖B_A‖²` a toda dimensión; a `m=3`, `det J=det S+ωᵀSω` y criterio Routh-Hurwitz completo; refuta que `‖B_A‖` sola decida más allá de `m=2`.",
+        "ref": "Apéndice L",
+        "lab_link": "reglas-lab"
+    },
+    {
+        "id": "Wolfram",
+        "label": "clases de Wolfram",
+        "cluster": "discreto",
+        "status": "heuristic",
+        "note": "4 clases de comportamiento asintótico — la alineación con `Λ` es heurística, no equivalencia.",
+        "ref": "Apéndice F.3",
+        "lab_link": "ac-lab"
+    },
+    {
+        "id": "ac-atencion",
+        "label": "Proposición 1",
+        "cluster": "discreto",
+        "status": "proven",
+        "note": "Autómata clásico = atención a temperatura cero, con claves one-hot (la autodominancia de Gram basta: Proposición 16).",
+        "ref": "Apéndice F.1",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "tab-per",
+        "label": "tabla periódica F1–F8",
+        "cluster": "discreto",
+        "status": "heuristic",
+        "note": "Mapa regla×destino independiente de la teoría; los vacíos dominan la fila heterogénea — el sentido de tabla periódica.",
+        "ref": "`sources/tabla-periodica-extensiva.md`",
+        "lab_link": "tabla-periodica"
+    },
+    {
+        "id": "bisim",
+        "label": "bisimulación",
+        "cluster": "discreto",
+        "status": "proven",
+        "note": "`F_CA = lím(T→0) G_att(T)∘enc`: semi-conjugación en el límite, no puntual.",
+        "ref": "Apéndice F.1",
+        "lab_link": "ac-blando-lab"
+    },
+    {
+        "id": "noid",
+        "label": "Observación 2",
+        "cluster": "discreto",
+        "status": "proven",
+        "note": "No-identificabilidad: sin excitación persistente, ningún estimador identifica el parámetro.",
+        "ref": "`Pursuit.v`",
+        "lab_link": "meta-lab"
+    },
+    {
+        "id": "Leven",
+        "label": "distancia de Levenshtein",
+        "cluster": "discreto",
+        "status": "heuristic",
+        "note": "`d_L(x_t,x_t+τ) ≤ 2δ` bajo traslación, independiente del tamaño del patrón — candidata a \"identidad bajo locomoción\".",
+        "ref": "`sources/automatas-celulares.md` §6b",
+        "lab_link": "ac-lab"
+    },
+    {
+        "id": "still",
+        "label": "still life no aprende",
+        "cluster": "discreto",
+        "status": "proven",
+        "note": "Consecuencia directa de la Observación 2: sin variación propia, no hay nada que identificar.",
+        "ref": "`ideas_main.md`",
+        "lab_link": "ac-lab"
+    },
+    {
+        "id": "H(w)",
+        "label": "entropía",
+        "cluster": "info",
+        "status": "proven",
+        "note": "Entropía de la conducta: máximamente enfocada cuando `H(w)→0`.",
+        "ref": "Apéndice C",
+        "lab_link": "campo-lab"
+    },
+    {
+        "id": "resp",
+        "label": "respuesta / susceptibilidad",
+        "cluster": "info",
+        "status": "proven",
+        "note": "`∂b/∂N=(1/T)Cov_w(V,C)` — fluctuación-disipación de Kubo (1957) instanciada en la Definición 1.",
+        "ref": "Apéndice C, `coq/theories/FluctuationDissipation.v`"
+    },
+    {
+        "id": "empow",
+        "label": "empowerment / opcionalidad",
+        "cluster": "info",
+        "status": "heuristic",
+        "note": "`𝔈 ≤ ln\\",
+        "ref": "alfabeto\\",
+        "lab_link": "meta-lab"
+    },
+    {
+        "id": "combi",
+        "label": "complejidad combinatoria",
+        "cluster": "info",
+        "status": "open",
+        "note": "Tokens del diccionario como conjunto formal con reglas de combinación — sin resultado propio más allá de la cota elemental.",
+        "ref": "`sources/complejidad-combinatoria.md`",
+        "lab_link": "tabla-periodica"
+    },
+    {
+        "id": "diso",
+        "label": "disonancia de reglas",
+        "cluster": "frontera",
+        "status": "open",
+        "note": "Plomp–Levelt / Sethares — exige generalizar la Proposición 9 a frecuencias propias por jugador.",
+        "ref": "Apéndice N, ítem 6"
+    },
+    {
+        "id": "perco",
+        "label": "percolación explosiva",
+        "cluster": "frontera",
+        "status": "open",
+        "note": "Achlioptas et al. — candidata para \"dependencia de caminos\" sobre la frontera crítica.",
+        "ref": "Apéndice N, ítem 7"
+    },
+    {
+        "id": "interp",
+        "label": "J-lens / espacio-J",
+        "cluster": "frontera",
+        "status": "open",
+        "note": "Gurnee et al. 2026 — puente instrumental; homónimo fuerte, no es el mismo objeto que `J=S_J+A`.",
+        "ref": "Apéndice N, ítem 8"
+    },
+    {
+        "id": "net-sci",
+        "label": "preferential attachment / Schelling",
+        "cluster": "frontera",
+        "status": "open",
+        "note": "Citado en §1 — sin desarrollar.",
+        "ref": "§1"
+    },
+    {
+        "id": "rever",
+        "label": "operador de reversión",
+        "cluster": "frontera",
+        "status": "open",
+        "note": "`k̃` — el producto correcto para multivectores generales; identidad para vectores puros (todo lo que usa hoy el paper).",
+        "ref": "`sources/clifford.md`"
+    },
+    {
+        "id": "simpli",
+        "label": "complejo simplicial",
+        "cluster": "frontera",
+        "status": "open",
+        "note": "Grado-k ↔ (k+1)-clique — conecta con \"la red de `S`\" de `NUCLEO.md` §10, sin desarrollar.",
+        "ref": "`sources/clifford.md`"
+    },
+    {
+        "id": "dr-bridge",
+        "label": "puente atención-lineal ↔ delta rule",
+        "cluster": "frontera",
+        "status": "conjecture",
+        "note": "La capa rápida de Apéndice K.4 no es atómica: el entrenamiento en tiempo de prueba (*test-time training*, TTT) expone una escala de token con la misma *forma* de contracción (`<1` en radio espectral) que `ρ(A)<1`, un piso más abajo. Propuesta, todavía no incorporada al paper.",
+        "ref": "`sources/delta-rule-sequence-layers.md §7.2`"
+    },
+    {
+        "id": "dr-A0",
+        "label": "desenrollado del entrenamiento en tiempo de prueba, condicional a `A=0",
+        "cluster": "frontera",
+        "status": "conjecture",
+        "note": "El juego lento = otra capa de atención sólo si `A≡0` en un entorno del estacionario (juego potencial); se rompe en la Reina Roja de reglas. Falta mostrar que el potencial local es además cuadrático.",
+        "ref": "`sources/delta-rule-sequence-layers.md §7.4`"
+    },
+    {
+        "id": "dr-osdn",
+        "label": "OSDN `D_t` = diagonal de fluctuación-disipación",
+        "cluster": "frontera",
+        "status": "proven",
+        "note": "`D_t≈diag(w)⊙(1−w)`, confirmado línea por línea contra `∂w/∂α` de Apéndice C — sin los términos cruzados `−w_iw_j`.",
+        "ref": "`sources/delta-rule-sequence-layers.md §3`"
+    },
+    {
+        "id": "dr-lev",
+        "label": "pérdida delta rule = costo de edición Apéndice H.6",
+        "cluster": "frontera",
+        "status": "proven",
+        "note": "Bajo `φ=W_v`, el paso de SGD del delta rule y el costo ponderado por embedding del addendum de Apéndice H.6 son la misma fórmula, no una analogía. Coq-verificado.",
+        "ref": "`coq/theories/DeltaRuleSequence.v`, `LevenshteinHammingBound.v`"
+    },
+    {
+        "id": "Gödel",
+        "label": "indecidibilidad",
+        "cluster": "meta",
+        "status": "conjecture",
+        "note": "¿Dónde cae el marco entero como sistema formal? — pregunta abierta, no paso de carga.",
+        "ref": "`sources/godel-lagrange-wittgenstein.md`"
+    },
+    {
+        "id": "Lagr",
+        "label": "interpolación de Lagrange",
+        "cluster": "meta",
+        "status": "proven",
+        "note": "Existencia de una regla que ajusta finitos pares — no implica alcanzabilidad como atractor.",
+        "ref": "`sources/godel-lagrange-wittgenstein.md`"
+    },
+    {
+        "id": "Coq",
+        "label": "formalización Coq",
+        "cluster": "meta",
+        "status": "proven",
+        "note": "las teorías de `coq/theories/` compilan en jsCoq/WASM y con `coqc` nativo, y las de `coq/theories_native/` con `coqc`, sin `Admitted` (conteos al día en el O.1 del paper) — `coq/tests/` es andamiaje viejo, no evidencia.",
+        "ref": "`coq/README.md`"
+    },
+    {
+        "id": "NFL",
+        "label": "No Free Lunch",
+        "cluster": "meta",
+        "status": "proven",
+        "note": "Sin subjetividad universalmente mejor a priori — pero en coevolución sí hay ganadores, fijados por `γ/\\",
+        "ref": "λ\\"
+    },
+    {
+        "id": "Witt",
+        "label": "significado = uso",
+        "cluster": "meta",
+        "status": "heuristic",
+        "note": "Los pesos `w` cuantifican el uso-en-contexto — puente conceptual, no identidad con el significado.",
+        "ref": "`NUCLEO.md` §0"
+    }
+]
+  var edges = [
+    [
+        "P",
+        "b",
+        "proven",
+        "`b^P` es la conducta de `P`, realizada como atención"
+    ],
+    [
+        "E",
+        "b",
+        "proven",
+        "`b^E` tiene la misma forma, del lado del entorno"
+    ],
+    [
+        "b",
+        "γ",
+        "proven",
+        "`γ` mide cómo reacciona `E` al esfuerzo de `P`"
+    ],
+    [
+        "γ",
+        "𝓛",
+        "proven",
+        "`𝓛 := 1−γ` (Definición 4)"
+    ],
+    [
+        "γ",
+        "filo",
+        "proven",
+        "`γ=1` es el filo de Corolario 1"
+    ],
+    [
+        "cont",
+        "filo",
+        "proven",
+        "`\\"
+    ],
+    [
+        "Λ",
+        "filo",
+        "proven",
+        "`Λ=0` es el mismo filo, régimen no lineal"
+    ],
+    [
+        "filo",
+        "retro",
+        "proven",
+        "Proposición 11 acota `\\"
+    ],
+    [
+        "no-int",
+        "γ",
+        "proven",
+        "a `v` constante se mide `u(v)` pero no `γ`"
+    ],
+    [
+        "no-int",
+        "noid",
+        "proven",
+        "misma prueba de no-identificabilidad, aplicada al autómata"
+    ],
+    [
+        "no-int",
+        "Gödel",
+        "heuristic",
+        "irreducibilidad computacional y no-introspección comparten el nombre y la moraleja, no la forma — teoremas independientes"
+    ],
+    [
+        "J",
+        "Teo1",
+        "proven",
+        "Teorema 1: `J` positivo-estable ⇒ estabilidad local exponencial"
+    ],
+    [
+        "J",
+        "RR",
+        "proven",
+        "Reina Roja de reglas = espectro con `Im λ≠0`, `Re λ≤0`"
+    ],
+    [
+        "Teo1",
+        "Hecho5",
+        "conjecture",
+        "Teorema 1 lee los atractores locales de la ecuación lenta que Hecho 5 importa sin re-probar"
+    ],
+    [
+        "lq",
+        "RR",
+        "proven",
+        "el caso lineal-cuadrático exhibe la Reina Roja en forma cerrada"
+    ],
+    [
+        "lq",
+        "J",
+        "proven",
+        "`J` en forma cerrada, `(1/D)·[[1−c₀,a₀−1],[1+c₀,1+a₀]]`"
+    ],
+    [
+        "J",
+        "retro",
+        "proven",
+        "`A = ½(Σ−Σᵀ)`: descompone `J` en Hessianos congelados + retroalimentación"
+    ],
+    [
+        "retro",
+        "RR",
+        "proven",
+        "sin retroalimentación (`∂θx*=0`) la Reina Roja es imposible"
+    ],
+    [
+        "J",
+        "det-m2",
+        "proven",
+        "a `m=2`: `det J = det S + ‖B_A‖²`"
+    ],
+    [
+        "det-m2",
+        "B_A",
+        "proven",
+        "el criterio exacto se escribe en vocabulario de bivector"
+    ],
+    [
+        "det-m2",
+        "arbol",
+        "proven",
+        "ensamblaje directo en árbol de decisión de cinco ramas locales del Jacobiano (no la taxonomía de seis destinos de la Definición 6)"
+    ],
+    [
+        "arbol",
+        "RR",
+        "proven",
+        "la rama Reina Roja del árbol es exactamente la Definición 9"
+    ],
+    [
+        "arbol",
+        "pb",
+        "proven",
+        "el árbol local se completa con una imposibilidad global (Poincaré–Bendixson)"
+    ],
+    [
+        "pb",
+        "dim-gral",
+        "proven",
+        "la imposibilidad a `m=2` motiva preguntar qué sobrevive a dimensión general"
+    ],
+    [
+        "noid-A",
+        "retro",
+        "proven",
+        "`A` no identificable en reposo — consecuencia directa de que `A` es retroalimentación (Σ), no Hessianos"
+    ],
+    [
+        "sondeo-reglas",
+        "noid-A",
+        "proven",
+        "el sondeo de dos niveles es la respuesta constructiva a la no-identificabilidad"
+    ],
+    [
+        "sondeo-reglas",
+        "arbol",
+        "proven",
+        "el estimador `(tr Ŝ, det Ŝ, ‖B̂_A‖)` alimenta directamente el árbol de decisión"
+    ],
+    [
+        "escalas",
+        "retro",
+        "proven",
+        "instancia lineal-cuadrática exacta de la cota cruzada de escalas de la Proposición 11(ii)"
+    ],
+    [
+        "escalas",
+        "lq",
+        "proven",
+        "sustitución directa de `ρ(M)` (Proposición 3(i)) en la frecuencia del ciclo (Proposición 9(iv))"
+    ],
+    [
+        "val-mv",
+        "conflicto",
+        "proven",
+        "el grado 2 se anula en el acierto, unitario en cualquier error"
+    ],
+    [
+        "val-mv",
+        "B_A",
+        "proven",
+        "el bivector de la valencia y `A` son el mismo tipo de objeto"
+    ],
+    [
+        "J",
+        "B_A",
+        "proven",
+        "Corolario 3: `A = ι(B_A)`, isomorfismo `Λ²(Θ)≅𝔰𝔬(m)`"
+    ],
+    [
+        "conflicto",
+        "ac-atencion",
+        "proven",
+        "el puente autómata↔atención vive enteramente en grado 0"
+    ],
+    [
+        "conflicto",
+        "ortonorm",
+        "proven",
+        "Proposición 16 cuantifica la tasa con la norma del bivector de la Proposición 15"
+    ],
+    [
+        "conflicto",
+        "grado2-Hw",
+        "proven",
+        "base ortonormal de bivectores unitarios ⇒ `‖grado-2 agregado‖² = ‖w‖² − w_i*²`"
+    ],
+    [
+        "grado2-Hw",
+        "H(w)",
+        "proven",
+        "ambas miden la misma masa fuera de blanco `1−w_i*`, sin ser la misma cantidad"
+    ],
+    [
+        "κ",
+        "B_A",
+        "refuted",
+        "Observación 15: `b^P∧b^E` y `B_A` **no** coinciden en el caso lineal-cuadrático — contraejemplo explícito `a₀=1`"
+    ],
+    [
+        "κ",
+        "lagrange",
+        "proven",
+        "identidad de Lagrange: grado 0 y grado 2 de `κ` son coseno/seno del mismo ángulo"
+    ],
+    [
+        "κ",
+        "γ",
+        "refuted",
+        "Observación 14: `⟨κ⟩₀` y `γ` son observables libres — probado que no hay relación genérica"
+    ],
+    [
+        "κ",
+        "diso",
+        "open",
+        "Proposición 20 da un ángulo estático, no dos frecuencias propias — no alcanza para un modelo de disonancia"
+    ],
+    [
+        "ortonorm",
+        "bisim",
+        "proven",
+        "genera el candidato explícito para la métrica de bisimulación que Apéndice L.3 dejaba abierta"
+    ],
+    [
+        "B_A",
+        "dim-gral",
+        "proven",
+        "generaliza `det J = det S + ‖B_A‖²` a toda dimensión (`e₂`) y a `m=3` en forma cerrada"
+    ],
+    [
+        "det-m2",
+        "dim-gral",
+        "refuted",
+        "el eslogan \"la rotación nunca desestabiliza sola\" **no** generaliza a `m≥3` — refutación explícita, contraejemplo `S=diag(1,1,-1)`"
+    ],
+    [
+        "val-mv",
+        "rever",
+        "open",
+        "el producto geométrico plano no es el correcto para multivectores generales — reversión `k̃` sí"
+    ],
+    [
+        "val-mv",
+        "simpli",
+        "open",
+        "grado-k también se lee como (k+1)-clique de un complejo simplicial"
+    ],
+    [
+        "ac-atencion",
+        "Wolfram",
+        "heuristic",
+        "la alineación 4-clases↔Λ sigue siendo heurística, no equivalencia"
+    ],
+    [
+        "ac-atencion",
+        "tab-per",
+        "proven",
+        "F8 (co-aprendizaje) es donde vive la etapa 4 blanda; el autómata duro es su sombra `T→0`"
+    ],
+    [
+        "ac-atencion",
+        "ortonorm",
+        "proven",
+        "la ortonormalidad no era necesaria — Gram basta, con tasa explícita y redondeo exacto bajo `T*`"
+    ],
+    [
+        "ac-atencion",
+        "bisim",
+        "proven",
+        "el puente es una semi-conjugación en el límite"
+    ],
+    [
+        "b",
+        "ac-atencion",
+        "proven",
+        "a `T→0` la conducta colapsa a una tabla de reglas"
+    ],
+    [
+        "noid",
+        "still",
+        "proven",
+        "un still life no varía ⇒ no puede aprender su propia regla"
+    ],
+    [
+        "still",
+        "Leven",
+        "open",
+        "`d_L(x_t,x_t+τ)≤2δ` da una candidata de \"identidad bajo locomoción\" — el glider como caso mínimo"
+    ],
+    [
+        "Leven",
+        "cont",
+        "open",
+        "lectura discreta de la continuación: conservar la forma cambiando de posición"
+    ],
+    [
+        "tab-per",
+        "Wolfram",
+        "proven",
+        "F1 (una regla fija) reencuadra las cuatro clases de Wolfram"
+    ],
+    [
+        "H(w)",
+        "filo",
+        "refuted",
+        "refutado: `H(w)` sola no distingue vida de muerte (a `T=0` vale 0 en todo patrón); lo que separa es el par de la Observación 13"
+    ],
+    [
+        "H(w)",
+        "empow",
+        "heuristic",
+        "extremos de entropía ↔ máxima incertidumbre / máxima certeza, `<s>`/`</s>`"
+    ],
+    [
+        "empow",
+        "combi",
+        "proven",
+        "`𝔈 ≤ ln\\"
+    ],
+    [
+        "empow",
+        "muestreo",
+        "proven",
+        "bajo la lectura de muestreo, la cota citada se vuelve exacta y `H(w)` es la opcionalidad ejercida"
+    ],
+    [
+        "muestreo",
+        "H(w)",
+        "proven",
+        "`I(acción;p_{t+1})=H(w)` bajo canal determinista — distingue \"certeza sin muerte\" de `</s>`"
+    ],
+    [
+        "combi",
+        "tab-per",
+        "open",
+        "diccionario de tokens ↔ vecindarios posibles del autómata — sin resultado propio"
+    ],
+    [
+        "resp",
+        "no-int",
+        "heuristic",
+        "mismo instinto que la Observación 2 (perturbar revela sensibilidad), variable distinta (`N` vs `γ`), sin identidad formal entre ambas"
+    ],
+    [
+        "Coq",
+        "resp",
+        "proven",
+        "`FluctuationDissipation.v` prueba el caso escalar, `n` regiones general, 0 admits"
+    ],
+    [
+        "diso",
+        "lq",
+        "open",
+        "exige generalizar el caso lineal-cuadrático a frecuencias propias por jugador"
+    ],
+    [
+        "perco",
+        "filo",
+        "open",
+        "candidata para formalizar dependencia de caminos sobre la frontera crítica"
+    ],
+    [
+        "interp",
+        "J",
+        "open",
+        "⚠ homónimo fuerte: el \"espacio-J\" de Gurnee et al. no es `J=S_J+A`"
+    ],
+    [
+        "net-sci",
+        "E",
+        "open",
+        "preferential attachment / puntos de Schelling — citado, sin desarrollar"
+    ],
+    [
+        "dr-bridge",
+        "ac-atencion",
+        "conjecture",
+        "mismo puente `T→0` atención↔régimen duro, un piso más abajo (nivel de token vs. capa)"
+    ],
+    [
+        "dr-A0",
+        "J",
+        "conjecture",
+        "condiciona el desenrollado TTT a la parte simétrica de `J`; se rompe donde `A≠0`"
+    ],
+    [
+        "dr-A0",
+        "det-m2",
+        "conjecture",
+        "donde el desenrollado se rompe (`A≠0`), el criterio giroscópico es precisamente lo que puede rescatar la estabilidad"
+    ],
+    [
+        "dr-osdn",
+        "resp",
+        "proven",
+        "el precondicionador de OSDN estima la misma covarianza de fluctuación-disipación que `resp`, restringida a la diagonal"
+    ],
+    [
+        "dr-lev",
+        "Leven",
+        "proven",
+        "misma familia de costo de edición; ahora con fórmula exacta coincidente vía `φ=W_v`, no sólo alineación heurística"
+    ],
+    [
+        "Lagr",
+        "Gödel",
+        "conjecture",
+        "existencia de regla ≠ alcanzabilidad; ¿dónde cae el marco como sistema formal?"
+    ],
+    [
+        "Coq",
+        "lq",
+        "proven",
+        "`SlowRuleGameLQ.v` verifica el caso lineal-cuadrático con 0 admits, y la Proposición 9 entera está verificada, derivada de la capa rápida (archivo en su fila del Apéndice O)"
+    ],
+    [
+        "Coq",
+        "noid",
+        "proven",
+        "`Pursuit.v` verifica la no-identificabilidad con el MVT real de `Coq.Reals`"
+    ],
+    [
+        "Coq",
+        "conflicto",
+        "proven",
+        "`BivectorLagrange.v` verifica los dos casos (acierto/error) vía la identidad de Lagrange, en dimensión general"
+    ],
+    [
+        "NFL",
+        "γ",
+        "proven",
+        "sin subjetividad universalmente mejor a priori; en coevolución el ganador lo fija `γ/\\"
+    ],
+    [
+        "Witt",
+        "b",
+        "heuristic",
+        "los pesos `w` cuantifican el uso-en-contexto — puente conceptual"
+    ]
+]
+
+
+  // ---------- graph setup ----------
+  var byId = {};
+  nodes.forEach(function (n) {
+    n.deg = 0;
+  });
+  edges.forEach(function (e) {
+    var a = e[0], b_ = e[1];
+    var na = nodes.find(function (n) { return n.id === a; });
+    var nb = nodes.find(function (n) { return n.id === b_; });
+    if (na) na.deg++;
+    if (nb) nb.deg++;
+  });
+  nodes.forEach(function (n) { byId[n.id] = n; });
+
+  var canvas = document.getElementById("graph");
+  var ctx = canvas.getContext("2d");
+  var shell = document.querySelector(".canvas-shell");
+  var tooltip = document.getElementById("tooltip");
+  var detailEl = document.getElementById("detail");
+  var detailHeading = document.getElementById("detail-heading");
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+
+  function resize() {
+    var r = shell.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // seed positions by cluster, radial
+  var clusterAngle = {};
+  CLUSTERS.forEach(function (c, i) {
+    clusterAngle[c.id] = (i / CLUSTERS.length) * Math.PI * 2;
+  });
+
+  function seedPositions() {
+    var cx = W / 2, cy = H / 2;
+    var R = Math.min(W, H) * 0.34;
+    nodes.forEach(function (n) {
+      if (n.status === "core") {
+        n.x = cx + (n.id === "P" ? -40 : 40);
+        n.y = cy + (Math.random() - 0.5) * 20;
+      } else {
+        var a = clusterAngle[n.cluster] + (Math.random() - 0.5) * 0.9;
+        var r = R * (0.55 + Math.random() * 0.55);
+        n.x = cx + Math.cos(a) * r;
+        n.y = cy + Math.sin(a) * r;
+      }
+      n.vx = 0; n.vy = 0;
+    });
+  }
+
+  // ---------- force simulation ----------
+  var dragging = null;
+  var pinned = {};
+  var hovered = null;
+  var focused = null; // clicked node id
+  var activeStatus = {}; // status filters, all true by default
+  var activeCluster = "all";
+
+  Object.keys(STATUS).forEach(function (k) { activeStatus[k] = true; });
+
+  function nodeVisible(n) {
+    if (!activeStatus[n.status]) return false;
+    if (activeCluster !== "all" && n.cluster !== activeCluster) return false;
+    return true;
+  }
+  function edgeVisible(e) {
+    var na = byId[e[0]], nb = byId[e[1]];
+    if (!na || !nb) return false;
+    if (!nodeVisible(na) || !nodeVisible(nb)) return false;
+    if (!activeStatus[e[2]]) return false;
+    return true;
+  }
+
+  function step() {
+    var k = 0.012;          // spring stiffness
+    var restLen = 90;
+    var repulse = 2600;
+    var center = 0.0006;
+    var damping = 0.86;
+    var cx = W / 2, cy = H / 2;
+
+    // repulsion
+    for (var i = 0; i < nodes.length; i++) {
+      var a = nodes[i];
+      if (!nodeVisible(a)) continue;
+      for (var j = i + 1; j < nodes.length; j++) {
+        var b_ = nodes[j];
+        if (!nodeVisible(b_)) continue;
+        var dx = a.x - b_.x, dy = a.y - b_.y;
+        var d2 = dx * dx + dy * dy + 0.01;
+        var d = Math.sqrt(d2);
+        var f = repulse / d2;
+        var fx = (dx / d) * f, fy = (dy / d) * f;
+        a.vx += fx; a.vy += fy;
+        b_.vx -= fx; b_.vy -= fy;
+      }
+      // cluster cohesion (weak pull toward cluster ray)
+      if (a.status !== "core") {
+        var ang = clusterAngle[a.cluster];
+        var R = Math.min(W, H) * 0.34;
+        var tx = cx + Math.cos(ang) * R, ty = cy + Math.sin(ang) * R;
+        a.vx += (tx - a.x) * 0.0016;
+        a.vy += (ty - a.y) * 0.0016;
+      }
+      // center pull
+      a.vx += (cx - a.x) * center;
+      a.vy += (cy - a.y) * center;
+    }
+
+    // springs
+    edges.forEach(function (e) {
+      var na = byId[e[0]], nb = byId[e[1]];
+      if (!nodeVisible(na) || !nodeVisible(nb)) return;
+      var dx = nb.x - na.x, dy = nb.y - na.y;
+      var d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+      var diff = (d - restLen) * k;
+      var fx = (dx / d) * diff, fy = (dy / d) * diff;
+      na.vx += fx; na.vy += fy;
+      nb.vx -= fx; nb.vy -= fy;
+    });
+
+    nodes.forEach(function (n) {
+      if (n === dragging || pinned[n.id]) { n.vx = 0; n.vy = 0; return; }
+      n.vx *= damping; n.vy *= damping;
+      n.x += n.vx; n.y += n.vy;
+      var pad = 26;
+      n.x = Math.max(pad, Math.min(W - pad, n.x));
+      n.y = Math.max(pad, Math.min(H - pad, n.y));
+    });
+  }
+
+  function resolveColor(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName.replace("var(", "").replace(")", "")).trim() || varName;
+  }
+
+  var colorCache = {};
+  function statusColor(status) {
+    if (!colorCache[status]) {
+      var cssVar = STATUS[status].color;
+      colorCache[status] = resolveColor(cssVar);
+    }
+    return colorCache[status];
+  }
+  function refreshColorCache() { colorCache = {}; }
+
+  function nodeRadius(n) {
+    var base = n.status === "core" ? 15 : 6.5;
+    return base + Math.min(n.deg, 8) * 0.9;
+  }
+
+  function neighborSet(id) {
+    var set = {};
+    set[id] = true;
+    edges.forEach(function (e) {
+      if (e[0] === id) set[e[1]] = true;
+      if (e[1] === id) set[e[0]] = true;
+    });
+    return set;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var dim = focused ? neighborSet(focused) : null;
+
+    // edges
+    edges.forEach(function (e) {
+      if (!edgeVisible(e)) return;
+      var na = byId[e[0]], nb = byId[e[1]];
+      var status = e[2];
+      var isDim = dim && !(dim[e[0]] && dim[e[1]]);
+      ctx.save();
+      ctx.globalAlpha = isDim ? 0.08 : (status === "open" ? 0.45 : 0.75);
+      ctx.strokeStyle = statusColor(status);
+      ctx.lineWidth = status === "refuted" ? 1.6 : (status === "proven" ? 1.5 : 1.3);
+      if (status === "conjecture") ctx.setLineDash([6, 4]);
+      else if (status === "heuristic") ctx.setLineDash([1.6, 3.4]);
+      else if (status === "open") ctx.setLineDash([2, 5]);
+      else if (status === "refuted") ctx.setLineDash([7, 3]);
+      else ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(na.x, na.y);
+      ctx.lineTo(nb.x, nb.y);
+      ctx.stroke();
+      if (status === "refuted") {
+        var mx = (na.x + nb.x) / 2, my = (na.y + nb.y) / 2;
+        var dx = nb.x - na.x, dy = nb.y - na.y;
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var ux = -dy / len, uy = dx / len;
+        ctx.setLineDash([]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mx - ux * 6 - uy * 6, my - uy * 6 + ux * 6);
+        ctx.lineTo(mx + ux * 6 + uy * 6, my + uy * 6 - ux * 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // nodes
+    nodes.forEach(function (n) {
+      if (!nodeVisible(n)) return;
+      var isDim = dim && !dim[n.id];
+      var r = nodeRadius(n);
+      var col = n.status === "core" ? resolveColor("var(--accent-core)") : statusColor(n.status);
+      ctx.save();
+      ctx.globalAlpha = isDim ? 0.18 : 1;
+
+      if (n.status === "core") {
+        var grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 2.4);
+        grad.addColorStop(0, col + "55");
+        grad.addColorStop(1, col + "00");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(n.x, n.y, r * 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = resolveColor("var(--surface)");
+      ctx.fill();
+      ctx.lineWidth = n.id === hovered || n.id === focused ? 2.6 : 1.8;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+
+      if (n.status !== "core") {
+        ctx.fillStyle = col;
+        ctx.font = "700 " + Math.max(9, r * 0.85) + "px 'Nimbus Mono PS', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(STATUS[n.status].mark, n.x, n.y + 0.5);
+      }
+
+      ctx.font = (n.status === "core" ? "700 13px" : "400 11.5px") + " 'Nimbus Roman', Georgia, serif";
+      ctx.fillStyle = resolveColor("var(--ink)");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(n.label, n.x, n.y + r + 4);
+      ctx.restore();
+    });
+  }
+
+  var animId;
+  var settleFrames = 0;
+  function tick() {
+    if (settleFrames < 420) { step(); settleFrames++; }
+    else if (dragging) { step(); }
+    draw();
+    animId = requestAnimationFrame(tick);
+  }
+
+  // ---------- interaction ----------
+  function nodeAt(px, py) {
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      var n = nodes[i];
+      if (!nodeVisible(n)) continue;
+      var r = nodeRadius(n) + 3;
+      var dx = px - n.x, dy = py - n.y;
+      if (dx * dx + dy * dy <= r * r) return n;
+    }
+    return null;
+  }
+
+  function localPos(evt) {
+    var r = canvas.getBoundingClientRect();
+    var cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - r.left;
+    var cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - r.top;
+    return { x: cx, y: cy };
+  }
+
+  canvas.addEventListener("pointerdown", function (evt) {
+    var p = localPos(evt);
+    var n = nodeAt(p.x, p.y);
+    if (n) {
+      dragging = n;
+      pinned[n.id] = true;
+      canvas.classList.add("dragging");
+      canvas.setPointerCapture(evt.pointerId);
+    }
+  });
+  canvas.addEventListener("pointermove", function (evt) {
+    var p = localPos(evt);
+    if (dragging) {
+      dragging.x = p.x; dragging.y = p.y;
+      hideTooltip();
+      return;
+    }
+    var n = nodeAt(p.x, p.y);
+    hovered = n ? n.id : null;
+    canvas.style.cursor = n ? "pointer" : "grab";
+    if (n) showTooltip(n, p); else hideTooltip();
+  });
+  window.addEventListener("pointerup", function (evt) {
+    if (dragging) {
+      canvas.classList.remove("dragging");
+      dragging = null;
+    }
+  });
+  canvas.addEventListener("pointerleave", function () { hovered = null; hideTooltip(); });
+  canvas.addEventListener("click", function (evt) {
+    var p = localPos(evt);
+    var n = nodeAt(p.x, p.y);
+    if (n) {
+      focused = (focused === n.id) ? null : n.id;
+      renderDetail(focused ? byId[focused] : null);
+    } else {
+      focused = null;
+      renderDetail(null);
+    }
+  });
+
+  function showTooltip(n, p) {
+    var s = STATUS[n.status];
+    var chipBg = n.status === "core" ? "transparent" : "color-mix(in srgb, " + s.color + " 22%, transparent)";
+    var html = '<div class="t-label"><span class="t-mark" style="background:' + chipBg + ';color:' + (n.status === "core" ? "var(--accent-core)" : s.color) + '">' + (s.mark || "★") + '</span>' + n.label + '</div><div class="t-body">' + n.note + '</div><div class="t-ref">' + n.ref + '</div>';
+    tooltip.innerHTML = html;
+    var tw = 300, th = tooltip.offsetHeight || 90;
+    var x = p.x + 16, y = p.y + 12;
+    if (x + tw > W) x = p.x - tw - 16;
+    if (y + th > H) y = H - th - 10;
+    tooltip.style.left = x + "px";
+    tooltip.style.top = y + "px";
+    tooltip.classList.add("show");
+  }
+  function hideTooltip() { tooltip.classList.remove("show"); }
+
+  function renderDetail(n) {
+    if (!n) {
+      detailHeading.textContent = "Selección";
+      detailEl.innerHTML = '<span class="empty">Ningún nodo seleccionado — tocá cualquier punto del mapa.</span>';
+      return;
+    }
+    detailHeading.textContent = n.label;
+    var s = STATUS[n.status];
+    var chipColor = n.status === "core" ? "var(--accent-core)" : s.color;
+    var lines = [];
+    edges.forEach(function (e) {
+      if (e[0] === n.id || e[1] === n.id) {
+        var otherId = e[0] === n.id ? e[1] : e[0];
+        var other = byId[otherId];
+        if (!other) return;
+        lines.push('<li><b>' + STATUS[e[2]].mark + '</b> ' + other.label + ' — ' + e[3] + '</li>');
+      }
+    });
+    detailEl.innerHTML =
+      '<div class="d-status" style="color:' + chipColor + ';background:color-mix(in srgb,' + chipColor + ' 16%, transparent);border:1px solid color-mix(in srgb,' + chipColor + ' 55%, transparent)">' +
+      (n.status === "core" ? "★ núcleo" : s.mark + " " + s.label) + '</div>' +
+      '<div>' + n.note + '</div>' +
+      '<div class="t-ref" style="margin-top:0.4rem">' + n.ref + '</div>' +
+      (lines.length ? '<ul>' + lines.join("") + '</ul>' : '');
+  }
+
+  // ---------- legend / filters ----------
+  var legendStatusEl = document.getElementById("legend-status");
+  Object.keys(STATUS).forEach(function (key) {
+    var s = STATUS[key];
+    var btn = document.createElement("button");
+    btn.className = "legend-row";
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", "true");
+    var swatch = key === "core"
+      ? '<span class="legend-swatch" style="color:var(--accent-core)"></span>'
+      : '<span class="legend-mark" style="color:' + s.color + '">' + s.mark + '</span>';
+    btn.innerHTML = swatch + '<span>' + s.label + '</span>';
+    btn.addEventListener("click", function () {
+      activeStatus[key] = !activeStatus[key];
+      btn.setAttribute("aria-pressed", String(activeStatus[key]));
+    });
+    legendStatusEl.appendChild(btn);
+  });
+
+  var tabsEl = document.getElementById("tabs-cluster");
+  var allTab = document.createElement("button");
+  allTab.className = "tab"; allTab.type = "button"; allTab.textContent = "Todos";
+  allTab.setAttribute("aria-pressed", "true");
+  tabsEl.appendChild(allTab);
+  var clusterTabs = [allTab];
+  CLUSTERS.forEach(function (c) {
+    var t = document.createElement("button");
+    t.className = "tab"; t.type = "button"; t.textContent = c.label;
+    t.setAttribute("aria-pressed", "false");
+    t.addEventListener("click", function () {
+      activeCluster = c.id;
+      clusterTabs.forEach(function (x) { x.setAttribute("aria-pressed", String(x === t)); });
+    });
+    tabsEl.appendChild(t);
+    clusterTabs.push(t);
+  });
+  allTab.addEventListener("click", function () {
+    activeCluster = "all";
+    clusterTabs.forEach(function (x) { x.setAttribute("aria-pressed", String(x === allTab)); });
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    pinned = {};
+    focused = null;
+    renderDetail(null);
+    settleFrames = 0;
+    seedPositions();
+  });
+
+  // theme change needs color cache refresh
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener && mq.addEventListener("change", refreshColorCache);
+  new MutationObserver(refreshColorCache).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  window.addEventListener("resize", function () {
+    var oldW = W, oldH = H;
+    resize();
+    if (oldW && oldH) {
+      var sx = W / oldW, sy = H / oldH;
+      nodes.forEach(function (n) { n.x *= sx; n.y *= sy; });
+    }
+  });
+
+  resize();
+  seedPositions();
+  tick();
+})();
+
+</script>
+</div><p class="note"><a href="tabla-periodica.html">← Tabla periódica de sistemas acoplados por reglas</a> · <a href="paper.html#resumen">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  
+</body>
+</html>

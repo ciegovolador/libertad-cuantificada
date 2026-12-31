@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Laboratorio de autómatas celulares: reglas elementales 1D y el Juego de la Vida.">
+<meta property="og:title" content="Laboratorio de autómatas celulares — elementales 1D y Juego de la Vida">
+<meta property="og:description" content="Laboratorio de autómatas celulares: reglas elementales 1D y el Juego de la Vida.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Laboratorio de autómatas celulares — elementales 1D y Juego de la Vida</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule);
+    border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; border: 1px solid var(--rule); border-radius: 0 8px 8px 8px;
+    background: var(--panel); padding: 1.2rem; }
+  .panel.active { display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  input[type=number] { width: 4.5em; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--bg); color: var(--ink); }
+  input[type=range] { width: 10em; }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent);
+    color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act.secondary { background: var(--code-bg); color: var(--ink); }
+  button.act:hover { opacity: .88; }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
+    color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset:hover { background: var(--accent-soft); }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; image-rendering: pixelated;
+    background: var(--code-bg); display: block; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
+  .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
+  .readout b { display: block; font-size: 1.05rem; }
+  a { color: var(--accent); }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="ac-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="reglas-lab.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">6/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="current" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="46"><span class="fill" style="width:46%"></span></span></span><a class="arrow" href="ac-blando-lab.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="reglas-lab.html"><link rel="prefetch" href="ac-blando-lab.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">06</span> de 13</p>
+  <h1>Laboratorio de autómatas celulares — elementales 1D y Juego de la Vida</h1>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ac1d">Autómata elemental 1D</button>
+    <button class="tab-btn" data-tab="life">Juego de la Vida</button>
+  </div>
+
+  <div class="panel active" id="panel-ac1d">
+    <p class="eli5">256 reglas, un tablero. Algunas se apagan, otras ciclan, otras explotan en fractales.
+    Este laboratorio te deja ver el destino de cada regla, en vivo.</p>
+    <p class="sub">Cada una de estas reglas es una atención llevada a temperatura cero
+    (Proposición 1): cada vecindario es una clave, la regla es la
+    virtud que la clave lee, y la celda nueva reemplaza a la vieja. Lo que comparten con el resto
+    del marco es esa lectura, no la actualización. Si subís la temperatura, la regla se
+    difumina: eso es el <a href="ac-blando-lab.html">laboratorio de autómatas blandos</a>.</p>
+    <p class="sub">Apéndice F.3 y Apéndice E.1: regímenes de Wolfram (ordenado, periódico, caótico, Clase 4).
+    Regla 110 (Clase 4) es universal — cualquier computación cabe aquí. La regla "combinar" alterna
+    dos reglas cada N filas (Apéndice H.5).</p>
+    <div class="controls">
+      <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
+      <input type="range" id="rule-slider" min="0" max="255" value="110">
+      <label>Ancho <input type="number" id="ac1d-width" min="20" max="400" value="160"></label>
+      <label><input type="checkbox" id="ac1d-random"> fila 0 aleatoria</label>
+      <label>
+        <input type="checkbox" id="ac1d-combine"> combinar con
+        <input type="number" id="ac1d-ruleB" min="0" max="255" value="90" style="width:4em">
+        alternando cada <input type="number" id="ac1d-alternate" min="1" max="20" value="4" style="width:3em"> filas
+      </label>
+      <button class="act" id="ac1d-run">Correr</button>
+      <button class="act secondary" id="ac1d-reset">Reiniciar</button>
+    </div>
+    <div class="controls">
+      <span class="note" style="margin:0">Presets:</span>
+      <button class="preset" data-rule="128">128</button>
+      <button class="preset" data-rule="30">30</button>
+      <button class="preset" data-rule="90">90</button>
+      <button class="preset" data-rule="110">110</button>
+      <button class="preset" data-rule="108">108</button>
+      <button class="preset" data-rule="150">150</button>
+    </div>
+    <canvas id="ac1d-canvas" width="1000" height="480" role="img" aria-label="Tablero del autómata celular elemental 1D, reglas de Wolfram"></canvas>
+    <p class="note">Click en "Correr" pinta fila a fila. La fila actual usa el color de acento.
+    "Combinar" alterna entre dos reglas para ver complejidad combinatoria (Apéndice H.5).</p>
+    <p id="ac1d-shape-readout" class="readout"></p>
+    <p class="note">complejidad = distancia (Hamming/Levenshtein, Apéndice H.6) a la fila 0;
+    opcionalidad = filas distintas visitadas (contador simple; no validado — ver Apéndice H.5).</p>
+  </div>
+
+  <div class="panel" id="panel-life">
+    <p class="eli5">El juego más famoso de Conway: cuatro reglas simples, infinitos destinos.
+    Dibujá con el mouse, elegí un preset, y mirá si la vida se apaga, cicla, o escapa.</p>
+    <p class="sub">§2.3 y Apéndice F.3: patrones canónicos (glider, blinker, block, pulsar, sopa).
+    La complejidad y opcionalidad son métricas caseras (Apéndice H.6) — no demuestran la tesis del Apéndice H.5
+    (saturan en caos, fallan en regla 128+90), sirven solo como lectura ilustrativa.</p>
+    <div class="controls">
+      <label>Tamaño <input type="number" id="life-size" min="10" max="120" value="50"></label>
+      <label>Velocidad <input type="range" id="life-speed" min="0" max="20" value="10"></label>
+      <button class="act" id="life-run">Correr</button>
+      <button class="act secondary" id="life-step">Paso</button>
+      <button class="act secondary" id="life-clear">Limpiar</button>
+    </div>
+    <div class="controls">
+      <span class="note" style="margin:0">Presets (click para seleccionar, luego dibujá en el canvas):</span>
+      <button class="preset" data-pattern="glider">glider</button>
+      <button class="preset" data-pattern="blinker">blinker</button>
+      <button class="preset" data-pattern="block">block</button>
+      <button class="preset" data-pattern="pulsar">pulsar</button>
+      <button class="preset" data-pattern="ggg">Cañón de Gosper</button>
+      <button class="preset" data-pattern="random">sopa aleatoria</button>
+    </div>
+    <canvas id="life-canvas" width="600" height="600" role="img" aria-label="Tablero del Juego de la Vida de Conway"></canvas>
+    <p class="note">Click y arrastrá para dibujar. "Paso" avanza una generación. Velocidad controla fps.</p>
+    <p id="life-shape-readout" class="readout"></p>
+    <p class="note">complejidad = celdas distintas de la forma inicial; opcionalidad = formas distintas visitadas.
+    (contador simple; no validado como métrica — ver Apéndice H.5) · v4</p>
+  </div>
+<p class="note"><a href="reglas-lab.html">← Laboratorio del juego lento</a> · <a href="ac-blando-lab.html">Siguiente en la ruta → Laboratorio del autómata blando</a> · <a href="paper.html#apéndice-f-ejemplo-trabajado-autómatas-celulares-y-atención-a-temperatura-cero">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('libertad-theme', next);
+  });
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---------------- autómata 1D ----------------
+  (function () {
+    var canvas = document.getElementById('ac1d-canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
+    var widthInput = document.getElementById('ac1d-width');
+    var randomBox = document.getElementById('ac1d-random');
+    var runBtn = document.getElementById('ac1d-run');
+    var info = document.getElementById('ac1d-info');
+    var running = false, rafId = null, lastFrame = 0;
+    var row, y, cellPx, startRow, visitedRows, genCount;
+    var combineBox = document.getElementById('ac1d-combine');
+    var ruleBInput = document.getElementById('ac1d-ruleB');
+    var alternateInput = document.getElementById('ac1d-alternate');
+
+    function hashRow(r) {
+      var h = 2166136261;
+      for (var i = 0; i < r.length; i++) { h ^= r[i]; h = (h * 16777619) >>> 0; }
+      return h;
+    }
+    function ruleForGen(gen) {
+      if (!combineBox.checked) return parseInt(ruleNum.value, 10) || 0;
+      var period = Math.max(1, parseInt(alternateInput.value, 10) || 4);
+      var half = Math.floor(gen / period) % 2 === 0;
+      return half ? (parseInt(ruleNum.value, 10) || 0) : (parseInt(ruleBInput.value, 10) || 0);
+    }
+    function ruleTable(n) {
+      var bits = [];
+      for (var i = 0; i < 8; i++) bits.push((n >> i) & 1);
+      return bits;
+    }
+    function reset() {
+      var w = Math.max(20, Math.min(400, parseInt(widthInput.value, 10) || 160));
+      widthInput.value = w;
+      cellPx = Math.max(1, Math.floor(canvas.width / w));
+      var rows = Math.floor(canvas.height / cellPx);
+      row = new Uint8Array(w);
+      if (randomBox.checked) {
+        for (var i = 0; i < w; i++) row[i] = Math.random() < 0.5 ? 1 : 0;
+      } else {
+        row[Math.floor(w / 2)] = 1;
+      }
+      y = 0;
+      startRow = row.slice();
+      visitedRows = {};
+      genCount = 0;
+      ctx.fillStyle = cssVar('--code-bg');
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawRow();
+      info.textContent = 'Regla ' + ruleNum.value + ' — fila 0 de ' + rows + ' (ancho ' + w + ')';
+      updateShapeReadout();
+    }
+    function drawRow() {
+      ctx.fillStyle = cssVar('--accent');
+      for (var i = 0; i < row.length; i++) {
+        if (row[i]) ctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
+      }
+    }
+    function updateShapeReadout() {
+      var out = document.getElementById('ac1d-shape-readout');
+      if (!out) return;
+      var dist = 0;
+      for (var i = 0; i < row.length; i++) if (row[i] !== startRow[i]) dist++;
+      var options = Object.keys(visitedRows).length;
+      out.textContent = 'complejidad: ' + dist + ' celdas distintas de la fila inicial · ' +
+        'opcionalidad: ' + options + ' filas distintas visitadas (contador simple; no validado ' +
+        'como métrica de complejidad combinatoria — ver Apéndice H.5 y TODOS.md)';
+    }
+    function step() {
+      var table = ruleTable(ruleForGen(y));
+      var w = row.length;
+      var next = new Uint8Array(w);
+      for (var i = 0; i < w; i++) {
+        var l = row[(i - 1 + w) % w], c = row[i], r = row[(i + 1) % w];
+        var idx = (l << 2) | (c << 1) | r;
+        next[i] = table[idx];
+      }
+      row = next;
+      y++;
+      genCount++;
+      visitedRows[hashRow(row)] = true;
+      var rows = Math.floor(canvas.height / cellPx);
+      if (y >= rows) { running = false; runBtn.textContent = 'Correr'; updateShapeReadout(); return; }
+      drawRow();
+      info.textContent = 'Regla ' + (combineBox.checked ? ruleForGen(y) + ' (alternando)' : ruleNum.value) +
+        ' — fila ' + y + ' de ' + rows;
+      updateShapeReadout();
+    }
+    var lastFrame1d = 0;
+    function loop1d(now) {
+      if (!running) return;
+      if (document.visibilityState === 'hidden') { rafId = requestAnimationFrame(loop1d); return; }
+      if (now - lastFrame1d < 33) { rafId = requestAnimationFrame(loop1d); return; }
+      lastFrame1d = now;
+      step();
+      rafId = requestAnimationFrame(loop1d);
+    }
+    runBtn.addEventListener('click', function () {
+      if (reducedMotion) { step(); return; }
+      running = !running;
+      runBtn.textContent = running ? 'Pausar' : 'Correr';
+      if (running) { lastFrame1d = 0; loop1d(); }
+      else if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    });
+    document.getElementById('ac1d-reset').addEventListener('click', function () {
+      running = false; runBtn.textContent = 'Correr';
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      reset();
+    });
+    ruleSlider.addEventListener('input', function () { ruleNum.value = ruleSlider.value; reset(); });
+    ruleNum.addEventListener('input', function () {
+      var v = Math.max(0, Math.min(255, parseInt(ruleNum.value, 10) || 0));
+      ruleNum.value = v; ruleSlider.value = v; reset();
+    });
+    widthInput.addEventListener('change', reset);
+    randomBox.addEventListener('change', reset);
+    combineBox.addEventListener('change', reset);
+    ruleBInput.addEventListener('input', reset);
+    alternateInput.addEventListener('input', reset);
+    document.querySelectorAll('#panel-ac1d .preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ruleNum.value = btn.dataset.rule; ruleSlider.value = btn.dataset.rule; reset();
+      });
+    });
+    reset();
+  })();
+
+  // ---------------- Juego de la Vida ----------------
+  (function () {
+    var canvas = document.getElementById('life-canvas');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var sizeInput = document.getElementById('life-size');
+    var speedInput = document.getElementById('life-speed');
+    var runBtn = document.getElementById('life-run');
+    var running = false, rafId = null, lastFrame = 0;
+    var n, cellPx, grid, startGrid, visitedShapes, genCount;
+    var pendingAction = null; // {name: string}
+
+    function makeGrid() {
+      n = Math.max(10, Math.min(120, parseInt(sizeInput.value, 10) || 50));
+      sizeInput.value = n;
+      cellPx = Math.max(1, Math.floor(canvas.width / n));
+      grid = new Uint8Array(n * n);
+      startGrid = null;
+      visitedShapes = {};
+      genCount = 0;
+      draw();
+    }
+    function idx(x, y) { return (x + n * y) % (n * n); }
+    function hashGrid(g) {
+      var h = 2166136261;
+      for (var i = 0; i < g.length; i++) { h ^= g[i]; h = (h * 16777619) >>> 0; }
+      return h;
+    }
+    var PATTERNS = {
+      glider: [[0,1],[1,2],[2,0],[2,1],[2,2]],
+      blinker: [[0,0],[0,1],[0,2]],
+      block: [[0,0],[0,1],[1,0],[1,1]],
+      pulsar: (function () {
+        var offs = [[0,2],[0,3],[0,4],[5,2],[5,3],[5,4],[7,2],[7,3],[7,4],[12,2],[12,3],[12,4],
+                    [2,0],[3,0],[4,0],[2,5],[3,5],[4,5],[2,7],[3,7],[4,7],[2,12],[3,12],[4,12]];
+        return offs;
+      })(),
+      ggg: [
+        [4,0],[5,0],[4,1],[5,1],
+        [4,10],[5,10],[6,10],
+        [3,11],[7,11],
+        [2,12],[8,12],
+        [2,13],[8,13],
+        [5,14],
+        [3,15],[7,15],
+        [4,16],[5,16],[6,16],
+        [5,17],
+        [2,20],[3,20],[4,20],
+        [2,21],[3,21],[4,21],
+        [1,22],[5,22],
+        [0,24],[1,24],[5,24],[6,24],
+        [2,34],[3,34],
+        [2,35],[3,35]
+      ]
+    };
+    function draw() {
+      ctx.fillStyle = cssVar('--code-bg');
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = cssVar('--accent');
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          if (grid[idx(x, y)]) ctx.fillRect(x * cellPx, y * cellPx, cellPx, cellPx);
+        }
+      }
+    }
+    function updateShapeReadout() {
+      var out = document.getElementById('life-shape-readout');
+      if (!out) return;
+      if (!startGrid) { out.textContent = ''; return; }
+      var dist = 0;
+      for (var i = 0; i < grid.length; i++) if (grid[i] !== startGrid[i]) dist++;
+      var options = Object.keys(visitedShapes).length;
+      out.textContent = 'Generación ' + genCount + ' — complejidad: ' + dist + ' celdas ' +
+        'distintas de la forma inicial (Hamming/Levenshtein, Apéndice H.6) · opcionalidad: ' +
+        options + ' formas distintas visitadas (Apéndice H.5). Ninguna forma es "la meta" —' +
+        ' son versiones posibles del mismo espacio vital.';
+    }
+    function step() {
+      if (!startGrid) startGrid = grid.slice();
+      var next = new Uint8Array(n * n);
+      for (var y = 0; y < n; y++) {
+        for (var x = 0; x < n; x++) {
+          var count = 0;
+          for (var dy = -1; dy <= 1; dy++)
+            for (var dx = -1; dx <= 1; dx++)
+              if (dx || dy) count += grid[idx(x + dx, y + dy)];
+          var alive = grid[idx(x, y)];
+          next[idx(x, y)] = (alive && (count === 2 || count === 3)) || (!alive && count === 3) ? 1 : 0;
+        }
+      }
+      grid = next;
+      genCount++;
+      visitedShapes[hashGrid(grid)] = true;
+      draw();
+    }
+    var lastFrameLife = 0;
+    function loopLife(now) {
+      if (!running) return;
+      if (document.visibilityState === 'hidden') { rafId = requestAnimationFrame(loopLife); return; }
+      if (now - lastFrameLife < 33) { rafId = requestAnimationFrame(loopLife); return; }
+      lastFrameLife = now;
+      step();
+      rafId = requestAnimationFrame(loopLife);
+    }
+    runBtn.addEventListener('click', function () {
+      if (reducedMotion) { step(); return; }
+      running = !running;
+      runBtn.textContent = running ? 'Pausar' : 'Correr';
+      if (running) { lastFrameLife = 0; loopLife(); }
+      else if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    });
+    document.getElementById('life-step').addEventListener('click', function () {
+      if (!running) step();
+    });
+    document.getElementById('life-clear').addEventListener('click', function () {
+      running = false; runBtn.textContent = 'Correr';
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      grid = new Uint8Array(n * n); startGrid = null; visitedShapes = {}; genCount = 0; draw();
+    });
+    sizeInput.addEventListener('change', makeGrid);
+    canvas.addEventListener('click', function (evt) {
+      var rect = canvas.getBoundingClientRect();
+      var scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+      var px = Math.floor((evt.clientX - rect.left) * scaleX / cellPx);
+      var py = Math.floor((evt.clientY - rect.top) * scaleY / cellPx);
+      if (pendingAction && pendingAction.name === 'random') {
+        for (var i = 0; i < grid.length; i++) grid[i] = Math.random() < 0.35 ? 1 : 0;
+      } else if (pendingAction && PATTERNS[pendingAction.name]) {
+        PATTERNS[pendingAction.name].forEach(function (off) {
+          grid[idx(px + off[1], py + off[0])] = 1;
+        });
+      } else {
+        grid[idx(px, py)] ^= 1;
+      }
+      pendingAction = null;
+      draw();
+    });
+    document.querySelectorAll('#panel-life .preset').forEach(function (btn) {
+      btn.addEventListener('click', function () { pendingAction = { name: btn.dataset.pattern }; });
+    });
+    makeGrid();
+  })();
+})();
+</script>
+</body>
+</html>
