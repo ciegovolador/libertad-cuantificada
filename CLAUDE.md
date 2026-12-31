@@ -200,15 +200,14 @@ descuido de registro hace que no se ejecuten o que no vean un archivo.
 
 **Corrida autoritativa**: `LIBERTAD_REQUIRE_COQ=1 LIBERTAD_REQUIRE_LIFEGPT=1 .venv/bin/pytest tests/` (la segunda variable se explica más abajo), con `.venv` preparado como dice `CONTRIBUTING.md` («Cómo correr la suite»; extras `dev,models,web`). Las dos guardas caras de
 Coq (`test_coq_check.py`, `test_coq_native_build.py`) se **saltean** si falta su toolchain
-—`npx`/`wasm/node_modules` una, `coqc` de opam la otra—, y eso es **todo entorno salvo una
-laptop de autor**: el job general de CI instala pip y npm, no opam (sólo el job
-`coq-guards` instala opam y corre con la variable, y sólo la guarda nativa: la WASM,
-`test_coq_check.py`, no corre en ningún job de CI). Sin la variable, las dos se evaluan como
-una pantalla de `s` y `pytest` igual dice que paso todo — que es exactamente el fallo
-«una guarda vacia se lee como seguridad», a escala de suite. Con `LIBERTAD_REQUIRE_COQ=1`
-la ausencia del toolchain pasa a ser **fallo**, no salteo. Usarla siempre que se vaya a
-**confiar** en el resultado (release, pre-merge, cierre de sesion). Sin la variable el
-comportamiento es el de antes.
+—`npx`/`wasm/node_modules` una, `coqc` de opam la otra—. CI las separa por job: `build`
+instala jsCoq y corre la guarda WASM con
+`LIBERTAD_REQUIRE_COQ=1`; `coq-guards` instala opam y corre la guarda nativa con la misma
+variable, además del registro de colisiones. `lint-and-test` excluye esos tres módulos
+porque no instala esos toolchains. En una corrida local sin toolchain, las guardas todavía
+pueden saltearse; con `LIBERTAD_REQUIRE_COQ=1` la ausencia pasa a **fallo**, no salteo.
+Usa la variable siempre que vayas a **confiar** en el resultado (release, pre-merge, cierre
+de sesión).
 
 **Y una segunda variable, por el mismo motivo**: `LIBERTAD_REQUIRE_LIFEGPT=1`.
 `tests/test_lifegpt_probe.py` se saltea a **nivel de modulo** cuando falta el checkpoint de

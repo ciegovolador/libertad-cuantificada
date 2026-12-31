@@ -78,13 +78,11 @@ BACKOFF_SECONDS = 5
 BACKOFF_FACTOR = 3
 
 
-# A guard that skips is a guard that does not exist. These two skip when their
-# toolchain is absent -- which is EVERY environment except an author laptop:
-# CI installs pip/npm, not opam, so both evaluate to a screen of "s" and pytest
-# still reports success. That is the "vacuous guard reads as safety" failure at
-# suite scale. Set LIBERTAD_REQUIRE_COQ=1 for an authoritative run (release,
-# pre-merge, any moment you intend to TRUST the result) and a missing toolchain
-# becomes a FAILURE instead of a silent pass.
+# A guard that skips is a guard that does not exist. The lint-and-test job
+# excludes this module because it lacks jsCoq; the build job runs it after
+# build_coq_web installs jsCoq and sets LIBERTAD_REQUIRE_COQ=1. A missing
+# toolchain there is a failure, not a silent pass. The native guard uses the
+# same variable in the separate coq-guards job.
 def _jscoq_is_resolvable():
     """La MISMA pregunta que hace coq/check.sh, hecha del mismo modo.
 

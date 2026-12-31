@@ -108,6 +108,25 @@ def test_ci_coq_job_installs_what_the_readme_documents():
     assert not ci_drift(readme, ci), ci_drift(readme, ci)
 
 
+def test_ci_runs_wasm_coq_guard_with_jscoq_required():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    lint_job = workflow[workflow.index("  lint-and-test:") : workflow.index("\n  build:")]
+    build_job = workflow[workflow.index("  build:") : workflow.index("\n  deploy-preview:")]
+
+    for module in (
+        "test_coq_check.py",
+        "test_coq_native_build.py",
+        "test_stdlib_name_collisions.py",
+    ):
+        assert f"--ignore=../tests/{module}" in lint_job
+    assert build_job.index("Build all artifacts") < build_job.index("test_coq_check.py")
+    assert 'LIBERTAD_REQUIRE_COQ: "1"' in build_job
+    assert ".venv/bin/pytest -v ../tests/test_coq_check.py" in build_job
+    coq_job = workflow[workflow.index("  coq-guards:") :]
+    assert "tests/test_coq_native_build.py" in coq_job
+    assert "tests/test_stdlib_name_collisions.py" in coq_job
+
+
 def test_ci_drift_detector_is_not_vacuous():
     old = "  coq-guards:\n    rocq-mathcomp-field.2.6.0 rocq-mathcomp-real-closed.2.0.6"
     readme = {"coq-mathcomp-analysis": "1.16.0", "coq-mathcomp-real-closed": "2.0.6"}
