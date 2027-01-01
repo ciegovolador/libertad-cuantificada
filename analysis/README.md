@@ -118,7 +118,7 @@ los 26 assets que cachea — si un asset cambió después, el guard
 | `build_404.py` | Escribe `artifacts/web/404.html` temático con enlaces de salida. |
 | `server_handler.py` | Servidor dev de `artifacts/web/` (usa `serve_web.sh`): 404 temático con estado 404 real, el resto igual a `http.server`. |
 | `simulation.js` | Lógica pura de simulación (AC 1D, Game of Life) extraída para testing. |
-| `publish_web.py` | Deploy de `artifacts/web/` a `gh-pages` branch (GitHub Pages). |
+| `publish_web.py` | Publica solo `artifacts/web/` en la rama `pages`. |
 | `nav_map.py` | Single source of truth para navegación cross-page (11 rutas, paper_anchors, rail). |
 | `lab_theme.py` | Tema compartido (CSS vars, fuentes, nav rail) — DESIGN.md aplicado. |
 | `_render_katex.mjs` | Helper Node: KaTeX batch render server-side. |
@@ -326,27 +326,23 @@ la checklist está en `../sources/lewin-former-session.md` §4.
 
 ## Publicar en GitHub Pages
 
-```bash
-# Ensayo (reconstruye artifacts/web/ y muestra qué se publicaría, sin publicar;
-# con --skip-build usa el artifacts/web/ que ya está)
-.venv/bin/python analysis/publish_web.py --dry-run --allow-dirty
+`main` contiene el código y las fuentes; CI construye el sitio y publica **solo**
+`artifacts/web/` en una rama huérfana `pages` al hacer push a `main` o al publicar una
+etiqueta `edicion-*`. Esa rama contiene los archivos estáticos, `.nojekyll` y `CNAME`,
+nunca el resto del proyecto. Los *pull requests* verifican el artefacto pero no lo
+publican, y los pushes generados a `pages` no vuelven a ejecutar CI.
 
-# Publicar en la rama gh-pages
-.venv/bin/python analysis/publish_web.py --allow-dirty
+En **Settings → Pages → Build and deployment**, seleccionar **Deploy from a branch**,
+rama `pages`, carpeta `/(root)`. La URL personalizada se configura en Settings como
+`libertadcuantificada.com`; `CNAME` permite que GitHub la conserve en cada publicación.
+El build no modifica DNS. El builder recibe el `base_url` de GitHub Pages como
+`LIBERTAD_BASE_URL`, para que los snippets de inserción apunten al host configurado; los
+enlaces internos siguen siendo relativos.
 
-# Con un mensaje de commit propio
-.venv/bin/python analysis/publish_web.py --message "deploy: v1.0 release" --allow-dirty
-```
+GitHub Pages no permite definir cabeceras HTTP por ruta. El Coq interactivo se carga y
+verifica pruebas sin aislamiento de origen cruzado, pero el botón para interrumpir una
+prueba larga queda deshabilitado: jsCoq requiere COOP/COEP para `SharedArrayBuffer`.
 
-Necesita: la rama `gh-pages` (se crea sola), el remoto `origin` y git.
-
-### Opciones de `publish_web.py`
-
-| Opción | Qué hace |
-|------|-------------|
-| `--dry-run` | Muestra el resultado sin publicar (igual reconstruye, salvo con `--skip-build`) |
-| `--allow-dirty` | Permite cambios sin commitear |
-| `--message "msg"` | Mensaje de commit propio |
-| `--skip-build` | No reconstruye: usa el `artifacts/web/` existente |
-
-El script corre `build_all.sh --html-only`, copia `artifacts/web/` a un directorio temporal, inicializa git, commitea y hace *force-push* a `origin/gh-pages`. La primera publicación crea la rama `gh-pages`; después hay que activar GitHub Pages en la configuración del repositorio (fuente: rama `gh-pages`, raíz).
+`publish_web.py` prepara un repositorio temporal con el contenido de `artifacts/web/` y
+hace *force-push* a `pages`. CI lo ejecuta con `GITHUB_TOKEN`; manualmente requiere
+`--allow-dirty` si hay cambios locales y `--skip-build` si el sitio ya se construyó.

@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-Publish artifacts/web/ to gh-pages branch for GitHub Pages deployment.
+Publish artifacts/web/ to the pages branch for GitHub Pages deployment.
 
 Usage:
-    python analysis/publish_web.py              # Deploy to gh-pages
+    python analysis/publish_web.py              # Deploy to pages
     python analysis/publish_web.py --dry-run    # Preview what would be deployed
     python analysis/publish_web.py --message "Custom commit message"
 
 Requires:
-- gh-pages branch exists (or will be created)
+- GitHub Pages configured to publish from the pages branch
 - Clean working tree (or --allow-dirty)
 - Git remote 'origin' configured
 
 The script:
 1. Runs build_all.sh --html-only to generate fresh artifacts
 2. Copies artifacts/web/ to a temp dir
-3. Commits to gh-pages branch
-4. Pushes to origin/gh-pages
+3. Commits the static site in an isolated repository
+4. Force-pushes it to origin/pages
 """
 
 import argparse
@@ -80,9 +80,10 @@ def run(cmd, cwd=None, check=True, capture=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Deploy artifacts/web/ to GitHub Pages")
+    ap = argparse.ArgumentParser(description="Deploy artifacts/web/ to the pages branch")
     ap.add_argument("--dry-run", action="store_true", help="Preview without pushing")
-    ap.add_argument("--message", default="chore: deploy web artifacts to gh-pages")
+    ap.add_argument("--message", default="chore: deploy web artifacts to pages")
+    ap.add_argument("--branch", default="pages", help="Deployment branch (default: pages)")
     ap.add_argument("--allow-dirty", action="store_true", help="Allow uncommitted changes")
     ap.add_argument("--skip-build", action="store_true", help="Use existing artifacts/web/")
     ap.add_argument("--full-build", action="store_true", help="Run build_all.sh without --html-only (includes PDFs)")
@@ -94,6 +95,13 @@ def main():
     )
     args = ap.parse_args()
 
+    branch_check = run(
+        ["git", "check-ref-format", "--branch", args.branch], check=False, capture=True
+    )
+    if branch_check.returncode != 0:
+        print(f"Error: invalid deployment branch name: {args.branch!r}")
+        return 2
+
     # 1. Check git status
     if not args.allow_dirty:
         status = run("git status --porcelain", capture=True)
@@ -102,11 +110,7 @@ def main():
             print(status.stdout)
             return 1
 
-    # 2. Verify gh-pages branch exists (or will be created)
-    branches = run("git branch -r", capture=True).stdout
-    has_gh_pages = "origin/gh-pages" in branches
-
-    # 3. Build artifacts if needed
+    # 2. Build artifacts if needed
     if not args.skip_build:
         cmd = str(BUILD_SCRIPT) if args.full_build else f"{BUILD_SCRIPT} --html-only"
         print("Building artifacts...")
@@ -149,7 +153,7 @@ def main():
             else:
                 shutil.copy2(item, deploy_dir / item.name)
 
-        # Initialize gh-pages repo in deploy_dir
+        # Initialize an isolated repository for the static site only.
         run("git init", cwd=deploy_dir)
         run("git config user.name 'github-actions'", cwd=deploy_dir)
         run("git config user.email 'github-actions@github.com'", cwd=deploy_dir)
@@ -163,7 +167,7 @@ def main():
         run("git add -A", cwd=deploy_dir)
 
         # Commit
-        run(f'git commit -m "{args.message}"', cwd=deploy_dir)
+        run(["git", "commit", "-m", args.message], cwd=deploy_dir)
 
         # Push to gh-pages
         remote_url = run("git config --get remote.origin.url", capture=True).stdout.strip()
@@ -172,13 +176,13 @@ def main():
             return 1
 
         if args.dry_run:
-            print(f"[DRY RUN] Would push to {remote_url} gh-pages branch")
+            print(f"[DRY RUN] Would push to {remote_url} {args.branch} branch")
             print(f"[DRY RUN] Commit message: {args.message}")
             print(f"[DRY RUN] Files: {len(list(deploy_dir.rglob('*')))} files")
             return 0
 
-        print("Pushing to gh-pages...")
-        result = run(["git", *auth_config(remote_url), "push", "--force", remote_url, "HEAD:gh-pages"],
+        print(f"Pushing to {args.branch}...")
+        result = run(["git", *auth_config(remote_url), "push", "--force", remote_url, f"HEAD:{args.branch}"],
                      cwd=deploy_dir, check=False)
         if result.returncode != 0:
             print("Push failed:")
@@ -186,10 +190,6 @@ def main():
             return 1
 
         print("Deployed successfully!")
-        if not has_gh_pages:
-            print(
-                "Note: First deployment to gh-pages. Enable GitHub Pages in repo settings (source: gh-pages branch)."
-            )
 
     return 0
 
