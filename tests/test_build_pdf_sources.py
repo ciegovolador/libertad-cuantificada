@@ -189,9 +189,10 @@ def test_the_deploy_job_can_write():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     job = ci[ci.index("  deploy-production:") :]
     job = job[: job.index("\n  canary:")] if "\n  canary:" in job else job
-    assert "pages: write" in job
-    assert "id-token: write" in job
-    assert "actions/deploy-pages@v4" in job
+    assert "contents: write" in job
+    assert "python3 analysis/publish_web.py" in job
+    assert "--branch pages" in job
+    assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in job
 
 
 def test_pages_deploy_is_limited_to_main_and_edition_tags():
@@ -202,7 +203,8 @@ def test_pages_deploy_is_limited_to_main_and_edition_tags():
         "|| startsWith(github.ref, 'refs/tags/edicion-'))"
     ) in job
     assert "page_url: ${{ steps.deployment.outputs.page_url }}" in job
-    assert "uses: actions/deploy-pages@v4" in job
+    assert "Record public site URL" in job
+    assert "actions/deploy-pages@v4" not in job
 
 
 def test_pages_canary_uses_the_deployed_url():
@@ -216,12 +218,35 @@ def test_pages_canary_uses_the_deployed_url():
 def test_pages_artifact_uses_the_configured_url_and_keeps_nojekyll():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     build = ci[ci.index("  build:") : ci.index("\n  deploy-production:")]
+    publisher = (ROOT / "analysis" / "publish_web.py").read_text(encoding="utf-8")
     assert "actions/configure-pages@v5" in build
     assert "id: pages" in build
     assert "LIBERTAD_BASE_URL: ${{ steps.pages.outputs.base_url }}" in build
-    assert "touch ../artifacts/web/.nojekyll" in build
-    assert "actions/upload-pages-artifact@v3" in build
-    assert "path: artifacts/web" in build
+    assert "actions/upload-artifact@v4" in build
+    assert "path: artifacts/" in build
+    assert '(deploy_dir / ".nojekyll").touch()' in publisher
+    assert '(deploy_dir / "CNAME")' in publisher
+    assert "actions/upload-pages-artifact@v3" not in build
+
+
+def test_publisher_dry_run_targets_only_the_pages_branch(tmp_path, monkeypatch, capsys):
+    import publish_web
+
+    monkeypatch.setattr(publish_web, "ARTIFACTS_WEB", tmp_path)
+    (tmp_path / "index.html").write_text("site", encoding="utf-8")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["publish_web.py", "--dry-run", "--skip-build", "--allow-dirty", "--branch", "pages"],
+    )
+
+    assert publish_web.main() == 0
+    assert "pages branch" in capsys.readouterr().out
+
+
+def test_pages_branch_does_not_trigger_the_source_ci_workflow():
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "branches: ['**', '!pages']" in ci
 
 
 def test_site_pdfs_are_built_from_the_current_source():

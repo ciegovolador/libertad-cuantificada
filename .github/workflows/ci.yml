@@ -6,7 +6,7 @@ name: CI
 # prevention work never triggered a single CI run). Run on every branch.
 on:
   push:
-    branches: ['**']
+    branches: ['**', '!pages']
     tags: ['edicion-*']
   pull_request:
 
@@ -269,15 +269,6 @@ jobs:
       - name: Tests that read the built site (after a real build)
         run: ../.venv/bin/pytest -q ../tests --ignore=../tests/test_lab_bdd.py -m after_build
 
-      - name: Prepare GitHub Pages artifact
-        run: |
-          touch ../artifacts/web/.nojekyll
-
-      - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: artifacts/web
-
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -290,8 +281,7 @@ jobs:
     needs: build
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/edicion-'))
     permissions:
-      pages: write
-      id-token: write
+      contents: write
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -302,9 +292,27 @@ jobs:
       page_url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/checkout@v4
+
+      - name: Download built site
+        uses: actions/download-artifact@v4
+        with:
+          name: artifacts
+          path: artifacts/
+
+      - name: Publish static site to the pages branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/edicion-* ]]; then
+            python3 analysis/publish_web.py --skip-build --allow-dirty --branch pages --message "deploy: ${GITHUB_SHA}"
+          else
+            python3 analysis/publish_web.py --skip-build --allow-dirty --allow-draft-pdfs --branch pages --message "deploy: ${GITHUB_SHA}"
+          fi
+
+      - name: Record public site URL
         id: deployment
-        uses: actions/deploy-pages@v4
+        run: echo "page_url=https://libertadcuantificada.com/" >> "$GITHUB_OUTPUT"
 
   # Canary: a successful deployment job is not the same as the public URL
   # actually answering. This job probes the live site and
