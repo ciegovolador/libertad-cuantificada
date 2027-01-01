@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="La instancia softmax medida: cómo la identidad (λ_cult) se transmite al entorno y se satura en una curva-S frente a la norma (μ_cult). Socialización, equilibrio y liderazgo según R₀ = g·λ_cult / μ_cult.">
+<meta property="og:title" content="Laboratorio de la instancia softmax — la identidad que se transmite">
+<meta property="og:description" content="La instancia softmax medida: cómo la identidad (λ_cult) se transmite al entorno y se satura en una curva-S frente a la norma (μ_cult). Socialización, equilibrio y liderazgo según R₀ = g·λ_cult / μ_cult.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Laboratorio de la instancia softmax — la identidad que se transmite</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 76ch; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  .controls .sl { display: flex; flex-direction: column; gap: .15rem; flex: 1 1 220px; }
+  .controls .sl b { font-size: .82rem; color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .val { font-family: var(--font-display); font-size: 1.05rem; color: var(--ink); }
+  .preset-row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 1rem; }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
+    color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset:hover { background: var(--accent-soft); }
+  .preset.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block; touch-action: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .8rem; color: var(--muted); margin-top: .4rem; }
+  .legend i { font-style: normal; }
+  .legend .sw { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
+  .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
+  .readout b { display: block; font-size: 1.05rem; }
+  .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
+  .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape-text); }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .8rem; }
+  .warning-banner { background: var(--verdict-cycle-soft); border: 1px solid var(--verdict-cycle); border-radius: 6px; padding: .6rem 1rem;
+    margin-bottom: 1rem; font-size: .85rem; color: var(--verdict-cycle); }
+  a { color: var(--accent); }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="lewin-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="attention-lab.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">10/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="current" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="77"><span class="fill" style="width:77%"></span></span></span><a class="arrow" href="shannon-lab.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="attention-lab.html"><link rel="prefetch" href="shannon-lab.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">10</span> de 13</p>
+  <h1>Laboratorio de la instancia softmax — la identidad que se transmite</h1>
+  <p class="eli5">Cuando tu identidad empieza a cambiar el entorno y el entorno empieza a cambiarte a vos,
+  ¿quién gana? Esta simulación muestra cómo una identidad se transmite a la cultura que la rodea y se satura
+  en forma de S — nunca explota, se asienta.</p>
+  <p class="sub">Basado en la <strong>instancia softmax, leída</strong> (§4.6, Apéndice J) —no el juego lento
+  de reglas del Apéndice K—: la identidad <var>λ<sub>cult</sub></var> del jugador se transmite al entorno <var>u′</var> con un techo de
+  capacidad <var>cap</var>, mientras la norma del entorno <var>μ<sub>cult</sub></var> disuelve activamente esa identidad adoptada.
+  El régimen se lee en la razón
+  <var>R₀ = g·λ<sub>cult</sub> / μ<sub>cult</sub></var>, con <var>g = ‖b<sup>P</sup>‖</var> la magnitud del campo de atención de la persona. <var>R₀</var> no es
+  un multiplicador: dice de qué lado del círculo unitario cae el del estado sin cultura,
+  <var>|λ₀| = 1 + η(g·λ<sub>cult</sub> − μ<sub>cult</sub>)</var> (con <var>η</var> el paso de la actualización), que cruza 1 exactamente en <var>R₀ = 1</var>. Por debajo la identidad se socializa (se desvanece
+  en el entorno); en la frontera hay equilibrio; por encima, liderazgo — la identidad se transmite y <em>se satura</em>
+  en una curva-S acotada, con capacidad finita, no como una explosión.
+  <div class="warning-banner">⚠ Resultado empírico, no teorema: esta es la primera instancia <em>softmax real</em>
+  donde el multiplicador <var>|λ₀|</var> se mide como autovalor del Jacobiano acoplado y su frontera cae donde <var>R₀ = 1</var> (§4.6);
+  <var>γ = u′(v)</var> no se mide en este laboratorio.
+
+  <div class="controls card" id="r0">
+    <div class="sl">
+      <label for="lam-slider"><b>Identidad <var>λ<sub>cult</sub></var> — fuerza con que tu identidad se transmite al entorno</b></label>
+      <input type="range" id="lam-slider" min="0.2" max="4.0" step="0.05" value="3.0" aria-label="Identidad λ_cult" aria-valuetext="3.0">
+    </div>
+    <div class="sl">
+      <label for="g-slider"><b>Magnitud del campo <var>g = ‖b<sup>P</sup>‖</var> — el canal de valor (0.55 en el instrumento entrenado)</b></label>
+      <input type="range" id="g-slider" min="0.2" max="2.0" step="0.05" value="0.55" aria-label="Magnitud del campo g" aria-valuetext="0.55">
+    </div>
+    <div class="sl">
+      <label for="mu-slider"><b>Norma <var>μ<sub>cult</sub></var> — con qué fuerza el entorno disuelve la identidad adoptada</b></label>
+      <input type="range" id="mu-slider" min="0.0" max="2.0" step="0.05" value="0.5" aria-label="Norma μ_cult" aria-valuetext="0.5">
+    </div>
+    <div class="sl" style="flex:0 0 auto;">
+      <b>&nbsp;</b>
+      <span class="val" aria-live="polite">λ<sub>cult</sub> <span id="lam-val">3.00</span> · μ<sub>cult</sub> <span id="mu-val">0.50</span> · g <span id="g-val">0.55</span></span>
+    </div>
+  </div>
+
+  <div class="preset-row">
+    <button class="preset" data-lam="0.5" data-mu="0.5" data-g="0.55">Socialización (R₀ &lt; 1)</button>
+    <button class="preset" data-lam="0.9" data-mu="0.5" data-g="0.55">Equilibrio (R₀ = 1)</button>
+    <button class="preset" data-lam="3.0" data-mu="0.5" data-g="0.55">Liderazgo (R₀ &gt; 1)</button>
+    <button class="preset" data-lam="3.0" data-mu="2.2" data-g="0.55">Norma fuerte (μ<sub>cult</sub> alta)</button>
+    <button class="preset" data-lam="0.9" data-mu="0.5" data-g="1.0">Instrumento ciego (g ≡ 1)</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin:0 0 .6rem; font-size:1rem;">Cultura adoptada <var>u(t)</var> — curva-S</h3>
+      <canvas id="ts-canvas" width="900" height="360" role="img" aria-label="Curva-S de cultura adoptada u(t) en el tiempo, con techo de capacidad"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--accent);"></i>identidad transmitida <var>u(t)</var></span>
+        <span><i class="sw" style="background:var(--muted);"></i>techo de capacidad <var>cap</var></span>
+        <span><i class="sw" style="background:var(--ochre);"></i>frontera <var>|λ|=1</var></span>
+      </div>
+       <div class="readout" id="ts-readout" aria-live="polite">
+        <div>u* (estacionario)<b id="ro-ustar">—</b></div>
+        <div>tasa g·λ<sub>cult</sub>−μ<sub>cult</sub><b id="ro-gamma">—</b></div>
+        <div>R₀ = g·λ<sub>cult</sub>/μ<sub>cult</sub><b id="ro-lam">—</b></div>
+        <div>régimen<b id="ro-phase">—</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 .6rem; font-size:1rem;">Diagrama de fases — plano <var>λ<sub>cult</sub> × μ<sub>cult</sub></var></h3>
+      <canvas id="phase-canvas" width="900" height="360" role="img" aria-label="Diagrama de fases plano λ_cult por μ_cult con frontera |λ|=1 y punto actual"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--accent);"></i>tu punto (λ<sub>cult</sub>, μ<sub>cult</sub>)</span>
+        <span><i class="sw" style="background:var(--ochre);"></i>frontera <var>|λ| = 1</var></span>
+        <span><i class="sw" style="background:var(--verdict-converge);"></i>referencia real (PyTorch)</span>
+      </div>
+      <div class="note">La frontera es la recta <var>μ<sub>cult</sub> = g·λ<sub>cult</sub></var> (<var>R₀ = 1</var>): ahí la cultura deja de
+      establecerse (<var>u* = 0</var>) y el multiplicador del estado neutro cruza el círculo unitario — es la
+      lectura S/C, identidad transmitida sobre norma. La recta punteada <var>g·λ<sub>cult</sub> − μ<sub>cult</sub> = 1</var> es donde la
+      <em>tasa</em> vale 1: no es una frontera de la dinámica (se mueve con la unidad de tiempo). Ambas se mueven
+      con <var>g</var>: el instrumento ciego (<var>g ≡ 1</var>) las fija para cualquier campo.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="verdict">Arrastrá los controles para ver el régimen.</div>
+    <p class="note"><strong>Qué mide esto.</strong> El instrumento (el <em>Lewin-former</em>, §4.6) entrena un
+    campo de atención <var>softmax</var> real y lee, en su punto fijo, la razón
+    <var>R₀ = g·λ<sub>cult</sub> / μ<sub>cult</sub></var> —no un multiplicador—, con <var>g = ‖b<sup>P</sup>‖</var> medida en el campo entrenado (≈0.55). Los puntos del
+    diagrama de fases son los trece del barrido real (PyTorch, <var>run_sweep.py</var>, Apéndice J): la identidad
+    se establece si y sólo si <var>R₀ &gt; 1</var>, y ahí el multiplicador medido del estado neutro —un autovalor
+    del Jacobiano del mapa acoplado, <var>1 + η(g·λ<sub>cult</sub> − μ<sub>cult</sub>)</var>— cruza el círculo unitario: ésa es la frontera
+    <var>|λ| = 1</var> del §4.4. La tasa <var>g·λ<sub>cult</sub> − μ<sub>cult</sub></var> es lo que el teorema de §4.4 restringe (sus dos
+    multiplicadores <var>1 ∓ η·tasa</var> son autovalores del mismo mapa); <var>γ = u′(v)</var> no se mide aquí.</p>
+  </div>
+<p class="note"><a href="attention-lab.html">← Laboratorio de atención codificador-decodificador</a> · <a href="shannon-lab.html">Siguiente en la ruta → Laboratorio de Shannon — capacidad de canal</a> · <a href="paper.html#46-la-instancia-softmax-leída">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var CAP = 1.0;             // carrying capacity (unit)
+  var DT = 0.05;             // integration step
+  var MAXT = 60;             // simulation horizon
+
+  var lamSlider = document.getElementById('lam-slider');
+  var lamVal = document.getElementById('lam-val');
+  var muSlider = document.getElementById('mu-slider');
+  var muVal = document.getElementById('mu-val');
+  var gSlider = document.getElementById('g-slider');
+  var gVal = document.getElementById('g-val');
+  var tsCanvas = document.getElementById('ts-canvas');
+  var phCanvas = document.getElementById('phase-canvas');
+  var phaseEl = document.getElementById('ro-phase');
+  var verdictEl = document.getElementById('verdict');
+
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function lam() { return parseFloat(lamSlider.value); }
+  function mu() { return parseFloat(muSlider.value); }
+  function gmag() { return parseFloat(gSlider.value); }
+  function gapRate() { return gmag() * lam() - mu(); }   // slope at u=0: g*lambda_cult - mu_cult
+  function r0() { return gmag() * lam() / Math.max(mu(), 1e-9); }   // R0 = g*lambda_cult/mu_cult (not |lambda|)
+  function uStar() { var g = gapRate(); return g > 0 ? (1 - mu() / (gmag() * lam())) : 0; }
+
+  function regimeFor(g) {
+    // g here is R0 = g*lambda_cult/mu_cult; the frontier R0 = 1 is the transcritical point
+    if (g > 1.02) return { cls: 'escape',  text: 'Liderazgo — tu identidad se transmite al entorno y se satura en una curva-S, con capacidad finita (R₀ > 1: el estado sin cultura es inestable).' };
+    if (g >= 0.98) return { cls: 'converge', text: 'Equilibrio — identidad y norma se compensan exactamente: la cultura no crece ni se disuelve (R₀ = 1, el multiplicador del estado sin cultura vale 1: |λ₀| = 1, §4.6).' };
+    return { cls: 'cycle', text: 'Socialización — la norma del entorno supera tu identidad pesada por el campo (R₀ < 1): la cultura adoptada se disuelve y te absorbe la norma (u* = 0).' };
+  }
+
+  function simSeries() {
+    // scalar logistic adoption in the identity direction with norm dissolution
+    var u = 0.02, out = [];
+    for (var t = 0; t <= MAXT; t += DT) {
+      out.push([t, u]);
+      var sat = Math.max(0, 1 - u / CAP);
+      var du = gmag() * lam() * u * sat - mu() * u;   // d(u)/dt (culture may dissolve)
+      u += du * DT;
+      if (u < 0) u = 0;
+    }
+    return out;
+  }
+
+  function draw() {
+    drawTS();
+    drawPhase();
+    updateReadout();
+  }
+
+  function drawTS() {
+    var ctx = tsCanvas.getContext('2d');
+    if (!ctx) return;
+    var W = tsCanvas.width, H = tsCanvas.height, pad = 44;
+    var x0 = pad, x1 = W - 16, y0 = H - pad, y1 = 16;
+    var tmax = MAXT, utop = 1.1 * CAP;
+    function X(t) { return x0 + (x1 - x0) * (t / tmax); }
+    function Y(u) { return y0 - (y0 - y1) * (u / utop); }
+
+    ctx.clearRect(0, 0, W, H);
+    // grid + axis
+    ctx.strokeStyle = 'rgba(128,128,128,.18)';
+    ctx.fillStyle = cssVar('--muted');
+    ctx.font = '10px "DM Sans", sans-serif';
+    ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gy = Y(utop * g / 4);
+      ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke();
+      ctx.fillText((utop * g / 4).toFixed(2), 4, gy + 3);
+    }
+    for (var tt = 0; tt <= tmax; tt += 10) {
+      ctx.beginPath(); ctx.moveTo(X(tt), y0); ctx.lineTo(X(tt), y1); ctx.stroke();
+      ctx.fillText(tt + 's', X(tt) - 6, H - 8);
+    }
+    ctx.strokeStyle = cssVar('--muted');
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+
+    // capacity ceiling
+    ctx.strokeStyle = cssVar('--muted');
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, Y(CAP)); ctx.lineTo(x1, Y(CAP)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillText('cap', x1 - 24, Y(CAP) - 4);
+
+    // frontier |lambda| = 1 marker (R0 == 1, the transcritical point)
+    var ufront = uStar();
+    if (Math.abs(r0() - 1) < 0.05) {
+      ctx.fillStyle = cssVar('--ochre');
+      ctx.beginPath(); ctx.arc(X(MAXT), Y(ufront), 5, 0, 7); ctx.fill();
+    }
+
+    // S-curve
+    var s = simSeries();
+    ctx.strokeStyle = cssVar('--accent');
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var i = 0; i < s.length; i++) {
+      var px = X(s[i][0]), py = Y(s[i][1]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // actual fixed-point dot
+    ctx.fillStyle = cssVar('--accent');
+    ctx.beginPath();
+    var fy = Y(uStar());
+    ctx.arc(X(MAXT), fy, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '11px "DM Sans", sans-serif';
+    ctx.fillText('u*', X(MAXT) - 14, fy - 10);
+
+    ctx.strokeStyle = cssVar('--muted');
+    ctx.fillStyle = cssVar('--muted');
+    ctx.strokeText('cultura u(t)', 12, y1 + 10);
+  }
+
+  function drawPhase() {
+    var ctx = phCanvas.getContext('2d');
+    if (!ctx) return;
+    var W = phCanvas.width, H = phCanvas.height, pad = 44;
+    var x0 = pad, x1 = W - 18, y0 = H - pad, y1 = 14;
+    var LMAX = 4.0, MMAX = 2.0;
+    function X(l) { return x0 + (x1 - x0) * (l / LMAX); }
+    function Y(m) { return y0 - (y0 - y1) * (m / MMAX); }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(128,128,128,.18)';
+    ctx.fillStyle = cssVar('--muted');
+    ctx.font = '10px "DM Sans", sans-serif';
+    ctx.lineWidth = 1;
+    for (var l = 0; l <= LMAX; l += 1) { ctx.beginPath(); ctx.moveTo(X(l), y1); ctx.lineTo(X(l), y0); ctx.stroke(); ctx.fillText(l.toFixed(0), X(l) - 3, y0 + 14); }
+    for (var m = 0; m <= MMAX; m += 0.5) { ctx.beginPath(); ctx.moveTo(x0, Y(m)); ctx.lineTo(x1, Y(m)); ctx.stroke(); ctx.fillText(m.toFixed(1), 4, Y(m) + 3); }
+    ctx.save(); ctx.translate(8, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('μ_cult (norma)', 0, 0); ctx.restore();
+    ctx.fillText('λ_cult (identidad)', x1 - 90, y0 + 22);
+
+    var G = gmag();
+    function clipLine(f) {
+      // draw mu = f(lambda) clipped to the panel
+      var pts = [];
+      for (var l = 0; l <= LMAX; l += LMAX / 200) {
+        var m = f(l);
+        if (m >= 0 && m <= MMAX) pts.push([l, m]);
+      }
+      if (pts.length < 2) return null;
+      ctx.beginPath();
+      ctx.moveTo(X(pts[0][0]), Y(pts[0][1]));
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(X(pts[i][0]), Y(pts[i][1]));
+      ctx.stroke();
+      return pts[Math.floor(pts.length * 0.8)];
+    }
+
+    // frontier R0 = 1 (|lambda_0| = 1)  ->  mu = g*lambda  (transcritical, u* = 0)
+    ctx.strokeStyle = cssVar('--ochre');
+    ctx.lineWidth = 2;
+    var pf = clipLine(function (l) { return G * l; });
+    ctx.fillStyle = cssVar('--ochre');
+    if (pf) ctx.fillText('R₀=1 (|λ₀|=1)', X(pf[0]), Y(pf[1]) - 6);
+
+    // where the RATE g*lambda - mu equals 1: not a frontier of the dynamics
+    ctx.strokeStyle = 'rgba(128,128,128,.4)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    var pd = clipLine(function (l) { return G * l - 1; });
+    ctx.setLineDash([]);
+    ctx.fillStyle = cssVar('--muted');
+    if (pd) ctx.fillText('tasa=1', X(pd[0]), Y(pd[1]) - 6);
+
+    // real PyTorch reference points
+    var REF = [[0.5, 0.5, 0.5651, 0.5651, "socialization"], [0.7, 0.5, 0.5652, 0.7912, "socialization"], [0.9, 0.5, 0.5647, 1.0165, "equilibrium"], [1.0, 0.5, 0.5626, 1.1252, "equilibrium"], [1.2, 0.5, 0.5593, 1.3424, "leadership"], [1.5, 0.5, 0.5562, 1.6685, "leadership"], [3.0, 0.5, 0.5507, 3.3039, "leadership"], [3.0, 1.0, 0.5691, 1.7072, "leadership"], [3.0, 1.4, 0.5795, 1.2419, "leadership"], [3.0, 1.65, 0.5854, 1.0644, "equilibrium"], [3.0, 1.9, 0.5888, 0.9296, "equilibrium"], [3.0, 2.2, 0.5901, 0.8047, "socialization"], [3.0, 2.6, 0.5914, 0.6824, "socialization"]];
+    for (var i = 0; i < REF.length; i++) {
+      var r = REF[i];
+      ctx.fillStyle = cssVar('--verdict-converge');
+      ctx.beginPath(); ctx.arc(X(r[0]), Y(r[1]), 4, 0, 7); ctx.fill();
+    }
+
+    // current point
+    ctx.fillStyle = cssVar('--accent');
+    ctx.beginPath(); ctx.arc(X(lam()), Y(mu()), 7, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(lam()), Y(mu()), 7, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(138,59,47,.35)';
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(X(lam()), Y(mu()));
+    ctx.lineTo(X(lam()), Y(0));
+    ctx.moveTo(X(0), Y(mu()));
+    ctx.lineTo(X(lam()), Y(mu()));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function updateReadout() {
+    var g = r0(), us = uStar();
+    var vd = regimeFor(g);
+    function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+    set('ro-ustar', us.toFixed(2));
+    set('ro-gamma', gapRate().toFixed(2));
+    set('ro-lam', g.toFixed(2));
+    phaseEl.textContent = vd.text.split(' —')[0];
+    verdictEl.className = 'verdict ' + vd.cls;
+    verdictEl.textContent = vd.text;
+  }
+
+  function syncLabels() {
+    lamVal.textContent = lam().toFixed(2);
+    muVal.textContent = mu().toFixed(2);
+    gVal.textContent = gmag().toFixed(2);
+  }
+
+  var presets = document.querySelectorAll('.preset');
+  function applyPreset(b) {
+    lamSlider.value = b.getAttribute('data-lam');
+    muSlider.value = b.getAttribute('data-mu');
+    gSlider.value = b.getAttribute('data-g') || '0.55';
+    for (var i = 0; i < presets.length; i++) presets[i].classList.remove('active');
+    b.classList.add('active');
+    syncLabels(); draw();
+  }
+  for (var i = 0; i < presets.length; i++) {
+    presets[i].addEventListener('click', function () { applyPreset(this); });
+  }
+  lamSlider.addEventListener('input', function () { syncLabels(); draw(); });
+  muSlider.addEventListener('input', function () { syncLabels(); draw(); });
+  gSlider.addEventListener('input', function () { syncLabels(); draw(); });
+
+  syncLabels();
+  draw();
+})();
+</script>
+</body>
+</html>

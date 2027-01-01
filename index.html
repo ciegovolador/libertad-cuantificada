@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Libertad cuantificada y reglas de autómatas. Paper, serie de volúmenes, monografías, laboratorios interactivos y verificación en Coq.">
+<meta property="og:title" content="Libertad cuantificada y reglas de autómatas — portada">
+<meta property="og:description" content="Libertad cuantificada y reglas de autómatas. Paper, serie de volúmenes, monografías, laboratorios interactivos y verificación en Coq.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Libertad cuantificada y reglas de autómatas — portada</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:#fbfaf7; --panel:#ffffff; --ink:#1a1a1a; --muted:#6b6255; --rule:#e3e1da;
+    --accent:#8a3b2f; --accent-soft:#f4e6e1; --accent-text:#fff; --code-bg:#f1efe9;
+    --primary:#8a3b2f; --primary-ink:#fff; --primary-soft:#f4e6e1;
+    --secondary:#6b4a2f; --secondary-ink:#fff; --secondary-soft:#f2ece4;
+    --tertiary:#5a6b3d; --tertiary-ink:#fff; --tertiary-soft:#eef1e6;
+    --ochre:#c9962e; --ochre-soft:#f7ecd4; --ochre-text:#7d6118;
+    --wichi:#2f5d8a; --wichi-soft:#e2eaf2;
+    --verdict-converge:#6ec66e; --verdict-converge-text:#2e7d32;
+    --verdict-converge-soft:#e8f5e8;
+    --verdict-cycle:#2f5d8a; --verdict-cycle-soft:#e2eaf2;
+    --verdict-escape:#e0a08a; --verdict-escape-text:#8a3b2f; --verdict-escape-soft:#f4e6e1;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+    --accent:#a8b78c; --accent-soft:#252e1e; --accent-text:#141c0e; --code-bg:#211f1a;
+    --primary:#a8b78c; --primary-ink:#141c0e; --primary-soft:#252e1e;
+    --secondary:#e0a08a; --secondary-ink:#2b120e; --secondary-soft:#3a2620;
+    --tertiary:#c9a17e; --tertiary-ink:#241a10; --tertiary-soft:#31281f;
+    --ochre:#e0bb6a; --ochre-soft:#3a3016; --ochre-text:#e0bb6a;
+    --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+    --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
+    --verdict-converge-soft:#1a3a1a;
+    --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
+    --verdict-escape:#e0a08a; --verdict-escape-text:#e0a08a; --verdict-escape-soft:#3a2620;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#15130f; --panel:#1c1a15; --ink:#eae6dd; --muted:#a39c8c; --rule:#332f27;
+      --accent:#a8b78c; --accent-soft:#252e1e; --accent-text:#141c0e; --code-bg:#211f1a;
+    --primary:#a8b78c; --primary-ink:#141c0e; --primary-soft:#252e1e;
+    --secondary:#e0a08a; --secondary-ink:#2b120e; --secondary-soft:#3a2620;
+    --tertiary:#c9a17e; --tertiary-ink:#241a10; --tertiary-soft:#31281f;
+--ochre:#e0bb6a; --ochre-soft:#3a3016; --ochre-text:#e0bb6a;
+      --wichi:#8ab0d8; --wichi-soft:#1c2c3a;
+      --verdict-converge:#6ec66e; --verdict-converge-text:#6ec66e;
+      --verdict-converge-soft:#1a3a1a;
+      --verdict-cycle:#8ab0d8; --verdict-cycle-soft:#1c2c3a;
+      --verdict-escape:#e0a08a; --verdict-escape-text:#e0a08a; --verdict-escape-soft:#3a2620;
+    }
+  }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--panel);
+    color: var(--ink); padding: .5em .9em; border-radius: 0 0 2px 0; text-decoration: none;
+    z-index: 100; }
+  .skip-link:focus { left: 0; }
+  /* Masthead rail: the Exposición register reads the stops as a numbered
+     index, so the rail is editorial chrome — page-bg strip, hairline rule,
+     square index ticks, no progress gizmos. DOM/markup untouched (tests
+     demand .dots a/.current/.visited/.arrow/#theme-toggle). */
+  #site-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center;
+    gap: .7rem; height: 44px; padding: 0 clamp(1rem, 4vw, 2.5rem); background: var(--bg);
+    border-bottom: 1px solid var(--rule); font-family: var(--font-body); font-size: .85rem; }
+  #site-nav .home { font-family: var(--font-display); font-weight: 600; color: var(--accent);
+    text-decoration: none; white-space: nowrap; padding: .4em 0; }
+  #site-nav .nav-track { display: flex; flex: 1; justify-content: center; align-items: center;
+    position: relative; }
+  #site-nav .dots { display: flex; align-items: center; gap: .3em; }
+  #site-nav .dots a { width: 4px; height: 4px; border-radius: 1px; background: var(--rule);
+    display: inline-block; text-decoration: none; transition: transform .15s, background .15s; }
+  #site-nav .dots a:hover { transform: scale(1.4); }
+  #site-nav .dots a.visited { background: var(--ochre); }
+  #site-nav .dots a.current { background: var(--accent); width: 7px; height: 7px;
+    transform: scale(1.1); }
+  #site-nav .progress-bar { position: absolute; bottom: -2px; left: 10%; right: 10%;
+    height: 1px; background: var(--rule); overflow: hidden; }
+  #site-nav .progress-bar .fill { height: 100%; background: var(--accent);
+    transition: width .3s ease; }
+  #site-nav .progress-text { display: none; }
+  #site-nav .arrow { color: var(--ink); text-decoration: none; padding: .3em .5em; border-radius: 2px;
+    white-space: nowrap; }
+  #site-nav .arrow:hover { background: var(--accent-soft); }
+  #site-nav .arrow.disabled { color: var(--rule); pointer-events: none; }
+  #site-nav #theme-toggle { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; color: var(--ink); cursor: pointer; padding: .35em .7em;
+    font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em;
+    text-transform: uppercase; }
+  #site-nav #theme-toggle, #site-nav .arrow { min-height: 44px; min-width: 44px;
+    display: inline-flex; align-items: center; justify-content: center; }
+  @media (max-width: 600px) {
+    #site-nav .dots a:not(.current) { display: none; }
+    #site-nav .progress-bar { display: none; }
+    #site-nav .progress-text { display: inline; color: var(--muted); font-size: .7rem;
+      font-family: var(--font-mono); letter-spacing: .08em; white-space: nowrap; }
+  }
+  /* Coarse pointers (touch/tablet): the rail is a big-tap surface. */
+  @media (pointer: coarse) {
+    #site-nav { height: 64px; gap: .4rem; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav #theme-toggle { min-height: 56px; min-width: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; border-radius: 2px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+  }
+  /* Tour engine UI (runtime nodes from shared/components/TourEngine.js). Without
+     this block the first-visit tour renders unstyled on every page. Fixed
+     positioning keeps the highlight out of document flow — its +8px halo would
+     otherwise widen the document and cause horizontal scroll on mobile. */
+  .tour-highlight { position: fixed; z-index: 1000; pointer-events: none;
+    border: 2px solid var(--accent); border-radius: 2px;
+    box-shadow: 0 0 0 9999px rgba(16, 16, 16, .32); }
+  .tour-tooltip { position: fixed; z-index: 1001; max-width: 22rem;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--rule);
+    border-radius: 2px; box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+    font-family: var(--font-body); font-size: .9rem; line-height: 1.5; }
+  .tour-tooltip-header { display: flex; justify-content: space-between;
+    align-items: center; padding: .7rem .9rem .2rem; }
+  .tour-step-counter { font-family: var(--font-mono); font-size: .68rem;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .tour-close { background: none; border: none; color: var(--muted);
+    font-size: 1.05rem; cursor: pointer; padding: .2rem .35rem; }
+  .tour-close:hover { color: var(--ink); }
+  .tour-tooltip-body { padding: 0 .9rem; }
+  .tour-tooltip-body p { margin: .25rem 0 .5rem; }
+  .tour-dots { display: flex; align-items: center; justify-content: center;
+    gap: .3rem; padding: .35rem 0 .1rem; }
+  .tour-dot { width: 7px; height: 7px; border-radius: 50%;
+    background: var(--rule); }
+  .tour-dot.done { background: var(--ochre); }
+  .tour-dot.current { background: var(--accent); transform: scale(1.3); }
+  .tour-tooltip-footer { display: flex; align-items: center; gap: .4rem;
+    padding: .35rem .9rem .7rem; }
+  .tour-tooltip-footer button { border: 1px solid var(--rule);
+    background: var(--code-bg); color: var(--ink); border-radius: 2px;
+    font-family: var(--font-body); font-size: .8rem; padding: .35em .75em;
+    cursor: pointer; }
+  .tour-tooltip-footer button:hover { background: var(--panel); }
+  .tour-tooltip-footer button:disabled { opacity: .45; cursor: default; }
+  .tour-tooltip-footer .tour-next:not(:disabled) { border-color: var(--primary);
+    color: var(--primary); font-weight: 600; }
+  .tour-tooltip-footer .tour-skip { margin-left: auto; }
+
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body); line-height:1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  body[data-nav-slug="portada"] #site-nav .nav-track,
+  body[data-nav-slug="portada"] #site-nav .arrow { display: none; }
+  body[data-nav-slug="portada"] #site-nav { justify-content: space-between; }
+  .kicker { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--secondary); margin: 0 0 1rem; }
+  .masthead { border-top: 3px solid var(--primary); padding-top: 1.6rem;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; }
+  .masthead h1 { font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; margin: 0 0 1.2rem; max-width: 14ch; }
+  .masthead h1 .tag { color: var(--primary); }
+  .plate { flex: 0 0 300px; border-left: 1px solid var(--rule); padding-left: 1.4rem;
+    font-size: .95rem; color: var(--muted); }
+  .plate p { margin: 0 0 1rem; }
+  .accent-chip { display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    margin-right: .5rem; vertical-align: -2px; }
+  .rule { border: 0; border-top: 1px solid var(--rule); margin: 2.6rem 0; }
+  .index-title { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 1.6rem; }
+  .index { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3.5rem; }
+  .card { display: grid; grid-template-columns: 3.5rem 1fr auto; grid-template-areas:
+    "num title ref" ". eli5 eli5"; gap: .1rem .6rem; align-items: baseline;
+    padding: .9rem 0; border-bottom: 1px solid var(--rule); text-decoration: none;
+    color: var(--ink); }
+  .card:hover { color: var(--tertiary); }
+  .card:hover .card-num, .card:hover .card-ref { color: var(--tertiary); }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card-num { grid-area: num; font-family: var(--font-mono); font-size: .72rem;
+    color: var(--primary); }
+  .card h3 { grid-area: title; font-family: var(--font-display); font-weight: 500;
+    font-size: 1.18rem; margin: 0; }
+  .card-ref { grid-area: ref; font-size: .8rem; color: var(--muted); justify-self: end; }
+  .card-ref .meta { color: var(--ochre-text); }
+  .card .eli5 { grid-area: eli5; color: var(--muted); font-size: .85rem; margin: .2rem 0 0; }
+  .card.visited .card-num::after { content: " · visto"; color: var(--ochre-text); font-weight: 400; }
+
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.4rem;
+    margin-top: 1.8rem; }
+  .block-lead { color: var(--muted); font-size: .95rem; margin: -.8rem 0 1rem; max-width: 52rem; }
+  .deliverables { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; align-items: start; }
+  .deliverable-block { min-width: 0; }
+  .deliverable-list { display: flex; flex-direction: column; }
+  .deliverable { display: flex; gap: .8rem; align-items: baseline; padding: .55rem 0;
+    border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-size: .94rem; }
+  .deliverable:hover { color: var(--tertiary); }
+  .deliverable-main { font-family: var(--font-display); font-size: 1.06rem; font-weight: 500; }
+  .deliverable-n { font-family: var(--font-mono); font-size: .72rem; color: var(--primary); min-width: 1.2rem; }
+  .block-more { margin: .9rem 0 0; font-size: .9rem; }
+  .block-more a { color: var(--secondary); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .downloads { margin-top: 2.2rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .downloads summary { cursor: pointer; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .downloads .deliverable-list { margin-top: .8rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .site-footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+    font-size: .88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .6rem 1rem;
+    align-items: baseline; }
+  .site-footer a { color: var(--secondary); }
+  .cta { display: inline-block; background: var(--primary); color: var(--primary-ink);
+    text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+    padding: .8em 1.8em; border-radius: 2px; }
+  .cta:hover { opacity: .9; }
+  .secondary-links { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .92rem; }
+  .secondary-links a { color: var(--ink); border-bottom: 1px solid var(--rule); text-decoration: none;
+    padding-bottom: .1em; }
+  .secondary-links a:hover { border-color: var(--secondary); color: var(--secondary); }
+
+  .continue-banner { display: flex; align-items: center; justify-content: center; gap: 1rem;
+    padding: .75rem 1.25rem; background: var(--primary-soft); border: 1px solid var(--primary);
+    border-radius: 2px; margin: 2rem 0; font-family: var(--font-display); font-size: .9rem; }
+  .continue-banner #continue-text { color: var(--ink); }
+  .continue-banner .cta { font-size: .9rem; padding: .45em 1em; }
+
+  .welcome-banner { display: none; position: relative; margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem; background: var(--primary-soft); border: 1px solid var(--primary);
+    border-radius: 2px; }
+  .welcome-banner h2 { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--secondary); margin: 0 0 .5rem; font-weight: 400; }
+  .welcome-banner p { font-size: .9rem; color: var(--muted); margin: 0 0 .8rem; line-height: 1.5;
+    max-width: 52ch; }
+  .welcome-banner .close-welcome { position: absolute; top: .5rem; right: .6rem; background: none;
+    border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); padding: .6rem .8rem; line-height: 1; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-body); }
+  .welcome-banner .close-welcome:hover { color: var(--ink); }
+  .welcome-banner .cta { font-size: .9rem; padding: .45em 1em; }
+
+  @media (max-width: 720px) {
+    .masthead { flex-direction: column; gap: 1rem; }
+    .plate { flex: none; border-left: 0; padding-left: 0; }
+    .index { grid-template-columns: 1fr; }
+    .deliverables { grid-template-columns: 1fr; gap: 1.6rem; }
+    .card { grid-template-columns: 2.6rem 1fr auto; }
+  }
+
+</style>
+
+</head>
+<body data-nav-slug="portada">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">0/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="0"><span class="fill" style="width:0%"></span></span></span><span class="arrow disabled">→</span><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav>
+
+<main id="contenido" tabindex="-1">
+<div class="wrap">
+  <div class="welcome-banner" id="welcome-banner">
+    <button class="close-welcome" id="close-welcome" aria-label="Cerrar bienvenida">Entendido</button>
+    <h2>Bienvenido</h2>
+    <p>Podés entrar por la serie (texto corto), por el paper (referencia completa), por un laboratorio o por las demostraciones.</p>
+    <a href="serie.html" class="cta">Empezar por la serie &rarr;</a>
+  </div>
+  <p class="kicker">Libertad cuantificada y reglas de autómatas</p>
+  <div class="masthead">
+    <h1>Libertad <span class="tag">cuantificada</span></h1>
+    <div class="plate">
+      <p>¿Qué significa ser libre, en números?<br>Dos medidas:</p>
+      <p><span class="accent-chip" style="background: var(--primary)"></span>¿puedo cambiar el mundo?</p>
+      <p><span class="accent-chip" style="background: var(--secondary)"></span>¿puedo seguir siendo yo mientras lo intento?</p>
+    </div>
+  </div>
+  
+    <div id="continue-banner" class="continue-banner" style="display:none">
+      <span id="continue-text"></span>
+      <a id="continue-link" class="cta" href="#">Continuar →</a>
+    </div>
+  <div class="hero-actions">
+      <a class="cta" href="campo-lab.html">Empezar de cero →</a>
+      <div class="secondary-links">
+        <a href="serie.html">Leer la serie</a>
+        <a href="paper.html">Leer el paper</a>
+        <a href="mapa-conceptual.html">Ir al mapa</a>
+      </div></div>
+
+  <hr class="rule">
+  <div class="deliverables">
+    <section class="deliverable-block">
+      <p class="index-title">La serie · 9 volúmenes</p>
+      <p class="block-lead">Textos cortos, en orden. Cada uno se lee solo y remite al paper.</p>
+      <div class="deliverable-list"><a class="deliverable" href="volumen-1-la-libertad-se-mide.html"><span class="deliverable-n">1</span><span>La libertad no se siente; se mide</span></a><a class="deliverable" href="volumen-2-seguir-siendo-uno-mismo.html"><span class="deliverable-n">2</span><span>Seguir siendo uno mismo</span></a><a class="deliverable" href="volumen-3-identidad-y-cultura.html"><span class="deliverable-n">3</span><span>Identidad y cultura</span></a><a class="deliverable" href="volumen-4-la-carrera-de-las-reglas.html"><span class="deliverable-n">4</span><span>La carrera de las reglas</span></a><a class="deliverable" href="volumen-5-la-reina-roja-de-las-reglas.html"><span class="deliverable-n">5</span><span>La Reina Roja de las reglas</span></a><a class="deliverable" href="volumen-6-la-atencion-tiene-energia-libre.html"><span class="deliverable-n">6</span><span>La atención tiene energía libre</span></a><a class="deliverable" href="volumen-7-empujar-una-regla.html"><span class="deliverable-n">7</span><span>Empujar una regla</span></a><a class="deliverable" href="volumen-8-reglas-que-sobreviven-al-calor.html"><span class="deliverable-n">8</span><span>Reglas que sobreviven al calor</span></a><a class="deliverable" href="volumen-9-el-peso-de-la-clave-correcta.html"><span class="deliverable-n">9</span><span>El peso de la clave correcta</span></a></div>
+      <p class="block-more"><a href="serie.html">Ver la serie completa →</a></p>
+    </section>
+    <section class="deliverable-block">
+      <p class="index-title">Paper y monografías</p>
+      <p class="block-lead">La referencia completa y los cortes autocontenidos por tema.</p>
+      <div class="deliverable-list">
+        <a class="deliverable deliverable-main" href="paper.html"><span>Paper completo</span></a>
+        
+        <a class="deliverable" href="mapa-conceptual.html"><span>Mapa conceptual</span></a>
+        <a class="deliverable" href="tabla-periodica.html"><span>Tabla periódica</span></a>
+      </div>
+    </section>
+  </div>
+
+  <hr class="rule">
+  <p class="index-title">Laboratorios y demostraciones · 13 paradas</p>
+  <p class="block-lead">Cada laboratorio corre una idea del paper. La última parada abre las demostraciones en Coq.</p>
+  <div class="index">
+    
+        <a class="card" href="campo-lab.html" data-slug="campo-lab">
+          <span class="card-num">01</span>
+          <h3>Laboratorio del campo</h3><small class="card-ref">§2.1–§2.2</small>
+          <p class="eli5">Mover un punto por un campo de fuerzas y ver cómo su intención se vuelve conducta.</p>
+        </a>
+        <a class="card" href="sc-lab.html" data-slug="sc-lab">
+          <span class="card-num">02</span>
+          <h3>Laboratorio de S/C — cuánto querés, cuánto podés</h3><small class="card-ref">§2.2, §3</small>
+          <p class="eli5">Dos libertades: ¿puedo cambiar el mundo? ¿puedo seguir siendo yo mientras lo intento?</p>
+        </a>
+        <a class="card" href="meta-lab.html" data-slug="meta-lab">
+          <span class="card-num">03</span>
+          <h3>Laboratorio de persecución</h3><small class="card-ref">§3</small>
+          <p class="eli5">Corrés tras una meta que se mueve: a veces la alcanzás, a veces empatás, a veces correr más te aleja.</p>
+        </a>
+        <a class="card" href="continuacion-lab.html" data-slug="continuacion-lab">
+          <span class="card-num">04</span>
+          <h3>Laboratorio de continuación</h3><small class="card-ref">§4.1–§4.4</small>
+          <p class="eli5">Editá una matriz y mirá si el sistema se calma, oscila o escapa: la identidad bajo transformación.</p>
+        </a>
+        <a class="card" href="reglas-lab.html" data-slug="reglas-lab">
+          <span class="card-num">05</span>
+          <h3>Laboratorio del juego lento</h3><small class="card-ref">§4.5</small>
+          <p class="eli5">Cada jugador reescribe su propia regla: el umbral exacto donde la cooperación se vuelve carrera sin fin.</p>
+        </a>
+        <a class="card" href="ac-lab.html" data-slug="ac-lab">
+          <span class="card-num">06</span>
+          <h3>Laboratorio de autómatas celulares</h3><small class="card-ref">§2.3, Apéndice F</small>
+          <p class="eli5">256 reglas simples, un tablero: fractales, ciclos, caos — y el Cañón de Gliders que nunca para.</p>
+        </a>
+        <a class="card" href="ac-blando-lab.html" data-slug="ac-blando-lab">
+          <span class="card-num">07</span>
+          <h3>Laboratorio del autómata blando</h3><small class="card-ref">§2.3, Apéndice L.3</small>
+          <p class="eli5">El mismo autómata, pero a temperatura: las reglas se deshielan y el caos ordenado se vuelve borroso.</p>
+        </a>
+        <a class="card" href="levenshtein-lab.html" data-slug="levenshtein-lab">
+          <span class="card-num">08</span>
+          <h3>Laboratorio de Levenshtein y complejidad económica</h3><small class="card-ref">Apéndice H.5, Apéndice H.6</small>
+          <p class="eli5">Distancia de Levenshtein entre sistemas: dos cadenas y el costo mínimo de transformar una en otra.</p>
+        </a>
+        <a class="card" href="attention-lab.html" data-slug="attention-lab">
+          <span class="card-num">09</span>
+          <h3>Laboratorio de atención codificador-decodificador</h3><small class="card-ref">§2.1</small>
+          <p class="eli5">Tenés que traducir una frase larguísima pero solo podés recordar 3 palabras: ¿cuáles elegís mirar? El brillo = cuánto pesa cada palabra.</p>
+        </a>
+        <a class="card" href="lewin-lab.html" data-slug="lewin-lab">
+          <span class="card-num">10</span>
+          <h3>Laboratorio de la instancia softmax — la identidad que se transmite</h3><small class="card-ref">§4.6, Apéndice J</small>
+          <p class="eli5">Tu identidad se transmite al entorno con ganancia λ<sub>cult</sub> y se satura en una curva-S frente a la norma (μ<sub>cult</sub>): socialización, equilibrio o liderazgo, según que R₀ = g·λ<sub>cult</sub>/μ<sub>cult</sub> quede por debajo, en o por encima de 1.</p>
+        </a>
+        <a class="card" href="shannon-lab.html" data-slug="shannon-lab">
+          <span class="card-num">11</span>
+          <h3>Laboratorio de Shannon — capacidad de canal</h3><small class="card-ref">Apéndice C</small>
+          <p class="eli5">Entropía de Shannon y redundancia: medí cuánta información pasa realmente por un canal y cuánta se pierde.</p>
+        </a>
+        <a class="card" href="tabla-periodica.html" data-slug="tabla-periodica">
+          <span class="card-num">12</span>
+          <h3>Tabla periódica de sistemas acoplados por reglas</h3><small class="card-ref"><span class="meta">avanzado</span> · Apéndice E</small>
+          <p class="eli5">Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró.</p>
+        </a>
+        <a class="card" href="mapa-conceptual.html" data-slug="mapa-conceptual">
+          <span class="card-num">13</span>
+          <h3>Mapa conceptual</h3><small class="card-ref"><span class="meta">avanzado</span> · todo</small>
+          <p class="eli5">57 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar.</p>
+        </a>
+        <a class="card" href="coq/index.html" data-slug="coq">
+          <span class="card-num">✓</span>
+          <h3>Coq interactivo</h3><small class="card-ref"><span class="meta">necesita http://</span> · Apéndice O.1, Apéndice O</small>
+          <p class="eli5">Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso.</p>
+        </a>
+  </div>
+
+  <details class="downloads">
+    <summary>Descargas (PDF)</summary>
+    <div class="deliverable-list"><span class="muted">Los PDF se generan con <code>./analysis/build_all.sh</code>.</span></div>
+  </details>
+
+  <footer class="site-footer">
+    <span class="revision">revisión 34665aa · 2027-01-01</span>
+    <span>¿Encontraste un error o una prueba que no cierra?</span>
+    <a href="https://github.com/ciegovolador/libertad/issues">Reportarlo en los issues →</a>
+  </footer>
+</div>
+</main>
+
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+(function() {
+  // STOPS data for continue banner — must be before first use (hoisting)
+  var STOPS = [
+        {slug: 'campo-lab', title: 'Mover un punto por un campo de fuerzas y ver cómo su intención se vuelve conducta.', num: '01'},
+    {slug: 'sc-lab', title: 'Dos libertades: ¿puedo cambiar el mundo? ¿puedo seguir siendo yo mientras lo intento?', num: '02'},
+    {slug: 'meta-lab', title: 'Corrés tras una meta que se mueve: a veces la alcanzás, a veces empatás, a veces correr más te aleja.', num: '03'},
+    {slug: 'continuacion-lab', title: 'Editá una matriz y mirá si el sistema se calma, oscila o escapa: la identidad bajo transformación.', num: '04'},
+    {slug: 'reglas-lab', title: 'Cada jugador reescribe su propia regla: el umbral exacto donde la cooperación se vuelve carrera sin fin.', num: '05'},
+    {slug: 'ac-lab', title: '256 reglas simples, un tablero: fractales, ciclos, caos — y el Cañón de Gliders que nunca para.', num: '06'},
+    {slug: 'ac-blando-lab', title: 'El mismo autómata, pero a temperatura: las reglas se deshielan y el caos ordenado se vuelve borroso.', num: '07'},
+    {slug: 'levenshtein-lab', title: 'Distancia de Levenshtein entre sistemas: dos cadenas y el costo mínimo de transformar una en otra.', num: '08'},
+    {slug: 'attention-lab', title: 'Tenés que traducir una frase larguísima pero solo podés recordar 3 palabras: ¿cuáles elegís mirar? El brillo = cuánto pesa cada palabra.', num: '09'},
+    {slug: 'lewin-lab', title: 'Tu identidad se transmite al entorno con ganancia λ<sub>cult</sub> y se satura en una curva-S frente a la norma (μ<sub>cult</sub>): socialización, equilibrio o liderazgo, según que R₀ = g·λ<sub>cult</sub>/μ<sub>cult</sub> quede por debajo, en o por encima de 1.', num: '10'},
+    {slug: 'shannon-lab', title: 'Entropía de Shannon y redundancia: medí cuánta información pasa realmente por un canal y cuánta se pierde.', num: '11'},
+    {slug: 'tabla-periodica', title: 'Una tabla tipo Mendeleev para sistemas acoplados: cada celda dice si existe, si es teorema, o si nadie miró.', num: '12'},
+    {slug: 'mapa-conceptual', title: '57 ideas conectadas con flechas: tocá una y ves de dónde viene. Arrastrá para explorar.', num: '13'},
+    {slug: 'coq', title: 'Demostraciones formales en Coq corriendo en el navegador: elegí una y evaluá paso a paso.', num: '14'}
+  ];
+
+  // Theme restore (must run before paint)
+  var t = localStorage.getItem('libertad-theme');
+  if (t) document.documentElement.setAttribute('data-theme', t);
+
+  // Theme toggle (delegated to nav rail's button)
+  var themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('libertad-theme', next);
+    });
+  }
+
+  // Visited cards from localStorage
+  var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+  document.querySelectorAll('.card[data-slug]').forEach(function(card) {
+    if (seen[card.dataset.slug]) card.classList.add('visited');
+  });
+
+  // Continue banner
+  var ruta = localStorage.getItem('libertad-ruta');
+  if (ruta) {
+    var entry = STOPS.find(function(s) { return s.slug === ruta; });
+    if (entry) {
+      var banner = document.getElementById('continue-banner');
+      var text = document.getElementById('continue-text');
+      var link = document.getElementById('continue-link');
+      text.textContent = 'Continuar donde quedaste: ' + entry.num + ' ' + entry.title;
+      link.href = entry.slug + '.html';
+      banner.style.display = 'flex';
+    }
+  }
+
+  // Welcome banner (first visit only)
+  var hasVisited = Object.keys(seen).length > 0;
+  if (!hasVisited) {
+    document.getElementById('welcome-banner').style.display = 'block';
+  }
+  document.getElementById('close-welcome').addEventListener('click', function() {
+    document.getElementById('welcome-banner').style.display = 'none';
+    seen['portada'] = true;
+    localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+  });
+})();
+</script>
+</body>
+</html>

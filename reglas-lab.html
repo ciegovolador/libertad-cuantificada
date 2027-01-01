@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Laboratorio del juego lento: la Reina Roja de reglas que sostiene la libertad de continuación.">
+<meta property="og:title" content="Laboratorio del juego lento — Reina Roja de reglas">
+<meta property="og:description" content="Laboratorio del juego lento: la Reina Roja de reglas que sostiene la libertad de continuación.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Laboratorio del juego lento — Reina Roja de reglas</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  body { padding: 1.5rem 1.25rem 4rem; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 76ch; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  input[type=range] { width: 11em; }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent);
+    color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act.secondary { background: var(--code-bg); color: var(--ink); }
+  button.act:hover { opacity: .88; }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
+    color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset:hover { background: var(--accent-soft); }
+  canvas { width: 100%; max-width: 560px; border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--code-bg); display: block; touch-action: none; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
+  .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
+  .readout b { display: block; font-size: 1.05rem; }
+  .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
+  .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape-text); }
+  a { color: var(--accent); }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="reglas-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="continuacion-lab.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">5/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="current" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="38"><span class="fill" style="width:38%"></span></span></span><a class="arrow" href="ac-lab.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="continuacion-lab.html"><link rel="prefetch" href="ac-lab.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">05</span> de 13</p>
+<h1>Laboratorio del juego lento</h1>
+<p class="eli5">Dos personas ajustan su comportamiento mutuo sin ver la regla completa. A veces
+se sincronizan, a veces entran en ciclos perfectos, y a veces se disparan sin control.
+Este laboratorio te deja sentir el límite exacto entre esos tres destinos.</p>
+<p class="sub">§4.5, Proposición 9, Observación 6, Proposición 10. Juego lineal-cuadrático de dos tiempos:
+capa rápida fija θ, capa lenta ve θ̇ = −Jθ. Sliders a₀, c₀ (|a₀c₀|<1) recorren el plano;
+la frontera c₀−a₀=2 es exacta (no aproximada).</p>
+<p class="note" style="background:var(--code-bg); padding:.6em .8em; border-radius:6px; margin:.6rem 0 .8rem;">Imaginá dos amigos que copian lo que hace el otro. Si uno copia poco y el otro mucho, se calman y llegan a un acuerdo. Si los dos copian demasiado, giran en ronda sin parar. Eso es <code>a₀</code> y <code>c₀</code>: cuánto copia cada uno.</p>
+
+<div class="card" id="juego-lento">
+  <div class="controls">
+    <label>a₀ — cuánto copia el jugador P <input type="range" id="a0-slider" min="-0.99" max="0.99" step="0.01" value="0.2" aria-label="a0, cuánto copia P" aria-valuetext="0.2"></label>
+    <span id="a0-val" class="note" style="margin:0"></span>
+    <label>c₀ — cuánto copia el entorno E <input type="range" id="c0-slider" min="-3" max="3" step="0.01" value="0.4" aria-label="c0, cuánto copia E" aria-valuetext="0.4"></label>
+    <span id="c0-val" class="note" style="margin:0"></span>
+    <button class="act" id="run-btn">Correr</button>
+    <button class="act secondary" id="reset-btn">Reiniciar</button>
+  </div>
+  <div class="controls">
+    <span class="note" style="margin:0">Presets:</span>
+    <button class="preset" data-a0="0.2" data-c0="0.4">convergente</button>
+    <button class="preset" data-a0="0" data-c0="2">ciclo exacto (frontera)</button>
+    <button class="preset" data-a0="-0.2" data-c0="0.8">escape</button>
+    <button class="preset" data-a0="0.5" data-c0="0.5">fuerte A (Reina Roja)</button>
+  </div>
+  <div class="grid">
+    <div>
+      <canvas id="phase" width="560" height="440" role="img" aria-label="Plano de fase θ: la órbita sigue θ̇ = −Jθ, con autodirecciones simétricas de S_J en naranja"></canvas>
+      <div class="readout">
+        <div>tr J <b id="ro-tr">—</b></div>
+        <div>det J <b id="ro-det">—</b></div>
+        <div>antisimétrica A <b id="ro-A">—</b></div>
+        <div>ω (rotación, filo=ciclo) <b id="ro-omega">—</b></div>
+        <div>D=1−a₀c₀ <b id="ro-D">—</b></div>
+        <div>régimen <b id="ro-regime">—</b></div>
+      </div>
+      <p class="note">Plano θ = (θ₁, θ₂). Click para fijar θ₀. La línea naranja = autodirecciones simétricas de S_J.
+      La órbita sigue θ̇ = −Jθ. El color de la veredicto abajo marca convergencia/ciclo/escape.</p>
+      <div id="verdict" class="verdict converge">Convergente: la trayectoria converge al origen.</div>
+    </div>
+    <div>
+      <canvas id="fast-canvas" width="280" height="280" role="img" aria-label="Capa rápida x*(θ) reequilibrando en cada θ de la órbita lenta"></canvas>
+      <p class="note">Capa rápida x*(θ) reequilibrando en cada θ de la órbita lenta.</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="act" id="sondear-btn">Sondear reglas (Proposición 10)</button>
+  </div>
+  <div id="sondeo-out"></div>
+</div>
+
+<p class="sub">Esto es lo que sentís cuando dos partes ajustan mutuamente sin ver la regla completa:
+a un solo nivel de empuje todo se siente igual, pero al sondear (empujar distinto) el límite
+entre sincronía, ciclo y fuga se vuelve tangible — y la parte antisimétrica A, que no se ve
+en reposo, es lo que hace que el mundo gire. · v4</p>
+<p class="note"><a href="continuacion-lab.html">← Laboratorio de continuación</a> · <a href="ac-lab.html">Siguiente en la ruta → Laboratorio de autómatas celulares</a> · <a href="paper.html#45-el-juego-lento-de-las-reglas-un-teorema-local">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('libertad-theme', next);
+  });
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var a0Slider = document.getElementById('a0-slider'), a0Val = document.getElementById('a0-val');
+  var c0Slider = document.getElementById('c0-slider'), c0Val = document.getElementById('c0-val');
+  var runBtn = document.getElementById('run-btn');
+  var phase = document.getElementById('phase'), pctx = phase.getContext('2d');
+  var fastCanvas = document.getElementById('fast-canvas'), fctx = fastCanvas.getContext('2d');
+  if (!pctx || !fctx) return;
+
+  var theta = [0.5, -0.3], thetaHist = [], running = false, timer = null;
+  var lastFrame = 0;
+
+  function a0() { return parseFloat(a0Slider.value); }
+  function c0() { return parseFloat(c0Slider.value); }
+  function D() { return 1 - a0() * c0(); }
+  function J() {
+    var d = D();
+    return [[(1 - c0()) / d, (a0() - 1) / d], [(1 + c0()) / d, (1 + a0()) / d]];
+  }
+  function trJ() { var j = J(); return j[0][0] + j[1][1]; }
+  function detJ() { var j = J(); return j[0][0]*j[1][1] - j[0][1]*j[1][0]; }
+  function AJ() { var j = J(); return (j[1][0] - j[0][1]) / 2; }
+  function SJ() { var j = J(); return [[(j[0][0] + j[1][1])/2, (j[0][1] + j[1][0])/2], [(j[0][1] + j[1][0])/2, (j[0][0] + j[1][1])/2]]; }
+
+  function regime() {
+    var a0v = a0(), c0v = c0();
+    var diff = c0v - a0v;
+    if (Math.abs(diff - 2) < 1e-6) return 'cycle';
+    if (diff < -2 + 1e-6 || diff > 2 + 1e-6) return 'escape';
+    return 'converge';
+  }
+
+  function reset() {
+    theta = [0.5, -0.3];
+    thetaHist = [theta.slice()];
+    drawAll();
+  }
+
+  function step() {
+    var j = J();
+    var dt = 0.02;
+    theta = [theta[0] - dt * (j[0][0]*theta[0] + j[0][1]*theta[1]),
+             theta[1] - dt * (j[1][0]*theta[0] + j[1][1]*theta[1])];
+    thetaHist.push(theta.slice());
+    if (thetaHist.length > 400) thetaHist.shift();
+    drawAll();
+  }
+
+  function drawAll() {
+    a0Val.textContent = 'a₀=' + a0().toFixed(2);
+    c0Val.textContent = 'c₀=' + c0().toFixed(2);
+    a0Slider.setAttribute('aria-valuetext', a0().toFixed(2) + (a0() > 0.5 ? ' — copia mucho' : a0() < -0.5 ? ' — copia al revés' : ' — copia poco'));
+    c0Slider.setAttribute('aria-valuetext', c0().toFixed(2) + (c0() > 1.5 ? ' — copia muchísimo, gira' : c0() < -0.5 ? ' — copia al revés' : ' — copia poco'));
+    document.getElementById('ro-tr').textContent = trJ().toFixed(3);
+    document.getElementById('ro-det').textContent = detJ().toFixed(3);
+    document.getElementById('ro-A').textContent = AJ().toFixed(3);
+    document.getElementById('ro-omega').textContent = Math.abs(AJ()).toFixed(3);
+    document.getElementById('ro-regime').textContent = regime();
+    document.getElementById('ro-D').textContent = D().toFixed(3);
+
+    var rg = regime();
+    var vd = document.getElementById('verdict');
+    vd.className = 'verdict ' + rg;
+    vd.textContent = rg === 'converge' ? 'Convergente: la trayectoria converge al origen.' :
+                     rg === 'cycle' ? 'Ciclo exacto: órbita periódica neutra.' :
+                     'Escape: la trayectoria diverge.';
+
+    // phase plane
+    var w = phase.width, h = phase.height, cx = w/2, cy = h/2, scale = 60;
+    pctx.fillStyle = cssVar('--code-bg'); pctx.fillRect(0, 0, w, h);
+    pctx.strokeStyle = cssVar('--rule');
+    pctx.beginPath(); pctx.moveTo(0, cy); pctx.lineTo(w, cy); pctx.moveTo(cx, 0); pctx.lineTo(cx, h); pctx.stroke();
+
+    // eigenvectors of S_J
+    var sj = SJ();
+    var trS = sj[0][0] + sj[1][1], detS = sj[0][0]*sj[1][1] - sj[0][1]*sj[1][0];
+    var disc = trS*trS - 4*detS;
+    if (disc >= 0) {
+      var sd = Math.sqrt(disc);
+      var l1 = (trS + sd)/2, l2 = (trS - sd)/2;
+      var v1 = [sj[0][1] || l1 - sj[0][0], l1 - sj[1][1]];
+      var v2 = [sj[0][1] || l2 - sj[0][0], l2 - sj[1][1]];
+      var n1 = Math.hypot(v1[0], v1[1]), n2 = Math.hypot(v2[0], v2[1]);
+      if (n1 > 1e-6) { v1[0] /= n1; v1[1] /= n1; }
+      if (n2 > 1e-6) { v2[0] /= n2; v2[1] /= n2; }
+      pctx.strokeStyle = cssVar('--ochre'); pctx.setLineDash([4, 3]);
+      pctx.beginPath(); pctx.moveTo(cx, cy); pctx.lineTo(cx + v1[0]*scale*1.5, cy - v1[1]*scale*1.5); pctx.stroke();
+      pctx.beginPath(); pctx.moveTo(cx, cy); pctx.lineTo(cx + v2[0]*scale*1.5, cy - v2[1]*scale*1.5); pctx.stroke();
+      pctx.setLineDash([]);
+    }
+
+    // trajectory
+    pctx.strokeStyle = cssVar('--accent'); pctx.lineWidth = 2;
+    pctx.beginPath();
+    thetaHist.forEach(function (th, i) {
+      var x = cx + th[0]*scale, y = cy - th[1]*scale;
+      if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+    });
+    pctx.stroke();
+    pctx.lineWidth = 1;
+
+    // current theta
+    pctx.fillStyle = cssVar('--accent');
+    pctx.beginPath(); pctx.arc(cx + theta[0]*scale, cy - theta[1]*scale, 6, 0, Math.PI*2); pctx.fill();
+
+    // fast layer
+    var fastState = [(theta[0] + a0()*theta[1])/D(), (c0()*theta[0] + theta[1])/D()];
+    var fw = fastCanvas.width, fh = fastCanvas.height, fcx = fw/2, fcy = fh/2, fscale = Math.min(fw, fh)/4;
+    fctx.fillStyle = cssVar('--code-bg'); fctx.fillRect(0, 0, fw, fh);
+    fctx.strokeStyle = cssVar('--muted');
+    fctx.beginPath(); fctx.moveTo(0, fcy); fctx.lineTo(fw, fcy); fctx.moveTo(fcx, 0); fctx.lineTo(fcx, fh); fctx.stroke();
+    fctx.fillStyle = cssVar('--wichi');
+    fctx.beginPath(); fctx.arc(fcx + fastState[0]*fscale, fcy - fastState[1]*fscale, 8, 0, Math.PI*2); fctx.fill();
+    fctx.fillStyle = cssVar('--muted'); fctx.font = '11px sans-serif';
+    fctx.fillText('capa rápida x*', 8, 14);
+  }
+
+  function loop(now) {
+    if (!running) return;
+    if (document.visibilityState === 'hidden') { timer = requestAnimationFrame(loop); return; }
+    if (now - lastFrame < 30) { timer = requestAnimationFrame(loop); return; }
+    lastFrame = now;
+    step();
+    timer = requestAnimationFrame(loop);
+  }
+
+  runBtn.addEventListener('click', function () {
+    if (reducedMotion) { step(); return; }
+    running = !running;
+    runBtn.textContent = running ? 'Pausar' : 'Correr';
+    if (running) { lastFrame = 0; loop(); } else if (timer) { cancelAnimationFrame(timer); timer = null; }
+  });
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    running = false; runBtn.textContent = 'Correr';
+    if (timer) { cancelAnimationFrame(timer); timer = null; }
+    reset();
+  });
+  a0Slider.addEventListener('input', drawAll);
+  c0Slider.addEventListener('input', drawAll);
+  document.querySelectorAll('[data-a0]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      a0Slider.value = btn.dataset.a0; c0Slider.value = btn.dataset.c0;
+      running = false; runBtn.textContent = 'Correr'; if (timer) { cancelAnimationFrame(timer); timer = null; } reset();
+    });
+  });
+  phase.addEventListener('click', function (evt) {
+    var rect = phase.getBoundingClientRect();
+    var scaleX = phase.width / rect.width, scaleY = phase.height / rect.height;
+    var x = (evt.clientX - rect.left) * scaleX, y = (evt.clientY - rect.top) * scaleY;
+    theta = [(x - phase.width/2)/60, -(y - phase.height/2)/60];
+    thetaHist = [theta.slice()];
+    drawAll();
+  });
+
+  document.getElementById('sondear-btn').addEventListener('click', function () {
+    var d = D(), a0v = a0(), c0v = c0();
+    function xStar(th) { return [(th[0] + a0v*th[1])/d, (c0v*th[0] + th[1])/d]; }
+    var delta = 0.05;
+    var x0 = xStar(theta);
+    var xP = xStar([theta[0] + delta, theta[1]]);
+    var xE = xStar([theta[0], theta[1] + delta]);
+    var Jhat = [[(xP[0]-x0[0])/delta, (xE[0]-x0[0])/delta], [(xP[1]-x0[1])/delta, (xE[1]-x0[1])/delta]];
+    var info = J();
+    var out = document.getElementById('sondeo-out');
+    out.innerHTML =
+      '<p class="note">θ₀ fijo, se perturba eje por eje (Δ=' + delta + '), la capa rápida reequilibra (estabilidad rápida: con las reglas quietas, el estado vuelve a su equilibrio),' +
+      ' y se mide x*(θ′) − x*(θ₀) para reconstruir Ĵ numéricamente:</p>' +
+      '<div class="readout">' +
+      '<div>Ĵ₁₁ <b>' + Jhat[0][0].toFixed(3) + '</b> (real ' + info[0][0].toFixed(3) + ')</div>' +
+      '<div>Ĵ₁₂ <b>' + Jhat[0][1].toFixed(3) + '</b> (real ' + info[0][1].toFixed(3) + ')</div>' +
+      '<div>Ĵ₂₁ <b>' + Jhat[1][0].toFixed(3) + '</b> (real ' + info[1][0].toFixed(3) + ')</div>' +
+      '<div>Ĵ₂₂ <b>' + Jhat[1][1].toFixed(3) + '</b> (real ' + info[1][1].toFixed(3) + ')</div>' +
+      '</div>' +
+      '<p class="note">Sondear en un único θ₀ en reposo recupera J entero — incluida su parte' +
+      ' antisimétrica A. La Observación 6 dice lo contrario para la lectura <em>estática</em>' +
+      ' (θ fijo, sólo un x* observado): ahí A es indistinguible de una reparametrización de' +
+      ' K. La diferencia es sondear activamente vs. mirar un único punto de reposo.</p>';
+  });
+
+  reset();
+})();
+</script>
+</body>
+</html>

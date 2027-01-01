@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Laboratorio del campo: el escenario base de Libertad cuantificada.">
+<meta property="og:title" content="Laboratorio del campo — la conducta es atención">
+<meta property="og:description" content="Laboratorio del campo: el escenario base de Libertad cuantificada.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Laboratorio del campo — la conducta es atención</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  body { padding: 1.5rem 1.25rem 4rem; }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 .2em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 76ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 76ch; }
+  .layout { display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: flex-start; }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  input[type=range] { width: 9em; }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent);
+    color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act.secondary { background: var(--code-bg); color: var(--ink); }
+  canvas { border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); display: block;
+    touch-action: none; }
+  #campo { width: 100%; max-width: 560px; }
+  .side { flex: 1 1 260px; min-width: 240px; }
+  .weights { display: flex; flex-direction: column; gap: .4rem; margin-top: .6rem; }
+  .wrow { display: flex; align-items: center; gap: .5rem; font-size: .82rem; }
+  .wrow .bar { flex: 1; height: 10px; background: var(--code-bg); border-radius: 5px; overflow: hidden; }
+  .wrow .fill { height: 100%; background: var(--region); }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em,1fr)); gap: .5rem; margin-top: .7rem; font-size: .84rem; }
+  .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
+  .readout b { display: block; font-size: 1.02rem; }
+  a { color: var(--accent); }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { padding: .5em 1em; border-radius: 8px 8px 0 0; border: 1px solid var(--rule); border-bottom: none; background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .tabs button.active { background: var(--panel); color: var(--ink); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="campo-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="nav-track"><span class="progress-text">1/13</span><span class="dots"><a href="campo-lab.html" class="current" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="8"><span class="fill" style="width:8%"></span></span></span><a class="arrow" href="sc-lab.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="sc-lab.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">01</span> de 13</p>
+<h1>Laboratorio del campo</h1>
+<p class="eli5">¿Alguna vez giraste la cabeza hacia lo que más te llamó la atención en una
+fiesta llena de gente? Eso es exactamente lo que vas a manejar acá: la bolita
+<span style="color:var(--accent)">●</span> sos vos; las bolitas
+<span style="color:var(--wichi)">●</span> son las cosas que compiten por tu atención.</p>
+<p class="note" style="max-width:70ch">Empezá acá: arrastrá la bolita
+<span style="color:var(--accent)">●</span> (vos) más cerca de una de las
+<span style="color:var(--wichi)">●</span> (una cosa que te llama la atención) y mirá cómo
+cambian los pesos de la derecha — después probá "Dar un paso".</p>
+<p class="sub">§2.1–§2.2, Definición 1 y Definición 2, Observación 1: la conducta <var>b = (V·N)/C</var>
+es, sin cambiar nada, la atención de producto escalar escalado. Arrastrá la persona
+<span style="color:var(--accent)">●</span> y las regiones <span style="color:var(--wichi)">●</span>
+— la valencia α<sub>i</sub> = ⟨p, e<sub>i</sub>⟩ (con W<sub>q</sub>=W<sub>k</sub>=I) decide
+los pesos w<sub>i</sub> por softmax, y la conducta b (flecha dorada) es su promedio pesado
+de los valores V<sub>i</sub>.</p>
+
+<div class="layout">
+  <div class="card">
+    <div class="controls">
+      <label>Temperatura T <input type="range" id="t-slider" min="0.05" max="4" step="0.05" value="1"></label>
+      <span id="t-val" class="note" style="margin:0"></span>
+      <label style="display:none;">η — tamaño del paso <input type="range" id="eta-slider" min="0" max="0.6" step="0.02" value="0.15"></label>
+      <button class="act" id="step-btn">Dar un paso</button>
+      <button class="act secondary" id="reset-btn">Reiniciar</button>
+    </div>
+    <canvas id="campo" width="560" height="480" role="img" aria-label="Tablero del campo: la bolita (persona) se mueve por la dirección de conducta b en un campo de seis competidores"></canvas>
+    <p class="note">Click y arrastrá cualquier punto. "Paso" mueve la persona en la dirección
+    de b — con T bajo colapsa hacia la región más afín (argmax); con T alto reparte el paso
+    entre varias.</p>
+  </div>
+  <div class="side card">
+    <h3 style="margin:0 0 .4em;font-size:1rem;">Pesos w<sub>i</sub> (softmax)</h3>
+    <div class="weights" id="weights"></div>
+    <div class="readout">
+      <div title="Qué tan repartida está la atención: cero = fija en una sola región, máximo = pareja entre todas.">Atención repartida (H) <b id="ro-h">—</b></div>
+    </div>
+    <p class="note">La entropía H(w) mide cuán repartida está la atención (Apéndice C): 0 =
+    colapsada en una región, log R = uniforme.</p>
+  </div>
+</div>
+
+
+<div class="card" id="vol5" style="margin-top:1.5rem">
+<h2 style="margin:0 0 .3em;font-size:1.15rem;">Una persona sola, en una dimensión</h2>
+<p class="note" style="max-width:70ch">Un ejemplo para correr: dos regiones
+con claves +1 y −1, la consulta es tu estado p, la temperatura es 1, y el valor de cada región es c
+veces su clave. La conducta es b = c·tanh p, y cada paso suma η·b al estado. La energía libre es
+F = ln(2 cosh p). Probá c = −1, η = 0,25 desde p = 2: el estado baja a 1,76, 1,52, 1,30…</p>
+<div class="controls">
+  <label>c, el lazo <input type="range" id="v5-c" min="-1.5" max="1.5" step="0.05" value="-1"></label>
+  <span id="v5-c-val" class="note" style="margin:0"></span>
+  <label>η, el paso <input type="range" id="v5-eta" min="0.05" max="2.5" step="0.05" value="0.25"></label>
+  <span id="v5-eta-val" class="note" style="margin:0"></span>
+  <label>p al arrancar <input type="range" id="v5-p0" min="-3" max="3" step="0.1" value="2"></label>
+  <span id="v5-p0-val" class="note" style="margin:0"></span>
+</div>
+<div class="readout">
+  <div>El lazo <b id="v5-loop">—</b></div>
+  <div>Llegada garantizada (Proposición 24) si η &lt; <b id="v5-bound">—</b></div>
+  <div>Lo que pasa en 20 pasos <b id="v5-verdict">—</b></div>
+</div>
+<table class="steps" id="v5-table" style="margin-top:.6em"><thead><tr><th>paso</th><th>p</th><th>F = ln(2 cosh p)</th></tr></thead><tbody></tbody></table>
+<p class="note" style="max-width:70ch">La garantía es una condición suficiente: el ejemplo llega
+también con pasos más grandes, y la simulación muestra dónde. Con c &gt; 0 el lazo expande y la
+energía libre sólo sube: nadie se acerca al origen.</p>
+</div>
+
+<p class="sub">Esto es lo que sentís cuando algo te llama la atención sin que lo decidas:
+varias cosas compiten por vos, una "gana" más que las otras, y eso empuja lo que hacés
+después — antes de que puedas ponerlo en palabras.</p>
+<p class="note"><a href="sc-lab.html">Siguiente en la ruta → Laboratorio de S/C — cuánto querés, cuánto podés</a> · <a href="paper.html#21-el-campo-y-la-conducta">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a> · v4 e090223</p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('libertad-theme', next);
+  });
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  var canvas = document.getElementById('campo'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var tSlider = document.getElementById('t-slider'), tVal = document.getElementById('t-val');
+  var etaSlider = document.getElementById('eta-slider');
+  var scale = 55, ox = canvas.width / 2, oy = canvas.height / 2;
+
+  var persona, regions;
+
+  function reset() {
+    persona = {x: 0, y: 0};
+    regions = [
+      {x: 2.0, y: 1.2, v: [1.5, 0.2]},
+      {x: -1.8, y: 1.5, v: [-1.0, 0.6]},
+      {x: 0.5, y: -2.2, v: [0.2, -1.3]},
+      {x: -2.0, y: -1.0, v: [-0.8, -0.6]}
+    ];
+    draw();
+  }
+
+  function toCanvas(x, y) { return [ox + x * scale, oy - y * scale]; }
+  function toWorld(px, py) { return [(px - ox) / scale, (oy - py) / scale]; }
+
+  function compute() {
+    var T = parseFloat(tSlider.value);
+    var alphas = regions.map(function (r) { return persona.x * r.x + persona.y * r.y; });
+    var m = Math.max.apply(null, alphas);
+    var exps = alphas.map(function (a) { return Math.exp((a - m) / T); });
+    var Z = exps.reduce(function (s, e) { return s + e; }, 0);
+    var w = exps.map(function (e) { return e / Z; });
+    var b = [0, 0];
+    regions.forEach(function (r, i) { b[0] += w[i] * r.v[0]; b[1] += w[i] * r.v[1]; });
+    var H = -w.reduce(function (s, wi) { return s + (wi > 1e-12 ? wi * Math.log(wi) : 0); }, 0);
+    return {alphas: alphas, w: w, Z: Z, b: b, H: H};
+  }
+
+  function draw() {
+    var w = canvas.width, h = canvas.height;
+    ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = cssVar('--rule');
+    ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
+
+    var info = compute();
+
+    // regions, sized by weight
+    regions.forEach(function (r, i) {
+      var c = toCanvas(r.x, r.y);
+      ctx.fillStyle = cssVar('--wichi');
+      ctx.globalAlpha = 0.35 + 0.65 * info.w[i];
+      ctx.beginPath(); ctx.arc(c[0], c[1], 8 + info.w[i] * 18, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = cssVar('--muted'); ctx.font = '11px sans-serif';
+      ctx.fillText('e' + (i + 1) + ' (w=' + info.w[i].toFixed(2) + ')', c[0] + 12, c[1] - 10);
+    });
+
+    // persona
+    var pc = toCanvas(persona.x, persona.y);
+    ctx.fillStyle = cssVar('--accent');
+    ctx.beginPath(); ctx.arc(pc[0], pc[1], 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cssVar('--ink'); ctx.font = '12px sans-serif'; ctx.fillText('p', pc[0] + 12, pc[1] + 4);
+
+    // b arrow from persona
+    var bend = toCanvas(persona.x + info.b[0], persona.y + info.b[1]);
+    ctx.strokeStyle = cssVar('--ochre'); ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(bend[0], bend[1]); ctx.stroke();
+    ctx.lineWidth = 1;
+
+    updateSide(info);
+  }
+
+  function updateSide(info) {
+    tVal.textContent = 'T=' + parseFloat(tSlider.value).toFixed(2);
+    var box = document.getElementById('weights');
+    box.innerHTML = '';
+    info.w.forEach(function (wi, i) {
+      var row = document.createElement('div');
+      row.className = 'wrow';
+      row.innerHTML = '<span>e' + (i + 1) + '</span><span class="bar"><span class="fill" style="width:' +
+        (wi * 100).toFixed(1) + '%"></span></span><span>' + wi.toFixed(3) + '</span>';
+      box.appendChild(row);
+    });
+    document.getElementById('ro-z').textContent = info.Z.toFixed(3);
+    document.getElementById('ro-h').textContent = info.H.toFixed(3) + ' / ln(' + regions.length + ')=' + Math.log(regions.length).toFixed(2);
+    document.getElementById('ro-b').textContent = Math.hypot(info.b[0], info.b[1]).toFixed(3);
+  }
+
+  tSlider.addEventListener('input', draw);
+  document.getElementById('step-btn').addEventListener('click', function () {
+    var info = compute();
+    var eta = parseFloat(etaSlider.value);
+    persona.x += eta * info.b[0];
+    persona.y += eta * info.b[1];
+    draw();
+  });
+  document.getElementById('reset-btn').addEventListener('click', reset);
+
+  // tab switching for Montessori isolation: Básico shows T only; Avanzado adds η
+  document.querySelectorAll('.tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      // show/hide eta field
+      var etaLabel = document.querySelector('#panel-'+btn.dataset.tab + ' label[style*="display:none"]');
+      if (etaLabel) etaLabel.style.display = btn.dataset.tab === 'avanzado' ? 'block' : 'none';
+    });
+  });
+
+  // drag handling
+  var dragging = null;
+  function hitTest(px, py) {
+    var pc = toCanvas(persona.x, persona.y);
+    if (Math.hypot(px - pc[0], py - pc[1]) < 14) return {kind: 'persona'};
+    for (var i = 0; i < regions.length; i++) {
+      var c = toCanvas(regions[i].x, regions[i].y);
+      if (Math.hypot(px - c[0], py - c[1]) < 20) return {kind: 'region', i: i};
+    }
+    return null;
+  }
+  function pos(evt) {
+    var rect = canvas.getBoundingClientRect();
+    var sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+    var cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    var cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return [(cx - rect.left) * sx, (cy - rect.top) * sy];
+  }
+  canvas.addEventListener('mousedown', function (evt) {
+    var p = pos(evt); dragging = hitTest(p[0], p[1]);
+  });
+  window.addEventListener('mousemove', function (evt) {
+    if (!dragging) return;
+    var p = pos(evt); var wpt = toWorld(p[0], p[1]);
+    if (dragging.kind === 'persona') { persona.x = wpt[0]; persona.y = wpt[1]; }
+    else { regions[dragging.i].x = wpt[0]; regions[dragging.i].y = wpt[1]; }
+    draw();
+  });
+  window.addEventListener('mouseup', function () { dragging = null; });
+
+  reset();
+})();
+</script><script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (x) => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(1) : x.toFixed(3)).replace(".", ",");
+  function run() {
+    const c = parseFloat($("v5-c").value), eta = parseFloat($("v5-eta").value), p0 = parseFloat($("v5-p0").value);
+    $("v5-c-val").textContent = fmt(c); $("v5-eta-val").textContent = fmt(eta); $("v5-p0-val").textContent = fmt(p0);
+    const orbit = [p0];
+    for (let k = 0; k < 20; k++) { const p = orbit[orbit.length - 1]; orbit.push(p + eta * c * Math.tanh(p)); }
+    $("v5-loop").textContent = c < 0 ? "disipa (c < 0)" : c > 0 ? "expande (c > 0)" : "es nulo";
+    // Resultado 2 in this example: kappa = |c|, ||W|| = |c|, R_C = 1, so eta < min{1/(2|c|), 1/(2|c|)}
+    $("v5-bound").textContent = c < 0 ? fmt(1 / (2 * Math.abs(c))) : "no hay garantía";
+    const last = orbit[orbit.length - 1];
+    $("v5-verdict").textContent = !isFinite(last) || Math.abs(last) > 1e6 ? "se escapa"
+      : Math.abs(last) < 1e-2 ? "llega al origen (p₂₀ = " + fmt(last) + ")" : "no llega (p₂₀ = " + fmt(last) + ")";
+    const rows = orbit.filter((_, k) => k <= 5 || k === 20).map((p, i, a) => {
+      const k = i <= 5 ? i : 20;
+      return "<tr><td>" + k + "</td><td>" + fmt(p) + "</td><td>" + fmt(Math.log(2 * Math.cosh(p))) + "</td></tr>";
+    });
+    $("v5-table").querySelector("tbody").innerHTML = rows.join("");
+  }
+  ["v5-c", "v5-eta", "v5-p0"].forEach((id) => $(id).addEventListener("input", run));
+  run();
+})();
+</script>
+</body>
+</html>

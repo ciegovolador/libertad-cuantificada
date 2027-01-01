@@ -1,0 +1,436 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — FieldTheory — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — FieldTheory — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/FieldTheory.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip current" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">(*
+ * Field Theory (Lewin) &amp; Attention Identity
+ * Corresponds to Section 2 of the paper (Definiciones 1-2, Observacion 1).
+ *
+ * Scalar instance: the environment has n+1 regions, each with a scalar
+ * value V i and a valence alpha i (the vector case W_q, W_k, W_v is the
+ * paper's setting; here N, C_i, V_i have already been contracted to the
+ * scalars alpha_i = &lt;N,C_i&gt; and V_i, which is all Observacion 1 uses).
+ *)
+
+Require Import Reals Lra.
+Open Scope R_scope.
+
+Section FieldTheory.
+
+Variable n : nat.       (* regions are indexed 0..n *)
+Variable alpha : nat -&gt; R.
+Variable V : nat -&gt; R.
+Variable T : R.
+Hypothesis HT : T &gt; 0.
+
+(* --- Building blocks (Definicion 1) --- *)
+
+Definition expw (i : nat) : R := exp (alpha i / T).
+
+Definition Zpart : R := sum_f_R0 expw n.
+
+Lemma expw_pos : forall i, expw i &gt; 0.
+Proof. intro i. unfold expw. apply exp_pos. Qed.
+
+Lemma sum_f_R0_pos (f : nat -&gt; R) (m : nat) :
+  (forall i, (i &lt;= m)%nat -&gt; f i &gt; 0) -&gt; sum_f_R0 f m &gt; 0.
+Proof.
+  induction m as [| m IH]; intro Hf.
+  - simpl. apply Hf. apply le_n.
+  - simpl. assert (Hlast : f (S m) &gt; 0) by (apply Hf; apply le_n).
+    assert (Hrest : sum_f_R0 f m &gt; 0)
+      by (apply IH; intros i Hi; apply Hf; apply le_S; exact Hi).
+    lra.
+Qed.
+
+Lemma Zpart_pos : Zpart &gt; 0.
+Proof. apply sum_f_R0_pos. intros i _. apply expw_pos. Qed.
+
+Definition weight (i : nat) : R := expw i / Zpart.
+
+(* S = V . N, unnormalized aggregate (Definicion 2) *)
+Definition Snum : R := sum_f_R0 (fun i =&gt; expw i * V i) n.
+
+(* conducta b = sum w_i V_i (Definicion 1) *)
+Definition behavior : R := sum_f_R0 (fun i =&gt; weight i * V i) n.
+
+(* --- Observacion 1: (V.N)/C = S/Z = b --- *)
+
+Lemma sum_f_R0_scal (f : nat -&gt; R) (c : R) (m : nat) :
+  sum_f_R0 (fun i =&gt; c * f i) m = c * sum_f_R0 f m.
+Proof.
+  induction m as [| m IH].
+  - simpl. reflexivity.
+  - simpl. rewrite IH. ring.
+Qed.
+
+Lemma sum_f_R0_ext (f g : nat -&gt; R) (m : nat) :
+  (forall i, (i &lt;= m)%nat -&gt; f i = g i) -&gt; sum_f_R0 f m = sum_f_R0 g m.
+Proof.
+  induction m as [| m IH]; intro Hfg.
+  - simpl. apply Hfg, le_n.
+  - simpl. rewrite IH, (Hfg (S m) (le_n _)).
+    + reflexivity.
+    + intros i Hi. apply Hfg, le_S, Hi.
+Qed.
+
+Theorem slogan_identity : behavior = Snum / Zpart.
+Proof.
+  unfold behavior, Snum, Rdiv.
+  rewrite (sum_f_R0_ext (fun i =&gt; weight i * V i)
+                         (fun i =&gt; / Zpart * (expw i * V i)) n).
+  - rewrite (sum_f_R0_scal (fun i =&gt; expw i * V i) (/ Zpart) n).
+    ring.
+  - intros i _. unfold weight, Rdiv. ring.
+Qed.
+
+End FieldTheory.
+</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

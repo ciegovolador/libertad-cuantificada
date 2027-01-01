@@ -1,0 +1,1022 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — FourierWalshGeneralN — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — FourierWalshGeneralN — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/FourierWalshGeneralN.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip current" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">Require Import Reals Lra Lia.
+Require Import Reals Lra.
+
+(* ==================================================================== *)
+(* FourierWalshGeneralN.v                                               *)
+(*                                                                      *)
+(* LA LIBRERIA DE FOURIER-WALSH FINITO que el proyecto declaraba no      *)
+(* tener, y con ella la Proposicion 21 (i), (ii) y (iii) en GENERAL n,   *)
+(* no en una instancia.                                                 *)
+(*                                                                      *)
+(* La laguna, tal como la declaraba la fila del ledger: el caso general *)
+(* n de (i) y (iii) en su forma general, que piden una librería de       *)
+(* Fourier-Walsh finito que este proyecto no tiene -- y por esa via la   *)
+(* conclusion de (ii) en general n, que la necesita.                    *)
+(*                                                                      *)
+(* LA PIEZA QUE FALTABA es una sola: la suma sobre el hipercubo de un    *)
+(* producto por coordenada FACTORIZA (fwcube_fubini). Los atomos por     *)
+(* coordenada ya existian en FourierWalshAtomosCoordenada.v (atomo_par,  *)
+(* atomo_impar); lo que no existia era el paso de producto sobre las n   *)
+(* coordenadas. Con el, todo lo demas es ensamblaje.                     *)
+(*                                                                      *)
+(* QUE SE PRUEBA                                                        *)
+(*                                                                      *)
+(* (i) prop21i_general_n: la esperanza normalizada del caracter chi_U    *)
+(*     bajo el kernel de atencion sobre claves de cubo es                *)
+(*       rho^|U| * chi_U(istar),   rho = tanh(theta),                       *)
+(*     para TODO n, TODO U y TODO vector de signos istar. Es exactamente el *)
+(*     operador de ruido de Boole actuando diagonalmente sobre el        *)
+(*     espectro -- el puente atencion &lt;-&gt; canal binario simetrico.       *)
+(*                                                                      *)
+(* (ii) prop21ii_ratio_general_n + prop21ii_positive_general_n: para una *)
+(*     regla LINEAL (espectro concentrado en un solo U_0) el cociente    *)
+(*     b(T)/phi(istar) es rho^|U_0|, y es ESTRICTAMENTE POSITIVO para todo  *)
+(*     t&gt;0: el redondeo recupera la regla sin umbral de temperatura.     *)
+(*                                                                      *)
+(* (iii) prop21iii_mean_dominates_general_n: CUANTITATIVO, y por eso mas *)
+(*     fuerte que el argumento de limite del paper. En cuanto            *)
+(*       rho * sum |coeficientes no constantes| &lt; |termino constante|,   *)
+(*     la conducta blanda tiene el signo de la MEDIA, sea cual sea el    *)
+(*     vecindario. En un vecindario minoritario -- donde el valor de la  *)
+(*     regla tiene el signo opuesto -- el redondeo falla ahi. El paper   *)
+(*     decia existe T suficientemente grande; esto da el umbral.       *)
+(*                                                                      *)
+(* DECISION DE ENCODING. La regla entra por su expansion de              *)
+(* Fourier-Walsh PRESENTADA -- termino constante c0 mas una lista de     *)
+(* pares (coeficiente, subconjunto) con todo subconjunto no vacio --,    *)
+(* que es como se escribe una expansion en la practica. Eso evita        *)
+(* enumerar el conjunto potencia y deja (iii) general en n, en el numero *)
+(* de terminos, y sin ninguna hipotesis de simetria sobre la regla.      *)
+(*                                                                      *)
+(* ALCANCE, sin inflar. Esto NO toca la herencia de la inestabilidad de  *)
+(* la Observacion 7 al caso diagonal, que sigue comprobada numericamente *)
+(* y no demostrada (Apendice F.6). Y (iii) se prueba en la forma         *)
+(* cuantitativa de arriba; la formulacion existe i* minoritario la da   *)
+(* MinorityNeighbourhoodFails.v: una regla que toma los dos valores +-1  *)
+(* toma el signo opuesto a c0 en algun vecindario.                       *)
+(*                                                                      *)
+(* 25 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                           *)
+(* ==================================================================== *)
+
+Require Import Coq.Lists.List.
+(**********************************************************************)
+(* Instability of the paper's own residual fast-layer recursion, on    *)
+(* its own worked example (Apéndice C, diffusion-denoiser instance).   *)
+(*                                                                     *)
+(* Corresponds to:                                                     *)
+(*   sources/puente-energia-hopfield-inestabilidad-punto-fijo.md.       *)
+(*                                                                     *)
+(* Context: an adversarial check of that source file found that la estabilidad rapida   *)
+(* -- global stability of the fast layer, paper.md line 563 -- is not  *)
+(* merely unproven but demonstrably FALSE for the paper's own N=2      *)
+(* worked example. There, b(p) = tanh(p/T) (Apéndice C, line 1484:     *)
+(* the exact diffusion-model denoiser identity, values V_+ = +1,       *)
+(* V_- = -1), and the fast recursion is p_{t+1} = p_t + eta*b(p_t)     *)
+(* (Definición 1, paper.md line 145). p* = 0 is a fixed point          *)
+(* (b(0)=0, since values are centered), but it repels rather than      *)
+(* attracts.                                                           *)
+(*                                                                     *)
+(* What is proved here (stronger than the source file's local          *)
+(* linearization argument F'(0) = 1+eta/T &gt; 1, and calculus-free):     *)
+(*   for EVERY p &lt;&gt; 0, not just p near 0, |F(p)| &gt; |p| strictly --     *)
+(* the map moves p farther from the fixed point at every step, at      *)
+(* every distance, not only in a linearized neighborhood. This follows *)
+(* from tanh being odd and strictly sign-matching its argument, so     *)
+(* p and eta*tanh(p/T) always point the same way and their magnitudes  *)
+(* add instead of cancelling.                                          *)
+(*                                                                     *)
+(* Verification status: no native coqc available in this session (no   *)
+(* opam/coqc/docker found, confirmed absent). Hand-verified term by    *)
+(* term against Coq.Reals' exp lemmas. Run                             *)
+(* `check.sh theories/HopfieldResidualInstability.v` before relying on *)
+(* any Qed here.                                                       *)
+(**********************************************************************)
+
+Open Scope R_scope.
+
+Section TanhFromExp.
+
+(* tanh built explicitly from exp, matching the style already used in  *)
+(* sources/diffusion-noising-perturbation.md's worked Coq proof (which *)
+(* computes tanh(x/t) via (exp(x/t)-exp(-x/t))/(exp(x/t)+exp(-x/t)),   *)
+(* not via a library tanh -- Coq.Reals has no primitive tanh).         *)
+Definition mytanh (x : R) : R := (exp x - exp (-x)) / (exp x + exp (-x)).
+
+Lemma tanh_denom_pos (x : R) : exp x + exp (-x) &gt; 0.
+Proof.
+  pose proof (exp_pos x). pose proof (exp_pos (-x)). lra.
+Qed.
+
+Lemma tanh_zero : mytanh 0 = 0.
+Proof.
+  unfold mytanh. rewrite Ropp_0. lra.
+Qed.
+
+(* Sign-matching: tanh(x) &gt; 0 for x &gt; 0. Uses exp strictly increasing, *)
+(* so exp x &gt; exp(-x) when x &gt; -x, i.e. when x &gt; 0.                    *)
+Lemma tanh_pos (x : R) (Hx : x &gt; 0) : mytanh x &gt; 0.
+Proof.
+  unfold mytanh.
+  pose proof (tanh_denom_pos x) as Hden.
+  assert (Hlt : exp (-x) &lt; exp x) by (apply exp_increasing; lra).
+  assert (Hinv : / (exp x + exp (-x)) &gt; 0) by (apply Rinv_0_lt_compat; lra).
+  unfold Rdiv. nra.
+Qed.
+
+Lemma tanh_neg (x : R) (Hx : x &lt; 0) : mytanh x &lt; 0.
+Proof.
+  unfold mytanh.
+  pose proof (tanh_denom_pos x) as Hden.
+  assert (Hlt : exp x &lt; exp (-x)) by (apply exp_increasing; lra).
+  assert (Hinv : / (exp x + exp (-x)) &gt; 0) by (apply Rinv_0_lt_compat; lra).
+  unfold Rdiv. nra.
+Qed.
+
+End TanhFromExp.
+
+Section ResidualInstability.
+
+(* The paper's own recursion (line 145): F(p) = p + eta*b(p), with     *)
+(* b(p) := mytanh(p/T) instantiated exactly as Apéndice C's worked     *)
+(* example (line 1484: N=2, V_+ = +1, V_- = -1, this closed form is    *)
+(* exact, not approximate, for that instance).                         *)
+
+Variable eta T : R.
+Hypothesis Heta : eta &gt; 0.
+Hypothesis HT : T &gt; 0.
+
+Definition Fresidual (p : R) : R := p + eta * mytanh (p / T).
+
+(* The fixed point: F(0) = 0, since tanh(0) = 0 (values are centered,  *)
+(* matching the source file's correction that b=0 IS achieved here --  *)
+(* the original "b=0 is non-generic" framing was wrong for this exact  *)
+(* instance, per the adversarial check). *)
+Theorem fixed_point_at_zero : Fresidual 0 = 0.
+Proof.
+  unfold Fresidual. replace (0 / T) with 0 by (field; lra).
+  rewrite tanh_zero. lra.
+Qed.
+
+(* The headline result: for every p &lt;&gt; 0, F(p) is strictly farther     *)
+(* from the fixed point 0 than p itself -- global repulsion, not just  *)
+(* a local linearization instability. This is what makes p*=0 fail     *)
+(* la the fast-stability hypothesis's "globally asymptotically stable" requirement outright, for   *)
+(* this exact, closed-form, already-solved instance of the paper.      *)
+Theorem repels_from_zero (p : R) (Hp : p &lt;&gt; 0) : Rabs (Fresidual p) &gt; Rabs p.
+Proof.
+  unfold Fresidual.
+  destruct (Rtotal_order p 0) as [Hneg | [Heq | Hpos]].
+  - (* p &lt; 0: p/T &lt; 0, so tanh(p/T) &lt; 0, so eta*tanh(p/T) &lt; 0;         *)
+    (* p and the added term are both negative, magnitudes add.         *)
+    assert (HinvT : / T &gt; 0) by (apply Rinv_0_lt_compat; lra).
+    assert (HpT : p / T &lt; 0) by (unfold Rdiv; nra).
+    assert (Htn : mytanh (p / T) &lt; 0) by (apply tanh_neg; exact HpT).
+    assert (Hterm : eta * mytanh (p / T) &lt; 0) by nra.
+    rewrite Rabs_left by lra.
+    rewrite Rabs_left by lra.
+    lra.
+  - contradiction.
+  - (* p &gt; 0: symmetric case, both terms positive. *)
+    assert (HpT : p / T &gt; 0) by (apply Rdiv_lt_0_compat; lra).
+    assert (Htn : mytanh (p / T) &gt; 0) by (apply tanh_pos; exact HpT).
+    assert (Hterm : eta * mytanh (p / T) &gt; 0) by nra.
+    rewrite Rabs_right by lra.
+    rewrite Rabs_right by lra.
+    lra.
+Qed.
+
+(* Corollary stated in the source file's language: p*=0 is a repelling *)
+(* fixed point, so la estabilidad rapida ("globally asymptotically stable equilibrium") *)
+(* fails for this instance -- not merely unproven, but false. *)
+Corollary h1_fails_at_this_instance :
+  Fresidual 0 = 0 /\ (forall p, p &lt;&gt; 0 -&gt; Rabs (Fresidual p) &gt; Rabs p).
+Proof.
+  split.
+  - exact fixed_point_at_zero.
+  - exact repels_from_zero.
+Qed.
+
+End ResidualInstability.
+(**********************************************************************)
+(* Fourier-Walsh atomos por coordenada: el kernel de claves de cubo    *)
+(* de la Proposicion 21(i) (Apendice L.4) como operador de ruido de    *)
+(* Bonami-Beckner, capa de atomos.                                     *)
+(*                                                                    *)
+(* Contexto. Para la familia de claves de cubo C_j = s(j)/sqrt(n)     *)
+(* (Proposicion 1/F.6, s(j) in {-1,+1}^n), el producto interno        *)
+(* factoriza por coordenada:                                          *)
+(*     alpha_j := &lt;C_i*, C_j&gt; = (1/n) sum_l s_l(istar) s_l(j),          *)
+(*     exp(alpha_j/T) = prod_l exp(theta * s_l(istar) * s_l(j)),        *)
+(*     theta := 1/(nT).                                              *)
+(* La identidad central (Proposicion 21(i), derivada en prosa y      *)
+(* verificada numericamente, n=2..7,9) es: para cualquier conjunto de *)
+(* coordenadas S y su caracter de Walsh chi_S(x) := prod_{l in S}    *)
+(* s_l(x),                                                           *)
+(*     sum_j w_j(T) * chi_S(j) = tanh(theta)^{|S|} * chi_S(istar),      *)
+(* que es la accion diagonal del operador de ruido T_rho (Bonami     *)
+(* -Beckner), rho := tanh(1/(nT)), sobre el espectro de Fourier-Walsh *)
+(* de la regla.                                                      *)
+(*                                                                    *)
+(* Este archivo mecaniza los ATOMOS por coordenada, la parte que se   *)
+(* ve entera con algebra de una sola coordenada: la suma sobre los dos *)
+(* valores b in {+1,-1} del peso exp(theta*a*b) por el caracter b     *)
+(* (coordenada en S) o sin el caracter (coordenada fuera de S). Los   *)
+(* dos atomos:                                                       *)
+(*   - atomo par (l not in S):  sum_b exp(t*a*b)   = exp t + exp(-t) *)
+(*   - atomo impar (l in S):    sum_b exp(t*a*b) b = a*(exp t-exp(-t)) *)
+(* y el cociente normalizado cierra el lazo:                        *)
+(*   [exp(ta)-exp(-ta)] / [exp t + exp(-t)] = a * mytanh(t),        *)
+(* de modo que el producto sobre las coordenadas de S da             *)
+(* chi_S(istar)*tanh(theta)^{|S|}, por Z = prod_l (2 cosh) -&gt; el rho.  *)
+(* La pieza que faltaba —ensamblar la suma sobre el cubo {-1,+1}^n   *)
+(* completo via Fubini finito, indexado sobre coordenadas— se CERRO   *)
+(* el 2026-09-24 en FourierWalshGeneralN.v (fwcube_fubini), y con     *)
+(* ella el general n de la Proposicion 21(i)/(ii). Este archivo es la *)
+(* capa de UNA coordenada sobre la que aquel se apoya, no una pieza   *)
+(* suelta. La instancia n=2 ya esta en                                *)
+(* ProductMeasureCubeKeysN2.v (Z2_factors, mean_coord1_is_tanh) y la  *)
+(* instancia Regla 30 T=2 de la identidad completa en                  *)
+(* Proposicion21iInstanciaRegla30.v.                                  *)
+(*                                                                    *)
+(* Alcance honesto. Son identidades algebraicas exactas de la capa    *)
+(* rapida; no se prueba aqui que el ensamblaje sobre el cubo completa *)
+(* (i), solo su nucleo por-coordenada. mytanh viene de                *)
+(* HopfieldResidualInstability.v (la misma definicion que usan        *)
+(* Proposicion21RuidoPositividad.v y ProductMeasureCubeKeysN2.v).     *)
+(*                                                                    *)
+(* Verificacion: 0 Admitted, check.sh (WASM) y coqc nativo codigo 0.  *)
+(**********************************************************************)
+
+Open Scope R_scope.
+
+(* Atomo par: coordenada fuera de S. a in {+1,-1}; b in {+1,-1};
+   sum_b exp(t*a*b) = exp(ta) + exp(-ta) = exp t + exp(-t). *)
+Lemma atomo_par (a t : R) (Ha : a = 1 \/ a = -1) :
+  exp (t * a) + exp (t * (- a)) = exp t + exp (- t).
+Proof.
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring. reflexivity.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring. ring.
+Qed.
+
+(* Atomo impar: coordenada en S. sum_b exp(t*a*b) * b = exp(ta)-exp(-ta)
+   (b=+1 contribuye exp(ta)*1, b=-1 contribuye exp(-ta)*(-1)). *)
+Lemma atomo_impar (a t : R) (Ha : a = 1 \/ a = -1) :
+  exp (t * a) - exp (t * (- a)) = a * (exp t - exp (- t)).
+Proof.
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring. ring.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring. ring.
+Qed.
+
+(* Coche normalizado: la esperanza del caracter en una coordenada de S
+   es a * tanh(t). Version por coordenada de
+   sum_j w_j chi_S(j) = tanh^|S| chi_S(istar): cada coordenada de S
+   contribuye a_l * mytanh(t). *)
+Lemma cociente_atomo_impar (a t : R) (Ha : a = 1 \/ a = -1) :
+  (exp (t * a) - exp (t * (- a))) / (exp t + exp (- t)) = a * mytanh t.
+Proof.
+  unfold mytanh.
+  assert (Hnz : exp t + exp (- t) &lt;&gt; 0) by
+    (apply Rgt_not_eq; pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring.
+    rewrite Rmult_1_l. field; lra.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring.
+    field; lra.
+Qed.
+
+(* Coche del atomo par: coordenada fuera de S, sin factor de caracter. *)
+Lemma cociente_atomo_par (a t : R) (Ha : a = 1 \/ a = -1) :
+  (exp (t * a) + exp (t * (- a))) / (exp t + exp (- t)) = 1.
+Proof.
+  assert (Hnz : exp t + exp (- t) &lt;&gt; 0) by
+    (apply Rgt_not_eq; pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  destruct Ha as [Ha | Ha].
+  - rewrite Ha. replace (t * 1) with (t) by ring.
+    replace (t * - (1)) with (- t) by ring. field; lra.
+  - rewrite Ha. replace (t * -1) with (- t) by ring.
+    replace (t * - (-1)) with (t) by ring. field; lra.
+Qed.
+
+(* Acotar mytanh t en (0,1) para t&gt;0: lo que consume la lectura del
+   operador de ruido como canal binario simetrico de Shannon
+   (Nota, Apendice L.4): P := (1-rho)/2 in (0,1). *)
+Lemma mytanh_upper_1 (t : R) (Ht : 0 &lt; t) : mytanh t &lt; 1.
+Proof.
+  unfold mytanh.
+  assert (Hden : 0 &lt; exp t + exp (-t)) by
+    (pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  assert (Hnt : exp t - exp (-t) &lt; exp t + exp (-t)) by
+    (pose proof (exp_pos t); pose proof (exp_pos (-t)); lra).
+  pose proof (Rinv_0_lt_compat _ Hden) as Hinv.
+  pose proof (Rmult_lt_compat_r (/ (exp t + exp (-t))) _ _ Hinv Hnt) as H2.
+  unfold Rdiv.
+  rewrite (Rinv_r (exp t + exp (-t))) in H2 by (apply Rgt_not_eq; exact Hden).
+  exact H2.
+Qed.
+
+Lemma mytanh_between_0_1 (t : R) (Ht : 0 &lt; t) :
+  0 &lt; mytanh t &lt; 1.
+Proof.
+  split.
+  - apply tanh_pos; exact Ht.
+  - apply mytanh_upper_1; exact Ht.
+Qed.
+
+(* rho(t) = tanh(1/(nT)): el parametro. Sanity check in (0,1). *)
+Lemma rho_pos_general (n T : R) (Hn : 0 &lt; n) (HT : 0 &lt; T) :
+  0 &lt; mytanh (1 / (n * T)).
+Proof.
+  apply tanh_pos.
+  unfold Rdiv.
+  rewrite Rmult_1_l.
+  apply Rinv_0_lt_compat.
+  apply Rmult_lt_0_compat; assumption.
+Qed.
+
+(* rho(t) &gt; 0 para t &gt; 0: la monotonia positiva que conduciria al
+   caso (iii) T -&gt; oo (el limite necesita pasar primero por la suma
+   finita sobre el cubo, que cerro fwcube_fubini en
+   FourierWalshGeneralN.v el 2026-09-24 -- no este lema). *)
+Lemma rho_small_param_vanish (t : R) (Ht : 0 &lt; t) :
+  0 &lt; mytanh t.
+Proof. apply tanh_pos; exact Ht. Qed.
+Import ListNotations.
+Open Scope R_scope.
+
+(* ---- the hypercube {-1,+1}^n, enumerated ---- *)
+Fixpoint fwcube (n : nat) : list (list R) :=
+  match n with
+  | O =&gt; [ [] ]
+  | S m =&gt; flat_map (fun s =&gt; [ (1 :: s) ; ((-1) :: s) ]) (fwcube m)
+  end.
+
+(* prod_l g_l (s_l) *)
+Fixpoint fwprodl (gs : list (R -&gt; R)) (s : list R) : R :=
+  match gs, s with
+  | g :: gs', x :: s' =&gt; g x * fwprodl gs' s'
+  | _, _ =&gt; 1
+  end.
+
+Definition fwRsum (l : list R) : R := fold_right Rplus 0 l.
+
+(* the sum over the whole cube -- enumerated independently of any product structure *)
+Definition fwcubesum (gs : list (R -&gt; R)) : R :=
+  fwRsum (map (fwprodl gs) (fwcube (length gs))).
+
+(* the factorized form *)
+Fixpoint fwsplitprod (gs : list (R -&gt; R)) : R :=
+  match gs with
+  | [] =&gt; 1
+  | g :: gs' =&gt; (g 1 + g (-1)) * fwsplitprod gs'
+  end.
+
+Lemma fwRsum_app (l1 l2 : list R) : fwRsum (l1 ++ l2) = fwRsum l1 + fwRsum l2.
+Proof.
+  induction l1 as [| x l1 IH]; simpl; unfold fwRsum in *; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+Lemma fwRsum_scal (c : R) (l : list R) :
+  fwRsum (map (fun x =&gt; c * x) l) = c * fwRsum l.
+Proof.
+  induction l as [| x l IH]; simpl; unfold fwRsum in *; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* summing over a flat_map is summing the inner sums *)
+Lemma fwRsum_map_flat_map (f : list R -&gt; R) (h : list R -&gt; list (list R))
+      (l : list (list R)) :
+  fwRsum (map f (flat_map h l))
+  = fwRsum (map (fun s =&gt; fwRsum (map f (h s))) l).
+Proof.
+  induction l as [| s l IH]; simpl.
+  - reflexivity.
+  - rewrite map_app, fwRsum_app, IH. unfold fwRsum at 3. simpl. reflexivity.
+Qed.
+
+(* THE MASTER LEMMA: the cube sum of a product factorizes coordinatewise.
+   This is the finite Fourier-Walsh step the project did not have. *)
+Theorem fwcube_fubini (gs : list (R -&gt; R)) : fwcubesum gs = fwsplitprod gs.
+Proof.
+  induction gs as [| g gs IH].
+  - unfold fwcubesum, fwRsum. simpl. ring.
+  - unfold fwcubesum in *. simpl (length (g :: gs)). simpl (fwcube (S (length gs))).
+    rewrite fwRsum_map_flat_map.
+    simpl (fwsplitprod (g :: gs)).
+    rewrite &lt;- IH.
+    transitivity (fwRsum (map (fun s =&gt; (g 1 + g (-1)) * fwprodl gs s) (fwcube (length gs)))).
+    + f_equal. apply map_ext. intro s.
+      unfold fwRsum. simpl. simpl (fwprodl (g :: gs) (1 :: s)).
+      simpl (fwprodl (g :: gs) (-1 :: s)). ring.
+    + rewrite &lt;- (fwRsum_scal (g 1 + g (-1)) (map (fwprodl gs) (fwcube (length gs)))).
+      f_equal. rewrite map_map. apply map_ext. intro s. reflexivity.
+Qed.
+
+(* ---- the attention kernel on cube keys ---- *)
+
+Definition fwpm1 (x : R) : Prop := x = 1 \/ x = -1.
+
+(* g_l(sigma) = exp(t * a_l * sigma) * (sigma if l in U, else 1) *)
+Fixpoint fwgs (t : R) (a : list R) (u : list bool) : list (R -&gt; R) :=
+  match a, u with
+  | al :: a', ul :: u' =&gt;
+      (fun x =&gt; exp (t * al * x) * (if ul then x else 1)) :: fwgs t a' u'
+  | _, _ =&gt; []
+  end.
+
+Fixpoint fwchi (a : list R) (u : list bool) : R :=
+  match a, u with
+  | al :: a', ul :: u' =&gt; (if ul then al else 1) * fwchi a' u'
+  | _, _ =&gt; 1
+  end.
+
+Fixpoint fwRHS (t : R) (a : list R) (u : list bool) : R :=
+  match a, u with
+  | al :: a', ul :: u' =&gt;
+      (if ul then al * (exp t - exp (-t)) else exp t + exp (-t)) * fwRHS t a' u'
+  | _, _ =&gt; 1
+  end.
+
+Lemma fwsplit_is_RHS (t : R) (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; fwsplitprod (fwgs t a u) = fwRHS t a u.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Ha.
+  - destruct u; simpl; reflexivity.
+  - inversion Ha as [| x l Hal Ha' Heq]; subst.
+    destruct u as [| ul u]; simpl; [reflexivity |].
+    rewrite (IH u Ha'). f_equal.
+    replace (t * al * 1) with (t * al) by ring.
+    replace (t * al * -1) with (t * (- al)) by ring.
+    destruct ul.
+    + rewrite &lt;- (atomo_impar al t Hal). ring.
+    + rewrite &lt;- (atomo_par al t Hal). ring.
+Qed.
+
+Fixpoint fwcountU (u : list bool) : nat :=
+  match u with [] =&gt; O | true :: u' =&gt; S (fwcountU u') | false :: u' =&gt; fwcountU u' end.
+
+Fixpoint fwcountF (u : list bool) : nat :=
+  match u with [] =&gt; O | false :: u' =&gt; S (fwcountF u') | true :: u' =&gt; fwcountF u' end.
+
+Lemma fwRHS_powers (t : R) (a : list R) (u : list bool) :
+  length a = length u -&gt;
+  fwRHS t a u
+  = (exp t + exp (-t)) ^ (fwcountF u) * (exp t - exp (-t)) ^ (fwcountU u) * fwchi a u.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Hlen.
+  - destruct u; simpl in *; [ring | discriminate].
+  - destruct u as [| ul u]; simpl in Hlen; [discriminate |].
+    injection Hlen as Hlen. simpl. rewrite (IH u Hlen).
+    destruct ul; simpl; ring.
+Qed.
+
+(* ---- normalization: U = emptyset gives the partition function ---- *)
+
+Fixpoint fwallfalse (n : nat) : list bool :=
+  match n with O =&gt; [] | S m =&gt; false :: fwallfalse m end.
+
+Lemma fwallfalse_len (n : nat) : length (fwallfalse n) = n.
+Proof. induction n as [| n IH]; simpl; [reflexivity | rewrite IH; reflexivity]. Qed.
+
+Lemma fwRHS_allfalse (t : R) (a : list R) :
+  fwRHS t a (fwallfalse (length a)) = (exp t + exp (-t)) ^ (length a).
+Proof.
+  induction a as [| al a IH]; simpl; [reflexivity |]. rewrite IH. reflexivity.
+Qed.
+
+Lemma fwcount_split (u : list bool) : (fwcountF u + fwcountU u)%nat = length u.
+Proof.
+  induction u as [| ul u IH]; simpl; [reflexivity |].
+  destruct ul; simpl; lia.
+Qed.
+
+Lemma fwA_pos (t : R) : 0 &lt; exp t + exp (-t).
+Proof. pose proof (exp_pos t); pose proof (exp_pos (-t)); lra. Qed.
+
+Lemma fwA_pow_ne (t : R) (k : nat) : (exp t + exp (-t)) ^ k &lt;&gt; 0.
+Proof. apply pow_nonzero, Rgt_not_eq, fwA_pos. Qed.
+
+Lemma fwpow_div (x y : R) (k : nat) : y &lt;&gt; 0 -&gt; (x / y) ^ k = x ^ k / y ^ k.
+Proof.
+  intros Hy. induction k as [| k IH]; simpl; [field |].
+  rewrite IH. field. split; [apply pow_nonzero |]; assumption.
+Qed.
+
+(* PROPOSICION 21(i), GENERAL n: the normalized character expectation is
+   rho^|U| times the character at the query, with rho = tanh(theta).
+   This is the noise-operator identity, for every n, every U and every
+   sign vector -- not an instance. *)
+Theorem prop21i_general_n (t : R) (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; length a = length u -&gt;
+  fwcubesum (fwgs t a u) / fwcubesum (fwgs t a (fwallfalse (length a)))
+  = (mytanh t) ^ (fwcountU u) * fwchi a u.
+Proof.
+  intros Ha Hlen.
+  rewrite !fwcube_fubini.
+  rewrite !fwsplit_is_RHS by assumption.
+  rewrite fwRHS_allfalse.
+  rewrite (fwRHS_powers t a u Hlen).
+  replace (length a) with (fwcountF u + fwcountU u)%nat
+    by (rewrite fwcount_split; symmetry; exact Hlen).
+  rewrite pow_add.
+  unfold mytanh.
+  rewrite fwpow_div by (apply Rgt_not_eq, fwA_pos).
+  field. split; apply fwA_pow_ne.
+Qed.
+
+Lemma fwchi_pm1 (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; fwchi a u = 1 \/ fwchi a u = -1.
+Proof.
+  revert u. induction a as [| al a IH]; intros u Ha.
+  - destruct u; simpl; left; reflexivity.
+  - inversion Ha as [| x l Hal Ha' Heq]; subst.
+    destruct u as [| ul u]; simpl; [left; reflexivity |].
+    destruct (IH u Ha') as [H | H]; rewrite H; destruct ul;
+      unfold fwpm1 in Hal; destruct Hal as [H2 | H2]; rewrite ?H2;
+      try (left; ring); try (right; ring).
+Qed.
+
+Lemma fwchi_ne0 (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; fwchi a u &lt;&gt; 0.
+Proof. intro Ha. destruct (fwchi_pm1 a u Ha) as [H | H]; rewrite H; lra. Qed.
+
+(* the soft behaviour of a LINEAR rule phi = c * chi_U, and its hard value *)
+Definition fwb_linear (t : R) (a : list R) (u : list bool) (c : R) : R :=
+  c * (fwcubesum (fwgs t a u) / fwcubesum (fwgs t a (fwallfalse (length a)))).
+
+Definition fwphi_linear (a : list R) (u : list bool) (c : R) : R := c * fwchi a u.
+
+(* PROPOSICION 21(ii), GENERAL n: for a linear rule the ratio is rho^|U|,
+   with no temperature threshold at all. *)
+Theorem prop21ii_ratio_general_n (t : R) (a : list R) (u : list bool) (c : R) :
+  Forall fwpm1 a -&gt; length a = length u -&gt; c &lt;&gt; 0 -&gt;
+  fwb_linear t a u c / fwphi_linear a u c = mytanh t ^ (fwcountU u).
+Proof.
+  intros Ha Hlen Hc.
+  unfold fwb_linear, fwphi_linear.
+  rewrite (prop21i_general_n t a u Ha Hlen).
+  field. split; [apply fwchi_ne0; assumption | assumption].
+Qed.
+
+Theorem prop21ii_positive_general_n (t : R) (k : nat) :
+  0 &lt; t -&gt; 0 &lt; mytanh t ^ k.
+Proof.
+  intro Ht. apply pow_lt. destruct (mytanh_between_0_1 t Ht) as [H1 H2]. exact H1.
+Qed.
+
+(* ---- (iii): the minority neighbourhood, QUANTITATIVELY ---- *)
+(* A rule is presented as constant term c0 plus a list of (coefficient, subset)
+   with every subset NONEMPTY -- which is how a Fourier-Walsh expansion is
+   actually written.  No power-set enumeration needed.                        *)
+
+Lemma fwRsum_abs_triangle (l : list R) : Rabs (fwRsum l) &lt;= fwRsum (map Rabs l).
+Proof.
+  induction l as [| x l IH]; unfold fwRsum in *; simpl.
+  - rewrite Rabs_R0. lra.
+  - eapply Rle_trans; [apply Rabs_triang |]. lra.
+Qed.
+
+Lemma fwRsum_le (l1 l2 : list R) :
+  Forall2 Rle l1 l2 -&gt; fwRsum l1 &lt;= fwRsum l2.
+Proof.
+  intro H. induction H as [| x y l1 l2 Hxy Hl IH]; unfold fwRsum in *; simpl; lra.
+Qed.
+
+Lemma fwpow_le_1 (m : R) (k : nat) : 0 &lt;= m &lt;= 1 -&gt; m ^ k &lt;= 1.
+Proof.
+  intros [H0 H1]. induction k as [| k IH]; simpl; [lra |].
+  assert (Hpz : 0 &lt;= m ^ k) by (apply pow_le; lra). nra.
+Qed.
+
+Lemma fwpow_le_base (m : R) (k : nat) :
+  0 &lt;= m &lt;= 1 -&gt; (1 &lt;= k)%nat -&gt; m ^ k &lt;= m.
+Proof.
+  intros [H0 H1] Hk. destruct k as [| k]; [lia |]. simpl.
+  assert (Hpz : 0 &lt;= m ^ k) by (apply pow_le; lra).
+  assert (Hp1 : m ^ k &lt;= 1) by (apply fwpow_le_1; lra).
+  nra.
+Qed.
+
+Lemma fwchi_abs (a : list R) (u : list bool) :
+  Forall fwpm1 a -&gt; Rabs (fwchi a u) = 1.
+Proof.
+  intro Ha. destruct (fwchi_pm1 a u Ha) as [H | H]; rewrite H;
+    unfold Rabs; destruct (Rcase_abs _); lra.
+Qed.
+
+Lemma fwterm_bound (t : R) (a : list R) (c : R) (u : list bool) :
+  0 &lt; t -&gt; Forall fwpm1 a -&gt; (1 &lt;= fwcountU u)%nat -&gt;
+  Rabs (c * mytanh t ^ (fwcountU u) * fwchi a u) &lt;= mytanh t * Rabs c.
+Proof.
+  intros Ht Ha Hu.
+  destruct (mytanh_between_0_1 t Ht) as [Hm0 Hm1].
+  rewrite !Rabs_mult, (fwchi_abs a u Ha), Rmult_1_r.
+  assert (Hpow : Rabs (mytanh t ^ (fwcountU u)) = mytanh t ^ (fwcountU u))
+    by (apply Rabs_pos_eq, pow_le; lra).
+  rewrite Hpow, (Rmult_comm (mytanh t) (Rabs c)).
+  apply Rmult_le_compat_l; [apply Rabs_pos |].
+  apply fwpow_le_base; [lra | exact Hu].
+Qed.
+
+Definition fwbexp_list (t : R) (a : list R) (c0 : R) (terms : list (R * list bool)) : R :=
+  c0 + fwRsum (map (fun p =&gt; fst p * (mytanh t ^ (fwcountU (snd p))) * fwchi a (snd p)) terms).
+
+Lemma fwbexp_rest_bound (t : R) (a : list R) (terms : list (R * list bool)) :
+  0 &lt; t -&gt; Forall fwpm1 a -&gt;
+  Forall (fun p =&gt; (1 &lt;= fwcountU (snd p))%nat) terms -&gt;
+  Rabs (fwRsum (map (fun p =&gt; fst p * (mytanh t ^ (fwcountU (snd p))) * fwchi a (snd p)) terms))
+  &lt;= mytanh t * fwRsum (map (fun p =&gt; Rabs (fst p)) terms).
+Proof.
+  intros Ht Ha Hterms.
+  eapply Rle_trans; [apply fwRsum_abs_triangle |].
+  rewrite &lt;- fwRsum_scal, map_map, map_map.
+  apply fwRsum_le.
+  induction Hterms as [| p terms Hp Hterms IH]; simpl; constructor; [| exact IH].
+  apply fwterm_bound; assumption.
+Qed.
+
+(* PROPOSICION 21(iii), GENERAL n, quantitative: once the noise parameter is
+   below |c0| / sum|coefficients|, the soft behaviour has the sign of the MEAN
+   c0, whatever the neighbourhood -- so at a minority neighbourhood, where the
+   rule's own value has the opposite sign, the rounding fails.               *)
+Theorem prop21iii_mean_dominates_general_n
+  (t : R) (a : list R) (c0 : R) (terms : list (R * list bool)) :
+  0 &lt; t -&gt; Forall fwpm1 a -&gt;
+  Forall (fun p =&gt; (1 &lt;= fwcountU (snd p))%nat) terms -&gt;
+  mytanh t * fwRsum (map (fun p =&gt; Rabs (fst p)) terms) &lt; Rabs c0 -&gt;
+  (0 &lt; c0 -&gt; 0 &lt; fwbexp_list t a c0 terms)
+  /\ (c0 &lt; 0 -&gt; fwbexp_list t a c0 terms &lt; 0).
+Proof.
+  intros Ht Ha Hterms Hdom.
+  pose proof (fwbexp_rest_bound t a terms Ht Ha Hterms) as Hb.
+  unfold fwbexp_list.
+  set (R0 := fwRsum (map (fun p =&gt; fst p * (mytanh t ^ (fwcountU (snd p))) * fwchi a (snd p)) terms)) in *.
+  assert (HR : Rabs R0 &lt; Rabs c0) by lra.
+  split; intro Hc.
+  - rewrite (Rabs_pos_eq c0) in HR by lra.
+    pose proof (Rabs_def2 R0 c0 HR) as [H1 H2]. lra.
+  - assert (Hc0 : Rabs c0 = - c0) by (rewrite Rabs_left; lra).
+    rewrite Hc0 in HR. pose proof (Rabs_def2 R0 (- c0) HR) as [H1 H2]. lra.
+Qed.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

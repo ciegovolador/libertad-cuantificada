@@ -1,0 +1,211 @@
+[
+  {
+    "slug": "campo-lab",
+    "title": "Laboratorio del campo",
+    "url": "http://libertadcuantificada.com/campo-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/campo-lab.html\" width=\"700\" height=\"550\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 700,
+    "height": 550,
+    "presets": [
+      {
+        "name": "Bajo T (colapso)",
+        "params": {
+          "temperature": 0.1
+        }
+      },
+      {
+        "name": "T=1 (equilibrio)",
+        "params": {
+          "temperature": 1
+        }
+      },
+      {
+        "name": "Alto T (difuso)",
+        "params": {
+          "temperature": 4
+        }
+      }
+    ]
+  },
+  {
+    "slug": "sc-lab",
+    "title": "Laboratorio de S/C — cuánto querés, cuánto podés",
+    "url": "http://libertadcuantificada.com/sc-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/sc-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 700,
+    "height": 600,
+    "presets": []
+  },
+  {
+    "slug": "meta-lab",
+    "title": "Laboratorio de persecución",
+    "url": "http://libertadcuantificada.com/meta-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/meta-lab.html\" width=\"700\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 700,
+    "height": 600,
+    "presets": [
+      {
+        "name": "Zenón (γ<1)",
+        "params": {
+          "gamma": 0.5
+        }
+      },
+      {
+        "name": "Cinta (γ=1)",
+        "params": {
+          "gamma": 1
+        }
+      },
+      {
+        "name": "Reina Roja (γ>1)",
+        "params": {
+          "gamma": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "slug": "continuacion-lab",
+    "title": "Laboratorio de continuación",
+    "url": "http://libertadcuantificada.com/continuacion-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/continuacion-lab.html\" width=\"750\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 750,
+    "height": 600,
+    "presets": [
+      {
+        "name": "Autovector |λ|<1",
+        "params": {
+          "tab": "eig"
+        }
+      },
+      {
+        "name": "Bilateral γ=0.5",
+        "params": {
+          "tab": "bilateral",
+          "gamma": 0.5
+        }
+      }
+    ]
+  },
+  {
+    "slug": "reglas-lab",
+    "title": "Laboratorio del juego lento",
+    "url": "http://libertadcuantificada.com/reglas-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/reglas-lab.html\" width=\"750\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 750,
+    "height": 650,
+    "presets": []
+  },
+  {
+    "slug": "ac-lab",
+    "title": "Laboratorio de autómatas celulares",
+    "url": "http://libertadcuantificada.com/ac-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/ac-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 650,
+    "presets": [
+      {
+        "name": "Regla 30 (caos)",
+        "params": {
+          "rule": 30
+        }
+      },
+      {
+        "name": "Regla 90 (Sierpiński)",
+        "params": {
+          "rule": 90
+        }
+      },
+      {
+        "name": "Regla 110 (universal)",
+        "params": {
+          "rule": 110
+        }
+      },
+      {
+        "name": "Regla 150 (aditiva)",
+        "params": {
+          "rule": 150
+        }
+      }
+    ]
+  },
+  {
+    "slug": "ac-blando-lab",
+    "title": "Laboratorio del autómata blando",
+    "url": "http://libertadcuantificada.com/ac-blando-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/ac-blando-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 600,
+    "presets": []
+  },
+  {
+    "slug": "levenshtein-lab",
+    "title": "Laboratorio de Levenshtein y complejidad económica",
+    "url": "http://libertadcuantificada.com/levenshtein-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/levenshtein-lab.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 850,
+    "height": 700,
+    "presets": []
+  },
+  {
+    "slug": "attention-lab",
+    "title": "Laboratorio de atención codificador-decodificador",
+    "url": "http://libertadcuantificada.com/attention-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/attention-lab.html\" width=\"900\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 900,
+    "height": 700,
+    "presets": []
+  },
+  {
+    "slug": "lewin-lab",
+    "title": "Laboratorio de la instancia softmax — la identidad que se transmite",
+    "url": "http://libertadcuantificada.com/lewin-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/lewin-lab.html\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 600,
+    "presets": []
+  },
+  {
+    "slug": "shannon-lab",
+    "title": "Laboratorio de Shannon — capacidad de canal",
+    "url": "http://libertadcuantificada.com/shannon-lab.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/shannon-lab.html\" width=\"800\" height=\"650\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 800,
+    "height": 650,
+    "presets": [
+      {
+        "name": "Canal binario simétrico",
+        "params": {
+          "channel": "bsc",
+          "p": 0.1
+        }
+      },
+      {
+        "name": "Canal Z",
+        "params": {
+          "channel": "z",
+          "p": 0.3
+        }
+      }
+    ]
+  },
+  {
+    "slug": "tabla-periodica",
+    "title": "Tabla periódica de sistemas acoplados por reglas",
+    "url": "http://libertadcuantificada.com/tabla-periodica.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/tabla-periodica.html\" width=\"900\" height=\"750\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 900,
+    "height": 750,
+    "presets": []
+  },
+  {
+    "slug": "mapa-conceptual",
+    "title": "Mapa conceptual",
+    "url": "http://libertadcuantificada.com/mapa-conceptual.html",
+    "iframe": "<iframe src=\"http://libertadcuantificada.com/mapa-conceptual.html\" width=\"850\" height=\"700\" frameborder=\"0\" scrolling=\"no\" allow=\"fullscreen\" style=\"border:1px solid var(--rule,#e3e1da);border-radius:8px;background:var(--panel,white);\"></iframe>",
+    "width": 850,
+    "height": 700,
+    "presets": []
+  }
+]

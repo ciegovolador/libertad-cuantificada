@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Tabla periódica de sistemas dinámicos acoplados por reglas: atractores fijos, ciclos, caos acotado y escape.">
+<meta property="og:title" content="Tabla periódica de sistemas acoplados por reglas">
+<meta property="og:description" content="Tabla periódica de sistemas dinámicos acoplados por reglas: atractores fijos, ciclos, caos acotado y escape.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Tabla periódica de sistemas acoplados por reglas</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  :root {
+    --line:#e4e3dc; --surface:#ffffff;
+    --proven-bg:#e6f4ea; --proven-bd:#2e7d32; --proven-tx:#1b5e20;
+    --heur-bg:#eceff3; --heur-bd:#5b6b7c; --heur-tx:#3d4a57;
+    --conj-bg:#fdf3d7; --conj-bd:#c99a12; --conj-tx:#8a6a00;
+    --void-bg:#f7ecec; --void-bd:#c26b6b; --void-tx:#9c3535;
+    --imp-bg:#efeeea; --imp-bd:#b9b6ad; --imp-tx:#8a877e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --line:#333229; --surface:#1e1e1b;
+      --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
+      --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
+      --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
+      --void-bg:#2b1a1a; --void-bd:#b96a6a; --void-tx:#e79b9b;
+      --imp-bg:#242320; --imp-bd:#55524a; --imp-tx:#8f8c83;
+    }
+  }
+  :root[data-theme="dark"] {
+    --line:#333229; --surface:#1e1e1b;
+    --proven-bg:#17301d; --proven-bd:#4caf72; --proven-tx:#93d6a6;
+    --heur-bg:#20262d; --heur-bd:#7c8da0; --heur-tx:#a9b6c4;
+    --conj-bg:#332a12; --conj-bd:#d8b23c; --conj-tx:#eccf7a;
+    --void-bg:#2b1a1a; --void-bd:#b96a6a; --void-tx:#e79b9b;
+    --imp-bg:#242320; --imp-bd:#55524a; --imp-tx:#8f8c83;
+  }
+  body { padding:2rem 1.25rem 4rem; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-family:var(--font-display); font-size: 1.6rem; margin: 0 0 .3em; }
+  h2 { font-family:var(--font-display); font-size: 1.15rem; margin: 2em 0 .2em; }
+  .tag { font-size: .7rem; font-weight: 400; color: var(--muted); border: 1px solid var(--line);
+          border-radius: 999px; padding: .15em .7em; margin-left: .5em; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
+  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; margin: 1rem 0; }
+  .legend span { display: inline-flex; align-items: center; gap: .4em; }
+  .chip { width: 1em; height: 1em; border-radius: 4px; display: inline-block; }
+  .c-proven { background: var(--proven-bg); border: 1.5px solid var(--proven-bd); }
+  .c-conj { background: var(--conj-bg); border: 1.5px solid var(--conj-bd); }
+  .c-heur { background: var(--heur-bg); border: 1.5px solid var(--heur-bd); }
+  .c-void { background: var(--void-bg); border: 1.5px solid var(--void-bd); }
+  .c-imp { background: var(--imp-bg); border: 1.5px solid var(--imp-bd); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: .8em 0 1.5em; font-size: .88rem; }
+  th, td { border: 1px solid var(--line); padding: .5em .6em; text-align: left; vertical-align: top; }
+  thead th { background: var(--surface); font-weight: 600; font-size: .82rem; }
+  th.corner { background: transparent; border: none; }
+  tbody th { font-weight: 600; white-space: nowrap; background: var(--surface); }
+  td.cell { text-align: center; white-space: nowrap; }
+  .b { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 5px;
+        margin: 0 .1em; font-weight: 700; cursor: help; }
+  .b-proven { background: var(--proven-bg); color: var(--proven-tx); border: 1px solid var(--proven-bd); }
+  .b-conj { background: var(--conj-bg); color: var(--conj-tx); border: 1px solid var(--conj-bd); }
+  .b-heur { background: var(--heur-bg); color: var(--heur-tx); border: 1px solid var(--heur-bd); }
+  .b-void { background: var(--void-bg); color: var(--void-tx); border: 1px solid var(--void-bd); }
+  .b-imp { background: var(--imp-bg); color: var(--imp-tx); border: 1px solid var(--imp-bd); }
+  details { margin-top: .3em; font-weight: 400; }
+  details summary { cursor: pointer; color: var(--muted); font-size: .78rem; }
+  details p { font-size: .82rem; color: var(--ink); font-weight: 400; white-space: normal;
+               max-width: 42ch; margin: .4em 0 0; }
+  #theme-toggle { position: fixed; top: 1rem; right: 1rem; border-radius: 8px; border: 1px solid var(--line);
+                     background: var(--surface); color: var(--ink); cursor: pointer; padding: .4em .6em; }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="tabla-periodica">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="shannon-lab.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">12/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="current" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="92"><span class="fill" style="width:92%"></span></span></span><a class="arrow" href="mapa-conceptual.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="shannon-lab.html"><link rel="prefetch" href="mapa-conceptual.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">12</span> de 13</p><div class="wrap"><h1>Tabla periódica de sistemas acoplados por reglas</h1><p class="eli5">Una tabla como la de los elementos químicos, pero para "reglas que interactúan": cada celda dice si sabemos qué pasa cuando dos reglas corren juntas — o si es un misterio.</p><p class="sub">Mapa epistémico, por <b>bloques</b>. Columnas = seis <b>destinos cualitativos</b> (qué atractor; si la trayectoria queda acotada). Filas = estructura de la regla (discreta/continua × estática/adaptativa × homogénea/heterogénea). Cada celda afirma <i>existe un ejemplar de esta combinación, con este estatus epistémico</i> — una marca por afirmación, varias marcas = varias afirmaciones. El detalle completo de cada fila está en la nota expandible bajo su nombre.</p><div class="legend"><span><i class="chip c-proven"></i> ✓ demostrable</span><span><i class="chip c-conj"></i> ~ conjetura</span><span><i class="chip c-heur"></i> ≈ heurística / empírico</span><span><i class="chip c-void"></i> ∅ vacío</span><span><i class="chip c-imp"></i> — imposible por construcción</span></div><h2>Bloque A — reglas discretas (autómatas) <span class="tag">escape = — en todo el bloque</span></h2><p class="sub">Un autómata de alfabeto acotado no puede crecer en magnitud. **La columna escape es
+imposible (—) en todo el bloque.** Se deja, en `—`, para hacer la imposibilidad explícita.
+Por eso la regla 30 es **caos-acotado**, nunca escape.</p><div class="scroll"><table><thead><tr><th class="corner"></th><th>vacío</th><th>atractor-fijo</th><th>ciclo</th><th>c-marginal</th><th>caos-acotado</th><th>escape</th></tr></thead><tbody><tr><th>F1 · 1 autómata fijo<details><summary>nota</summary><p>(Conway/Wolfram). vacío: regla 128 se apaga. atractor-fijo: still-life. ciclo: blinker, pulsar. c-marginal: regla 110 y el Juego de la Vida — 110 es universal (✓, Cook 2004), pero "marginal ↔ cómputo" es conjetura (~, Langton; objetada). caos-acotado: regla 30 — `Λ>0` es **medición** empírica (≈), y su aperiodicidad es un problema abierto (~).</p></details></th><td class="cell"><a href="ac-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="ac-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="ac-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="ac-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a><span class="b b-conj" title="conjetura">~</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span><span class="b b-conj" title="conjetura">~</span></td><td class="cell"><span class="b b-imp" title="imposible por construcción">—</span></td></tr><tr><th>F2 · 2 autómatas distintos<details><summary>nota</summary><p>(dos autómatas fijos distintos). La literatura de **autómatas no uniformes / híbridos** da ejemplares empíricos: ciclos largos en autómatas híbridos aditivos (p. ej. reglas 90/150, usados como generadores) → ciclo ≈; dinámica desordenada en mezclas de reglas → caos-acotado ≈. Lo genuinamente inexplorado (∅) es la **interfaz espacial** de dos reglas: qué borra, qué captura, qué cruza. La versión **escalar** de la interacción (la curva de reacción, `γ`) sí está probada: Prop. 2 (✓).</p></details></th><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-imp" title="imposible por construcción">—</span></td></tr><tr><th>F3 · barrido `λ_L`<details><summary>nota</summary><p>(barrido de un parámetro). Recorre las columnas al mover una sola regla — el barrido de Wolfram/Langton. Sus fases son **empíricas/estadísticas** (≈), no teoremas. El borde (`λ_L≈λ_c`) suma la conjetura "borde ↔ cómputo" (~, objetada por Mitchell–Hraber–Crutchfield 1993).</p></details></th><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span><span class="b b-conj" title="conjetura">~</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-imp" title="imposible por construcción">—</span></td></tr><tr><th>F4 · adapt·hetero<details><summary>nota</summary><p>(reglas discretas que co-adaptan). **No** es imposible: la co-adaptación **evolutiva** de reglas discretas existe — autómatas evolucionados por algoritmo genético (Mitchell–Hraber–Crutchfield 1993) y la programación celular de Sipper (reglas heterogéneas por celda que co-adaptan). Tareas resueltas: sincronización (→ ciclo, ≈) y cómputo por partículas (→ c-marginal, ≈). Lo mal formado es sólo la vía por **gradiente** (no hay gradiente sobre reglas discretas): por eso el análogo continuo vive en F8. El resto de la fila queda ∅, no —.</p></details></th><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-imp" title="imposible por construcción">—</span></td></tr></tbody></table></div><h2>Bloque B — reglas continuas (mapas suaves / atención) <span class="tag">escape sí aplica</span></h2><p class="sub">El estado no está acotado: el escape sí aplica.</p><div class="scroll"><table><thead><tr><th class="corner"></th><th>vacío</th><th>atractor-fijo</th><th>ciclo</th><th>c-marginal</th><th>caos-acotado</th><th>escape</th></tr></thead><tbody><tr><th>F5 · 1 mapa fijo<details><summary>nota</summary><p>(un mapa suave fijo). Punto fijo estable (✓) y escape (✓) son estándar. ciclo: ✓ — ciclos atractores son triviales de exhibir (logístico `r=3.2`, 2-ciclo estable). caos-acotado: ✓ — el caos en mapas suaves es **teorema**: Jakobson 1981 (conjunto de parámetros de medida positiva del logístico con medida invariante absolutamente continua, `Λ>0`); en dimensión 2, Benedicks–Carleson 1991 (atractor de Hénon). c-marginal: dos afirmaciones — el **inicio del caos** (punto de Feigenbaum, `Λ=0`) está rigurosamente establecido (✓, Lanford 1982, prueba asistida por computadora); leerlo como "complejidad tipo Clase 4" es heurística (≈).</p></details></th><td class="cell"><a href="continuacion-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="continuacion-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="continuacion-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="continuacion-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><a href="continuacion-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="continuacion-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td></tr><tr><th>F6 · 2 mapas fijos<details><summary>nota</summary><p>(dos mapas acoplados). El punto fijo acoplado, en el caso lineal, es Prop. 3 (✓). escape: ✓ — la **misma** Prop. 3 que da estabilidad para `ac<1` da divergencia para `ac>1`. También están probados el vacío —sin términos independientes el punto fijo es el origen, y con `|ac|<1` toda órbita converge a él— y el ciclo —con `ac=−1` toda trayectoria es periódica de período 4, un ciclo **neutro**— (✓, como en el Apéndice E.3 del paper). El caos acoplado sigue siendo ~.</p></details></th><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-conj" title="conjetura">~</span></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td></tr><tr><th>F7 · barrido / aprendizaje<details><summary>nota</summary><p>(una regla continua que cambia: barrido de parámetro, o aprendizaje compartido). El **barrido continuo de un parámetro** es el ejemplar canónico de continua·adaptativa·homogénea, y ahí casi todo es teorema: cascada de doblaje de periodo (✓, Feigenbaum 1978), inicio del caos con `Λ=0` (✓, Lanford 1982; la lectura "marginal = complejo" queda ≈), parámetros caóticos de medida positiva (✓, Jakobson 1981). La lectura de **aprendizaje** aporta: convergencia en el caso convexo (✓), divergencia con paso grande (✓); sus ciclos y caos *de aprendizaje* siguen siendo conjetura (~, en la nota, no en la celda: la celda la sostiene el barrido).</p></details></th><td class="cell"><span class="b b-conj" title="conjetura">~</span></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a><span class="b b-heur" title="heurística / empírico">≈</span></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td></tr><tr><th>F8 · co-aprendizaje<details><summary>nota</summary><p>(co-aprendizaje: dos reglas continuas que co-adaptan — la frontera). La Proposición 8 del paper (§4.5, 2026-07-05) resuelve el caso **lineal-cuadrático** y puebla tres celdas con teorema: atractor-fijo (✓, `c₀−a₀<2`), ciclo (✓, órbitas cerradas **exactas** en `c₀−a₀=2`; ciclo neutro, no atractor) y escape (✓, `c₀−a₀>2`). El caos de aprendizaje lo **apoya** Sato–Crutchfield 2003 (~), no lo prueba para atención.</p></details></th><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td><td class="cell"><span class="b b-void" title="vacío">∅</span></td><td class="cell"><span class="b b-conj" title="conjetura">~</span></td><td class="cell"><a href="reglas-lab.html" class="b b-proven" title="demostrable → probalo en el lab">✓</a></td></tr></tbody></table></div></div><p class="note"><a href="shannon-lab.html">← Laboratorio de Shannon — capacidad de canal</a> · <a href="mapa-conceptual.html">Siguiente en la ruta → Mapa conceptual</a> · <a href="paper.html#apéndice-e-la-clasificación-teoría-independiente">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,2865 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — AutomatonBridgeSampledChain — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — AutomatonBridgeSampledChain — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/AutomatonBridgeSampledChain.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip current" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">Require Import Reals Lra Lia Arith.
+Require Import Reals Lra Lia List ZArith.
+Require Import Reals Lra Lia.
+
+(**********************************************************************)
+(* AutomatonBridgeSampledChain.v  (2026-10-25)                        *)
+(*                                                                    *)
+(* The cellular automaton as a Coq object, read from Definicion 2.    *)
+(*                                                                    *)
+(* Proposicion 1 (proposicion1_bridge): for ANY automaton, meaning    *)
+(* configurations, cells, a local rule phi on neighbourhoods, and     *)
+(* the paper's numbering "cada vecindario i" of the finitely many     *)
+(* neighbourhoods (idx, with a decoding dec that inverts it), the     *)
+(* map that updates every cell by b(T) with query N = delta_i and     *)
+(* one-hot keys converges to F_CA as T -&gt; 0+, UNIFORMLY over all      *)
+(* configurations and cells: an explicit T0 from Proposicion 16(ii)   *)
+(* with gap g = 1 and e^(-1/T) &lt; T.  The lattice may be infinite.     *)
+(* Instances with every hypothesis discharged:                        *)
+(*   proposicion1_elementary: each of Wolfram's 256 rules on Z;       *)
+(*   proposicion1_conway: the Game of Life (B3/S23) on Z x Z, with    *)
+(*   the 512 neighbourhoods numbered in binary (cab_l_dec_idx).       *)
+(*                                                                    *)
+(* Proposicion 18 (proposicion18_sampled_chain): a board of Ncell     *)
+(* cells, letters 0..L, arbitrary keys with Gram gap g.  Each cell    *)
+(* reads its neighbourhood s, draws k from softmax(&lt;C_s,C_k&gt;/T) and   *)
+(* writes the letter V_k, independently of the other cells.  The law  *)
+(* of Y_k is built exactly, as a finite sum over boards (cab_law),    *)
+(* and D_T(c0) = sum_k c^k E[rho_tab(X_k,Y_k)] converges with the     *)
+(* bound c/(1-c)^2 Ncell^2 eps(T), eps(T) = (m-1) e^(-g/T).           *)
+(* No measure on trajectories is needed: X_k is deterministic, so     *)
+(* E[rho_tab] depends only on the law of Y_k, and                     *)
+(*   P(Y_(k+1) &lt;&gt; X_(k+1)) &lt;= P(Y_k &lt;&gt; X_k) + Ncell eps               *)
+(* because the chance of landing exactly on the hard successor is a   *)
+(* product over cells of factors &gt;= 1 - eps (cab_kprod_target).       *)
+(* cab_eps_linear: eps(T) &lt;= (m-1) T / g, so the bound goes to 0.     *)
+(*                                                                    *)
+(* Nothing admitted, no axioms of its own.                            *)
+(**********************************************************************)
+
+Import ListNotations.
+(*
+ * Bivector algebra for the Clifford coupling kappa and the Red Queen bivector.
+ * Corresponds to Apendice L (Lema 3 at m=2, Corolario 3) and Apendice M
+ * (Proposicion 19, Proposicion 20) of the paper (numbering current as of the
+ * 2026-08-07 renumbering; this file predates it, hence the internal names below).
+ *
+ * What is formalized here, honestly:
+ *   - Proposicion 19, "16" pre-renumeración (simetria de kappa), in GENERAL dimension d:
+ *     (i) symmetry of the inner product (ip_sym), (ii) antisymmetry of the
+ *     wedge coefficients (wcoef_antisym), (iii) the wedge norm-squared
+ *     vanishes iff the two vectors are linearly dependent, both directions
+ *     (wedge_sq_zero_iff_collinear). Vectors are functions nat -&gt; R restricted to indices
+ *     0..n (dimension d = n+1), inner products are sum_f_R0 finite sums,
+ *     and the wedge norm-squared is defined directly by its component
+ *     formula ||a /\ b||^2 = sum_{i&lt;j} (a_i b_j - a_j b_i)^2 -- no
+ *     Clifford-algebra structure is needed to state or prove any of this.
+ *   - Proposicion 20, "17" pre-renumeración (identidad de Lagrange), in GENERAL dimension d:
+ *     &lt;a,b&gt;^2 + ||a /\ b||^2 = ||a||^2 ||b||^2 (lagrange_identity), proved
+ *     by induction on the dimension with a from-scratch cross-term lemma.
+ *   - Lema 3 restricted to m=2 ONLY: the isomorphism iota between
+ *     Lambda^2(R^2) (one real coefficient, beta e1e2) and 2x2 antisymmetric
+ *     matrices, done concretely with a 4-field record (iota_antisym,
+ *     iota_inj, iota_surj, iota_add, iota_scale, iota_zero_iff), plus the
+ *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
+ *     (iota_action) as plain matrix-vector algebra.
+ *   - Lema 3 in GENERAL dimension m, coefficient side (Part 2.5): the
+ *     bijection Lambda^2(R^m) ~ so(m) -- strict-upper-triangle coefficient
+ *     functions B_ij (i&lt;j) &lt;-&gt; antisymmetric matrices on indices 0..m,
+ *     mechanized as lift/lift_restore/lift_restrict (antisymM for the
+ *     matrix side, lift for the antisymmetric extension of strict-pair
+ *     data, so every antisymmetric matrix is lift of its own strict
+ *     triangle and the strict triangle of a lift is the original data:
+ *     m(m-1)/2 free coefficients = dim Lambda^2(R^m)), plus the pure-wedge
+ *     instance (wcoef_antisymM, wcoef_diag, wcoef_lift). This is the
+ *     linear-algebra half of Lema 3, valid at any m without any Clifford
+ *     structure.
+ *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
+ *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
+ *     bivector coefficient B_A = -(2+c0-a0)/(2D) (lq_antisym_is_iota_bivector,
+ *     lq_bivector_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
+ *     standing hypothesis |a0*c0| &lt; 1 (lq_bivector_zero_iff). This
+ *     connects to SlowRuleGameLQ.v's existing A12/A21 definitions rather than
+ *     redefining them.
+ *
+ * What is NOT formalized here, and why:
+ *   - Lema 3 in general dimension m, ACTION side: the commutator-product
+ *     identity iota(B)v = (Bv-vB)/2 in the Clifford algebra Cl(m,0)
+ *     genuinely needs a Clifford-algebra structure (graded products, grade
+ *     projections) that would have to be built from scratch on top of
+ *     Coq.Reals; out of scope for this pass. At m=2 the "Clifford
+ *     commutator" side is replaced by its concrete matrix action
+ *     (iota_action). At general m, the coefficient bijection is fully
+ *     mechanized (Part 2.5 above); what remains is the action identity.
+ *   - Proposicion 10, 16 and the general-m parts of Corolario 3 stay with
+ *     the general-dimension linear algebra listed as out of scope in
+ *     SlowRuleGameLQ.v's header.
+ *   - Proposicion 14 (el conflicto en el puente AC&lt;-&gt;atencion: nulo en el
+ *     acierto, unitario en todo error), in GENERAL dimension d: with
+ *     one-hot keys C_i = delta_i (Kronecker delta, as a function nat -&gt;
+ *     R matching Part 1's vector representation) and query N = delta_i*,
+ *     (i) the wedge norm-squared vanishes on the hit (wedge_sq_zero_at_self_hit, a direct
+ *     instance of wsq_self_zero) and (ii) equals exactly 1 on any miss
+ *     i &lt;&gt; i* (wedge_sq_unit_at_miss), independent of which pair (i*, i) is compared
+ *     -- proved directly from lagrange_identity plus &lt;delta_i*, delta_i&gt;
+ *     = 0, &lt;delta_i*, delta_i*&gt; = &lt;delta_i, delta_i&gt; = 1, no new
+ *     machinery beyond Part 1.
+ *)
+
+Open Scope R_scope.
+
+(* ============================================================ *)
+(* Part 1. Apendice E: the Clifford coupling kappa(P,E) = &lt;bP,bE&gt;
+   + bP /\ bE, componentwise over R^d, d = n+1, no library.       *)
+(* ============================================================ *)
+
+(* inner product &lt;a,b&gt; over indices 0..n *)
+Definition ip (a b : nat -&gt; R) (n : nat) : R :=
+  sum_f_R0 (fun k =&gt; a k * b k) n.
+
+(* the (i,j) coefficient of the wedge a /\ b in the basis e_i /\ e_j *)
+Definition wcoef (a b : nat -&gt; R) (i j : nat) : R :=
+  a i * b j - a j * b i.
+
+(* ||a /\ b||^2 = sum_{i&lt;j&lt;=n} wcoef(i,j)^2. The inner sum runs over
+   i &lt;= pred j; for j = 0 the only term is wcoef(0,0)^2 = 0, so this is
+   exactly the sum over strict pairs i &lt; j &lt;= n. *)
+Definition wsq (a b : nat -&gt; R) (n : nat) : R :=
+  sum_f_R0
+    (fun j =&gt; sum_f_R0 (fun i =&gt; wcoef a b i j * wcoef a b i j) (pred j))
+    n.
+
+(* unfolding lemmas, kept explicit so the induction steps below are
+   single rewrites *)
+Lemma ip_S (a b : nat -&gt; R) (n : nat) :
+  ip a b (S n) = ip a b n + a (S n) * b (S n).
+Proof. reflexivity. Qed.
+
+Lemma wsq_S (a b : nat -&gt; R) (n : nat) :
+  wsq a b (S n)
+  = wsq a b n
+    + sum_f_R0 (fun i =&gt; wcoef a b i (S n) * wcoef a b i (S n)) n.
+Proof. reflexivity. Qed.
+
+(* --- Proposicion 16(i): &lt;kappa(P,E)&gt;_0 = &lt;kappa(E,P)&gt;_0 --- *)
+Theorem ip_sym (a b : nat -&gt; R) (n : nat) : ip a b n = ip b a n.
+Proof.
+  unfold ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 16(ii): &lt;kappa(P,E)&gt;_2 = - &lt;kappa(E,P)&gt;_2, at the
+   level of every wedge coefficient --- *)
+Theorem wcoef_antisym (a b : nat -&gt; R) (i j : nat) :
+  wcoef a b i j = - wcoef b a i j.
+Proof. unfold wcoef. ring. Qed.
+
+(* swapping the two indices also flips the sign *)
+Lemma wcoef_swap (a b : nat -&gt; R) (i j : nat) :
+  wcoef a b i j = - wcoef a b j i.
+Proof. unfold wcoef. ring. Qed.
+
+(* consequence of (ii) at the norm level: ||a /\ b||^2 = ||b /\ a||^2 *)
+Lemma wsq_sym (a b : nat -&gt; R) (n : nat) : wsq a b n = wsq b a n.
+Proof.
+  unfold wsq. apply sum_eq. intros j _.
+  apply sum_eq. intros i _.
+  rewrite (wcoef_antisym a b i j). ring.
+Qed.
+
+(* --- the cross-term engine: sum_{i&lt;=n} wcoef(i,m)^2 in closed form --- *)
+Lemma cross_sum (a b : nat -&gt; R) (m n : nat) :
+  sum_f_R0 (fun i =&gt; wcoef a b i m * wcoef a b i m) n
+  = b m * b m * ip a a n + a m * a m * ip b b n
+    - 2 * a m * b m * ip a b n.
+Proof.
+  unfold wcoef, ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 17 (identidad de Lagrange):
+   &lt;a,b&gt;^2 + ||a /\ b||^2 = ||a||^2 ||b||^2, general dimension --- *)
+Theorem lagrange_identity (a b : nat -&gt; R) (n : nat) :
+  ip a b n * ip a b n + wsq a b n = ip a a n * ip b b n.
+Proof.
+  induction n as [| n IH].
+  - unfold ip, wsq, wcoef. simpl. ring.
+  - rewrite ip_S, ip_S, ip_S, wsq_S.
+    rewrite (cross_sum a b (S n) n).
+    assert (Hw : wsq a b n = ip a a n * ip b b n - ip a b n * ip a b n)
+      by lra.
+    rewrite Hw. ring.
+Qed.
+
+(* ------------------------------------------------------------ *)
+(* Proposicion 16(iii): ||a /\ b||^2 = 0 iff a, b are linearly
+   dependent (as vectors over indices 0..n). Both directions.    *)
+(* ------------------------------------------------------------ *)
+
+(* helper: a sum of terms that all vanish is zero *)
+Lemma sum_all_zero (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; f i = 0) -&gt; sum_f_R0 f n = 0.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - rewrite IH, H; [ring | lia | intros; apply H; lia].
+Qed.
+
+(* helper: a finite sum of nonnegative terms is nonnegative *)
+Lemma sum_nonneg (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - assert (0 &lt;= sum_f_R0 f n) by (apply IH; intros; apply H; lia).
+    assert (0 &lt;= f (S n)) by (apply H; lia).
+    lra.
+Qed.
+
+(* helper: if a sum of nonnegative terms is zero, every term is zero *)
+Lemma sum_nonneg_all_zero (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt;
+  sum_f_R0 f n = 0 -&gt;
+  forall i : nat, (i &lt;= n)%nat -&gt; f i = 0.
+Proof.
+  induction n as [| n IH]; intros Hpos Hsum i Hi.
+  - simpl in Hsum. assert (i = 0)%nat by lia. subst. exact Hsum.
+  - simpl in Hsum.
+    assert (Hs : 0 &lt;= sum_f_R0 f n)
+      by (apply sum_nonneg; intros; apply Hpos; lia).
+    assert (Hl : 0 &lt;= f (S n)) by (apply Hpos; lia).
+    destruct (Nat.eq_dec i (S n)) as [-&gt; | Hne].
+    + lra.
+    + apply IH; [intros; apply Hpos; lia | lra | lia].
+Qed.
+
+(* if ||a /\ b||^2 = 0 then every wedge coefficient over 0..n vanishes *)
+Lemma wsq_zero_coef (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0 -&gt;
+  forall i j : nat, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; wcoef a b i j = 0.
+Proof.
+  intros H i j Hi Hj.
+  (* every inner sum vanishes *)
+  assert (Hinner : forall j', (j' &lt;= n)%nat -&gt;
+    sum_f_R0 (fun i' =&gt; wcoef a b i' j' * wcoef a b i' j') (pred j') = 0).
+  { intros j' Hj'.
+    apply (sum_nonneg_all_zero
+      (fun j0 =&gt; sum_f_R0
+        (fun i0 =&gt; wcoef a b i0 j0 * wcoef a b i0 j0) (pred j0)) n);
+      [| exact H | exact Hj'].
+    intros k _. apply sum_nonneg. intros l _. nra. }
+  (* hence every square vanishes, for i' &lt;= pred j' *)
+  assert (Hsq : forall i' j', (j' &lt;= n)%nat -&gt; (i' &lt;= pred j')%nat -&gt;
+    wcoef a b i' j' = 0).
+  { intros i' j' Hj' Hi'.
+    assert (Hz : wcoef a b i' j' * wcoef a b i' j' = 0).
+    { apply (sum_nonneg_all_zero
+        (fun i0 =&gt; wcoef a b i0 j' * wcoef a b i0 j') (pred j'));
+        [intros l _; nra | apply Hinner; exact Hj' | exact Hi']. }
+    destruct (Rmult_integral _ _ Hz); assumption. }
+  destruct (lt_eq_lt_dec i j) as [[Hlt | Heq] | Hgt].
+  - apply Hsq; lia.
+  - subst. unfold wcoef. ring.
+  - rewrite (wcoef_swap a b i j), (Hsq j i); [ring | lia | lia].
+Qed.
+
+(* either a vanishes on 0..n, or it has a nonzero coordinate there *)
+Lemma find_nonzero (a : nat -&gt; R) (n : nat) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; a k = 0)
+  \/ (exists k : nat, (k &lt;= n)%nat /\ a k &lt;&gt; 0).
+Proof.
+  induction n as [| n IH].
+  - destruct (Req_dec (a 0%nat) 0) as [H | H].
+    + left. intros k Hk. assert (k = 0)%nat by lia. subst. exact H.
+    + right. exists 0%nat. split; [lia | exact H].
+  - destruct (Req_dec (a (S n)) 0) as [H | H].
+    + destruct IH as [Hall | [k [Hk Hne]]].
+      * left. intros k Hk.
+        destruct (Nat.eq_dec k (S n)) as [-&gt; | Hne];
+          [exact H | apply Hall; lia].
+      * right. exists k. split; [lia | exact Hne].
+    + right. exists (S n). split; [lia | exact H].
+Qed.
+
+(* forward direction: linear dependence kills the wedge *)
+Lemma dep_wsq_zero (a b : nat -&gt; R) (n : nat) (t : R) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k) -&gt; wsq a b n = 0.
+Proof.
+  intros H. unfold wsq.
+  apply sum_all_zero. intros j Hj.
+  apply sum_all_zero. intros i Hi.
+  unfold wcoef. rewrite (H i), (H j); [ring | lia | lia].
+Qed.
+
+(* backward direction: zero wedge forces proportionality *)
+Lemma wsq_zero_dep (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0 -&gt;
+  (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k)
+  \/ (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; a k = t * b k).
+Proof.
+  intros H.
+  destruct (find_nonzero a n) as [Hall | [k0 [Hk0 Hne]]].
+  - (* a = 0 on 0..n: then a = 0 * b *)
+    right. exists 0. intros k Hk. rewrite (Hall k Hk). ring.
+  - left. exists (b k0 / a k0). intros k Hk.
+    assert (Hc := wsq_zero_coef a b n H k0 k Hk0 Hk).
+    unfold wcoef in Hc.
+    apply Rmult_eq_reg_l with (r := a k0); [| exact Hne].
+    replace (a k0 * (b k0 / a k0 * a k)) with (a k * b k0)
+      by (field; exact Hne).
+    lra.
+Qed.
+
+(* --- Proposicion 16(iii), both directions --- *)
+Theorem wedge_sq_zero_iff_collinear (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0
+  &lt;-&gt; ((exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k)
+       \/ (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; a k = t * b k)).
+Proof.
+  split.
+  - apply wsq_zero_dep.
+  - intros [[t Ht] | [t Ht]].
+    + apply (dep_wsq_zero a b n t Ht).
+    + rewrite wsq_sym. apply (dep_wsq_zero b a n t Ht).
+Qed.
+
+(* the "in particular" cases of Proposicion 16(iii) *)
+Corollary wsq_self_zero (a : nat -&gt; R) (n : nat) : wsq a a n = 0.
+Proof. apply (dep_wsq_zero a a n 1). intros. ring. Qed.
+
+Corollary wsq_left_zero (a b : nat -&gt; R) (n : nat) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; a k = 0) -&gt; wsq a b n = 0.
+Proof.
+  intros H. rewrite wsq_sym. apply (dep_wsq_zero b a n 0).
+  intros k Hk. rewrite (H k Hk). ring.
+Qed.
+
+(* ============================================================ *)
+(* Part 1b. Proposicion 14: one-hot keys, general dimension.       *)
+(* Kronecker delta as a vector nat -&gt; R, matching ip/wsq's        *)
+(* representation (indices 0..n).                                 *)
+(* ============================================================ *)
+
+Definition delta (i k : nat) : R := if Nat.eq_dec k i then 1 else 0.
+
+Lemma delta_diag (i : nat) : delta i i = 1.
+Proof. unfold delta. destruct (Nat.eq_dec i i); [reflexivity | contradiction]. Qed.
+
+Lemma delta_offdiag (i k : nat) : k &lt;&gt; i -&gt; delta i k = 0.
+Proof. unfold delta. intros H. destruct (Nat.eq_dec k i); [contradiction | reflexivity]. Qed.
+
+(* &lt;delta_i, delta_i&gt; = 1 as soon as the dimension n reaches i *)
+Lemma ip_delta_self (i n : nat) : (i &lt;= n)%nat -&gt; ip (delta i) (delta i) n = 1.
+Proof.
+  unfold ip. induction n as [| n IH]; intros Hi.
+  - assert (Hi0 : i = 0%nat) by lia. subst. simpl. rewrite delta_diag. ring.
+  - simpl. destruct (Nat.eq_dec i (S n)) as [-&gt; | Hne].
+    + assert (Hz : sum_f_R0 (fun k =&gt; delta (S n) k * delta (S n) k) n = 0).
+      { apply sum_all_zero. intros k Hk. rewrite (delta_offdiag (S n) k); [ring | lia]. }
+      rewrite Hz, delta_diag. ring.
+    + assert (Hile : (i &lt;= n)%nat) by lia.
+      rewrite (IH Hile). rewrite (delta_offdiag i (S n)); [ring | lia].
+Qed.
+
+(* distinct one-hot vectors are orthogonal, at every dimension n *)
+Lemma ip_delta_diff (i j n : nat) : i &lt;&gt; j -&gt; ip (delta i) (delta j) n = 0.
+Proof.
+  intros Hij. unfold ip. apply sum_all_zero. intros k _.
+  destruct (Nat.eq_dec k i) as [-&gt; | Hki].
+  - rewrite delta_diag, (delta_offdiag j i); [ring | intros -&gt;; apply Hij; reflexivity].
+  - rewrite (delta_offdiag i k); [ring | exact Hki].
+Qed.
+
+(* --- Proposicion 14(i): the bivector vanishes exactly on the hit --- *)
+Theorem wedge_sq_zero_at_self_hit (istar n : nat) : wsq (delta istar) (delta istar) n = 0.
+Proof. apply wsq_self_zero. Qed.
+
+(* --- Proposicion 14(ii): on any miss, the bivector norm-squared is
+   exactly 1 -- independent of n, of istar, and of which miss i is
+   compared, as soon as both indices are within the dimension 0..n --- *)
+Theorem wedge_sq_unit_at_miss (istar i n : nat) (Hdiff : i &lt;&gt; istar)
+    (Histar : (istar &lt;= n)%nat) (Hi : (i &lt;= n)%nat) :
+  wsq (delta istar) (delta i) n = 1.
+Proof.
+  assert (Hlag := lagrange_identity (delta istar) (delta i) n).
+  rewrite (ip_delta_diff istar i n (not_eq_sym Hdiff)) in Hlag.
+  rewrite (ip_delta_self istar n Histar) in Hlag.
+  rewrite (ip_delta_self i n Hi) in Hlag.
+  lra.
+Qed.
+
+(* ============================================================ *)
+(* Part 2. Apendice D: Lema 3 at m = 2 and Corolario 3 (LQ case). *)
+(* A 2x2 antisymmetric matrix has one free parameter; the bivector *)
+(* B = beta e1e2 is that parameter relabeled.                      *)
+(* ============================================================ *)
+
+Record Mat2 : Type := mkMat2 { m11 : R; m12 : R; m21 : R; m22 : R }.
+
+Definition antisym (A : Mat2) : Prop :=
+  m11 A = 0 /\ m22 A = 0 /\ m12 A = - m21 A.
+
+Definition madd (A B : Mat2) : Mat2 :=
+  mkMat2 (m11 A + m11 B) (m12 A + m12 B) (m21 A + m21 B) (m22 A + m22 B).
+
+Definition mscale (s : R) (A : Mat2) : Mat2 :=
+  mkMat2 (s * m11 A) (s * m12 A) (s * m21 A) (s * m22 A).
+
+Definition mzero : Mat2 := mkMat2 0 0 0 0.
+
+(* Lema 3's map iota at m=2: iota(e1 /\ e2) = E12 - E21, so
+   iota(beta e1e2) = [[0, beta], [-beta, 0]]. *)
+Definition iota (beta : R) : Mat2 := mkMat2 0 beta (- beta) 0.
+
+Theorem iota_antisym (beta : R) : antisym (iota beta).
+Proof. unfold antisym, iota; simpl. repeat split; ring. Qed.
+
+(* iota is injective ... *)
+Theorem iota_inj (b1 b2 : R) : iota b1 = iota b2 -&gt; b1 = b2.
+Proof.
+  intros H. apply (f_equal m12) in H. exact H.
+Qed.
+
+(* ... and surjective onto the antisymmetric matrices: every 2x2
+   antisymmetric A is iota of its single free coefficient m12 A. With
+   iota_inj this is the m=2 case of Lema 3's linear isomorphism
+   Lambda^2(R^2) ~ so(2). *)
+Theorem iota_surj (A : Mat2) : antisym A -&gt; A = iota (m12 A).
+Proof.
+  destruct A as [a11 a12 a21 a22].
+  unfold antisym, iota; simpl.
+  intros (H11 &amp; H22 &amp; H12). subst. f_equal; lra.
+Qed.
+
+(* linearity of iota *)
+Theorem iota_add (b1 b2 : R) : iota (b1 + b2) = madd (iota b1) (iota b2).
+Proof. unfold iota, madd; simpl. f_equal; ring. Qed.
+
+Theorem iota_scale (s beta : R) : iota (s * beta) = mscale s (iota beta).
+Proof. unfold iota, mscale; simpl. f_equal; ring. Qed.
+
+(* A != 0 iff B_A != 0, at m=2 *)
+Theorem iota_zero_iff (beta : R) : iota beta = mzero &lt;-&gt; beta = 0.
+Proof.
+  split.
+  - intros H. apply (f_equal m12) in H. exact H.
+  - intros -&gt;. unfold iota, mzero. f_equal; ring.
+Qed.
+
+(* the m=2 instance of Lema 3's action formula: for B = beta e1e2 and
+   v = v1 e1 + v2 e2, iota(B) v = beta (v2 e1 - v1 e2). (In Lema 3 this
+   equals the Clifford commutator (Bv - vB)/2; here, without a Clifford
+   structure, only the matrix side is stated.) *)
+Definition matvec (A : Mat2) (v1 v2 : R) : R * R :=
+  (m11 A * v1 + m12 A * v2, m21 A * v1 + m22 A * v2).
+
+Theorem iota_action (beta v1 v2 : R) :
+  matvec (iota beta) v1 v2 = (beta * v2, - (beta * v1)).
+Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
+
+(* ============================================================ *)
+(* Part 2.5. Lema 3 in GENERAL dimension m: the coefficient      *)
+(* bijection Lambda^2(R^m) ~ so(m)                              *)
+(*                                                              *)
+(* The part of Lema 3 that needs no Clifford algebra is the      *)
+(* linear isomorphism between bivector coefficients and          *)
+(* antisymmetric matrices: a bivector is determined by its       *)
+(* strict-upper-triangle coefficient function B_ij (i&lt;j), and    *)
+(* the matrix side is the antisymmetric extension                *)
+(*   A_ij = B_ij (i&lt;j), A_ij = -B_ji (i&gt;j), A_ii = 0,           *)
+(* which is exactly so(m). The two directions below:             *)
+(*   - lift extends strict-pair data to an antisymmetric         *)
+(*     matrix, pointwise for all indices;                        *)
+(*   - every antisymmetric matrix (on 0..m) is lift of its own   *)
+(*     strict triangle (antisym =&gt; lift A = A pointwise),        *)
+(*     so the strict triangle is a bijective parametrization     *)
+(*     of so(m): m(m-1)/2 free coefficients, the dimension of    *)
+(*     Lambda^2(R^m).                                            *)
+(* The pure wedge a /\ b is an instance: wcoef a b is           *)
+(* antisymmetric (wcoef_swap below) and coincides with its       *)
+(* own lift (wcoef_lift), so every pure wedge embeds into       *)
+(* so(m) by this map.                                           *)
+(* What stays m=2 ONLY is the action formula iota(B)v =          *)
+(* (Bv-vB)/2 (needs the Clifford commutator) -- see the file     *)
+(* header; at general m the matrix action of the antisymmetric  *)
+(* extension is the plain matrix-vector product, which is just  *)
+(* linear algebra and could be added on the matrix side without *)
+(* any Clifford structure.                                       *)
+(* ============================================================ *)
+
+Section GeneralMBivectorCoef.
+
+Variable m : nat.  (* dimension d = m+1, indices 0..m *)
+
+(* an antisymmetric matrix on indices 0..m *)
+Definition antisymM (A : nat -&gt; nat -&gt; R) : Prop :=
+  forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; A i j = - A j i.
+
+Lemma antisymM_diag (A : nat -&gt; nat -&gt; R) :
+  antisymM A -&gt; forall i, (i &lt;= m)%nat -&gt; A i i = 0.
+Proof.
+  intros HA i Hi.
+  specialize (HA i i Hi Hi).
+  lra.
+Qed.
+
+(* strict-upper-triangle coefficient data (bivector coefficients) *)
+Definition TriCoef := nat -&gt; nat -&gt; R.  (* meaningful on i &lt; j *)
+
+(* extend strict-pair data to the antisymmetric matrix on all pairs *)
+Definition lift (B : TriCoef) (i j : nat) : R :=
+  if Nat.ltb i j then B i j
+  else if Nat.ltb j i then - B j i
+  else 0.
+
+Lemma lift_antisym (B : TriCoef) : antisymM (lift B).
+Proof.
+  intros i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - simpl.
+    destruct (Nat.ltb j i) eqn:Hji.
+    + exfalso. apply (Nat.lt_asymm i j). apply Nat.ltb_lt. exact Hij. apply Nat.ltb_lt. exact Hji.
+    + simpl. ring.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + simpl. ring.
+    + simpl. ring.
+Qed.
+
+Lemma lift_diag (B : TriCoef) (i : nat) : lift B i i = 0.
+Proof.
+  unfold lift.
+  destruct (Nat.ltb i i) eqn:E.
+  - apply Nat.ltb_lt in E. lia.
+  - destruct (Nat.ltb i i) eqn:E'.
+    + apply Nat.ltb_lt in E'. lia.
+    + reflexivity.
+Qed.
+
+(* every antisymmetric matrix is the lift of its own strict triangle *)
+Theorem lift_restore (A : nat -&gt; nat -&gt; R) :
+  antisymM A -&gt; forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt;
+    A i j = lift A i j.
+Proof.
+  intros HA i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - reflexivity.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + rewrite (HA i j Hi Hj). reflexivity.
+    + apply Nat.ltb_ge in Hij. apply Nat.ltb_ge in Hji.
+      assert (Hi': i = j) by lia. subst j.
+      rewrite (antisymM_diag A HA i Hi). reflexivity.
+Qed.
+
+(* and the strict triangle of a lift is the original data: the strict
+   triangle is a bijective parametrization of so(m) (m(m-1)/2 free
+   coefficients = dim Lambda^2(R^m)). *)
+Theorem lift_restrict (B : TriCoef) :
+  forall i j, (i &lt; j)%nat -&gt; lift B i j = B i j.
+Proof.
+  intros i j Hij.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:E.
+  - reflexivity.
+  - exfalso. apply Nat.ltb_ge in E. lia.
+Qed.
+
+(* the pure wedge is an antisymmetric matrix under this map
+   (wcoef_swap is proved in Part 1) *)
+Lemma wcoef_antisymM (a b : nat -&gt; R) : antisymM (wcoef a b).
+Proof.
+  intros i j Hi Hj. apply wcoef_swap.
+Qed.
+
+Lemma wcoef_diag (a b : nat -&gt; R) (i : nat) : wcoef a b i i = 0.
+Proof. unfold wcoef. ring. Qed.
+
+(* and the strict triangle of the wedge is its own data *)
+Theorem wcoef_lift (a b : nat -&gt; R) :
+  forall i j, (i &lt; j)%nat -&gt; wcoef a b i j = lift (wcoef a b) i j.
+Proof.
+  intros i j Hij. rewrite (lift_restrict (wcoef a b) i j Hij). reflexivity.
+Qed.
+
+End GeneralMBivectorCoef.
+
+(* ------------------------------------------------------------ *)
+(* Corolario 3, LQ case (m=2): the antisymmetric part A of the LQ
+   Jacobiano (SlowRuleGameLQ.v, Proposicion 7(v)) is iota of the single
+   bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
+(* ------------------------------------------------------------ *)
+
+Section LQAntisymmetricBivector.
+
+Variables a0 c0 : R.
+
+(* replicated from SlowRuleGameLQ.v:238-241 for jsCoq standalone *)
+Let Dlq : R := 1 - a0 * c0.
+Lemma Dlq_pos (Hac : Rabs (a0 * c0) &lt; 1) : Dlq &gt; 0.
+Proof.
+  unfold Dlq.
+  destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hlow _].
+  lra.
+Qed.
+Let A12 : R := - (2 + c0 - a0) / (2 * Dlq).
+Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
+
+(* B_A := sum_{i&lt;j} A_ij e_i e_j has, at m=2, the single coefficient
+   A_12 -- exactly SlowRuleGameLQ.v's A12. *)
+Definition B_A : R := A12.
+
+(* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
+Theorem lq_bivector_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
+Proof. reflexivity. Qed.
+
+(* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
+   from SlowRuleGameLQ.v's A12/A21, is exactly the image of the bivector
+   coefficient under Lema 3's m=2 isomorphism. *)
+Theorem lq_antisym_is_iota_bivector :
+  mkMat2 0 A12 A21 0 = iota B_A.
+Proof.
+  unfold iota, B_A, A12, A21, Rdiv. f_equal. ring.
+Qed.
+
+(* A != 0 iff B_A != 0, instantiated on the LQ matrix *)
+Theorem lq_antisym_nonzero_iff :
+  mkMat2 0 A12 A21 0 &lt;&gt; mzero &lt;-&gt; B_A &lt;&gt; 0.
+Proof.
+  rewrite lq_antisym_is_iota_bivector.
+  split; intros H Hz; apply H.
+  - rewrite Hz. apply (proj2 (iota_zero_iff 0)). reflexivity.
+  - exact (proj1 (iota_zero_iff B_A) Hz).
+Qed.
+
+(* under the standing LQ hypothesis |a0*c0| &lt; 1 (so D &gt; 0):
+   B_A = 0 iff c0 - a0 = -2 -- the interior point of the convergent
+   regime singled out by Corolario 3. *)
+Theorem lq_bivector_zero_iff (Hac : Rabs (a0 * c0) &lt; 1) :
+  B_A = 0 &lt;-&gt; c0 - a0 = -2.
+Proof.
+  assert (Hd : Dlq &gt; 0) by (exact (Dlq_pos Hac)).
+  unfold B_A, A12. split.
+  - intros H.
+    assert (Hinv : / (2 * Dlq) &lt;&gt; 0)
+      by (apply Rinv_neq_0_compat; lra).
+    unfold Rdiv in H.
+    destruct (Rmult_integral _ _ H) as [Hnum | Habs];
+      [lra | exact (False_ind _ (Hinv Habs))].
+  - intros H. replace (- (2 + c0 - a0)) with 0 by lra.
+    unfold Rdiv. ring.
+Qed.
+
+End LQAntisymmetricBivector.
+
+(* ================================================================= *)
+(* Part 4: Proposicion 12, "11" pre-renumeracion (exact m=2 criterion, bivector vocabulary). *)
+(* J = S_J + A with S_J = (s1,s2;s2,s3) symmetric and                *)
+(* A = (0,-omega;omega,0) antisymmetric (omega = A_21 = -A_12,       *)
+(* so ||B_A|| = |omega|, matching LQAntisymmetricBivector's convention above).  *)
+(* Pure 2x2 algebra: det(S_J+A) = det S_J + omega^2, tr(S_J+A) =     *)
+(* tr S_J -- and the gyroscopic-stabilization corollary (b): a saddle *)
+(* S_J (det S_J &lt; 0) with tr S_J &gt; 0 is stabilized by the coupling   *)
+(* exactly when omega^2 &gt; -det S_J.                                 *)
+(* ================================================================= *)
+
+Section BivectorDeterminantTraceSplit.
+
+Variables s1 s2 s3 omega : R.
+
+Definition detSJ : R := s1 * s3 - s2 * s2.
+Definition trSJ : R := s1 + s3.
+
+(* J = S_J + A entrywise: (s1, s2-omega; s2+omega, s3) *)
+Definition detJ : R := s1 * s3 - (s2 - omega) * (s2 + omega).
+Definition trJ : R := s1 + s3.
+
+Theorem det_splits_symmetric_plus_omega_sq : detJ = detSJ + omega * omega.
+Proof. unfold detJ, detSJ. ring. Qed.
+
+Theorem trace_equals_symmetric_trace : trJ = trSJ.
+Proof. reflexivity. Qed.
+
+(* (a) the rotational part never destabilizes at m=2: at fixed S_J,
+   increasing |omega| only increases det J. *)
+(* NAME SCOPE, m = 2 ONLY. The slogan "the rotational part never
+   destabilizes" is FALSE in general -- this same project refutes it at
+   m &gt;= 3 (refutation_example1_decreasing). What is true, and all that is
+   claimed here, is the m=2 determinant inequality det J &gt;= det S_J. The
+   dimension is in the name so a reader scanning names is not misled. *)
+Theorem rotational_part_never_lowers_det_m2 (Hge : omega * omega &gt;= 0) : detJ &gt;= detSJ.
+Proof. rewrite det_splits_symmetric_plus_omega_sq. lra. Qed.
+
+(* (b) gyroscopic stabilization: a saddle (det S_J &lt; 0) with
+   tr S_J &gt; 0 is stabilized (positive-stable J, Routh-Hurwitz deg 2)
+   exactly when omega^2 &gt; -det S_J. *)
+Theorem gyroscopic_stabilization_threshold (Hsaddle : detSJ &lt; 0) (Htr : trSJ &gt; 0) :
+  (trJ &gt; 0 /\ detJ &gt; 0) &lt;-&gt; omega * omega &gt; - detSJ.
+Proof.
+  unfold trJ, detJ, detSJ, trSJ in *.
+  split.
+  - intros [_ Hd]. nra.
+  - intros Hw. split; [nra | nra].
+Qed.
+
+End BivectorDeterminantTraceSplit.
+(**********************************************************************)
+(* AggregateWedgeNormObservacion12.v                                   *)
+(*                                                                      *)
+(* A third blocker the 2026-08-28 full-project audit found (after the   *)
+(* two Observacion 11 passes earlier that day): `sources/coq-           *)
+(* verification-table.md`'s Observacion 12 row was marked `∅ no         *)
+(* intentado`, but its own words say it depends ONLY on Proposicion     *)
+(* 15(i)/15(ii) -- already `⊢` via `BivectorLagrange.v`                 *)
+(* (`wedge_sq_zero_at_self_hit`/`wedge_sq_unit_at_miss`) -- "pero el     *)
+(* ensamblaje no esta hecho." This file does that assembly.             *)
+(*                                                                        *)
+(* THE CLAIM (Observacion 12, paper.md): with one-hot orthonormal keys   *)
+(* C_i=delta_i and query N=delta_{i*}, the AGGREGATE degree-2 term of     *)
+(* the multivector valence, weighted by the softmax weights w,            *)
+(*   &lt;alpha_mv&gt;_2^agr := sum_i w_i (N /\ C_i) = sum_i w_i (delta_{i*} /\   *)
+(*                        delta_i),                                        *)
+(* satisfies ||&lt;alpha_mv&gt;_2^agr||^2 = sum_{i!=i*} w_i^2 = ||w||^2-w_{i*}^2.  *)
+(*                                                                        *)
+(* THE ASSEMBLY, simpler than the paper's own "Pythagoras over the        *)
+(* orthonormal Lambda^2 basis" demonstration: wedge is BILINEAR, and       *)
+(* `BivectorLagrange.v`'s `delta i` IS the standard one-hot basis, so       *)
+(* `sum_i w_i * delta_i` (as an ordinary `nat -&gt; R` function) is exactly    *)
+(* the weight vector `w` itself -- meaning the AGGREGATE bivector             *)
+(* `sum_i w_i (delta_{i*} /\ delta_i)` is literally the SINGLE wedge          *)
+(* `delta_{i*} /\ w` (bilinearity is already baked into `wcoef`/`wsq`'s        *)
+(* component formula, no extra lemma needed to move between the two           *)
+(* representations). That collapses the whole assembly to ONE application     *)
+(* of `lagrange_identity` (already `⊢`, Proposicion 17) to the pair            *)
+(* `(delta i*, w)`, plus one new three-line "picking" lemma                    *)
+(* (`ip_delta_left`, the mirror image of the file's own `ip_delta_self`):       *)
+(* `&lt;delta_{i*}, w&gt; = w_{i*}` -- an inner product against a one-hot vector       *)
+(* just reads off that one coordinate. `lagrange_identity` then gives          *)
+(* `w_{i*}^2 + ||delta_{i*} /\ w||^2 = 1 * ||w||^2`, i.e. exactly the claim.    *)
+(*                                                                        *)
+(* SCOPE: both halves of Observacion 12. The EQUALITY above, and       *)
+(* (2026-10-24) the bound &lt;= 1 - w_{i*}, the off-target mass:          *)
+(* `observacion12_off_target_bound`, for any probability vector w      *)
+(* (softmax weights are one), via `obs12_term_le_sum` applied to       *)
+(* f_i = w_i (1 - w_i) &gt;= 0. And (2026-10-25) the entropy half,       *)
+(* observacion12_entropy_collapse: for the real softmax weights of the *)
+(* construction, eps = 1 - w_istar &lt;= (m-1) e^(-1/T), the degree-2     *)
+(* norm is exactly eps/sqrt(m-1), and H(w) = ln(1+r) + eps/T exactly,  *)
+(* r = (m-1) e^(-1/T): same mass, with an extra 1/T in the entropy.   *)
+(*                                                                        *)
+(* Verification: run                                                     *)
+(* `./coq/check.sh theories/AggregateWedgeNormObservacion12.v`.          *)
+(**********************************************************************)
+
+
+Open Scope R_scope.
+
+(* mirror image of BivectorLagrange.v's own ip_delta_self: an inner
+   product against a one-hot vector just reads off that one coordinate. *)
+Lemma ip_delta_left (istar n : nat) (w : nat -&gt; R) (Histar : (istar &lt;= n)%nat) :
+  ip (delta istar) w n = w istar.
+Proof.
+  unfold ip. induction n as [| n IH].
+  - assert (Histar0 : istar = 0%nat) by lia. subst. simpl. rewrite delta_diag. ring.
+  - simpl. destruct (Nat.eq_dec istar (S n)) as [-&gt; | Hne].
+    + assert (Hz : sum_f_R0 (fun k =&gt; delta (S n) k * w k) n = 0).
+      { apply sum_all_zero. intros k Hk. rewrite (delta_offdiag (S n) k); [ring | lia]. }
+      rewrite Hz, delta_diag. ring.
+    + assert (Hile : (istar &lt;= n)%nat) by lia.
+      rewrite (IH Hile). rewrite (delta_offdiag istar (S n)); [ring | lia].
+Qed.
+
+(* Observacion 12's headline identity, assembled from lagrange_identity
+   (Proposicion 17) plus ip_delta_left/ip_delta_self above -- the
+   aggregate bivector sum_i w_i (delta_{i*} /\ delta_i) IS the single
+   wedge delta_{i*} /\ w, by wedge bilinearity already implicit in
+   wcoef's component formula. *)
+Theorem observacion12_aggregate_wedge_norm (istar n : nat) (w : nat -&gt; R)
+    (Histar : (istar &lt;= n)%nat) :
+  wsq (delta istar) w n = ip w w n - w istar * w istar.
+Proof.
+  assert (Hlag := lagrange_identity (delta istar) w n).
+  rewrite (ip_delta_left istar n w Histar) in Hlag.
+  rewrite (ip_delta_self istar n Histar) in Hlag.
+  lra.
+Qed.
+
+(* the bound &lt;= 1 - w_{i*} (2026-10-24): it only needs that the weights are a probability
+   vector, which softmax weights are. One term of a nonnegative sum is at most the sum, applied
+   to f_i = w_i (1 - w_i) &gt;= 0, gives w_{i*} - w_{i*}^2 &lt;= 1 - ||w||^2. *)
+Lemma obs12_sum_nonneg (f : nat -&gt; R) (n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intro Hf; simpl.
+  - apply Hf. lia.
+  - assert (0 &lt;= sum_f_R0 f n) by (apply IH; intros i Hi; apply Hf; lia).
+    assert (0 &lt;= f (S n)) by (apply Hf; lia). lra.
+Qed.
+
+Lemma obs12_term_le_sum (f : nat -&gt; R) (istar n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; (istar &lt;= n)%nat -&gt; f istar &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intros Hf Hi.
+  - assert (istar = 0%nat) by lia. subst. simpl. lra.
+  - simpl. destruct (Nat.eq_dec istar (S n)) as [-&gt; | Hne].
+    + assert (0 &lt;= sum_f_R0 f n) by (apply obs12_sum_nonneg; intros i Hi'; apply Hf; lia).
+      lra.
+    + assert (f istar &lt;= sum_f_R0 f n) by (apply IH; [intros i Hi'; apply Hf; lia | lia]).
+      assert (0 &lt;= f (S n)) by (apply Hf; lia). lra.
+Qed.
+
+Theorem observacion12_off_target_bound (istar n : nat) (w : nat -&gt; R)
+    (Histar : (istar &lt;= n)%nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= w i) -&gt;
+  sum_f_R0 w n = 1 -&gt;
+  wsq (delta istar) w n &lt;= 1 - w istar.
+Proof.
+  intros Hw Hsum.
+  rewrite (observacion12_aggregate_wedge_norm istar n w Histar).
+  assert (Hle1 : forall i, (i &lt;= n)%nat -&gt; w i &lt;= 1).
+  { intros i Hi. rewrite &lt;- Hsum. apply obs12_term_le_sum; assumption. }
+  assert (Hf : forall i, (i &lt;= n)%nat -&gt; 0 &lt;= w i - w i * w i).
+  { intros i Hi. pose proof (Hw i Hi). pose proof (Hle1 i Hi). nra. }
+  pose proof (obs12_term_le_sum (fun i =&gt; w i - w i * w i) istar n Hf Histar) as Ht.
+  cbv beta in Ht.
+  assert (Es : sum_f_R0 (fun i =&gt; w i - w i * w i) n = 1 - ip w w n).
+  { unfold ip. rewrite &lt;- Hsum.
+    clear. induction n as [| m IHm]; simpl; [ring | rewrite IHm; ring]. }
+  lra.
+Qed.
+
+(* ---- the entropy half (2026-10-25) ----
+   Definition 2's softmax weights w_i = exp(alpha_i/T)/Z satisfy the free-energy identity
+   H(w) = ln Z - &lt;alpha&gt;_w / T for ANY valences (softmax_entropy_free_energy): -ln w_i =
+   ln Z - alpha_i/T. In Observacion 12's construction the valences are &lt;delta_istar,
+   delta_i&gt; (o12val), so Z = e^(1/T) + (m-1) and everything is exact
+   (observacion12_entropy_collapse): eps := 1 - w_istar &lt;= (m-1) e^(-1/T) (the gap is
+   g = 1), the degree-2 norm satisfies (m-1) ||.||^2 = eps^2, and H(w) = ln(1+r) + eps/T
+   with r = (m-1) e^(-1/T), so eps/T &lt;= H(w) &lt;= r (1 + 1/T). Same mass, but H carries an
+   extra 1/T: it collapses with the same exponent and is NOT O(e^(-1/T)). *)
+
+(* ---- the softmax weights of Definition 2 and their entropy, for any valences ---- *)
+
+Definition smZ (alpha : nat -&gt; R) (T : R) (n : nat) : R :=
+  sum_f_R0 (fun i =&gt; exp (alpha i / T)) n.
+Definition smw (alpha : nat -&gt; R) (T : R) (n i : nat) : R :=
+  exp (alpha i / T) / smZ alpha T n.
+Definition smH (alpha : nat -&gt; R) (T : R) (n : nat) : R :=
+  - sum_f_R0 (fun i =&gt; smw alpha T n i * ln (smw alpha T n i)) n.
+
+Lemma smZ_pos (alpha : nat -&gt; R) (T : R) (n : nat) : 0 &lt; smZ alpha T n.
+Proof.
+  unfold smZ. induction n as [|n IH]; simpl; [apply exp_pos |].
+  pose proof (exp_pos (alpha (S n) / T)). lra.
+Qed.
+
+Lemma smw_pos (alpha : nat -&gt; R) (T : R) (n i : nat) : 0 &lt; smw alpha T n i.
+Proof.
+  unfold smw, Rdiv. apply Rmult_lt_0_compat; [apply exp_pos |].
+  apply Rinv_0_lt_compat, smZ_pos.
+Qed.
+
+Lemma sm_sum_scal_r (f : nat -&gt; R) (c : R) (n : nat) :
+  sum_f_R0 (fun i =&gt; f i * c) n = sum_f_R0 f n * c.
+Proof. induction n as [|n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma sm_sum_sub (f g : nat -&gt; R) (n : nat) :
+  sum_f_R0 (fun i =&gt; f i - g i) n = sum_f_R0 f n - sum_f_R0 g n.
+Proof. induction n as [|n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma smw_sum (alpha : nat -&gt; R) (T : R) (n : nat) : sum_f_R0 (smw alpha T n) n = 1.
+Proof.
+  assert (HZ := smZ_pos alpha T n).
+  unfold smw.
+  rewrite (sum_eq (fun i =&gt; exp (alpha i / T) / smZ alpha T n)
+                  (fun i =&gt; exp (alpha i / T) * / smZ alpha T n) n)
+    by (intros; reflexivity).
+  rewrite (sm_sum_scal_r (fun i =&gt; exp (alpha i / T)) (/ smZ alpha T n) n).
+  change (sum_f_R0 (fun i =&gt; exp (alpha i / T)) n) with (smZ alpha T n).
+  field. lra.
+Qed.
+
+Lemma ln_smw (alpha : nat -&gt; R) (T : R) (n i : nat) :
+  ln (smw alpha T n i) = alpha i / T - ln (smZ alpha T n).
+Proof.
+  assert (HZ := smZ_pos alpha T n).
+  unfold smw, Rdiv.
+  rewrite ln_mult; [| apply exp_pos | apply Rinv_0_lt_compat; exact HZ].
+  rewrite ln_exp, ln_Rinv by exact HZ. ring.
+Qed.
+
+(* the free-energy identity: H(w) = ln Z - &lt;alpha&gt;_w / T, for every choice of valences *)
+Theorem softmax_entropy_free_energy (alpha : nat -&gt; R) (T : R) (n : nat) :
+  smH alpha T n = ln (smZ alpha T n) - sum_f_R0 (fun i =&gt; smw alpha T n i * alpha i) n / T.
+Proof.
+  unfold smH.
+  rewrite (sum_eq (fun i =&gt; smw alpha T n i * ln (smw alpha T n i))
+                  (fun i =&gt; smw alpha T n i * alpha i * / T
+                            - smw alpha T n i * ln (smZ alpha T n)) n)
+    by (intros i Hi; rewrite ln_smw; unfold Rdiv; ring).
+  rewrite sm_sum_sub.
+  rewrite (sm_sum_scal_r (fun i =&gt; smw alpha T n i * alpha i) (/ T) n).
+  rewrite (sm_sum_scal_r (smw alpha T n) (ln (smZ alpha T n)) n), smw_sum.
+  unfold Rdiv. ring.
+Qed.
+
+(* ---- Observacion 12's construction: one-hot keys C_i = delta_i, query N = delta_istar ---- *)
+
+Section OneHot.
+Variables (istar n : nat) (T : R).
+Hypothesis Histar : (istar &lt;= n)%nat.
+Hypothesis T_pos : 0 &lt; T.
+
+(* Definition 2's valence &lt;N, C_i&gt; *)
+Definition o12val (i : nat) : R := ip (delta istar) (delta i) n.
+Definition o12oh (i : nat) : R := delta istar i.
+Definition o12E : R := exp (/ T).
+Definition o12r : R := INR n * exp (- / T).
+Definition o12eps : R := 1 - smw o12val T n istar.
+
+Lemma o12_delta_cases (i : nat) : delta istar i = 1 \/ delta istar i = 0.
+Proof. unfold delta. destruct (Nat.eq_dec i istar); auto. Qed.
+
+Lemma o12val_is_oh (i : nat) : (i &lt;= n)%nat -&gt; o12val i = o12oh i.
+Proof.
+  intro Hi. unfold o12val, o12oh.
+  destruct (Nat.eq_dec i istar) as [-&gt; | Hne].
+  - rewrite delta_diag. apply ip_delta_self. exact Histar.
+  - rewrite (delta_offdiag istar i Hne). apply ip_delta_diff. intro H. apply Hne. symmetry. exact H.
+Qed.
+
+Lemma smZ_ext (a b : nat -&gt; R) : (forall i, (i &lt;= n)%nat -&gt; a i = b i) -&gt; smZ a T n = smZ b T n.
+Proof. intro H. unfold smZ. apply sum_eq. intros i Hi. rewrite (H i Hi). reflexivity. Qed.
+
+Lemma smw_ext (a b : nat -&gt; R) (i : nat) : (forall j, (j &lt;= n)%nat -&gt; a j = b j) -&gt; (i &lt;= n)%nat -&gt;
+  smw a T n i = smw b T n i.
+Proof. intros H Hi. unfold smw. rewrite (smZ_ext a b H), (H i Hi). reflexivity. Qed.
+
+Lemma smH_ext (a b : nat -&gt; R) : (forall i, (i &lt;= n)%nat -&gt; a i = b i) -&gt; smH a T n = smH b T n.
+Proof.
+  intro H. unfold smH. f_equal. apply sum_eq. intros i Hi.
+  rewrite (smw_ext a b i H Hi). reflexivity.
+Qed.
+
+Lemma exp_oh (i : nat) : exp (o12oh i / T) = 1 + (o12E - 1) * o12oh i.
+Proof.
+  unfold o12oh, o12E. destruct (o12_delta_cases i) as [H | H]; rewrite H.
+  - unfold Rdiv. rewrite Rmult_1_l. ring.
+  - unfold Rdiv. rewrite Rmult_0_l, exp_0. ring.
+Qed.
+
+Lemma sum_affine_oh (k q : R) :
+  sum_f_R0 (fun i =&gt; k * (1 + q * o12oh i)) n = k * (INR (S n) + q).
+Proof.
+  rewrite (sum_eq (fun i =&gt; k * (1 + q * o12oh i)) (fun i =&gt; k + delta istar i * (k * q)) n)
+    by (intros; unfold o12oh; ring).
+  rewrite plus_sum, sum_cte.
+  pose proof (ip_delta_left istar n (fun _ =&gt; k * q) Histar) as Hd. unfold ip in Hd.
+  rewrite Hd. ring.
+Qed.
+
+Lemma o12E_pos : 0 &lt; o12E.
+Proof. apply exp_pos. Qed.
+
+Lemma smZ_oh : smZ o12oh T n = INR n + o12E.
+Proof.
+  unfold smZ.
+  rewrite (sum_eq (fun i =&gt; exp (o12oh i / T)) (fun i =&gt; 1 * (1 + (o12E - 1) * o12oh i)) n)
+    by (intros; rewrite exp_oh; ring).
+  rewrite sum_affine_oh, S_INR. ring.
+Qed.
+
+Lemma Zoh_pos : 0 &lt; INR n + o12E.
+Proof. pose proof (pos_INR n). pose proof o12E_pos. lra. Qed.
+
+Lemma Zoh_neq : INR n + o12E &lt;&gt; 0.
+Proof. pose proof Zoh_pos. lra. Qed.
+
+Lemma smw_oh (i : nat) : smw o12oh T n i = (1 + (o12E - 1) * o12oh i) * / (INR n + o12E).
+Proof. unfold smw. rewrite exp_oh, smZ_oh. reflexivity. Qed.
+
+Lemma smw_oh_target : smw o12oh T n istar = o12E * / (INR n + o12E).
+Proof. rewrite smw_oh. unfold o12oh. rewrite delta_diag. ring. Qed.
+
+Lemma eps_formula : o12eps = INR n * / (INR n + o12E).
+Proof.
+  unfold o12eps. rewrite (smw_ext o12val o12oh istar o12val_is_oh Histar), smw_oh_target.
+  field. exact Zoh_neq.
+Qed.
+
+Lemma o12E_inv : o12E * exp (- / T) = 1.
+Proof. unfold o12E. rewrite exp_Ropp. field. apply Rgt_not_eq, exp_pos. Qed.
+
+Lemma Z_factor : INR n + o12E = o12E * (1 + o12r).
+Proof.
+  unfold o12r. replace (o12E * (1 + INR n * exp (- / T))) with (o12E + INR n * (o12E * exp (- / T)))
+    by ring.
+  rewrite o12E_inv. ring.
+Qed.
+
+Lemma r_nonneg : 0 &lt;= o12r.
+Proof. unfold o12r. apply Rmult_le_pos; [apply pos_INR | apply Rlt_le, exp_pos]. Qed.
+
+Lemma expm_inv : exp (- / T) = / o12E.
+Proof. unfold o12E. apply exp_Ropp. Qed.
+
+Lemma eps_times : o12eps * (1 + o12r) = o12r.
+Proof.
+  rewrite eps_formula, Z_factor.
+  pose proof o12E_pos. pose proof r_nonneg.
+  assert (Hne : 1 + o12r &lt;&gt; 0) by lra.
+  unfold o12r in *. rewrite expm_inv in *.
+  assert (HE0 : o12E &lt;&gt; 0) by lra.
+  assert (HEn : o12E + INR n &lt;&gt; 0) by (pose proof (pos_INR n); lra).
+  assert (HnE : INR n + o12E &lt;&gt; 0) by (pose proof (pos_INR n); lra).
+  field; repeat split; assumption.
+Qed.
+
+Lemma one_r_pos : 0 &lt; 1 + o12r.
+Proof. pose proof r_nonneg. lra. Qed.
+
+Lemma ln_Z_oh : ln (INR n + o12E) = / T + ln (1 + o12r).
+Proof.
+  rewrite Z_factor, ln_mult; [| exact o12E_pos | exact one_r_pos].
+  unfold o12E. rewrite ln_exp. reflexivity.
+Qed.
+
+Lemma weighted_valence_oh : sum_f_R0 (fun i =&gt; smw o12oh T n i * o12oh i) n = smw o12oh T n istar.
+Proof.
+  rewrite (sum_eq (fun i =&gt; smw o12oh T n i * o12oh i) (fun i =&gt; delta istar i * smw o12oh T n i) n)
+    by (intros; unfold o12oh; ring).
+  exact (ip_delta_left istar n (smw o12oh T n) Histar).
+Qed.
+
+Lemma target_val_oh : smw o12val T n istar = smw o12oh T n istar.
+Proof. exact (smw_ext o12val o12oh istar o12val_is_oh Histar). Qed.
+
+Lemma entropy_exact : smH o12val T n = ln (1 + o12r) + o12eps / T.
+Proof.
+  rewrite (smH_ext o12val o12oh o12val_is_oh), softmax_entropy_free_energy.
+  rewrite weighted_valence_oh, smZ_oh, ln_Z_oh.
+  unfold o12eps. rewrite target_val_oh. unfold Rdiv. ring.
+Qed.
+
+Lemma eps_nonneg : 0 &lt;= o12eps.
+Proof.
+  rewrite eps_formula. apply Rmult_le_pos; [apply pos_INR |].
+  apply Rlt_le, Rinv_0_lt_compat, Zoh_pos.
+Qed.
+
+Lemma eps_le_r : o12eps &lt;= o12r.
+Proof.
+  pose proof eps_times. pose proof eps_nonneg. pose proof r_nonneg.
+  assert (0 &lt;= o12eps * o12r) by (apply Rmult_le_pos; assumption). lra.
+Qed.
+
+Lemma ln_one_r_bounds : 0 &lt;= ln (1 + o12r) &lt;= o12r.
+Proof.
+  destruct (Rle_lt_or_eq_dec 0 o12r r_nonneg) as [Hp | H0].
+  - split.
+    + rewrite &lt;- ln_1. left. apply ln_increasing; lra.
+    + left. rewrite &lt;- (ln_exp o12r) at 2. apply ln_increasing; [lra | apply exp_ineq1; (lra || (apply Rgt_not_eq; lra))].
+  - rewrite &lt;- H0. replace (1 + 0) with 1 by ring. rewrite ln_1. lra.
+Qed.
+
+Lemma oh_sq (i : nat) : o12oh i * o12oh i = o12oh i.
+Proof. unfold o12oh. destruct (o12_delta_cases i) as [H | H]; rewrite H; ring. Qed.
+
+Lemma ip_smw_oh :
+  ip (smw o12oh T n) (smw o12oh T n) n
+  = (/ (INR n + o12E) * / (INR n + o12E)) * (INR (S n) + (2 * (o12E - 1) + (o12E - 1) * (o12E - 1))).
+Proof.
+  unfold ip.
+  rewrite (sum_eq (fun k =&gt; smw o12oh T n k * smw o12oh T n k)
+             (fun k =&gt; (/ (INR n + o12E) * / (INR n + o12E))
+                       * (1 + (2 * (o12E - 1) + (o12E - 1) * (o12E - 1)) * o12oh k)) n).
+  - apply sum_affine_oh.
+  - intros k Hk. rewrite smw_oh.
+    replace ((1 + (o12E - 1) * o12oh k) * / (INR n + o12E) * ((1 + (o12E - 1) * o12oh k) * / (INR n + o12E)))
+      with ((/ (INR n + o12E) * / (INR n + o12E))
+            * (1 + 2 * (o12E - 1) * o12oh k + (o12E - 1) * (o12E - 1) * (o12oh k * o12oh k))) by ring.
+    rewrite oh_sq. ring.
+Qed.
+
+Lemma wedge_exact : INR n * wsq (delta istar) (smw o12val T n) n = o12eps * o12eps.
+Proof.
+  rewrite (observacion12_aggregate_wedge_norm istar n (smw o12val T n) Histar).
+  assert (Hip : ip (smw o12val T n) (smw o12val T n) n = ip (smw o12oh T n) (smw o12oh T n) n).
+  { unfold ip. apply sum_eq. intros k Hk. rewrite (smw_ext o12val o12oh k o12val_is_oh Hk). reflexivity. }
+  rewrite Hip, ip_smw_oh, target_val_oh, smw_oh_target, eps_formula, S_INR.
+  field. exact Zoh_neq.
+Qed.
+
+(* Observacion 12, both halves, in its own construction: the SAME off-target mass
+   eps = 1 - w_istar governs the degree-2 term and the entropy; eps &lt;= (m-1) e^(-1/T)
+   (g = 1 for one-hot keys); the degree-2 norm is exactly eps / sqrt(m-1); the entropy is
+   exactly ln(1 + r) + eps / T, so it carries an extra factor 1/T: it collapses with the
+   same exponent but is NOT O(e^(-1/T)). *)
+Theorem observacion12_entropy_collapse :
+  sum_f_R0 (smw o12val T n) n = 1 /\
+  o12eps &lt;= o12r /\
+  INR n * wsq (delta istar) (smw o12val T n) n = o12eps * o12eps /\
+  smH o12val T n = ln (1 + o12r) + o12eps / T /\
+  o12eps / T &lt;= smH o12val T n /\
+  smH o12val T n &lt;= o12r * (1 + / T).
+Proof.
+  pose proof ln_one_r_bounds as [Hl0 Hl1].
+  pose proof eps_le_r as Her. pose proof eps_nonneg as He0.
+  assert (HTi : 0 &lt; / T) by (apply Rinv_0_lt_compat; exact T_pos).
+  assert (Hq : o12eps / T &lt;= o12r / T)
+    by (unfold Rdiv; apply Rmult_le_compat_r; [lra | exact Her]).
+  repeat split.
+  - apply smw_sum.
+  - exact Her.
+  - exact wedge_exact.
+  - exact entropy_exact.
+  - rewrite entropy_exact. lra.
+  - rewrite entropy_exact. unfold Rdiv in *.
+    replace (o12r * (1 + / T)) with (o12r + o12r * / T) by ring. lra.
+Qed.
+
+End OneHot.
+(**********************************************************************)
+(* Proposicion16GramSelfDominance.v  (2026-10-25)                     *)
+(*                                                                    *)
+(* Proposicion 16 (orthonormality is not needed; the bivector sets    *)
+(* the rate) and Proposicion 17 (the Kantorovich distance to the hard *)
+(* shadow), read from Definicion 2.  With the query N = C_s of the    *)
+(* Proposicion 1 construction the valences are alpha_k = &lt;C_s, C_k&gt;,  *)
+(* the weights are softmax(alpha / T) (smw, the same Z(C) as in       *)
+(* AggregateWedgeNormObservacion12.v) and b(T) = sum_k w_k V_k.       *)
+(* Keys are ARBITRARY vectors of R^(d+1); m = n + 1 regions.          *)
+(*                                                                    *)
+(* Proposicion 16                                                     *)
+(*  (i)   proposicion16_i: every key strictly self-dominates (g &gt; 0)  *)
+(*        IFF the CA bridge b(T) -&gt; V_s holds at every key and for    *)
+(*        every rule.  "If": an explicit T0 from e^(-g/T) &lt; T/g, no   *)
+(*        limit library.  "Only if": the binary rule V_s = 0, V_k = 1 *)
+(*        misses by &gt;= 1/2 at EVERY T (p16_witness_misses).  The      *)
+(*        quantifier is over rules: for one fixed rule the "only if"  *)
+(*        is false (proposicion16_fixed_rule_only_if_fails: equal     *)
+(*        keys, constant rule).  proposicion16_i_alphabet: the same   *)
+(*        iff over rules into any A with two distinct letters.        *)
+(*        proposicion1_per_cell: one-hot keys, so Proposicion 1 per   *)
+(*        cell is the case g = 1.                                     *)
+(*        p16_unit_distinct_strict: distinct unit keys have g &gt; 0,    *)
+(*        without orthogonality; proposicion16_counterexample: the    *)
+(*        paper's C1 = (1,0), C2 = (2,1/10), independent but not unit,*)
+(*        with &lt;C1,C1&gt; &lt; &lt;C1,C2&gt;.                                     *)
+(*  (ii)  proposicion16_ii: |b(T) - V_s| &lt;= 2 Vmax (m-1) e^(-g/T),    *)
+(*        for every g that is a Gram gap (gap_at g; the paper's g,    *)
+(*        a minimum over pairs, is one).  proposicion16_ii_wedge: for *)
+(*        unit keys &lt;a,a&gt; - &lt;a,b&gt; &gt;= 1/2 ||a wedge b||^2 (Lagrange's  *)
+(*        identity of BivectorLagrange.v).                            *)
+(*  (iii) proposicion16_iii: below T_star = g / ln(4 Vmax (m-1)/dA),  *)
+(*        rounding b(T) to the nearest letter returns V_s exactly.    *)
+(*        ln(...) &gt; 0 is DERIVED, not assumed: it follows from one    *)
+(*        virtue differing from V_s (dA &lt;= 2 Vmax, m &gt;= 2).  The      *)
+(*        complementary case, all virtues equal, gives b(T) = V_s at  *)
+(*        every T (proposicion16_iii_constant).                       *)
+(*                                                                    *)
+(* Proposicion 17                                                     *)
+(*  (i)   proposicion17_i: every coupling of w(T) with the Dirac at s *)
+(*        has cost sum_i w_i rho(i,s), so the infimum is attained     *)
+(*        with no optimization gap; proposicion17_coupling_exists:    *)
+(*        the set of couplings is not empty.                          *)
+(*  (ii)  proposicion17_ii: d_rho(T) &lt;= rho_max (m-1) e^(-g/T);       *)
+(*        proposicion17_dominates: |b(T) - V_s| &lt;= d_|.|(T);          *)
+(*        proposicion17_sandwich: rho_min (1 - w_s) &lt;= d_rho &lt;=       *)
+(*        rho_max (1 - w_s), the off-target mass of Observacion 12.   *)
+(*        Of the metric axioms only rho(s,s) = 0 and rho &gt;= 0 are     *)
+(*        used.                                                       *)
+(*                                                                    *)
+(* Proposicion 18, analytic layer (section Proposicion18): with the  *)
+(* union bound per step and E &lt;= N P as hypotheses, the partial sums *)
+(* of D_T are &lt;= c/(1-c)^2 N^2 eps (proposicion18_partial_bound) and *)
+(* D_T converges below that bound (proposicion18_converges), via the  *)
+(* closed form of sum k c^k.  proposicion16_offtarget_mass gives the  *)
+(* per-cell eps = (m-1) e^(-g/T).  NOT here: the probability model of  *)
+(* the sampled chain (that its per-step divergence obeys the union  *)
+(* bound); the project has no measure on trajectories.               *)
+(* Coq.Reals + Lra + Lia; nothing admitted, no axioms of its own.    *)
+(**********************************************************************)
+
+
+
+Open Scope R_scope.
+
+(* ---------- generic finite-sum helpers ---------- *)
+
+Lemma p16_sum_delta (f : nat -&gt; R) (s n : nat) :
+  (s &lt;= n)%nat -&gt; sum_f_R0 (fun k =&gt; delta s k * f k) n = f s.
+Proof. intro Hs. pose proof (ip_delta_left s n f Hs) as H. unfold ip in H. exact H. Qed.
+
+Lemma p16_delta_01 (s k : nat) : 0 &lt;= delta s k &lt;= 1.
+Proof. unfold delta. destruct (Nat.eq_dec k s); lra. Qed.
+
+Lemma p16_sum_off (f : nat -&gt; R) (s n : nat) :
+  (s &lt;= n)%nat -&gt; sum_f_R0 (fun k =&gt; f k * (1 - delta s k)) n = sum_f_R0 f n - f s.
+Proof.
+  intro Hs.
+  rewrite (sum_eq (fun k =&gt; f k * (1 - delta s k)) (fun k =&gt; f k - delta s k * f k) n)
+    by (intros; ring).
+  rewrite sm_sum_sub, p16_sum_delta by exact Hs. reflexivity.
+Qed.
+
+(* a sum whose s-th term vanishes and whose other terms are at most c is at most n*c *)
+Lemma p16_sum_offtarget (f : nat -&gt; R) (c : R) (s n : nat) :
+  (s &lt;= n)%nat -&gt; f s = 0 -&gt; (forall k, (k &lt;= n)%nat -&gt; k &lt;&gt; s -&gt; f k &lt;= c) -&gt;
+  sum_f_R0 f n &lt;= INR n * c.
+Proof.
+  intros Hs H0 Hc.
+  apply Rle_trans with (sum_f_R0 (fun k =&gt; c * (1 - delta s k)) n).
+  - apply sum_Rle. intros k Hk. destruct (Nat.eq_dec k s) as [-&gt; | Hne].
+    + rewrite H0, delta_diag. lra.
+    + rewrite delta_offdiag by exact Hne. pose proof (Hc k Hk Hne). lra.
+  - rewrite (p16_sum_off (fun _ =&gt; c) s n Hs), sum_cte, S_INR. lra.
+Qed.
+
+(* the k-th term of a nonnegative sum, and two distinct terms, are at most the sum *)
+Lemma p16_two_terms_le_sum (f : nat -&gt; R) (i j n : nat) :
+  (forall k, (k &lt;= n)%nat -&gt; 0 &lt;= f k) -&gt; (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; i &lt;&gt; j -&gt;
+  f i + f j &lt;= sum_f_R0 f n.
+Proof.
+  intros Hf Hi Hj Hij.
+  apply Rle_trans with (sum_f_R0 (fun k =&gt; delta i k * f k + delta j k * f k) n).
+  - rewrite plus_sum, p16_sum_delta, p16_sum_delta by assumption. lra.
+  - apply sum_Rle. intros k Hk. pose proof (Hf k Hk) as Hfk. unfold delta.
+    destruct (Nat.eq_dec k i), (Nat.eq_dec k j); try lia; lra.
+Qed.
+
+(* an explicit finite minimum *)
+Fixpoint p16_minR (f : nat -&gt; R) (m : nat) : R :=
+  match m with
+  | O =&gt; f O
+  | S m' =&gt; Rmin (p16_minR f m') (f (S m'))
+  end.
+
+Lemma p16_minR_le (f : nat -&gt; R) (m k : nat) : (k &lt;= m)%nat -&gt; p16_minR f m &lt;= f k.
+Proof.
+  induction m as [| m IH]; intro Hk; simpl.
+  - assert (k = O) by lia. subst. lra.
+  - destruct (Nat.eq_dec k (S m)) as [-&gt; | Hne].
+    + apply Rmin_r.
+    + apply Rle_trans with (p16_minR f m); [apply Rmin_l | apply IH; lia].
+Qed.
+
+Lemma p16_minR_pos (f : nat -&gt; R) (m : nat) :
+  (forall k, (k &lt;= m)%nat -&gt; 0 &lt; f k) -&gt; 0 &lt; p16_minR f m.
+Proof.
+  induction m as [| m IH]; intro Hf; simpl.
+  - apply Hf. lia.
+  - assert (0 &lt; p16_minR f m) by (apply IH; intros; apply Hf; lia).
+    assert (0 &lt; f (S m)) by (apply Hf; lia).
+    unfold Rmin. destruct (Rle_dec (p16_minR f m) (f (S m))); lra.
+Qed.
+
+(* e^{-g/T} &lt; T/g, from e^x &gt; 1 + x *)
+Lemma p16_exp_neg_lt (g T : R) : 0 &lt; g -&gt; 0 &lt; T -&gt; exp (- g / T) &lt; T / g.
+Proof.
+  intros Hg HT.
+  assert (Hx : 0 &lt; g / T) by (unfold Rdiv; apply Rmult_lt_0_compat; [lra | apply Rinv_0_lt_compat; lra]).
+  assert (He : 1 + g / T &lt; exp (g / T)) by (apply exp_ineq1; (lra || (apply Rgt_not_eq; lra))).
+  assert (Hm : - g / T = - (g / T)) by (field; lra).
+  rewrite Hm, exp_Ropp.
+  assert (Hinv : T / g = / (g / T)) by (field; split; lra).
+  rewrite Hinv. apply Rinv_lt_contravar; [apply Rmult_lt_0_compat; lra | lra].
+Qed.
+
+(* ---------- Proposicion 16 ---------- *)
+
+Section Proposicion16.
+
+Variables (n d : nat) (C : nat -&gt; nat -&gt; R).
+
+(* valences of Definicion 2 with the query N = C_s *)
+Definition p16a (s k : nat) : R := ip (C s) (C k) d.
+
+(* b(T) of Definicion 2: sum_k w_k V_k, w = softmax(alpha / T) *)
+Definition p16b (s : nat) (V : nat -&gt; R) (T : R) : R :=
+  sum_f_R0 (fun k =&gt; smw (p16a s) T n k * V k) n.
+
+(* g is a Gram self-dominance gap: every key beats every other key by at least g *)
+Definition gap_at (g : R) : Prop :=
+  forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; i &lt;&gt; j -&gt; ip (C i) (C j) d &lt;= ip (C i) (C i) d - g.
+
+Definition strict_self_dominance : Prop :=
+  forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; i &lt;&gt; j -&gt; ip (C i) (C j) d &lt; ip (C i) (C i) d.
+
+Lemma p16_weight_le_ratio (s k : nat) (T : R) :
+  (s &lt;= n)%nat -&gt; 0 &lt; T -&gt; smw (p16a s) T n k &lt;= exp ((p16a s k - p16a s s) / T).
+Proof.
+  intros Hs HT.
+  assert (HZ : exp (p16a s s / T) &lt;= smZ (p16a s) T n).
+  { pose proof (obs12_term_le_sum (fun i =&gt; exp (p16a s i / T)) s n) as H. cbv beta in H.
+    unfold smZ. apply H; [intros; apply Rlt_le, exp_pos | exact Hs]. }
+  assert (Heq : exp ((p16a s k - p16a s s) / T) = exp (p16a s k / T) * / exp (p16a s s / T)).
+  { rewrite &lt;- exp_Ropp, &lt;- exp_plus. f_equal. field. lra. }
+  rewrite Heq. unfold smw.
+  set (E1 := exp (p16a s k / T)). set (E2 := exp (p16a s s / T)). set (Z := smZ (p16a s) T n).
+  assert (0 &lt; E1) by apply exp_pos. assert (0 &lt; E2) by apply exp_pos.
+  unfold Rdiv. apply Rmult_le_compat_l; [lra |]. apply Rinv_le_contravar; assumption.
+Qed.
+
+Lemma p16_weight_gap (g : R) (s k : nat) (T : R) :
+  gap_at g -&gt; (s &lt;= n)%nat -&gt; (k &lt;= n)%nat -&gt; k &lt;&gt; s -&gt; 0 &lt; T -&gt;
+  smw (p16a s) T n k &lt;= exp (- g / T).
+Proof.
+  intros Hgap Hs Hk Hks HT.
+  apply Rle_trans with (exp ((p16a s k - p16a s s) / T)); [apply p16_weight_le_ratio; assumption |].
+  assert (Hd : p16a s k - p16a s s &lt;= - g).
+  { unfold p16a. pose proof (Hgap s k Hs Hk (not_eq_sym Hks)). lra. }
+  assert (Hq : (p16a s k - p16a s s) / T &lt;= - g / T).
+  { unfold Rdiv. apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; lra | lra]. }
+  destruct (Rle_lt_or_eq_dec _ _ Hq) as [Hlt | Heq].
+  - left. apply exp_increasing. exact Hlt.
+  - right. rewrite Heq. reflexivity.
+Qed.
+
+Lemma p16_b_minus (s : nat) (V : nat -&gt; R) (T : R) :
+  p16b s V T - V s = sum_f_R0 (fun k =&gt; smw (p16a s) T n k * (V k - V s)) n.
+Proof.
+  unfold p16b.
+  rewrite (sum_eq (fun k =&gt; smw (p16a s) T n k * (V k - V s))
+                  (fun k =&gt; smw (p16a s) T n k * V k - smw (p16a s) T n k * V s) n)
+    by (intros; ring).
+  rewrite sm_sum_sub, (sm_sum_scal_r (smw (p16a s) T n) (V s) n), smw_sum. ring.
+Qed.
+
+(* the triangle step; for rho = |.| this is Proposicion 17's dominance |b - V_s| &lt;= d_rho *)
+Lemma p16_triangle (s : nat) (V : nat -&gt; R) (T : R) :
+  Rabs (p16b s V T - V s) &lt;= sum_f_R0 (fun k =&gt; smw (p16a s) T n k * Rabs (V k - V s)) n.
+Proof.
+  rewrite p16_b_minus.
+  apply Rle_trans with (sum_f_R0 (fun k =&gt; Rabs (smw (p16a s) T n k * (V k - V s))) n);
+    [apply sum_f_R0_triangle |].
+  apply sum_Rle. intros k Hk. rewrite Rabs_mult, (Rabs_pos_eq (smw (p16a s) T n k));
+    [lra | left; apply smw_pos].
+Qed.
+
+(* (ii): |b(T) - V_s| &lt;= 2 Vmax (m-1) e^{-g/T}, with m - 1 = n *)
+Theorem proposicion16_ii (g Vmax : R) (s : nat) (V : nat -&gt; R) (T : R) :
+  gap_at g -&gt; (s &lt;= n)%nat -&gt; 0 &lt; T -&gt; (forall k, (k &lt;= n)%nat -&gt; Rabs (V k) &lt;= Vmax) -&gt;
+  Rabs (p16b s V T - V s) &lt;= 2 * Vmax * INR n * exp (- g / T).
+Proof.
+  intros Hgap Hs HT HV.
+  apply Rle_trans with (sum_f_R0 (fun k =&gt; smw (p16a s) T n k * Rabs (V k - V s)) n);
+    [apply p16_triangle |].
+  replace (2 * Vmax * INR n * exp (- g / T)) with (INR n * (exp (- g / T) * (2 * Vmax))) by ring.
+  apply (p16_sum_offtarget _ _ s n); [exact Hs | cbv beta; unfold Rminus; rewrite Rplus_opp_r, Rabs_R0; ring |].
+  intros k Hk Hks. cbv beta.
+  assert (H1 : Rabs (V k - V s) &lt;= 2 * Vmax).
+  { unfold Rminus. apply Rle_trans with (Rabs (V k) + Rabs (- V s)); [apply Rabs_triang |].
+    rewrite Rabs_Ropp. pose proof (HV k Hk). pose proof (HV s Hs). lra. }
+  apply Rmult_le_compat; [left; apply smw_pos | apply Rabs_pos | | exact H1].
+  apply (p16_weight_gap g s k T); assumption.
+Qed.
+
+(* the explicit Gram gap exists as soon as every key strictly self-dominates *)
+Definition p16_pairgap (i j : nat) : R :=
+  if Nat.eq_dec i j then 1 else ip (C i) (C i) d - ip (C i) (C j) d.
+
+Lemma p16_strict_has_gap : strict_self_dominance -&gt; exists g, 0 &lt; g /\ gap_at g.
+Proof.
+  intro Hs.
+  exists (p16_minR (fun i =&gt; p16_minR (p16_pairgap i) n) n). split.
+  - apply p16_minR_pos. intros i Hi. apply p16_minR_pos. intros j Hj. unfold p16_pairgap.
+    destruct (Nat.eq_dec i j) as [_ | Hne]; [lra |]. pose proof (Hs i j Hi Hj Hne). lra.
+  - intros i j Hi Hj Hij.
+    pose proof (p16_minR_le (fun i =&gt; p16_minR (p16_pairgap i) n) n i Hi) as H1. cbv beta in H1.
+    pose proof (p16_minR_le (p16_pairgap i) n j Hj) as H2.
+    assert (H3 : p16_pairgap i j = ip (C i) (C i) d - ip (C i) (C j) d).
+    { unfold p16_pairgap. destruct (Nat.eq_dec i j) as [E | _]; [contradiction | reflexivity]. }
+    lra.
+Qed.
+
+(* the CA bridge F_CA = lim_{T-&gt;0+} G_att(T) o enc at key s, for rule V *)
+Definition p16_bridge (s : nat) (V : nat -&gt; R) : Prop :=
+  forall eps, 0 &lt; eps -&gt; exists T0, 0 &lt; T0 /\
+    forall T, 0 &lt; T &lt; T0 -&gt; Rabs (p16b s V T - V s) &lt; eps.
+
+Lemma p16_bridge_from_gap (g : R) (s : nat) (V : nat -&gt; R) :
+  0 &lt; g -&gt; gap_at g -&gt; (s &lt;= n)%nat -&gt; p16_bridge s V.
+Proof.
+  intros Hg Hgap Hs eps Heps.
+  set (M := sum_f_R0 (fun k =&gt; Rabs (V k)) n).
+  assert (HM : forall k, (k &lt;= n)%nat -&gt; Rabs (V k) &lt;= M).
+  { intros k Hk. pose proof (obs12_term_le_sum (fun k =&gt; Rabs (V k)) k n) as H. cbv beta in H.
+    apply H; [intros; apply Rabs_pos | exact Hk]. }
+  assert (HM0 : 0 &lt;= M) by (apply Rle_trans with (Rabs (V s)); [apply Rabs_pos | apply HM; exact Hs]).
+  set (K := 2 * M * INR n).
+  assert (HK : 0 &lt;= K) by (unfold K; pose proof (pos_INR n); apply Rmult_le_pos; [lra | exact H]).
+  exists (eps * g / (K + 1)). split.
+  - unfold Rdiv. apply Rmult_lt_0_compat; [apply Rmult_lt_0_compat; lra | apply Rinv_0_lt_compat; lra].
+  - intros T [HT HT0].
+    apply Rle_lt_trans with (K * exp (- g / T)); [unfold K; apply proposicion16_ii; assumption |].
+    assert (Hexp : exp (- g / T) &lt; T / g) by (apply p16_exp_neg_lt; assumption).
+    assert (H1 : K * exp (- g / T) &lt;= K * (T / g)) by (apply Rmult_le_compat_l; lra).
+    assert (H2 : (K + 1) * T &lt; eps * g).
+    { assert (HK1 : 0 &lt; K + 1) by lra.
+      apply Rmult_lt_compat_l with (r := K + 1) in HT0; [| exact HK1].
+      replace ((K + 1) * (eps * g / (K + 1))) with (eps * g) in HT0 by (field; lra). exact HT0. }
+    assert (H3 : K * (T / g) &lt;= (K + 1) * T / g).
+    { unfold Rdiv. assert (0 &lt; / g) by (apply Rinv_0_lt_compat; lra).
+      assert (0 &lt;= T * / g) by (apply Rmult_le_pos; lra). nra. }
+    assert (H4 : (K + 1) * T / g &lt; eps).
+    { apply Rmult_lt_reg_r with g; [exact Hg |].
+      replace ((K + 1) * T / g * g) with ((K + 1) * T) by (field; lra). exact H2. }
+    lra.
+Qed.
+
+(* (i), "if": strict self-dominance gives the bridge at every key, for EVERY rule *)
+Theorem proposicion16_i_if :
+  strict_self_dominance -&gt; forall s V, (s &lt;= n)%nat -&gt; p16_bridge s V.
+Proof.
+  intros Hsd s V Hs. destruct (p16_strict_has_gap Hsd) as [g [Hg Hgap]].
+  apply (p16_bridge_from_gap g); assumption.
+Qed.
+
+(* (i), "only if": if some key i does not strictly beat key j, the binary rule
+   V_i = 0, V_k = 1 (k &lt;&gt; i) misses by at least 1/2 at EVERY temperature *)
+Definition p16_witness_rule (i : nat) (k : nat) : R := if Nat.eq_dec k i then 0 else 1.
+
+Lemma p16_witness_misses (i j : nat) (T : R) :
+  (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; i &lt;&gt; j -&gt; ip (C i) (C i) d &lt;= ip (C i) (C j) d -&gt; 0 &lt; T -&gt;
+  / 2 &lt;= Rabs (p16b i (p16_witness_rule i) T - p16_witness_rule i i).
+Proof.
+  intros Hi Hj Hij Hle HT.
+  assert (Hb : p16b i (p16_witness_rule i) T = 1 - smw (p16a i) T n i).
+  { unfold p16b.
+    rewrite (sum_eq (fun k =&gt; smw (p16a i) T n k * p16_witness_rule i k)
+                    (fun k =&gt; smw (p16a i) T n k * (1 - delta i k)) n).
+    - rewrite (p16_sum_off (smw (p16a i) T n) i n Hi), smw_sum. reflexivity.
+    - intros k Hk. unfold p16_witness_rule. destruct (Nat.eq_dec k i) as [-&gt; | Hne].
+      + rewrite delta_diag. ring.
+      + rewrite delta_offdiag by exact Hne. ring. }
+  assert (Hwij : smw (p16a i) T n i &lt;= smw (p16a i) T n j).
+  { unfold smw, p16a. assert (HZ := smZ_pos (fun k =&gt; ip (C i) (C k) d) T n).
+    unfold Rdiv. apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; exact HZ |].
+    assert (Hq : ip (C i) (C i) d * / T &lt;= ip (C i) (C j) d * / T).
+    { apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; lra | exact Hle]. }
+    destruct (Rle_lt_or_eq_dec _ _ Hq) as [Hlt | Heq].
+    - left. apply exp_increasing. exact Hlt.
+    - right. rewrite Heq. reflexivity. }
+  assert (Hsum : smw (p16a i) T n i + smw (p16a i) T n j &lt;= 1).
+  { rewrite &lt;- (smw_sum (p16a i) T n). apply p16_two_terms_le_sum; try assumption.
+    intros; left; apply smw_pos. }
+  assert (Hv : p16_witness_rule i i = 0).
+  { unfold p16_witness_rule. destruct (Nat.eq_dec i i) as [_ | E]; [reflexivity | contradiction]. }
+  rewrite Hb, Hv, Rminus_0_r, Rabs_pos_eq; lra.
+Qed.
+
+Theorem proposicion16_i_only_if :
+  (forall s V, (s &lt;= n)%nat -&gt; p16_bridge s V) -&gt; strict_self_dominance.
+Proof.
+  intros Hbr i j Hi Hj Hij.
+  destruct (Rlt_dec (ip (C i) (C j) d) (ip (C i) (C i) d)) as [Hlt | Hge]; [exact Hlt | exfalso].
+  apply Rnot_lt_le in Hge.
+  destruct (Hbr i (p16_witness_rule i) Hi (/ 2)) as [T0 [HT0 HT]]; [lra |].
+  assert (Hh : 0 &lt; T0 / 2 &lt; T0) by lra.
+  pose proof (HT (T0 / 2) Hh) as Hlt.
+  pose proof (p16_witness_misses i j (T0 / 2) Hi Hj Hij Hge (proj1 Hh)). lra.
+Qed.
+
+Theorem proposicion16_i :
+  strict_self_dominance &lt;-&gt; (forall s V, (s &lt;= n)%nat -&gt; p16_bridge s V).
+Proof. split; [apply proposicion16_i_if | apply proposicion16_i_only_if]. Qed.
+
+(* (i) for an alphabet A: the "only if" needs only two distinct letters a, a' of A.
+   With one letter every rule is constant and the "only if" fails. *)
+Lemma p16_selfweight_half (i j : nat) (T : R) :
+  (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; i &lt;&gt; j -&gt; ip (C i) (C i) d &lt;= ip (C i) (C j) d -&gt; 0 &lt; T -&gt;
+  smw (p16a i) T n i &lt;= / 2.
+Proof.
+  intros Hi Hj Hij Hle HT.
+  assert (Hwij : smw (p16a i) T n i &lt;= smw (p16a i) T n j).
+  { unfold smw, p16a. assert (HZ := smZ_pos (fun k =&gt; ip (C i) (C k) d) T n).
+    unfold Rdiv. apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; exact HZ |].
+    assert (Hq : ip (C i) (C i) d * / T &lt;= ip (C i) (C j) d * / T).
+    { apply Rmult_le_compat_r; [left; apply Rinv_0_lt_compat; lra | exact Hle]. }
+    destruct (Rle_lt_or_eq_dec _ _ Hq) as [Hlt | Heq].
+    - left. apply exp_increasing. exact Hlt.
+    - right. rewrite Heq. reflexivity. }
+  assert (Hsum : smw (p16a i) T n i + smw (p16a i) T n j &lt;= 1).
+  { rewrite &lt;- (smw_sum (p16a i) T n). apply p16_two_terms_le_sum; try assumption.
+    intros; left; apply smw_pos. }
+  lra.
+Qed.
+
+(* the two-letter witness: V_i = a, every other virtue a' *)
+Definition p16_letter_rule (a a' : R) (i k : nat) : R := a' + (a - a') * delta i k.
+
+Lemma p16_letter_b (a a' : R) (i : nat) (T : R) : (i &lt;= n)%nat -&gt;
+  p16b i (p16_letter_rule a a' i) T = a' + (a - a') * smw (p16a i) T n i.
+Proof.
+  intro Hi. unfold p16b, p16_letter_rule.
+  rewrite (sum_eq (fun k =&gt; smw (p16a i) T n k * (a' + (a - a') * delta i k))
+                  (fun k =&gt; smw (p16a i) T n k * a' +
+                            (delta i k * smw (p16a i) T n k) * (a - a')) n)
+    by (intros; ring).
+  rewrite plus_sum, &lt;- scal_sum, &lt;- scal_sum, smw_sum,
+          (p16_sum_delta (smw (p16a i) T n) i n Hi). ring.
+Qed.
+
+(* (i), "only if", for an alphabet A with two distinct letters a, a' *)
+Theorem proposicion16_i_alphabet (inA : R -&gt; Prop) (a a' : R) :
+  inA a -&gt; inA a' -&gt; a &lt;&gt; a' -&gt;
+  (strict_self_dominance &lt;-&gt;
+   (forall s V, (s &lt;= n)%nat -&gt; (forall k, inA (V k)) -&gt; p16_bridge s V)).
+Proof.
+  intros Ha Ha' Hne. split.
+  - intros Hsd s V Hs _. apply proposicion16_i_if; assumption.
+  - intros Hbr i j Hi Hj Hij.
+    destruct (Rlt_dec (ip (C i) (C j) d) (ip (C i) (C i) d)) as [Hlt | Hge]; [exact Hlt | exfalso].
+    apply Rnot_lt_le in Hge.
+    assert (Hgap : 0 &lt; Rabs (a' - a)) by (apply Rabs_pos_lt; lra).
+    assert (HinA : forall k, inA (p16_letter_rule a a' i k)).
+    { intro k. unfold p16_letter_rule, delta. destruct (Nat.eq_dec k i).
+      - replace (a' + (a - a') * 1) with a by ring. exact Ha.
+      - replace (a' + (a - a') * 0) with a' by ring. exact Ha'. }
+    destruct (Hbr i (p16_letter_rule a a' i) Hi HinA (Rabs (a' - a) / 2)) as [T0 [HT0 HT]]; [lra |].
+    assert (Hh : 0 &lt; T0 / 2 &lt; T0) by lra.
+    pose proof (HT (T0 / 2) Hh) as Hlt.
+    pose proof (p16_selfweight_half i j (T0 / 2) Hi Hj Hij Hge (proj1 Hh)) as Hw.
+    pose proof (smw_pos (p16a i) (T0 / 2) n i) as Hw0.
+    rewrite (p16_letter_b a a' i (T0 / 2) Hi) in Hlt.
+    assert (Hv : p16_letter_rule a a' i i = a).
+    { unfold p16_letter_rule. rewrite delta_diag. ring. }
+    rewrite Hv in Hlt.
+    replace (a' + (a - a') * smw (p16a i) (T0 / 2) n i - a)
+      with ((a' - a) * (1 - smw (p16a i) (T0 / 2) n i)) in Hlt by ring.
+    rewrite Rabs_mult, (Rabs_pos_eq (1 - _)) in Hlt by lra.
+    assert (Rabs (a' - a) / 2 &lt;= Rabs (a' - a) * (1 - smw (p16a i) (T0 / 2) n i)) by nra.
+    lra.
+Qed.
+
+(* (iii): rounding to the nearest letter is exact below T* = g / ln(4 Vmax (m-1) / delta_A).
+   ln(...) &gt; 0 is not assumed: it follows as soon as some virtue differs from V_s. *)
+Theorem proposicion16_iii (g Vmax dA : R) (inA : R -&gt; Prop) (s : nat) (V : nat -&gt; R) (T : R) :
+  gap_at g -&gt; 0 &lt; g -&gt; (s &lt;= n)%nat -&gt; 0 &lt; T -&gt;
+  (forall k, (k &lt;= n)%nat -&gt; Rabs (V k) &lt;= Vmax) -&gt;
+  (forall k, (k &lt;= n)%nat -&gt; inA (V k)) -&gt;
+  0 &lt; dA -&gt; (forall a a', inA a -&gt; inA a' -&gt; a &lt;&gt; a' -&gt; dA &lt;= Rabs (a - a')) -&gt;
+  (exists k, (k &lt;= n)%nat /\ V k &lt;&gt; V s) -&gt;
+  T &lt; g / ln (4 * Vmax * INR n / dA) -&gt;
+  1 &lt; 4 * Vmax * INR n / dA /\
+  forall a, inA a -&gt; a &lt;&gt; V s -&gt; Rabs (p16b s V T - V s) &lt; Rabs (p16b s V T - a).
+Proof.
+  intros Hgap Hg Hs HT HV HA HdA Hsep [k [Hk Hks]] HTs.
+  assert (Hnk : k &lt;&gt; s) by (intro E; subst; contradiction).
+  assert (Hn1 : 1 &lt;= INR n).
+  { replace 1 with (INR 1) by reflexivity. apply le_INR.
+    destruct (Nat.eq_dec k O); destruct (Nat.eq_dec s O); lia. }
+  assert (HdV : dA &lt;= 2 * Vmax).
+  { apply Rle_trans with (Rabs (V k - V s)); [apply Hsep; auto |].
+    unfold Rminus. apply Rle_trans with (Rabs (V k) + Rabs (- V s)); [apply Rabs_triang |].
+    rewrite Rabs_Ropp. pose proof (HV k Hk). pose proof (HV s Hs). lra. }
+  assert (HVm : 0 &lt; Vmax) by lra.
+  set (L := 4 * Vmax * INR n / dA).
+  assert (HL : 1 &lt; L).
+  { unfold L. apply Rmult_lt_reg_r with dA; [exact HdA |].
+    replace (4 * Vmax * INR n / dA * dA) with (4 * Vmax * INR n) by (field; lra).
+    assert (4 * Vmax &lt;= 4 * Vmax * INR n) by (rewrite &lt;- (Rmult_1_r (4 * Vmax)) at 1;
+      apply Rmult_le_compat_l; lra). lra. }
+  split; [exact HL |].
+  assert (HlnL : 0 &lt; ln L) by (rewrite &lt;- ln_1; apply ln_increasing; lra).
+  assert (HTl : T * ln L &lt; g).
+  { change (ln (4 * Vmax * INR n / dA)) with (ln L) in HTs.
+    apply Rmult_lt_compat_r with (r := ln L) in HTs; [| exact HlnL].
+    replace (g / ln L * ln L) with g in HTs by (field; lra). exact HTs. }
+  assert (Hq : - g / T &lt; - ln L).
+  { apply Rmult_lt_reg_r with T; [exact HT |].
+    replace (- g / T * T) with (- g) by (field; lra). lra. }
+  assert (He : exp (- g / T) &lt; / L).
+  { rewrite &lt;- (exp_ln L) by lra. rewrite &lt;- exp_Ropp. apply exp_increasing. exact Hq. }
+  assert (Hhalf : 2 * Vmax * INR n * / L = dA / 2) by (unfold L; field; split; lra).
+  assert (Hb : Rabs (p16b s V T - V s) &lt; dA / 2).
+  { apply Rle_lt_trans with (2 * Vmax * INR n * exp (- g / T)); [apply proposicion16_ii; assumption |].
+    rewrite &lt;- Hhalf. apply Rmult_lt_compat_l; [| exact He].
+    apply Rmult_lt_0_compat; lra. }
+  intros a Ha Hne.
+  assert (Hsa : dA &lt;= Rabs (V s - a)) by (apply Hsep; auto).
+  assert (Htri : Rabs (V s - a) &lt;= Rabs (V s - p16b s V T) + Rabs (p16b s V T - a)).
+  { replace (V s - a) with ((V s - p16b s V T) + (p16b s V T - a)) by ring. apply Rabs_triang. }
+  rewrite (Rabs_minus_sym (V s) (p16b s V T)) in Htri. lra.
+Qed.
+
+(* the trivial complement of (iii): if every virtue equals V_s, b(T) = V_s at every T *)
+Lemma proposicion16_iii_constant (s : nat) (V : nat -&gt; R) (T : R) :
+  (forall k, (k &lt;= n)%nat -&gt; V k = V s) -&gt; p16b s V T = V s.
+Proof.
+  intro HV. assert (H := p16_b_minus s V T).
+  rewrite (sum_eq _ (fun _ =&gt; 0) n) in H by (intros k Hk; rewrite (HV k Hk); ring).
+  rewrite sum_cte in H. lra.
+Qed.
+
+(* the per-cell off-target mass of Observacion 12 is at most eps(T) = (m-1) e^{-g/T};
+   this is the eps(T) that Proposicion 18 feeds into its union bound *)
+Theorem proposicion16_offtarget_mass (g : R) (s : nat) (T : R) :
+  gap_at g -&gt; (s &lt;= n)%nat -&gt; 0 &lt; T -&gt; 1 - smw (p16a s) T n s &lt;= INR n * exp (- g / T).
+Proof.
+  intros Hgap Hs HT.
+  rewrite &lt;- (smw_sum (p16a s) T n), &lt;- (p16_sum_off (smw (p16a s) T n) s n Hs).
+  apply (p16_sum_offtarget _ _ s n); [exact Hs | cbv beta; rewrite delta_diag; ring |].
+  intros k Hk Hks. cbv beta. rewrite delta_offdiag by exact Hks.
+  apply Rle_trans with (smw (p16a s) T n k); [right; ring |].
+  apply (p16_weight_gap g s k T); assumption.
+Qed.
+
+(* ---------- Proposicion 17: the Kantorovich distance to the hard shadow ---------- *)
+
+(* a coupling of w(T) (first marginal) with the Dirac at index s (second marginal) *)
+Definition p17_coupling (s : nat) (T : R) (pi : nat -&gt; nat -&gt; R) : Prop :=
+  (forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; 0 &lt;= pi i j) /\
+  (forall i, (i &lt;= n)%nat -&gt; sum_f_R0 (fun j =&gt; pi i j) n = smw (p16a s) T n i) /\
+  (forall j, (j &lt;= n)%nat -&gt; sum_f_R0 (fun i =&gt; pi i j) n = delta s j).
+
+Definition p17_cost (pi rho : nat -&gt; nat -&gt; R) : R :=
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; pi i j * rho i j) n) n.
+
+(* d_rho(T) of Proposicion 17(i): the cost of every coupling *)
+Definition p17_d (s : nat) (rho : nat -&gt; nat -&gt; R) (T : R) : R :=
+  sum_f_R0 (fun i =&gt; smw (p16a s) T n i * rho i s) n.
+
+Lemma p17_single (f : nat -&gt; R) (s : nat) :
+  (s &lt;= n)%nat -&gt; (forall k, (k &lt;= n)%nat -&gt; k &lt;&gt; s -&gt; f k = 0) -&gt; sum_f_R0 f n = f s.
+Proof.
+  intros Hs Hf. rewrite &lt;- (p16_sum_delta f s n Hs).
+  apply sum_eq. intros k Hk. destruct (Nat.eq_dec k s) as [-&gt; | Hne].
+  - rewrite delta_diag. ring.
+  - rewrite delta_offdiag, (Hf k Hk Hne) by exact Hne. ring.
+Qed.
+
+(* (i): the coupling set has one cost, so the infimum is attained with no optimization gap *)
+Theorem proposicion17_i (s : nat) (T : R) (pi rho : nat -&gt; nat -&gt; R) :
+  (s &lt;= n)%nat -&gt; p17_coupling s T pi -&gt; p17_cost pi rho = p17_d s rho T.
+Proof.
+  intros Hs [Hpos [Hrow Hcol]].
+  assert (Hz : forall i j, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; j &lt;&gt; s -&gt; pi i j = 0).
+  { intros i j Hi Hj Hjs.
+    assert (Hc : sum_f_R0 (fun i =&gt; pi i j) n = 0) by (rewrite (Hcol j Hj), delta_offdiag by exact Hjs; reflexivity).
+    exact (sum_nonneg_all_zero (fun i =&gt; pi i j) n (fun i Hi' =&gt; Hpos i j Hi' Hj) Hc i Hi). }
+  unfold p17_cost, p17_d. apply sum_eq. intros i Hi.
+  rewrite (p17_single (fun j =&gt; pi i j * rho i j) s Hs)
+    by (intros k Hk Hks; rewrite (Hz i k Hi Hk Hks); ring).
+  assert (Hpi : pi i s = smw (p16a s) T n i).
+  { rewrite &lt;- (Hrow i Hi). symmetry. apply (p17_single (fun j =&gt; pi i j) s Hs).
+    intros k Hk Hks. exact (Hz i k Hi Hk Hks). }
+  rewrite Hpi. reflexivity.
+Qed.
+
+(* the coupling set is not empty: w(T) times the Dirac *)
+Theorem proposicion17_coupling_exists (s : nat) (T : R) :
+  (s &lt;= n)%nat -&gt; p17_coupling s T (fun i j =&gt; smw (p16a s) T n i * delta s j).
+Proof.
+  intro Hs. split; [| split].
+  - intros i j _ _. apply Rmult_le_pos; [left; apply smw_pos | apply p16_delta_01].
+  - intros i Hi. cbv beta.
+    rewrite (sum_eq _ (fun j =&gt; delta s j * smw (p16a s) T n i) n) by (intros; ring).
+    apply (p16_sum_delta (fun _ =&gt; smw (p16a s) T n i) s n Hs).
+  - intros j Hj. cbv beta.
+    rewrite (sm_sum_scal_r (smw (p16a s) T n) (delta s j) n), smw_sum. ring.
+Qed.
+
+(* (ii): d_rho(T) &lt;= rho_max (m-1) e^{-g/T} *)
+Theorem proposicion17_ii (g rmax : R) (s : nat) (rho : nat -&gt; nat -&gt; R) (T : R) :
+  gap_at g -&gt; (s &lt;= n)%nat -&gt; 0 &lt; T -&gt; rho s s = 0 -&gt;
+  (forall k, (k &lt;= n)%nat -&gt; k &lt;&gt; s -&gt; 0 &lt;= rho k s &lt;= rmax) -&gt;
+  p17_d s rho T &lt;= rmax * INR n * exp (- g / T).
+Proof.
+  intros Hgap Hs HT H0 Hr. unfold p17_d.
+  replace (rmax * INR n * exp (- g / T)) with (INR n * (exp (- g / T) * rmax)) by ring.
+  apply (p16_sum_offtarget _ _ s n); [exact Hs | cbv beta; rewrite H0; ring |].
+  intros k Hk Hks. cbv beta. destruct (Hr k Hk Hks) as [Hr0 Hr1].
+  apply Rmult_le_compat; [left; apply smw_pos | exact Hr0 | | exact Hr1].
+  apply (p16_weight_gap g s k T); assumption.
+Qed.
+
+(* (ii), dominance: for rho = |.|, |b(T) - V_s| &lt;= d_|.|(T) *)
+Theorem proposicion17_dominates (s : nat) (V : nat -&gt; R) (T : R) :
+  Rabs (p16b s V T - V s) &lt;= p17_d s (fun i j =&gt; Rabs (V i - V j)) T.
+Proof. apply p16_triangle. Qed.
+
+(* the Nota: rho_min (1 - w_s) &lt;= d_rho &lt;= rho_max (1 - w_s), the off-target mass of Observacion 12 *)
+Theorem proposicion17_sandwich (rmin rmax : R) (s : nat) (rho : nat -&gt; nat -&gt; R) (T : R) :
+  (s &lt;= n)%nat -&gt; rho s s = 0 -&gt;
+  (forall k, (k &lt;= n)%nat -&gt; k &lt;&gt; s -&gt; rmin &lt;= rho k s &lt;= rmax) -&gt;
+  rmin * (1 - smw (p16a s) T n s) &lt;= p17_d s rho T &lt;= rmax * (1 - smw (p16a s) T n s).
+Proof.
+  intros Hs H0 Hr.
+  assert (Hoff : forall c, sum_f_R0 (fun k =&gt; smw (p16a s) T n k * c * (1 - delta s k)) n
+                           = c * (1 - smw (p16a s) T n s)).
+  { intro c. rewrite (p16_sum_off (fun k =&gt; smw (p16a s) T n k * c) s n Hs).
+    rewrite (sm_sum_scal_r (smw (p16a s) T n) c n), smw_sum. ring. }
+  assert (Hpt : forall k, (k &lt;= n)%nat -&gt;
+      smw (p16a s) T n k * rmin * (1 - delta s k) &lt;= smw (p16a s) T n k * rho k s &lt;=
+      smw (p16a s) T n k * rmax * (1 - delta s k)).
+  { intros k Hk. assert (Hw : 0 &lt; smw (p16a s) T n k) by apply smw_pos.
+    destruct (Nat.eq_dec k s) as [-&gt; | Hne].
+    - rewrite delta_diag, H0. lra.
+    - rewrite delta_offdiag by exact Hne. destruct (Hr k Hk Hne). split; nra. }
+  unfold p17_d. split.
+  - rewrite &lt;- Hoff. apply sum_Rle. intros k Hk. apply (Hpt k Hk).
+  - rewrite &lt;- Hoff. apply sum_Rle. intros k Hk. apply (Hpt k Hk).
+Qed.
+
+End Proposicion16.
+
+(* ---------- keys: unit keys, the bivector, and the non-unit counterexample ---------- *)
+
+Lemma p16_ip_diff (a b : nat -&gt; R) (m : nat) :
+  sum_f_R0 (fun i =&gt; (a i - b i) * (a i - b i)) m = ip a a m - 2 * ip a b m + ip b b m.
+Proof. unfold ip. induction m as [| m IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+(* distinct unit vectors: &lt;a,b&gt; &lt; 1 = &lt;a,a&gt;, so any family of distinct unit keys strictly
+   self-dominates (g &gt; 0) with no orthogonality *)
+Lemma p16_unit_distinct_strict (a b : nat -&gt; R) (d : nat) :
+  ip a a d = 1 -&gt; ip b b d = 1 -&gt; (exists k, (k &lt;= d)%nat /\ a k &lt;&gt; b k) -&gt; ip a b d &lt; 1.
+Proof.
+  intros Ha Hb [k [Hk Hne]].
+  assert (Hpos : 0 &lt; (a k - b k) * (a k - b k)).
+  { assert (a k - b k &lt;&gt; 0) by lra. pose proof (Rsqr_pos_lt _ H) as Hs. unfold Rsqr in Hs. exact Hs. }
+  pose proof (obs12_term_le_sum (fun i =&gt; (a i - b i) * (a i - b i)) k d) as Ht. cbv beta in Ht.
+  assert (Hle : (a k - b k) * (a k - b k) &lt;= sum_f_R0 (fun i =&gt; (a i - b i) * (a i - b i)) d).
+  { apply Ht; [intros i _; pose proof (Rle_0_sqr (a i - b i)) as Hq; unfold Rsqr in Hq; exact Hq | exact Hk]. }
+  rewrite p16_ip_diff, Ha, Hb in Hle. lra.
+Qed.
+
+(* (ii), bivector half: for unit keys, &lt;a,a&gt; - &lt;a,b&gt; &gt;= 1/2 ||a /\ b||^2 *)
+Lemma proposicion16_ii_wedge (a b : nat -&gt; R) (d : nat) :
+  ip a a d = 1 -&gt; ip b b d = 1 -&gt; / 2 * wsq a b d &lt;= ip a a d - ip a b d.
+Proof.
+  intros Ha Hb. pose proof (lagrange_identity a b d) as HL. rewrite Ha, Hb in HL.
+  pose proof (Rle_0_sqr (1 - ip a b d)) as Hq. unfold Rsqr in Hq. rewrite Ha. nra.
+Qed.
+
+(* the paper's counterexample: C1 = (1,0), C2 = (2, 1/10), linearly independent but not unit,
+   and C1 is beaten by C2 on its own query: &lt;C1,C1&gt; = 1 &lt; 2 = &lt;C1,C2&gt; *)
+Definition p16_cex1 (k : nat) : R := match k with O =&gt; 1 | _ =&gt; 0 end.
+Definition p16_cex2 (k : nat) : R := match k with O =&gt; 2 | _ =&gt; / 10 end.
+
+Lemma proposicion16_counterexample :
+  p16_cex1 0 * p16_cex2 1 - p16_cex1 1 * p16_cex2 0 &lt;&gt; 0 /\
+  ip p16_cex1 p16_cex1 1 = 1 /\ ip p16_cex1 p16_cex2 1 = 2 /\
+  ip p16_cex1 p16_cex1 1 &lt; ip p16_cex1 p16_cex2 1.
+Proof. unfold ip, p16_cex1, p16_cex2. simpl. repeat split; lra. Qed.
+
+(* Proposicion 1, per cell: one-hot keys delta_i have gap 1, so 16(i) gives
+   b(T) -&gt; V_s at every neighbourhood s, for every rule *)
+Theorem proposicion1_per_cell (n : nat) :
+  forall s V, (s &lt;= n)%nat -&gt; p16_bridge n n delta s V.
+Proof.
+  apply proposicion16_i_if. intros i j Hi Hj Hij.
+  rewrite (ip_delta_diff i j n Hij), (ip_delta_self i n Hi). lra.
+Qed.
+
+(* Proposicion 1, the fixed-temperature clause: at any T0 &gt; 0 every softmax weight is
+   positive, so for a binary rule that is not constant (some neighbourhood gives 0, some 1)
+   the soft output lies strictly between 0 and 1 and equals the hard output nowhere. *)
+Lemma p1_sum_nonneg (f : nat -&gt; R) (n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [|n IH]; intro Hnn; simpl.
+  - apply Hnn; lia.
+  - assert (0 &lt;= f (S n)) by (apply Hnn; lia).
+    assert (0 &lt;= sum_f_R0 f n) by (apply IH; intros i Hi; apply Hnn; lia). lra.
+Qed.
+
+Lemma p1_sum_pos_term (f : nat -&gt; R) (n k : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; (k &lt;= n)%nat -&gt; 0 &lt; f k -&gt; 0 &lt; sum_f_R0 f n.
+Proof.
+  induction n as [|n IH]; intros Hnn Hk Hfk.
+  - simpl. assert (k = 0%nat) by lia. subst k. exact Hfk.
+  - simpl. destruct (Nat.eq_dec k (S n)) as [E | E].
+    + subst k.
+      assert (0 &lt;= sum_f_R0 f n) by (apply p1_sum_nonneg; intros i Hi; apply Hnn; lia).
+      lra.
+    + assert (0 &lt; sum_f_R0 f n) by (apply IH; [intros i Hi; apply Hnn; lia | lia | exact Hfk]).
+      assert (0 &lt;= f (S n)) by (apply Hnn; lia). lra.
+Qed.
+
+Theorem proposicion1_no_fixed_temperature (n : nat) (s : nat) (V : nat -&gt; R) (T : R) (j k : nat) :
+  (j &lt;= n)%nat -&gt; (k &lt;= n)%nat -&gt; V j = 0 -&gt; V k = 1 -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; V i = 0 \/ V i = 1) -&gt;
+  0 &lt; p16b n n delta s V T &lt; 1.
+Proof.
+  intros Hj Hk Vj Vk H01. unfold p16b.
+  set (w := smw (p16a n delta s) T n).
+  assert (Hw : forall i, 0 &lt; w i) by (intro i; apply smw_pos).
+  assert (HV : forall i, (i &lt;= n)%nat -&gt; 0 &lt;= V i &lt;= 1)
+    by (intros i Hi; destruct (H01 i Hi) as [-&gt; | -&gt;]; lra).
+  split.
+  - apply (p1_sum_pos_term _ n k).
+    + intros i Hi. specialize (HV i Hi). specialize (Hw i). nra.
+    + exact Hk.
+    + rewrite Vk. specialize (Hw k). lra.
+  - assert (Hs1 : sum_f_R0 w n = 1) by apply smw_sum.
+    assert (Hpos : 0 &lt; sum_f_R0 (fun i =&gt; w i * (1 - V i)) n).
+    { apply (p1_sum_pos_term _ n j).
+      + intros i Hi. specialize (HV i Hi). specialize (Hw i). nra.
+      + exact Hj.
+      + rewrite Vj. specialize (Hw j). lra. }
+    assert (Hsplit : sum_f_R0 (fun i =&gt; w i * (1 - V i)) n
+                     = sum_f_R0 w n - sum_f_R0 (fun i =&gt; w i * V i) n).
+    { rewrite &lt;- sm_sum_sub. apply sum_eq. intros i _. ring. }
+    lra.
+Qed.
+
+(* (i), the quantifier is load-bearing: for ONE fixed rule the "only if" is false.
+   Two equal keys (no self-dominance) and a constant rule: b(T) = V_s at every T,
+   because the weights sum to 1 *)
+Definition p16_flat (k i : nat) : R := 1.
+
+Lemma proposicion16_fixed_rule_only_if_fails :
+  ~ strict_self_dominance 1 0 p16_flat /\
+  forall s, (s &lt;= 1)%nat -&gt; p16_bridge 1 0 p16_flat s (fun _ =&gt; 1).
+Proof.
+  split.
+  - intro H. specialize (H 0%nat 1%nat ltac:(lia) ltac:(lia) ltac:(lia)).
+    unfold ip, p16_flat in H. simpl in H. lra.
+  - intros s Hs eps Heps. exists 1. split; [lra |]. intros T HT. unfold p16b.
+    rewrite (sum_eq (fun k =&gt; smw (p16a 0 p16_flat s) T 1 k * 1)
+                    (smw (p16a 0 p16_flat s) T 1) 1) by (intros; ring).
+    rewrite smw_sum. replace (1 - 1) with 0 by ring. rewrite Rabs_R0. exact Heps.
+Qed.
+
+
+(* ---------- Proposicion 18: the analytic layer of the trajectory bound ---------- *)
+
+(* sum_{k&lt;=K} k c^k times (1-c)^2, in closed form *)
+Lemma p18_weighted_geometric (c : R) (K : nat) :
+  sum_f_R0 (fun k =&gt; INR k * c ^ k) K * ((1 - c) * (1 - c)) =
+  c - (INR K + 1) * c ^ (S K) + INR K * c ^ (S (S K)).
+Proof.
+  induction K as [| K IH].
+  - simpl. ring.
+  - rewrite tech5, Rmult_plus_distr_r, IH, S_INR.
+    replace (c ^ S (S K)) with (c * c * c ^ K) by (simpl; ring).
+    replace (c ^ S K) with (c * c ^ K) by (simpl; ring).
+    replace (c ^ S (S (S K))) with (c * c * c * c ^ K) by (simpl; ring).
+    ring.
+Qed.
+
+Lemma p18_weighted_geometric_bound (c : R) (K : nat) :
+  0 &lt;= c &lt; 1 -&gt; sum_f_R0 (fun k =&gt; INR k * c ^ k) K &lt;= c / ((1 - c) * (1 - c)).
+Proof.
+  intros [Hc0 Hc1].
+  assert (Hq : 0 &lt; (1 - c) * (1 - c)) by (apply Rmult_lt_0_compat; lra).
+  apply Rmult_le_reg_r with ((1 - c) * (1 - c)); [exact Hq |].
+  rewrite p18_weighted_geometric.
+  replace (c / ((1 - c) * (1 - c)) * ((1 - c) * (1 - c))) with c by (field; lra).
+  assert (Hp : 0 &lt;= c ^ S K) by (apply pow_le; exact Hc0).
+  assert (HK : 0 &lt;= INR K) by apply pos_INR.
+  replace (c ^ S (S K)) with (c * c ^ S K) by reflexivity.
+  assert (H1 : INR K * (c * c ^ S K) &lt;= INR K * c ^ S K).
+  { apply Rmult_le_compat_l; [exact HK |]. rewrite &lt;- (Rmult_1_l (c ^ S K)) at 2.
+    apply Rmult_le_compat_r; lra. }
+  lra.
+Qed.
+
+(* Proposicion 18, analytic layer.  P k bounds the probability that the soft orbit has
+   left the hard one by step k, E k bounds E[rho_tab(X_k, Y_k)].  The two modelling facts
+   of the proof -- the union bound over the N cells for one step, P(S k) &lt;= P k + N eps,
+   and E k &lt;= N P k since rho_tab &lt;= N -- are the hypotheses; eps is the per-cell
+   off-target mass, bounded by (m-1) e^{-g/T} in proposicion16_offtarget_mass. *)
+Section Proposicion18.
+
+Variables (N eps c : R) (P E : nat -&gt; R).
+
+Definition p18_partial (K : nat) : R := sum_f_R0 (fun k =&gt; c ^ k * E k) K.
+
+Lemma p18_divergence_linear (Hstep : forall k, P (S k) &lt;= P k + N * eps) (H0 : P O = 0) :
+  forall k, P k &lt;= INR k * (N * eps).
+Proof.
+  induction k as [| k IH]; [rewrite H0; simpl; lra |].
+  rewrite S_INR. pose proof (Hstep k). lra.
+Qed.
+
+Theorem proposicion18_partial_bound :
+  0 &lt;= N -&gt; 0 &lt;= eps -&gt; 0 &lt;= c &lt; 1 -&gt;
+  P O = 0 -&gt; (forall k, P (S k) &lt;= P k + N * eps) -&gt;
+  (forall k, 0 &lt;= E k &lt;= N * P k) -&gt;
+  forall K, p18_partial K &lt;= c / ((1 - c) * (1 - c)) * (N * N) * eps.
+Proof.
+  intros HN He Hc H0 Hstep HE K.
+  pose proof (p18_divergence_linear Hstep H0) as HP.
+  apply Rle_trans with (sum_f_R0 (fun k =&gt; INR k * c ^ k * (N * N * eps)) K).
+  - unfold p18_partial. apply sum_Rle. intros k _.
+    assert (Hck : 0 &lt;= c ^ k) by (apply pow_le; lra).
+    destruct (HE k) as [HE0 HE1].
+    assert (Hk : E k &lt;= N * (INR k * (N * eps))).
+    { apply Rle_trans with (N * P k); [exact HE1 | apply Rmult_le_compat_l; [exact HN | apply HP]]. }
+    replace (INR k * c ^ k * (N * N * eps)) with (c ^ k * (N * (INR k * (N * eps)))) by ring.
+    apply Rmult_le_compat_l; assumption.
+  - rewrite (sm_sum_scal_r (fun k =&gt; INR k * c ^ k) (N * N * eps) K).
+    assert (HNN : 0 &lt;= N * N * eps) by (apply Rmult_le_pos; [apply Rmult_le_pos |]; assumption).
+    pose proof (p18_weighted_geometric_bound c K Hc) as HB.
+    replace (c / ((1 - c) * (1 - c)) * (N * N) * eps) with (c / ((1 - c) * (1 - c)) * (N * N * eps)) by ring.
+    apply Rmult_le_compat_r; assumption.
+Qed.
+
+(* D_T(c0) converges, and its value obeys the same bound *)
+Theorem proposicion18_converges :
+  0 &lt;= N -&gt; 0 &lt;= eps -&gt; 0 &lt;= c &lt; 1 -&gt;
+  P O = 0 -&gt; (forall k, P (S k) &lt;= P k + N * eps) -&gt;
+  (forall k, 0 &lt;= E k &lt;= N * P k) -&gt;
+  exists l, Un_cv p18_partial l /\ l &lt;= c / ((1 - c) * (1 - c)) * (N * N) * eps.
+Proof.
+  intros HN He Hc H0 Hstep HE.
+  set (B := c / ((1 - c) * (1 - c)) * (N * N) * eps).
+  assert (Hb : forall K, p18_partial K &lt;= B) by (intro K; apply proposicion18_partial_bound; assumption).
+  assert (Hg : Un_growing p18_partial).
+  { intro K. unfold p18_partial. rewrite tech5.
+    assert (0 &lt;= c ^ S K * E (S K)).
+    { apply Rmult_le_pos; [apply pow_le; lra | apply (HE (S K))]. }
+    lra. }
+  assert (Hub : has_ub p18_partial).
+  { exists B. intros x [K -&gt;]. apply Hb. }
+  destruct (growing_cv p18_partial Hg Hub) as [l Hl].
+  exists l. split; [exact Hl |].
+  destruct (Rle_dec l B) as [Hle | Hgt]; [exact Hle | exfalso].
+  apply Rnot_le_lt in Hgt.
+  destruct (Hl (l - B)) as [K0 HK0]; [lra |].
+  pose proof (HK0 K0 (le_n K0)) as Hd. unfold R_dist in Hd.
+  pose proof (Hb K0). apply Rabs_def2 in Hd. lra.
+Qed.
+
+End Proposicion18.
+Open Scope R_scope.
+
+(* ---------- finite sums ---------- *)
+
+Lemma cab_sum_nonneg (f : nat -&gt; R) (n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intro Hf; simpl.
+  - apply Hf; lia.
+  - apply Rplus_le_le_0_compat; [apply IH; intros; apply Hf; lia | apply Hf; lia].
+Qed.
+
+Lemma cab_sum_scal (c : R) (f : nat -&gt; R) (n : nat) :
+  sum_f_R0 (fun i =&gt; c * f i) n = c * sum_f_R0 f n.
+Proof. induction n as [| n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma cab_sum_add (f g : nat -&gt; R) (n : nat) :
+  sum_f_R0 (fun i =&gt; f i + g i) n = sum_f_R0 f n + sum_f_R0 g n.
+Proof. induction n as [| n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma cab_sum_zero (n : nat) : sum_f_R0 (fun _ =&gt; 0) n = 0.
+Proof. induction n as [| n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma cab_sum_swap (f : nat -&gt; nat -&gt; R) (n m : nat) :
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; f i j) m) n =
+  sum_f_R0 (fun j =&gt; sum_f_R0 (fun i =&gt; f i j) n) m.
+Proof.
+  induction n as [| n IH].
+  - simpl. apply sum_eq. intros; reflexivity.
+  - rewrite tech5, IH, &lt;- cab_sum_add. apply sum_eq. intros j _. rewrite tech5. reflexivity.
+Qed.
+
+(* ---------- boards: N cells, letters 0..L ---------- *)
+
+Section Boards.
+
+Variable L : nat.
+
+(* sum over every board of N cells *)
+Fixpoint cab_bsum (N : nat) (f : list nat -&gt; R) : R :=
+  match N with
+  | O =&gt; f nil
+  | S N' =&gt; sum_f_R0 (fun a =&gt; cab_bsum N' (fun r =&gt; f (a :: r))) L
+  end.
+
+Fixpoint cab_wf (N : nat) (b : list nat) : Prop :=
+  match N, b with
+  | O, nil =&gt; True
+  | S N', a :: r =&gt; (a &lt;= L)%nat /\ cab_wf N' r
+  | _, _ =&gt; False
+  end.
+
+Lemma cab_bsum_ext (N : nat) (f g : list nat -&gt; R) :
+  (forall b, cab_wf N b -&gt; f b = g b) -&gt; cab_bsum N f = cab_bsum N g.
+Proof.
+  revert f g; induction N as [| N IH]; intros f g H; simpl.
+  - apply H. simpl. exact I.
+  - apply sum_eq. intros a Ha. apply IH. intros r Hr. apply H. simpl. split; assumption.
+Qed.
+
+Lemma cab_bsum_nonneg (N : nat) (f : list nat -&gt; R) :
+  (forall b, cab_wf N b -&gt; 0 &lt;= f b) -&gt; 0 &lt;= cab_bsum N f.
+Proof.
+  revert f; induction N as [| N IH]; intros f H; simpl.
+  - apply H. simpl. exact I.
+  - apply cab_sum_nonneg. intros a Ha. apply IH. intros r Hr. apply H. simpl. split; assumption.
+Qed.
+
+Lemma cab_bsum_le (N : nat) (f g : list nat -&gt; R) :
+  (forall b, cab_wf N b -&gt; f b &lt;= g b) -&gt; cab_bsum N f &lt;= cab_bsum N g.
+Proof.
+  revert f g; induction N as [| N IH]; intros f g H; simpl.
+  - apply H. simpl. exact I.
+  - apply sum_Rle. intros a Ha. apply IH. intros r Hr. apply H. simpl. split; assumption.
+Qed.
+
+Lemma cab_bsum_scal (N : nat) (c : R) (f : list nat -&gt; R) :
+  cab_bsum N (fun b =&gt; c * f b) = c * cab_bsum N f.
+Proof.
+  revert f; induction N as [| N IH]; intro f; simpl; [reflexivity |].
+  rewrite (sum_eq _ (fun a =&gt; c * cab_bsum N (fun r =&gt; f (a :: r)))) by (intros; apply IH).
+  apply cab_sum_scal.
+Qed.
+
+Lemma cab_bsum_add (N : nat) (f g : list nat -&gt; R) :
+  cab_bsum N (fun b =&gt; f b + g b) = cab_bsum N f + cab_bsum N g.
+Proof.
+  revert f g; induction N as [| N IH]; intros f g; simpl; [reflexivity |].
+  rewrite (sum_eq _ (fun a =&gt; cab_bsum N (fun r =&gt; f (a :: r)) + cab_bsum N (fun r =&gt; g (a :: r))))
+    by (intros; apply IH).
+  apply cab_sum_add.
+Qed.
+
+Lemma cab_bsum_zero (N : nat) : cab_bsum N (fun _ =&gt; 0) = 0.
+Proof.
+  induction N as [| N IH]; simpl; [reflexivity |].
+  rewrite (sum_eq _ (fun _ =&gt; 0)) by (intros; exact IH). apply cab_sum_zero.
+Qed.
+
+Lemma cab_bsum_term_le (N : nat) (f : list nat -&gt; R) (b : list nat) :
+  (forall b, cab_wf N b -&gt; 0 &lt;= f b) -&gt; cab_wf N b -&gt; f b &lt;= cab_bsum N f.
+Proof.
+  revert f b; induction N as [| N IH]; intros f b Hf Hb;
+    destruct b as [| a r]; simpl in Hb |- *; try contradiction.
+  - lra.
+  - destruct Hb as [Ha Hr].
+    apply Rle_trans with (cab_bsum N (fun r0 =&gt; f (a :: r0))).
+    + apply (IH (fun r0 =&gt; f (a :: r0)) r); [intros r0 Hr0; apply Hf; simpl; split; assumption | exact Hr].
+    + apply (obs12_term_le_sum (fun a0 =&gt; cab_bsum N (fun r0 =&gt; f (a0 :: r0))) a L); [| exact Ha].
+      intros i Hi. apply cab_bsum_nonneg. intros r0 Hr0. apply Hf. simpl. split; assumption.
+Qed.
+
+Lemma cab_bsum_sum_swap (N : nat) (f : list nat -&gt; nat -&gt; R) (m : nat) :
+  cab_bsum N (fun b =&gt; sum_f_R0 (fun a =&gt; f b a) m) = sum_f_R0 (fun a =&gt; cab_bsum N (fun b =&gt; f b a)) m.
+Proof.
+  revert f; induction N as [| N IH]; intro f; simpl; [reflexivity |].
+  rewrite (sum_eq _ (fun a0 =&gt; sum_f_R0 (fun a =&gt; cab_bsum N (fun r =&gt; f (a0 :: r) a)) m))
+    by (intros a0 _; apply (IH (fun r a =&gt; f (a0 :: r) a))).
+  exact (cab_sum_swap (fun i j =&gt; cab_bsum N (fun r =&gt; f (i :: r) j)) L m).
+Qed.
+
+Lemma cab_bsum_swap (N M : nat) (f : list nat -&gt; list nat -&gt; R) :
+  cab_bsum N (fun x =&gt; cab_bsum M (fun y =&gt; f x y)) = cab_bsum M (fun y =&gt; cab_bsum N (fun x =&gt; f x y)).
+Proof.
+  revert f; induction N as [| N IH]; intro f; simpl; [reflexivity |].
+  rewrite (sum_eq _ (fun a =&gt; cab_bsum M (fun y =&gt; cab_bsum N (fun r =&gt; f (a :: r) y))))
+    by (intros a _; apply (IH (fun r y =&gt; f (a :: r) y))).
+  symmetry. exact (cab_bsum_sum_swap M (fun y a =&gt; cab_bsum N (fun r =&gt; f (a :: r) y)) L).
+Qed.
+
+(* the sum of a function restricted to one board is its value there *)
+Lemma cab_bsum_point (N : nat) (f : list nat -&gt; R) (x : list nat) :
+  cab_wf N x -&gt; cab_bsum N (fun b =&gt; if list_eq_dec Nat.eq_dec b x then f b else 0) = f x.
+Proof.
+  revert f x; induction N as [| N IH]; intros f x Hx; destruct x as [| a xs]; simpl in Hx |- *;
+    try contradiction.
+  - destruct (list_eq_dec Nat.eq_dec nil nil) as [_ | E]; [reflexivity | contradiction].
+  - destruct Hx as [Ha Hxs].
+    rewrite (sum_eq _ (fun a0 =&gt; delta a a0 * f (a :: xs))).
+    + apply (p16_sum_delta (fun _ =&gt; f (a :: xs)) a L Ha).
+    + intros a0 Ha0. unfold delta. destruct (Nat.eq_dec a0 a) as [-&gt; | Hne].
+      * rewrite Rmult_1_l.
+        rewrite (cab_bsum_ext N _ (fun r =&gt; if list_eq_dec Nat.eq_dec r xs then f (a :: r) else 0)).
+        -- apply (IH (fun r =&gt; f (a :: r)) xs Hxs).
+        -- intros r _.
+           destruct (list_eq_dec Nat.eq_dec (a :: r) (a :: xs)) as [E1 | E1];
+           destruct (list_eq_dec Nat.eq_dec r xs) as [E2 | E2].
+           ++ reflexivity.
+           ++ injection E1 as E1'. contradiction.
+           ++ subst. contradiction.
+           ++ reflexivity.
+      * rewrite Rmult_0_l.
+        rewrite (cab_bsum_ext N _ (fun _ =&gt; 0)); [apply cab_bsum_zero |].
+        intros r _. destruct (list_eq_dec Nat.eq_dec (a0 :: r) (a :: xs)) as [E | E];
+          [injection E as E1 E2; contradiction | reflexivity].
+Qed.
+
+(* Hamming distance between boards *)
+Fixpoint cab_ham (b c : list nat) : nat :=
+  match b, c with
+  | x :: r, y :: s =&gt; ((if Nat.eq_dec x y then 0 else 1) + cab_ham r s)%nat
+  | _, _ =&gt; O
+  end.
+
+Lemma cab_ham_refl (b : list nat) : cab_ham b b = O.
+Proof.
+  induction b as [| a r IH]; simpl; [reflexivity |].
+  destruct (Nat.eq_dec a a) as [_ | E]; [exact IH | contradiction].
+Qed.
+
+Lemma cab_ham_le (N : nat) (b c : list nat) : cab_wf N c -&gt; (cab_ham b c &lt;= N)%nat.
+Proof.
+  revert b c; induction N as [| N IH]; intros b c Hc; destruct c as [| y s]; simpl in Hc;
+    try contradiction; destruct b as [| x r]; simpl; try lia.
+  destruct Hc as [_ Hs]. specialize (IH r s Hs). destruct (Nat.eq_dec x y); lia.
+Qed.
+
+(* the kernel of the soft step: cells sample independently, so the probability of
+   a successor board is the product of the per-cell probabilities q l a *)
+Fixpoint cab_kprod (q : nat -&gt; nat -&gt; R) (l : nat) (b : list nat) : R :=
+  match b with
+  | nil =&gt; 1
+  | a :: r =&gt; q l a * cab_kprod q (S l) r
+  end.
+
+Lemma cab_kprod_nonneg (q : nat -&gt; nat -&gt; R) (b : list nat) :
+  (forall l a, 0 &lt;= q l a) -&gt; forall l, 0 &lt;= cab_kprod q l b.
+Proof.
+  intros Hq. induction b as [| a r IH]; intro l; simpl; [lra |].
+  apply Rmult_le_pos; [apply Hq | apply IH].
+Qed.
+
+Lemma cab_kprod_sum (q : nat -&gt; nat -&gt; R) (N : nat) :
+  (forall l, sum_f_R0 (q l) L = 1) -&gt; forall l, cab_bsum N (cab_kprod q l) = 1.
+Proof.
+  intro Hq. induction N as [| N IH]; intro l; simpl; [reflexivity |].
+  rewrite (sum_eq _ (q l)); [apply Hq |].
+  intros a _. pose proof (cab_bsum_scal N (q l a) (cab_kprod q (S l))) as Hs.
+  rewrite Hs, IH. ring.
+Qed.
+
+Lemma cab_q_le_1 (q : nat -&gt; nat -&gt; R) (l a : nat) :
+  (forall l a, 0 &lt;= q l a) -&gt; (forall l, sum_f_R0 (q l) L = 1) -&gt; (a &lt;= L)%nat -&gt; q l a &lt;= 1.
+Proof.
+  intros H0 H1 Ha. rewrite &lt;- (H1 l). apply (obs12_term_le_sum (q l) a L); [intros; apply H0 | exact Ha].
+Qed.
+
+(* the probability of landing exactly on the hard successor *)
+Lemma cab_kprod_target (q : nat -&gt; nat -&gt; R) (tgt : nat -&gt; nat) (eps : R) :
+  (forall l a, 0 &lt;= q l a) -&gt; (forall l, sum_f_R0 (q l) L = 1) -&gt;
+  (forall l, (tgt l &lt;= L)%nat) -&gt; (forall l, 1 - eps &lt;= q l (tgt l)) -&gt; 0 &lt;= eps -&gt;
+  forall N l, 0 &lt;= cab_kprod q l (map tgt (seq l N)) &lt;= 1 /\
+              1 - INR N * eps &lt;= cab_kprod q l (map tgt (seq l N)).
+Proof.
+  intros H0 H1 Ht Hhit He. induction N as [| N IH]; intro l.
+  - simpl. split; lra.
+  - change (map tgt (seq l (S N))) with (tgt l :: map tgt (seq (S l) N)).
+    cbn [cab_kprod].
+    destruct (IH (S l)) as [[Y0 Y1] Ylb].
+    set (Y := cab_kprod q (S l) (map tgt (seq (S l) N))) in *.
+    assert (Hx0 : 0 &lt;= q l (tgt l)) by apply H0.
+    assert (Hx1 : q l (tgt l) &lt;= 1) by (apply cab_q_le_1; auto).
+    assert (Hhl := Hhit l).
+    assert (HxY : (1 - eps) * Y &lt;= q l (tgt l) * Y) by (apply Rmult_le_compat_r; assumption).
+    assert (HeY : eps * Y &lt;= eps * 1) by (apply Rmult_le_compat_l; assumption).
+    assert (HP0 : 0 &lt;= q l (tgt l) * Y) by (apply Rmult_le_pos; assumption).
+    assert (HP1 : q l (tgt l) * Y &lt;= 1 * 1) by (apply Rmult_le_compat; assumption).
+    rewrite S_INR. repeat split; nra.
+Qed.
+
+Lemma cab_wf_map (tgt : nat -&gt; nat) :
+  (forall l, (tgt l &lt;= L)%nat) -&gt; forall N l, cab_wf N (map tgt (seq l N)).
+Proof. intro Ht. induction N as [| N IH]; intro l; simpl; [exact I | split; [apply Ht | apply IH]]. Qed.
+
+(* ---------- the law of the sampled chain, as a finite sum over boards ---------- *)
+
+Section Chain.
+
+Variables (N : nat) (K : list nat -&gt; list nat -&gt; R) (F : list nat -&gt; list nat) (x0 : list nat) (eta : R).
+Hypothesis K_nonneg : forall b b', 0 &lt;= K b b'.
+Hypothesis K_sum : forall b, cab_wf N b -&gt; cab_bsum N (K b) = 1.
+Hypothesis F_wf : forall b, cab_wf N b -&gt; cab_wf N (F b).
+Hypothesis x0_wf : cab_wf N x0.
+Hypothesis K_hit : forall b, cab_wf N b -&gt; 1 - eta &lt;= K b (F b).
+Hypothesis eta_nonneg : 0 &lt;= eta.
+
+(* law k b = P(Y_k = b): Y_0 = x0, and the law at k+1 is the law at k pushed through K *)
+Fixpoint cab_law (k : nat) : list nat -&gt; R :=
+  match k with
+  | O =&gt; fun b =&gt; if list_eq_dec Nat.eq_dec b x0 then 1 else 0
+  | S k' =&gt; fun b' =&gt; cab_bsum N (fun b =&gt; cab_law k' b * K b b')
+  end.
+
+(* the hard orbit X_k = F^k x0 *)
+Fixpoint cab_hard (k : nat) : list nat :=
+  match k with
+  | O =&gt; x0
+  | S k' =&gt; F (cab_hard k')
+  end.
+
+Lemma cab_hard_wf (k : nat) : cab_wf N (cab_hard k).
+Proof. induction k as [| k IH]; simpl; [exact x0_wf | apply F_wf; exact IH]. Qed.
+
+Lemma cab_law_nonneg (k : nat) (b : list nat) : 0 &lt;= cab_law k b.
+Proof.
+  revert b; induction k as [| k IH]; intro b; simpl.
+  - destruct (list_eq_dec Nat.eq_dec b x0); lra.
+  - apply cab_bsum_nonneg. intros b0 _. apply Rmult_le_pos; [apply IH | apply K_nonneg].
+Qed.
+
+Lemma cab_law_sum (k : nat) : cab_bsum N (cab_law k) = 1.
+Proof.
+  induction k as [| k IH].
+  - pose proof (cab_bsum_point N (fun _ =&gt; 1) x0 x0_wf) as H. exact H.
+  - change (cab_bsum N (fun b' =&gt; cab_bsum N (fun b =&gt; cab_law k b * K b b')) = 1).
+    rewrite (cab_bsum_swap N N (fun b' b =&gt; cab_law k b * K b b')).
+    rewrite (cab_bsum_ext N _ (cab_law k)); [exact IH |].
+    intros b Hb. rewrite (cab_bsum_scal N (cab_law k b) (K b)), (K_sum b Hb). ring.
+Qed.
+
+Lemma cab_law_le_1 (k : nat) (b : list nat) : cab_wf N b -&gt; cab_law k b &lt;= 1.
+Proof.
+  intro Hb. rewrite &lt;- (cab_law_sum k). apply cab_bsum_term_le; [intros; apply cab_law_nonneg | exact Hb].
+Qed.
+
+(* P_k := P(Y_k &lt;&gt; X_k) *)
+Definition cab_miss (k : nat) : R := 1 - cab_law k (cab_hard k).
+
+Lemma cab_miss_0 : cab_miss O = 0.
+Proof.
+  unfold cab_miss. simpl. destruct (list_eq_dec Nat.eq_dec x0 x0) as [_ | E]; [ring | contradiction].
+Qed.
+
+Lemma cab_miss_step (k : nat) : cab_miss (S k) &lt;= cab_miss k + eta.
+Proof.
+  unfold cab_miss.
+  assert (Hw := cab_hard_wf k).
+  assert (Hge : cab_law k (cab_hard k) * K (cab_hard k) (F (cab_hard k)) &lt;= cab_law (S k) (cab_hard (S k))).
+  { simpl. apply (cab_bsum_term_le N (fun b =&gt; cab_law k b * K b (F (cab_hard k))) (cab_hard k)); [| exact Hw].
+    intros b _. apply Rmult_le_pos; [apply cab_law_nonneg | apply K_nonneg]. }
+  assert (Hl0 := cab_law_nonneg k (cab_hard k)).
+  assert (Hl1 := cab_law_le_1 k (cab_hard k) Hw).
+  assert (Hh := K_hit (cab_hard k) Hw).
+  assert (H1 : cab_law k (cab_hard k) * (1 - eta) &lt;= cab_law k (cab_hard k) * K (cab_hard k) (F (cab_hard k)))
+    by (apply Rmult_le_compat_l; assumption).
+  assert (H2 : cab_law k (cab_hard k) * eta &lt;= 1 * eta) by (apply Rmult_le_compat_r; assumption).
+  lra.
+Qed.
+
+(* E_k := E[rho_tab(X_k, Y_k)] *)
+Definition cab_dist (k : nat) : R := cab_bsum N (fun b =&gt; cab_law k b * INR (cab_ham (cab_hard k) b)).
+
+Lemma cab_dist_bound (k : nat) : 0 &lt;= cab_dist k &lt;= INR N * cab_miss k.
+Proof.
+  unfold cab_dist, cab_miss. split.
+  - apply cab_bsum_nonneg. intros b _. apply Rmult_le_pos; [apply cab_law_nonneg | apply pos_INR].
+  - set (X := cab_hard k).
+    apply Rle_trans with
+      (cab_bsum N (fun b =&gt; INR N * cab_law k b +
+                            (- INR N) * (if list_eq_dec Nat.eq_dec b X then cab_law k b else 0))).
+    + apply cab_bsum_le. intros b Hb.
+      destruct (list_eq_dec Nat.eq_dec b X) as [-&gt; | Hne].
+      * rewrite cab_ham_refl. simpl. lra.
+      * assert (Hle : INR (cab_ham X b) &lt;= INR N) by (apply le_INR; apply cab_ham_le; exact Hb).
+        assert (Hm := cab_law_nonneg k b).
+        assert (cab_law k b * INR (cab_ham X b) &lt;= cab_law k b * INR N) by (apply Rmult_le_compat_l; assumption).
+        lra.
+    + rewrite (cab_bsum_add N (fun b =&gt; INR N * cab_law k b)
+                 (fun b =&gt; - INR N * (if list_eq_dec Nat.eq_dec b X then cab_law k b else 0))).
+      rewrite (cab_bsum_scal N (INR N) (cab_law k)).
+      rewrite (cab_bsum_scal N (- INR N) (fun b =&gt; if list_eq_dec Nat.eq_dec b X then cab_law k b else 0)).
+      rewrite cab_law_sum, (cab_bsum_point N (cab_law k) X (cab_hard_wf k)). lra.
+Qed.
+
+End Chain.
+
+End Boards.
+
+(* ---------- Proposicion 18: the sampled chain of Definicion 2 ---------- *)
+
+Section SampledChain.
+
+Variables (n d : nat) (C : nat -&gt; nat -&gt; R) (g T : R) (L Ncell : nat).
+Variables (Vtab : nat -&gt; nat) (nbr : list nat -&gt; nat -&gt; nat).
+Hypothesis Hgap : gap_at n d C g.
+Hypothesis HT : 0 &lt; T.
+Hypothesis Vtab_le : forall k, (k &lt;= n)%nat -&gt; (Vtab k &lt;= L)%nat.
+Hypothesis nbr_le : forall b l, (nbr b l &lt;= n)%nat.
+
+(* cell l of board b reads neighbourhood s = nbr b l, queries N = C_s, draws k from
+   softmax(&lt;C_s, C_k&gt;/T) and writes the letter V_k: its next-letter law is the image of
+   the weights under the rule *)
+Definition cab_q (b : list nat) (l a : nat) : R :=
+  sum_f_R0 (fun k =&gt; smw (p16a d C (nbr b l)) T n k * delta (Vtab k) a) n.
+
+Definition cab_tgt (b : list nat) (l : nat) : nat := Vtab (nbr b l).
+Definition cab_Fca (b : list nat) : list nat := map (cab_tgt b) (seq 0 Ncell).
+Definition cab_Ksm (b b' : list nat) : R := cab_kprod (cab_q b) 0 b'.
+Definition cab_eps : R := INR n * exp (- g / T).
+
+Lemma cab_q_nonneg (b : list nat) (l a : nat) : 0 &lt;= cab_q b l a.
+Proof.
+  apply cab_sum_nonneg. intros k _. apply Rmult_le_pos; [left; apply smw_pos | apply p16_delta_01].
+Qed.
+
+Lemma cab_q_sum (b : list nat) (l : nat) : sum_f_R0 (cab_q b l) L = 1.
+Proof.
+  set (w := smw (p16a d C (nbr b l)) T n).
+  transitivity (sum_f_R0 (fun a =&gt; sum_f_R0 (fun k =&gt; w k * delta (Vtab k) a) n) L); [reflexivity |].
+  pose proof (cab_sum_swap (fun a k =&gt; w k * delta (Vtab k) a) L n) as Hs. cbv beta in Hs.
+  rewrite Hs.
+  rewrite (sum_eq _ w); [apply smw_sum |].
+  intros k Hk. rewrite (cab_sum_scal (w k) (delta (Vtab k)) L).
+  rewrite (sum_eq (delta (Vtab k)) (fun a =&gt; delta (Vtab k) a * 1)) by (intros; ring).
+  rewrite (p16_sum_delta (fun _ =&gt; 1) (Vtab k) L (Vtab_le k Hk)). ring.
+Qed.
+
+Lemma cab_tgt_le (b : list nat) (l : nat) : (cab_tgt b l &lt;= L)%nat.
+Proof. unfold cab_tgt. apply Vtab_le, nbr_le. Qed.
+
+Lemma cab_eps_nonneg : 0 &lt;= cab_eps.
+Proof. unfold cab_eps. apply Rmult_le_pos; [apply pos_INR | left; apply exp_pos]. Qed.
+
+(* the off-target mass of Proposicion 16 bounds each cell's miss *)
+Lemma cab_q_hit (b : list nat) (l : nat) : 1 - cab_eps &lt;= cab_q b l (cab_tgt b l).
+Proof.
+  unfold cab_q, cab_tgt, cab_eps. set (s := nbr b l).
+  assert (Hs : (s &lt;= n)%nat) by apply nbr_le.
+  pose proof (proposicion16_offtarget_mass n d C g s T Hgap Hs HT) as Hoff.
+  pose proof (obs12_term_le_sum (fun k =&gt; smw (p16a d C s) T n k * delta (Vtab k) (Vtab s)) s n) as Ht.
+  cbv beta in Ht. rewrite delta_diag, Rmult_1_r in Ht.
+  assert (Hle : smw (p16a d C s) T n s &lt;=
+                sum_f_R0 (fun k =&gt; smw (p16a d C s) T n k * delta (Vtab k) (Vtab s)) n).
+  { apply Ht; [| exact Hs]. intros i _. apply Rmult_le_pos; [left; apply smw_pos | apply p16_delta_01]. }
+  lra.
+Qed.
+
+Lemma cab_Ksm_nonneg (b b' : list nat) : 0 &lt;= cab_Ksm b b'.
+Proof. unfold cab_Ksm. apply cab_kprod_nonneg. intros; apply cab_q_nonneg. Qed.
+
+Lemma cab_Ksm_sum (b : list nat) : cab_bsum L Ncell (cab_Ksm b) = 1.
+Proof. unfold cab_Ksm. apply cab_kprod_sum. intro l. apply cab_q_sum. Qed.
+
+Lemma cab_Fca_wf (b : list nat) : cab_wf L Ncell (cab_Fca b).
+Proof. unfold cab_Fca. apply cab_wf_map. intro l. apply cab_tgt_le. Qed.
+
+Lemma cab_Ksm_hit (b : list nat) : 1 - INR Ncell * cab_eps &lt;= cab_Ksm b (cab_Fca b).
+Proof.
+  unfold cab_Ksm, cab_Fca.
+  destruct (cab_kprod_target L (cab_q b) (cab_tgt b) cab_eps (cab_q_nonneg b) (cab_q_sum b)
+              (cab_tgt_le b) (cab_q_hit b) cab_eps_nonneg Ncell 0) as [_ H]. exact H.
+Qed.
+
+(* Proposicion 18: D_T(c0) converges, with the paper's bound, for the sampled chain itself *)
+Theorem proposicion18_sampled_chain (x0 : list nat) (c : R) :
+  cab_wf L Ncell x0 -&gt; 0 &lt;= c &lt; 1 -&gt;
+  exists l, Un_cv (p18_partial c (cab_dist L Ncell cab_Ksm cab_Fca x0)) l /\
+    l &lt;= c / ((1 - c) * (1 - c)) * (INR Ncell * INR Ncell) * cab_eps.
+Proof.
+  intros Hx0 Hc.
+  assert (Hstep : forall k, cab_miss L Ncell cab_Ksm cab_Fca x0 (S k) &lt;=
+                            cab_miss L Ncell cab_Ksm cab_Fca x0 k + INR Ncell * cab_eps).
+  { intro k. apply (cab_miss_step L Ncell cab_Ksm cab_Fca x0 (INR Ncell * cab_eps)).
+    - exact cab_Ksm_nonneg.
+    - intros b _. apply cab_Ksm_sum.
+    - intros b _. apply cab_Fca_wf.
+    - exact Hx0.
+    - intros b _. apply cab_Ksm_hit.
+    - apply Rmult_le_pos; [apply pos_INR | apply cab_eps_nonneg]. }
+  assert (HE : forall k, 0 &lt;= cab_dist L Ncell cab_Ksm cab_Fca x0 k &lt;=
+                         INR Ncell * cab_miss L Ncell cab_Ksm cab_Fca x0 k).
+  { intro k. apply cab_dist_bound.
+    - exact cab_Ksm_nonneg.
+    - intros b _. apply cab_Ksm_sum.
+    - intros b _. apply cab_Fca_wf.
+    - exact Hx0. }
+  apply (proposicion18_converges (INR Ncell) cab_eps c (cab_miss L Ncell cab_Ksm cab_Fca x0)
+           (cab_dist L Ncell cab_Ksm cab_Fca x0)).
+  - apply pos_INR.
+  - apply cab_eps_nonneg.
+  - exact Hc.
+  - apply cab_miss_0.
+  - exact Hstep.
+  - exact HE.
+Qed.
+
+(* and the bound goes to 0 linearly in T: eps(T) &lt; n T / g *)
+Lemma cab_eps_linear (Hg : 0 &lt; g) : cab_eps &lt;= INR n * (T / g).
+Proof.
+  unfold cab_eps. apply Rmult_le_compat_l; [apply pos_INR |].
+  left. apply p16_exp_neg_lt; assumption.
+Qed.
+
+End SampledChain.
+
+(* ---------- Proposicion 1: the automaton is attention at zero temperature ---------- *)
+
+Section Bridge.
+
+(* any automaton: configurations, cells, a finite set of neighbourhoods numbered 0..n
+   (the paper's "cada vecindario i"), and the local rule phi *)
+Variables (Conf Cell Nb : Type) (n : nat).
+Variables (read : Conf -&gt; Cell -&gt; Nb) (phi : Nb -&gt; R) (idx : Nb -&gt; nat) (dec : nat -&gt; Nb).
+Hypothesis idx_le : forall v, (idx v &lt;= n)%nat.
+Hypothesis dec_idx : forall v, dec (idx v) = v.
+
+Definition cab_Fglobal (x : Conf) (c : Cell) : R := phi (read x c).
+Definition cab_rule (k : nat) : R := phi (dec k).
+
+(* G_att(T) o enc: each cell queries N = delta_(its neighbourhood) against one-hot keys *)
+Definition cab_Gatt (T : R) (x : Conf) (c : Cell) : R := p16b n n delta (idx (read x c)) cab_rule T.
+
+(* F_CA = lim G_att(T) o enc, uniformly over every configuration and every cell *)
+Theorem proposicion1_bridge :
+  forall eps, 0 &lt; eps -&gt; exists T0, 0 &lt; T0 /\
+    forall T, 0 &lt; T &lt; T0 -&gt; forall x c, Rabs (cab_Gatt T x c - cab_Fglobal x c) &lt; eps.
+Proof.
+  intros eps He.
+  set (M := sum_f_R0 (fun k =&gt; Rabs (cab_rule k)) n).
+  assert (HM0 : 0 &lt;= M) by (apply cab_sum_nonneg; intros; apply Rabs_pos).
+  assert (HM : forall k, (k &lt;= n)%nat -&gt; Rabs (cab_rule k) &lt;= M).
+  { intros k Hk. apply (obs12_term_le_sum (fun k =&gt; Rabs (cab_rule k)) k n); [intros; apply Rabs_pos | exact Hk]. }
+  assert (Hgap : gap_at n n delta 1).
+  { intros i j Hi Hj Hij. rewrite (ip_delta_diff i j n Hij), (ip_delta_self i n Hi). lra. }
+  set (A := 2 * M * INR n).
+  assert (HA : 0 &lt;= A) by (unfold A; apply Rmult_le_pos; [lra | apply pos_INR]).
+  exists (eps / (A + 1)). split.
+  { unfold Rdiv. apply Rmult_lt_0_compat; [lra | apply Rinv_0_lt_compat; lra]. }
+  intros T [HT HT0] x c.
+  replace (cab_Fglobal x c) with (cab_rule (idx (read x c)))
+    by (unfold cab_rule, cab_Fglobal; rewrite dec_idx; reflexivity).
+  unfold cab_Gatt.
+  pose proof (proposicion16_ii n n delta 1 M (idx (read x c)) cab_rule T Hgap (idx_le _) HT HM) as Hii.
+  assert (H1 : 0 &lt; 1) by lra.
+  pose proof (p16_exp_neg_lt 1 T H1 HT) as Hexp.
+  assert (Hii' : Rabs (p16b n n delta (idx (read x c)) cab_rule T - cab_rule (idx (read x c)))
+                 &lt;= A * exp (- 1 / T)) by (unfold A; exact Hii).
+  assert (HAe : A * exp (- 1 / T) &lt;= A * (T / 1)) by (apply Rmult_le_compat_l; [exact HA | left; exact Hexp]).
+  assert (HT1 : T / 1 = T) by field.
+  assert (HAT : A * T &lt;= (A + 1) * T) by (apply Rmult_le_compat_r; lra).
+  assert (HTe : (A + 1) * T &lt; (A + 1) * (eps / (A + 1))) by (apply Rmult_lt_compat_l; lra).
+  assert (Hq : (A + 1) * (eps / (A + 1)) = eps) by (field; lra).
+  lra.
+Qed.
+
+End Bridge.
+
+(* ---------- instances: every elementary rule, and Conway's Game of Life ---------- *)
+
+Definition cab_b2n (b : bool) : nat := if b then 1%nat else 0%nat.
+
+Definition cab_e_read (x : Z -&gt; bool) (i : Z) : bool * bool * bool := (x (Z.pred i), x i, x (Z.succ i)).
+Definition cab_e_idx (v : bool * bool * bool) : nat :=
+  let '(a, b, c) := v in (4 * cab_b2n a + 2 * cab_b2n b + cab_b2n c)%nat.
+Definition cab_e_dec (k : nat) : bool * bool * bool := (Nat.testbit k 2, Nat.testbit k 1, Nat.testbit k 0).
+(* Wolfram's numbering: rule r writes bit (4a + 2b + c) of r *)
+Definition cab_e_phi (r : nat) (v : bool * bool * bool) : R := if Nat.testbit r (cab_e_idx v) then 1 else 0.
+
+Lemma cab_e_idx_le (v : bool * bool * bool) : (cab_e_idx v &lt;= 7)%nat.
+Proof. destruct v as [[a b] c]; destruct a, b, c; simpl; lia. Qed.
+
+Lemma cab_e_dec_idx (v : bool * bool * bool) : cab_e_dec (cab_e_idx v) = v.
+Proof. destruct v as [[a b] c]; destruct a, b, c; reflexivity. Qed.
+
+Theorem proposicion1_elementary (r : nat) :
+  forall eps, 0 &lt; eps -&gt; exists T0, 0 &lt; T0 /\ forall T, 0 &lt; T &lt; T0 -&gt; forall (x : Z -&gt; bool) (i : Z),
+    Rabs (cab_Gatt (Z -&gt; bool) Z (bool * bool * bool) 7 cab_e_read (cab_e_phi r) cab_e_idx cab_e_dec T x i
+          - cab_e_phi r (cab_e_read x i)) &lt; eps.
+Proof. apply (proposicion1_bridge _ _ _ 7 cab_e_read (cab_e_phi r) cab_e_idx cab_e_dec cab_e_idx_le cab_e_dec_idx). Qed.
+
+Definition cab_nb9 : Type := ((bool * bool * bool) * (bool * bool * bool) * (bool * bool * bool))%type.
+
+Definition cab_l_read (x : Z * Z -&gt; bool) (c : Z * Z) : cab_nb9 :=
+  let (i, j) := c in
+  ((x (Z.pred i, Z.pred j), x (Z.pred i, j), x (Z.pred i, Z.succ j)),
+   (x (i, Z.pred j), x (i, j), x (i, Z.succ j)),
+   (x (Z.succ i, Z.pred j), x (Z.succ i, j), x (Z.succ i, Z.succ j))).
+
+Definition cab_l_idx (v : cab_nb9) : nat :=
+  let '((b0, b1, b2), (b3, b4, b5), (b6, b7, b8)) := v in
+  (cab_b2n b0 + 2 * (cab_b2n b1 + 2 * (cab_b2n b2 + 2 * (cab_b2n b3 + 2 * (cab_b2n b4 +
+   2 * (cab_b2n b5 + 2 * (cab_b2n b6 + 2 * (cab_b2n b7 + 2 * cab_b2n b8))))))))%nat.
+
+Definition cab_l_dec (k : nat) : cab_nb9 :=
+  ((Nat.testbit k 0, Nat.testbit k 1, Nat.testbit k 2),
+   (Nat.testbit k 3, Nat.testbit k 4, Nat.testbit k 5),
+   (Nat.testbit k 6, Nat.testbit k 7, Nat.testbit k 8)).
+
+(* B3/S23: a live cell survives with 2 or 3 live neighbours, a dead one is born with 3 *)
+Definition cab_life (v : cab_nb9) : bool :=
+  let '((b0, b1, b2), (b3, b4, b5), (b6, b7, b8)) := v in
+  let cnt := (cab_b2n b0 + cab_b2n b1 + cab_b2n b2 + cab_b2n b3 + cab_b2n b5 +
+              cab_b2n b6 + cab_b2n b7 + cab_b2n b8)%nat in
+  if b4 then orb (Nat.eqb cnt 2) (Nat.eqb cnt 3) else Nat.eqb cnt 3.
+
+Definition cab_l_phi (v : cab_nb9) : R := if cab_life v then 1 else 0.
+
+Lemma cab_b2n_le (b : bool) : (cab_b2n b &lt;= 1)%nat.
+Proof. destruct b; simpl; lia. Qed.
+
+Lemma cab_l_idx_le (v : cab_nb9) : (cab_l_idx v &lt;= 511)%nat.
+Proof.
+  destruct v as [[p q] r]. destruct p as [[b0 b1] b2]. destruct q as [[b3 b4] b5].
+  destruct r as [[b6 b7] b8]. unfold cab_l_idx.
+  pose proof (cab_b2n_le b0). pose proof (cab_b2n_le b1). pose proof (cab_b2n_le b2).
+  pose proof (cab_b2n_le b3). pose proof (cab_b2n_le b4). pose proof (cab_b2n_le b5).
+  pose proof (cab_b2n_le b6). pose proof (cab_b2n_le b7). pose proof (cab_b2n_le b8).
+  lia.
+Qed.
+
+(* the numbering of the 512 neighbourhoods is a numbering: decoding inverts it *)
+Lemma cab_l_dec_idx (v : cab_nb9) : cab_l_dec (cab_l_idx v) = v.
+Proof.
+  destruct v as [[p q] r]. destruct p as [[b0 b1] b2]. destruct q as [[b3 b4] b5].
+  destruct r as [[b6 b7] b8].
+  destruct b0, b1, b2, b3, b4, b5, b6, b7, b8; reflexivity.
+Qed.
+
+(* Proposicion 1 for Conway's Game of Life on the infinite plane Z x Z *)
+Theorem proposicion1_conway :
+  forall eps, 0 &lt; eps -&gt; exists T0, 0 &lt; T0 /\ forall T, 0 &lt; T &lt; T0 -&gt; forall (x : Z * Z -&gt; bool) (c : Z * Z),
+    Rabs (cab_Gatt (Z * Z -&gt; bool) (Z * Z) cab_nb9 511 cab_l_read cab_l_phi cab_l_idx cab_l_dec T x c
+          - cab_l_phi (cab_l_read x c)) &lt; eps.
+Proof. apply (proposicion1_bridge _ _ _ 511 cab_l_read cab_l_phi cab_l_idx cab_l_dec cab_l_idx_le cab_l_dec_idx). Qed.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

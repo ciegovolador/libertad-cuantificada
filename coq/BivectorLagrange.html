@@ -1,0 +1,1021 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — BivectorLagrange — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — BivectorLagrange — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/BivectorLagrange.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip current" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">(*
+ * Bivector algebra for the Clifford coupling kappa and the Red Queen bivector.
+ * Corresponds to Apendice L (Lema 3 at m=2, Corolario 3) and Apendice M
+ * (Proposicion 19, Proposicion 20) of the paper (numbering current as of the
+ * 2026-08-07 renumbering; this file predates it, hence the internal names below).
+ *
+ * What is formalized here, honestly:
+ *   - Proposicion 19, "16" pre-renumeración (simetria de kappa), in GENERAL dimension d:
+ *     (i) symmetry of the inner product (ip_sym), (ii) antisymmetry of the
+ *     wedge coefficients (wcoef_antisym), (iii) the wedge norm-squared
+ *     vanishes iff the two vectors are linearly dependent, both directions
+ *     (wedge_sq_zero_iff_collinear). Vectors are functions nat -&gt; R restricted to indices
+ *     0..n (dimension d = n+1), inner products are sum_f_R0 finite sums,
+ *     and the wedge norm-squared is defined directly by its component
+ *     formula ||a /\ b||^2 = sum_{i&lt;j} (a_i b_j - a_j b_i)^2 -- no
+ *     Clifford-algebra structure is needed to state or prove any of this.
+ *   - Proposicion 20, "17" pre-renumeración (identidad de Lagrange), in GENERAL dimension d:
+ *     &lt;a,b&gt;^2 + ||a /\ b||^2 = ||a||^2 ||b||^2 (lagrange_identity), proved
+ *     by induction on the dimension with a from-scratch cross-term lemma.
+ *   - Lema 3 restricted to m=2 ONLY: the isomorphism iota between
+ *     Lambda^2(R^2) (one real coefficient, beta e1e2) and 2x2 antisymmetric
+ *     matrices, done concretely with a 4-field record (iota_antisym,
+ *     iota_inj, iota_surj, iota_add, iota_scale, iota_zero_iff), plus the
+ *     m=2 instance of Lema 3's action formula iota(B)v = beta(v2 e1 - v1 e2)
+ *     (iota_action) as plain matrix-vector algebra.
+ *   - Lema 3 in GENERAL dimension m, coefficient side (Part 2.5): the
+ *     bijection Lambda^2(R^m) ~ so(m) -- strict-upper-triangle coefficient
+ *     functions B_ij (i&lt;j) &lt;-&gt; antisymmetric matrices on indices 0..m,
+ *     mechanized as lift/lift_restore/lift_restrict (antisymM for the
+ *     matrix side, lift for the antisymmetric extension of strict-pair
+ *     data, so every antisymmetric matrix is lift of its own strict
+ *     triangle and the strict triangle of a lift is the original data:
+ *     m(m-1)/2 free coefficients = dim Lambda^2(R^m)), plus the pure-wedge
+ *     instance (wcoef_antisymM, wcoef_diag, wcoef_lift). This is the
+ *     linear-algebra half of Lema 3, valid at any m without any Clifford
+ *     structure.
+ *   - Corolario 3 restricted to the LQ case (m=2, Proposicion 7): the
+ *     antisymmetric part A of SlowRuleGameLQ.v's Jacobiano is iota of the single
+ *     bivector coefficient B_A = -(2+c0-a0)/(2D) (lq_antisym_is_iota_bivector,
+ *     lq_bivector_value), A = 0 iff B_A = 0 iff c0-a0 = -2 under the
+ *     standing hypothesis |a0*c0| &lt; 1 (lq_bivector_zero_iff). This
+ *     connects to SlowRuleGameLQ.v's existing A12/A21 definitions rather than
+ *     redefining them.
+ *
+ * What is NOT formalized here, and why:
+ *   - Lema 3 in general dimension m, ACTION side: the commutator-product
+ *     identity iota(B)v = (Bv-vB)/2 in the Clifford algebra Cl(m,0)
+ *     genuinely needs a Clifford-algebra structure (graded products, grade
+ *     projections) that would have to be built from scratch on top of
+ *     Coq.Reals; out of scope for this pass. At m=2 the "Clifford
+ *     commutator" side is replaced by its concrete matrix action
+ *     (iota_action). At general m, the coefficient bijection is fully
+ *     mechanized (Part 2.5 above); what remains is the action identity.
+ *   - Proposicion 10, 16 and the general-m parts of Corolario 3 stay with
+ *     the general-dimension linear algebra listed as out of scope in
+ *     SlowRuleGameLQ.v's header.
+ *   - Proposicion 14 (el conflicto en el puente AC&lt;-&gt;atencion: nulo en el
+ *     acierto, unitario en todo error), in GENERAL dimension d: with
+ *     one-hot keys C_i = delta_i (Kronecker delta, as a function nat -&gt;
+ *     R matching Part 1's vector representation) and query N = delta_i*,
+ *     (i) the wedge norm-squared vanishes on the hit (wedge_sq_zero_at_self_hit, a direct
+ *     instance of wsq_self_zero) and (ii) equals exactly 1 on any miss
+ *     i &lt;&gt; i* (wedge_sq_unit_at_miss), independent of which pair (i*, i) is compared
+ *     -- proved directly from lagrange_identity plus &lt;delta_i*, delta_i&gt;
+ *     = 0, &lt;delta_i*, delta_i*&gt; = &lt;delta_i, delta_i&gt; = 1, no new
+ *     machinery beyond Part 1.
+ *)
+
+Require Import Reals Lra Lia Arith.
+Open Scope R_scope.
+
+(* ============================================================ *)
+(* Part 1. Apendice E: the Clifford coupling kappa(P,E) = &lt;bP,bE&gt;
+   + bP /\ bE, componentwise over R^d, d = n+1, no library.       *)
+(* ============================================================ *)
+
+(* inner product &lt;a,b&gt; over indices 0..n *)
+Definition ip (a b : nat -&gt; R) (n : nat) : R :=
+  sum_f_R0 (fun k =&gt; a k * b k) n.
+
+(* the (i,j) coefficient of the wedge a /\ b in the basis e_i /\ e_j *)
+Definition wcoef (a b : nat -&gt; R) (i j : nat) : R :=
+  a i * b j - a j * b i.
+
+(* ||a /\ b||^2 = sum_{i&lt;j&lt;=n} wcoef(i,j)^2. The inner sum runs over
+   i &lt;= pred j; for j = 0 the only term is wcoef(0,0)^2 = 0, so this is
+   exactly the sum over strict pairs i &lt; j &lt;= n. *)
+Definition wsq (a b : nat -&gt; R) (n : nat) : R :=
+  sum_f_R0
+    (fun j =&gt; sum_f_R0 (fun i =&gt; wcoef a b i j * wcoef a b i j) (pred j))
+    n.
+
+(* unfolding lemmas, kept explicit so the induction steps below are
+   single rewrites *)
+Lemma ip_S (a b : nat -&gt; R) (n : nat) :
+  ip a b (S n) = ip a b n + a (S n) * b (S n).
+Proof. reflexivity. Qed.
+
+Lemma wsq_S (a b : nat -&gt; R) (n : nat) :
+  wsq a b (S n)
+  = wsq a b n
+    + sum_f_R0 (fun i =&gt; wcoef a b i (S n) * wcoef a b i (S n)) n.
+Proof. reflexivity. Qed.
+
+(* --- Proposicion 16(i): &lt;kappa(P,E)&gt;_0 = &lt;kappa(E,P)&gt;_0 --- *)
+Theorem ip_sym (a b : nat -&gt; R) (n : nat) : ip a b n = ip b a n.
+Proof.
+  unfold ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 16(ii): &lt;kappa(P,E)&gt;_2 = - &lt;kappa(E,P)&gt;_2, at the
+   level of every wedge coefficient --- *)
+Theorem wcoef_antisym (a b : nat -&gt; R) (i j : nat) :
+  wcoef a b i j = - wcoef b a i j.
+Proof. unfold wcoef. ring. Qed.
+
+(* swapping the two indices also flips the sign *)
+Lemma wcoef_swap (a b : nat -&gt; R) (i j : nat) :
+  wcoef a b i j = - wcoef a b j i.
+Proof. unfold wcoef. ring. Qed.
+
+(* consequence of (ii) at the norm level: ||a /\ b||^2 = ||b /\ a||^2 *)
+Lemma wsq_sym (a b : nat -&gt; R) (n : nat) : wsq a b n = wsq b a n.
+Proof.
+  unfold wsq. apply sum_eq. intros j _.
+  apply sum_eq. intros i _.
+  rewrite (wcoef_antisym a b i j). ring.
+Qed.
+
+(* --- the cross-term engine: sum_{i&lt;=n} wcoef(i,m)^2 in closed form --- *)
+Lemma cross_sum (a b : nat -&gt; R) (m n : nat) :
+  sum_f_R0 (fun i =&gt; wcoef a b i m * wcoef a b i m) n
+  = b m * b m * ip a a n + a m * a m * ip b b n
+    - 2 * a m * b m * ip a b n.
+Proof.
+  unfold wcoef, ip. induction n as [| n IH]; simpl.
+  - ring.
+  - rewrite IH. ring.
+Qed.
+
+(* --- Proposicion 17 (identidad de Lagrange):
+   &lt;a,b&gt;^2 + ||a /\ b||^2 = ||a||^2 ||b||^2, general dimension --- *)
+Theorem lagrange_identity (a b : nat -&gt; R) (n : nat) :
+  ip a b n * ip a b n + wsq a b n = ip a a n * ip b b n.
+Proof.
+  induction n as [| n IH].
+  - unfold ip, wsq, wcoef. simpl. ring.
+  - rewrite ip_S, ip_S, ip_S, wsq_S.
+    rewrite (cross_sum a b (S n) n).
+    assert (Hw : wsq a b n = ip a a n * ip b b n - ip a b n * ip a b n)
+      by lra.
+    rewrite Hw. ring.
+Qed.
+
+(* ------------------------------------------------------------ *)
+(* Proposicion 16(iii): ||a /\ b||^2 = 0 iff a, b are linearly
+   dependent (as vectors over indices 0..n). Both directions.    *)
+(* ------------------------------------------------------------ *)
+
+(* helper: a sum of terms that all vanish is zero *)
+Lemma sum_all_zero (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; f i = 0) -&gt; sum_f_R0 f n = 0.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - rewrite IH, H; [ring | lia | intros; apply H; lia].
+Qed.
+
+(* helper: a finite sum of nonnegative terms is nonnegative *)
+Lemma sum_nonneg (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intros H; simpl.
+  - apply H. lia.
+  - assert (0 &lt;= sum_f_R0 f n) by (apply IH; intros; apply H; lia).
+    assert (0 &lt;= f (S n)) by (apply H; lia).
+    lra.
+Qed.
+
+(* helper: if a sum of nonnegative terms is zero, every term is zero *)
+Lemma sum_nonneg_all_zero (f : nat -&gt; R) (n : nat) :
+  (forall i : nat, (i &lt;= n)%nat -&gt; 0 &lt;= f i) -&gt;
+  sum_f_R0 f n = 0 -&gt;
+  forall i : nat, (i &lt;= n)%nat -&gt; f i = 0.
+Proof.
+  induction n as [| n IH]; intros Hpos Hsum i Hi.
+  - simpl in Hsum. assert (i = 0)%nat by lia. subst. exact Hsum.
+  - simpl in Hsum.
+    assert (Hs : 0 &lt;= sum_f_R0 f n)
+      by (apply sum_nonneg; intros; apply Hpos; lia).
+    assert (Hl : 0 &lt;= f (S n)) by (apply Hpos; lia).
+    destruct (Nat.eq_dec i (S n)) as [-&gt; | Hne].
+    + lra.
+    + apply IH; [intros; apply Hpos; lia | lra | lia].
+Qed.
+
+(* if ||a /\ b||^2 = 0 then every wedge coefficient over 0..n vanishes *)
+Lemma wsq_zero_coef (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0 -&gt;
+  forall i j : nat, (i &lt;= n)%nat -&gt; (j &lt;= n)%nat -&gt; wcoef a b i j = 0.
+Proof.
+  intros H i j Hi Hj.
+  (* every inner sum vanishes *)
+  assert (Hinner : forall j', (j' &lt;= n)%nat -&gt;
+    sum_f_R0 (fun i' =&gt; wcoef a b i' j' * wcoef a b i' j') (pred j') = 0).
+  { intros j' Hj'.
+    apply (sum_nonneg_all_zero
+      (fun j0 =&gt; sum_f_R0
+        (fun i0 =&gt; wcoef a b i0 j0 * wcoef a b i0 j0) (pred j0)) n);
+      [| exact H | exact Hj'].
+    intros k _. apply sum_nonneg. intros l _. nra. }
+  (* hence every square vanishes, for i' &lt;= pred j' *)
+  assert (Hsq : forall i' j', (j' &lt;= n)%nat -&gt; (i' &lt;= pred j')%nat -&gt;
+    wcoef a b i' j' = 0).
+  { intros i' j' Hj' Hi'.
+    assert (Hz : wcoef a b i' j' * wcoef a b i' j' = 0).
+    { apply (sum_nonneg_all_zero
+        (fun i0 =&gt; wcoef a b i0 j' * wcoef a b i0 j') (pred j'));
+        [intros l _; nra | apply Hinner; exact Hj' | exact Hi']. }
+    destruct (Rmult_integral _ _ Hz); assumption. }
+  destruct (lt_eq_lt_dec i j) as [[Hlt | Heq] | Hgt].
+  - apply Hsq; lia.
+  - subst. unfold wcoef. ring.
+  - rewrite (wcoef_swap a b i j), (Hsq j i); [ring | lia | lia].
+Qed.
+
+(* either a vanishes on 0..n, or it has a nonzero coordinate there *)
+Lemma find_nonzero (a : nat -&gt; R) (n : nat) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; a k = 0)
+  \/ (exists k : nat, (k &lt;= n)%nat /\ a k &lt;&gt; 0).
+Proof.
+  induction n as [| n IH].
+  - destruct (Req_dec (a 0%nat) 0) as [H | H].
+    + left. intros k Hk. assert (k = 0)%nat by lia. subst. exact H.
+    + right. exists 0%nat. split; [lia | exact H].
+  - destruct (Req_dec (a (S n)) 0) as [H | H].
+    + destruct IH as [Hall | [k [Hk Hne]]].
+      * left. intros k Hk.
+        destruct (Nat.eq_dec k (S n)) as [-&gt; | Hne];
+          [exact H | apply Hall; lia].
+      * right. exists k. split; [lia | exact Hne].
+    + right. exists (S n). split; [lia | exact H].
+Qed.
+
+(* forward direction: linear dependence kills the wedge *)
+Lemma dep_wsq_zero (a b : nat -&gt; R) (n : nat) (t : R) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k) -&gt; wsq a b n = 0.
+Proof.
+  intros H. unfold wsq.
+  apply sum_all_zero. intros j Hj.
+  apply sum_all_zero. intros i Hi.
+  unfold wcoef. rewrite (H i), (H j); [ring | lia | lia].
+Qed.
+
+(* backward direction: zero wedge forces proportionality *)
+Lemma wsq_zero_dep (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0 -&gt;
+  (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k)
+  \/ (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; a k = t * b k).
+Proof.
+  intros H.
+  destruct (find_nonzero a n) as [Hall | [k0 [Hk0 Hne]]].
+  - (* a = 0 on 0..n: then a = 0 * b *)
+    right. exists 0. intros k Hk. rewrite (Hall k Hk). ring.
+  - left. exists (b k0 / a k0). intros k Hk.
+    assert (Hc := wsq_zero_coef a b n H k0 k Hk0 Hk).
+    unfold wcoef in Hc.
+    apply Rmult_eq_reg_l with (r := a k0); [| exact Hne].
+    replace (a k0 * (b k0 / a k0 * a k)) with (a k * b k0)
+      by (field; exact Hne).
+    lra.
+Qed.
+
+(* --- Proposicion 16(iii), both directions --- *)
+Theorem wedge_sq_zero_iff_collinear (a b : nat -&gt; R) (n : nat) :
+  wsq a b n = 0
+  &lt;-&gt; ((exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; b k = t * a k)
+       \/ (exists t : R, forall k : nat, (k &lt;= n)%nat -&gt; a k = t * b k)).
+Proof.
+  split.
+  - apply wsq_zero_dep.
+  - intros [[t Ht] | [t Ht]].
+    + apply (dep_wsq_zero a b n t Ht).
+    + rewrite wsq_sym. apply (dep_wsq_zero b a n t Ht).
+Qed.
+
+(* the "in particular" cases of Proposicion 16(iii) *)
+Corollary wsq_self_zero (a : nat -&gt; R) (n : nat) : wsq a a n = 0.
+Proof. apply (dep_wsq_zero a a n 1). intros. ring. Qed.
+
+Corollary wsq_left_zero (a b : nat -&gt; R) (n : nat) :
+  (forall k : nat, (k &lt;= n)%nat -&gt; a k = 0) -&gt; wsq a b n = 0.
+Proof.
+  intros H. rewrite wsq_sym. apply (dep_wsq_zero b a n 0).
+  intros k Hk. rewrite (H k Hk). ring.
+Qed.
+
+(* ============================================================ *)
+(* Part 1b. Proposicion 14: one-hot keys, general dimension.       *)
+(* Kronecker delta as a vector nat -&gt; R, matching ip/wsq's        *)
+(* representation (indices 0..n).                                 *)
+(* ============================================================ *)
+
+Definition delta (i k : nat) : R := if Nat.eq_dec k i then 1 else 0.
+
+Lemma delta_diag (i : nat) : delta i i = 1.
+Proof. unfold delta. destruct (Nat.eq_dec i i); [reflexivity | contradiction]. Qed.
+
+Lemma delta_offdiag (i k : nat) : k &lt;&gt; i -&gt; delta i k = 0.
+Proof. unfold delta. intros H. destruct (Nat.eq_dec k i); [contradiction | reflexivity]. Qed.
+
+(* &lt;delta_i, delta_i&gt; = 1 as soon as the dimension n reaches i *)
+Lemma ip_delta_self (i n : nat) : (i &lt;= n)%nat -&gt; ip (delta i) (delta i) n = 1.
+Proof.
+  unfold ip. induction n as [| n IH]; intros Hi.
+  - assert (Hi0 : i = 0%nat) by lia. subst. simpl. rewrite delta_diag. ring.
+  - simpl. destruct (Nat.eq_dec i (S n)) as [-&gt; | Hne].
+    + assert (Hz : sum_f_R0 (fun k =&gt; delta (S n) k * delta (S n) k) n = 0).
+      { apply sum_all_zero. intros k Hk. rewrite (delta_offdiag (S n) k); [ring | lia]. }
+      rewrite Hz, delta_diag. ring.
+    + assert (Hile : (i &lt;= n)%nat) by lia.
+      rewrite (IH Hile). rewrite (delta_offdiag i (S n)); [ring | lia].
+Qed.
+
+(* distinct one-hot vectors are orthogonal, at every dimension n *)
+Lemma ip_delta_diff (i j n : nat) : i &lt;&gt; j -&gt; ip (delta i) (delta j) n = 0.
+Proof.
+  intros Hij. unfold ip. apply sum_all_zero. intros k _.
+  destruct (Nat.eq_dec k i) as [-&gt; | Hki].
+  - rewrite delta_diag, (delta_offdiag j i); [ring | intros -&gt;; apply Hij; reflexivity].
+  - rewrite (delta_offdiag i k); [ring | exact Hki].
+Qed.
+
+(* --- Proposicion 14(i): the bivector vanishes exactly on the hit --- *)
+Theorem wedge_sq_zero_at_self_hit (istar n : nat) : wsq (delta istar) (delta istar) n = 0.
+Proof. apply wsq_self_zero. Qed.
+
+(* --- Proposicion 14(ii): on any miss, the bivector norm-squared is
+   exactly 1 -- independent of n, of istar, and of which miss i is
+   compared, as soon as both indices are within the dimension 0..n --- *)
+Theorem wedge_sq_unit_at_miss (istar i n : nat) (Hdiff : i &lt;&gt; istar)
+    (Histar : (istar &lt;= n)%nat) (Hi : (i &lt;= n)%nat) :
+  wsq (delta istar) (delta i) n = 1.
+Proof.
+  assert (Hlag := lagrange_identity (delta istar) (delta i) n).
+  rewrite (ip_delta_diff istar i n (not_eq_sym Hdiff)) in Hlag.
+  rewrite (ip_delta_self istar n Histar) in Hlag.
+  rewrite (ip_delta_self i n Hi) in Hlag.
+  lra.
+Qed.
+
+(* ============================================================ *)
+(* Part 2. Apendice D: Lema 3 at m = 2 and Corolario 3 (LQ case). *)
+(* A 2x2 antisymmetric matrix has one free parameter; the bivector *)
+(* B = beta e1e2 is that parameter relabeled.                      *)
+(* ============================================================ *)
+
+Record Mat2 : Type := mkMat2 { m11 : R; m12 : R; m21 : R; m22 : R }.
+
+Definition antisym (A : Mat2) : Prop :=
+  m11 A = 0 /\ m22 A = 0 /\ m12 A = - m21 A.
+
+Definition madd (A B : Mat2) : Mat2 :=
+  mkMat2 (m11 A + m11 B) (m12 A + m12 B) (m21 A + m21 B) (m22 A + m22 B).
+
+Definition mscale (s : R) (A : Mat2) : Mat2 :=
+  mkMat2 (s * m11 A) (s * m12 A) (s * m21 A) (s * m22 A).
+
+Definition mzero : Mat2 := mkMat2 0 0 0 0.
+
+(* Lema 3's map iota at m=2: iota(e1 /\ e2) = E12 - E21, so
+   iota(beta e1e2) = [[0, beta], [-beta, 0]]. *)
+Definition iota (beta : R) : Mat2 := mkMat2 0 beta (- beta) 0.
+
+Theorem iota_antisym (beta : R) : antisym (iota beta).
+Proof. unfold antisym, iota; simpl. repeat split; ring. Qed.
+
+(* iota is injective ... *)
+Theorem iota_inj (b1 b2 : R) : iota b1 = iota b2 -&gt; b1 = b2.
+Proof.
+  intros H. apply (f_equal m12) in H. exact H.
+Qed.
+
+(* ... and surjective onto the antisymmetric matrices: every 2x2
+   antisymmetric A is iota of its single free coefficient m12 A. With
+   iota_inj this is the m=2 case of Lema 3's linear isomorphism
+   Lambda^2(R^2) ~ so(2). *)
+Theorem iota_surj (A : Mat2) : antisym A -&gt; A = iota (m12 A).
+Proof.
+  destruct A as [a11 a12 a21 a22].
+  unfold antisym, iota; simpl.
+  intros (H11 &amp; H22 &amp; H12). subst. f_equal; lra.
+Qed.
+
+(* linearity of iota *)
+Theorem iota_add (b1 b2 : R) : iota (b1 + b2) = madd (iota b1) (iota b2).
+Proof. unfold iota, madd; simpl. f_equal; ring. Qed.
+
+Theorem iota_scale (s beta : R) : iota (s * beta) = mscale s (iota beta).
+Proof. unfold iota, mscale; simpl. f_equal; ring. Qed.
+
+(* A != 0 iff B_A != 0, at m=2 *)
+Theorem iota_zero_iff (beta : R) : iota beta = mzero &lt;-&gt; beta = 0.
+Proof.
+  split.
+  - intros H. apply (f_equal m12) in H. exact H.
+  - intros -&gt;. unfold iota, mzero. f_equal; ring.
+Qed.
+
+(* the m=2 instance of Lema 3's action formula: for B = beta e1e2 and
+   v = v1 e1 + v2 e2, iota(B) v = beta (v2 e1 - v1 e2). (In Lema 3 this
+   equals the Clifford commutator (Bv - vB)/2; here, without a Clifford
+   structure, only the matrix side is stated.) *)
+Definition matvec (A : Mat2) (v1 v2 : R) : R * R :=
+  (m11 A * v1 + m12 A * v2, m21 A * v1 + m22 A * v2).
+
+Theorem iota_action (beta v1 v2 : R) :
+  matvec (iota beta) v1 v2 = (beta * v2, - (beta * v1)).
+Proof. unfold matvec, iota; simpl. f_equal; ring. Qed.
+
+(* ============================================================ *)
+(* Part 2.5. Lema 3 in GENERAL dimension m: the coefficient      *)
+(* bijection Lambda^2(R^m) ~ so(m)                              *)
+(*                                                              *)
+(* The part of Lema 3 that needs no Clifford algebra is the      *)
+(* linear isomorphism between bivector coefficients and          *)
+(* antisymmetric matrices: a bivector is determined by its       *)
+(* strict-upper-triangle coefficient function B_ij (i&lt;j), and    *)
+(* the matrix side is the antisymmetric extension                *)
+(*   A_ij = B_ij (i&lt;j), A_ij = -B_ji (i&gt;j), A_ii = 0,           *)
+(* which is exactly so(m). The two directions below:             *)
+(*   - lift extends strict-pair data to an antisymmetric         *)
+(*     matrix, pointwise for all indices;                        *)
+(*   - every antisymmetric matrix (on 0..m) is lift of its own   *)
+(*     strict triangle (antisym =&gt; lift A = A pointwise),        *)
+(*     so the strict triangle is a bijective parametrization     *)
+(*     of so(m): m(m-1)/2 free coefficients, the dimension of    *)
+(*     Lambda^2(R^m).                                            *)
+(* The pure wedge a /\ b is an instance: wcoef a b is           *)
+(* antisymmetric (wcoef_swap below) and coincides with its       *)
+(* own lift (wcoef_lift), so every pure wedge embeds into       *)
+(* so(m) by this map.                                           *)
+(* What stays m=2 ONLY is the action formula iota(B)v =          *)
+(* (Bv-vB)/2 (needs the Clifford commutator) -- see the file     *)
+(* header; at general m the matrix action of the antisymmetric  *)
+(* extension is the plain matrix-vector product, which is just  *)
+(* linear algebra and could be added on the matrix side without *)
+(* any Clifford structure.                                       *)
+(* ============================================================ *)
+
+Section GeneralMBivectorCoef.
+
+Variable m : nat.  (* dimension d = m+1, indices 0..m *)
+
+(* an antisymmetric matrix on indices 0..m *)
+Definition antisymM (A : nat -&gt; nat -&gt; R) : Prop :=
+  forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt; A i j = - A j i.
+
+Lemma antisymM_diag (A : nat -&gt; nat -&gt; R) :
+  antisymM A -&gt; forall i, (i &lt;= m)%nat -&gt; A i i = 0.
+Proof.
+  intros HA i Hi.
+  specialize (HA i i Hi Hi).
+  lra.
+Qed.
+
+(* strict-upper-triangle coefficient data (bivector coefficients) *)
+Definition TriCoef := nat -&gt; nat -&gt; R.  (* meaningful on i &lt; j *)
+
+(* extend strict-pair data to the antisymmetric matrix on all pairs *)
+Definition lift (B : TriCoef) (i j : nat) : R :=
+  if Nat.ltb i j then B i j
+  else if Nat.ltb j i then - B j i
+  else 0.
+
+Lemma lift_antisym (B : TriCoef) : antisymM (lift B).
+Proof.
+  intros i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - simpl.
+    destruct (Nat.ltb j i) eqn:Hji.
+    + exfalso. apply (Nat.lt_asymm i j). apply Nat.ltb_lt. exact Hij. apply Nat.ltb_lt. exact Hji.
+    + simpl. ring.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + simpl. ring.
+    + simpl. ring.
+Qed.
+
+Lemma lift_diag (B : TriCoef) (i : nat) : lift B i i = 0.
+Proof.
+  unfold lift.
+  destruct (Nat.ltb i i) eqn:E.
+  - apply Nat.ltb_lt in E. lia.
+  - destruct (Nat.ltb i i) eqn:E'.
+    + apply Nat.ltb_lt in E'. lia.
+    + reflexivity.
+Qed.
+
+(* every antisymmetric matrix is the lift of its own strict triangle *)
+Theorem lift_restore (A : nat -&gt; nat -&gt; R) :
+  antisymM A -&gt; forall i j, (i &lt;= m)%nat -&gt; (j &lt;= m)%nat -&gt;
+    A i j = lift A i j.
+Proof.
+  intros HA i j Hi Hj.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:Hij.
+  - reflexivity.
+  - destruct (Nat.ltb j i) eqn:Hji.
+    + rewrite (HA i j Hi Hj). reflexivity.
+    + apply Nat.ltb_ge in Hij. apply Nat.ltb_ge in Hji.
+      assert (Hi': i = j) by lia. subst j.
+      rewrite (antisymM_diag A HA i Hi). reflexivity.
+Qed.
+
+(* and the strict triangle of a lift is the original data: the strict
+   triangle is a bijective parametrization of so(m) (m(m-1)/2 free
+   coefficients = dim Lambda^2(R^m)). *)
+Theorem lift_restrict (B : TriCoef) :
+  forall i j, (i &lt; j)%nat -&gt; lift B i j = B i j.
+Proof.
+  intros i j Hij.
+  unfold lift.
+  destruct (Nat.ltb i j) eqn:E.
+  - reflexivity.
+  - exfalso. apply Nat.ltb_ge in E. lia.
+Qed.
+
+(* the pure wedge is an antisymmetric matrix under this map
+   (wcoef_swap is proved in Part 1) *)
+Lemma wcoef_antisymM (a b : nat -&gt; R) : antisymM (wcoef a b).
+Proof.
+  intros i j Hi Hj. apply wcoef_swap.
+Qed.
+
+Lemma wcoef_diag (a b : nat -&gt; R) (i : nat) : wcoef a b i i = 0.
+Proof. unfold wcoef. ring. Qed.
+
+(* and the strict triangle of the wedge is its own data *)
+Theorem wcoef_lift (a b : nat -&gt; R) :
+  forall i j, (i &lt; j)%nat -&gt; wcoef a b i j = lift (wcoef a b) i j.
+Proof.
+  intros i j Hij. rewrite (lift_restrict (wcoef a b) i j Hij). reflexivity.
+Qed.
+
+End GeneralMBivectorCoef.
+
+(* ------------------------------------------------------------ *)
+(* Corolario 3, LQ case (m=2): the antisymmetric part A of the LQ
+   Jacobiano (SlowRuleGameLQ.v, Proposicion 7(v)) is iota of the single
+   bivector coefficient B_A = -(2+c0-a0)/(2D).                    *)
+(* ------------------------------------------------------------ *)
+
+Section LQAntisymmetricBivector.
+
+Variables a0 c0 : R.
+
+(* replicated from SlowRuleGameLQ.v:238-241 for jsCoq standalone *)
+Let Dlq : R := 1 - a0 * c0.
+Lemma Dlq_pos (Hac : Rabs (a0 * c0) &lt; 1) : Dlq &gt; 0.
+Proof.
+  unfold Dlq.
+  destruct (Rabs_def2 (a0 * c0) 1 Hac) as [Hlow _].
+  lra.
+Qed.
+Let A12 : R := - (2 + c0 - a0) / (2 * Dlq).
+Let A21 : R := (2 + c0 - a0) / (2 * Dlq).
+
+(* B_A := sum_{i&lt;j} A_ij e_i e_j has, at m=2, the single coefficient
+   A_12 -- exactly SlowRuleGameLQ.v's A12. *)
+Definition B_A : R := A12.
+
+(* the paper's closed form: B_A = -(2+c0-a0)/(2D) *)
+Theorem lq_bivector_value : B_A = - (2 + c0 - a0) / (2 * Dlq).
+Proof. reflexivity. Qed.
+
+(* A = iota(B_A): the antisymmetric part of the LQ Jacobiano, assembled
+   from SlowRuleGameLQ.v's A12/A21, is exactly the image of the bivector
+   coefficient under Lema 3's m=2 isomorphism. *)
+Theorem lq_antisym_is_iota_bivector :
+  mkMat2 0 A12 A21 0 = iota B_A.
+Proof.
+  unfold iota, B_A, A12, A21, Rdiv. f_equal. ring.
+Qed.
+
+(* A != 0 iff B_A != 0, instantiated on the LQ matrix *)
+Theorem lq_antisym_nonzero_iff :
+  mkMat2 0 A12 A21 0 &lt;&gt; mzero &lt;-&gt; B_A &lt;&gt; 0.
+Proof.
+  rewrite lq_antisym_is_iota_bivector.
+  split; intros H Hz; apply H.
+  - rewrite Hz. apply (proj2 (iota_zero_iff 0)). reflexivity.
+  - exact (proj1 (iota_zero_iff B_A) Hz).
+Qed.
+
+(* under the standing LQ hypothesis |a0*c0| &lt; 1 (so D &gt; 0):
+   B_A = 0 iff c0 - a0 = -2 -- the interior point of the convergent
+   regime singled out by Corolario 3. *)
+Theorem lq_bivector_zero_iff (Hac : Rabs (a0 * c0) &lt; 1) :
+  B_A = 0 &lt;-&gt; c0 - a0 = -2.
+Proof.
+  assert (Hd : Dlq &gt; 0) by (exact (Dlq_pos Hac)).
+  unfold B_A, A12. split.
+  - intros H.
+    assert (Hinv : / (2 * Dlq) &lt;&gt; 0)
+      by (apply Rinv_neq_0_compat; lra).
+    unfold Rdiv in H.
+    destruct (Rmult_integral _ _ H) as [Hnum | Habs];
+      [lra | exact (False_ind _ (Hinv Habs))].
+  - intros H. replace (- (2 + c0 - a0)) with 0 by lra.
+    unfold Rdiv. ring.
+Qed.
+
+End LQAntisymmetricBivector.
+
+(* ================================================================= *)
+(* Part 4: Proposicion 12, "11" pre-renumeracion (exact m=2 criterion, bivector vocabulary). *)
+(* J = S_J + A with S_J = (s1,s2;s2,s3) symmetric and                *)
+(* A = (0,-omega;omega,0) antisymmetric (omega = A_21 = -A_12,       *)
+(* so ||B_A|| = |omega|, matching LQAntisymmetricBivector's convention above).  *)
+(* Pure 2x2 algebra: det(S_J+A) = det S_J + omega^2, tr(S_J+A) =     *)
+(* tr S_J -- and the gyroscopic-stabilization corollary (b): a saddle *)
+(* S_J (det S_J &lt; 0) with tr S_J &gt; 0 is stabilized by the coupling   *)
+(* exactly when omega^2 &gt; -det S_J.                                 *)
+(* ================================================================= *)
+
+Section BivectorDeterminantTraceSplit.
+
+Variables s1 s2 s3 omega : R.
+
+Definition detSJ : R := s1 * s3 - s2 * s2.
+Definition trSJ : R := s1 + s3.
+
+(* J = S_J + A entrywise: (s1, s2-omega; s2+omega, s3) *)
+Definition detJ : R := s1 * s3 - (s2 - omega) * (s2 + omega).
+Definition trJ : R := s1 + s3.
+
+Theorem det_splits_symmetric_plus_omega_sq : detJ = detSJ + omega * omega.
+Proof. unfold detJ, detSJ. ring. Qed.
+
+Theorem trace_equals_symmetric_trace : trJ = trSJ.
+Proof. reflexivity. Qed.
+
+(* (a) the rotational part never destabilizes at m=2: at fixed S_J,
+   increasing |omega| only increases det J. *)
+(* NAME SCOPE, m = 2 ONLY. The slogan "the rotational part never
+   destabilizes" is FALSE in general -- this same project refutes it at
+   m &gt;= 3 (refutation_example1_decreasing). What is true, and all that is
+   claimed here, is the m=2 determinant inequality det J &gt;= det S_J. The
+   dimension is in the name so a reader scanning names is not misled. *)
+Theorem rotational_part_never_lowers_det_m2 (Hge : omega * omega &gt;= 0) : detJ &gt;= detSJ.
+Proof. rewrite det_splits_symmetric_plus_omega_sq. lra. Qed.
+
+(* (b) gyroscopic stabilization: a saddle (det S_J &lt; 0) with
+   tr S_J &gt; 0 is stabilized (positive-stable J, Routh-Hurwitz deg 2)
+   exactly when omega^2 &gt; -det S_J. *)
+Theorem gyroscopic_stabilization_threshold (Hsaddle : detSJ &lt; 0) (Htr : trSJ &gt; 0) :
+  (trJ &gt; 0 /\ detJ &gt; 0) &lt;-&gt; omega * omega &gt; - detSJ.
+Proof.
+  unfold trJ, detJ, detSJ, trSJ in *.
+  split.
+  - intros [_ Hd]. nra.
+  - intros Hw. split; [nra | nra].
+Qed.
+
+End BivectorDeterminantTraceSplit.
+</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>

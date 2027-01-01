@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="site.webmanifest">
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+
+<meta name="description" content="Laboratorio interactivo de S/C: cuánto querés y lo que el mundo te presenta, la fracción subjetividad/condiciones.">
+<meta property="og:title" content="Laboratorio de S/C — las dos libertades y el puente al autómata">
+<meta property="og:description" content="Laboratorio interactivo de S/C: cuánto querés y lo que el mundo te presenta, la fracción subjetividad/condiciones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Libertad cuantificada">
+<meta property="og:locale" content="es_ES">
+<title>Laboratorio de S/C — las dos libertades y el puente al autómata</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=e5b51d51ec">
+<style>
+
+
+
+  body { padding: 1.5rem 1.25rem 4rem; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 .2em; }
+  h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 2.4rem 0 .4em; scroll-margin-top: 64px; }
+  .sub { color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.2rem; }
+  .eli5 { font-family: var(--font-display); font-style: italic; font-size: 1.05rem;
+    color: var(--ink); background: var(--accent-soft); border-radius: 8px;
+    padding: .8em 1em; margin: 0 0 1rem; max-width: 70ch; }
+  section { scroll-margin-top: 64px; margin-bottom: 1.4rem; }
+  .card { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 1.1rem 1.2rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .8rem; font-size: .88rem; }
+  .controls label { display: flex; align-items: center; gap: .4em; color: var(--muted); }
+  input[type=number] { width: 4.5em; padding: .3em .4em; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--bg); color: var(--ink); }
+  input[type=range] { width: 100%; max-width: 12em; }
+  select { padding: .3em .5em; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
+  button.act { padding: .4em .9em; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent);
+    color: #fff; cursor: pointer; font-size: .88rem; }
+  button.act.secondary { background: var(--code-bg); color: var(--ink); }
+  button.act:hover { opacity: .88; }
+  .preset { padding: .3em .7em; border-radius: 999px; border: 1px solid var(--rule); background: var(--code-bg);
+    color: var(--ink); cursor: pointer; font-size: .82rem; }
+  .preset:hover { background: var(--accent-soft); }
+  .preset.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  canvas { width: 100%; border: 1px solid var(--rule); border-radius: 6px; image-rendering: pixelated;
+    background: var(--code-bg); display: block; touch-action: none; }
+  .note { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(8em,1fr)); gap: .6rem; margin-top: .8rem; font-size: .84rem; }
+  .readout div { background: var(--code-bg); border-radius: 6px; padding: .5em .7em; }
+  .readout b { display: block; font-size: 1.05rem; }
+  .ratio { font-family: var(--font-display); font-size: 2rem; text-align: center; margin: .6rem 0; }
+  .solo-tabs { display: flex; gap: .5rem; margin-top: .6rem; }
+  .solo-btn { padding: .4em .8em; border-radius: 6px; border: 1px solid var(--rule); background: var(--code-bg); color: var(--muted); cursor: pointer; font-size: .85rem; }
+  .solo-btn.active { background: var(--panel); color: var(--ink); }
+  .verdict { font-weight: 700; padding: .5em .8em; border-radius: 6px; margin-top: .8rem; font-size: .92rem; }
+  .verdict.converge { background: var(--verdict-converge-soft); color: var(--verdict-converge-text); }
+  .verdict.cycle { background: var(--verdict-cycle-soft); color: var(--verdict-cycle); }
+  .verdict.escape { background: var(--verdict-escape-soft); color: var(--verdict-escape-text); }
+  .mini-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .mini-pair canvas { height: 140px; }
+  a { color: var(--accent); }
+  /* scene-progress rail: supplementary wayfinding, not a navigation landmark */
+  #scene-rail { position: fixed; right: .6rem; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: .5rem; z-index: 40; }
+  #scene-rail a { width: 8px; height: 8px; border-radius: 999px; background: var(--rule); display: block; }
+  #scene-rail a.current { background: var(--ink); width: 10px; height: 10px; }
+  @media (max-width: 640px) {
+    #scene-rail { flex-direction: row; top: 52px; right: auto; left: 50%; transform: translateX(-50%); }
+  }
+
+  button.act, .preset, .seq-btn, .step-btn { display: inline-flex;
+    align-items: center; gap: .45em; justify-content: center; }
+  .btn-ic { flex: 0 0 auto; width: 1.1em; height: 1.1em; }
+  .btn-ic + span { line-height: 1.2; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.25rem .75rem 3.5rem; }
+    h1 { font-size: 1.3rem; }
+    .tabs { flex-wrap: wrap; }
+    input[type=range] { width: 100%; }
+    .readout { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Coarse pointers (touch/tablet): toddler-safe targets, 64px floor on the
+     controls that matter. Mouse stays at the existing compact sizes. */
+  @media (pointer: coarse) {
+    button.act, .cta, .preset, .seq-btn, .step-btn { min-height: 64px;
+      font-size: 1.02rem; padding: .8em 1.2em; }
+    input[type=range] { height: 44px; }
+    input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+    .tabs button, .tabs a, .tabs label { min-height: 56px; padding: .6em 1em; }
+    select, button:not(.act) { min-height: 56px; }
+    #site-nav .arrow { min-width: 56px; min-height: 56px; }
+    #site-nav .dots a { width: 12px; height: 12px; }
+    #site-nav .dots a.current { width: 16px; height: 16px; }
+    .readout { font-size: .95rem; }
+    .readout b { font-size: 1.15rem; }
+  }  .wrap { max-width: 1120px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .lab-kicker { margin: 0 0 2rem; border-top: 4px solid var(--accent);
+    padding-top: 1.4rem; font-family: var(--font-mono); font-size: .72rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .lab-kicker .stop-n { color: var(--accent); font-weight: 500; }
+  .wrap > h1 { font-family: var(--font-display); font-weight: 600; line-height: 1.05;
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem); margin: 0 0 1rem;
+    max-width: 24ch; color: var(--ink);
+    border-bottom: 3px solid var(--ink); padding-bottom: .8rem; }
+  .wrap > .eli5 { color: var(--muted); font-size: 1.04rem; line-height: 1.55;
+    max-width: 60ch; margin: 0 0 1.2rem; font-style: normal; background: transparent;
+    box-shadow: none; border: 0; padding: 0; border-radius: 0; }
+  .wrap > .sub { font-family: var(--font-mono); font-size: .82rem; line-height: 1.5;
+    letter-spacing: .01em; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem;
+    font-style: normal; }
+  .wrap > .wrap-hr, .wrap > hr { border: 0; border-top: 1px solid var(--rule);
+    margin: 2.2rem 0; }
+  .wrap > h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    margin: 2.2rem 0 .9rem; }
+  .wrap p.note { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+  .wrap p.note a { color: var(--accent); text-decoration: underline;
+    text-underline-offset: .15em; padding-block: .25em; }
+  @media (max-width: 720px) {
+    .wrap { padding: 2rem 1rem 4rem; }
+    .wrap > h1 { font-size: 1.7rem; }
+    .lab-kicker { border-top-width: 2px; }
+  }  .tabs { gap: 1.75rem; border-bottom: 1px solid var(--rule); margin: 0 0 1.5rem;
+    padding-bottom: 0; }
+  .tabs button { padding: .45rem 0; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); font-size: .86rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: none; }
+  .tabs button.active { color: var(--accent); font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--accent); }
+  .panel { display: none; border: 0; border-radius: 0; background: transparent;
+    padding: .2rem 0 1.6rem; box-shadow: none; }
+  .panel.active { display: block; }
+  .solo-tabs { gap: .4rem; flex-wrap: wrap; }
+  .solo-btn, .step-btn { background: transparent; border: 1px solid var(--rule);
+    border-radius: 2px; color: var(--ink); }
+  .solo-btn:hover, .step-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .solo-btn.active { background: transparent; color: var(--accent);
+    border-color: var(--accent); }
+  .controls { font-size: .84rem; }
+  .controls label { color: var(--muted); }
+  input[type=number], input[type=text], select { border-radius: 2px;
+    border: 1px solid var(--rule); background: transparent; }
+  input[type=range] { accent-color: var(--accent); height: 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px;
+    background: var(--ink); border: 2px solid var(--panel); border-radius: 0; cursor: pointer; }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  button.act { border-radius: 2px; border: 0; background: var(--accent);
+    color: var(--accent-text); }
+  button.act.secondary { background: transparent; border: 1px solid var(--rule);
+    color: var(--ink); }
+  button.act:hover { opacity: .86; }
+  .preset { border-radius: 2px; border: 1px solid var(--rule);
+    background: transparent; }
+  .preset:hover { background: var(--accent-soft); }
+  .readout { gap: .6rem 1.4rem; }
+  .readout div { background: transparent; border-radius: 0; padding: .4em 0;
+    border-bottom: 1px solid var(--rule); }
+  .readout b { font-family: var(--font-mono); font-weight: 500; font-size: 1.05rem;
+    letter-spacing: .01em; }
+  .result-item { border-bottom: 1px solid var(--rule); }
+  .result-value { font-family: var(--font-mono); font-size: .92rem; }
+  table th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--rule); }
+  table th, table td { border-left: 0; border-right: 0; }
+  table td { border-bottom: 1px solid var(--rule); }
+  table.cor1 th, table.cor1 td { border: 0; border-bottom: 1px solid var(--rule); }
+  table.cor1 tr.hit { background: var(--accent-soft); }
+  .mat-row { border-bottom: 1px solid var(--rule); }
+  .mat-label, .seq-label { font-family: var(--font-mono); font-size: .78rem;
+    color: var(--muted); letter-spacing: .02em; }
+  .chip { border-radius: 2px; border: 1px solid var(--rule); background: transparent;
+    font-family: var(--font-mono); font-size: .74rem; letter-spacing: .03em; }
+  .warning-banner { border-radius: 2px; border: 0; border-left: 3px solid var(--accent);
+    background: transparent; }
+  .verdict { border-radius: 2px; font-family: var(--font-display); letter-spacing: .02em;
+    line-height: 1.55; border: 2px solid var(--ink); }
+  canvas { border-radius: 2px; border: 2px solid var(--ink); background: var(--panel);
+    box-shadow: 3px 3px 0 var(--ink); }
+  .legend, .heatmap-labels { font-family: var(--font-mono); font-size: .74rem;
+    color: var(--muted); }
+  .channel-matrix, .seq-tokens { border-top: 1px solid var(--rule); }
+  .grid { gap: 1rem 1.5rem; }
+  @media (max-width: 720px) {
+    .tabs { flex-wrap: wrap; gap: .75rem 1.25rem; }
+    .readout { grid-template-columns: 1fr; }
+  }
+  .verdict.cycle { animation: verdictBreathe 2.4s ease-in-out infinite; }
+  @keyframes verdictBreathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+  [data-theme="dark"] canvas { box-shadow: 3px 3px 0 rgba(234,230,221,.12); }
+  [data-theme="dark"] .verdict { border-color: rgba(234,230,221,.2); }
+</style>
+
+</head>
+<body data-nav-slug="sc-lab">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<nav id="site-nav"><a class="home" href="index.html" title="Portada">⌂ Libertad</a><a class="arrow" href="campo-lab.html" title="Anterior">←</a><span class="nav-track"><span class="progress-text">2/13</span><span class="dots"><a href="campo-lab.html" class="" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="sc-lab.html" class="current" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="meta-lab.html" class="" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="continuacion-lab.html" class="" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="reglas-lab.html" class="" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="ac-lab.html" class="" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="ac-blando-lab.html" class="" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="levenshtein-lab.html" class="" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="attention-lab.html" class="" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="lewin-lab.html" class="" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="shannon-lab.html" class="" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="tabla-periodica.html" class="" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="mapa-conceptual.html" class="" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="progress-bar" data-pct="15"><span class="fill" style="width:15%"></span></span></span><a class="arrow" href="meta-lab.html" title="Siguiente">→</a><button id="theme-toggle" aria-label="Cambiar tema claro/oscuro" title="Modo claro/oscuro">◐</button></nav><link rel="prefetch" href="campo-lab.html"><link rel="prefetch" href="meta-lab.html">
+<div class="wrap" id="contenido" tabindex="-1"><p class="lab-kicker">Libertad cuantificada y reglas de autómatas · parada <span class="stop-n">02</span> de 13</p>
+<nav id="scene-rail" aria-hidden="true">
+  <a href="#scene-0" data-scene="0" title="Introducción" tabindex="-1"></a>
+  <a href="#scene-1" data-scene="1" title="S y C" tabindex="-1"></a>
+  <a href="#scene-2" data-scene="2" title="Los tres destinos" tabindex="-1"></a>
+  <a href="#scene-3" data-scene="3" title="El puente" tabindex="-1"></a>
+  <a href="#scene-4" data-scene="4" title="El sandbox" tabindex="-1"></a>
+  <a href="#scene-5" data-scene="5" title="Cierre" tabindex="-1"></a>
+</nav>
+
+<div class="wrap" tabindex="-1">
+  <h1>Laboratorio de S/C — la fracción detrás de las dos libertades</h1>
+  <p class="sub">S y C (§1, §2.2) y el puente al autómata celular (§2.3,
+  Apéndice F). Bajá con scroll: cada escena agrega una pieza.</p>
+
+  <section id="scene-0">
+    <p class="eli5">Una fila de casillitas prendidas y apagadas puede perseguir, empatar o escapar — como vos corriendo atrás de una pelota. Esos tres destinos son dos tipos de libertad que vas a ver en la Escena 2.</p>
+  </section>
+
+  <section id="scene-1">
+    <h2>Escena 1 · ¿Qué es S? ¿Qué es C?</h2>
+    <p class="sub">S = V·N: cuántas cosas te importan y cuán enfocada está esa necesidad
+    ("subjetividad": los bits, lo que hacés con lo que encontrás). C: lo que el mundo te presenta,
+    tal como lo reconocés ("condiciones": los átomos; en un autómata, la forma). El
+    eslogan del paper (§2.1): la libertad instantánea es S/C. Todavía no dice qué destino
+    te espera — eso viene en la Escena 2.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="controls">
+          <label>S — cuánto querés <input type="range" id="s-slider" min="0" max="100" value="50"></label>
+          <input type="number" id="s-num" min="0" max="100" value="50">
+        </div>
+        <div class="note">V·N: cuánto te importa y cuán enfocado está lo que querés.</div>
+      </div>
+      <div class="card">
+        <div class="controls">
+          <label>C — cuánto mundo encaja <input type="range" id="c-slider" min="1" max="100" value="50"></label>
+          <input type="number" id="c-num" min="1" max="100" value="50">
+        </div>
+        <div class="note">Condiciones: cuánto de lo que hay encaja con lo que necesitás; tu S se reparte sobre eso.</div>
+      </div>
+    </div>
+<div class="solo-tabs" style="display:flex; gap:.5rem; margin-top:.6rem;">
+      <button class="solo-btn active" id="solo-s">S solo</button>
+      <button class="solo-btn" id="solo-c">C solo</button>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="ratio">S/C = <span id="sc-ratio">1.00</span></div>
+      <p class="note" style="text-align:center">Razón S/C con C fijada en 50. Luego podrás ver C solo.</p>
+    </div>
+</section>
+
+<section id="scene-2">
+    <h2>Escena 2 · Los tres destinos</h2>
+    <p class="sub">Libertad-de-meta (§3, Definición 4, Figura 1). La persona invierte esfuerzo
+    <var>v</var>; el entorno reacciona con <var>u(v) = c + γv</var>. Si γ<1, la brecha se
+    cierra (Zenón). Si γ=1, queda constante (cinta). Si γ>1, crece sin cota (Reina Roja).
+    γ mide cuánto reacciona el otro cuando vos empujás un poco más — no es S ni C directamente,
+    es lo que S y C, junto con la forma del tablero, terminan induciendo (Escena 3).</p>
+    <div class="card">
+      <div class="controls">
+        <label>γ — cuánto reacciona el mundo <input type="range" id="gamma-slider" min="-0.5" max="2" step="0.02" value="0.5"></label>
+        <span id="gamma-val" class="note" style="margin:0"></span>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Presets:</span>
+        <button class="preset" data-gamma="0.5">Zenón (γ<1)</button>
+        <button class="preset" data-gamma="1">Cinta (γ=1)</button>
+        <button class="preset" data-gamma="1.5">Reina Roja (γ>1)</button>
+      </div>
+      <canvas id="gamma-canvas" width="700" height="260" role="img" aria-label="Curva del margen ℒ según γ: Zenón cierra, cinta cautiva, reina roja escapa"></canvas>
+      <div id="gamma-verdict"></div>
+    </div>
+  </section>
+
+  <section id="scene-3">
+    <h2>Escena 3 · El puente: un autómata celular es S=regla, C=forma</h2>
+    <p class="sub">Apéndice F: "la regla [de un autómata celular] es su subjetividad S = V·N
+    ... y su forma es C." La forma son átomos —configuraciones de celdas—; la regla, bits:
+    qué hace con cada configuración. Misma forma, distinta regla, distinto destino — mirá dos reglas
+    corriendo lado a lado sobre el mismo tablero.</p>
+    <div class="mini-pair">
+      <div>
+        <canvas id="mini-90" width="360" height="140" class="w-full" role="img" aria-label="Autómata celular regla 90, franja fractal sobre un tablero pequeño"></canvas>
+        <p class="note" style="text-align:center">Regla 90 · fractal</p>
+      </div>
+      <div>
+        <canvas id="mini-30" width="360" height="140" class="w-full" role="img" aria-label="Autómata celular regla 30, caos acotado sobre un tablero pequeño"></canvas>
+        <p class="note" style="text-align:center">Regla 30 · caos-acotado</p>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:.8rem">
+      <button class="act secondary" id="mini-run">Correr las dos</button>
+    </div>
+  </section>
+
+  <section id="scene-4">
+    <h2>Escena 4 · El sandbox: elegí regla y forma</h2>
+    <p class="sub">Ahora vos elegís S (la regla) y C (la forma del tablero) y ves qué
+    destino emerge. Importante (Lema 1): un tablero <em>acotado</em> siempre termina siendo
+    periódico — nunca "escapa" en sentido literal. Por eso la lectura de más abajo dice "sin
+    período visible en las filas renderizadas", no "escapó para siempre". Más abajo podés
+    fijar una fila objetivo y medir la distancia (Apéndice H.6) — y el
+    <a href="ac-lab.html">laboratorio de autómatas celulares</a> tiene la misma idea en 2D,
+    con un cañón de gliders incluido.</p>
+    <div class="card">
+      <div class="controls">
+        <label>Regla <input type="number" id="rule-num" min="0" max="255" value="110"></label>
+        <input type="range" id="rule-slider" min="0" max="255" value="110">
+        <label>Forma
+          <select id="shape-select">
+            <option value="ring">anillo acotado</option>
+            <option value="open">cinta abierta</option>
+            <option value="wide">ancho grande (~cuasi-ilimitado)</option>
+          </select>
+        </label>
+        <button class="act" id="sandbox-run">Correr</button>
+        <button class="act secondary" id="sandbox-reset">Reiniciar</button>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Presets:</span>
+        <button class="preset" data-rule="128">128 · vacío</button>
+        <button class="preset" data-rule="90">90 · fractal</button>
+        <button class="preset" data-rule="108">108 · ciclo</button>
+        <button class="preset" data-rule="150">150 · aditiva</button>
+        <button class="preset" data-rule="110">110 · Clase 4</button>
+        <button class="preset" data-rule="30">30 · caos-acotado</button>
+      </div>
+      <div class="controls">
+        <span class="note" style="margin:0">Forma objetivo — vos elegís una fila para medir
+        contra ella, el tablero no "sabe" que existe ni la busca (Apéndice H.6):</span>
+        <button class="act secondary" id="sandbox-target-set">Fijar fila actual como objetivo</button>
+        <button class="act secondary" id="sandbox-target-clear">Borrar objetivo</button>
+      </div>
+      <canvas id="sandbox-canvas" width="800" height="420" role="img" aria-label="Arenero bidimensional: la persona se mueve según el grafo de competencia S sobre la forma C"></canvas>
+      <div id="sandbox-verdict"></div>
+      <p class="note" id="sandbox-target-readout"></p>
+    </div>
+  </section>
+
+  <section id="scene-5">
+    <h2>Escena 5 · Cierre</h2>
+    <p class="sub">La regla y la forma inducen un γ — cuánto responde el mundo cuando empujás
+    un poco más — y ese γ decide el destino. En un autómata celular, la regla es S y la
+    forma es C; la Reina Roja de reglas del laboratorio anterior y el autómata del laboratorio
+    siguiente son las dos mitades de esta misma idea.</p>
+    <p class="sub">Esto es lo que sentís cuando no sabés si vas a lograr lo que querés: no
+    alcanza con mirar cuánto querés (S) ni lo que el mundo te presenta (C) por separado — importa cómo
+    reacciona el mundo cuando empujás, y esa reacción es lo que este laboratorio te dejó ver
+    en vivo. · v4</p>
+  </section>
+</div>
+<p class="note"><a href="campo-lab.html">← Laboratorio del campo</a> · <a href="meta-lab.html">Siguiente en la ruta → Laboratorio de persecución</a> · <a href="paper.html#22-dos-jugadores-el-juego-acoplado">volver a su sección del paper</a> · <a href="paper.html#apéndice-i-glosario-de-términos-externos">glosario</a></p></div>
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+<script>
+ (function () {
+   var canvases = document.querySelectorAll('canvas');
+   for (var i = 0; i < canvases.length; i++) {
+     var c = canvases[i];
+     var ok = false;
+     try { ok = !!c.getContext('2d'); } catch (e) { ok = false; }
+     if (!ok) {
+       c.style.display = 'none';
+       var fb = document.createElement('div');
+       fb.className = 'canvas-fallback';
+       fb.textContent = 'Este laboratorio necesita un navegador con soporte de canvas 2D.';
+       c.parentNode.insertBefore(fb, c.nextSibling);
+     }
+   }
+ })();
+  // Canvas-first on narrow screens: labs with a single canvas lead with the
+  // moving thing. Multi-canvas labs (sc/ac/continuacion/attention/levenshtein)
+  // keep their own tab/scene ordering — skipping avoids reordering surprises.
+  (function () {
+    if (window.matchMedia('(max-width: 640px)').matches &&
+        document.querySelectorAll('canvas').length === 1) {
+      var c = document.querySelector('canvas');
+      if (c && c.parentNode && c.parentNode.firstChild !== c) {
+        c.parentNode.insertBefore(c, c.parentNode.firstChild);
+      }
+    }
+  })();
+  // Icon vocabulary for primary controls: prepend a recognizable glyph to
+  // run/pause/reset/step buttons. Icon + existing text label together — the
+  // toddler reads the shape, the reader the word. Matched on id, then on
+  // label text, so labs that never touch textContent keep their icon.
+  // A MutationObserver re-applies when a run button toggles Correr/Pausar.
+  (function () {
+    var ICONS = {
+      play: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+      pause: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></svg>',
+      reset: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 1 2.34 5.66"/><path d="M4 4v5h5"/></svg>',
+      step: '<svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l7-6z" fill="currentColor"/><path d="M15.5 6v12" stroke="currentColor" stroke-width="2.2"/></svg>',
+      sondear: '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg>'
+    };
+    function iconFor(btn) {
+      var id = btn.id || '';
+      if (/reset|clear/.test(id) || /reiniciar|limpiar/.test(btn.textContent)) return ICONS.reset;
+      if (/step/.test(id) || /dar un paso|^paso/.test(btn.textContent.trim())) return ICONS.step;
+      if (/sondear|probar/.test(id) || /sondear|probar/.test(btn.textContent)) return ICONS.sondear;
+      if (/pause|pausar/.test(btn.textContent)) return ICONS.pause;
+      if (/run|play/.test(id) || /correr|seguir|continuar|ejecutar/.test(btn.textContent)) return ICONS.play;
+      return '';
+    }
+    function decorate(btn) {
+      if (!btn || btn.querySelector('.btn-ic') || btn.getAttribute('data-no-ic')) return;
+      var ic = iconFor(btn);
+      if (ic) btn.insertAdjacentHTML('afterbegin', ic);
+    }
+    var btns = document.querySelectorAll('button.act, button.preset, .seq-btn, .step-btn, button[class*="tab"], .tabs button');
+    for (var i = 0; i < btns.length; i++) decorate(btns[i]);
+    var obs = new MutationObserver(function (mut) {
+      for (var j = 0; j < mut.length; j++) {
+        if (mut[j].type === 'characterData') {
+          var b = mut[j].target.parentNode;
+          while (b && b.nodeName !== 'BUTTON') b = b.parentNode;
+          if (b && b.querySelector('.btn-ic')) { b.querySelector('.btn-ic').remove(); decorate(b); }
+        }
+      }
+    });
+    var target = document.body || document.documentElement;
+    obs.observe(target, { childList: true, subtree: true, characterData: true });
+  })();
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark'));
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('libertad-theme', next);
+  });
+
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------------- Scene 1: S/C ratio ----------------
+  (function () {
+    var sSlider = document.getElementById('s-slider'), sNum = document.getElementById('s-num');
+    var cSlider = document.getElementById('c-slider'), cNum = document.getElementById('c-num');
+    var out = document.getElementById('sc-ratio');
+    var soloBtnS = document.getElementById('solo-s');
+    var soloBtnC = document.getElementById('solo-c');
+    var sFixed = 50, cFixed = 50; // fixed values for solo mode
+    function update() {
+      var s = parseFloat(sSlider.value);
+      var c = parseFloat(cSlider.value);
+      // if in S-solo mode, C is fixed; if in C-solo mode, S is fixed
+      var sVal = soloBtnS.classList.contains('active') ? sFixed : s;
+      var cVal = soloBtnC.classList.contains('active') ? cFixed : c;
+      out.textContent = (sVal / cVal).toFixed(2);
+    }
+    sSlider.addEventListener('input', function () {
+      sNum.value = sSlider.value;
+      if (!soloBtnC.classList.contains('active')) update();
+    });
+    cSlider.addEventListener('input', function () {
+      cNum.value = cSlider.value;
+      if (!soloBtnS.classList.contains('active')) update();
+    });
+    sNum.addEventListener('input', function () {
+      sSlider.value = sNum.value;
+      if (!soloBtnC.classList.contains('active')) update();
+    });
+    cNum.addEventListener('input', function () {
+      cSlider.value = cNum.value;
+      if (!soloBtnS.classList.contains('active')) update();
+    });
+    // Solo buttons
+    soloBtnS.addEventListener('click', function () {
+      document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      // Hide C input when S solo is active
+      cSlider.style.display = 'none';
+      cNum.style.display = 'none';
+      document.querySelector('#solo-c').parentElement.style.display = 'none';
+      update();
+    });
+    soloBtnC.addEventListener('click', function () {
+      document.querySelectorAll('.solo-btn').forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      // Show C input when C solo is active
+      cSlider.style.display = '';
+      cNum.style.display = '';
+      document.querySelector('#solo-c').parentElement.style.display = '';
+      update();
+    });
+    // init: show S solo by default
+    soloBtnS.classList.add('active');
+    cSlider.style.display = 'none';
+    cNum.style.display = 'none';
+    document.querySelector('#solo-c').parentElement.style.display = 'none';
+    update();
+  })();
+
+  // ---------------- Scene 2: gamma tricotomy (ported from build_meta_lab.py) ----------------
+  (function () {
+    var gSlider = document.getElementById('gamma-slider'), gVal = document.getElementById('gamma-val');
+    var canvas = document.getElementById('gamma-canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var verdictOut = document.getElementById('gamma-verdict');
+    var presetButtons = document.querySelectorAll('#scene-2 .preset');
+
+    function verdictFor(g) {
+      if (g < 0.98) return { cls: 'converge', text: 'Zenón — la brecha se cierra, la persona alcanza la meta.' };
+      if (g <= 1.02) return { cls: 'cycle', text: 'Cinta — brecha constante: cautivo, nunca alcanza ni pierde terreno.' };
+      return { cls: 'escape', text: 'Reina Roja — la brecha crece sin cota pese al esfuerzo pleno.' };
+    }
+
+    function draw() {
+      var g = parseFloat(gSlider.value);
+      var w = canvas.width, h = canvas.height;
+      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = cssVar('--rule'); ctx.strokeRect(10, 10, w - 20, h - 20);
+      // diagonal u = v
+      ctx.strokeStyle = cssVar('--muted'); ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(10, h - 10); ctx.lineTo(w - 10, 10); ctx.stroke();
+      ctx.setLineDash([]);
+      // reaction curve u(v) = c0 + gamma*v, c0 = 0
+      ctx.strokeStyle = cssVar('--accent'); ctx.lineWidth = 2;
+      ctx.beginPath();
+      var vMax = 2;
+      for (var i = 0; i <= 100; i++) {
+        var vv = (i / 100) * vMax;
+        var uu = g * vv;
+        var x = 10 + (vv / vMax) * (w - 20);
+        var y = (h - 10) - Math.max(0, Math.min(1, uu / vMax)) * (h - 20);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+
+    function update() {
+      var g = parseFloat(gSlider.value);
+      gVal.textContent = 'γ=' + g.toFixed(2);
+      draw();
+      var vd = verdictFor(g);
+      verdictOut.innerHTML = '<div class="verdict ' + vd.cls + '">' + vd.text + '</div>';
+    }
+
+    gSlider.addEventListener('input', function () {
+      presetButtons.forEach(function (b) { b.classList.remove('active'); });
+      update();
+    });
+    presetButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        gSlider.value = btn.dataset.gamma;
+        presetButtons.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        update();
+      });
+    });
+    update();
+  })();
+
+  // ---------------- Scene 3: dual mini CA strips (ported from build_ac_lab.py) ----------------
+  (function () {
+    function ruleTable(n) {
+      var bits = [];
+      for (var i = 0; i < 8; i++) bits.push((n >> i) & 1);
+      return bits;
+    }
+    function runStrip(canvasId, rule) {
+      var canvas = document.getElementById(canvasId);
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return false;
+      var w = 90, cellPx = Math.max(1, Math.floor(canvas.width / w));
+      var rows = Math.floor(canvas.height / cellPx);
+      var row = new Uint8Array(w);
+      row[Math.floor(w / 2)] = 1;
+      var table = ruleTable(rule);
+      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var y = 0;
+      function drawRow() {
+        ctx.fillStyle = cssVar('--accent');
+        for (var i = 0; i < w; i++) if (row[i]) ctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
+      }
+      drawRow();
+      function step() {
+        var next = new Uint8Array(w);
+        for (var i = 0; i < w; i++) {
+          var l = row[(i - 1 + w) % w], c = row[i], r = row[(i + 1) % w];
+          next[i] = table[(l << 2) | (c << 1) | r];
+        }
+        row = next; y++;
+        if (y >= rows) return false;
+        drawRow();
+        return true;
+      }
+      if (reducedMotion) {
+        while (step()) {}
+      } else {
+        (function loop() { if (step()) setTimeout(loop, 45); })();
+      }
+    }
+    document.getElementById('mini-run').addEventListener('click', function () {
+      runStrip('mini-90', 90);
+      runStrip('mini-30', 30);
+    });
+  })();
+
+  // ---------------- Scene 4: sandbox with rule + shape (new) ----------------
+  (function () {
+    var canvas = document.getElementById('sandbox-canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var ruleNum = document.getElementById('rule-num'), ruleSlider = document.getElementById('rule-slider');
+    var shapeSelect = document.getElementById('shape-select');
+    var runBtn = document.getElementById('sandbox-run');
+    var verdictOut = document.getElementById('sandbox-verdict');
+    var running = false, timer = null;
+    var row, y, cellPx, width, history;
+    var targetRow = null;
+
+    function ruleTable(n) {
+      var bits = [];
+      for (var i = 0; i < 8; i++) bits.push((n >> i) & 1);
+      return bits;
+    }
+
+    function widthFor(shape) { return shape === 'wide' ? 400 : 121; }
+
+    function hashRow(r) {
+      var h = 2166136261;
+      for (var i = 0; i < r.length; i++) { h ^= r[i]; h = (h * 16777619) >>> 0; }
+      return h;
+    }
+
+    function reset() {
+      var shape = shapeSelect.value;
+      width = widthFor(shape);
+      cellPx = Math.max(1, Math.floor(canvas.width / width));
+      var rows = Math.floor(canvas.height / cellPx);
+      row = new Uint8Array(width);
+      row[Math.floor(width / 2)] = 1;
+      y = 0;
+      history = [];
+      ctx.fillStyle = cssVar('--code-bg'); ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawRow();
+      verdictOut.innerHTML = '';
+      updateTargetReadout();
+    }
+
+    function updateTargetReadout() {
+      var out = document.getElementById('sandbox-target-readout');
+      if (!targetRow) { out.textContent = ''; return; }
+      if (targetRow.length !== row.length) {
+        out.textContent = 'El objetivo fijado es de otro ancho (cambió la forma) — fijá uno nuevo.';
+        return;
+      }
+      var dist = 0;
+      for (var i = 0; i < row.length; i++) if (row[i] !== targetRow[i]) dist++;
+      out.textContent = 'Distancia a la fila objetivo: ' + dist + ' celdas (Hamming — caso ' +
+        'particular de la distancia de Levenshtein cuando ambas filas tienen el mismo ancho; ' +
+        'Apéndice H.6).';
+    }
+
+    function drawRow() {
+      ctx.fillStyle = cssVar('--accent');
+      for (var i = 0; i < row.length; i++) if (row[i]) ctx.fillRect(i * cellPx, y * cellPx, cellPx, cellPx);
+    }
+
+    function stepRow(shape, table) {
+      var w = row.length;
+      var next = new Uint8Array(w);
+      for (var i = 0; i < w; i++) {
+        var l, r;
+        if (shape === 'open') {
+          l = i === 0 ? 0 : row[i - 1];
+          r = i === w - 1 ? 0 : row[i + 1];
+        } else {
+          l = row[(i - 1 + w) % w];
+          r = row[(i + 1) % w];
+        }
+        var c = row[i];
+        next[i] = table[(l << 2) | (c << 1) | r];
+      }
+      return next;
+    }
+
+    function classify() {
+      var allZero = true;
+      for (var i = 0; i < row.length; i++) if (row[i]) { allZero = false; break; }
+      if (allZero) return { cls: 'converge', text: 'Convergente — el tablero llegó a vacío.' };
+      var h = hashRow(row);
+      var period = -1;
+      for (var k = 0; k < history.length; k++) {
+        if (history[k] === h) { period = history.length - k; break; }
+      }
+      if (period > 0) return { cls: 'cycle', text: 'Ciclo — período detectado: ' + period + ' filas.' };
+      return { cls: 'escape', text: 'Sin período detectado en las ' + (y + 1) + ' filas visibles (no es escape literal — Lema 1: un tablero acotado siempre termina siendo periódico).' };
+    }
+
+    function step() {
+      var shape = shapeSelect.value;
+      var table = ruleTable(parseInt(ruleNum.value, 10) || 0);
+      var rows = Math.floor(canvas.height / cellPx);
+      history.push(hashRow(row));
+      if (history.length > 60) history.shift();
+      row = stepRow(shape, table);
+      y++;
+      if (y >= rows) {
+        running = false; runBtn.textContent = 'Correr';
+        var vd = classify();
+        verdictOut.innerHTML = '<div class="verdict ' + vd.cls + '">' + vd.text + '</div>';
+        updateTargetReadout();
+        return;
+      }
+      drawRow();
+      updateTargetReadout();
+    }
+
+    function loop() {
+      if (!running) return;
+      if (document.visibilityState === 'hidden') return;
+      step();
+      if (running) timer = requestAnimationFrame(function() { setTimeout(loop, 30); });
+    }
+
+    runBtn.addEventListener('click', function () {
+      running = !running;
+      runBtn.textContent = running ? 'Pausar' : 'Correr';
+      if (running) {
+        if (reducedMotion) {
+          while (running) step();
+        } else {
+          loop();
+        }
+      } else {
+        clearTimeout(timer);
+      }
+    });
+    document.getElementById('sandbox-reset').addEventListener('click', function () {
+      running = false; runBtn.textContent = 'Correr'; clearTimeout(timer); reset();
+    });
+    document.getElementById('sandbox-target-set').addEventListener('click', function () {
+      targetRow = row.slice(); updateTargetReadout();
+    });
+    document.getElementById('sandbox-target-clear').addEventListener('click', function () {
+      targetRow = null; updateTargetReadout();
+    });
+    ruleSlider.addEventListener('input', function () { ruleNum.value = ruleSlider.value; reset(); });
+    ruleNum.addEventListener('input', function () {
+      var v = Math.max(0, Math.min(255, parseInt(ruleNum.value, 10) || 0));
+      ruleNum.value = v; ruleSlider.value = v; reset();
+    });
+    shapeSelect.addEventListener('change', reset);
+    document.querySelectorAll('#scene-4 .preset').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ruleNum.value = btn.dataset.rule; ruleSlider.value = btn.dataset.rule; reset();
+      });
+    });
+
+    reset();
+  })();
+
+  // ---------------- Scene-progress rail ----------------
+  (function () {
+    var links = document.querySelectorAll('#scene-rail a');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section'));
+    if (!('IntersectionObserver' in window) || !sections.length) return;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var idx = sections.indexOf(entry.target);
+        links.forEach(function (a) { a.classList.toggle('current', parseInt(a.dataset.scene, 10) === idx); });
+      });
+    }, { rootMargin: '-40% 0px -40% 0px' });
+    sections.forEach(function (s) { obs.observe(s); });
+  })();
+})();
+</script>
+</body>
+</html>

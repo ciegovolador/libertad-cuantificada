@@ -1,0 +1,1713 @@
+<!doctype html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es">
+<head>
+<meta http-equiv="content-type" content="text/html;charset=utf-8" />
+<meta name="theme-color" content="#fbfaf7">
+<meta name="description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:title" content="Coq interactivo — FreeEnergyRecursionConverges — Libertad cuantificada">
+<meta property="og:description" content="Verificación interactiva de las pruebas formales de Libertad cuantificada en Coq (jsCoq/WASM).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<title>Coq interactivo — FreeEnergyRecursionConverges — Libertad cuantificada</title>
+<link rel="stylesheet" type="text/css" href="vendor/jscoq/dist/frontend/index.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+
+
+  :root {
+    --coq-bg:#fafafa; --coq-panel:#ffffff; --coq-border:#e3e1da;
+  }
+  :root[data-theme="dark"] {
+    --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --coq-bg:#1c1a15; --coq-panel:#24211a; --coq-border:#332f27;
+    }
+  }
+  body { min-height: 100vh; }
+  /* #site-nav is the shared full-width top bar (see lab_theme.NAV_CSS) used
+     across every lab page — it is NOT a sidebar. .shell used to be a
+     `280px 1fr` grid that squeezed the whole page (nav + main) into a
+     280px-wide first column, since a horizontal top bar was never meant to
+     size itself against a sidebar track. Single-column flow: nav on top,
+     main takes the rest of the viewport height. */
+  .shell { display: flex; flex-direction: column; height: 100vh; }
+.shell main { flex: 1; min-height: 0; }
+  /* Nav rail (shared) - already injected via NAV_CSS */
+  main { padding: 1rem; overflow: auto; background: var(--bg); }
+  #banner {
+    background: var(--accent); color: #fff; padding: .5rem 1rem; font-size: .9rem;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 0 0 8px 8px; margin: 0 -1rem 1rem -1rem; padding-left: 1rem; padding-right: 1rem;
+  }
+  #banner.dismissed { display: none; }
+  #banner code { background: rgba(0,0,0,.15); padding: .1em .4em; border-radius: 4px; }
+  #banner a { color: #ffe0b2; font-weight: 600; }
+  #banner-dismiss {
+    background: rgba(0,0,0,.15); color: #fff; border: none; border-radius: 999px;
+    width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; font-size: .85rem; line-height: 1;
+  }
+  #banner-dismiss:hover { background: rgba(0,0,0,.3); }
+  #doc-title { padding: .5rem 1rem .2rem; font-size: .95rem; color: var(--muted); }
+  #doc-title kbd { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+    padding: .05em .4em; font-family: monospace; font-size: .85em; }
+
+  #theory-picker, #theory-picker-other { padding: .3rem 1rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  #theory-picker .label, #theory-picker-other .label { font-size: .85rem; color: var(--muted); margin-right: .2rem; }
+  .theory-chip { font-size: .82rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--rule);
+    color: var(--muted); text-decoration: none; background: var(--panel); }
+  .theory-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .theory-chip.current { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Coq IDE layout */
+  .coq-shell { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 1rem; height: calc(100vh - 200px); min-height: 500px; }
+  @media (max-width: 1000px) { .coq-shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  .coq-editor { background: var(--coq-bg); border: 1px solid var(--coq-border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .coq-editor .CodeMirror { height: 100% !important; font-size: 14px; line-height: 1.5; }
+  .coq-state { background: var(--coq-panel); border: 1px solid var(--coq-border); border-radius: 8px; padding: 1rem; overflow: auto; font-size: .9rem; line-height: 1.6; display: flex; flex-direction: column; }
+  .coq-state h3 { margin: 1rem 0 .6rem; font-size: .85rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .coq-state h3:first-of-type { margin-top: 0; }
+  .coq-state .goal { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: .85rem; color: var(--ink); }
+
+  /* Facade: jsCoq's own toolbar buttons + goal/message panes, reparented into
+     our chrome via mountCustomLayout() at runtime. We keep jsCoq's icons and
+     click wiring (see #buttons button[name=...] in vendor CSS) but everything
+     else — its floating panel, help pane, packages pane, logo/menu — stays
+     hidden inside the never-shown #panel-wrapper. Coq drives the state;
+     we own every pixel around it. */
+  #coq-toolbar { display: flex; gap: .3rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  #coq-toolbar #buttons { display: flex; gap: .3rem; }
+  #coq-toolbar button {
+    background-color: var(--code-bg) !important; border: 1px solid var(--coq-border) !important;
+    border-radius: 6px; padding: 6px !important; opacity: .85; box-sizing: content-box;
+  }
+  #coq-toolbar button:hover { border-color: var(--accent) !important; opacity: 1; }
+  #coq-toolbar button:disabled { opacity: .25 !important; }
+
+  #goal-mount .splash-image, #goal-mount .quick-links { display: none; }
+  #goal-mount .splash-above, #goal-mount .splash-below {
+    font-family: var(--font-body); font-size: .85rem; color: var(--muted); white-space: normal;
+  }
+  #goal-mount pre, #goal-mount .goal-text { font-family: var(--font-mono, monospace); }
+
+  #query-mount { flex: 1; overflow: auto; font-size: .8rem; }
+  #query-mount > div { padding: .25rem 0; border-bottom: 1px solid var(--coq-border); color: var(--muted); }
+  #query-mount > div:last-child { border-bottom: none; }
+#query-mount > div.Error { color: #b0453a; }
+  #query-mount > div.Warning { color: #a3792e; }
+  #query-mount > div.Info { color: var(--ink); }
+  /* jsCoq customizations */
+  .jscoq-main { min-height: 100vh; }
+  #ide-wrapper { background: transparent !important; }
+  #code-wrapper { height: 100% !important; }
+  .CodeMirror { background: var(--coq-bg) !important; color: var(--ink) !important; }
+  .CodeMirror-gutters { background: var(--coq-bg) !important; border-right: 1px solid var(--coq-border) !important; }
+  .CodeMirror-linenumber { color: var(--muted) !important; }
+  .CodeMirror-cursor { border-left: 2px solid var(--accent) !important; }
+  .CodeMirror-selected { background: var(--accent-soft) !important; }
+  .CodeMirror-activeline-background { background: var(--accent-soft) !important; }
+  .cm-header { color: var(--muted) !important; }
+  .cm-comment { color: var(--muted) !important; font-style: italic; }
+  .cm-keyword { color: var(--accent) !important; font-weight: 600; }
+  .cm-def { color: #2f5d8a !important; }
+  .cm-variable { color: var(--ink) !important; }
+  .cm-number { color: #c9962e !important; }
+  .cm-string { color: #8a3b2f !important; }
+.cm-operator { color: var(--accent) !important; }
+  .cm-bracket { color: var(--muted) !important; }
+  /* State panel styles */
+.coq-state .goal-hyp { margin-bottom: .8rem; padding-bottom: .8rem; border-bottom: 1px solid var(--coq-border); }
+  .coq-state .goal-hyp:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .coq-state .goal-tag { color: var(--accent); font-weight: 600; margin-right: .5rem; }
+  .coq-state .hyp-tag { color: var(--muted); font-weight: 500; margin-right: .5rem; }
+  @media (max-width: 1000px) {
+    .coq-state { border-top: 1px solid var(--coq-border); border-radius: 0 0 8px 8px; }
+  }
+
+  /* Loading overlay */
+  #coq-loading {
+    position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; color: var(--muted); font-size: .9rem;
+  }
+  #coq-loading.hidden { display: none; }
+  #coq-loading .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--rule); border-top-color: var(--accent);
+    animation: coq-spin .8s linear infinite;
+  }
+  @keyframes coq-spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  #coq-error {
+    position: absolute; inset: 0; z-index: 21; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: .8rem; background: var(--bg);
+    border-radius: 8px; padding: 2rem; text-align: center;
+  }
+  #coq-error.visible { display: flex; }
+  #coq-error p { color: var(--ink); max-width: 32em; margin: 0; }
+  #coq-error button {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: .5rem 1.2rem; font-size: .9rem; cursor: pointer;
+  }
+  #coq-error button:hover { opacity: .9; }
+</style>
+</head>
+<body class="jscoq-main" data-nav-slug="coq">
+<a class="skip-link" href="#coq-main">Saltar al contenido</a>
+<script>(function(){var t=localStorage.getItem('libertad-theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+<div class="shell">
+  <nav id="site-nav"><a class="home" href="../index.html" title="Portada">⌂ Libertad</a><span class="arrow disabled">←</span><span class="dots" data-progress="9/9"><a href="../campo-lab.html" title="Laboratorio del campo" data-visited-key="campo-lab"></a><a href="../sc-lab.html" title="Laboratorio de S/C — cuánto querés, cuánto podés" data-visited-key="sc-lab"></a><a href="../meta-lab.html" title="Laboratorio de persecución" data-visited-key="meta-lab"></a><a href="../continuacion-lab.html" title="Laboratorio de continuación" data-visited-key="continuacion-lab"></a><a href="../reglas-lab.html" title="Laboratorio del juego lento" data-visited-key="reglas-lab"></a><a href="../ac-lab.html" title="Laboratorio de autómatas celulares" data-visited-key="ac-lab"></a><a href="../ac-blando-lab.html" title="Laboratorio del autómata blando" data-visited-key="ac-blando-lab"></a><a href="../levenshtein-lab.html" title="Laboratorio de Levenshtein y complejidad económica" data-visited-key="levenshtein-lab"></a><a href="../attention-lab.html" title="Laboratorio de atención codificador-decodificador" data-visited-key="attention-lab"></a><a href="../lewin-lab.html" title="Laboratorio de la instancia softmax — la identidad que se transmite" data-visited-key="lewin-lab"></a><a href="../shannon-lab.html" title="Laboratorio de Shannon — capacidad de canal" data-visited-key="shannon-lab"></a><a href="../tabla-periodica.html" title="Tabla periódica de sistemas acoplados por reglas" data-visited-key="tabla-periodica"></a><a href="../mapa-conceptual.html" title="Mapa conceptual" data-visited-key="mapa-conceptual"></a></span><span class="arrow disabled">→</span><button id="theme-toggle" title="Modo claro/oscuro">◐</button></nav>
+  <main id="coq-main" tabindex="-1">
+    <div id="banner">
+      <span>⚠ Este entorno corre un kernel de Coq real compilado a WASM — necesita servirse por
+      <b>http</b>, no funciona abriendo el archivo con doble-click (<code>file://</code>
+      bloquea el Worker que usa). Desde la raíz del repo:
+      <code>analysis/serve_web.sh start</code>, después abrí
+      <code>http://localhost:3000/coq/</code>.
+      <a href="../paper.html" target="_blank" rel="noopener">← volver al paper</a></span>
+      <button id="banner-dismiss" title="Ya lo sé, no mostrar de nuevo">✕</button>
+    </div>
+    <script>
+      if (localStorage.getItem('libertad-coq-banner-dismissed') === '1') {
+        document.write('<style>#banner{display:none}</style>');
+      }
+    </script>
+    <h1 id="coq-h1">Las demostraciones, verificadas en tu navegador</h1>
+    <p id="coq-purpose">Cada página carga un archivo de Coq —un verificador de demostraciones— y lo
+    corre acá mismo: avanzás línea a línea y Coq confirma cada paso. Abajo, primero los archivos que
+    sostienen resultados numerados del paper (pasá el mouse para ver cuáles); después, desarrollos
+    que no sostienen ninguno.</p>
+    <div id="doc-title"><code>coq/theories/FreeEnergyRecursionConverges.v</code> — click en cualquier línea y usá los botones del panel (o <kbd>Alt</kbd>+<kbd>↓</kbd>/<kbd>↑</kbd>) para avanzar/retroceder la prueba paso a paso.</div>
+    <div id="theory-picker"><span class="label">Demostraciones de resultados del paper:</span><a class="theory-chip" href="FieldTheory.html" title="FieldTheory.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 9</a><a class="theory-chip" href="Pursuit.html" title="Pursuit.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 2, Proposición 2, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 2 · Proposición 2 · Observación 9</a><a class="theory-chip" href="Continuation.html" title="Continuation.v — sostiene: Proposición 3, Corolario 1">Proposición 3 · Corolario 1</a><a class="theory-chip" href="SlowRuleGameLQ.html" title="SlowRuleGameLQ.v — sostiene: Teorema 1, Proposición 7, Proposición 9, Corolario 2">Teorema 1 · Proposición 7 · Proposición 9 · Corolario 2</a><a class="theory-chip" href="Bisimulation.html" title="Bisimulation.v — sostiene: Lema 1">Lema 1</a><a class="theory-chip" href="PriceAttention.html" title="PriceAttention.v — sostiene: Definición 1, Definición 2, Observación 1, Definición 3, Definición 4, Observación 3, Observación 4, Observación 9">Definición 1 · Definición 2 · Observación 1 · Definición 3 · Definición 4 · Observación 3 · Observación 4 · Observación 9</a><a class="theory-chip" href="RedQueenIndependence.html" title="RedQueenIndependence.v — sostiene: Proposición 8">Proposición 8</a><a class="theory-chip" href="BivectorLagrange.html" title="BivectorLagrange.v — sostiene: Proposición 7, Definición 10, Lema 3, Corolario 3, Proposición 12, Corolario 4, Proposición 15, Proposición 19, Proposición 20, Observación 15, Corolario 5">Proposición 7 · Definición 10 · Lema 3 · Corolario 3 · Proposición 12 · Corolario 4 · Proposición 15 · Proposición 19 · Proposición 20 · Observación 15 · Corolario 5</a><a class="theory-chip" href="CliffordModelGeneralM.html" title="CliffordModelGeneralM.v — sostiene: Definición 10, Lema 3, Definición 11">Definición 10 · Lema 3 · Definición 11</a><a class="theory-chip" href="RankOnePrimitives.html" title="RankOnePrimitives.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="SlowRuleGameFrozenAtFastEquilibrium.html" title="SlowRuleGameFrozenAtFastEquilibrium.v — sostiene: Definición 7">Definición 7</a><a class="theory-chip" href="FastEquilibriumNeedsOriginInHull.html" title="FastEquilibriumNeedsOriginInHull.v — sostiene: Definición 7, Proposición 24, Proposición 25">Definición 7 · Proposición 24 · Proposición 25</a><a class="theory-chip" href="GradientTiedReadUniqueness.html" title="GradientTiedReadUniqueness.v — sostiene: Observación 10">Observación 10</a><a class="theory-chip" href="PsdRepeller.html" title="PsdRepeller.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="SatiatedConvexity.html" title="SatiatedConvexity.v — sostiene: Definición 1, Observación 10, Observación 11">Definición 1 · Observación 10 · Observación 11</a><a class="theory-chip" href="GronwallExponentialDecay.html" title="GronwallExponentialDecay.v — sostiene: Teorema 1">Teorema 1</a><a class="theory-chip" href="BendixsonGeneralDim.html" title="BendixsonGeneralDim.v — sostiene: Proposición 7, Proposición 11">Proposición 7 · Proposición 11</a><a class="theory-chip" href="ExplicitRepellerRadius.html" title="ExplicitRepellerRadius.v — sostiene: Observación 7, Observación 8">Observación 7 · Observación 8</a><a class="theory-chip" href="ExpansiveLoopConverse.html" title="ExpansiveLoopConverse.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="AutomatonBridgeSampledChain.html" title="AutomatonBridgeSampledChain.v — sostiene: Proposición 1, Proposición 18">Proposición 1 · Proposición 18</a><a class="theory-chip" href="Observacion11FixedPointExists.html" title="Observacion11FixedPointExists.v — sostiene: Observación 11">Observación 11</a><a class="theory-chip" href="Observacion19Margin.html" title="Observacion19Margin.v — sostiene: Observación 19">Observación 19</a><a class="theory-chip" href="FourierWalshGeneralN.html" title="FourierWalshGeneralN.v — sostiene: Proposición 21">Proposición 21</a><a class="theory-chip" href="Observacion16ClosedForm.html" title="Observacion16ClosedForm.v — sostiene: Observación 16">Observación 16</a><a class="theory-chip" href="CubePushResponse.html" title="CubePushResponse.v — sostiene: Definición 1, Definición 2, Observación 16">Definición 1 · Definición 2 · Observación 16</a><a class="theory-chip current" href="FreeEnergyRecursionConverges.html" title="FreeEnergyRecursionConverges.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a><a class="theory-chip" href="Proposicion24Closed.html" title="Proposicion24Closed.v — sostiene: Proposición 24, Proposición 25">Proposición 24 · Proposición 25</a></div><div id="theory-picker-other" class="theory-picker"><span class="label">Otros desarrollos (no sostienen ningún resultado numerado):</span><a class="theory-chip" href="RouthHurwitzLQ.html" title="RouthHurwitzLQ.v — no sostiene ningún resultado numerado del paper">RouthHurwitzLQ</a><a class="theory-chip" href="HopfKappa0Crossing.html" title="HopfKappa0Crossing.v — no sostiene ningún resultado numerado del paper">HopfKappa0Crossing</a><a class="theory-chip" href="Classification.html" title="Classification.v — no sostiene ningún resultado numerado del paper">Classification</a><a class="theory-chip" href="SVDJacobianLyapunov.html" title="SVDJacobianLyapunov.v — no sostiene ningún resultado numerado del paper">SVDJacobianLyapunov</a><a class="theory-chip" href="ThreeReadingTable.html" title="ThreeReadingTable.v — no sostiene ningún resultado numerado del paper">ThreeReadingTable</a><a class="theory-chip" href="RSIRegimeVerificationCircuit.html" title="RSIRegimeVerificationCircuit.v — no sostiene ningún resultado numerado del paper">RSIRegimeVerificationCircuit</a><a class="theory-chip" href="RecursiveSelfImprovement.html" title="RecursiveSelfImprovement.v — no sostiene ningún resultado numerado del paper">RecursiveSelfImprovement</a><a class="theory-chip" href="ZeroKnowledgeProofSystem.html" title="ZeroKnowledgeProofSystem.v — no sostiene ningún resultado numerado del paper">ZeroKnowledgeProofSystem</a><a class="theory-chip" href="PeriodicTable.html" title="PeriodicTable.v — no sostiene ningún resultado numerado del paper">PeriodicTable</a><a class="theory-chip" href="MomentOrderDecidesTheSlowField.html" title="MomentOrderDecidesTheSlowField.v — no sostiene ningún resultado numerado del paper">MomentOrderDecidesTheSlowField</a><a class="theory-chip" href="DisonanciaRankChain.html" title="DisonanciaRankChain.v — no sostiene ningún resultado numerado del paper">DisonanciaRankChain</a></div>
+    <div class="coq-shell" id="ide-wrapper">
+      <div id="coq-loading">
+        <div class="spinner"></div>
+        <span>Cargando el kernel de Coq (WASM)…</span>
+      </div>
+      <div id="coq-error">
+        <p><strong>No se pudo cargar Coq.</strong> Esto suele pasar si la página se abrió con
+        doble-click en vez de servirse por http — mirá el aviso de arriba — o por un problema
+        de red al bajar los paquetes WASM. Abrí la consola del navegador para el detalle.</p>
+        <button id="coq-retry">Reintentar</button>
+      </div>
+      <div class="coq-editor">
+        <div id="code-wrapper">
+          <div id="document">
+            <textarea id="coq-code">Require Import Reals Lra Lia.
+
+(* ==================================================================== *)
+(* FreeEnergyRecursionConverges.v                                       *)
+(*                                                                      *)
+(* PROPOSICION 24(i), LA RECURSION: EL PASO AL LIMITE, SIN COMPACIDAD.  *)
+(* FreeEnergyIsFastLyapunov.v prueba el descenso de un paso y el        *)
+(* presupuesto de disipacion; aca se cierra lo que faltaba: la orbita   *)
+(* de la conducta converge al equilibrio rapido, y a tasa GEOMETRICA.   *)
+(*                                                                      *)
+(* Todo sale de la Definicion 2: logits &lt;q,C_i&gt; + s_i, phi = ln Z,      *)
+(* g = &lt;C&gt;_w, consulta q = W_q p / T, conducta b = W_v g. Hipotesis,    *)
+(* las del paper y nada mas:                                            *)
+(*  - lazo disipativo: v^T W_qv v &lt;= -kappa |v|^2 (definicion de kappa);*)
+(*  - |W_qv v|^2 &lt;= Wn2 |v|^2 (Wn2 = |W_qv|^2; rc_frobenius muestra que *)
+(*    toda matriz tiene una cota asi);                                  *)
+(*  - |C_i|^2 &lt;= R_C^2;                                                 *)
+(*  - el umbral del paper, (eta/T)|W_qv| R_C^2 &lt;= 1/2 y                 *)
+(*    2 (eta/T) |W_qv|^2 R_C^2 &lt; kappa;                                 *)
+(*  - ADMISIBILIDAD, 0 en el interior de conv{C_i}, en forma            *)
+(*    cuantitativa: la bola de radio rho &gt; 0 esta hecha de combinaciones*)
+(*    convexas de las regiones (rc_adm);                                *)
+(*  - un equilibrio q_star, g(q_star) = 0. Su existencia es el bloque   *)
+(*    nativo (FastEquilibriumExistsInteriorHull.v, con una caja; la     *)
+(*    bola de radio rho contiene la caja de semilado rho/sqrt(d+1)).    *)
+(*                                                                      *)
+(* La ruta, sin derivadas, sin compacidad y sin teorema de limite:      *)
+(*  rc_step_descent: phi baja en c1 |g|^2, c1 = eta(kappa-2eta|W|^2R^2).*)
+(*  rc_support: toda direccion u ve una region con &lt;u,C_i&gt; &gt;= rho |u|.  *)
+(*  rc_coercive: phi(q) - phi(q_star) &gt;= ln w_i(q_star) + &lt;q-q_star,C_i&gt;*)
+(*    asi que el subnivel {phi &lt;= phi(q_0)} es una bola de radio D.     *)
+(*  rc_xexp: x (e^x - 1) &gt;= e^(-L) x^2 en |x| &lt;= L -- la desigualdad de *)
+(*    la unicidad del bloque nativo, hecha cuantitativa.                *)
+(*  rc_strong_mono: en esa bola &lt;g(q), q - q_star&gt; &gt;= cm |q - q_star|^2.*)
+(*  Con la convexidad (fel_ascent) y Cauchy-Schwarz:                    *)
+(*    phi_t - phi_star &lt;= |g_t|^2 / cm, y el decremento c1 |g_t|^2 es   *)
+(*    una fraccion fija de la brecha: phi_(t+1) - phi_star &lt;=           *)
+(*    (1 - cm c1)(phi_t - phi_star).                                    *)
+(*  rc_recursion_converges: |q_t - q_star|^2 &lt;= A r^t, 0 &lt;= r &lt; 1.      *)
+(*  rc_recursion_limit: la forma epsilon-N.                             *)
+(*  proposicion24_i_recursion: lo mismo EN EL ESTADO p, con W_q         *)
+(*    invertible y el lazo K = W_q W_v (rc_query_orbit: la consulta de  *)
+(*    la orbita del estado ES la orbita de la consulta, paso eta/T).    *)
+(*  rc_pm_witness_converges: no vacuidad -- regiones +1 y -1, lazo -1,  *)
+(*    paso 1/4: todas las hipotesis valen a la vez.                     *)
+(*                                                                      *)
+(* ALCANCE. Regiones DADAS y tiempo DISCRETO. El flujo dp/dt = b(p) de  *)
+(* (i) y el par con la copia lenta de (iv) piden soluciones de una EDO  *)
+(* y LaSalle, que no estan aca. El mapa acoplado F tampoco.             *)
+(*                                                                      *)
+(* 31 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                          *)
+(* ==================================================================== *)
+
+(* ==================================================================== *)
+(* EquilibriumIsIProjection.v                                           *)
+(*                                                                      *)
+(* QUE ATIENDE UN JUGADOR EN EQUILIBRIO, y cuanto vale su energia libre *)
+(* ahi. Logits a_i = s_i + &lt;q,e_i&gt;: s un prior (s = 0, atencion         *)
+(* estandar), q la consulta efectiva (W_k^T W_q p / T: reglas,          *)
+(* temperatura y estado entran SOLO por q).                             *)
+(*                                                                      *)
+(* En un equilibrio rapido con W_v inyectiva el centroide de Gibbs es   *)
+(* cero (fast_equilibrium_is_exactly_zero_centroid). Se prueba:         *)
+(*  mej_gibbs: la desigualdad de Gibbs, &lt;a&gt;_v + H(v) &lt;= ln Z(a), para   *)
+(*    toda distribucion v (via ln y &lt;= y - 1).                          *)
+(*  equilibrium_lnZ_is_entropy: en el equilibrio, ln Z = H(w) + &lt;s&gt;_w   *)
+(*    -- el centroide cero mata la parte de q.                          *)
+(*  equilibrium_is_the_I_projection: w maximiza H(v) + &lt;s&gt;_v entre      *)
+(*    TODAS las distribuciones de centroide cero; equivalentemente      *)
+(*    minimiza KL(v || pi_s): es la proyeccion-I del prior (Csiszar).   *)
+(*  equilibrium_free_energy_is_rule_independent: dos consultas que      *)
+(*    equilibran sobre las mismas regiones con el mismo prior dan el    *)
+(*    MISMO ln Z -- cualesquiera reglas, cualquier temperatura. Sin     *)
+(*    unicidad.                                                         *)
+(*  equilibrium_is_max_entropy: con s = 0, la atencion de equilibrio es *)
+(*    la de maxima entropia de centroide cero, y la energia libre de    *)
+(*    equilibrio es -H_max(regiones).                                   *)
+(*  mej_pm_is_equilibrium: no vacuidad (regiones +1, -1, q = 0).        *)
+(*                                                                      *)
+(* CONSECUENCIA (paper, K.1): como las regiones de P se leen del estado *)
+(* de E, la energia libre de equilibrio de P depende de sus propias     *)
+(* reglas solo a traves del estado del otro jugador.                    *)
+(*                                                                      *)
+(* ALCANCE: rama inyectiva (centroide cero). En la hoja (W_v singular)  *)
+(* el equilibrio pide solo &lt;e&gt;_w en ker W_v y las reglas vuelven a      *)
+(* importar. Existencia y unicidad con prior: el bloque nativo,         *)
+(* FastEquilibriumExistsInteriorHull.v.                                 *)
+(*                                                                      *)
+(* 20 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                          *)
+(* ==================================================================== *)
+
+Open Scope R_scope.
+
+Definition mej_logit (d : nat) (s : nat -&gt; R) (e : nat -&gt; nat -&gt; R) (q : nat -&gt; R) (i : nat) : R :=
+  s i + sum_f_R0 (fun j =&gt; q j * e i j) d.
+Definition mej_Z (n : nat) (a : nat -&gt; R) : R := sum_f_R0 (fun i =&gt; exp (a i)) n.
+Definition mej_w (n : nat) (a : nat -&gt; R) (i : nat) : R := exp (a i) / mej_Z n a.
+Definition mej_ent (n : nat) (v : nat -&gt; R) : R := - sum_f_R0 (fun i =&gt; v i * ln (v i)) n.
+Definition mej_dist (n : nat) (v : nat -&gt; R) : Prop :=
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt; v i) /\ sum_f_R0 v n = 1.
+Definition mej_centroid_zero (n d : nat) (e : nat -&gt; nat -&gt; R) (v : nat -&gt; R) : Prop :=
+  forall j, (j &lt;= d)%nat -&gt; sum_f_R0 (fun i =&gt; v i * e i j) n = 0.
+
+Lemma mej_sum_ext (f g : nat -&gt; R) (n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; f i = g i) -&gt; sum_f_R0 f n = sum_f_R0 g n.
+Proof.
+  induction n as [| n IH]; intro H; simpl.
+  - apply H; lia.
+  - rewrite IH by (intros; apply H; lia). rewrite (H (S n)) by lia. reflexivity.
+Qed.
+
+Lemma mej_sum_le (f g : nat -&gt; R) (n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; f i &lt;= g i) -&gt; sum_f_R0 f n &lt;= sum_f_R0 g n.
+Proof.
+  induction n as [| n IH]; intro H; simpl.
+  - apply H; lia.
+  - apply Rplus_le_compat; [apply IH; intros; apply H; lia | apply H; lia].
+Qed.
+
+Lemma mej_sum_pos (f : nat -&gt; R) (n : nat) :
+  (forall i, (i &lt;= n)%nat -&gt; 0 &lt; f i) -&gt; 0 &lt; sum_f_R0 f n.
+Proof.
+  induction n as [| n IH]; intro H; simpl.
+  - apply H; lia.
+  - apply Rplus_lt_0_compat; [apply IH; intros; apply H; lia | apply H; lia].
+Qed.
+
+Lemma mej_sum_add (f g : nat -&gt; R) (n : nat) :
+  sum_f_R0 (fun i =&gt; f i + g i) n = sum_f_R0 f n + sum_f_R0 g n.
+Proof. induction n as [| n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma mej_sum_scal (c : R) (f : nat -&gt; R) (n : nat) :
+  sum_f_R0 (fun i =&gt; c * f i) n = c * sum_f_R0 f n.
+Proof. induction n as [| n IH]; simpl; [ring | rewrite IH; ring]. Qed.
+
+Lemma mej_sum_swap (f : nat -&gt; nat -&gt; R) (n m : nat) :
+  sum_f_R0 (fun i =&gt; sum_f_R0 (fun j =&gt; f i j) m) n =
+  sum_f_R0 (fun j =&gt; sum_f_R0 (fun i =&gt; f i j) n) m.
+Proof.
+  induction n as [| n IH]; simpl.
+  - reflexivity.
+  - rewrite IH. rewrite &lt;- mej_sum_add. reflexivity.
+Qed.
+
+Lemma mej_ln_le (y : R) : 0 &lt; y -&gt; ln y &lt;= y - 1.
+Proof.
+  intro Hy. pose proof (exp_ineq1_le (ln y)) as H. rewrite exp_ln in H by exact Hy. lra.
+Qed.
+
+Lemma mej_ln_div (x y : R) : 0 &lt; x -&gt; 0 &lt; y -&gt; ln (x / y) = ln x - ln y.
+Proof.
+  intros Hx Hy. unfold Rdiv. rewrite ln_mult by (auto using Rinv_0_lt_compat).
+  rewrite ln_Rinv by exact Hy. ring.
+Qed.
+
+Section Gibbs.
+Variables (n : nat) (a : nat -&gt; R).
+
+Lemma mej_Z_pos : 0 &lt; mej_Z n a.
+Proof. unfold mej_Z. apply mej_sum_pos. intros. apply exp_pos. Qed.
+
+Lemma mej_w_pos i : 0 &lt; mej_w n a i.
+Proof. unfold mej_w. apply Rdiv_lt_0_compat; [apply exp_pos | apply mej_Z_pos]. Qed.
+
+Lemma mej_w_sum : sum_f_R0 (mej_w n a) n = 1.
+Proof.
+  unfold mej_w. pose proof mej_Z_pos as HZ.
+  rewrite (mej_sum_ext _ (fun i =&gt; / mej_Z n a * exp (a i))) by (intros; unfold Rdiv; ring).
+  rewrite mej_sum_scal. fold (mej_Z n a). field. lra.
+Qed.
+
+Lemma mej_ln_w i : ln (mej_w n a i) = a i - ln (mej_Z n a).
+Proof.
+  unfold mej_w. rewrite mej_ln_div by (apply exp_pos || apply mej_Z_pos). rewrite ln_exp. reflexivity.
+Qed.
+
+(* LA DESIGUALDAD DE GIBBS: para toda distribucion v, &lt;a&gt;_v + H(v) &lt;= ln Z(a). *)
+Theorem mej_gibbs (v : nat -&gt; R) : mej_dist n v -&gt;
+  sum_f_R0 (fun i =&gt; v i * a i) n + mej_ent n v &lt;= ln (mej_Z n a).
+Proof.
+  intros [Hpos Hsum].
+  assert (Hle : sum_f_R0 (fun i =&gt; v i * ln (mej_w n a i / v i)) n
+                &lt;= sum_f_R0 (fun i =&gt; mej_w n a i - v i) n).
+  { apply mej_sum_le. intros i Hi. pose proof (Hpos i Hi) as Hv.
+    pose proof (mej_w_pos i) as Hw.
+    pose proof (mej_ln_le (mej_w n a i / v i)) as H.
+    assert (H' : ln (mej_w n a i / v i) &lt;= mej_w n a i / v i - 1)
+      by (apply H; apply Rdiv_lt_0_compat; lra).
+    apply (Rmult_le_compat_l (v i)) in H'; [| lra].
+    replace (v i * (mej_w n a i / v i - 1)) with (mej_w n a i - v i) in H' by (field; lra).
+    exact H'. }
+  rewrite (mej_sum_ext (fun i =&gt; mej_w n a i - v i) (fun i =&gt; mej_w n a i + (-1) * v i)) in Hle
+    by (intros; ring).
+  rewrite mej_sum_add, mej_sum_scal, mej_w_sum, Hsum in Hle.
+  rewrite (mej_sum_ext (fun i =&gt; v i * ln (mej_w n a i / v i)) (fun i =&gt; v i * a i + (- ln (mej_Z n a) * v i
+                                   + (-1) * (v i * ln (v i))))) in Hle.
+  2: { intros i Hi. pose proof (Hpos i Hi) as Hv. pose proof (mej_w_pos i).
+       rewrite mej_ln_div by lra. rewrite mej_ln_w. ring. }
+  rewrite !mej_sum_add, !mej_sum_scal, Hsum in Hle. unfold mej_ent. lra.
+Qed.
+
+(* LA IDENTIDAD: ln Z = H(w) + &lt;a&gt;_w con w = softmax(a). *)
+Theorem mej_lnZ_is_entropy_plus_mean :
+  ln (mej_Z n a) = mej_ent n (mej_w n a) + sum_f_R0 (fun i =&gt; mej_w n a i * a i) n.
+Proof.
+  unfold mej_ent.
+  rewrite (mej_sum_ext (fun i =&gt; mej_w n a i * ln (mej_w n a i))
+             (fun i =&gt; mej_w n a i * a i + (- ln (mej_Z n a)) * mej_w n a i))
+    by (intros; rewrite mej_ln_w; ring).
+  rewrite mej_sum_add, mej_sum_scal, mej_w_sum. ring.
+Qed.
+End Gibbs.
+
+Section Equilibrium.
+Variables (n d : nat) (s : nat -&gt; R) (e : nat -&gt; nat -&gt; R).
+
+(* el centroide cero mata la parte lineal de los logits *)
+Lemma mej_centroid_kills_query (v q : nat -&gt; R) :
+  mej_centroid_zero n d e v -&gt;
+  sum_f_R0 (fun i =&gt; v i * mej_logit d s e q i) n = sum_f_R0 (fun i =&gt; v i * s i) n.
+Proof.
+  intro Hc. unfold mej_logit.
+  rewrite (mej_sum_ext _ (fun i =&gt; v i * s i + sum_f_R0 (fun j =&gt; q j * (v i * e i j)) d)).
+  2: { intros. rewrite Rmult_plus_distr_l. f_equal. rewrite &lt;- mej_sum_scal.
+       apply mej_sum_ext; intros; ring. }
+  rewrite mej_sum_add.
+  rewrite (mej_sum_swap (fun i j =&gt; q j * (v i * e i j))).
+  rewrite (mej_sum_ext (fun j =&gt; sum_f_R0 (fun i =&gt; q j * (v i * e i j)) n) (fun _ =&gt; 0)).
+  - assert (H0 : forall m, sum_f_R0 (fun _ : nat =&gt; 0) m = 0)
+      by (induction m; simpl; [reflexivity | rewrite IHm; ring]).
+    rewrite H0. ring.
+  - intros j Hj. rewrite mej_sum_scal. rewrite (Hc j Hj). ring.
+Qed.
+
+(* (2) LA ENERGIA LIBRE DE EQUILIBRIO: en todo equilibrio rapido (centroide cero) el
+   log-partition vale H(w) + &lt;s&gt;_w -- con s = 0, la entropia de la atencion de equilibrio. *)
+Theorem equilibrium_lnZ_is_entropy (q : nat -&gt; R) :
+  mej_centroid_zero n d e (mej_w n (mej_logit d s e q)) -&gt;
+  ln (mej_Z n (mej_logit d s e q)) =
+  mej_ent n (mej_w n (mej_logit d s e q)) + sum_f_R0 (fun i =&gt; mej_w n (mej_logit d s e q) i * s i) n.
+Proof.
+  intro Hc. rewrite mej_lnZ_is_entropy_plus_mean. f_equal.
+  apply mej_centroid_kills_query. exact Hc.
+Qed.
+
+(* LA PROYECCION-I: el equilibrio maximiza H(v) + &lt;s&gt;_v entre TODAS las distribuciones de
+   centroide cero -- equivalentemente minimiza KL(v || pi_s). *)
+Theorem equilibrium_is_the_I_projection (q v : nat -&gt; R) :
+  mej_centroid_zero n d e (mej_w n (mej_logit d s e q)) -&gt;
+  mej_dist n v -&gt; mej_centroid_zero n d e v -&gt;
+  mej_ent n v + sum_f_R0 (fun i =&gt; v i * s i) n
+  &lt;= mej_ent n (mej_w n (mej_logit d s e q)) + sum_f_R0 (fun i =&gt; mej_w n (mej_logit d s e q) i * s i) n.
+Proof.
+  intros Hw Hv Hcv.
+  rewrite &lt;- (equilibrium_lnZ_is_entropy q Hw).
+  pose proof (mej_gibbs n (mej_logit d s e q) v Hv) as G.
+  rewrite (mej_centroid_kills_query v q Hcv) in G. lra.
+Qed.
+
+(* (1)+(2) LA ENERGIA LIBRE DE EQUILIBRIO NO DEPENDE DE LA CONSULTA: dos consultas
+   cualesquiera -- cualesquiera reglas, cualquier temperatura -- que equilibran sobre las
+   mismas regiones con el mismo prior dan el mismo ln Z. Sin unicidad. *)
+Theorem equilibrium_free_energy_is_rule_independent (q1 q2 : nat -&gt; R) :
+  mej_centroid_zero n d e (mej_w n (mej_logit d s e q1)) -&gt;
+  mej_centroid_zero n d e (mej_w n (mej_logit d s e q2)) -&gt;
+  ln (mej_Z n (mej_logit d s e q1)) = ln (mej_Z n (mej_logit d s e q2)).
+Proof.
+  intros H1 H2.
+  assert (D1 : mej_dist n (mej_w n (mej_logit d s e q1)))
+    by (split; [intros; apply mej_w_pos | apply mej_w_sum]).
+  assert (D2 : mej_dist n (mej_w n (mej_logit d s e q2)))
+    by (split; [intros; apply mej_w_pos | apply mej_w_sum]).
+  pose proof (equilibrium_is_the_I_projection q1 _ H1 D2 H2) as A.
+  pose proof (equilibrium_is_the_I_projection q2 _ H2 D1 H1) as B.
+  rewrite (equilibrium_lnZ_is_entropy q1 H1), (equilibrium_lnZ_is_entropy q2 H2). lra.
+Qed.
+End Equilibrium.
+
+(* Sin prior (s = 0): la atencion de equilibrio es la de MAXIMA ENTROPIA de centroide cero,
+   y la energia libre de equilibrio es -H_max. *)
+Corollary equilibrium_is_max_entropy (n d : nat) (e : nat -&gt; nat -&gt; R) (q v : nat -&gt; R) :
+  mej_centroid_zero n d e (mej_w n (mej_logit d (fun _ =&gt; 0) e q)) -&gt;
+  mej_dist n v -&gt; mej_centroid_zero n d e v -&gt;
+  mej_ent n v &lt;= mej_ent n (mej_w n (mej_logit d (fun _ =&gt; 0) e q)).
+Proof.
+  intros Hw Hv Hc.
+  pose proof (equilibrium_is_the_I_projection n d (fun _ =&gt; 0) e q v Hw Hv Hc) as H.
+  assert (Z0 : forall (u : nat -&gt; R) m, sum_f_R0 (fun i =&gt; u i * 0) m = 0)
+    by (intros u m; induction m; simpl; [ring | rewrite IHm; ring]).
+  rewrite !Z0 in H. lra.
+Qed.
+
+(* NO VACUIDAD: dos regiones en +1 y -1, consulta cero: pesos 1/2, centroide cero,
+   ln Z = ln 2 = H(w). *)
+Definition mej_pm (i j : nat) : R := match i with O =&gt; 1 | _ =&gt; -1 end.
+
+Lemma mej_pm_is_equilibrium :
+  mej_centroid_zero 1 0 mej_pm (mej_w 1 (mej_logit 0 (fun _ =&gt; 0) mej_pm (fun _ =&gt; 0))).
+Proof.
+  assert (L : forall i, mej_logit 0 (fun _ =&gt; 0) mej_pm (fun _ =&gt; 0) i = 0)
+    by (intro i; unfold mej_logit; simpl; ring).
+  intros j Hj. unfold mej_w, mej_Z. cbn [sum_f_R0]. rewrite !L, exp_0.
+  unfold mej_pm. field.
+Qed.
+(* ==================================================================== *)
+(* FreeEnergyIsFastLyapunov.v                                           *)
+(*                                                                      *)
+(* LA ENERGIA LIBRE ES LA FUNCION DE LYAPUNOV DE LA CAPA RAPIDA.        *)
+(* Logits a_i = s_i + &lt;q,e_i&gt; (s un prior; s = 0 es atencion estandar), *)
+(* q la consulta efectiva, phi(q) = ln Z(q), g(q) = &lt;e&gt;_w el centroide  *)
+(* de Gibbs (el gradiente de phi). Con canal de valor lineal            *)
+(* b = W_v &lt;e&gt;_w y q = M p (M = W_k^T W_q / T), un paso de la conducta  *)
+(* mueve la consulta en delta = eta K g, con K = M W_v: el lazo QK-OV.  *)
+(*                                                                      *)
+(* Se prueba, en d y numero de regiones generales:                      *)
+(*  fel_ascent: phi(q') &gt;= phi(q) + &lt;q'-q, g(q)&gt; para TODO par -- la    *)
+(*    convexidad de ln Z sin derivadas (exp x &gt;= 1 + x).                *)
+(*  fel_descent: si todo &lt;delta,e_i&gt; &lt;= 1/2 y &lt;delta,e_i&gt;^2 &lt;= B,       *)
+(*    phi(q+delta) &lt;= phi(q) + &lt;delta,g(q)&gt; + 2B (exp x &lt;= 1+x+2x^2     *)
+(*    para x &lt;= 1/2, via exp(-x) &gt;= 1-x, y ln y &lt;= y-1).                *)
+(*  fel_centroid_monotone: &lt;q1-q2, g(q1)-g(q2)&gt; &gt;= 0 -- el campo de     *)
+(*    atencion es monotono.                                             *)
+(*  fel_equilibrium_is_global_min: centroide cero =&gt; minimo GLOBAL.     *)
+(*  fel_dissipative_step: si g^T K g &lt;= -kappa |g|^2 el paso baja phi   *)
+(*    en al menos eta*kappa|g|^2 - 2B: rama disipativa.                 *)
+(*  fel_expansive_step / fel_expansive_orbit_never_descends: si         *)
+(*    g^T K g &gt;= 0, phi NO baja, para TODO paso eta &gt;= 0, y la orbita   *)
+(*    entera queda en phi &gt;= phi(q_0): rama expansiva, sin cota de paso.*)
+(*  fel_dissipation_budget: la suma de los decrementos de una orbita    *)
+(*    disipativa esta acotada por phi(q_0) - phi(q_star).               *)
+(*  fel_ema_lyapunov: con la copia EMA (p' &lt;- beta(p - p')), la         *)
+(*    derivada de V = phi(p) + (lambda/beta) phi(p') es                 *)
+(*    &lt;grad phi(p), b&gt; - lambda &lt;p-p', grad phi(p) - grad phi(p')&gt;      *)
+(*    y el segundo termino es &lt;= 0 por monotonia: la copia NO rompe la  *)
+(*    disipacion. fel_pullback_monotone lleva la monotonia a p          *)
+(*    (grad phi(p) = M^T g(Mp)).                                        *)
+(*  fel_pm_witness: no vacuidad.                                        *)
+(*                                                                      *)
+(* ALCANCE. Regiones DADAS (el otro jugador congelado). Aca se prueban *)
+(* el descenso, el presupuesto y la monotonia; el paso al limite de la  *)
+(* recursion, sin compacidad y a tasa geometrica, esta en               *)
+(* FreeEnergyRecursionConverges.v, y la reciproca (u^T K u &gt; 0 =&gt;       *)
+(* alguna configuracion inestable) en ExpansiveLoopConverse.v.          *)
+(* El mapa acoplado F (regiones = estado del otro) NO esta cubierto.    *)
+(*                                                                      *)
+(* 20 Qed, 0 Admitted, 0 Axiom, 0 Hypothesis.                          *)
+(* ==================================================================== *)
+
+
+Open Scope R_scope.
+
+(* exp x &lt;= 1 + x + 2 x^2 para x &lt;= 1/2. *)
+Lemma fel_exp_upper (x : R) : x &lt;= /2 -&gt; exp x &lt;= 1 + x + 2 * x * x.
+Proof.
+  intro Hx.
+  pose proof (exp_ineq1_le (- x)) as H.
+  assert (Hpos : 0 &lt; 1 - x) by lra.
+  assert (Hexp : exp x * exp (- x) = 1) by (rewrite &lt;- exp_plus; replace (x + - x) with 0 by ring; apply exp_0).
+  assert (Hex : 0 &lt; exp x) by apply exp_pos.
+  assert (H1 : exp x * (1 - x) &lt;= 1).
+  { rewrite &lt;- Hexp. apply Rmult_le_compat_l; lra. }
+  assert (H2 : 1 &lt;= (1 + x + 2 * x * x) * (1 - x)).
+  { replace ((1 + x + 2 * x * x) * (1 - x)) with (1 + x * x * (1 - 2 * x)) by ring.
+    assert (0 &lt;= x * x) by nra. nra. }
+  apply (Rmult_le_reg_r (1 - x)); lra.
+Qed.
+
+Lemma fel_ln_le (x y : R) : 0 &lt; x -&gt; x &lt;= y -&gt; ln x &lt;= ln y.
+Proof.
+  intros Hx [Hlt | Heq]; [left; apply ln_increasing; auto | subst; right; reflexivity].
+Qed.
+
+Section Lyapunov.
+Variables (n d : nat) (s : nat -&gt; R) (e : nat -&gt; nat -&gt; R).
+
+Definition fel_dot (v : nat -&gt; R) (i : nat) : R := sum_f_R0 (fun j =&gt; v j * e i j) d.
+Definition fel_phi (q : nat -&gt; R) : R := ln (mej_Z n (mej_logit d s e q)).
+Definition fel_w (q : nat -&gt; R) (i : nat) : R := mej_w n (mej_logit d s e q) i.
+Definition fel_g (q : nat -&gt; R) (j : nat) : R := sum_f_R0 (fun i =&gt; fel_w q i * e i j) n.
+Definition fel_pair (u v : nat -&gt; R) : R := sum_f_R0 (fun j =&gt; u j * v j) d.
+
+Lemma fel_logit_shift (q q' : nat -&gt; R) i :
+  mej_logit d s e q' i = mej_logit d s e q i + fel_dot (fun j =&gt; q' j - q j) i.
+Proof.
+  unfold mej_logit, fel_dot.
+  rewrite (mej_sum_ext (fun j =&gt; q' j * e i j) (fun j =&gt; q j * e i j + (q' j - q j) * e i j))
+    by (intros; ring).
+  rewrite mej_sum_add. ring.
+Qed.
+
+(* &lt;x&gt;_w, con x_i = &lt;v,e_i&gt;, es &lt;v, g&gt;. *)
+Lemma fel_mean_dot (q v : nat -&gt; R) :
+  sum_f_R0 (fun i =&gt; fel_w q i * fel_dot v i) n = fel_pair v (fel_g q).
+Proof.
+  unfold fel_dot, fel_pair, fel_g.
+  rewrite (mej_sum_ext (fun i =&gt; fel_w q i * sum_f_R0 (fun j =&gt; v j * e i j) d)
+                       (fun i =&gt; sum_f_R0 (fun j =&gt; fel_w q i * (v j * e i j)) d))
+    by (intros; rewrite &lt;- mej_sum_scal; reflexivity).
+  rewrite mej_sum_swap.
+  apply mej_sum_ext. intros j _.
+  rewrite &lt;- mej_sum_scal. apply mej_sum_ext. intros; ring.
+Qed.
+
+(* Z(q') = Z(q) * sum_i w_i(q) exp(x_i). *)
+Lemma fel_Z_shift (q q' : nat -&gt; R) :
+  mej_Z n (mej_logit d s e q') =
+  mej_Z n (mej_logit d s e q) *
+  sum_f_R0 (fun i =&gt; fel_w q i * exp (fel_dot (fun j =&gt; q' j - q j) i)) n.
+Proof.
+  pose proof (mej_Z_pos n (mej_logit d s e q)) as HZ.
+  unfold mej_Z at 1.
+  rewrite (mej_sum_ext _ (fun i =&gt; mej_Z n (mej_logit d s e q) *
+                             (fel_w q i * exp (fel_dot (fun j =&gt; q' j - q j) i)))).
+  - apply mej_sum_scal.
+  - intros i _. rewrite (fel_logit_shift q q' i), exp_plus.
+    unfold fel_w, mej_w. field. lra.
+Qed.
+
+Lemma fel_w_sum (q : nat -&gt; R) : sum_f_R0 (fel_w q) n = 1.
+Proof. unfold fel_w. apply mej_w_sum. Qed.
+
+Lemma fel_w_pos (q : nat -&gt; R) i : 0 &lt; fel_w q i.
+Proof. unfold fel_w. apply mej_w_pos. Qed.
+
+(* CONVEXIDAD sin derivadas: phi(q') &gt;= phi(q) + &lt;q'-q, g(q)&gt;. *)
+Theorem fel_ascent (q q' : nat -&gt; R) :
+  fel_phi q + fel_pair (fun j =&gt; q' j - q j) (fel_g q) &lt;= fel_phi q'.
+Proof.
+  set (x := fel_dot (fun j =&gt; q' j - q j)).
+  set (m := fel_pair (fun j =&gt; q' j - q j) (fel_g q)).
+  assert (Hm : sum_f_R0 (fun i =&gt; fel_w q i * x i) n = m) by (apply fel_mean_dot).
+  assert (HS : exp m &lt;= sum_f_R0 (fun i =&gt; fel_w q i * exp (x i)) n).
+  { assert (Hlow : sum_f_R0 (fun i =&gt; fel_w q i * (exp m * (1 + (x i - m)))) n
+                   &lt;= sum_f_R0 (fun i =&gt; fel_w q i * exp (x i)) n).
+    { apply mej_sum_le. intros i _. apply Rmult_le_compat_l; [left; apply fel_w_pos |].
+      replace (x i) with (m + (x i - m)) at 2 by ring. rewrite exp_plus.
+      apply Rmult_le_compat_l; [left; apply exp_pos | apply exp_ineq1_le]. }
+    rewrite (mej_sum_ext _ (fun i =&gt; exp m * fel_w q i + exp m * (fel_w q i * x i) + (- (exp m * m)) * fel_w q i))
+      in Hlow by (intros; ring).
+    rewrite !mej_sum_add, !mej_sum_scal, Hm, fel_w_sum in Hlow. lra. }
+  unfold fel_phi. rewrite (fel_Z_shift q q'). fold x.
+  pose proof (mej_Z_pos n (mej_logit d s e q)) as HZ.
+  assert (HSpos : 0 &lt; sum_f_R0 (fun i =&gt; fel_w q i * exp (x i)) n)
+    by (apply (Rlt_le_trans _ (exp m)); [apply exp_pos | exact HS]).
+  rewrite ln_mult by assumption.
+  apply Rplus_le_compat_l.
+  rewrite &lt;- (ln_exp m) at 1. apply fel_ln_le; [apply exp_pos | exact HS].
+Qed.
+
+(* DESCENSO: con todo x_i &lt;= 1/2 y x_i^2 &lt;= B, phi(q+delta) &lt;= phi(q) + &lt;delta,g&gt; + 2B. *)
+Theorem fel_descent (q q' : nat -&gt; R) (B : R) :
+  (forall i, (i &lt;= n)%nat -&gt; fel_dot (fun j =&gt; q' j - q j) i &lt;= /2) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; fel_dot (fun j =&gt; q' j - q j) i * fel_dot (fun j =&gt; q' j - q j) i &lt;= B) -&gt;
+  fel_phi q' &lt;= fel_phi q + fel_pair (fun j =&gt; q' j - q j) (fel_g q) + 2 * B.
+Proof.
+  intros Hhalf HB.
+  set (x := fel_dot (fun j =&gt; q' j - q j)).
+  set (m := fel_pair (fun j =&gt; q' j - q j) (fel_g q)).
+  assert (Hm : sum_f_R0 (fun i =&gt; fel_w q i * x i) n = m) by (apply fel_mean_dot).
+  set (S := sum_f_R0 (fun i =&gt; fel_w q i * exp (x i)) n).
+  assert (HSpos : 0 &lt; S) by (apply mej_sum_pos; intros; apply Rmult_lt_0_compat; [apply fel_w_pos | apply exp_pos]).
+  assert (HSle : S &lt;= 1 + m + 2 * B).
+  { assert (H : S &lt;= sum_f_R0 (fun i =&gt; fel_w q i * (1 + x i + 2 * B)) n).
+    { apply mej_sum_le. intros i Hi. apply Rmult_le_compat_l; [left; apply fel_w_pos |].
+      pose proof (fel_exp_upper (x i) (Hhalf i Hi)) as E1. pose proof (HB i Hi) as E2. unfold x in *. set (y := fel_dot (fun j =&gt; q' j - q j) i) in *. assert (2 * y * y = 2 * (y * y)) by ring. lra. }
+    rewrite (mej_sum_ext _ (fun i =&gt; (1 + 2 * B) * fel_w q i + fel_w q i * x i)) in H by (intros; ring).
+    rewrite mej_sum_add, mej_sum_scal, Hm, fel_w_sum in H. lra. }
+  unfold fel_phi. rewrite (fel_Z_shift q q'). fold x. fold S.
+  pose proof (mej_Z_pos n (mej_logit d s e q)) as HZ.
+  rewrite ln_mult by lra.
+  pose proof (mej_ln_le S HSpos). lra.
+Qed.
+
+(* El campo de atencion es MONOTONO. *)
+Theorem fel_centroid_monotone (q1 q2 : nat -&gt; R) :
+  0 &lt;= fel_pair (fun j =&gt; q1 j - q2 j) (fun j =&gt; fel_g q1 j - fel_g q2 j).
+Proof.
+  pose proof (fel_ascent q1 q2) as H1. pose proof (fel_ascent q2 q1) as H2.
+  unfold fel_pair in *.
+  rewrite (mej_sum_ext (fun j =&gt; (q1 j - q2 j) * (fel_g q1 j - fel_g q2 j))
+                       (fun j =&gt; (-1) * ((q2 j - q1 j) * fel_g q1 j) + (-1) * ((q1 j - q2 j) * fel_g q2 j)))
+    by (intros; ring).
+  rewrite mej_sum_add, !mej_sum_scal. lra.
+Qed.
+
+(* Un equilibrio (centroide cero) es el minimo GLOBAL de phi. *)
+Theorem fel_equilibrium_is_global_min (qs q : nat -&gt; R) :
+  (forall j, (j &lt;= d)%nat -&gt; fel_g qs j = 0) -&gt; fel_phi qs &lt;= fel_phi q.
+Proof.
+  intro H0. pose proof (fel_ascent qs q) as H.
+  assert (Hz : fel_pair (fun j =&gt; q j - qs j) (fel_g qs) = 0).
+  { unfold fel_pair. rewrite (mej_sum_ext _ (fun j =&gt; 0 * 0)) by (intros j Hj; rewrite H0 by exact Hj; ring).
+    rewrite (mej_sum_scal 0 (fun _ =&gt; 0)). ring. }
+  lra.
+Qed.
+
+(* El paso de la conducta: delta_j = eta * sum_k K_jk g_k. *)
+Definition fel_step (K : nat -&gt; nat -&gt; R) (eta : R) (q : nat -&gt; R) (j : nat) : R :=
+  q j + eta * sum_f_R0 (fun k =&gt; K j k * fel_g q k) d.
+
+Definition fel_quad (K : nat -&gt; nat -&gt; R) (g : nat -&gt; R) : R :=
+  sum_f_R0 (fun j =&gt; g j * sum_f_R0 (fun k =&gt; K j k * g k) d) d.
+
+Lemma fel_step_pair (K : nat -&gt; nat -&gt; R) (eta : R) (q : nat -&gt; R) :
+  fel_pair (fun j =&gt; fel_step K eta q j - q j) (fel_g q) = eta * fel_quad K (fel_g q).
+Proof.
+  unfold fel_pair, fel_step, fel_quad. rewrite &lt;- mej_sum_scal.
+  apply mej_sum_ext. intros; ring.
+Qed.
+
+(* RAMA DISIPATIVA: g^T K g &lt;= -kappa |g|^2 =&gt; el paso baja phi en eta kappa |g|^2 - 2B. *)
+Theorem fel_dissipative_step (K : nat -&gt; nat -&gt; R) (eta kappa B : R) (q : nat -&gt; R) :
+  0 &lt;= eta -&gt;
+  fel_quad K (fel_g q) &lt;= - kappa * fel_pair (fel_g q) (fel_g q) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; fel_dot (fun j =&gt; fel_step K eta q j - q j) i &lt;= /2) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; fel_dot (fun j =&gt; fel_step K eta q j - q j) i *
+                              fel_dot (fun j =&gt; fel_step K eta q j - q j) i &lt;= B) -&gt;
+  fel_phi (fel_step K eta q) &lt;= fel_phi q - eta * kappa * fel_pair (fel_g q) (fel_g q) + 2 * B.
+Proof.
+  intros Heta Hdis Hh HB.
+  pose proof (fel_descent q (fel_step K eta q) B Hh HB) as H.
+  rewrite fel_step_pair in H.
+  assert (eta * fel_quad K (fel_g q) &lt;= eta * (- kappa * fel_pair (fel_g q) (fel_g q)))
+    by (apply Rmult_le_compat_l; lra).
+  lra.
+Qed.
+
+(* RAMA EXPANSIVA: g^T K g &gt;= 0 =&gt; phi no baja, para TODO eta &gt;= 0. *)
+Theorem fel_expansive_step (K : nat -&gt; nat -&gt; R) (eta : R) (q : nat -&gt; R) :
+  0 &lt;= eta -&gt; 0 &lt;= fel_quad K (fel_g q) -&gt; fel_phi q &lt;= fel_phi (fel_step K eta q).
+Proof.
+  intros Heta Hexp. pose proof (fel_ascent q (fel_step K eta q)) as H.
+  rewrite fel_step_pair in H. assert (0 &lt;= eta * fel_quad K (fel_g q)) by (apply Rmult_le_pos; lra).
+  lra.
+Qed.
+
+Fixpoint fel_orbit (K : nat -&gt; nat -&gt; R) (eta : R) (q0 : nat -&gt; R) (t : nat) : nat -&gt; R :=
+  match t with O =&gt; q0 | S t' =&gt; fel_step K eta (fel_orbit K eta q0 t') end.
+
+(* Con K expansivo (forma cuadratica &gt;= 0 en todo punto), la orbita entera queda en phi &gt;= phi(q0):
+   ninguna orbita que arranque fuera del equilibrio puede acercarse a el. *)
+Theorem fel_expansive_orbit_never_descends (K : nat -&gt; nat -&gt; R) (eta : R) (q0 : nat -&gt; R) :
+  0 &lt;= eta -&gt; (forall g : nat -&gt; R, 0 &lt;= fel_quad K g) -&gt;
+  forall t, fel_phi q0 &lt;= fel_phi (fel_orbit K eta q0 t).
+Proof.
+  intros Heta HK t. induction t as [| t IH]; simpl.
+  - lra.
+  - apply (Rle_trans _ _ _ IH). apply fel_expansive_step; auto.
+Qed.
+
+(* PRESUPUESTO: si cada paso baja phi en c_t &gt;= 0, la suma de los c_t esta acotada por
+   phi(q0) - phi(q_star), con q_star un equilibrio. *)
+Theorem fel_dissipation_budget (K : nat -&gt; nat -&gt; R) (eta : R) (q0 qs : nat -&gt; R) (c : nat -&gt; R) :
+  (forall j, (j &lt;= d)%nat -&gt; fel_g qs j = 0) -&gt;
+  (forall t, fel_phi (fel_orbit K eta q0 (S t)) &lt;= fel_phi (fel_orbit K eta q0 t) - c t) -&gt;
+  forall T, sum_f_R0 c T &lt;= fel_phi q0 - fel_phi qs.
+Proof.
+  intros Hqs Hstep.
+  assert (Htel : forall T, sum_f_R0 c T &lt;= fel_phi q0 - fel_phi (fel_orbit K eta q0 (S T))).
+  { induction T as [| T IH]; simpl.
+    - pose proof (Hstep O). simpl in *. lra.
+    - pose proof (Hstep (S T)). simpl in *. lra. }
+  intro T. pose proof (Htel T). pose proof (fel_equilibrium_is_global_min qs (fel_orbit K eta q0 (S T)) Hqs). lra.
+Qed.
+
+End Lyapunov.
+
+(* LA COPIA EMA. Estado (p, p'), dinamica p_dot = lambda (p' - p) + b, p'_dot = beta (p - p').
+   Con G = grad phi(p), G' = grad phi(p'), la derivada de V = phi(p) + (lambda/beta) phi(p') es
+   &lt;G, p_dot&gt; + (lambda/beta) &lt;G', p'_dot&gt;, y vale &lt;G, b&gt; - lambda &lt;p - p', G - G'&gt;. *)
+Section EMA.
+Variable d : nat.
+Definition fel_ip (u v : nat -&gt; R) : R := sum_f_R0 (fun j =&gt; u j * v j) d.
+
+Theorem fel_ema_lyapunov (lambda beta : R) (p pp G G' b : nat -&gt; R) :
+  beta &lt;&gt; 0 -&gt;
+  fel_ip G (fun j =&gt; lambda * (pp j - p j) + b j)
+  + (lambda / beta) * fel_ip G' (fun j =&gt; beta * (p j - pp j))
+  = fel_ip G b - lambda * fel_ip (fun j =&gt; p j - pp j) (fun j =&gt; G j - G' j).
+Proof.
+  intro Hb. unfold fel_ip.
+  transitivity (sum_f_R0 (fun j =&gt; G j * b j + (- lambda) * ((p j - pp j) * (G j - G' j))) d).
+  - rewrite &lt;- mej_sum_scal, &lt;- mej_sum_add. apply mej_sum_ext. intros; field. exact Hb.
+  - rewrite mej_sum_add, mej_sum_scal. ring.
+Qed.
+
+(* Con monotonia del gradiente y lambda &gt;= 0, la derivada de V es &lt;= &lt;G, b&gt; = g^T K g. *)
+Corollary fel_ema_dissipates (lambda beta : R) (p pp G G' b : nat -&gt; R) :
+  beta &lt;&gt; 0 -&gt; 0 &lt;= lambda -&gt;
+  0 &lt;= fel_ip (fun j =&gt; p j - pp j) (fun j =&gt; G j - G' j) -&gt;
+  fel_ip G (fun j =&gt; lambda * (pp j - p j) + b j)
+  + (lambda / beta) * fel_ip G' (fun j =&gt; beta * (p j - pp j)) &lt;= fel_ip G b.
+Proof.
+  intros Hb Hl Hmono. rewrite fel_ema_lyapunov by exact Hb.
+  assert (0 &lt;= lambda * fel_ip (fun j =&gt; p j - pp j) (fun j =&gt; G j - G' j)) by (apply Rmult_le_pos; auto).
+  lra.
+Qed.
+End EMA.
+
+(* LA MONOTONIA SE TRASLADA AL ESTADO. grad phi(p) = M^T g(M p), y
+   &lt;p1 - p2, M^T (u1 - u2)&gt; = &lt;M p1 - M p2, u1 - u2&gt;. *)
+Lemma fel_pullback_monotone (dq dp : nat) (M : nat -&gt; nat -&gt; R) (p1 p2 u1 u2 : nat -&gt; R) :
+  sum_f_R0 (fun j =&gt; (p1 j - p2 j) * (sum_f_R0 (fun k =&gt; M k j * u1 k) dq - sum_f_R0 (fun k =&gt; M k j * u2 k) dq)) dp
+  = sum_f_R0 (fun k =&gt; (sum_f_R0 (fun j =&gt; M k j * p1 j) dp - sum_f_R0 (fun j =&gt; M k j * p2 j) dp) * (u1 k - u2 k)) dq.
+Proof.
+  rewrite (mej_sum_ext (fun j =&gt; (p1 j - p2 j) * (sum_f_R0 (fun k =&gt; M k j * u1 k) dq - sum_f_R0 (fun k =&gt; M k j * u2 k) dq))
+                       (fun j =&gt; sum_f_R0 (fun k =&gt; (p1 j - p2 j) * (M k j * (u1 k - u2 k))) dq)).
+  - rewrite mej_sum_swap. apply mej_sum_ext. intros k _.
+    rewrite (mej_sum_ext (fun j =&gt; (p1 j - p2 j) * (M k j * (u1 k - u2 k)))
+                         (fun j =&gt; (u1 k - u2 k) * (M k j * p1 j) + (- (u1 k - u2 k)) * (M k j * p2 j)))
+      by (intros; ring).
+    rewrite mej_sum_add, !mej_sum_scal. ring.
+  - intros j _.
+    rewrite (mej_sum_ext (fun k =&gt; (p1 j - p2 j) * (M k j * (u1 k - u2 k)))
+                         (fun k =&gt; (p1 j - p2 j) * (M k j * u1 k) + (- (p1 j - p2 j)) * (M k j * u2 k)))
+      by (intros; ring).
+    rewrite mej_sum_add, !mej_sum_scal. ring.
+Qed.
+
+(* NO VACUIDAD: regiones +1, -1 (d = 0, n = 1), prior cero: q = 0 es un equilibrio, de modo que
+   el lema de descenso no es vacuo sobre ella. *)
+Lemma fel_pm_witness :
+  fel_g 1 0 (fun _ =&gt; 0) mej_pm (fun _ =&gt; 0) 0 = 0.
+Proof.
+  unfold fel_g, fel_w, mej_w, mej_logit, mej_Z, mej_pm. simpl.
+  replace (0 + 0 * 1) with 0 by ring. replace (0 + 0 * -1) with 0 by ring. rewrite exp_0.
+  field.
+Qed.
+
+Lemma rc_sumsq_nonneg (u : nat -&gt; R) (k : nat) : 0 &lt;= sum_f_R0 (fun j =&gt; u j * u j) k.
+Proof.
+  induction k as [| k IH]; simpl.
+  - nra.
+  - assert (0 &lt;= u (S k) * u (S k)) by nra. lra.
+Qed.
+
+Lemma rc_sum_nonneg (f : nat -&gt; R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; 0 &lt;= f i) -&gt; 0 &lt;= sum_f_R0 f k.
+Proof.
+  induction k as [| k IH]; intro H; simpl.
+  - apply H; lia.
+  - assert (0 &lt;= sum_f_R0 f k) by (apply IH; intros; apply H; lia).
+    pose proof (H (S k) (le_n _)). lra.
+Qed.
+
+Lemma rc_sum_ge_term (f : nat -&gt; R) (k i : nat) :
+  (forall j, (j &lt;= k)%nat -&gt; 0 &lt;= f j) -&gt; (i &lt;= k)%nat -&gt; f i &lt;= sum_f_R0 f k.
+Proof.
+  induction k as [| k IH]; intros H Hi; simpl.
+  - replace i with 0%nat by lia. lra.
+  - destruct (Nat.eq_dec i (S k)) as [-&gt; | Hne].
+    + assert (0 &lt;= sum_f_R0 f k) by (apply rc_sum_nonneg; intros; apply H; lia). lra.
+    + assert (f i &lt;= sum_f_R0 f k) by (apply IH; [intros; apply H; lia | lia]).
+      pose proof (H (S k) (le_n _)). lra.
+Qed.
+
+Lemma rc_finite_dec (a : nat -&gt; R) (M : R) (k : nat) :
+  (exists i, (i &lt;= k)%nat /\ M &lt;= a i) \/ (forall i, (i &lt;= k)%nat -&gt; a i &lt; M).
+Proof.
+  induction k as [| k IH].
+  - destruct (Rle_lt_dec M (a 0%nat)) as [H | H].
+    + left. exists 0%nat. split; [lia | exact H].
+    + right. intros i Hi. replace i with 0%nat by lia. exact H.
+  - destruct IH as [[i [Hi H]] | H].
+    + left. exists i. split; [lia | exact H].
+    + destruct (Rle_lt_dec M (a (S k))) as [H' | H'].
+      * left. exists (S k). split; [lia | exact H'].
+      * right. intros i Hi. destruct (Nat.eq_dec i (S k)) as [-&gt; | Hne]; [exact H' | apply H; lia].
+Qed.
+
+Lemma rc_weighted_strict (lam a : nat -&gt; R) (M : R) (k : nat) :
+  (forall i, (i &lt;= k)%nat -&gt; 0 &lt;= lam i) -&gt; (forall i, (i &lt;= k)%nat -&gt; a i &lt; M) -&gt;
+  0 &lt;= sum_f_R0 (fun i =&gt; lam i * (M - a i)) k /\
+  (0 &lt; sum_f_R0 lam k -&gt; 0 &lt; sum_f_R0 (fun i =&gt; lam i * (M - a i)) k).
+Proof.
+  intros Hl Ha. induction k as [| k IH]; simpl.
+  - pose proof (Hl 0%nat (le_n 0)). pose proof (Ha 0%nat (le_n 0)).
+    split; [nra | intro Hp; apply Rmult_lt_0_compat; lra].
+  - destruct IH as [IH1 IH2]; [intros; apply Hl; lia | intros; apply Ha; lia |].
+    pose proof (Hl (S k) (le_n _)). pose proof (Ha (S k) (le_n _)).
+    assert (Ht : 0 &lt;= lam (S k) * (M - a (S k))) by (apply Rmult_le_pos; lra).
+    split; [lra |]. intro Hpos.
+    assert (Hs0 : 0 &lt;= sum_f_R0 lam k) by (apply rc_sum_nonneg; intros; apply Hl; lia).
+    destruct (Rlt_le_dec 0 (sum_f_R0 lam k)) as [Hp | Hp].
+    + specialize (IH2 Hp). lra.
+    + assert (0 &lt; lam (S k)) by lra.
+      assert (0 &lt; lam (S k) * (M - a (S k))) by (apply Rmult_lt_0_compat; lra). lra.
+Qed.
+
+Fixpoint rc_min (f : nat -&gt; R) (k : nat) : R :=
+  match k with O =&gt; f O | S k' =&gt; Rmin (rc_min f k') (f (S k')) end.
+
+Lemma rc_min_le (f : nat -&gt; R) (k i : nat) : (i &lt;= k)%nat -&gt; rc_min f k &lt;= f i.
+Proof.
+  induction k as [| k IH]; intro Hi; simpl.
+  - replace i with 0%nat by lia. lra.
+  - destruct (Nat.eq_dec i (S k)) as [-&gt; | Hne]; [apply Rmin_r |].
+    apply (Rle_trans _ (rc_min f k)); [apply Rmin_l | apply IH; lia].
+Qed.
+
+Lemma rc_min_pos (f : nat -&gt; R) (k : nat) : (forall i, (i &lt;= k)%nat -&gt; 0 &lt; f i) -&gt; 0 &lt; rc_min f k.
+Proof.
+  induction k as [| k IH]; intro H; simpl.
+  - apply H; lia.
+  - apply Rmin_glb_lt; [apply IH; intros; apply H; lia | apply H; lia].
+Qed.
+
+Lemma rc_exp_mono (x y : R) : x &lt;= y -&gt; exp x &lt;= exp y.
+Proof.
+  intro H. destruct (Rle_lt_or_eq_dec _ _ H) as [Hl | -&gt;]; [left; apply exp_increasing; exact Hl | lra].
+Qed.
+
+(* x (e^x - 1) &gt;= e^(-L) x^2 en |x| &lt;= L: la desigualdad de la unicidad, cuantitativa. *)
+Lemma rc_xexp (x L : R) : 0 &lt;= L -&gt; Rabs x &lt;= L -&gt; exp (- L) * (x * x) &lt;= x * (exp x - 1).
+Proof.
+  intros HL Hx.
+  assert (HeL : exp (- L) &lt;= 1).
+  { replace 1 with (exp 0) by apply exp_0. apply rc_exp_mono. lra. }
+  pose proof (exp_pos (- L)) as HeL0.
+  assert (Hxx : 0 &lt;= x * x) by nra.
+  destruct (Rle_lt_dec 0 x) as [Hp | Hn].
+  - pose proof (exp_ineq1_le x) as E.
+    assert (H1 : 0 &lt;= x * (exp x - 1 - x)) by (apply Rmult_le_pos; lra).
+    assert (H2 : exp (- L) * (x * x) &lt;= 1 * (x * x)) by (apply Rmult_le_compat_r; lra).
+    lra.
+  - pose proof (exp_ineq1_le (- x)) as E.
+    pose proof (exp_pos x) as Hex.
+    assert (Hm : exp x * (1 + - x) &lt;= exp x * exp (- x)) by (apply Rmult_le_compat_l; lra).
+    rewrite &lt;- exp_plus in Hm. replace (x + - x) with 0 in Hm by ring. rewrite exp_0 in Hm.
+    assert (Hge : exp (- L) &lt;= exp x).
+    { apply rc_exp_mono. pose proof (Rle_abs (- x)) as Ha. rewrite Rabs_Ropp in Ha. lra. }
+    assert (H1 : x * x * exp (- L) &lt;= x * x * exp x) by (apply Rmult_le_compat_l; lra).
+    assert (H2 : x * x * exp x &lt;= x * (exp x - 1)).
+    { assert (E2 : x * (exp x - 1) - x * x * exp x = (- x) * (1 - exp x - (- x) * exp x)) by ring.
+      assert (0 &lt;= (- x) * (1 - exp x - (- x) * exp x)) by (apply Rmult_le_pos; lra). lra. }
+    lra.
+Qed.
+
+Section RecursionConverges.
+Variables (n d : nat) (s : nat -&gt; R) (e : nat -&gt; nat -&gt; R).
+
+Local Notation pr := (fel_pair d).
+Local Notation g := (fel_g n d s e).
+Local Notation w := (fel_w n d s e).
+Local Notation phi := (fel_phi n d s e).
+Local Notation dt := (fel_dot d e).
+
+Lemma rc_pr_nonneg (u : nat -&gt; R) : 0 &lt;= pr u u.
+Proof. unfold fel_pair. apply rc_sumsq_nonneg. Qed.
+
+Lemma rc_quad (u v : nat -&gt; R) (t : R) :
+  0 &lt;= pr u u - 2 * t * pr u v + t * t * pr v v.
+Proof.
+  pose proof (rc_pr_nonneg (fun j =&gt; u j - t * v j)) as H.
+  unfold fel_pair in *.
+  rewrite (mej_sum_ext _ (fun j =&gt; u j * u j + (- (2 * t)) * (u j * v j) + (t * t) * (v j * v j)))
+    in H by (intros; ring).
+  rewrite !mej_sum_add, !mej_sum_scal in H. lra.
+Qed.
+
+Theorem rc_cs (u v : nat -&gt; R) : pr u v * pr u v &lt;= pr u u * pr v v.
+Proof.
+  pose proof (rc_pr_nonneg u). pose proof (rc_pr_nonneg v).
+  destruct (Req_dec (pr v v) 0) as [Hv0 | Hv0].
+  - destruct (Req_dec (pr u v) 0) as [H1 | H1].
+    + rewrite H1, Hv0. nra.
+    + exfalso. pose proof (rc_quad u v ((pr u u + 1) / (2 * pr u v))) as Hq.
+      assert (E : 2 * ((pr u u + 1) / (2 * pr u v)) * pr u v = pr u u + 1) by (field; exact H1).
+      rewrite E, Hv0, Rmult_0_r in Hq. lra.
+  - assert (Hp : 0 &lt; pr v v) by lra.
+    pose proof (rc_quad u v (pr u v / pr v v)) as Hq.
+    assert (E1 : 2 * (pr u v / pr v v) * pr u v = 2 * (pr u v * pr u v / pr v v)) by (field; lra).
+    assert (E2 : pr u v / pr v v * (pr u v / pr v v) * pr v v = pr u v * pr u v / pr v v) by (field; lra).
+    rewrite E1, E2 in Hq.
+    assert (Hd : pr u v * pr u v / pr v v &lt;= pr u u) by lra.
+    assert (Heq : pr u v * pr u v = (pr u v * pr u v / pr v v) * pr v v) by (field; lra).
+    rewrite Heq. apply Rmult_le_compat_r; lra.
+Qed.
+
+Lemma rc_amgm (u v : nat -&gt; R) : 2 * pr u v &lt;= pr u u + pr v v.
+Proof. pose proof (rc_quad u v 1). lra. Qed.
+
+Lemma rc_dot_is_pair (v : nat -&gt; R) i : dt v i = pr v (e i).
+Proof. reflexivity. Qed.
+
+(* El centroide de Gibbs esta en la bola de las regiones: |g|^2 &lt;= R_C^2. *)
+Lemma rc_g_bound (R2 : R) (q : nat -&gt; R) :
+  (forall i, (i &lt;= n)%nat -&gt; pr (e i) (e i) &lt;= R2) -&gt; pr (g q) (g q) &lt;= R2.
+Proof.
+  intro HR.
+  pose proof (fel_mean_dot n d s e q (g q)) as Hm.
+  assert (Hle : sum_f_R0 (fun i =&gt; w q i * dt (g q) i) n
+                &lt;= sum_f_R0 (fun i =&gt; ((pr (g q) (g q) + R2) / 2) * w q i) n).
+  { apply mej_sum_le. intros i Hi.
+    pose proof (rc_amgm (g q) (e i)) as H2. pose proof (HR i Hi).
+    pose proof (fel_w_pos n d s e q i) as Hw.
+    rewrite rc_dot_is_pair.
+    assert (pr (g q) (e i) &lt;= (pr (g q) (g q) + R2) / 2) by lra.
+    rewrite (Rmult_comm ((pr (g q) (g q) + R2) / 2)).
+    apply Rmult_le_compat_l; lra. }
+  rewrite mej_sum_scal in Hle.
+  rewrite (fel_w_sum n d s e q) in Hle. lra.
+Qed.
+
+Definition rc_Kv (K : nat -&gt; nat -&gt; R) (v : nat -&gt; R) (j : nat) : R :=
+  sum_f_R0 (fun k =&gt; K j k * v k) d.
+
+Lemma rc_step_dot (K : nat -&gt; nat -&gt; R) (eta : R) (q : nat -&gt; R) i :
+  dt (fun j =&gt; fel_step n d s e K eta q j - q j) i = eta * pr (rc_Kv K (g q)) (e i).
+Proof.
+  unfold fel_dot, fel_pair, fel_step, rc_Kv. rewrite &lt;- mej_sum_scal.
+  apply mej_sum_ext. intros; ring.
+Qed.
+
+(* UN PASO de la recursion, bajo el umbral del paper: baja phi en
+   eta (kappa - 2 eta |W|^2 R_C^2) |g|^2. *)
+Theorem rc_step_descent (K : nat -&gt; nat -&gt; R) (eta kappa Wn2 R2 : R) (q : nat -&gt; R) :
+  0 &lt; eta -&gt; 0 &lt;= Wn2 -&gt;
+  (forall v, fel_quad d K v &lt;= - kappa * pr v v) -&gt;
+  (forall v, pr (rc_Kv K v) (rc_Kv K v) &lt;= Wn2 * pr v v) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; pr (e i) (e i) &lt;= R2) -&gt;
+  eta * eta * Wn2 * R2 * R2 &lt;= / 4 -&gt;
+  phi (fel_step n d s e K eta q) &lt;= phi q - eta * (kappa - 2 * eta * Wn2 * R2) * pr (g q) (g q).
+Proof.
+  intros Heta HW0 HK HW HR Hhalf.
+  set (G := pr (g q) (g q)).
+  assert (HG0 : 0 &lt;= G) by apply rc_pr_nonneg.
+  assert (HGR : G &lt;= R2) by (apply rc_g_bound; exact HR).
+  set (A := pr (rc_Kv K (g q)) (rc_Kv K (g q))).
+  assert (HA0 : 0 &lt;= A) by apply rc_pr_nonneg.
+  assert (HAW : A &lt;= Wn2 * G) by apply HW.
+  assert (Hsq : forall i, (i &lt;= n)%nat -&gt;
+            dt (fun j =&gt; fel_step n d s e K eta q j - q j) i *
+            dt (fun j =&gt; fel_step n d s e K eta q j - q j) i &lt;= eta * eta * Wn2 * R2 * G).
+  { intros i Hi. rewrite rc_step_dot.
+    pose proof (rc_cs (rc_Kv K (g q)) (e i)) as HCS. fold A in HCS.
+    pose proof (rc_pr_nonneg (e i)) as He0. pose proof (HR i Hi) as HeR.
+    assert (HAB : A * pr (e i) (e i) &lt;= (Wn2 * G) * R2) by (apply Rmult_le_compat; lra).
+    set (X := pr (rc_Kv K (g q)) (e i)) in *.
+    assert (Hee : 0 &lt;= eta * eta) by nra.
+    assert (H3 : eta * eta * (X * X) &lt;= eta * eta * (Wn2 * G * R2))
+      by (apply Rmult_le_compat_l; lra).
+    replace (eta * X * (eta * X)) with (eta * eta * (X * X)) by ring.
+    replace (eta * eta * Wn2 * R2 * G) with (eta * eta * (Wn2 * G * R2)) by ring. exact H3. }
+  assert (HR0 : 0 &lt;= R2).
+  { pose proof (rc_pr_nonneg (e 0%nat)). pose proof (HR 0%nat (Nat.le_0_l n)). lra. }
+  apply (Rle_trans _ (phi q - eta * kappa * G + 2 * (eta * eta * Wn2 * R2 * G))).
+  - apply fel_dissipative_step.
+    + lra.
+    + apply HK.
+    + intros i Hi. pose proof (Hsq i Hi) as H.
+      assert (Hc : eta * eta * Wn2 * R2 * G &lt;= eta * eta * Wn2 * R2 * R2).
+      { apply Rmult_le_compat_l; [| exact HGR].
+        assert (0 &lt;= eta * eta) by nra. assert (0 &lt;= eta * eta * Wn2) by (apply Rmult_le_pos; lra).
+        apply Rmult_le_pos; lra. }
+      set (y := dt (fun j =&gt; fel_step n d s e K eta q j - q j) i) in *. nra.
+    + exact Hsq.
+  - assert (E : phi q - eta * kappa * G + 2 * (eta * eta * Wn2 * R2 * G)
+                = phi q - eta * (kappa - 2 * eta * Wn2 * R2) * G) by ring.
+    rewrite E. lra.
+Qed.
+
+(* ADMISIBILIDAD, la hipotesis del paper (0 en el interior de conv{C_i}) en forma
+   cuantitativa: la bola de radio rho alrededor del origen esta hecha de
+   combinaciones convexas de las regiones. *)
+Definition rc_adm (rho : R) : Prop :=
+  forall x : nat -&gt; R, pr x x &lt;= rho * rho -&gt;
+  exists lam : nat -&gt; R, (forall i, (i &lt;= n)%nat -&gt; 0 &lt;= lam i) /\ sum_f_R0 lam n = 1 /\
+    (forall j, (j &lt;= d)%nat -&gt; x j = sum_f_R0 (fun i =&gt; lam i * e i j) n).
+
+(* Cota de soporte: toda direccion u ve alguna region a altura &gt;= rho |u|. *)
+Lemma rc_support (rho : R) (u : nat -&gt; R) :
+  0 &lt;= rho -&gt; rc_adm rho -&gt; exists i, (i &lt;= n)%nat /\ rho * sqrt (pr u u) &lt;= dt u i.
+Proof.
+  intros Hrho Hadm.
+  pose proof (rc_pr_nonneg u) as Hu0.
+  destruct (Req_dec (pr u u) 0) as [Hz | Hz].
+  - exists 0%nat. split; [lia |]. rewrite Hz, sqrt_0, Rmult_0_r.
+    pose proof (rc_cs u (e 0%nat)) as H. rewrite Hz, Rmult_0_l in H. rewrite rc_dot_is_pair.
+    assert (pr u (e 0%nat) = 0) by nra. lra.
+  - set (N := sqrt (pr u u)).
+    assert (HN : 0 &lt; N) by (apply sqrt_lt_R0; lra).
+    assert (HNN : N * N = pr u u) by (apply sqrt_sqrt; lra).
+    set (x := fun j =&gt; (rho / N) * u j).
+    assert (Hxx : pr x x = rho * rho).
+    { unfold x, fel_pair.
+      rewrite (mej_sum_ext _ (fun j =&gt; (rho / N * (rho / N)) * (u j * u j))) by (intros; ring).
+      rewrite mej_sum_scal. change (sum_f_R0 (fun j =&gt; u j * u j) d) with (pr u u).
+      rewrite &lt;- HNN. field. lra. }
+    destruct (Hadm x (Req_le _ _ Hxx)) as [lam [Hl [Hs Hx]]].
+    assert (Hux : pr u x = rho * N).
+    { unfold x, fel_pair.
+      rewrite (mej_sum_ext _ (fun j =&gt; (rho / N) * (u j * u j))) by (intros; ring).
+      rewrite mej_sum_scal. change (sum_f_R0 (fun j =&gt; u j * u j) d) with (pr u u).
+      rewrite &lt;- HNN. field. lra. }
+    assert (Hux2 : pr u x = sum_f_R0 (fun i =&gt; lam i * dt u i) n).
+    { unfold fel_pair.
+      rewrite (mej_sum_ext (fun j =&gt; u j * x j) (fun j =&gt; sum_f_R0 (fun i =&gt; u j * (lam i * e i j)) n)).
+      2:{ intros j Hj. rewrite (Hx j Hj). rewrite &lt;- mej_sum_scal. reflexivity. }
+      rewrite mej_sum_swap. apply mej_sum_ext. intros i Hi. unfold fel_dot.
+      rewrite &lt;- mej_sum_scal. apply mej_sum_ext. intros; ring. }
+    destruct (rc_finite_dec (dt u) (rho * N) n) as [Hex | Hall]; [exact Hex |].
+    exfalso. destruct (rc_weighted_strict lam (dt u) (rho * N) n Hl Hall) as [_ H2].
+    rewrite Hs in H2. specialize (H2 Rlt_0_1).
+    rewrite (mej_sum_ext _ (fun i =&gt; (rho * N) * lam i + (-1) * (lam i * dt u i))) in H2 by (intros; ring).
+    rewrite mej_sum_add, !mej_sum_scal, Hs, &lt;- Hux2, Hux in H2. lra.
+Qed.
+
+(* Coercividad: phi(q) - phi(q_star) &gt;= ln w_i(q_star) + &lt;q - q_star, C_i&gt; para cada region. *)
+Lemma rc_coercive (qs q : nat -&gt; R) (i : nat) :
+  (i &lt;= n)%nat -&gt; ln (w qs i) + dt (fun j =&gt; q j - qs j) i &lt;= phi q - phi qs.
+Proof.
+  intro Hi. set (x := dt (fun j =&gt; q j - qs j)).
+  set (S := sum_f_R0 (fun k =&gt; w qs k * exp (x k)) n).
+  assert (HS : 0 &lt; S) by (apply mej_sum_pos; intros; apply Rmult_lt_0_compat; [apply fel_w_pos | apply exp_pos]).
+  assert (Hterm : w qs i * exp (x i) &lt;= S).
+  { apply (rc_sum_ge_term (fun k =&gt; w qs k * exp (x k))); [| exact Hi].
+    intros; left; apply Rmult_lt_0_compat; [apply fel_w_pos | apply exp_pos]. }
+  pose proof (fel_w_pos n d s e qs i) as Hw.
+  assert (Hln : ln (w qs i * exp (x i)) &lt;= ln S)
+    by (apply fel_ln_le; [apply Rmult_lt_0_compat; [exact Hw | apply exp_pos] | exact Hterm]).
+  rewrite ln_mult, ln_exp in Hln by (try exact Hw; apply exp_pos).
+  unfold fel_phi. rewrite (fel_Z_shift n d s e qs q). fold x. fold S.
+  pose proof (mej_Z_pos n (mej_logit d s e qs)) as HZ.
+  rewrite ln_mult by lra. lra.
+Qed.
+
+Lemma rc_w_shift (qs q : nat -&gt; R) (i : nat) :
+  w q i = w qs i * exp (dt (fun j =&gt; q j - qs j) i) /
+          sum_f_R0 (fun k =&gt; w qs k * exp (dt (fun j =&gt; q j - qs j) k)) n.
+Proof.
+  set (S := sum_f_R0 (fun k =&gt; w qs k * exp (dt (fun j =&gt; q j - qs j) k)) n).
+  assert (HS : 0 &lt; S) by (apply mej_sum_pos; intros; apply Rmult_lt_0_compat; [apply fel_w_pos | apply exp_pos]).
+  pose proof (mej_Z_pos n (mej_logit d s e qs)) as HZ.
+  unfold fel_w at 1, mej_w. rewrite (fel_Z_shift n d s e qs q). fold S.
+  rewrite (fel_logit_shift d s e qs q i), exp_plus.
+  unfold fel_w, mej_w. field. split; lra.
+Qed.
+
+Lemma rc_pair_zero (u v : nat -&gt; R) : (forall j, (j &lt;= d)%nat -&gt; v j = 0) -&gt; pr u v = 0.
+Proof.
+  intro H. unfold fel_pair.
+  rewrite (mej_sum_ext _ (fun j =&gt; 0 * 0)) by (intros j Hj; rewrite H by exact Hj; ring).
+  rewrite (mej_sum_scal 0 (fun _ =&gt; 0)). ring.
+Qed.
+
+(* MONOTONIA FUERTE en la region donde las valencias relativas estan acotadas por L:
+   &lt;q - q_star, g(q)&gt; &gt;= e^(-2L) w_min rho^2 |q - q_star|^2. Sin derivadas: es la
+   desigualdad de la unicidad, x(e^x - 1) &gt;= 0, hecha cuantitativa. *)
+Theorem rc_strong_mono (qs q : nat -&gt; R) (L rho : R) :
+  (forall j, (j &lt;= d)%nat -&gt; g qs j = 0) -&gt; 0 &lt;= L -&gt; 0 &lt;= rho -&gt; rc_adm rho -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; Rabs (dt (fun j =&gt; q j - qs j) i) &lt;= L) -&gt;
+  exp (- L) * exp (- L) * rc_min (w qs) n * (rho * rho) *
+    pr (fun j =&gt; q j - qs j) (fun j =&gt; q j - qs j)
+  &lt;= pr (fun j =&gt; q j - qs j) (g q).
+Proof.
+  intros Hqs HL Hrho Hadm HxL.
+  set (u := fun j =&gt; q j - qs j).
+  set (x := dt u).
+  set (S := sum_f_R0 (fun k =&gt; w qs k * exp (x k)) n).
+  assert (HS : 0 &lt; S) by (apply mej_sum_pos; intros; apply Rmult_lt_0_compat; [apply fel_w_pos | apply exp_pos]).
+  set (Y := sum_f_R0 (fun k =&gt; w qs k * (x k * (exp (x k) - 1))) n).
+  (* &lt;u, g(q)&gt; = Y / S *)
+  assert (H1 : pr u (g q) = Y / S).
+  { rewrite &lt;- (fel_mean_dot n d s e q u).
+    rewrite (mej_sum_ext _ (fun k =&gt; / S * (w qs k * exp (x k) * x k))).
+    2:{ intros k Hk. rewrite (rc_w_shift qs q k). fold u. fold x. fold S. unfold Rdiv. ring. }
+    rewrite mej_sum_scal.
+    assert (H0 : sum_f_R0 (fun k =&gt; w qs k * x k) n = 0).
+    { unfold x. rewrite (fel_mean_dot n d s e qs u). apply rc_pair_zero. exact Hqs. }
+    assert (E : sum_f_R0 (fun k =&gt; w qs k * exp (x k) * x k) n
+                = Y + sum_f_R0 (fun k =&gt; w qs k * x k) n).
+    { unfold Y. rewrite &lt;- mej_sum_add. apply mej_sum_ext. intros; ring. }
+    rewrite E, H0. unfold Rdiv. ring. }
+  (* Y &gt;= e^(-L) w_min rho^2 |u|^2 *)
+  destruct (rc_support rho u Hrho Hadm) as [i0 [Hi0 Hsup]].
+  fold x in Hsup.
+  assert (Huu0 : 0 &lt;= pr u u) by apply rc_pr_nonneg.
+  assert (Hsq : rho * rho * pr u u &lt;= x i0 * x i0).
+  { pose proof (sqrt_sqrt (pr u u) Huu0) as Hs.
+    pose proof (sqrt_pos (pr u u)) as Hs0.
+    assert (0 &lt;= rho * sqrt (pr u u)) by (apply Rmult_le_pos; lra).
+    assert (rho * sqrt (pr u u) * (rho * sqrt (pr u u)) &lt;= x i0 * x i0) by (apply Rmult_le_compat; lra).
+    assert (E : rho * sqrt (pr u u) * (rho * sqrt (pr u u)) = rho * rho * (sqrt (pr u u) * sqrt (pr u u))) by ring.
+    rewrite Hs in E. lra. }
+  pose proof (exp_pos (- L)) as HeL.
+  assert (Hwmin : 0 &lt; rc_min (w qs) n) by (apply rc_min_pos; intros; apply fel_w_pos).
+  assert (HY : exp (- L) * rc_min (w qs) n * (rho * rho * pr u u) &lt;= Y).
+  { apply (Rle_trans _ (w qs i0 * (exp (- L) * (x i0 * x i0)))).
+    - pose proof (rc_min_le (w qs) n i0 Hi0) as Hm.
+      assert (0 &lt;= rho * rho * pr u u) by (apply Rmult_le_pos; [nra | lra]).
+      assert (A1 : rc_min (w qs) n * (rho * rho * pr u u) &lt;= w qs i0 * (x i0 * x i0))
+        by (apply Rmult_le_compat; lra).
+      assert (A2 : exp (- L) * (rc_min (w qs) n * (rho * rho * pr u u))
+                   &lt;= exp (- L) * (w qs i0 * (x i0 * x i0))) by (apply Rmult_le_compat_l; lra).
+      replace (exp (- L) * rc_min (w qs) n * (rho * rho * pr u u))
+        with (exp (- L) * (rc_min (w qs) n * (rho * rho * pr u u))) by ring.
+      replace (w qs i0 * (exp (- L) * (x i0 * x i0))) with (exp (- L) * (w qs i0 * (x i0 * x i0))) by ring.
+      exact A2.
+    - apply (Rle_trans _ (w qs i0 * (x i0 * (exp (x i0) - 1)))).
+      + apply Rmult_le_compat_l; [left; apply fel_w_pos |]. apply rc_xexp; [exact HL | apply HxL; exact Hi0].
+      + apply (rc_sum_ge_term (fun k =&gt; w qs k * (x k * (exp (x k) - 1)))); [| exact Hi0].
+        intros k Hk. apply Rmult_le_pos; [left; apply fel_w_pos |].
+        pose proof (rc_xexp (x k) L HL (HxL k Hk)).
+        assert (0 &lt;= exp (- L) * (x k * x k)) by (apply Rmult_le_pos; nra). lra. }
+  (* S &lt;= e^L *)
+  assert (HSL : S &lt;= exp L).
+  { apply (Rle_trans _ (sum_f_R0 (fun k =&gt; exp L * w qs k) n)).
+    - apply mej_sum_le. intros k Hk. rewrite Rmult_comm. apply Rmult_le_compat_r; [left; apply fel_w_pos |].
+      apply rc_exp_mono. pose proof (HxL k Hk) as Hb. pose proof (Rle_abs (x k)) as Hr. change (Rabs (x k) &lt;= L) in Hb. lra.
+    - rewrite mej_sum_scal, (fel_w_sum n d s e qs). lra. }
+  assert (HY0 : 0 &lt;= Y).
+  { assert (0 &lt;= rho * rho) by nra.
+    assert (0 &lt;= rho * rho * pr u u) by (apply Rmult_le_pos; lra).
+    assert (0 &lt;= exp (- L) * rc_min (w qs) n) by (apply Rmult_le_pos; lra).
+    assert (0 &lt;= exp (- L) * rc_min (w qs) n * (rho * rho * pr u u)) by (apply Rmult_le_pos; lra).
+    lra. }
+  rewrite H1.
+  assert (Hinv : exp (- L) &lt;= / S).
+  { rewrite exp_Ropp. apply Rinv_le_contravar; [exact HS | exact HSL]. }
+  assert (HYS : exp (- L) * Y &lt;= Y / S).
+  { unfold Rdiv. rewrite Rmult_comm. apply Rmult_le_compat_l; [exact HY0 | exact Hinv]. }
+  assert (Hc : exp (- L) * (exp (- L) * rc_min (w qs) n * (rho * rho * pr u u)) &lt;= exp (- L) * Y)
+    by (apply Rmult_le_compat_l; lra).
+  replace (exp (- L) * exp (- L) * rc_min (w qs) n * (rho * rho) * pr u u)
+    with (exp (- L) * (exp (- L) * rc_min (w qs) n * (rho * rho * pr u u))) by ring.
+  lra.
+Qed.
+
+Lemma rc_pair_flip (q qs v : nat -&gt; R) :
+  pr (fun j =&gt; qs j - q j) v = - pr (fun j =&gt; q j - qs j) v.
+Proof.
+  unfold fel_pair. rewrite &lt;- (Rmult_1_l (sum_f_R0 _ d)) at 1.
+  rewrite (mej_sum_ext _ (fun j =&gt; (-1) * ((q j - qs j) * v j))) by (intros; ring).
+  rewrite mej_sum_scal. ring.
+Qed.
+
+(* PROPOSICION 24(i), RECURSION: bajo el umbral del paper, con regiones admisibles y un
+   equilibrio q_star, la orbita converge a q_star EXPONENCIALMENTE:
+   |q_t - q_star|^2 &lt;= A r^t con 0 &lt;= r &lt; 1. Sin compacidad, sin limite: las constantes
+   son explicitas (ver la prueba). *)
+Theorem rc_recursion_converges (K : nat -&gt; nat -&gt; R) (eta kappa Wn2 R2 rho : R) (q0 qs : nat -&gt; R) :
+  0 &lt; eta -&gt; 0 &lt;= Wn2 -&gt;
+  (forall v, fel_quad d K v &lt;= - kappa * pr v v) -&gt;
+  (forall v, pr (rc_Kv K v) (rc_Kv K v) &lt;= Wn2 * pr v v) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; pr (e i) (e i) &lt;= R2) -&gt;
+  eta * eta * Wn2 * R2 * R2 &lt;= / 4 -&gt;
+  2 * eta * Wn2 * R2 &lt; kappa -&gt;
+  0 &lt; rho -&gt; rc_adm rho -&gt;
+  (forall j, (j &lt;= d)%nat -&gt; g qs j = 0) -&gt;
+  exists r A, 0 &lt;= r &lt; 1 /\ 0 &lt;= A /\
+    forall t, pr (fun j =&gt; fel_orbit n d s e K eta q0 t j - qs j)
+                 (fun j =&gt; fel_orbit n d s e K eta q0 t j - qs j) &lt;= A * r ^ t.
+Proof.
+  intros Heta HW0 HK HW HR Hhalf Hgap Hrho Hadm Hqs.
+  set (orb := fel_orbit n d s e K eta q0).
+  set (c1 := eta * (kappa - 2 * eta * Wn2 * R2)).
+  assert (Hc1 : 0 &lt; c1) by (apply Rmult_lt_0_compat; lra).
+  set (wm := rc_min (w qs) n).
+  assert (Hwm : 0 &lt; wm) by (apply rc_min_pos; intros; apply fel_w_pos).
+  set (E0 := phi q0 - phi qs).
+  set (D := (E0 - ln wm) / rho).
+  set (L := D * sqrt R2).
+  set (cm := exp (- L) * exp (- L) * wm * (rho * rho)).
+  assert (HR0 : 0 &lt;= R2).
+  { pose proof (rc_pr_nonneg (e 0%nat)). pose proof (HR 0%nat (Nat.le_0_l n)). lra. }
+  set (G := fun t =&gt; pr (g (orb t)) (g (orb t))).
+  set (Ph := fun t =&gt; phi (orb t) - phi qs).
+  assert (HG0 : forall t, 0 &lt;= G t) by (intro; apply rc_pr_nonneg).
+  assert (Hdesc : forall t, Ph (S t) &lt;= Ph t - c1 * G t).
+  { intro t. unfold Ph, G, c1. change (orb (S t)) with (fel_step n d s e K eta (orb t)).
+    pose proof (rc_step_descent K eta kappa Wn2 R2 (orb t) Heta HW0 HK HW HR Hhalf). lra. }
+  assert (Hmin : forall t, 0 &lt;= Ph t).
+  { intro t. unfold Ph. pose proof (fel_equilibrium_is_global_min n d s e qs (orb t) Hqs). lra. }
+  assert (Hmono : forall t, Ph t &lt;= E0).
+  { induction t as [| t IH].
+    - unfold Ph, E0. change (orb O) with q0. lra.
+    - pose proof (Hdesc t). pose proof (HG0 t).
+      assert (0 &lt;= c1 * G t) by (apply Rmult_le_pos; lra). lra. }
+  (* the orbit stays in the ball |q - q_star| &lt;= D *)
+  assert (Hball : forall t, sqrt (pr (fun j =&gt; orb t j - qs j) (fun j =&gt; orb t j - qs j)) &lt;= D).
+  { intro t. set (u := fun j =&gt; orb t j - qs j).
+    destruct (rc_support rho u (Rlt_le _ _ Hrho) Hadm) as [i0 [Hi0 Hs]].
+    pose proof (rc_coercive qs (orb t) i0 Hi0) as Hc. fold u in Hc.
+    assert (Hl : ln wm &lt;= ln (w qs i0)).
+    { apply fel_ln_le; [exact Hwm | apply rc_min_le; exact Hi0]. }
+    pose proof (Hmono t) as Hm. unfold Ph in Hm.
+    assert (Hk : rho * sqrt (pr u u) &lt;= E0 - ln wm) by lra.
+    unfold D. apply (Rmult_le_reg_l rho); [exact Hrho |].
+    replace (rho * ((E0 - ln wm) / rho)) with (E0 - ln wm) by (field; lra). exact Hk. }
+  assert (HD0 : 0 &lt;= D).
+  { pose proof (Hball O). pose proof (sqrt_pos (pr (fun j =&gt; orb O j - qs j) (fun j =&gt; orb O j - qs j))). lra. }
+  assert (HL0 : 0 &lt;= L) by (apply Rmult_le_pos; [exact HD0 | apply sqrt_pos]).
+  assert (HxL : forall t i, (i &lt;= n)%nat -&gt; Rabs (dt (fun j =&gt; orb t j - qs j) i) &lt;= L).
+  { intros t i Hi. set (u := fun j =&gt; orb t j - qs j).
+    pose proof (rc_cs u (e i)) as HCS. rewrite &lt;- rc_dot_is_pair in HCS.
+    pose proof (Hball t) as Hb. fold u in Hb.
+    pose proof (rc_pr_nonneg u) as Hu0. pose proof (rc_pr_nonneg (e i)) as He0.
+    assert (Huu : pr u u &lt;= D * D).
+    { rewrite &lt;- (sqrt_sqrt (pr u u) Hu0). pose proof (sqrt_pos (pr u u)).
+      apply Rmult_le_compat; lra. }
+    assert (HLL : L * L = D * D * R2).
+    { unfold L. replace (D * sqrt R2 * (D * sqrt R2)) with (D * D * (sqrt R2 * sqrt R2)) by ring.
+      rewrite sqrt_sqrt by exact HR0. ring. }
+    assert (Hx2 : dt u i * dt u i &lt;= L * L).
+    { rewrite HLL. apply (Rle_trans _ _ _ HCS). apply Rmult_le_compat; [exact Hu0 | exact He0 | exact Huu | apply HR; exact Hi]. }
+    set (y := dt u i) in *. destruct (Rle_lt_dec 0 y) as [Hy | Hy].
+    - rewrite Rabs_right by lra. nra.
+    - rewrite Rabs_left by lra. nra. }
+  assert (Hcm : 0 &lt; cm).
+  { unfold cm. assert (0 &lt; rho * rho) by (apply Rmult_lt_0_compat; lra).
+    repeat apply Rmult_lt_0_compat; try apply exp_pos; lra. }
+  (* the key inequalities: cm Ph_t &lt;= G_t and cm^2 |delta_t|^2 &lt;= G_t *)
+  assert (Hkey : forall t, cm * Ph t &lt;= G t /\
+                   cm * cm * pr (fun j =&gt; orb t j - qs j) (fun j =&gt; orb t j - qs j) &lt;= G t).
+  { intro t. set (u := fun j =&gt; orb t j - qs j).
+    set (M := pr u (g (orb t))). set (Pq := pr u u).
+    assert (HSM : cm * Pq &lt;= M).
+    { unfold cm, Pq, M, u. apply rc_strong_mono; [exact Hqs | exact HL0 | lra | exact Hadm |].
+      intros i Hi. apply HxL. exact Hi. }
+    assert (HE : Ph t &lt;= M).
+    { unfold Ph, M. pose proof (fel_ascent n d s e (orb t) qs) as Ha.
+      rewrite rc_pair_flip in Ha. fold u in Ha. lra. }
+    pose proof (rc_cs u (g (orb t))) as HCS. fold M Pq in HCS.
+    pose proof (rc_pr_nonneg u) as HP0. fold Pq in HP0.
+    pose proof (HG0 t) as HGt. unfold G in HGt |- *.
+    set (Gt := pr (g (orb t)) (g (orb t))) in *.
+    pose proof (Hmin t) as HPh.
+    assert (HM0 : 0 &lt;= M) by (apply (Rle_trans _ (cm * Pq)); [apply Rmult_le_pos; lra | exact HSM]).
+    assert (HcM : cm * M &lt;= Gt).
+    { destruct (Rle_lt_or_eq_dec _ _ HM0) as [HMp | HMz].
+      - assert (A1 : cm * (M * M) &lt;= cm * (Pq * Gt)) by (apply Rmult_le_compat_l; lra).
+        assert (A2 : cm * Pq * Gt &lt;= M * Gt) by (apply Rmult_le_compat_r; lra).
+        apply (Rmult_le_reg_r M); [exact HMp |].
+        replace (cm * M * M) with (cm * (M * M)) by ring.
+        replace (Gt * M) with (M * Gt) by ring.
+        replace (cm * (Pq * Gt)) with (cm * Pq * Gt) in A1 by ring. lra.
+      - rewrite &lt;- HMz. lra. }
+    split.
+    - assert (cm * Ph t &lt;= cm * M) by (apply Rmult_le_compat_l; lra). lra.
+    - assert (cm * (cm * Pq) &lt;= cm * M) by (apply Rmult_le_compat_l; lra).
+      replace (cm * cm * Pq) with (cm * (cm * Pq)) by ring. lra. }
+  set (r := Rmax 0 (1 - cm * c1)).
+  assert (Hr0 : 0 &lt;= r) by apply Rmax_l.
+  assert (Hr1 : r &lt; 1).
+  { apply Rmax_lub_lt; [lra |]. assert (0 &lt; cm * c1) by (apply Rmult_lt_0_compat; lra). lra. }
+  assert (Hcontr : forall t, Ph (S t) &lt;= r * Ph t).
+  { intro t. pose proof (Hdesc t). destruct (Hkey t) as [Hk _].
+    assert (c1 * (cm * Ph t) &lt;= c1 * G t) by (apply Rmult_le_compat_l; lra).
+    assert (1 - cm * c1 &lt;= r) by apply Rmax_r.
+    assert ((1 - cm * c1) * Ph t &lt;= r * Ph t) by (apply Rmult_le_compat_r; [apply Hmin | lra]).
+    replace (c1 * (cm * Ph t)) with (cm * c1 * Ph t) in * by ring. lra. }
+  assert (Hgeo : forall t, Ph t &lt;= r ^ t * E0).
+  { induction t as [| t IH].
+    - unfold Ph, E0. change (orb O) with q0. lra.
+    - simpl. pose proof (Hcontr t).
+      assert (r * Ph t &lt;= r * (r ^ t * E0)) by (apply Rmult_le_compat_l; lra). lra. }
+  exists r, (E0 / (c1 * (cm * cm))). split; [lra | split].
+  - unfold Rdiv. apply Rmult_le_pos.
+    + pose proof (Hmin O) as H0. unfold Ph in H0. change (orb O) with q0 in H0. unfold E0. lra.
+    + left. apply Rinv_0_lt_compat. apply Rmult_lt_0_compat; [lra | apply Rmult_lt_0_compat; lra].
+  - intro t. fold orb.
+    destruct (Hkey t) as [_ Hk2].
+    pose proof (Hdesc t). pose proof (Hmin (S t)).
+    assert (HGt : c1 * G t &lt;= r ^ t * E0) by (pose proof (Hgeo t); lra).
+    assert (Hcc : 0 &lt; c1 * (cm * cm)) by (apply Rmult_lt_0_compat; [lra | apply Rmult_lt_0_compat; lra]).
+    apply (Rmult_le_reg_l (c1 * (cm * cm))); [exact Hcc |].
+    replace (c1 * (cm * cm) * (E0 / (c1 * (cm * cm)) * r ^ t)) with (r ^ t * E0) by (field; lra).
+    assert (c1 * (cm * cm * pr (fun j =&gt; orb t j - qs j) (fun j =&gt; orb t j - qs j)) &lt;= c1 * G t)
+      by (apply Rmult_le_compat_l; lra).
+    replace (c1 * (cm * cm) * pr (fun j =&gt; orb t j - qs j) (fun j =&gt; orb t j - qs j))
+      with (c1 * (cm * cm * pr (fun j =&gt; orb t j - qs j) (fun j =&gt; orb t j - qs j))) by ring.
+    lra.
+Qed.
+
+(* Y por lo tanto converge: para todo eps &gt; 0 la orbita queda eventualmente a distancia^2 &lt; eps. *)
+Corollary rc_recursion_limit (K : nat -&gt; nat -&gt; R) (eta kappa Wn2 R2 rho : R) (q0 qs : nat -&gt; R) :
+  0 &lt; eta -&gt; 0 &lt;= Wn2 -&gt;
+  (forall v, fel_quad d K v &lt;= - kappa * pr v v) -&gt;
+  (forall v, pr (rc_Kv K v) (rc_Kv K v) &lt;= Wn2 * pr v v) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; pr (e i) (e i) &lt;= R2) -&gt;
+  eta * eta * Wn2 * R2 * R2 &lt;= / 4 -&gt;
+  2 * eta * Wn2 * R2 &lt; kappa -&gt;
+  0 &lt; rho -&gt; rc_adm rho -&gt;
+  (forall j, (j &lt;= d)%nat -&gt; g qs j = 0) -&gt;
+  forall eps, 0 &lt; eps -&gt; exists N, forall t, (N &lt;= t)%nat -&gt;
+    pr (fun j =&gt; fel_orbit n d s e K eta q0 t j - qs j)
+       (fun j =&gt; fel_orbit n d s e K eta q0 t j - qs j) &lt; eps.
+Proof.
+  intros Heta HW0 HK HW HR Hhalf Hgap Hrho Hadm Hqs eps Heps.
+  destruct (rc_recursion_converges K eta kappa Wn2 R2 rho q0 qs Heta HW0 HK HW HR Hhalf Hgap Hrho Hadm Hqs)
+    as [r [A [[Hr0 Hr1] [HA Hb]]]].
+  assert (Hra : Rabs r &lt; 1) by (rewrite Rabs_right; lra).
+  destruct (pow_lt_1_zero r Hra (eps / (A + 1))) as [N HN].
+  { apply Rdiv_lt_0_compat; lra. }
+  exists N. intros t Ht. specialize (HN t Ht). rewrite Rabs_right in HN by (apply Rle_ge, pow_le; lra).
+  apply (Rle_lt_trans _ _ _ (Hb t)).
+  apply (Rle_lt_trans _ ((A + 1) * r ^ t)).
+  - apply Rmult_le_compat_r; [apply pow_le; lra | lra].
+  - apply (Rmult_lt_reg_l (/ (A + 1))); [apply Rinv_0_lt_compat; lra |].
+    replace (/ (A + 1) * ((A + 1) * r ^ t)) with (r ^ t) by (field; lra).
+    replace (/ (A + 1) * eps) with (eps / (A + 1)) by (unfold Rdiv; ring). exact HN.
+Qed.
+
+(* ===== EN EL ESTADO p (Definicion 2): consulta q = W_q p / T, conducta b = W_v g. ===== *)
+
+Definition rc_mat (A B : nat -&gt; nat -&gt; R) (j k : nat) : R := sum_f_R0 (fun l =&gt; A j l * B l k) d.
+Definition rc_qof (Wq : nat -&gt; nat -&gt; R) (T : R) (p : nat -&gt; R) (j : nat) : R :=
+  sum_f_R0 (fun l =&gt; Wq j l * p l) d / T.
+
+Fixpoint rc_porb (Wq Wv : nat -&gt; nat -&gt; R) (T eta : R) (p0 : nat -&gt; R) (t : nat) : nat -&gt; R :=
+  match t with
+  | O =&gt; p0
+  | S t' =&gt; fun j =&gt; rc_porb Wq Wv T eta p0 t' j +
+                     eta * sum_f_R0 (fun k =&gt; Wv j k * g (rc_qof Wq T (rc_porb Wq Wv T eta p0 t')) k) d
+  end.
+
+(* El campo de atencion solo lee las coordenadas 0..d de la consulta. *)
+Lemma rc_g_local (q q' : nat -&gt; R) :
+  (forall j, (j &lt;= d)%nat -&gt; q j = q' j) -&gt; forall k, g q k = g q' k.
+Proof.
+  intros H k.
+  assert (Hl : forall i, mej_logit d s e q i = mej_logit d s e q' i).
+  { intro i. unfold mej_logit. f_equal. apply mej_sum_ext. intros j Hj. rewrite H by exact Hj. reflexivity. }
+  assert (HZ : mej_Z n (mej_logit d s e q) = mej_Z n (mej_logit d s e q')).
+  { unfold mej_Z. apply mej_sum_ext. intros i _. rewrite Hl. reflexivity. }
+  unfold fel_g. apply mej_sum_ext. intros i _. unfold fel_w, mej_w. rewrite HZ, Hl. reflexivity.
+Qed.
+
+(* La consulta de la orbita del estado ES la orbita de la consulta, con el lazo K = W_q W_v y
+   el paso eta/T: el lazo consulta-valor del paper. *)
+Lemma rc_query_orbit (Wq Wv : nat -&gt; nat -&gt; R) (T eta : R) (p0 : nat -&gt; R) :
+  0 &lt; T -&gt; forall t j, (j &lt;= d)%nat -&gt;
+  rc_qof Wq T (rc_porb Wq Wv T eta p0 t) j =
+  fel_orbit n d s e (rc_mat Wq Wv) (eta / T) (rc_qof Wq T p0) t j.
+Proof.
+  intros HT t. induction t as [| t IH]; intros j Hj.
+  - reflexivity.
+  - change (fel_orbit n d s e (rc_mat Wq Wv) (eta / T) (rc_qof Wq T p0) (S t) j)
+      with (fel_step n d s e (rc_mat Wq Wv) (eta / T) (fel_orbit n d s e (rc_mat Wq Wv) (eta / T) (rc_qof Wq T p0) t) j).
+    unfold fel_step. rewrite &lt;- (IH j Hj).
+    set (P := rc_porb Wq Wv T eta p0 t).
+    assert (Hg : forall k, g (fel_orbit n d s e (rc_mat Wq Wv) (eta / T) (rc_qof Wq T p0) t) k
+                           = g (rc_qof Wq T P) k).
+    { apply rc_g_local. intros l Hl. symmetry. apply IH. exact Hl. }
+    rewrite (mej_sum_ext (fun k =&gt; rc_mat Wq Wv j k * g (fel_orbit n d s e (rc_mat Wq Wv) (eta / T) (rc_qof Wq T p0) t) k)
+                         (fun k =&gt; rc_mat Wq Wv j k * g (rc_qof Wq T P) k))
+      by (intros k _; rewrite Hg; reflexivity).
+    set (G := g (rc_qof Wq T P)).
+    unfold rc_qof. simpl rc_porb. fold P.
+    rewrite (mej_sum_ext (fun l =&gt; Wq j l * (P l + eta * sum_f_R0 (fun k =&gt; Wv l k * G k) d))
+                         (fun l =&gt; Wq j l * P l + eta * sum_f_R0 (fun k =&gt; Wq j l * (Wv l k * G k)) d)).
+    2:{ intros l _. rewrite &lt;- mej_sum_scal. rewrite Rmult_plus_distr_l. f_equal.
+        rewrite &lt;- mej_sum_scal. rewrite &lt;- mej_sum_scal. apply mej_sum_ext. intros; ring. }
+    rewrite mej_sum_add, mej_sum_scal, mej_sum_swap.
+    unfold rc_mat.
+    rewrite (mej_sum_ext (fun k =&gt; sum_f_R0 (fun l =&gt; Wq j l * Wv l k) d * G k)
+                         (fun k =&gt; sum_f_R0 (fun l =&gt; Wq j l * (Wv l k * G k)) d)).
+    2:{ intros k _. rewrite Rmult_comm, &lt;- mej_sum_scal. apply mej_sum_ext. intros; ring. }
+    field. lra.
+Qed.
+
+(* Frobenius: |M v|^2 &lt;= (sum M_jk^2) |v|^2, de modo que toda matriz tiene una cota de operador. *)
+Lemma rc_frobenius (M : nat -&gt; nat -&gt; R) (v : nat -&gt; R) :
+  pr (rc_Kv M v) (rc_Kv M v) &lt;= sum_f_R0 (fun j =&gt; pr (M j) (M j)) d * pr v v.
+Proof.
+  unfold fel_pair at 1. rewrite Rmult_comm, &lt;- mej_sum_scal.
+  apply mej_sum_le. intros j _. unfold rc_Kv.
+  change (sum_f_R0 (fun k =&gt; M j k * v k) d) with (pr (M j) v).
+  pose proof (rc_cs (M j) v). lra.
+Qed.
+
+(* PROPOSICION 24(i) EN EL ESTADO: p_{t+1} = p_t + eta W_v &lt;C&gt;_w, consulta W_q p_t / T, con
+   W_q invertible (inversa a izquierda Mi), lazo W_qv = W_q W_v con
+   v^T W_qv v &lt;= -kappa |v|^2 y |W_qv v| &lt;= |W_qv| |v|, regiones admisibles y un
+   equilibrio p_star: bajo el umbral del paper, |p_t - p_star|^2 &lt;= A r^t con r &lt; 1. *)
+Theorem proposicion24_i_recursion (Wq Wv Mi : nat -&gt; nat -&gt; R) (T eta kappa Wn2 R2 rho : R)
+    (p0 ps : nat -&gt; R) :
+  0 &lt; T -&gt; 0 &lt; eta -&gt; 0 &lt;= Wn2 -&gt;
+  (forall x j, (j &lt;= d)%nat -&gt; sum_f_R0 (fun l =&gt; Mi j l * sum_f_R0 (fun k =&gt; Wq l k * x k) d) d = x j) -&gt;
+  (forall v, fel_quad d (rc_mat Wq Wv) v &lt;= - kappa * pr v v) -&gt;
+  (forall v, pr (rc_Kv (rc_mat Wq Wv) v) (rc_Kv (rc_mat Wq Wv) v) &lt;= Wn2 * pr v v) -&gt;
+  (forall i, (i &lt;= n)%nat -&gt; pr (e i) (e i) &lt;= R2) -&gt;
+  (eta / T) * (eta / T) * Wn2 * R2 * R2 &lt;= / 4 -&gt;
+  2 * (eta / T) * Wn2 * R2 &lt; kappa -&gt;
+  0 &lt; rho -&gt; rc_adm rho -&gt;
+  (forall j, (j &lt;= d)%nat -&gt; g (rc_qof Wq T ps) j = 0) -&gt;
+  exists r A, 0 &lt;= r &lt; 1 /\ 0 &lt;= A /\
+    forall t, pr (fun j =&gt; rc_porb Wq Wv T eta p0 t j - ps j)
+                 (fun j =&gt; rc_porb Wq Wv T eta p0 t j - ps j) &lt;= A * r ^ t.
+Proof.
+  intros HT Heta HW0 HMi HK HW HR Hhalf Hgap Hrho Hadm Hps.
+  assert (Heta' : 0 &lt; eta / T) by (apply Rdiv_lt_0_compat; lra).
+  destruct (rc_recursion_converges (rc_mat Wq Wv) (eta / T) kappa Wn2 R2 rho
+              (rc_qof Wq T p0) (rc_qof Wq T ps) Heta' HW0 HK HW HR Hhalf Hgap Hrho Hadm Hps)
+    as [r [A [Hr [HA Hb]]]].
+  set (F := sum_f_R0 (fun j =&gt; pr (Mi j) (Mi j)) d).
+  assert (HF : 0 &lt;= F) by (apply rc_sum_nonneg; intros; apply rc_pr_nonneg).
+  exists r, (T * T * F * A). split; [exact Hr | split].
+  - apply Rmult_le_pos; [apply Rmult_le_pos; [nra | exact HF] | exact HA].
+  - intro t.
+    set (P := rc_porb Wq Wv T eta p0 t).
+    set (dq := fun l =&gt; fel_orbit n d s e (rc_mat Wq Wv) (eta / T) (rc_qof Wq T p0) t l - rc_qof Wq T ps l).
+    (* p_t - p_star = T Mi (q_t - q_star) *)
+    assert (Hrep : forall j, (j &lt;= d)%nat -&gt; P j - ps j = T * rc_Kv Mi dq j).
+    { intros j Hj.
+      rewrite &lt;- (HMi (fun k =&gt; P k - ps k) j Hj).
+      unfold rc_Kv. rewrite &lt;- mej_sum_scal. apply mej_sum_ext. intros l Hl.
+      unfold dq. pose proof (rc_query_orbit Wq Wv T eta p0 HT t l Hl) as Hq. fold P in Hq. rewrite &lt;- Hq.
+      unfold rc_qof.
+      rewrite (mej_sum_ext (fun k =&gt; Wq l k * (P k - ps k)) (fun k =&gt; Wq l k * P k + (-1) * (Wq l k * ps k)))
+        by (intros; ring).
+      rewrite mej_sum_add, mej_sum_scal. field. lra. }
+    assert (Hpp : pr (fun j =&gt; P j - ps j) (fun j =&gt; P j - ps j) = T * T * pr (rc_Kv Mi dq) (rc_Kv Mi dq)).
+    { unfold fel_pair at 1. rewrite (mej_sum_ext _ (fun j =&gt; T * T * (rc_Kv Mi dq j * rc_Kv Mi dq j))).
+      - rewrite mej_sum_scal. reflexivity.
+      - intros j Hj. rewrite (Hrep j Hj). ring. }
+    rewrite Hpp.
+    pose proof (rc_frobenius Mi dq) as Hfr. fold F in Hfr.
+    pose proof (Hb t) as Hbt. fold dq in Hbt.
+    assert (HTT : 0 &lt;= T * T) by nra.
+    assert (H1 : T * T * pr (rc_Kv Mi dq) (rc_Kv Mi dq) &lt;= T * T * (F * pr dq dq)) by (apply Rmult_le_compat_l; lra).
+    assert (H2 : F * pr dq dq &lt;= F * (A * r ^ t)) by (apply Rmult_le_compat_l; lra).
+    assert (H3 : T * T * (F * pr dq dq) &lt;= T * T * (F * (A * r ^ t))) by (apply Rmult_le_compat_l; lra).
+    replace (T * T * F * A * r ^ t) with (T * T * (F * (A * r ^ t))) by ring. lra.
+Qed.
+
+End RecursionConverges.
+
+(* NO VACUIDAD: regiones +1 y -1 (d = 0, n = 1), prior cero, lazo K = -1 (kappa = 1,
+   |K| = 1), R_C = 1, paso 1/4, bola de radio 1: todas las hipotesis valen y el teorema
+   da la convergencia de toda orbita al equilibrio q = 0. *)
+Lemma rc_pm_admissible : rc_adm 1 0 mej_pm 1.
+Proof.
+  intros x Hx. unfold fel_pair in Hx. simpl in Hx.
+  assert (Hb : -1 &lt;= x 0%nat &lt;= 1) by nra.
+  exists (fun i =&gt; match i with O =&gt; (1 + x 0%nat) / 2 | _ =&gt; (1 - x 0%nat) / 2 end).
+  split; [| split].
+  - intros i Hi. destruct i as [| i]; lra.
+  - simpl. field.
+  - intros j Hj. replace j with 0%nat by lia. simpl. unfold mej_pm. field.
+Qed.
+
+Lemma rc_pm_witness_converges (q0 : nat -&gt; R) :
+  exists r A, 0 &lt;= r &lt; 1 /\ 0 &lt;= A /\
+    forall t, fel_pair 0 (fun j =&gt; fel_orbit 1 0 (fun _ =&gt; 0) mej_pm (fun _ _ =&gt; -1) (/ 4) q0 t j - 0)
+                         (fun j =&gt; fel_orbit 1 0 (fun _ =&gt; 0) mej_pm (fun _ _ =&gt; -1) (/ 4) q0 t j - 0)
+              &lt;= A * r ^ t.
+Proof.
+  apply (rc_recursion_converges 1 0 (fun _ =&gt; 0) mej_pm (fun _ _ =&gt; -1) (/ 4) 1 1 1 1 q0 (fun _ =&gt; 0)).
+  - lra.
+  - lra.
+  - intro v. unfold fel_quad, fel_pair. simpl. nra.
+  - intro v. unfold rc_Kv, fel_pair. simpl. nra.
+  - intros i Hi. unfold fel_pair, mej_pm. simpl. destruct i; lra.
+  - lra.
+  - lra.
+  - lra.
+  - exact rc_pm_admissible.
+  - intros j Hj. replace j with 0%nat by lia. exact fel_pm_witness.
+Qed.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="coq-state">
+        <div id="coq-toolbar"></div>
+        <h3>Goals</h3>
+        <div class="goal" id="goal-mount"></div>
+        <h3>Mensajes</h3>
+        <div id="query-mount"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var bannerDismiss = document.getElementById('banner-dismiss');
+if (bannerDismiss) {
+  bannerDismiss.addEventListener('click', function () {
+    localStorage.setItem('libertad-coq-banner-dismissed', '1');
+    document.getElementById('banner').classList.add('dismissed');
+  });
+}
+<script>
+  (function () {
+    try {
+      var seen = JSON.parse(localStorage.getItem('libertad-visitado') || '{}');
+      seen[document.body.dataset.navSlug] = true;
+      localStorage.setItem('libertad-visitado', JSON.stringify(seen));
+      // Only remember *traversable* pages as the continue-route — portada/paper
+      // would clobber `libertad-ruta` and hide the portada's resume banner.
+      var slug = document.body.dataset.navSlug;
+      if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+        localStorage.setItem('libertad-ruta', slug);
+      }
+      var totalDots = 0, visitedCount = 0;
+      document.querySelectorAll('#site-nav .dots a[data-visited-key]').forEach(function (a) {
+        totalDots++;
+        if (seen[a.dataset.visitedKey] && !a.classList.contains('current')) {
+          a.classList.add('visited');
+        }
+        if (seen[a.dataset.visitedKey]) visitedCount++;
+      });
+      // Update progress bar and text
+      var pct = totalDots > 0 ? Math.round(visitedCount / totalDots * 100) : 0;
+      var bar = document.querySelector('#site-nav .progress-bar');
+      if (bar) { var fill = bar.querySelector('.fill'); if (fill) fill.style.width = pct + '%'; }
+      var pt = document.querySelector('#site-nav .progress-text');
+      if (pt) pt.textContent = visitedCount + '/' + totalDots;
+    } catch (e) { /* localStorage unavailable — nav still works, just no checks */ }
+    // Service worker for offline support (only works over HTTP/HTTPS, not file://)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js', {scope: './'}).catch(function() {});
+    }
+  })();
+  // First-visit tour auto-start. Labs get a per-lab lesson tour (fires once
+  // per stop); portada/paper keep the global first-visit tour.
+  (function () {
+    try {
+      var slug = document.body && document.body.dataset.navSlug;
+      import('./shared/components/TourEngine.js').then(function (m) {
+        if (slug && slug !== 'portada' && slug !== 'paper' && slug !== 'coq') {
+          m.TourEngine.maybeAutoStartForLab(slug);
+        } else {
+          m.TourEngine.maybeAutoStart();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</script>
+<script type="module">
+import { JsCoq } from './vendor/jscoq/jscoq.js';
+
+var jscoq_ids  = ['coq-code'];
+var jscoq_opts = {
+    node_modules_path: ['./vendor/'],
+    prelude:       true,
+    implicit_libs: true,
+    wrapper_id:    'ide-wrapper',
+    editor:        { mode: { 'company-coq': true }, keyMap: 'default' },
+    init_pkgs:     ['init'],
+    all_pkgs:      ['coq']
+};
+
+var coq = null;
+
+function setLoading(on) {
+  var el = document.getElementById('coq-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
+function setError(on) {
+  var el = document.getElementById('coq-error');
+  if (el) el.classList.toggle('visible', on);
+}
+
+// Facade: jsCoq's CoqManager builds its own toolbar + Goals/Messages panel
+// (CoqLayoutClassic) and injects it as a floating child of #ide-wrapper —
+// that's the disconnected purple/dark chrome from the old layout. We don't
+// theme that panel; we take it apart. Its buttons, goal pane, and message
+// log are plain DOM nodes with their click handlers already attached
+// (CoqManager wires them via `layout.onAction`/`layout.buttons`), so moving
+// them into our own containers keeps them fully functional — Coq drives
+// the state, we own the pixels.
+function mountCustomLayout(coq) {
+  var layout = coq && coq.layout;
+  if (!layout) return;
+  if (layout.panel) layout.panel.style.display = 'none';
+  var toolbarMount = document.getElementById('coq-toolbar');
+  var goalMount = document.getElementById('goal-mount');
+  var queryMount = document.getElementById('query-mount');
+  if (toolbarMount && layout.buttons) toolbarMount.appendChild(layout.buttons);
+  if (goalMount && layout.proof) goalMount.appendChild(layout.proof);
+  if (queryMount && layout.query) queryMount.appendChild(layout.query);
+}
+
+async function init() {
+  setLoading(true);
+  setError(false);
+  try {
+    var wrapper = document.getElementById('ide-wrapper');
+    if (!wrapper) {
+      console.error('ide-wrapper element not found');
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    coq = await JsCoq.start(jscoq_ids, jscoq_opts);
+    mountCustomLayout(coq);
+    setLoading(false);
+  } catch (e) {
+    console.error('Error cargando Coq:', e);
+    setLoading(false);
+    setError(true);
+  }
+}
+
+var retryBtn = document.getElementById('coq-retry');
+if (retryBtn) {
+  retryBtn.addEventListener('click', function () { location.reload(); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(init, 100);
+  });
+} else {
+  setTimeout(init, 100);
+}
+</script>
+</body>
+</html>
